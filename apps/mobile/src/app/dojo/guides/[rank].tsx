@@ -9,6 +9,7 @@ import {
   type Href,
 } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { readGuidePages } from "@blindfold-chess/features/dojo-journey";
 import { isRankSlug } from "@blindfold-chess/features/dojo-ranks";
 
 import {
@@ -28,10 +29,7 @@ import {
   formatWebMessage,
   guideContent,
 } from "../../../features/guides/content";
-import {
-  guideStartPage,
-  readGuidePages,
-} from "../../../features/guides/reading-progress";
+import { guideStartPage } from "../../../features/guides/reading-progress";
 import {
   allJourneys,
   useDojoJourney,
@@ -63,9 +61,9 @@ import { spacing } from "../../../theme";
  * Each page is one step of the dojo's "learn" stage. Counting the guide as
  * a whole instead would leave the stage at 0 / 1 until the very end, which
  * says nothing about how far the player has read. A page is marked read
- * when the player moves past it with Next. Only the app records pages: the
- * web shows no reading progress, so a record there would have nothing to
- * show it.
+ * when the player moves past it with Next. The web records the same page
+ * keys for a signed-in reader once a page's end scrolls into view, so one
+ * account's learn stage counts pages read in either app.
  *
  * The last page, which has no Next, has a button in its place (also the
  * only button of a one-page guide) that marks the page read and goes on to

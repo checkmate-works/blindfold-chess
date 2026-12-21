@@ -22,6 +22,7 @@ export type SaveOnboardingProfileResult = ActionResult<
   | typeof TERMS_ACCEPTANCE_REQUIRED_ERROR
   | 'invalidCountry'
   | 'bioTooLong'
+  | 'bioInappropriate'
 >;
 
 /**
@@ -57,7 +58,7 @@ export async function saveOnboardingProfile(
 
   const bio = readBio(input.bio);
   if (!bio.ok) {
-    return { error: 'bioTooLong' };
+    return { error: bio.error === 'too_long' ? 'bioTooLong' : 'bioInappropriate' };
   }
 
   const [updated] = await db

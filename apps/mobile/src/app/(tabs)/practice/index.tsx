@@ -11,10 +11,8 @@ import { useTranslation } from "react-i18next";
 
 import { FilterChips, TabScrollView } from "../../../components";
 import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
-import {
-  practiceProgress,
-  practiceProgressLabel,
-} from "../../../features/practice-list/practice-progress";
+import { practiceProgress } from "@blindfold-chess/features/dojo-journey";
+import { practiceProgressLabel } from "../../../features/practice-list/practice-progress";
 import {
   filterRanks,
   modulesOfRank,

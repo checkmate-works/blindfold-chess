@@ -8,10 +8,9 @@
  * The period is path-based.
  *
  * @flow
- * - Score/Exp category tabs
  * - Period tabs: weekly / monthly / all-time
  * - ExpLeaderboardTable: Ranked rows with avatar, username, total Exp, level
- * - Back link to the canonical Score all-time leaderboard
+ * - Back link to the leaderboard list, whose first row opens this page
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -24,7 +23,6 @@ import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { LeaderboardTabs } from '../../_components/LeaderboardTabs';
 import { PeriodTabs } from '../../_components/PeriodTabs';
 import type { LeaderboardPeriod } from '../../_lib/types';
 import { isValidPeriod } from '../../_lib/validators';
@@ -73,8 +71,6 @@ export default async function ExpLeaderboardPeriodPage({ params }: Props) {
   return (
     <PagePanel>
       <SectionTitle>{tExp('title')}</SectionTitle>
-
-      <LeaderboardTabs activeTab="exp" locale={locale} period={period} />
 
       <PeriodTabs
         currentPeriod={period}

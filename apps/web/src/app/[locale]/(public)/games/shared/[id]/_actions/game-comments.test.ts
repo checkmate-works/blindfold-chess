@@ -13,6 +13,21 @@ const mockGetGameCommentParent = vi.fn();
 
 vi.mock('@/lib/auth');
 
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks instead and run them where a test asserts on their effect.
+const afterCallbacks: (() => Promise<void>)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+const mockCheckGameCommentTextNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-game-comment-texts', () => ({
+  checkGameCommentTextNow: (...args: unknown[]) => mockCheckGameCommentTextNow(...args),
+}));
+
 vi.mock('@/lib/db/game-comments', () => ({
   GAME_COMMENT_LIKE_TARGET: 'game_comment',
   editGameComment: (...args: unknown[]) => mockEditGameComment(...args),
@@ -186,5 +201,46 @@ describe('editGameCommentAction body validation', () => {
     });
     expect(mockGetGameCommentAuthorId).not.toHaveBeenCalled();
     expect(mockEditGameComment).not.toHaveBeenCalled();
+  });
+});
+
+describe('the text check scheduled after a comment is written', () => {
+  beforeEach(() => {
+    afterCallbacks.length = 0;
+    mockCheckGameCommentTextNow.mockReset().mockResolvedValue(undefined);
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: CALLER } });
+    mockGetPublicGameAuthorId.mockResolvedValue(OWNER);
+    mockInsertGameComment.mockResolvedValue({
+      id: COMMENT_ID,
+      createdAt: new Date('2026-07-30T00:00:00Z'),
+      updatedAt: new Date('2026-07-30T00:00:00Z'),
+    });
+    mockGetGameCommentAuthorId.mockResolvedValue(CALLER);
+    mockEditGameComment.mockResolvedValue({ updatedAt: new Date('2026-07-30T00:00:00Z') });
+  });
+
+  async function runAfterCallbacks() {
+    for (const callback of afterCallbacks.splice(0)) await callback();
+  }
+
+  it('checks a new comment once the response is out', async () => {
+    await addGameCommentAction({ gameId: GAME_ID, ply: 2, body: 'hello' });
+
+    expect(mockCheckGameCommentTextNow).not.toHaveBeenCalled();
+    await runAfterCallbacks();
+    expect(mockCheckGameCommentTextNow).toHaveBeenCalledWith(COMMENT_ID);
+  });
+
+  it('checks an edited comment again', async () => {
+    await editGameCommentAction(COMMENT_ID, 'hello again');
+
+    await runAfterCallbacks();
+    expect(mockCheckGameCommentTextNow).toHaveBeenCalledWith(COMMENT_ID);
+  });
+
+  it('schedules nothing for a refused comment', async () => {
+    await addGameCommentAction({ gameId: GAME_ID, ply: null, body: 'you retard' });
+
+    expect(afterCallbacks).toHaveLength(0);
   });
 });

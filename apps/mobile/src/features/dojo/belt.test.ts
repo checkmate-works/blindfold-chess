@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   BELT_COLOR_HEX,
+  BELT_TINTS,
   RANK_SLUGS,
 } from "@blindfold-chess/features/dojo-ranks";
 import { darkColors, lightColors } from "@blindfold-chess/ui";
 
-import { BELT_TINTS, beltColors, contrastRatio } from "./belt";
+import { beltColors, contrastRatio } from "./belt";
 
 describe("contrastRatio", () => {
   it("is 21 between black and white, whichever comes first", () => {

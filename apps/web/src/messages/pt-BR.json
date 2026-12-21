@@ -943,24 +943,16 @@
   },
   "learn": {
     "title": "Aprenda Xadrez",
-    "description": "Artigos educativos e guias para melhorar sua compreensão do xadrez",
-    "practiceYourSkills": "Prática Relacionada",
-    "relatedLearning": "Aprenda Mais",
-    "articlesTitle": "Artigos",
-    "relatedArticles": "Artigos Relacionados",
-    "browseByCategory": "Explorar por Categoria",
-    "articleCount": "{count, plural, one {# artigo} other {# artigos}}",
-    "categories": {
-      "piece-movement": "Movimento de Peças",
-      "coordinates": "Coordenadas",
-      "notation": "Notação",
-      "memory": "Memória",
-      "practice": "Prática",
-      "moves": "Movimento de Peças",
-      "visualization": "Visualização"
-    },
-    "categoryTitle": "Artigos de {category}",
-    "articleNotFound": "Artigo Não Encontrado"
+    "practiceThis": "Pratique isto",
+    "articleNotFound": "Artigo Não Encontrado",
+    "previousArticle": "Artigo anterior",
+    "nextArticle": "Próximo artigo",
+    "toContents": "Voltar ao índice de Aprender",
+    "contentsTitle": "Índice",
+    "guide": "Guia",
+    "guidePagesRead": "{done} de {total} páginas lidas",
+    "guideRead": "Lido",
+    "columns": "Colunas"
   },
   "practice": {
     "keyboard": {
@@ -970,20 +962,11 @@
     "title": "Prática",
     "filter": {
       "all": "Todos",
-      "label": "Filtrar práticas por nível"
+      "label": "Filtrar por graduação"
     },
-    "modulesTitle": "Módulos de Prática",
-    "levelBeginner": "Iniciante",
-    "levelIntermediate": "Intermediário",
-    "levelAdvanced": "Avançado",
-    "levelExpert": "Especialista",
-    "levelIntroduction": "Introdução",
-    "viewLeaderboard": "Ver Ranking",
-    "viewDojo": "Ver Dojo",
-    "related": "Relacionado",
     "relatedPractice": {
       "title": "Mais práticas deste nível",
-      "viewAll": "Ver todas as práticas de nível {level}"
+      "viewAll": "Ver todas as práticas"
     },
     "tryAgain": "Tentar Novamente",
     "changeSettings": "Alterar Configurações",
@@ -1275,6 +1258,7 @@
       "clickSquare": "Clique nesta casa",
       "whiteToMove": "Brancas jogam",
       "blackToMove": "Pretas jogam",
+      "showStartingPosition": "Mostrar posição inicial",
       "wrong": "Incorreto",
       "timeRemaining": "Tempo",
       "finished": "Quiz Concluído!",
@@ -2234,7 +2218,22 @@
         "profileRequired": "Configure seu nome de usuário para criar um puzzle",
         "rateLimited": "Muitas tentativas. Tente novamente mais tarde."
       }
-    }
+    },
+    "challengeSection": "Desafios",
+    "freePlaySection": "Prática livre",
+    "details": "Ver detalhes",
+    "tried": "Tentado",
+    "triedCount": "Tentados {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "Sobre {rank}",
+      "openRank": "Ver detalhes da faixa"
+    },
+    "modulesTitle": "Módulos de Prática",
+    "levelBeginner": "Iniciante",
+    "levelIntermediate": "Intermediário",
+    "levelAdvanced": "Avançado",
+    "levelExpert": "Especialista",
+    "levelIntroduction": "Introdução"
   },
   "home": {
     "pageTitle": "Atividade Recente",
@@ -2772,7 +2771,8 @@
       "submitting": "Publicando…",
       "errors": {
         "rateLimited": "Muitas publicações. Tente novamente mais tarde.",
-        "generic": "Não foi possível publicar esta partida. Tente novamente."
+        "generic": "Não foi possível publicar esta partida. Tente novamente.",
+        "inappropriate": "Este texto contém expressões que não são permitidas aqui. Edite-o e tente novamente."
       }
     },
     "comments": {
@@ -3963,6 +3963,7 @@
   "onboardingWizard": {
     "pageTitle": "Primeiros passos",
     "saveError": "Falha ao salvar. Tente novamente.",
+    "bioInappropriate": "A biografia contém palavras que não são permitidas.",
     "nav": {
       "back": "Voltar",
       "next": "Avançar",
@@ -4331,6 +4332,7 @@
     "bioLabel": "Biografia",
     "bioPlaceholder": "Conte-nos sobre você...",
     "bioMaxLength": "A biografia deve ter 500 caracteres ou menos.",
+    "bioInappropriate": "A biografia contém palavras que não são permitidas.",
     "countryLabel": "País",
     "countryPlaceholder": "Selecione um país",
     "countrySearch": "Buscar países...",
@@ -4340,6 +4342,7 @@
     "flairLabel": "Distintivo",
     "flairPlaceholder": "Escolha um emoji",
     "flairClear": "Limpar distintivo",
+    "flairNotAllowed": "Este distintivo não pode ser usado. Escolha outro emoji.",
     "fideIdLabel": "ID FIDE",
     "fideIdPlaceholder": "ex., 12345678",
     "chesscomUsernameLabel": "Usuário do Chess.com",
@@ -4429,12 +4432,36 @@
       "past7days": "Últimos 7 dias",
       "past28days": "Últimos 28 dias",
       "past90days": "Últimos 90 dias",
-      "newUsersPeriodTotal": "Novos Usuários (Total do Período)",
-      "ugcPostsPeriodTotal": "Publicações UGC (Total do Período)",
-      "dailyTrends": "Tendências Diárias",
       "newUsers": "Novos Usuários",
       "ugcPosts": "Publicações UGC",
       "noData": "Sem dados para o período selecionado.",
+      "likes": "Curtidas",
+      "activePosters": "Autores ativos",
+      "perDaySuffix": "/ dia",
+      "perDayTitle": "{metric} por dia",
+      "comparedWith": "Comparado com o período anterior: {from} – {to}",
+      "thisPeriod": "Este período",
+      "previousPeriod": "Período anterior",
+      "noComparison": "Sem dados no período anterior",
+      "ugcBySource": "Publicações UGC por origem",
+      "sourceNames": {
+        "topic_posts": "Publicações de tópicos",
+        "positions": "Posições",
+        "chunks": "Chunks",
+        "games": "Partidas",
+        "repertoires": "Repertórios",
+        "repertoire_lines": "Linhas de repertório"
+      },
+      "fullBreakdown": "Detalhamento completo de KPI",
+      "breakdownTitle": "Detalhamento de KPI",
+      "needsAttention": "Requer atenção",
+      "openReports": "Denúncias abertas",
+      "flaggedAvatars": "Avatares sinalizados",
+      "flaggedPosts": "Publicações sinalizadas",
+      "allTime": "Total geral",
+      "totalUsers": "Usuários",
+      "totalUgcPosts": "Publicações UGC",
+      "activeSupporters": "Apoiadores ativos",
       "summaryTable": {
         "title": "Resumo de KPI",
         "category": "Categoria",
@@ -4850,6 +4877,12 @@
     "reports": {
       "navLabel": "Reports"
     },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "contentChecks": {
+      "navLabel": "Content checks"
+    },
     "announcements": "Anúncios",
     "announcementsTable": {
       "title": "Anúncios",
@@ -4925,7 +4958,38 @@
         "publishedConfirmTitle": "Confirmar Salvamento",
         "publishedConfirmMessage": "Este anúncio está publicado. Suas alterações serão refletidas imediatamente. Tem certeza?",
         "publishedConfirmConfirm": "Salvar",
-        "publishedConfirmCancel": "Cancelar"
+        "publishedConfirmCancel": "Cancelar",
+        "editor": {
+          "toolbar": "Formatação",
+          "heading": "Título",
+          "headingPlaceholder": "Título",
+          "bold": "Negrito",
+          "boldPlaceholder": "texto em negrito",
+          "link": "Link",
+          "linkPlaceholder": "texto do link",
+          "list": "Lista com marcadores",
+          "listPlaceholder": "Item",
+          "image": "Imagem",
+          "write": "Escrever",
+          "livePreview": "Pré-visualização",
+          "previewEmpty": "Ainda não há nada para pré-visualizar.",
+          "previewError": "Não é possível exibir como está escrito:",
+          "imageDialogTitle": "Inserir imagem",
+          "imageLibrary": "Imagens do site",
+          "imagePath": "Ou um caminho ou URL",
+          "imagePathPlaceholder": "/images/… ou https://…",
+          "imageAdd": "Adicionar",
+          "imageSelected": "Selecionadas",
+          "imageNoneSelected": "Selecione uma imagem acima ou adicione um caminho.",
+          "imageAlt": "Texto alternativo",
+          "imageAltPlaceholder": "O que a imagem mostra",
+          "imageRemove": "Remover",
+          "imagePhoneFrame": "Mostrar em uma moldura de celular",
+          "imagePhoneFrameHint": "Para capturas de tela verticais do app: a imagem mantém a altura em vez de ser ajustada a um quadro 16:9. Duas ou três imagens com moldura ficam lado a lado.",
+          "imageMarkdown": "Markdown a inserir",
+          "imageInsert": "Inserir",
+          "imageCancel": "Cancelar"
+        }
       },
       "likes": "Curtidas acumuladas",
       "firstPublished": "Primeira publicação (UTC)",
@@ -6009,9 +6073,9 @@
     "moduleLabel": "Módulo de prática",
     "settingLabel": "Configuração",
     "period": {
-      "all-time": "Todos os Tempos",
-      "weekly": "Semanal",
-      "monthly": "Mensal"
+      "all-time": "Todo o período",
+      "weekly": "Esta semana",
+      "monthly": "Este mês"
     },
     "module": {
       "coordinate_quiz": "Quiz de Coordenadas",
@@ -6050,13 +6114,15 @@
       "rank": "Posição",
       "player": "Jogador",
       "score": "Pontuação",
-      "miss": "Erros"
+      "miss": "Erros",
+      "actions": "Ações"
     },
     "emptyState": "Ainda não há pontuações registradas. Seja o primeiro a estabelecer um recorde!",
-    "yourRank": "Você",
+    "yourRow": "Sua posição",
+    "incorrect": "{count} erros",
     "hiddenNotice": "Suas configurações de privacidade ocultam você do ranking.",
     "optOutLink": "Ocultar minha posição",
-    "moduleFilterLabel": "Filtro de módulo",
+    "moduleFilterLabel": "Filtrar por prática",
     "moduleFilter": {
       "all": "Todos",
       "coordinate_quiz": "Quiz de Coordenadas",
@@ -6066,37 +6132,11 @@
       "board_symmetry": "Simetria do Tabuleiro",
       "route_planner": "Planejador de Rotas"
     },
-    "scoreLeaderboardSection": "Ranking de Pontuação",
     "rankLabel": "Sua Posição: #{rank}",
     "notRanked": "Sem posição",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Quiz de Coordenadas — Brancas",
-        "black": "Quiz de Coordenadas — Pretas",
-        "random": "Quiz de Coordenadas — Aleatório"
-      },
-      "legal_moves": {
-        "king": "Movimentos Legais — Rei",
-        "queen": "Movimentos Legais — Dama",
-        "rook": "Movimentos Legais — Torre",
-        "bishop": "Movimentos Legais — Bispo",
-        "knight": "Movimentos Legais — Cavalo",
-        "random": "Movimentos Legais — Aleatório"
-      },
-      "square_colors": {
-        "default": "Cor das Casas"
-      },
-      "diagonal_quiz": {
-        "default": "Quiz de Diagonais"
-      },
-      "board_symmetry": {
-        "default": "Simetria do Tabuleiro"
-      },
-      "route_planner": {
-        "knight": "Planejador de Rotas — Cavalo",
-        "bishop": "Planejador de Rotas — Bispo"
-      }
-    },
+    "rankValue": "#{rank}",
+    "noRank": "—",
+    "listNote": "Toque em um ranking para ver a posição de cada jogador.",
     "tryChallenge": "Experimentar Este Desafio",
     "backToList": "Voltar ao Ranking",
     "viewMore": "Ver Ranking Completo",
@@ -6107,9 +6147,19 @@
       "description": "Crie uma conta gratuita para acompanhar suas pontuações e competir com outros jogadores.",
       "cta": "Cadastro Gratuito"
     },
-    "tabs": {
-      "score": "Pontuação",
-      "exp": "Exp"
+    "playerActions": {
+      "open": "Denunciar ou bloquear {name}",
+      "report": "Denunciar",
+      "block": "Bloquear",
+      "blockDescription": "Você e este usuário deixam de se ver: nos rankings, nos feeds e nos perfis. Nenhum dos dois pode seguir ou notificar o outro.",
+      "blocked": "{name} foi bloqueado.",
+      "undo": "Desfazer",
+      "close": "Fechar",
+      "errors": {
+        "userNotFound": "Este usuário não está mais disponível.",
+        "rateLimited": "Você está fazendo isso com muita frequência. Aguarde um momento e tente novamente.",
+        "generic": "Algo deu errado. Tente novamente."
+      }
     }
   },
   "expLeaderboard": {
@@ -6451,14 +6501,31 @@
   },
   "dojo": {
     "pageTitle": "Dojo",
-    "currentRankTitle": "Graduação Atual",
-    "nextRankTitle": "Próxima Graduação",
-    "nextRankRequirementsComingSoon": "Requisitos em breve",
+    "currentRank": "Faixa atual",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}, {done} de {total}",
+    "signInNote": "É preciso uma conta para registrar sua faixa.",
+    "signInLink": "Entrar",
+    "nextGoal": "Próximo objetivo",
+    "status": {
+      "achieved": "Conquistada",
+      "next": "Próxima",
+      "locked": "Pendente"
+    },
+    "stages": {
+      "learn": "Aprender",
+      "practice": "Praticar",
+      "exam": "Exame"
+    },
+    "stageExamPassed": "Aprovado",
+    "stageExamNotPassed": "Pendente",
+    "requirementsTitle": "Requisitos",
+    "met": "Concluído",
+    "bestOfRequired": "Melhor {best} / necessário {required}",
+    "challengeHint": "Faça no modo desafio",
+    "examHint": "Faça o exame",
+    "journeyTitle": "Caminho até a faixa preta",
     "allAchieved": "Você conquistou todas as graduações",
-    "viewAllRanks": "Ver todas as graduações",
-    "viewAllPractices": "Ver todas as práticas",
-    "startAiGame": "Começar uma partida contra a IA",
-    "viewAllGuides": "Ver todos os guias",
     "curriculum": {
       "title": "Currículo",
       "achieved": "Conquistado",
@@ -6473,13 +6540,21 @@
     },
     "help": {
       "label": "Ajuda",
-      "overview": {
-        "title": "Dojo",
-        "description": "O programa foi pensado para que, ao subir de graduação até a faixa preta, você desenvolva a habilidade para vencer a IA de baixa pontuação no xadrez às cegas."
+      "ladder": {
+        "title": "Faixas",
+        "description": "No Dojo você conquista uma faixa de cada vez, da primeira até o 1º dan, a faixa preta. A fileira de faixas no topo mostra onde você está agora."
       },
-      "viewAllRanks": {
-        "title": "Todas as graduações",
-        "description": "Aqui você pode conferir os requisitos e os guias de cada graduação."
+      "goal": {
+        "title": "Próximo objetivo",
+        "description": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Escolha uma etapa para abri-la."
+      },
+      "requirements": {
+        "title": "Requisitos",
+        "description": "O que a próxima faixa pede. Escolha uma linha para abrir o exercício ou a tarefa que o cumpre. Cumprindo todos, você conquista a faixa."
+      },
+      "journey": {
+        "title": "Caminho até a faixa preta",
+        "description": "Todas as faixas em ordem. Escolha uma linha para ver o que aquela faixa ensina e o que ela pede."
       }
     },
     "backToDojo": "Voltar ao Dojo"
@@ -6991,7 +7066,8 @@
       "game_comment": "Comentário em uma partida",
       "user": "Perfil de usuário",
       "chunk": "Chunk",
-      "position": "Problema ou posição"
+      "position": "Problema ou posição",
+      "game": "Partida compartilhada (título e descrição)"
     },
     "preview": {
       "empty": "(sem texto)"

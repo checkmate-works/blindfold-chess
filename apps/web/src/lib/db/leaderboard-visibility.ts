@@ -19,7 +19,9 @@ import { profiles } from './schema';
  * empty trailing pages. Five call sites each wrote the comparison out, which is
  * what makes that easy to get half-right.
  *
- * The three raw-SQL rankings spell it as
+ * The raw-SQL rankings (`./challenge-queries`, and the Exp ranking's
+ * viewer rank, `exp/_lib/exp-viewer-rank.ts` under the leaderboard pages)
+ * spell it as
  * `NOT p.hidden_from_leaderboard AND p.banned_at IS NULL` against an aliased
  * `profiles p`, so they cannot compose a drizzle predicate built on the
  * unaliased table and deliberately keep their own spelling. A condition added

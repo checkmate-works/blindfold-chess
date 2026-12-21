@@ -2,8 +2,9 @@
 #
 # check  every run, no AWS access: `terraform fmt -check` and `validate` on
 #        both roots (infra/bootstrap and infra/aws).
-# plan   pull requests from this repository and pushes to main: plans
-#        infra/aws with the read-only role blindfold-chess-infra-plan.
+# plan   pull requests from this repository and pushes to main, in the
+#        `infra-plan` environment: plans infra/aws with the read-only role
+#        blindfold-chess-infra-plan.
 # apply  pushes to main and manual runs, in the `infra` environment: plans
 #        again with blindfold-chess-infra-apply and applies that plan.
 #
@@ -89,14 +90,22 @@ jobs:
     name: Plan infra/aws
     needs: check
     # Pull requests from this repository (not forks), and main. A manual run
-    # from another branch gets the check job only: the plan role trusts
-    # pull_request and main tokens, nothing else.
+    # from another branch gets the check job only.
+    #
+    # The `infra-plan` environment has no reviewer and no branch rule; it is
+    # here for the token's `sub`. The plan role trusts
+    # `repo:<owner>/<repo>:environment:infra-plan` and nothing else, so only a
+    # job whose workflow file names this environment can assume it. Trusting
+    # `ref:refs/heads/main` instead would hand the role to every job on main
+    # with `id-token: write`, including the Claude pipelines, which run code
+    # written from issue text.
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: infra-plan
     permissions:
       id-token: write
       contents: read

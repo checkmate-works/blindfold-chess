@@ -2,11 +2,12 @@ import {
   CelebrationIcon,
   CorrectIcon,
   IncorrectIcon,
+  MedalIcon,
   SideMarkerIcon,
   TrophyIcon,
   WarningIcon,
 } from "@blindfold-chess/icons";
-import type { SideMarkerSide } from "@blindfold-chess/icons";
+import type { MedalRank, SideMarkerSide } from "@blindfold-chess/icons";
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { View } from "react-native";
@@ -15,7 +16,7 @@ import { useTheme } from "../theme";
 
 /**
  * The `@blindfold-chess/icons` icons whose colour is their meaning (a
- * verdict's green or red, a side's light or dark disc), painted in the
+ * verdict's green or red, a side's light or dark disc, a medal's metal), painted in the
  * theme's colours: the web's `ToneIcons`. They replace emoji (✅❌⚠🎉🏆⚪⚫,
  * ○●), which the system draws in its own colours and its own size.
  *
@@ -69,6 +70,31 @@ export function TrophyMark({ size = 20, style }: MarkProps) {
         size={size}
         color={colors.podiumGold}
         secondaryColor={colors.podiumGoldDeep}
+      />
+    </Hidden>
+  );
+}
+
+/** 🥇🥈🥉: a gold, silver or bronze medal with its numeral. */
+export function MedalMark({
+  rank,
+  size = 20,
+  style,
+}: MarkProps & { rank: MedalRank }) {
+  const { colors } = useTheme();
+  const metal = {
+    1: [colors.podiumGold, colors.podiumGoldDeep],
+    2: [colors.podiumSilver, colors.podiumSilverDeep],
+    3: [colors.podiumBronze, colors.podiumBronzeDeep],
+  }[rank];
+  return (
+    <Hidden style={style}>
+      <MedalIcon
+        rank={rank}
+        size={size}
+        color={metal[0]}
+        secondaryColor={colors.medalRibbon}
+        tertiaryColor={metal[1]}
       />
     </Hidden>
   );

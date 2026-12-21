@@ -50,6 +50,7 @@ import * as Sentry from '@sentry/nextjs';
 import { awsCredentialsProvider } from '@vercel/oidc-aws-credentials-provider';
 import 'server-only';
 
+import { contentCheckMode, withTimeout } from '@/lib/moderation/content-check-runtime';
 import { RATE_LIMITS, checkRateLimit, countActionEventsInWindow } from '@/lib/security/rate-limit';
 
 /**
@@ -114,6 +115,17 @@ export const AVATAR_CHECK_DAILY_BUDGET = 1000;
  */
 const AVATAR_CHECK_TIMEOUT_MS = 5_000;
 
+/**
+ * The environment variables {@link checkAvatarImage} needs against the
+ * service; without any of them it answers `unconfigured`. The admin status
+ * panel (`/admin/content-checks`) lists their presence from here, so a
+ * variable added to the check must be added here too.
+ */
+export const AVATAR_CHECK_REQUIRED_ENV = [
+  'AVATAR_CHECK_AWS_ROLE_ARN',
+  'AVATAR_CHECK_AWS_REGION',
+] as const;
+
 /** The values `AVATAR_CHECK_STUB` may take; anything else is an error. */
 const AVATAR_CHECK_STUB_VALUES = ['passed', 'flagged', 'unavailable'] as const;
 
@@ -172,12 +184,12 @@ export type AvatarCheckBudget = { userId: string } | 'cron';
  * Known limit: the decision reads environment variables only, so a local
  * development server pointed at the production database writes the stub's
  * "passed" onto production rows.
+ *
+ * The rule itself is {@link contentCheckMode}, shared with the post text
+ * check so the two checks cannot disagree about what production is.
  */
 export function avatarCheckMode(): 'service' | 'stub' {
-  if (process.env.NODE_ENV !== 'production') return 'stub';
-  const vercelEnv = process.env.VERCEL_ENV;
-  if (vercelEnv === 'preview' || vercelEnv === 'development') return 'stub';
-  return 'service';
+  return contentCheckMode();
 }
 
 /**
@@ -256,7 +268,7 @@ export async function checkAvatarImage(
   if (!service) return stubVerdict();
 
   const client = rekognitionClient(service.roleArn, service.region);
-  const response = await withTimeout(AVATAR_CHECK_TIMEOUT_MS, (abortSignal) =>
+  const response = await withTimeout(AVATAR_CHECK_TIMEOUT_MS, 'avatar check', (abortSignal) =>
     client.send(
       new DetectModerationLabelsCommand({
         Image: { Bytes: jpeg },
@@ -317,28 +329,6 @@ function rekognitionClient(roleArn: string, region: string): RekognitionClient {
   });
   cachedClient = { roleArn, region, client };
   return client;
-}
-
-/**
- * Runs `run`, rejecting after `ms` whether or not it honours the signal it is
- * given (the signal is aborted at the same moment). The timer is cleared once
- * either side settles, so a finished check leaves nothing scheduled.
- */
-async function withTimeout<T>(ms: number, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      const error = new Error(`avatar check timed out after ${ms} ms`);
-      controller.abort(error);
-      reject(error);
-    }, ms);
-  });
-  try {
-    return await Promise.race([run(controller.signal), timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 /**

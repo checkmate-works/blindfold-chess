@@ -190,8 +190,11 @@ function mapGameRowsToListItems(rows: GameListRow[]): Promise<SharedGameListItem
  * - 'clean': highest blindfold clean-rate first (nulls last).
  * - 'strong': strongest opponent first (unified Elo).
  * Every mode tie-breaks on id desc so paging stays stable across pages.
+ *
+ * Exported so that a list that filters the rows differently (the app's)
+ * still orders them as the web gallery does: a sort means the same in both.
  */
-function sharedGamesOrderBy(sort: SharedGamesSort): SQL[] {
+export function sharedGamesOrderBy(sort: SharedGamesSort): SQL[] {
   if (sort === 'clean') return [sql`${games.cleanRate} DESC NULLS LAST`, desc(games.id)];
   if (sort === 'strong') return [desc(games.engineElo), desc(games.id)];
   return [desc(games.id)];

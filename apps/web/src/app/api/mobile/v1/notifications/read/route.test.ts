@@ -14,10 +14,15 @@ vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/mobile-api/notifications', () => ({
   getMobileUnreadNotificationCount: vi.fn(),
   markMobileNotificationsRead: vi.fn(),
+  // The real parser is pure; this stand-in keeps the DB module unloaded.
+  parseNotificationGroups: (param: string | null) =>
+    param === 'announcement,member' ? ['announcement', 'member'] : ['announcement'],
 }));
 
-function request(body: unknown): Request {
-  return new Request('https://example.test/api/mobile/v1/notifications/read', {
+const NOTIFICATION_ID = '4f1c2f7e-1d1b-4c55-9c1e-2a3b4c5d6e7f';
+
+function request(body: unknown, query = ''): Request {
+  return new Request(`https://example.test/api/mobile/v1/notifications/read${query}`, {
     method: 'POST',
     headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -37,15 +42,30 @@ describe('POST /api/mobile/v1/notifications/read', () => {
     const response = await POST(request({ slug: 'notice' }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ unreadCount: 2 });
-    expect(markMobileNotificationsRead).toHaveBeenCalledWith('user-1', { slug: 'notice' });
+    expect(markMobileNotificationsRead).toHaveBeenCalledWith('user-1', { slug: 'notice' }, [
+      'announcement',
+    ]);
+    expect(getMobileUnreadNotificationCount).toHaveBeenCalledWith('user-1', ['announcement']);
   });
 
   it('marks every notification the app lists with all: true', async () => {
     await POST(request({ all: true }));
-    expect(markMobileNotificationsRead).toHaveBeenCalledWith('user-1', 'all');
+    expect(markMobileNotificationsRead).toHaveBeenCalledWith('user-1', 'all', ['announcement']);
   });
 
-  it.each([{}, { slug: '' }, { slug: 3 }, { all: 'yes' }, 'not json'])(
+  it('marks one notification by id, within the groups the app names', async () => {
+    await POST(request({ id: NOTIFICATION_ID }, '?kinds=announcement,member'));
+    expect(markMobileNotificationsRead).toHaveBeenCalledWith('user-1', { id: NOTIFICATION_ID }, [
+      'announcement',
+      'member',
+    ]);
+    expect(getMobileUnreadNotificationCount).toHaveBeenCalledWith('user-1', [
+      'announcement',
+      'member',
+    ]);
+  });
+
+  it.each([{}, { slug: '' }, { slug: 3 }, { all: 'yes' }, { id: 'not-a-uuid' }, 'not json'])(
     'refuses %j as invalid_input',
     async (body) => {
       const response = await POST(request(body));

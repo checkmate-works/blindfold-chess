@@ -11,24 +11,69 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in one place, by name and checked avatar only:**
-  the challenge leaderboards (`app/leaderboard/[module]/[key].tsx`), each
-  row the username, display name and avatar of `MobileLeaderboardPlayer`
-  and nothing else. Each is checked when it is written; the server sends an
-  avatar only once its image check at upload passed it, and the row draws a
-  placeholder otherwise (`LeaderboardRow`). No bio, flair, linked account
-  or profile screen: none of them is checked when it is written, and the
-  app stores accept another user's content in an app only where it is
-  filtered. A screen that shows another member (1) is closed to signed-out
-  players, who can neither report nor block, (2) reads through an endpoint
-  that drops the viewer's blocks (`getBlockedUserIds`), and (3) puts Report
-  and Block on that member's own row (`PlayerActionsSheet`). A new field or
+- **Other members appear in six places:** the leaderboards (each
+  challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
+  ranking, `app/leaderboard/exp.tsx`), the author line on a featured
+  puzzle's or position-memory problem's page
+  (`features/problem-author/use-problem-byline.tsx`), the comments under
+  an announcement (`features/announcements/AnnouncementComments.tsx`), the
+  notifications (`features/notifications/MemberNotificationRow.tsx`: a
+  follow, a like, a reply, or a comment on the player's published game,
+  only of the kinds the app has a screen for), the published games, their
+  list on the play tab and each game's page with the comments on it
+  (`features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
+  `features/shared-games/GameComments.tsx`), and a member's profile (`app/members/[username].tsx`), which the other
+  five open through `MemberLink` when a member is tapped. The
+  first two and a notification show the username, display name and avatar of
+  `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
+  same way, plus its own text; a published game shows its author the same
+  way, plus its title and description and the game itself (moves, side,
+  result, the engine and its Elo, the opening, the aid records, the likes'
+  total). The server sends another member's game only once the text check
+  has passed its title and description, only by an author the app can name
+  (a game published without an account is never sent: its author could not
+  be blocked), and never one the viewer has an open report on. The viewer's
+  own game is in the play tab's list once the check has passed it, as
+  anyone's is; before that it is only in their own published games and on
+  its page, unchecked (`self`, `checked: false`, shown "In review"), so it
+  does not look gone right after it is published. Its title and description
+  are drawn as plain text, as a comment is. Each is checked
+  when it is written; the server
+  sends an avatar only once its image check at upload passed it, and the line
+  draws a placeholder otherwise (`MemberAvatar`). Another member's comment
+  under an announcement is sent only once the server's text check has passed
+  its text (up to ten minutes after it is written or edited; the viewer's
+  own comments come back at once); its attachments are not sent. A comment
+  on a published game is checked right after it is written or edited, and
+  waits for the periodic job (up to ten minutes) only when that check
+  failed; other members get it once the check has passed it, while the
+  viewer's own comes unchecked to them alone (`self`, `checked: false`,
+  shown "In review"). Either comment is drawn as plain text: no Markdown, no
+  link detection, so an address a member wrote cannot be tapped. The profile
+  adds
+  the bio (sent once the text check has passed its current text, drawn as
+  plain text), the flair (one emoji of the allow-list, `isAllowedFlair`), the
+  country and the highest rank. No linked accounts: their names have no
+  check, and the app stores accept another user's content in an app only
+  where it is filtered. A screen that shows another member
+  (1) is closed to signed-out players, who can neither report nor block (a page that is itself public
+  asks for its member apart, with the token, and shows none without), (2)
+  reads through an endpoint that drops the viewer's blocks
+  (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
+  line (`PlayerActionsSheet`; on a comment or a published game, Report
+  names the comment or the game and Block its author). A notification's row
+  is the one exception: it shows
+  only the member's name, avatar and what they did, and its avatar opens
+  their profile, where Report and Block are. A new field or
   surface starts in the table of `apps/web/docs/moderation-runbook.md`
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
   (featured puzzles and position-memory problems, public announcements; a
-  like carries only the viewer's own like and the total); profiles, authors
-  and comments stay on the web.
+  like carries only the viewer's own like and the total). The app writes
+  comments and replies under an announcement, text only, through the web's
+  own create path (`features/announcements/CommentComposerSheet.tsx`); their
+  attachments stay on the web. A published game's comments are written in
+  the app too (`features/shared-games/CommentComposer.tsx`).
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
@@ -47,10 +92,16 @@ end).
   `theme/surface.ts`.
 - **One component per recurring part, its rules in its TSDoc:** `DoneMark`,
   `FilterChips`, `BottomSheet`, `BottomBar`, `Snackbar`, `AnswerPair`,
-  `CoordinateInput`, `ButtonInput` (SAN keypad), `StaticBoard`, `UnreadDot`,
-  `ProgressBar`, `ProblemDetailsList`, `PracticeSetupScreen`,
-  `PracticeResultScreen`, `PagedSheet` (every help), `FormError` (a form's
-  error that no one field owns). Use it; don't draw your own.
+  `CoordinateInput`, `useMoveInput` + `MoveInputDock` (a screen's move
+  input, keypad and voice, from `features/move-input`), `ButtonInput` (the
+  SAN keys in help illustrations and the keypad practice, not a screen's
+  input), `StaticBoard`, `UnreadDot`, `ProgressBar`, `ProblemDetailsList`,
+  `PracticeSetupScreen`, `PracticeResultScreen`, `PagedSheet` (every help),
+  `FormError` (a form's error that no one field owns), `SearchField` (a
+  search box, with its clear button on both platforms). Use it; don't draw
+  your own. For move input `ban/move-input` keeps screens from importing
+  `ButtonInput`, the voice hooks or the dock's modules: a fix to an input
+  method then reaches every screen, and voice cannot drift per screen.
 - **Loading never moves the layout.** Content that arrives late holds its
   room from the first frame with a skeleton of its own shape
   (`components/Skeleton.tsx`): never a spinner or "Loading…" row it later
@@ -88,6 +139,28 @@ end).
   `pnpm bundle-glossary` / `bundle-learn-content` / `bundle-guides` for
   `src/features/*/generated/`.
 
+## Looking at a screen: browser first, simulator when native
+
+The iOS Simulator is slow to boot and weighs on the machine, so check a
+change in the browser first when what it touches is the page itself:
+copy, spacing, order, wrapping in another language, the dark palette, the
+steps of a flow. Start `mobile-web` from `.claude/launch.json` (Expo's web
+server, reloading on save) and look at it at a phone-sized viewport
+(375–390 pt wide).
+
+The browser shows a stand-in, not the app, for what the OS draws or does:
+the tab bar, sheets (`BottomSheet.web.tsx`), headers and the back gesture,
+safe areas, the system text size, haptics, the engine's WebView, sign-in
+with Apple or Google, and anything else behind a `Platform.OS` branch or a
+`.web.tsx` file. A change to one of those, or a bug reported on a device,
+is checked on the simulator (or a device). When it is unclear which side a
+change falls on, the browser is the first look and the simulator the last.
+
+Don't fix what is wrong only on the web unless it stops the page drawing:
+the web is a preview, not a platform players use. What stops it drawing
+fails `web-smoke` (`scripts/web-smoke.ts`), which `check:*` runs; give
+the native-only module a `.web.tsx` stand-in or leave it out on the web.
+
 ## Expo SDK upgrades
 
 TypeScript 7 works here only because `@expo/cli` (SDK 58+) no longer calls
@@ -124,9 +197,30 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - The dojo: `features/dojo/use-dojo-journey.ts`, then `progress-sync.ts` and
   `progress-store.ts`
 - Recorded challenges: `features/challenge/useChallengeAttempt.ts`
+- A screen's move input (keypad, voice, and switching between them):
+  `features/move-input/useMoveInput.ts`
 - Leaderboards, reporting and blocking: `app/leaderboard/[module]/[key].tsx`,
+  `app/leaderboard/exp.tsx`, their rows' `features/leaderboard/RankedPlayerRow.tsx`,
   `features/moderation/PlayerActionsSheet.tsx`; the server side
-  `apps/web/src/lib/mobile-api/leaderboard.ts`
+  `apps/web/src/lib/mobile-api/leaderboard.ts` and `exp-leaderboard.ts`
+- A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
+  the server side `apps/web/src/lib/mobile-api/problem-author.ts`
+- A member's profile: `app/members/[username].tsx`, opened through
+  `features/members/MemberLink.tsx`; the server side
+  `apps/web/src/lib/mobile-api/member-profile.ts`
+- Notifications, and which kinds reach the app: `app/notifications.tsx`,
+  `features/notifications/notifications-api.ts`; the server side
+  `apps/web/src/lib/mobile-api/notifications.ts`
+- An announcement's comments: `features/announcements/AnnouncementComments.tsx`
+  (Report and Block through `features/moderation/PlayerActionsSheet.tsx`); the
+  server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the
+  text check that decides which comments exist for it,
+  `apps/web/src/lib/content/text-check.ts`
+- Published games (the play tab's second side, a game's page, the viewer's
+  own): `features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
+  `features/shared-games/shared-games-api.ts`; publishing one:
+  `features/shared-games/publish-api.ts`; the server side
+  `apps/web/src/lib/mobile-api/shared-games.ts`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`
@@ -137,4 +231,5 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - i18n: `i18n/index.ts`
 - Content copied from the web: the headers of `scripts/bundle-*.ts` and
   `scripts/port-help-texts.py`
-- Running, building, looking at screens in a browser: `apps/mobile/README.md`
+- Running, building, looking at screens in a browser: `apps/mobile/README.md`;
+  the web export's smoke check: `scripts/web-smoke.ts`

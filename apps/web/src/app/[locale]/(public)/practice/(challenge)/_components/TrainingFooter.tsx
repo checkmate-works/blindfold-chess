@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -40,6 +42,13 @@ type Props = {
    * screens use; the coordinate quiz sits closer to its board.
    */
   scoreClassName?: string;
+  /**
+   * A control of the screen's own, drawn above the score and so directly
+   * under the question panel: the coordinate quiz's "Show starting position"
+   * switch. Omitted, nothing is drawn and the footer is what it always was.
+   * The caller sets `scoreClassName` for the gap between the two.
+   */
+  aboveScore?: ReactNode;
 };
 
 /**
@@ -63,11 +72,14 @@ export function TrainingFooter({
   challengeHref,
   onSkip,
   scoreClassName = 'mt-8',
+  aboveScore,
 }: Props) {
   const tp = useTranslations('practice');
 
   return (
     <>
+      {aboveScore && <div className="flex justify-center">{aboveScore}</div>}
+
       <ScoreCounter correct={correct} incorrect={incorrect} className={scoreClassName} />
 
       <div className="mt-6 text-center space-y-2">

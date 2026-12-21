@@ -13,6 +13,12 @@ type Props = {
    * screen has no such header, so it defaults to off.
    */
   showHeader?: boolean;
+  /**
+   * Hold the room of the training screen's "Show starting position" switch,
+   * which sits between the board and the score there. The challenge has no
+   * such switch and keeps the wider gap under its board.
+   */
+  showBoardSwitch?: boolean;
 };
 
 /**
@@ -29,11 +35,13 @@ type Props = {
  * PageLayout / Breadcrumb chrome is already in the DOM, so this only fills the
  * inner play area.
  */
-export function CoordinateQuizPlaySkeleton({ showHeader = false }: Props) {
+export function CoordinateQuizPlaySkeleton({ showHeader = false, showBoardSwitch = false }: Props) {
   return (
     <div>
-      <div className="-mx-4 p-8 text-center overflow-hidden sm:mx-0">
-        <div className="max-w-md mx-auto mb-8">
+      <div
+        className={`-mx-4 text-center overflow-hidden sm:mx-0 ${showBoardSwitch ? 'px-8 pt-8' : 'p-8'}`}
+      >
+        <div className={`max-w-md mx-auto ${showBoardSwitch ? '' : 'mb-8'}`}>
           {/* Lives (left) + pause/timer (right) header — challenge only */}
           {showHeader && (
             <PlayHeaderSkeleton className="mb-4 flex items-center justify-between min-h-[50px]" />
@@ -52,8 +60,17 @@ export function CoordinateQuizPlaySkeleton({ showHeader = false }: Props) {
         </div>
       </div>
 
+      {/* Label + switch, 44px tall like the real control */}
+      {showBoardSwitch && (
+        <div className="mt-3 flex min-h-11 items-center justify-center">
+          <Skeleton className="h-5 w-40 rounded-md" disableAnimation />
+        </div>
+      )}
+
       {/* Score counter */}
-      <PlayScoreCounterSkeleton className="mt-4 flex justify-center items-center gap-12" />
+      <PlayScoreCounterSkeleton
+        className={`flex justify-center items-center gap-12 ${showBoardSwitch ? 'mt-2' : 'mt-4'}`}
+      />
 
       {/* Quit / end-training link */}
       <PlayQuitLinkSkeleton />

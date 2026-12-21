@@ -11,6 +11,7 @@ import { OPERA_GAME_MOVES } from "@blindfold-chess/features/learn-diagrams/opera
 import { Button, StaticBoard } from "../../components";
 import { useFenSquares } from "../../components/use-fen-squares";
 import { useFontScale } from "../../layout";
+import { useLiveRegion } from "../../lib/live-region";
 import {
   borderRadius,
   fontSize,
@@ -68,6 +69,11 @@ export function OperaGameDiagram() {
     return result;
   }, []);
   const renderSquare = useFenSquares(positions[ply]);
+  const caption =
+    (ply > 0
+      ? `${Math.ceil(ply / 2)}${ply % 2 ? "." : "..."} ${OPERA_GAME_MOVES[ply - 1]} · `
+      : "") + `${ply} / ${LAST_PLY}`;
+  const captionRegion = useLiveRegion(caption);
 
   return (
     <View style={[styles.panel, { borderColor: colors.panelBorder }]}>
@@ -79,13 +85,10 @@ export function OperaGameDiagram() {
       </Text>
       <StaticBoard maxSize={420} renderSquare={renderSquare} />
       <Text
-        accessibilityLiveRegion="polite"
+        {...captionRegion}
         style={[styles.caption, { color: colors.foreground }]}
       >
-        {ply > 0
-          ? `${Math.ceil(ply / 2)}${ply % 2 ? "." : "..."} ${OPERA_GAME_MOVES[ply - 1]} · `
-          : ""}
-        {ply} / {LAST_PLY}
+        {caption}
       </Text>
       <MoveNavigation
         ply={ply}

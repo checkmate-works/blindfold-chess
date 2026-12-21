@@ -72,3 +72,24 @@ export function getRankGuide(
 export function findChapter(guide: ChapteredGuide, chapterSlug: string): GuideChapter | null {
   return guide.chapters.find((c) => c.slug === chapterSlug) ?? null;
 }
+
+/**
+ * The 1-based page number a chapter's `page` has in its whole guide: the
+ * pages of every chapter before it, then `page`. The dojo counts a guide's
+ * pages in this order (`GUIDE_PAGE_COUNTS` in `@/lib/dojo/journey-input`
+ * sums every chapter's pages), so a `guide:<rank>:<page>` step key names a
+ * page of a chaptered guide by this number, not by its page within the
+ * chapter. Returns null for a chapter the guide does not have.
+ */
+export function guideStepPage(
+  guide: ChapteredGuide,
+  chapterSlug: string,
+  page: number
+): number | null {
+  let before = 0;
+  for (const chapter of guide.chapters) {
+    if (chapter.slug === chapterSlug) return before + page;
+    before += chapter.pages.length;
+  }
+  return null;
+}

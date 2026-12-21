@@ -8,9 +8,9 @@ import {
   type PracticeIconName,
 } from '@blindfold-chess/icons';
 import type { IconType } from 'react-icons';
-import { LuBookOpen, LuDumbbell, LuFlipHorizontal2, LuMicroscope } from 'react-icons/lu';
+import { LuBookOpen, LuFlipHorizontal2, LuMicroscope } from 'react-icons/lu';
 
-import type { ArticleCategory, ArticleSlug } from './types';
+import type { ArticleSlug } from './types';
 
 /**
  * What an article or category is drawn with. An article that a practice
@@ -38,14 +38,6 @@ const ARTICLE_ICON_SPECS: Record<ArticleSlug, IconSpec> = {
   'quadrant-anchors': { practice: 'quadrant_anchors' },
   'rook-movement': { piece: 'r' },
   'square-colors': { practice: 'square_colors' },
-};
-
-const CATEGORY_ICON_SPECS: Record<ArticleCategory, IconSpec> = {
-  notation: { practice: 'algebraic_notation' },
-  coordinates: { practice: 'coordinate_quiz' },
-  moves: { piece: 'p' },
-  memory: { practice: 'position_memory' },
-  practice: { lucide: LuDumbbell },
 };
 
 /** An article slug the registry does not know yet (a new article before its icon). */
@@ -97,12 +89,4 @@ function isArticleSlug(slug: string): slug is ArticleSlug {
 /** The icon of a learn article, for a link that names the article. */
 export function ArticleIcon({ slug, ...props }: IconProps & { slug: string }) {
   return renderSpec(isArticleSlug(slug) ? ARTICLE_ICON_SPECS[slug] : FALLBACK_SPEC, props);
-}
-
-/** The icon of a learn category, for a link that names the category. */
-export function ArticleCategoryIcon({
-  category,
-  ...props
-}: IconProps & { category: ArticleCategory }) {
-  return renderSpec(CATEGORY_ICON_SPECS[category], props);
 }

@@ -133,6 +133,9 @@ const EN: SpokenLexicon = {
   seven: rank("7"),
   eight: rank("8"),
   ate: rank("8"),
+  // Android en-US can transcribe "e eight queen" as "Ea Queen".
+  // Only the complete promotion phrase supplies the missing rank.
+  "ea queen": [...file("e"), ...rank("8"), ...piece("q")],
   short: SHORT,
   long: LONG,
   take: SKIP,

@@ -135,6 +135,9 @@ describe('updateProfile', () => {
       ],
       ['displayName is inappropriate', { displayName: 'badname' }, 'display_name_inappropriate'],
       ['bio exceeds 500 characters', { bio: 'a'.repeat(501) }, 'bio_too_long'],
+      ['bio holds a term of the block list', { bio: 'what a whore' }, 'bio_inappropriate'],
+      ['flair is text, not an emoji of the picker', { flair: 'hello' }, 'flair_not_allowed'],
+      ['flair is an excluded emoji', { flair: '🖕' }, 'flair_not_allowed'],
       ['country code is not two letters', { country: 'USA' }, 'invalid_country'],
       [
         'country code is two letters but not a real ISO 3166-1 code',

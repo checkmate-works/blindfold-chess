@@ -12,7 +12,7 @@ import { Button } from "../../../components";
 import { spacing } from "../../../theme";
 import { ChessBoard } from "../../ai-game/components";
 import type { HelpVisuals } from "../../help/help-pages";
-import { OpponentReplyStrip } from "../../puzzle/components/OpponentReplyStrip";
+import { ReplyStatus } from "../../puzzle/components/ReplyStatus";
 import { useFrameLoop } from "../../help/use-frame-loop";
 import { ColorSelector } from "./ColorSelector";
 import { RecallMoveStrip } from "./RecallMoveStrip";
@@ -53,10 +53,10 @@ function Picture({ children }: { children: ReactNode }) {
 }
 
 /**
- * The session's row over the board, the board and the run's log: the
- * position after `plies` moves of `GAME`, its last move in the row (the
- * player enters both sides here, so it is "Last move"; before any, the row
- * waits), and one marker per move recalled so far.
+ * The session's top-row status over the board, the board and the run's
+ * log: the position after `plies` moves of `GAME`, its last move in the
+ * status (the player enters both sides here, so it is "Last move"; before
+ * any, it is the player's turn), and one marker per move recalled so far.
  */
 function RecallFrame({
   plies,
@@ -71,15 +71,14 @@ function RecallFrame({
 
   return (
     <>
-      <OpponentReplyStrip
-        bleed={false}
-        opponentColor={last?.isWhiteMove === false ? "b" : "w"}
-        move={last?.move ?? null}
-        replyCount={0}
-        done={0}
-        total={null}
-        label={t("recall.lastMove")}
-      />
+      <View style={styles.status}>
+        <ReplyStatus
+          opponentColor={last?.isWhiteMove === false ? "b" : "w"}
+          move={last?.move ?? null}
+          replyCount={0}
+          label={t("recall.lastMove")}
+        />
+      </View>
       <ChessBoard fen={fen} maxSize={BOARD_MAX_SIZE} showCoordinates />
       <RecallMoveStrip log={log} onEntryPress={noop} />
     </>
@@ -174,5 +173,9 @@ export const RECALL_HELP_VISUALS: HelpVisuals = {
 const styles = StyleSheet.create({
   stack: {
     gap: spacing.sm,
+  },
+  // A row, as the session's top row lays the status out.
+  status: {
+    flexDirection: "row",
   },
 });

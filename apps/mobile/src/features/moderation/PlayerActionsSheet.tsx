@@ -12,7 +12,7 @@ import {
 import { openWebPage } from "../../lib/web-pages";
 import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
 import { blockWithUndo, type ModeratedPlayer } from "./block-actions";
-import { reportPlayer } from "./moderation-api";
+import { sendReport, type ReportTarget } from "./moderation-api";
 import {
   moderationErrorKey,
   reportDetailsProblem,
@@ -29,6 +29,12 @@ export type PlayerActionsSheetProps = {
   onBlocked: (userId: string) => void;
   /** A block was taken back by its Undo. */
   onUnblocked: (userId: string) => void;
+  /**
+   * A report went through (also when the server already had it), with the
+   * id it named: the comment's or the game's for a `reportTarget`, the
+   * member's otherwise, so the screen can take the reported one off at once.
+   */
+  onReported?: (targetId: string) => void;
 };
 
 /**
@@ -57,18 +63,24 @@ const INITIAL_STATE: SheetState = {
 
 /**
  * Report or block another member: the sheet behind the "⋯" button on a
- * leaderboard row.
+ * leaderboard row, on a featured problem's author line, on another
+ * member's comment under an announcement, on another member's published
+ * game, and beside the name on a
+ * member's profile (which is where a notification about another member
+ * reaches it).
  *
  * @description
- * The app has no profile pages, so a leaderboard row is the only place a
- * member meets another, and the entry is a visible button on the row rather
- * than a tap or a long press on the whole row, so that a player and an App
- * Store reviewer find it without looking for it. The sheet, titled with the
+ * The entry is a visible button on each line where a member meets another,
+ * rather than a tap or a long press on the whole line (which opens the
+ * member's profile), so that a player and an App Store reviewer find it
+ * without looking for it. The sheet, titled with the
  * member's name, offers two rows:
  *
  * - **Report** turns the same sheet into a form: one of seven reasons (the
  *   web's), details that `other` requires, at most 1000 characters. It goes
- *   to `POST /reports` as `targetType: "user"`. Once sent (also when the
+ *   to `POST /reports` as `targetType: "user"`, or, opened from a comment
+ *   or a published game, naming that comment or game (the player's
+ *   `reportTarget`). Once sent (also when the
  *   server already had the report), the sheet thanks the player, says
  *   reports are reviewed within 24 hours, offers to block the member too,
  *   and links to the contact page in the browser, so the published contact
@@ -80,6 +92,16 @@ const INITIAL_STATE: SheetState = {
  *   "Blocked <name>." with Undo. A failure closes it too and shows the
  *   failure there, where a snackbar can be seen (under the sheet it could
  *   not). Unblocking for good is on the blocked members screen.
+ *
+ * A comment's "⋯" opens this same sheet rather than a sheet of its own, so
+ * the app has one way to report and to block: only what a report names
+ * changes. The comment is reported as the comment, so the moderators receive
+ * its text as the evidence and act on that post; Block stays on its author,
+ * since what the player wants gone is the person, not the one post. The
+ * sheet then says it reports the comment (its title, and a line under
+ * Report), and `onReported` lets the screen take the comment off at once.
+ * A published game's "⋯" works the same way: the report names the game
+ * (its title and description are the evidence), Block its author.
  *
  * Nothing in the sheet navigates within the app: the sheet closes itself
  * when its screen loses the focus, and on iOS a root-stack screen pushed
@@ -94,6 +116,7 @@ export function PlayerActionsSheet({
   onClose,
   onBlocked,
   onUnblocked,
+  onReported,
 }: PlayerActionsSheetProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -131,8 +154,12 @@ export function PlayerActionsSheet({
     // The error box goes as the attempt starts, so a repeated failure is
     // announced again when it comes back.
     update({ sending: true, reportError: null });
-    const result = await reportPlayer(
-      shown.userId,
+    const target: ReportTarget = shown.reportTarget ?? {
+      targetType: "user",
+      targetId: shown.userId,
+    };
+    const result = await sendReport(
+      target,
       reason,
       details.trim() || undefined,
     );
@@ -140,15 +167,21 @@ export function PlayerActionsSheet({
       update({ sending: false, reportError: moderationErrorKey(result.error) });
     } else {
       update({ sending: false, step: "sent" });
+      onReported?.(target.targetId);
     }
   };
 
   const name = shown?.name ?? "";
+  const reportsWhat = reportedThing(shown?.reportTarget);
   const title =
     state.step === "actions"
       ? name
       : state.step === "report"
-        ? t("moderation.report.title", { name })
+        ? reportsWhat === "comment"
+          ? t("moderation.report.commentTitle", { name })
+          : reportsWhat === "game"
+            ? t("sharedGames.detail.report.title", { name })
+            : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -185,6 +218,13 @@ export function PlayerActionsSheet({
         <ListSection>
           <ListRow
             title={t("moderation.report.action")}
+            subtitle={
+              reportsWhat === "comment"
+                ? t("moderation.report.commentDescription")
+                : reportsWhat === "game"
+                  ? t("sharedGames.detail.report.description")
+                  : undefined
+            }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}
             disabled={state.blocking}
@@ -237,6 +277,26 @@ export function PlayerActionsSheet({
       )}
     </BottomSheet>
   );
+}
+
+/**
+ * What the sheet says a report names. A comment under an announcement
+ * (`topic_post`) and a comment on a published game (`game_comment`) are one
+ * thing to the player, so both get the comment's title and line; they are
+ * two target types only because the server keeps them in different tables.
+ */
+function reportedThing(
+  target: ModeratedPlayer["reportTarget"],
+): "comment" | "game" | "user" {
+  switch (target?.targetType) {
+    case "topic_post":
+    case "game_comment":
+      return "comment";
+    case "game":
+      return "game";
+    case undefined:
+      return "user";
+  }
 }
 
 const styles = StyleSheet.create({

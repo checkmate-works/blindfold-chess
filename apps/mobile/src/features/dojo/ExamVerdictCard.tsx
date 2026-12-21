@@ -13,6 +13,7 @@ import type {
 
 import { Button } from "../../components";
 import { refreshAccount, useAuth } from "../../auth/use-auth";
+import { useLiveRegion } from "../../lib/live-region";
 import {
   borderRadius,
   fontSize,
@@ -137,12 +138,25 @@ export function ExamVerdictCard({
     onPassedChange?.(outcomePassed);
   }, [onPassedChange, outcomePassed]);
 
+  // The card is mounted with the result screen, right after the answer, so
+  // its first words ("Recording…") are news too; each state after that
+  // replaces them.
+  const cardRegion = useLiveRegion(
+    outcome === undefined
+      ? t("dojo.exam.recording")
+      : outcome.kind === "sendFailed"
+        ? t("dojo.exam.recordFailed")
+        : // dojo.exam.<verdict>: dojo.exam.problemPassed, dojo.exam.problemFailed, dojo.exam.passedUnrecorded
+          t(`dojo.exam.${examVerdict(outcome)}`),
+    { announceOnMount: true },
+  );
+
   if (outcome === undefined) {
     return (
       <View
         testID="exam-verdict"
         style={[styles.card, styles.row, { backgroundColor: colors.muted }]}
-        accessibilityLiveRegion="polite"
+        {...cardRegion}
       >
         <ActivityIndicator color={colors.primary} />
         <Text style={[styles.body, { color: colors.mutedForeground }]}>
@@ -157,7 +171,7 @@ export function ExamVerdictCard({
       <View
         testID="exam-verdict"
         style={[styles.card, { backgroundColor: colors.muted }]}
-        accessibilityLiveRegion="polite"
+        {...cardRegion}
       >
         <Text style={[styles.body, { color: feedbackColors.error }]}>
           {t("dojo.exam.recordFailed")}
@@ -184,7 +198,7 @@ export function ExamVerdictCard({
           styles.card,
           { backgroundColor: passed ? colors.successSoft : colors.muted },
         ]}
-        accessibilityLiveRegion="polite"
+        {...cardRegion}
       >
         <Ionicons
           name={passed ? "ribbon" : "refresh-circle-outline"}

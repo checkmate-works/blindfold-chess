@@ -10,7 +10,7 @@
  *
  * @flow
  * 1. A member files a report from the public site.
- * 2. The target appears here (and in the sidebar count) until a moderator
+ * 2. The target appears here (and as a notification on the bell) until a moderator
  *    removes it, resets the profile, bans the author, marks it handled or
  *    dismisses it on the detail page.
  */

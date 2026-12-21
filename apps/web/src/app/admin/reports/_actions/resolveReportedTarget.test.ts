@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   getLivePositionType: vi.fn(),
   deletePostAdmin: vi.fn(),
   deleteGameCommentAdmin: vi.fn(),
+  deleteGameAdmin: vi.fn(),
   deleteChunk: vi.fn(),
   deletePosition: vi.fn(),
   deletePuzzle: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock('../../positions/memory/_actions/deletePosition', () => ({
 vi.mock('../../positions/puzzle/_actions/deletePuzzle', () => ({
   deletePuzzle: mocks.deletePuzzle,
 }));
+vi.mock('./deleteGameAdmin', () => ({ deleteGameAdmin: mocks.deleteGameAdmin }));
 vi.mock('./deleteGameCommentAdmin', () => ({
   deleteGameCommentAdmin: mocks.deleteGameCommentAdmin,
 }));
@@ -75,6 +77,7 @@ beforeEach(() => {
   for (const action of [
     mocks.deletePostAdmin,
     mocks.deleteGameCommentAdmin,
+    mocks.deleteGameAdmin,
     mocks.deleteChunk,
     mocks.deletePosition,
     mocks.deletePuzzle,
@@ -180,6 +183,20 @@ describe('resolveReportedTarget: removal by content type', () => {
 
     expect(mocks.deletePosition).toHaveBeenCalledWith(TARGET_ID);
     expect(mocks.deletePuzzle).toHaveBeenCalledWith(TARGET_ID);
+  });
+
+  it('takes a reported published game down with the admin game delete, then closes the reports', async () => {
+    expect(await resolve('game', 'remove')).toEqual(ok);
+
+    expect(mocks.deleteGameAdmin).toHaveBeenCalledWith(TARGET_ID, REASON);
+    expectClosedAs('remove', 'game');
+  });
+
+  it('leaves the reports on a game open when it could not be taken down', async () => {
+    mocks.deleteGameAdmin.mockResolvedValue({ error: 'removalFailed' });
+
+    expect(await resolve('game', 'remove')).toEqual({ error: 'removalFailed' });
+    expect(mocks.recordReportResolution).not.toHaveBeenCalled();
   });
 
   it('rejects removing a position type that has no admin delete', async () => {

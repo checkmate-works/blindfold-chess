@@ -23,6 +23,7 @@ export * from './auth';
 export * from './posts';
 export * from './social';
 export * from './moderation';
+export * from './admin-notifications';
 export * from './notifications';
 export * from './rankings';
 export * from './openings';

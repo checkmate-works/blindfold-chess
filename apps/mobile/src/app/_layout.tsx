@@ -81,13 +81,14 @@ function RootLayoutContent() {
  * @description
  * - `(tabs)` — the bottom tabs, each a stack holding only its entry screen.
  * - Detail screens (each module's setup at `practice/<slug>`, the AI-game
- *   setup at `play/ai-game`, articles under `learn/`, the dojo's ranks,
- *   guides, exams and requirements) are pushed here, above the tabs, so the
- *   tab bar hides on them and one detail can be opened from any tab.
+ *   setup at `play/ai-game`, a saved or published game under `play/games/`
+ *   and `play/shared/`, articles under `learn/`, the dojo's ranks, guides,
+ *   exams and requirements) are pushed here, above the tabs, so the tab
+ *   bar hides on them and one detail can be opened from any tab.
  * - `learn/index` — the learn contents (the guides and articles by rank).
  *   Learn is not a tab: the contents are the dojo's "Learn" stage, so they
- *   are pushed here from the dojo tab's last row and from a rank's "Learn"
- *   cell, like any other detail.
+ *   are pushed here from the last row of a rank's screen and from a rank's
+ *   "Learn" cell, like any other detail.
  * - `(session)` — timed sessions, results and training runs, presented as a
  *   full-screen modal. It has no swipe to dismiss, so a timed run cannot be
  *   abandoned by an accidental edge swipe; its screens close it with
@@ -136,6 +137,14 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen
           name="play/games/[id]"
           options={{ title: t("gameHistory.detailTitle") }}
+        />
+        {/* Publish or edit, named by the screen once it reads its params. */}
+        <Stack.Screen name="play/games/publish" options={{ title: "" }} />
+        {/* A published game is titled with its own title once it loads. */}
+        <Stack.Screen name="play/shared/[id]" options={{ title: "" }} />
+        <Stack.Screen
+          name="play/shared/mine"
+          options={{ title: t("sharedGames.list.mine") }}
         />
         <Stack.Screen
           name="dojo/ranks/[slug]"
@@ -196,6 +205,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen
           name="leaderboard/[module]/[key]"
           options={{ title: "" }}
+        />
+        <Stack.Screen
+          name="members/[username]"
+          options={{ title: t("memberProfile.title") }}
         />
         <Stack.Screen
           name="blocked-players"

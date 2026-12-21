@@ -1,137 +1,542 @@
 import type {
+  MobileLeaderboardPlayer,
   MobileNotification,
+  MobileNotificationGroup,
   MobileNotificationPage,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, count, desc, eq, inArray } from 'drizzle-orm';
+import { MOBILE_NOTIFICATION_GROUPS } from '@blindfold-chess/features/mobile-api';
+import {
+  type SQL,
+  and,
+  count,
+  desc,
+  eq,
+  exists,
+  inArray,
+  isNotNull,
+  isNull,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import 'server-only';
 
-import { announcements, db, notifications } from '@/lib/db';
+import { announcements, db, gameComments, games, notifications, profiles } from '@/lib/db';
+import { ANNOUNCEMENT_COMMENT_TOPIC } from '@/lib/db/announcement-comments';
 import { publiclyVisibleAnnouncement } from '@/lib/db/announcements-visibility';
+import { GAME_COMMENT_LIKE_TARGET } from '@/lib/db/game-comments';
+import { GAME_LIKE_TARGET } from '@/lib/db/like-queries';
+import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { MEMBER_JOINED_LIKE_TARGET } from '@/lib/feed-items/member-joined';
+import { RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
+import { getBlockedUserIds } from '@/lib/moderation/block';
 import { resolvePagination } from '@/lib/pagination';
+import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
+import { gameCommentShownOnItsOwnSql } from './game-comments';
+import { shownToViewerSql } from './shared-games';
 
 /**
  * In-app notifications (サイト内通知) as the app sees them.
  *
  * @description
- * The app lists only `announcement` notifications, the ones an admin sends
- * by publishing an announcement with "send notification" on. That is an
- * allow-list on purpose: every other type the web lists is started by
- * another user (a follow, a like, a reply, a fork, an edit request), and the
- * app shows another member only by name on a challenge leaderboard row, the
- * one place that carries the reporting and blocking App Store Guideline 1.2
- * asks for; a notification from a member would be a second, unfiltered
- * place. A type added to the web later stays off the app until it is added
- * here. `rank_grant` is left out because the app already
- * announces a new rank with its own rank-up sheet, and `achievement_granted`
- * and the AI-review results lead to pages the app does not have.
+ * The app lists an allow-list of what the web's notification page lists, in
+ * groups the app asks for by name (`?kinds=`, `MOBILE_NOTIFICATION_GROUPS`);
+ * a request that names none gets `announcement` alone, which is all an app
+ * from before member notifications can draw. A type added to the web later
+ * stays off the app until it is added here.
  *
- * Of those, only a notification whose announcement is still public and
- * published is shown or counted: a members-only announcement has no page in
- * the app, and one unpublished or deleted since would open onto "not found".
- * Counting a row the app cannot show would hold the bell's dot lit with
- * nothing to clear it.
+ * - **`announcement`**: an announcement an admin published with "send
+ *   notification" on, shown only while it is still public and published: a
+ *   members-only announcement has no page in the app, and one unpublished or
+ *   deleted since would open onto "not found".
+ * - **`member`**: what another member did to the player, and only what the
+ *   app can open: a follow and a like on the player's arrival card (both open
+ *   the actor's profile), a like on their leaderboard rank-update card (opens
+ *   the board), a like on or a reply to their comment under a public
+ *   announcement (opens the announcement). A like on a post or a problem, a
+ *   fork, an edit request and the rest lead to pages the app does not have.
+ * - **`game`**: what another member did to the player's published game or
+ *   to their comment on one: a comment on their game, a reply to or a like
+ *   on their comment, and a like on the game itself ({@link gameKinds}).
+ *   Each opens the game, at the comment's move for a comment. Without these
+ *   a member who comments from the app would never learn of a reply. A
+ *   group of its own because an app from before game comments asks for
+ *   `member`, and would count rows it cannot draw.
  *
- * Marking read only ever touches these rows, never the web-only ones, so
- * the app does not silently clear what the player has yet to see on the web.
+ *   On top of the actor's conditions below, a `game` row is sent only while
+ *   what it opens is something the app would show the player: the game by
+ *   the rules of its page (`shownToViewerSql`), and the comment and its
+ *   parent each on its own merits (`gameCommentShownOnItsOwnSql`). Comments
+ *   further up a thread are not looked at, so a reply deep under a comment
+ *   the player cannot see can still be notified; it opens the game at that
+ *   move, where the reply is not drawn. The rows carry the ids and the move,
+ *   never the comment's text or the game's title.
+ *
+ * A member notification shows its actor the way a leaderboard row shows a
+ * player, under the same three conditions App Store Guideline 1.2 asks of
+ * every place the app shows another member: the actor can be named (a public
+ * profile with a username, and no suspension, so a ban takes them out of
+ * every player's bell at once), is not in a block relationship with the
+ * viewer either way, and is drawn with an avatar only once its check passed.
+ * The row's avatar opens the actor's profile, where Report and Block are. A
+ * row failing any condition is not sent rather than sent anonymous.
+ *
+ * `rank_grant` is left out because the app already announces a new rank with
+ * its own rank-up sheet, and `achievement_granted` and the AI-review results
+ * lead to pages the app does not have.
+ *
+ * The same predicate ({@link appNotifications}) chooses what is listed,
+ * counted and marked read: counting a row the app cannot show would hold the
+ * bell's dot lit with nothing to clear it, and marking one read would clear
+ * on the web what the player has yet to see there.
  */
 
 const PAGE_SIZE = 20;
 
-/** The app's rows of `userId`, joined to the announcement each opens. */
-function appNotifications(userId: string, ...conditions: SQL[]): SQL | undefined {
+/**
+ * The groups `param` (the `?kinds=` value) names, or `announcement` alone
+ * when it names none the server knows.
+ */
+export function parseNotificationGroups(param: string | null): MobileNotificationGroup[] {
+  const named = new Set((param ?? '').split(',').map((part) => part.trim()));
+  const groups = MOBILE_NOTIFICATION_GROUPS.filter((group) => named.has(group));
+  return groups.length > 0 ? groups : ['announcement'];
+}
+
+/** The `metadata` field `key` as text (`NULL` when absent). */
+function metadataText(key: string): SQL<string | null> {
+  return sql<string | null>`${notifications.metadata} ->> ${key}`;
+}
+
+/** There is a public, published announcement for which `condition` holds. */
+function publicAnnouncementWhere(condition: SQL): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(announcements)
+      .where(and(condition, publiclyVisibleAnnouncement()))
+  );
+}
+
+function announcementKind(): SQL {
+  return and(
+    eq(notifications.type, 'announcement'),
+    publicAnnouncementWhere(eq(announcements.id, notifications.targetId))
+  ) as SQL;
+}
+
+/** A like on, or a reply to, the player's comment under a public announcement. */
+function commentKind(): SQL {
+  return and(
+    inArray(notifications.type, ['like', 'reply']),
+    eq(notifications.targetType, 'topic_post'),
+    eq(metadataText('topicType'), ANNOUNCEMENT_COMMENT_TOPIC),
+    publicAnnouncementWhere(eq(announcements.slug, metadataText('topicKey')))
+  ) as SQL;
+}
+
+/** The actor can be named and is in no block relationship with the viewer. */
+function nameableActor(blockedIds: readonly string[]): SQL {
+  return and(
+    // The actor's profile is joined through `presentableProfileJoinOn`, so a
+    // private or deleted actor has no username here.
+    isNotNull(profiles.username),
+    isNull(profiles.bannedAt),
+    blockedIds.length > 0 ? notInArray(notifications.actorId, [...blockedIds]) : undefined
+  ) as SQL;
+}
+
+/**
+ * The notified comment's row in the `game` kinds' subquery. Aliased so that
+ * the subqueries inside it, which read `game_comments` and `profiles` under
+ * their own names, cannot be confused with it.
+ */
+const notifiedComment = alias(gameComments, 'notified_comment');
+
+/**
+ * There is a game `gameId` names that `userId` may be shown by the rules of
+ * its page. Its own `profiles` join (the game's author) shadows the outer
+ * one (the actor's) inside the subquery.
+ */
+function shownGameWhere(
+  userId: string,
+  blockedIds: readonly string[],
+  gameId: SQL | typeof games.id | typeof notifiedComment.gameId
+): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(games)
+      .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
+      .where(and(eq(games.id, gameId), shownToViewerSql(userId, blockedIds, 'any')))
+  );
+}
+
+/** There is a comment `commentId` names that `userId` may be shown on its own merits. */
+function commentShownOnItsOwnWhere(
+  userId: string,
+  blockedIds: readonly string[],
+  commentId: typeof notifiedComment.id | typeof notifiedComment.parentId
+): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(gameComments)
+      .leftJoin(profiles, presentableProfileJoinOn(gameComments.authorId))
+      .where(and(eq(gameComments.id, commentId), gameCommentShownOnItsOwnSql(userId, blockedIds)))
+  );
+}
+
+/**
+ * A comment on, a reply under or a like on a game comment, while the game
+ * and the comment (with its parent) are ones the app would show `userId`.
+ */
+function gameCommentKind(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
+    eq(notifications.targetType, GAME_COMMENT_LIKE_TARGET),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(notifiedComment)
+        .where(
+          and(
+            eq(notifiedComment.id, notifications.targetId),
+            commentShownOnItsOwnWhere(userId, blockedIds, notifiedComment.id),
+            or(
+              isNull(notifiedComment.parentId),
+              commentShownOnItsOwnWhere(userId, blockedIds, notifiedComment.parentId)
+            ),
+            shownGameWhere(userId, blockedIds, notifiedComment.gameId)
+          )
+        )
+    )
+  ) as SQL;
+}
+
+/** A like on the player's published game, while the app would show them the game. */
+function gameLikeKind(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    eq(notifications.type, 'like'),
+    eq(notifications.targetType, GAME_LIKE_TARGET),
+    shownGameWhere(userId, blockedIds, sql`${notifications.targetId}`)
+  ) as SQL;
+}
+
+function gameKinds(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    nameableActor(blockedIds),
+    or(gameCommentKind(userId, blockedIds), gameLikeKind(userId, blockedIds))
+  ) as SQL;
+}
+
+function memberKinds(blockedIds: readonly string[]): SQL {
+  return and(
+    nameableActor(blockedIds),
+    or(
+      eq(notifications.type, 'follow'),
+      and(eq(notifications.type, 'like'), eq(notifications.targetType, MEMBER_JOINED_LIKE_TARGET)),
+      and(
+        eq(notifications.type, 'like'),
+        eq(notifications.targetType, RANK_UPDATE_LIKE_TARGET),
+        inArray(metadataText('menuType'), [...CHALLENGE_MENU_TYPES]),
+        isNotNull(metadataText('leaderboardKey'))
+      ),
+      commentKind()
+    )
+  ) as SQL;
+}
+
+/**
+ * The rows of `userId` the app shows for `groups`. The query must join the
+ * actor's profile with `presentableProfileJoinOn(notifications.actorId)`.
+ */
+export function appNotifications(
+  userId: string,
+  groups: readonly MobileNotificationGroup[],
+  blockedIds: readonly string[],
+  ...conditions: SQL[]
+): SQL | undefined {
   return and(
     eq(notifications.userId, userId),
-    eq(notifications.type, 'announcement'),
-    publiclyVisibleAnnouncement(),
+    or(
+      groups.includes('announcement') ? announcementKind() : undefined,
+      groups.includes('member') ? memberKinds(blockedIds) : undefined,
+      groups.includes('game') ? gameKinds(userId, blockedIds) : undefined
+    ),
     ...conditions
   );
+}
+
+/** The groups whose rows name another member as their actor. */
+const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = ['member', 'game'];
+
+/** The viewer's blocks, read only when they can change the answer. */
+function readBlockedIds(
+  userId: string,
+  groups: readonly MobileNotificationGroup[]
+): Promise<string[]> {
+  return groups.some((group) => GROUPS_WITH_AN_ACTOR.includes(group))
+    ? getBlockedUserIds(userId)
+    : Promise.resolve([]);
 }
 
 async function countAppNotifications(where: SQL | undefined): Promise<number> {
   const [row] = await db
     .select({ count: count() })
     .from(notifications)
-    .innerJoin(announcements, eq(announcements.id, notifications.targetId))
+    .leftJoin(profiles, presentableProfileJoinOn(notifications.actorId))
     .where(where);
   return row?.count ?? 0;
 }
 
-/** How many of the app's notifications `userId` has not read. */
-export function getMobileUnreadNotificationCount(userId: string): Promise<number> {
-  return countAppNotifications(appNotifications(userId, eq(notifications.isRead, false)));
+/** How many of the app's notifications in `groups` `userId` has not read. */
+export async function getMobileUnreadNotificationCount(
+  userId: string,
+  groups: readonly MobileNotificationGroup[] = ['announcement']
+): Promise<number> {
+  const blockedIds = await readBlockedIds(userId, groups);
+  return countAppNotifications(
+    appNotifications(userId, groups, blockedIds, eq(notifications.isRead, false))
+  );
+}
+
+/** One notification row as the list query reads it. */
+export type MobileNotificationRow = {
+  id: string;
+  type: string;
+  targetType: string | null;
+  metadata: unknown;
+  createdAt: Date;
+  isRead: boolean;
+  /** The slug of an `announcement` row's announcement. */
+  announcementSlug: string | null;
+  /** That announcement's title as it was sent, the fallback for its locale's. */
+  announcementTitle: string | null;
+  /** The notified row's id: the comment of a `game_comment` row, the game of a `game` like. */
+  targetId: string | null;
+  /** The game of a `game_comment` row's comment, read from the comment itself. */
+  commentGameId: string | null;
+  /** The move of a `game_comment` row's comment; `null` also for the game as a whole. */
+  commentPly: number | null;
+  actorId: string | null;
+  actorUsername: string | null;
+  actorDisplayName: string | null;
+  actorAvatarUrl: string | null;
+};
+
+function readString(metadata: unknown, key: string): string | null {
+  if (typeof metadata !== 'object' || metadata === null) return null;
+  const value = (metadata as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : null;
 }
 
 /**
- * One page of the app's notifications, newest first, each titled in
- * `locale` where the announcement has that translation (the announcement
- * list's rule), else with the title it was sent under.
+ * The slug of the announcement `row` opens, before its title is looked up:
+ * the notified announcement's, or the one a comment row's comment is under.
+ */
+export function announcementSlugOf(row: MobileNotificationRow): string | null {
+  if (row.type === 'announcement') return row.announcementSlug;
+  if (row.targetType === 'topic_post') return readString(row.metadata, 'topicKey');
+  return null;
+}
+
+/**
+ * `row` as the app is sent it, built field by field so that no column the
+ * row carries beyond its kind's reaches the wire; `undefined` for a row the
+ * query should not have let through (a defence, not a rule: the rules are
+ * {@link appNotifications}). `titles` maps a slug to its title in the
+ * reader's locale.
+ */
+export function toMobileNotification(
+  row: MobileNotificationRow,
+  titles: ReadonlyMap<string, string>
+): MobileNotification | undefined {
+  const base = { id: row.id, createdAt: row.createdAt.toISOString(), read: row.isRead };
+  if (row.type === 'announcement') {
+    const slug = row.announcementSlug;
+    const title = slug === null ? undefined : (titles.get(slug) ?? row.announcementTitle);
+    if (slug === null || !title) return undefined;
+    return { ...base, kind: 'announcement', slug, title };
+  }
+  if (row.actorId === null || row.actorUsername === null) return undefined;
+  const actor: MobileLeaderboardPlayer = {
+    userId: row.actorId,
+    username: row.actorUsername,
+    displayName: row.actorDisplayName,
+    avatarUrl: row.actorAvatarUrl,
+  };
+  if (row.type === 'follow') return { ...base, kind: 'follow', actor };
+  if (row.type === 'like' && row.targetType === MEMBER_JOINED_LIKE_TARGET) {
+    return { ...base, kind: 'joinLike', actor };
+  }
+  if (row.type === 'like' && row.targetType === RANK_UPDATE_LIKE_TARGET) {
+    const menuType = readString(row.metadata, 'menuType');
+    const leaderboardKey = readString(row.metadata, 'leaderboardKey');
+    if (menuType === null || leaderboardKey === null) return undefined;
+    return { ...base, kind: 'rankUpdateLike', actor, module: menuType, leaderboardKey };
+  }
+  if ((row.type === 'like' || row.type === 'reply') && row.targetType === 'topic_post') {
+    const slug = announcementSlugOf(row);
+    const title = slug === null ? undefined : titles.get(slug);
+    if (slug === null || !title) return undefined;
+    return {
+      ...base,
+      kind: row.type === 'like' ? 'commentLike' : 'commentReply',
+      actor,
+      slug,
+      title,
+    };
+  }
+  if (row.targetType === GAME_COMMENT_LIKE_TARGET) {
+    const kind = GAME_COMMENT_KINDS[row.type];
+    if (kind === undefined || row.targetId === null || row.commentGameId === null) {
+      return undefined;
+    }
+    return {
+      ...base,
+      kind,
+      actor,
+      gameId: row.commentGameId,
+      commentId: row.targetId,
+      ply: row.commentPly,
+    };
+  }
+  if (row.type === 'like' && row.targetType === GAME_LIKE_TARGET && row.targetId !== null) {
+    return { ...base, kind: 'gameLike', actor, gameId: row.targetId };
+  }
+  return undefined;
+}
+
+/** The app's kind for each notification type on a game comment. */
+const GAME_COMMENT_KINDS: Readonly<
+  Record<string, 'gameComment' | 'gameCommentReply' | 'gameCommentLike' | undefined>
+> = {
+  new_comment_on_topic: 'gameComment',
+  reply: 'gameCommentReply',
+  like: 'gameCommentLike',
+};
+
+/**
+ * One page of the app's notifications in `groups`, newest first, each
+ * announcement titled in `locale` where it has that translation (the
+ * announcement list's rule), else with the title it was sent under.
+ *
+ * A failed read of the viewer's blocks is thrown, not degraded, as on the
+ * leaderboard: an answer that could not apply them would name a member the
+ * viewer blocked.
  */
 export async function listMobileNotifications(
   userId: string,
   locale: string,
-  page: number
+  page: number,
+  groups: readonly MobileNotificationGroup[] = ['announcement']
 ): Promise<MobileNotificationPage> {
+  const blockedIds = await readBlockedIds(userId, groups);
+  const where = appNotifications(userId, groups, blockedIds);
   const [total, unreadCount] = await Promise.all([
-    countAppNotifications(appNotifications(userId)),
-    getMobileUnreadNotificationCount(userId),
+    countAppNotifications(where),
+    countAppNotifications(
+      appNotifications(userId, groups, blockedIds, eq(notifications.isRead, false))
+    ),
   ]);
   const { currentPage, totalPages, offset } = resolvePagination(page, total, PAGE_SIZE);
-  const rows = await db
+  const rows: MobileNotificationRow[] = await db
     .select({
       id: notifications.id,
-      slug: announcements.slug,
-      title: announcements.title,
+      type: notifications.type,
+      targetType: notifications.targetType,
+      metadata: notifications.metadata,
       createdAt: notifications.createdAt,
       isRead: notifications.isRead,
+      announcementSlug: sql<
+        string | null
+      >`case when ${notifications.type} = 'announcement' then (select a.slug from announcements a where a.id = ${notifications.targetId}) end`,
+      announcementTitle: sql<
+        string | null
+      >`case when ${notifications.type} = 'announcement' then (select a.title from announcements a where a.id = ${notifications.targetId}) end`,
+      targetId: notifications.targetId,
+      commentGameId: sql<
+        string | null
+      >`case when ${notifications.targetType} = ${GAME_COMMENT_LIKE_TARGET} then (select gc.game_id from game_comments gc where gc.id = ${notifications.targetId}) end`,
+      commentPly: sql<
+        number | null
+      >`case when ${notifications.targetType} = ${GAME_COMMENT_LIKE_TARGET} then (select gc.ply from game_comments gc where gc.id = ${notifications.targetId}) end`,
+      actorId: profiles.id,
+      actorUsername: profiles.username,
+      actorDisplayName: profiles.displayName,
+      actorAvatarUrl: checkedAvatarUrlOrNull(),
     })
     .from(notifications)
-    .innerJoin(announcements, eq(announcements.id, notifications.targetId))
-    .where(appNotifications(userId))
+    .leftJoin(profiles, presentableProfileJoinOn(notifications.actorId))
+    .where(where)
     .orderBy(desc(notifications.createdAt), desc(notifications.id))
     .limit(PAGE_SIZE)
     .offset(offset);
-  const titles = await getMobileAnnouncementTitles(
-    rows.map((row) => row.slug),
-    locale
-  );
-  const items = rows.map((row): MobileNotification => ({
-    id: row.id,
-    kind: 'announcement',
-    slug: row.slug,
-    title: titles.get(row.slug) ?? row.title,
-    createdAt: row.createdAt.toISOString(),
-    read: row.isRead,
-  }));
+  const slugs = [
+    ...new Set(rows.map(announcementSlugOf).filter((slug): slug is string => slug !== null)),
+  ];
+  const titles = await getMobileAnnouncementTitles(slugs, locale);
+  const items = rows.flatMap((row) => toMobileNotification(row, titles) ?? []);
   return { items, page: currentPage, totalPages: Math.max(1, totalPages), unreadCount };
 }
 
+/** What a mark-read request names. */
+export type MobileNotificationReadTarget = { slug: string } | { id: string } | 'all';
+
 /**
- * Marks read `userId`'s notifications of the announcement `slug` (any of its
- * locale variants), or with `'all'` every notification the app shows them.
+ * Marks read `userId`'s notifications named by `which`, among the ones the
+ * app shows for `groups`:
  *
- * The app calls this with the slug when the announcement is opened, from a
- * notification or from the announcement list alike, so a notice already read
- * through home does not wait in the bell.
+ * - `{ slug }`: the notifications of the announcement `slug` (any of its
+ *   locale variants). The app sends it when the announcement is opened,
+ *   from a notification or from the announcement list alike, so a notice
+ *   already read through home does not wait in the bell.
+ * - `{ id }`: the one notification, which the app sends when a member
+ *   notification is opened.
+ * - `'all'`: every notification the app shows for `groups`.
  */
 export async function markMobileNotificationsRead(
   userId: string,
-  which: { slug: string } | 'all'
+  which: MobileNotificationReadTarget,
+  groups: readonly MobileNotificationGroup[] = ['announcement']
 ): Promise<void> {
-  const targets = db
-    .select({ id: announcements.id })
-    .from(announcements)
-    .where(which === 'all' ? publiclyVisibleAnnouncement() : eq(announcements.slug, which.slug));
+  const blockedIds = await readBlockedIds(userId, groups);
+  const named =
+    which === 'all'
+      ? undefined
+      : 'id' in which
+        ? eq(notifications.id, which.id)
+        : and(
+            eq(notifications.type, 'announcement'),
+            inArray(
+              notifications.targetId,
+              db
+                .select({ id: announcements.id })
+                .from(announcements)
+                .where(eq(announcements.slug, which.slug))
+            )
+          );
+  // UPDATE cannot join, so the shown rows are chosen by id in a subquery
+  // that joins the actor's profile the way the list does.
+  const shown = db
+    .select({ id: notifications.id })
+    .from(notifications)
+    .leftJoin(profiles, presentableProfileJoinOn(notifications.actorId))
+    .where(
+      appNotifications(
+        userId,
+        groups,
+        blockedIds,
+        eq(notifications.isRead, false),
+        ...(named ? [named] : [])
+      )
+    );
   await db
     .update(notifications)
     .set({ isRead: true })
-    .where(
-      and(
-        eq(notifications.userId, userId),
-        eq(notifications.type, 'announcement'),
-        eq(notifications.isRead, false),
-        inArray(notifications.targetId, targets)
-      )
-    );
+    .where(and(eq(notifications.userId, userId), inArray(notifications.id, shown)));
 }

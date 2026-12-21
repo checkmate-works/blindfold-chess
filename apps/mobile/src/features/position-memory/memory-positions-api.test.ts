@@ -51,6 +51,12 @@ describe("fetchMemoryPosition", () => {
     });
   });
 
+  it("keeps the like count the page carries", async () => {
+    const position = { ...summary, description: null, likeCount: 0 };
+    api.mockResolvedValue(json(position));
+    await expect(fetchMemoryPosition("m1")).resolves.toEqual(position);
+  });
+
   it("is notFound on a 404 and failed on a body without the fields", async () => {
     api.mockResolvedValueOnce(json({ error: "notFound" }, 404));
     await expect(fetchMemoryPosition("m1")).resolves.toBe("notFound");

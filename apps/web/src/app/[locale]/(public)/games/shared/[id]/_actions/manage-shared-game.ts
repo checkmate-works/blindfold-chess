@@ -1,9 +1,13 @@
 'use server';
 
+import { after } from 'next/server';
+
 import { getOptionalUser } from '@/lib/auth';
+import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { softDeleteSharedGame, updateSharedGameFields } from '@/lib/db/games-write';
 import { MAX_DESCRIPTION_LENGTH, isValidGameTitle } from '@/lib/games/publish-constants';
+import { findObjectionableGameText } from '@/lib/games/publish-game-for-author';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { handleServerActionError } from '@/lib/server-action-error';
@@ -59,7 +63,9 @@ export async function deleteSharedGameAction(
  *
  * The title and description are text other members read, so a signed-in
  * caller must have accepted the current terms. An account-less owner explicitly accepts the
- * displayed version, recorded on the private manage-token row.
+ * displayed version, recorded on the private manage-token row. For the same
+ * reason they are held to the block list publishing applies, so editing is no
+ * way around it.
  */
 export async function updateSharedGameAction(
   input: UpdateSharedGameInput
@@ -85,6 +91,9 @@ export async function updateSharedGameAction(
       description = trimmed.length > 0 ? trimmed : null;
     }
 
+    const objectionable = findObjectionableGameText({ title, description });
+    if (objectionable) return { success: false, error: objectionable };
+
     const userId = await currentUserId();
     if (userId !== null) {
       const termsError = await requireCurrentTermsAcceptance(userId);
@@ -105,6 +114,7 @@ export async function updateSharedGameAction(
       { title, description },
       userId === null ? CURRENT_TERMS_VERSION : undefined
     );
+    after(() => checkGameTextNow(gameId));
     return { success: true };
   } catch (error) {
     return handleServerActionError(error, '[updateSharedGameAction]');

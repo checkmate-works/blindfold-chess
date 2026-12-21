@@ -943,24 +943,16 @@
   },
   "learn": {
     "title": "チェスを学ぶ",
-    "description": "チェスの理解を深めるための教育記事とガイド",
-    "practiceYourSkills": "関連する練習メニュー",
-    "relatedLearning": "学習する",
-    "articlesTitle": "記事一覧",
-    "relatedArticles": "関連記事",
-    "browseByCategory": "カテゴリーから探す",
-    "articleCount": "{count}件の記事",
-    "categories": {
-      "piece-movement": "駒の動き",
-      "coordinates": "座標",
-      "notation": "記法",
-      "memory": "記憶",
-      "practice": "練習",
-      "moves": "駒の動き",
-      "visualization": "ビジュアライゼーション"
-    },
-    "categoryTitle": "{category}の記事",
-    "articleNotFound": "記事が見つかりません"
+    "practiceThis": "この記事で練習",
+    "articleNotFound": "記事が見つかりません",
+    "previousArticle": "前の記事",
+    "nextArticle": "次の記事",
+    "toContents": "学ぶの目次へ",
+    "contentsTitle": "目次",
+    "guide": "教本",
+    "guidePagesRead": "{total}ページ中{done}ページ読了",
+    "guideRead": "読了",
+    "columns": "コラム"
   },
   "practice": {
     "keyboard": {
@@ -970,20 +962,11 @@
     "title": "練習",
     "filter": {
       "all": "すべて",
-      "label": "レベルで絞り込む"
+      "label": "段級位で絞り込む"
     },
-    "modulesTitle": "練習メニュー一覧",
-    "levelBeginner": "初級",
-    "levelIntermediate": "中級",
-    "levelAdvanced": "上級",
-    "levelExpert": "エキスパート",
-    "levelIntroduction": "入門",
-    "viewLeaderboard": "ランキングを見る",
-    "viewDojo": "道場を見る",
-    "related": "関連",
     "relatedPractice": {
       "title": "同じレベルの練習",
-      "viewAll": "{level}の練習をすべて見る"
+      "viewAll": "練習をすべて見る"
     },
     "tryAgain": "もう一度行う",
     "changeSettings": "設定を変更する",
@@ -1275,6 +1258,7 @@
       "clickSquare": "このマスをクリック",
       "whiteToMove": "白番",
       "blackToMove": "黒番",
+      "showStartingPosition": "初期配置を表示",
       "wrong": "不正解",
       "timeRemaining": "残り時間",
       "finished": "クイズ完了！",
@@ -2234,7 +2218,22 @@
         "profileRequired": "パズルを作成するにはユーザー名の設定が必要です",
         "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。"
       }
-    }
+    },
+    "challengeSection": "チャレンジ",
+    "freePlaySection": "フリープレイ",
+    "details": "詳しく見る",
+    "tried": "挑戦済み",
+    "triedCount": "挑戦済み {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "{rank}の案内を見る",
+      "openRank": "この級の詳細を見る"
+    },
+    "modulesTitle": "練習メニュー一覧",
+    "levelBeginner": "初級",
+    "levelIntermediate": "中級",
+    "levelAdvanced": "上級",
+    "levelExpert": "エキスパート",
+    "levelIntroduction": "入門"
   },
   "home": {
     "pageTitle": "最新のアクティビティ",
@@ -2772,7 +2771,8 @@
       "submitting": "公開中…",
       "errors": {
         "rateLimited": "公開の回数が多すぎます。しばらくしてから再度お試しください。",
-        "generic": "公開できませんでした。もう一度お試しください。"
+        "generic": "公開できませんでした。もう一度お試しください。",
+        "inappropriate": "使用できない表現が含まれています。内容を修正してもう一度お試しください。"
       }
     },
     "comments": {
@@ -3963,6 +3963,7 @@
   "onboardingWizard": {
     "pageTitle": "オンボーディング",
     "saveError": "保存に失敗しました。もう一度お試しください。",
+    "bioInappropriate": "自己紹介に使用できない言葉が含まれています。",
     "nav": {
       "back": "戻る",
       "next": "次へ",
@@ -4331,6 +4332,7 @@
     "bioLabel": "自己紹介文",
     "bioPlaceholder": "自己紹介を入力してください...",
     "bioMaxLength": "自己紹介は500文字以内で入力してください。",
+    "bioInappropriate": "自己紹介に使用できない言葉が含まれています。",
     "countryLabel": "国",
     "countryPlaceholder": "国を選択",
     "countrySearch": "国名で検索...",
@@ -4340,6 +4342,7 @@
     "flairLabel": "称号",
     "flairPlaceholder": "絵文字を選択",
     "flairClear": "称号をクリア",
+    "flairNotAllowed": "この称号は使用できません。別の絵文字を選んでください。",
     "fideIdLabel": "FIDE ID",
     "fideIdPlaceholder": "例: 12345678",
     "chesscomUsernameLabel": "Chess.com ユーザー名",
@@ -4401,12 +4404,36 @@
       "past7days": "過去7日",
       "past28days": "過去28日",
       "past90days": "過去90日",
-      "newUsersPeriodTotal": "新規ユーザー数（期間合計）",
-      "ugcPostsPeriodTotal": "UGC投稿数（期間合計）",
-      "dailyTrends": "日別推移",
       "newUsers": "新規ユーザー",
       "ugcPosts": "UGC投稿",
       "noData": "選択期間のデータがありません。",
+      "likes": "いいね",
+      "activePosters": "アクティブ投稿者",
+      "perDaySuffix": "/ 日",
+      "perDayTitle": "{metric}（日別）",
+      "comparedWith": "比較対象の前期間: {from} – {to}",
+      "thisPeriod": "今期間",
+      "previousPeriod": "前期間",
+      "noComparison": "前期間のデータがありません",
+      "ugcBySource": "UGC投稿（ソース別）",
+      "sourceNames": {
+        "topic_posts": "トピック投稿",
+        "positions": "局面",
+        "chunks": "チャンク",
+        "games": "対局",
+        "repertoires": "レパートリー",
+        "repertoire_lines": "レパートリーのライン"
+      },
+      "fullBreakdown": "KPIの内訳をすべて見る",
+      "breakdownTitle": "KPI内訳",
+      "needsAttention": "要対応",
+      "openReports": "未対応の通報",
+      "flaggedAvatars": "フラグ付きアバター",
+      "flaggedPosts": "フラグ付き投稿",
+      "allTime": "累計",
+      "totalUsers": "ユーザー",
+      "totalUgcPosts": "UGC投稿",
+      "activeSupporters": "アクティブなサポーター",
       "summaryTable": {
         "title": "KPIサマリー",
         "category": "カテゴリ",
@@ -4850,6 +4877,12 @@
     "reports": {
       "navLabel": "Reports"
     },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "contentChecks": {
+      "navLabel": "Content checks"
+    },
     "announcements": "Announcements",
     "announcementsTable": {
       "title": "Announcements",
@@ -4925,7 +4958,38 @@
         "publishedConfirmTitle": "保存の確認",
         "publishedConfirmMessage": "このお知らせは公開状態です。修正が即座に反映されますがよろしいですか？",
         "publishedConfirmConfirm": "保存する",
-        "publishedConfirmCancel": "キャンセル"
+        "publishedConfirmCancel": "キャンセル",
+        "editor": {
+          "toolbar": "書式",
+          "heading": "見出し",
+          "headingPlaceholder": "見出し",
+          "bold": "太字",
+          "boldPlaceholder": "太字",
+          "link": "リンク",
+          "linkPlaceholder": "リンクの文字",
+          "list": "箇条書き",
+          "listPlaceholder": "項目",
+          "image": "画像",
+          "write": "編集",
+          "livePreview": "プレビュー",
+          "previewEmpty": "まだプレビューする内容がありません。",
+          "previewError": "この書き方では表示できません:",
+          "imageDialogTitle": "画像を挿入",
+          "imageLibrary": "サイトの画像",
+          "imagePath": "またはパスか URL",
+          "imagePathPlaceholder": "/images/… または https://…",
+          "imageAdd": "追加",
+          "imageSelected": "選択中",
+          "imageNoneSelected": "上から画像を選ぶか、パスを追加してください。",
+          "imageAlt": "代替テキスト",
+          "imageAltPlaceholder": "画像の内容",
+          "imageRemove": "削除",
+          "imagePhoneFrame": "スマホ枠で表示する",
+          "imagePhoneFrameHint": "縦長のアプリのスクリーンショット向けです。16:9 の枠に収めず、縦長のまま表示します。枠付きの画像が 2〜3 枚あれば横に並びます。",
+          "imageMarkdown": "挿入する Markdown",
+          "imageInsert": "挿入",
+          "imageCancel": "キャンセル"
+        }
       },
       "likes": "累計いいね数",
       "firstPublished": "初回公開日（UTC）",
@@ -6009,9 +6073,9 @@
     "moduleLabel": "練習モジュール",
     "settingLabel": "設定",
     "period": {
-      "all-time": "総合",
-      "weekly": "週間",
-      "monthly": "月間"
+      "all-time": "全期間",
+      "weekly": "今週",
+      "monthly": "今月"
     },
     "module": {
       "coordinate_quiz": "座標クイズ",
@@ -6050,15 +6114,17 @@
       "rank": "順位",
       "player": "プレイヤー",
       "score": "スコア",
-      "miss": "ミス"
+      "miss": "ミス",
+      "actions": "操作"
     },
     "emptyState": "まだスコアが記録されていません。最初の記録を作りましょう！",
-    "yourRank": "あなた",
+    "yourRow": "あなたの順位",
+    "incorrect": "{count} 問ミス",
     "hiddenNotice": "プライバシー設定により、ランキングに表示されていません。",
     "optOutLink": "順位を非表示にする",
-    "moduleFilterLabel": "モジュールフィルター",
+    "moduleFilterLabel": "練習で絞り込む",
     "moduleFilter": {
-      "all": "全",
+      "all": "すべて",
       "coordinate_quiz": "座標クイズ",
       "legal_moves": "合法手",
       "square_colors": "マスの色",
@@ -6066,37 +6132,11 @@
       "board_symmetry": "ボードの対称性",
       "route_planner": "ルートプランナー"
     },
-    "scoreLeaderboardSection": "スコアランキング",
     "rankLabel": "あなたの順位: 第{rank}位",
     "notRanked": "ランク外",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "座標クイズ — 白",
-        "black": "座標クイズ — 黒",
-        "random": "座標クイズ — ランダム"
-      },
-      "legal_moves": {
-        "king": "合法手 — キング",
-        "queen": "合法手 — クイーン",
-        "rook": "合法手 — ルーク",
-        "bishop": "合法手 — ビショップ",
-        "knight": "合法手 — ナイト",
-        "random": "合法手 — ランダム"
-      },
-      "square_colors": {
-        "default": "マスの色"
-      },
-      "diagonal_quiz": {
-        "default": "ダイアゴナルクイズ"
-      },
-      "board_symmetry": {
-        "default": "ボードの対称性"
-      },
-      "route_planner": {
-        "knight": "ルートプランナー — ナイト",
-        "bishop": "ルートプランナー — ビショップ"
-      }
-    },
+    "rankValue": "{rank}位",
+    "noRank": "—",
+    "listNote": "ランキングをタップすると、全プレイヤーの順位を表示します。",
     "tryChallenge": "この種目にチャレンジ",
     "backToList": "ランキング一覧へ戻る",
     "viewMore": "ランキングをもっと見る",
@@ -6107,9 +6147,19 @@
       "description": "無料アカウントを作成して、スコアを記録し他のプレイヤーと競い合いましょう。",
       "cta": "無料登録"
     },
-    "tabs": {
-      "score": "スコア",
-      "exp": "Exp"
+    "playerActions": {
+      "open": "{name} を通報・ブロック",
+      "report": "通報する",
+      "block": "ブロックする",
+      "blockDescription": "お互いが相手に表示されなくなります（ランキング、フィード、プロフィール）。フォローや通知もできなくなります。",
+      "blocked": "{name} をブロックしました。",
+      "undo": "元に戻す",
+      "close": "閉じる",
+      "errors": {
+        "userNotFound": "このユーザーは既に表示されていません。",
+        "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。",
+        "generic": "エラーが発生しました。もう一度お試しください。"
+      }
     }
   },
   "expLeaderboard": {
@@ -6451,14 +6501,31 @@
   },
   "dojo": {
     "pageTitle": "道場",
-    "currentRankTitle": "現在のランク",
-    "nextRankTitle": "次のランク",
-    "nextRankRequirementsComingSoon": "条件は近日公開",
+    "currentRank": "現在の段級位",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}（{total}段階中{done}段階）",
+    "signInNote": "段級位を記録するにはアカウントが必要です。",
+    "signInLink": "ログイン",
+    "nextGoal": "次の目標",
+    "status": {
+      "achieved": "取得済み",
+      "next": "次の目標",
+      "locked": "未取得"
+    },
+    "stages": {
+      "learn": "学ぶ",
+      "practice": "練習する",
+      "exam": "試験"
+    },
+    "stageExamPassed": "合格",
+    "stageExamNotPassed": "未合格",
+    "requirementsTitle": "昇級条件",
+    "met": "達成済み",
+    "bestOfRequired": "最高 {best} / 必要 {required}",
+    "challengeHint": "チャレンジモードで挑戦する",
+    "examHint": "課題に挑戦する",
+    "journeyTitle": "黒帯への道",
     "allAchieved": "すべてのランクを達成しました",
-    "viewAllRanks": "段級位一覧を見る",
-    "viewAllPractices": "練習一覧を見る",
-    "startAiGame": "AI対局を始める",
-    "viewAllGuides": "教本を全て見る",
     "curriculum": {
       "title": "教本",
       "achieved": "達成済み",
@@ -6473,13 +6540,21 @@
     },
     "help": {
       "label": "ヘルプ",
-      "overview": {
-        "title": "道場(Dojo)",
-        "description": "ランクアップを繰り返し、黒帯まで到達すると低いレートの AI に目隠しチェスで勝てる実力がつくようカリキュラムが組まれています。"
+      "ladder": {
+        "title": "段級位",
+        "description": "道場では、無級から初段（黒帯）まで、段級位を一つずつ取得していきます。いちばん上の帯の並びが、今いる位置です。"
       },
-      "viewAllRanks": {
-        "title": "段級位一覧",
-        "description": "各ランクの合格条件や教本などはここから確認できます。"
+      "goal": {
+        "title": "次の目標",
+        "description": "次に目指す段級位と、その進み具合です。「学ぶ」「練習する」「試験」の順に進めます。それぞれを選ぶと、その段階の一覧が開きます。"
+      },
+      "requirements": {
+        "title": "昇級条件",
+        "description": "昇級に必要な条件の一覧です。行を選ぶと、その条件を満たすための練習や課題が開きます。すべて満たすと昇級します。"
+      },
+      "journey": {
+        "title": "黒帯への道",
+        "description": "すべての段級位の一覧です。行を選ぶと、その段級位で学ぶ内容と昇級条件を確認できます。"
       }
     },
     "backToDojo": "道場に戻る"
@@ -6991,7 +7066,8 @@
       "game_comment": "対局へのコメント",
       "user": "ユーザーのプロフィール",
       "chunk": "チャンク",
-      "position": "問題・局面"
+      "position": "問題・局面",
+      "game": "公開対局（題名と説明）"
     },
     "preview": {
       "empty": "（本文なし）"

@@ -1,8 +1,6 @@
 import type { MobileDojoResponse } from '@blindfold-chess/features/dojo-journey';
-import { eq } from 'drizzle-orm';
 
-import { db } from '@/lib/db';
-import { challengeBestScores } from '@/lib/db/schema';
+import { getChallengeBestScores } from '@/lib/dojo/journey-input';
 import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
 import { getCompletedSteps } from '@/lib/dojo/step-completions';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
@@ -33,14 +31,7 @@ export async function GET(request: Request) {
     if (!auth.ok) return auth.response;
     const [achieved, bestScores, completedSteps] = await Promise.all([
       getAchievedSlugsForUser(auth.user.id),
-      db
-        .select({
-          menuType: challengeBestScores.menuType,
-          leaderboardKey: challengeBestScores.leaderboardKey,
-          score: challengeBestScores.score,
-        })
-        .from(challengeBestScores)
-        .where(eq(challengeBestScores.userId, auth.user.id)),
+      getChallengeBestScores(auth.user.id),
       getCompletedSteps(auth.user.id),
     ]);
     const response: MobileDojoResponse = {

@@ -1,13 +1,17 @@
 /**
  * Utility functions for learn section
  */
+import enMessages from '@/messages/en.json';
+import { type LearnContents, learnContents } from '@blindfold-chess/features/practice-articles';
+
+import { ALL_RANK_SLUGS, type RankSlug } from '@/lib/db/data/ranks';
+import { getRankGuide } from '@/lib/guides';
+
 import { createContentManager } from '@/app/[locale]/(public)/_lib/content-manager';
-import type { PracticeModuleId } from '@/app/[locale]/_lib/practice-modules';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { contentRegistry, metadataRegistry } from './content-registry';
-import type { Article, ArticleCategory, ArticleMetadata, ArticleSlug } from './types';
-import { ARTICLE_CATEGORIES, ARTICLE_PRACTICE_MAPPING } from './types';
+import type { Article, ArticleMetadata } from './types';
 
 const learnContentManager = createContentManager<ArticleMetadata>({
   metadataRegistry,
@@ -53,54 +57,24 @@ export function getLearnArticleAvailableLocales(slug: string): Locale[] {
 }
 
 /**
- * Get recommended practice modules for an article
- * @param articleSlug - The article slug
- * @returns Array of practice module IDs, or undefined if no mapping exists
+ * The ranks with a guide (教本), in ladder order. Read from the English
+ * copy: the dictionaries share their key sets, so every language has the
+ * same guides, as the app's `GUIDE_RANKS` says too.
  */
-export function getPracticeModulesForArticle(
-  articleSlug: ArticleSlug
-): PracticeModuleId[] | undefined {
-  return ARTICLE_PRACTICE_MAPPING[articleSlug];
-}
+export const GUIDE_RANKS: readonly RankSlug[] = ALL_RANK_SLUGS.filter(
+  (rank) => getRankGuide(enMessages.guides.pages as Record<string, unknown>, rank) !== null
+);
 
 /**
- * Get all available categories
- * @returns Array of category strings
+ * The learn contents in `locale`: a section per rank (its guide, then the
+ * articles first met there) and the columns, as the app's learn screen
+ * lists them (`learnContents` is shared).
+ *
+ * The articles go in by slug, the order the app's bundled articles have, so
+ * the columns of one category stand in the same order on both; this site's
+ * own sort (`order`, then date) would put them otherwise.
  */
-export function getAvailableCategories(): ArticleCategory[] {
-  return Object.values(ARTICLE_CATEGORIES);
-}
-
-/**
- * Get articles filtered by category
- * @param category - The category to filter by
- * @param locale - Locale
- * @returns Array of article metadata matching the category
- */
-export async function getArticlesByCategory(
-  category: ArticleCategory,
-  locale: Locale
-): Promise<ArticleMetadata[]> {
-  const allArticles = await getAllArticles(locale);
-  return allArticles.filter((article) => article.category === category);
-}
-
-/**
- * Get count of articles per category
- * @param locale - Locale
- * @returns Record of category to count
- */
-export async function getCategoryCounts(locale: Locale): Promise<Record<ArticleCategory, number>> {
-  const allArticles = await getAllArticles(locale);
-
-  // Totality comes from the category list itself, not from a zero-fill pass
-  // behind an `as` cast: with the cast, dropping the fill (or missing a
-  // category in it) made `counts[category]++` evaluate `undefined + 1`, and
-  // `NaN` rendered straight into the category chips with no compile error.
-  return Object.fromEntries(
-    Object.values(ARTICLE_CATEGORIES).map((category) => [
-      category,
-      allArticles.filter((article) => article.category === category).length,
-    ])
-  ) as Record<ArticleCategory, number>;
+export async function getLearnContents(locale: Locale): Promise<LearnContents<ArticleMetadata>> {
+  const articles = [...(await getAllArticles(locale))].sort((a, b) => a.slug.localeCompare(b.slug));
+  return learnContents(GUIDE_RANKS, articles);
 }

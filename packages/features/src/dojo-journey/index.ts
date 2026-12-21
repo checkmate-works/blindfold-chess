@@ -5,3 +5,5 @@ export * from "./journey";
 export * from "./mobile-api";
 export * from "./game-rank-goal";
 export * from "./guest-promotion";
+export * from "./practice-progress";
+export * from "./guide-reading";

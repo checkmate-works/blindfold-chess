@@ -18,6 +18,7 @@ import {
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
 import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
+import { useProblemByline } from "../../../features/problem-author/use-problem-byline";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -33,9 +34,14 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * time are set before a position-memory run on the puzzle's position
  * (`from=puzzle`), so the position is recreated without being solved. The
  * web's new game from here is not ported (a game in the app starts from the
- * standard position), and its author, likes, other puzzles and comments are
- * not either: the app shows no other member's content (other members
- * appear only by name, on the challenge leaderboards).
+ * standard position), and its other puzzles and comments are not either:
+ * neither is checked when it is written, and the app shows of another
+ * member only what is.
+ *
+ * Under the board is the line with the puzzle's author and the heart
+ * (`useProblemByline`, which says who is shown an author and where Report
+ * and Block are), so a puzzle can be liked before it is solved, as on the
+ * web, and not only from the result screen.
  */
 export default function PuzzleDetail() {
   const { t } = useTranslation();
@@ -45,6 +51,10 @@ export default function PuzzleDetail() {
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { state: puzzle, loaded } = useFetchedRecord(id ?? "", () =>
     fetchPuzzle(id ?? ""),
+  );
+  const byline = useProblemByline(
+    loaded ? { kind: "puzzle", id: loaded.id } : null,
+    loaded?.likeCount,
   );
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,
@@ -75,6 +85,7 @@ export default function PuzzleDetail() {
         <>
           <ScrollView contentContainerStyle={styles.content}>
             {detailBoard.board}
+            {byline.row}
             {loaded.description ? (
               <View>
                 <SectionTitle style={styles.descriptionTitle}>
@@ -115,6 +126,7 @@ export default function PuzzleDetail() {
         </>
       )}
       {help.sheet}
+      {byline.overlays}
     </Screen>
   );
 }

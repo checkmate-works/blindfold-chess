@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
-import * as Linking from "expo-linking";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
 import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
@@ -47,9 +47,7 @@ import { StockfishWebView } from "../../../../features/ai-game/engine";
 import {
   AmbiguousMoveHint,
   InlineBoard,
-  type ButtonInputHandle,
   MoveHistory,
-  MoveInputDock,
   GameFinishSheet,
   GameInfo,
   GameMenuSheet,
@@ -61,7 +59,11 @@ import {
   useAiVersus,
   useGameSession,
 } from "../../../../features/ai-game/hooks";
-import type { SkillLevel } from "../../../../features/ai-game/lib/types";
+import type {
+  PlayerResult,
+  SkillLevel,
+} from "../../../../features/ai-game/lib/types";
+import type { GameTermination } from "../../../../features/ai-game/hooks";
 import {
   buildRankEvidence,
   playSettingsChanges,
@@ -98,16 +100,16 @@ import {
   Snackbar,
 } from "../../../../components";
 import { perGameSettingRows } from "../../../../features/settings/per-game-setting-rows";
-import { useInputDockMode } from "../../../../features/ai-game/input-dock-mode";
-import { useDockVoiceFallback } from "../../../../features/ai-game/use-dock-voice-fallback";
-import { useVoiceInputSettings } from "../../../../features/voice-input/settings";
-import { useVoicePanel } from "../../../../features/voice-input/useVoicePanel";
 import {
-  reportVoiceUnavailable,
-  useVoiceAvailability,
-} from "../../../../features/voice-input/voice-availability";
+  MoveInputDock,
+  type MoveInputSource,
+  useMoveInput,
+} from "../../../../features/move-input";
+import { useShakeUndoSettings } from "../../../../features/ai-game/shake-undo/settings";
+import { useShakeUndoRequest } from "../../../../features/ai-game/shake-undo/use-shake-undo-request";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
+import { useLiveRegion } from "../../../../lib/live-region";
 import { useTheme, boardSideInset, fontSize, spacing } from "../../../../theme";
 
 /** Everything a session starts from: a new game's choices or a saved game. */
@@ -137,6 +139,28 @@ type GameSetup = {
 
 function skillLevelOf(value: number): SkillLevel {
   return isValidSkillLevel(value) ? value : 5;
+}
+
+/**
+ * The finished game's headline as one line to announce, in the words and
+ * order of `ResultHeadline`'s own label: "You Win!, Checkmate", "Draw",
+ * and for a resignation "You resigned, You Lose". Kept beside the
+ * announcement rather than inside `ResultHeadline`, which is also drawn in
+ * the finish sheet, where it must not be announced a second time.
+ */
+function resultHeadlineText(
+  t: TFunction,
+  result: PlayerResult,
+  termination: GameTermination,
+): string {
+  // aiGame.result.<PlayerResult>: aiGame.result.win, aiGame.result.loss, aiGame.result.draw
+  const resultLabel = t(`aiGame.result.${result}`);
+  if (termination === "resignation") {
+    return `${t("aiGame.session.resigned")}, ${resultLabel}`;
+  }
+  if (termination === "draw") return resultLabel;
+  // aiGame.result.termination.<checkmate|stalemate>: aiGame.result.termination.checkmate, aiGame.result.termination.stalemate
+  return `${resultLabel}, ${t(`aiGame.result.termination.${termination}`)}`;
 }
 
 /**
@@ -267,7 +291,8 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // this game's settings. A game resumed from the play tab or the saved
   // games has no setup underneath, so the setup is opened over
   // whatever is (`closeOnto`); it is also the fallback with nothing below.
-  const { closeOnto, closeToMenu } = useCloseSession("/play/ai-game");
+  const { closeOnto, closeToMenu, closeAndPush } =
+    useCloseSession("/play/ai-game");
   const closeToSetup = () => closeOnto("play/ai-game/index", "/play/ai-game");
 
   const ai = useAiVersus(skillLevel);
@@ -356,7 +381,6 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     ply: number;
     typed: boolean;
   } | null>(null);
-  const inputRef = useRef<ButtonInputHandle>(null);
   const ply = game.moves.length;
   // Moves refused for naming a square two pieces of the kind can reach
   // (`Nd2` with knights on b1 and f3), counted over the game. From the
@@ -392,86 +416,81 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     setLegalMovesPly(ply);
   }, [legalMovesPly, ply, recordMovePeek]);
   const { currentFen } = game;
+  // Returns whether the game took the move. A spoken move played the
+  // moment it was heard (`"voice"`) left nothing in the field, so its
+  // snackbar has no "Edit".
   const submitMove = useCallback(
-    (move: AlgebraicNotation) => {
+    (move: AlgebraicNotation, source: MoveInputSource): boolean => {
       if (submitGameMove(move)) {
         setRevealed(false);
         setRejected(null);
         setAmbiguous(null);
         setRefused(null);
-        return;
+        return true;
       }
       setRejected((prev) => ({
         move,
         count: (prev?.count ?? 0) + 1,
         ply,
-        typed: true,
+        typed: source === "typed",
       }));
       setRefused((prev) => ({
         ply,
         count: (prev?.ply === ply ? prev.count : 0) + 1,
       }));
       const candidates = findDisambiguations(currentFen, move);
-      if (candidates.length === 0) return;
+      if (candidates.length === 0) return false;
       ambiguousCount.current += 1;
       if (ambiguousCount.current >= AMBIGUOUS_HINT_AFTER) {
         setAmbiguous({ move, candidates, ply });
       }
+      return false;
     },
     [submitGameMove, ply, currentFen],
   );
-  // Spoken moves (`useVoicePanel`), while the dock's voice panel is open:
-  // played at once, or with `autoSubmit` off put in the dock's field like
-  // a typed one, to wait for the submit key. What could not be read as a
-  // move is said in the panel itself.
-  const { settings: voiceSettings, updateSettings: updateVoiceSettings } =
-    useVoiceInputSettings();
-  const {
-    settings: dockSettings,
-    updateSettings: updateDockSettings,
-    isLoaded: dockLoaded,
-  } = useInputDockMode();
+  // A key that changes the typed move, or a heard move put in the field,
+  // takes away the snackbar about the previous one.
   const { clearInvalidMove } = game;
-  const putHeardMove = useCallback(
-    (san: AlgebraicNotation) => {
-      clearInvalidMove();
-      setRejected(null);
-      inputRef.current?.setInput(san);
-    },
-    [clearInvalidMove],
-  );
+  const dropRejected = useCallback(() => {
+    clearInvalidMove();
+    setRejected(null);
+  }, [clearInvalidMove]);
   const canTypeMove =
     !ai.isLoading &&
     game.isPlayerTurn &&
     !game.isAiThinking &&
     game.gameStatus === "in_progress";
-  const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
-  // Where voice cannot be used, the dock shows why in place of the voice
-  // panel and remembers the keypad instead (`useDockVoiceFallback`).
-  const voiceAvailability = useVoiceAvailability();
-  const dock = useDockVoiceFallback({
-    loaded: dockLoaded,
-    storedMode: dockSettings.mode,
-    storeMode: (mode) => updateDockSettings({ mode }),
-    availability: voiceAvailability,
-  });
-  const voice = useVoicePanel({
-    // Until the stored mode is read, so a player who left the keypad open
-    // is never listened to; never where voice turned out unusable.
-    open:
-      voiceAvailability.kind === "available" &&
-      dockLoaded &&
-      dockSettings.mode === "voice",
+  // Whether a confirmation dialog of this screen is up: the take-back's
+  // (`confirmUndo`, opened from the game menu or by a shake) and the
+  // resignation's (`confirmResign`). The ref keeps a second take-back dialog
+  // from opening over the first before the state has re-rendered.
+  const [undoPromptOpen, setUndoPromptOpen] = useState(false);
+  const undoPromptOpenRef = useRef(false);
+  const [resignPromptOpen, setResignPromptOpen] = useState(false);
+  // Sheets the hint rows under the dock open: they keep whether they are
+  // open, and tell it here only so that a shake waits until they close.
+  // The dock's own sheets are `input.sheetOpen`.
+  const [hintSheetOpen, setHintSheetOpen] = useState(false);
+  // The keypad, the field and spoken moves. A spoken move is played at
+  // once, or with `autoSubmit` off put in the dock's field like a typed
+  // one, to wait for the submit key; the AI's reply is read aloud.
+  const input = useMoveInput({
     fen: currentFen,
     enabled: canTypeMove,
-    suspended: voiceHelpOpen,
-    autoSubmit: voiceSettings.autoSubmit,
-    speakAiMoves: voiceSettings.speakAiMoves,
-    aiMoveSignal: game.aiMoveSignal,
-    aiMove: lastAiMove(game.moves, playerColor, start.startingFen),
-    onMove: submitMove,
-    onHeardMove: putHeardMove,
-    onUnavailable: reportVoiceUnavailable,
+    // The microphone is also closed while the take-back confirmation is up,
+    // however it was opened: the noise of the shake that opened it, or the
+    // player saying "take back" aloud, could otherwise be heard as the next
+    // move.
+    suspended: undoPromptOpen,
+    onSubmit: submitMove,
+    onEdit: dropRejected,
+    ply,
+    ownMove:
+      ply > 0 && getMovingSide(ply - 1, start.startingFen) === playerColor
+        ? game.moves[ply - 1]
+        : null,
+    opponentMoveSignal: game.aiMoveSignal,
+    opponentMove: lastAiMove(game.moves, playerColor, start.startingFen),
   });
 
   // A move made on the board (tap or drag), as on the web: only on an
@@ -526,27 +545,55 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   }, [recordPeek, dismissAiReply]);
   const hideBoard = useCallback(() => setRevealed(false), []);
 
+  // Called from the game menu (after its sheet has closed) and by a shake.
+  // Every way the dialog closes marks it closed again: either button, and on
+  // Android a tap outside it or the back button (`onDismiss`). While it is
+  // up, a second call does nothing, so a shake never stacks a second dialog.
   const confirmUndo = () => {
+    if (undoPromptOpenRef.current) return;
+    undoPromptOpenRef.current = true;
+    setUndoPromptOpen(true);
+    const closed = () => {
+      undoPromptOpenRef.current = false;
+      setUndoPromptOpen(false);
+    };
     Alert.alert(
       t("aiGame.session.confirmUndoTitle"),
       t("aiGame.session.confirmUndoMessage"),
       [
-        { text: t("common.cancel"), style: "cancel" },
-        { text: t("aiGame.session.confirmUndo"), onPress: game.undo },
+        { text: t("common.cancel"), style: "cancel", onPress: closed },
+        {
+          text: t("aiGame.session.confirmUndo"),
+          onPress: () => {
+            closed();
+            game.undo();
+          },
+        },
       ],
+      { cancelable: true, onDismiss: closed },
     );
   };
 
+  // The resignation dialog is not cancelable on Android (the default), so
+  // its two buttons are the only ways it closes.
   const confirmResign = () => {
+    setResignPromptOpen(true);
     Alert.alert(
       t("aiGame.session.confirmResignTitle"),
       t("aiGame.session.confirmResignMessage"),
       [
-        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("common.cancel"),
+          style: "cancel",
+          onPress: () => setResignPromptOpen(false),
+        },
         {
           text: t("aiGame.session.confirmResign"),
           style: "destructive",
-          onPress: game.resign,
+          onPress: () => {
+            setResignPromptOpen(false);
+            game.resign();
+          },
         },
       ],
     );
@@ -573,6 +620,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   const [startRecordKey] = useState(() => recordKey);
   const hasBeenSaved = useRef(false);
   const lastSave = useRef<Promise<boolean>>(Promise.resolve(true));
+  // A new game's start, stamped on its first save and sent unchanged with
+  // every save after it. A resumed game sends none: its start (or the lack
+  // of one) is already stored, and the store keeps it.
+  const createdAt = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (
       !hasBeenSaved.current &&
@@ -593,11 +644,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       return;
     }
     hasBeenSaved.current = true;
+    const savedAt = new Date().toISOString();
+    if (!start.resumed) createdAt.current ??= savedAt;
     // Each write stores the whole game, so whether the game is kept is
     // whether the latest write went through; the closing notice reads it.
     lastSave.current = saveGame({
       id: gameId,
-      finishedAt: new Date().toISOString(),
+      finishedAt: savedAt,
+      ...(createdAt.current ? { createdAt: createdAt.current } : {}),
       playerColor,
       skillLevel,
       ...(game.playerResult ? { result: game.playerResult } : {}),
@@ -626,6 +680,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     skillLevel,
     start.startingFen,
     start.moves,
+    start.resumed,
     startPrefsKey,
     startRecordKey,
   ]);
@@ -669,6 +724,22 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     }, FINISH_SHEET_DELAY_MS);
     return () => clearTimeout(timer);
   }, [finished]);
+
+  // Spoken when they appear: the failed AI move beside its Retry, and the
+  // overlay's headline once the game ends. The headline is read as
+  // `ResultHeadline` labels itself ("You Win!, Checkmate"; a resignation
+  // leads with "You resigned"), so the announcement matches what VoiceOver
+  // says on the headline itself.
+  const aiMoveFailedRegion = useLiveRegion(
+    game.gameStatus === "in_progress" && game.aiMoveFailed
+      ? t("aiGame.session.aiMoveFailed")
+      : null,
+  );
+  const gameOverRegion = useLiveRegion(
+    finished && game.playerResult && game.termination
+      ? resultHeadlineText(t, game.playerResult, game.termination)
+      : null,
+  );
 
   // A finished board shows every piece, whatever the game hid: the end is
   // when the player wants to check the position they were holding in their
@@ -725,7 +796,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // would have been sent (`gameWinQualification`, the server's predicates),
   // and the finish sheet names the rank with a way to sign up, as the web's
   // finish dialog does.
-  const { status: authStatus } = useAuth();
+  const { status: authStatus, account } = useAuth();
   const guestPromotionRank =
     authStatus === "signedOut" && rankEvidence
       ? gameWinQualification({ ...rankEvidence, operationLogs: null })
@@ -751,6 +822,32 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       SHEET_SWAP_MS,
     );
   };
+
+  // Publishing is for registered members (a game published without an
+  // account is never shown in the app): signed out, the finish sheet's
+  // Publish leads to sign-up as the rank pitch does, and without a username
+  // to choosing one, both over the game after the sheet has gone down. A
+  // member goes on to the publish form, a root-stack screen, so the session
+  // closes first instead of pushing it from inside the modal.
+  const openPublish = () => {
+    if (authStatus === "signedOut") {
+      openSignUp();
+      return;
+    }
+    setFinishSheetOpen(false);
+    if (account?.username === null) {
+      if (signUpTimer.current) clearTimeout(signUpTimer.current);
+      signUpTimer.current = setTimeout(
+        () => router.push("/setup-username"),
+        SHEET_SWAP_MS,
+      );
+      return;
+    }
+    closeAndPush({ pathname: "/play/games/publish", params: { gameId } });
+  };
+  // Neither without a backend nor while the session is still being read.
+  const canReachPublishing =
+    authStatus === "signedIn" || authStatus === "signedOut";
 
   // A signed-out player leaving a finished game is offered an account
   // (`useArmSignUpOffer`): the game is over, and an account would have
@@ -791,6 +888,37 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           ? "finish"
           : null,
   );
+
+  // Shake to take back: a shake opens the take-back confirmation above
+  // (`useShakeUndoRequest` decides when). The accelerometer is read only
+  // while the setting is on (and has been read from storage), this screen
+  // is in front, the game is in progress, and nothing this screen presents
+  // is open over the board: no sheet, no confirmation dialog. Reading it
+  // less costs less battery and leaves fewer chances to misread a jolt as a
+  // shake; and on iOS an `Alert` raised while a modal sheet is presented
+  // may never be shown, which would leave the dialog's state open with
+  // nothing on screen. The app's being in the foreground is checked inside
+  // the gesture hook.
+  const { settings: shakeUndoSettings, isLoaded: shakeUndoLoaded } =
+    useShakeUndoSettings();
+  useShakeUndoRequest({
+    listening:
+      shakeUndoSettings.enabled &&
+      shakeUndoLoaded &&
+      focused &&
+      game.gameStatus === "in_progress" &&
+      !menuOpen &&
+      !settingsOpen &&
+      !movesOpen &&
+      !undoPromptOpen &&
+      !resignPromptOpen &&
+      !input.sheetOpen &&
+      !hintSheetOpen &&
+      sheet === null,
+    canUndo: game.canUndo,
+    awaitingReply: game.gameStatus === "in_progress" && game.isAiThinking,
+    onRequest: confirmUndo,
+  });
 
   // The two practices the web offers mid-game, opened over the game in the
   // same session stack so the game stays underneath and their × and result
@@ -986,40 +1114,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             away moved what was below them on every move, and collapsed the
             screen at the end. */}
         <View style={styles.controls}>
-          <MoveInputDock
-            ref={inputRef}
-            fen={game.currentFen}
-            onSubmit={submitMove}
-            onEdit={() => {
-              game.clearInvalidMove();
-              setRejected(null);
-            }}
-            disabled={!canTypeMove}
-            mode={dock.mode}
-            onModeChange={dock.changeMode}
-            voice={
-              voiceAvailability.kind === "available" && voice.available
-                ? {
-                    status: voice.status,
-                    listening: voice.listening,
-                    subscribeVolume: voice.subscribeVolume,
-                    onToggleMicrophone: voice.toggleMicrophone,
-                    onHelpOpenChange: setVoiceHelpOpen,
-                    settings: voiceSettings,
-                    onSettingsChange: updateVoiceSettings,
-                    onOpenSystemSettings: () => void Linking.openSettings(),
-                  }
-                : undefined
-            }
-            voiceUnavailable={
-              voiceAvailability.kind === "unavailable"
-                ? {
-                    reason: voiceAvailability.reason,
-                    onRetry: dock.retry,
-                  }
-                : undefined
-            }
-          />
+          <MoveInputDock {...input.dock} />
 
           {/* One hint row under the keypad at most, so the board and the
               keypad still fit the screen: the light bulb first, since it
@@ -1030,9 +1125,14 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               move={shownAmbiguous.move}
               candidates={shownAmbiguous.candidates}
               onRead={() => setAmbiguous(null)}
+              onOpenChange={setHintSheetOpen}
             />
           ) : legalMovesOffered ? (
-            <LegalMovesHint fen={game.currentFen} onOpen={openLegalMoves} />
+            <LegalMovesHint
+              fen={game.currentFen}
+              onOpen={openLegalMoves}
+              onOpenChange={setHintSheetOpen}
+            />
           ) : null}
 
           {/* Said beside its button rather than in a snackbar: the game
@@ -1041,7 +1141,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           {game.gameStatus === "in_progress" && game.aiMoveFailed && (
             <View style={styles.retry}>
               <Text
-                accessibilityLiveRegion="polite"
+                {...aiMoveFailedRegion}
                 style={[styles.aiMoveFailed, { color: colors.destructive }]}
               >
                 {t("aiGame.session.aiMoveFailed")}
@@ -1055,10 +1155,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           )}
 
           {finished && game.playerResult && game.termination && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={styles.gameOverOverlay}
-            >
+            <View {...gameOverRegion} style={styles.gameOverOverlay}>
               <View
                 style={[
                   StyleSheet.absoluteFill,
@@ -1123,6 +1220,12 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
               ? () => openRecall(() => setFinishSheetOpen(false))
               : undefined
           }
+          // No move: never saved, nothing to publish.
+          onPublish={
+            game.moves.length > 0 && canReachPublishing
+              ? openPublish
+              : undefined
+          }
           guestPromotion={
             guestPromotionRank
               ? { rank: guestPromotionRank, onSignUp: openSignUp }
@@ -1150,6 +1253,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         canResign={game.canResign}
         onUndo={confirmUndo}
         onResign={confirmResign}
+        shakeEnabled={shakeUndoSettings.enabled}
       />
       {/* This game's settings, changed mid-game: they are the session's own
           copy, so the global preferences stay as they were. */}
@@ -1177,7 +1281,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           }
           onAction={() => {
             game.clearInvalidMove();
-            inputRef.current?.clear();
+            input.clear();
           }}
           // Only its own: one still fading out as the next refused move
           // comes in must not take the new snackbar with it.

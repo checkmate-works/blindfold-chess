@@ -715,6 +715,55 @@
       "when": 1797513338998,
       "tag": "20261217131538_widen_topic_posts_topic_key",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797665409327,
+      "tag": "20261219073009_add_topic_posts_content_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1797668375999,
+      "tag": "20261219081935_add_topic_posts_content_check_failed_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797721879792,
+      "tag": "20261219231119_add_profile_bio_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1797730819708,
+      "tag": "20261220014019_create_admin_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797731240787,
+      "tag": "20261220014720_drop_report_digest_bookkeeping",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797759230575,
+      "tag": "20261220093350_add_game_text_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1797763526674,
+      "tag": "20261220104526_add_game_comment_text_check",
+      "breakpoints": true
     }
   ]
 }

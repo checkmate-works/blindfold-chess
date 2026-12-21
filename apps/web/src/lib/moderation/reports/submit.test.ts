@@ -76,6 +76,12 @@ vi.mock('@/lib/db', async () => ({
   },
 }));
 
+const notifyAdmins = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/admin-notifications/notify', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/admin-notifications/notify')>()),
+  notifyAdmins,
+}));
+
 vi.mock('@/lib/security/rate-limit');
 vi.mock('./targets', () => ({ loadReportTarget: vi.fn() }));
 
@@ -286,6 +292,40 @@ describe('submitContentReport', () => {
 
       await submitContentReport(validInput);
       expect(insertedValues[0]).toMatchObject({ targetAuthorId: null });
+    });
+  });
+
+  describe('the moderators’ notification', () => {
+    it('writes one for the target, in the transaction and after the report', async () => {
+      notifyAdmins.mockImplementation(async () => {
+        order.push('notify');
+        return true;
+      });
+      await submitContentReport({ ...validInput, targetId: TARGET_ID.toUpperCase() });
+
+      expect(notifyAdmins).toHaveBeenCalledTimes(1);
+      expect(notifyAdmins).toHaveBeenCalledWith(tx, {
+        kind: 'content_report',
+        target: { type: 'topic_post', id: TARGET_ID.toUpperCase() },
+        // Per target, whatever the id's case, so later reports on it add none.
+        dedupeKey: `report:topic_post:${TARGET_ID}`,
+      });
+      expect(order.slice(-3)).toEqual(['insert', 'notify', 'commit']);
+    });
+
+    it('writes none for a duplicate, or for a report the unique key refused', async () => {
+      existingRows = [{ id: 'earlier' }];
+      await submitContentReport(validInput);
+      existingRows = [];
+      insertReturning = [];
+      await submitContentReport(validInput);
+      expect(notifyAdmins).not.toHaveBeenCalled();
+    });
+
+    it('fails the report when the notification cannot be written, so neither is stored', async () => {
+      notifyAdmins.mockRejectedValueOnce(new Error('database is down'));
+      await expect(submitContentReport(validInput)).rejects.toThrow('database is down');
+      expect(order).not.toContain('commit');
     });
   });
 });

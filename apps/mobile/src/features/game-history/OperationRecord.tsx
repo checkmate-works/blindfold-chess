@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
@@ -9,8 +10,36 @@ import {
 } from "@blindfold-chess/features/game-record";
 
 import { ListRow, ListSection } from "../../components";
+import type { MoveMark } from "../ai-game/components/MoveHistory";
 import { fontSize, spacing, useTheme, type AppColors } from "../../theme";
 import type { AidMarker, OperationSummary } from "./review-operations";
+
+/** Whose game a review shows: the viewer's own, or another member's. */
+export type ReviewPlayer = "self" | "other";
+
+/**
+ * The mark after a move in the list that has comments (`MoveHistory`'s
+ * `moveMark`), and the legend's sample of it.
+ *
+ * A speech-bubble glyph after the move, unlike the aid markers' coloured
+ * dots before it: a different shape in a different place, so the two never
+ * read as one another, which another colour of dot would. Grey, because
+ * every aid colour already means an aid. An
+ * Ionicons glyph rather than the 💬 emoji, which each platform draws in its
+ * own colours and which a screen reader announces as "speech balloon"; the
+ * move is read out with "has comments" instead.
+ */
+export function commentMoveMark(colors: AppColors, t: TFunction): MoveMark {
+  return {
+    icon: COMMENT_MARK_ICON,
+    color: colors.mutedForeground,
+    label: t("sharedGames.comments.hasComments"),
+  };
+}
+
+const COMMENT_MARK_ICON = "chatbubble-outline";
+/** The legend's sample of the comment mark, the size it has in the list. */
+const COMMENT_MARK_SIZE = 14;
 
 /**
  * Each marker's colour, as the web's per-move strip colours it: red for an
@@ -33,12 +62,16 @@ export function aidMarkerColor(colors: AppColors, marker: AidMarker): string {
 /**
  * The summary of how the game was played: the player's moves with and
  * without aid, then every peek, take-back, hint and illegal attempt.
- * A game saved before any of it was kept says so in one row.
+ * A game saved before any of it was kept says so in one row. On another
+ * member's game the rows speak of the player, not of "you".
  */
 export function OperationSummarySection({
+  player = "self",
   summary,
   hasLifetimeTotals,
 }: {
+  /** Whose game it is: the words say "you" only for the viewer's own. */
+  player?: ReviewPlayer;
   summary: OperationSummary | null;
   /**
    * Whether the totals are the game's own lifetime counters, which a
@@ -47,7 +80,10 @@ export function OperationSummarySection({
   hasLifetimeTotals: boolean;
 }) {
   const { t } = useTranslation();
-  const title = t("gameHistory.review.statsTitle");
+  const own = player === "self";
+  const title = own
+    ? t("gameHistory.review.statsTitle")
+    : t("sharedGames.detail.statsTitle");
 
   if (!summary) {
     return (
@@ -63,7 +99,11 @@ export function OperationSummarySection({
       ? [
           <ListRow
             key="played"
-            title={t("gameHistory.review.yourMoves")}
+            title={
+              own
+                ? t("gameHistory.review.yourMoves")
+                : t("sharedGames.detail.playerMoves")
+            }
             value={String(moves.played)}
           />,
           <ListRow
@@ -104,7 +144,11 @@ export function OperationSummarySection({
     <ListSection
       title={title}
       footer={
-        hasLifetimeTotals ? t("gameHistory.review.totalsNote") : undefined
+        !hasLifetimeTotals
+          ? undefined
+          : own
+            ? t("gameHistory.review.totalsNote")
+            : t("sharedGames.detail.totalsNote")
       }
     >
       {rows}
@@ -189,13 +233,21 @@ export function PositionCaption({
 }
 
 /**
- * What the coloured dots in the move list stand for: only the markers the
- * game has, most severe first.
+ * What the marks in the move list stand for: the coloured dots of only the
+ * markers the game has, most severe first, then the comment mark when a
+ * move has comments.
  */
-export function AidMarkerLegend({ markers }: { markers: AidMarker[] }) {
+export function AidMarkerLegend({
+  markers,
+  comments = false,
+}: {
+  markers: AidMarker[];
+  /** Some move carries the comment mark (`commentMoveMark`). */
+  comments?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  if (markers.length === 0) return null;
+  if (markers.length === 0 && !comments) return null;
 
   return (
     <View style={styles.legend}>
@@ -213,6 +265,24 @@ export function AidMarkerLegend({ markers }: { markers: AidMarker[] }) {
           </Text>
         </View>
       ))}
+      {comments ? (
+        <View style={styles.legendItem}>
+          {/* The mark itself is not read out: the words say it. */}
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Ionicons
+              name={COMMENT_MARK_ICON}
+              size={COMMENT_MARK_SIZE}
+              color={commentMoveMark(colors, t).color}
+            />
+          </View>
+          <Text style={[styles.legendText, { color: colors.mutedForeground }]}>
+            {t("sharedGames.comments.legend")}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

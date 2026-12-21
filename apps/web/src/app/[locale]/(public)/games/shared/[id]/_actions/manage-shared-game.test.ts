@@ -7,12 +7,28 @@ import {
   TERMS_ACCEPTANCE_REQUIRED_ERROR,
   TERMS_VERSION_MISMATCH_ERROR,
 } from '@/lib/legal/terms';
+import { OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 const mockAuthorize = vi.fn();
 const mockUpdateFields = vi.fn();
 const mockSoftDelete = vi.fn();
 
 vi.mock('@/lib/auth');
+
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks instead and run them where a test asserts on their effect.
+const afterCallbacks: (() => Promise<void>)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => Promise<void>) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+const checkGameTextNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-game-texts', () => ({
+  checkGameTextNow: (...args: unknown[]) => checkGameTextNow(...args),
+}));
 
 vi.mock('@/lib/db/games-auth', () => ({
   authorizeGameMutation: (...args: unknown[]) => mockAuthorize(...args),
@@ -98,6 +114,40 @@ describe('updateSharedGameAction terms acceptance', () => {
       userId: null,
       token: 'manage-token',
     });
+  });
+});
+
+describe('updateSharedGameAction text rules', () => {
+  beforeEach(() => {
+    afterCallbacks.length = 0;
+    getOptionalUser.mockResolvedValue({ id: CALLER });
+    mockAuthorize.mockResolvedValue('ok');
+    mockUpdateFields.mockResolvedValue(undefined);
+  });
+
+  // Publishing refuses the same words in the same two fields; editing must
+  // not be the way around it.
+  it.each([
+    ['title', { title: 'you retard' }],
+    ['description', { title: 'My game', description: 'you retard' }],
+  ])(
+    'refuses a blocked word in the %s with the publish error and writes nothing',
+    async (_f, fields) => {
+      expect(await updateSharedGameAction({ gameId: GAME_ID, ...fields })).toEqual({
+        success: false,
+        error: OBJECTIONABLE_CONTENT_ERROR,
+      });
+      expect(mockUpdateFields).not.toHaveBeenCalled();
+      expect(afterCallbacks).toHaveLength(0);
+    }
+  );
+
+  it('sends the edited text to the text check once the response is out', async () => {
+    await updateSharedGameAction({ gameId: GAME_ID, title: 'My game' });
+
+    expect(checkGameTextNow).not.toHaveBeenCalled();
+    for (const callback of afterCallbacks.splice(0)) await callback();
+    expect(checkGameTextNow).toHaveBeenCalledWith(GAME_ID);
   });
 });
 

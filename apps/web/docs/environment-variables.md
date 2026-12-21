@@ -164,24 +164,30 @@ For production use with custom recipient email addresses:
 
 **Note**: The contact form only sends emails to `CONTACT_TO_EMAIL` (where you receive inquiries). Users who submit the form do not receive a copy. The `REPLY-TO` header is set to the user's email address, so you can reply directly from your email client.
 
-### Content-Report Notifications (Optional)
+### Admin Notification Emails (Optional)
 
-An hourly cron (`/api/cron/notify-content-reports`) emails the moderators a
-digest when members have reported content or blocked another member. It sends through the same Resend
-account as the contact form, so it needs `RESEND_API_KEY` and
-`CONTACT_FROM_EMAIL` above.
+Everything the site tells its operators about (reported content, a block
+between members, a text or image the automated checks flagged, the text
+check reaching its budget) is a notification in the admin inbox,
+`/admin/notifications`. An hourly cron
+(`/api/cron/deliver-admin-notifications`) emails what is new there: one
+email an hour for the notifications that need action, and one a day (the
+run at UTC 00:00) for those that are only for information. An hour or a day
+with nothing new sends nothing. It sends through the same Resend account as
+the contact form, so it needs `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`
+above.
 
 ```bash
-# Where the digest goes. Optional: when unset, it goes to CONTACT_TO_EMAIL.
+# Where the emails go. Optional: when unset, they go to CONTACT_TO_EMAIL.
 MODERATION_NOTIFY_EMAIL=moderation@yourdomain.com
 ```
 
 If no recipient, sender or API key is set, the cron sends nothing, leaves
-the reports unmarked and the blocks uncounted so a later run picks them up,
-and raises the Sentry warning `content-reports-notify-unconfigured`. The
-digest also needs `CRON_SECRET` (see `README.md`, Cron Jobs). What the email
-contains and how the moderators use it:
-[moderation-runbook.md](moderation-runbook.md).
+the notifications unmarked so a later run emails them, and raises the Sentry
+warning `admin-notifications-notify-unconfigured`. The inbox itself needs no
+configuration and keeps working. The cron also needs `CRON_SECRET` (see
+`README.md`, Cron Jobs). What the emails contain and how the moderators use
+them: [moderation-runbook.md](moderation-runbook.md).
 
 ### Avatar Image Check (Required in production)
 
@@ -254,3 +260,67 @@ the hourly cron judges the avatars stored meanwhile. The cron also needs
 `CRON_SECRET` (see `README.md`, Cron Jobs). What a member sees when an image
 is rejected or the check is down, and how moderators use the verdicts:
 [moderation-runbook.md](moderation-runbook.md), The avatar image check.
+
+### Post Text Check (Required in production)
+
+The text of members' posts is checked with Amazon Bedrock Guardrails
+(`checkText` in `src/lib/content/text-check.ts`), and the app shows a text
+only once the check has passed it. Only Vercel Production calls AWS; every
+other environment answers with a stub (below), chosen by the same rule as the
+avatar check.
+
+Set these four in Vercel, **Production only**:
+
+```bash
+# The IAM role the function assumes through Vercel's OIDC token. Not a secret.
+TEXT_CHECK_AWS_ROLE_ARN=arn:aws:iam::<account-id>:role/blindfold-chess-app-text-check
+# The region ApplyGuardrail is called in: the same value as the Terraform
+# variable text_check_region in infra/aws (default us-east-1).
+TEXT_CHECK_AWS_REGION=us-east-1
+# The guardrail and its numbered version: the Terraform outputs
+# text_check_guardrail_id and text_check_guardrail_version. A change to the
+# guardrail publishes a new version, and this variable must then move to it.
+TEXT_CHECK_GUARDRAIL_ID=<id>
+TEXT_CHECK_GUARDRAIL_VERSION=1
+```
+
+As with the avatar check there is no access key: the function exchanges
+Vercel's OIDC token for short-lived credentials of a role of its own, which
+only this project's Production environment can assume and which may call
+`bedrock:ApplyGuardrail` on this guardrail only. The guardrail uses
+cross-Region inference, so a text sent to `TEXT_CHECK_AWS_REGION` may be
+processed in another AWS region of the same geography. Setting up the AWS
+side: [infra/README.md](../../../infra/README.md).
+
+**Outside production the check is a stub**, answering from
+`TEXT_CHECK_STUB`, which only the stub reads:
+
+```bash
+# Optional, outside production only. passed (default), flagged or unavailable.
+TEXT_CHECK_STUB=passed
+```
+
+| `TEXT_CHECK_STUB`        | Result                                                        |
+| ------------------------ | ------------------------------------------------------------- |
+| unset, empty or `passed` | `passed`                                                      |
+| `flagged`                | `flagged`, for the category `INSULTS`                         |
+| `unavailable`            | The check fails; the text stays unchecked and is tried again  |
+| any other value          | Same as `unavailable`: a typo must not let every text through |
+
+**Daily budget.** Each text costs one unit per 1,000 characters (rounded up),
+and at most 6,666 units are spent per UTC day (under $1.00). The units are
+reserved before AWS is called, and a text that would go over the limit is not
+sent at all; it stays unchecked until the next UTC day. The stub reserves
+units exactly as the service does, so the exhausted budget can be tried
+locally and on Preview. Usage is kept in the table `text_check_usage`.
+When half the budget (3,333 units, about $0.50) is spent, and when the
+budget is reached, a notification is put in the admin inbox once a day, with
+the Sentry warnings `text-check-budget-half` / `text-check-budget-exhausted`.
+The admin notification emails above carry it: the half notice in the daily
+summary, the reached one within the hour.
+
+**In production with any of the four variables missing** the check is
+unconfigured: no text is judged, so the app shows none of the texts that
+need a verdict, and every check raises the Sentry warning
+`text-check-unconfigured` (variable names only). Nothing is reserved from the
+budget then.

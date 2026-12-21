@@ -134,5 +134,11 @@ gone.
   reporter details and audits the decision, but retains IDs, hashes, outcomes
   and existing audit entries. Review retained personal data and audit metadata
   separately; see [moderation-runbook.md](moderation-runbook.md).
+- **Admin notifications** (`admin_notifications`) — a row holds the kind of
+  event and, for some kinds, the ID of the reported target or of a banned
+  user, never a username, text or who reported or blocked whom. Nothing in it
+  is erased at purge; a row is deleted 90 days after it was read (and, for a
+  report, resolved). An ID left there points at nothing once the account is
+  gone.
 - **Terms acceptances** (`terms_acceptances`) — private data, deleted at
   purge by FK CASCADE; an acceptance means nothing once the member is gone.

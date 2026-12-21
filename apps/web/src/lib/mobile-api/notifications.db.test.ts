@@ -14,9 +14,12 @@ import {
 // Runs only through `pnpm --filter web test:db`, against isolated tables in
 // the local Supabase. The announcement titles normally come from a cached
 // read; here the cache is a pass-through over the same tables.
-const state = vi.hoisted(() => ({ db: undefined as unknown }));
+const state = vi.hoisted(() => ({ db: undefined as unknown, blockedIds: [] as string[] }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
+vi.mock('@/lib/moderation/block', () => ({
+  getBlockedUserIds: async () => state.blockedIds,
+}));
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual('@/lib/db/schema')),
   get db() {
@@ -62,10 +65,24 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE announcements (LIKE public.announcements INCLUDING ALL)`;
     await client`CREATE TABLE notifications (LIKE public.notifications INCLUDING ALL)`;
+    await client`CREATE TABLE profiles (LIKE public.profiles INCLUDING ALL)`;
+    // The list reads a game comment's game and move, so the table must exist
+    // even when no game kind is asked for.
+    await client`CREATE TABLE game_comments (LIKE public.game_comments INCLUDING ALL)`;
+    await client`CREATE TABLE games (LIKE public.games INCLUDING ALL)`;
+    await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
+    for (const table of ['games', 'game_comments']) {
+      await client`
+        ALTER TABLE ${client(table)}
+          ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
+          ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
+          ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
+    }
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE announcements, notifications`;
+    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports`;
+    state.blockedIds = [];
   });
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
@@ -103,7 +120,7 @@ describe('mobile notifications in PostgreSQL', () => {
     await notify(shown, { user: otherUser });
 
     const page = await listMobileNotifications(userId, 'en', 1);
-    expect(page.items.map((item) => item.slug)).toEqual(['shown']);
+    expect(page.items.map((item) => ('slug' in item ? item.slug : item.kind))).toEqual(['shown']);
     expect(page.unreadCount).toBe(1);
     expect(await getMobileUnreadNotificationCount(userId)).toBe(1);
   });
@@ -149,5 +166,310 @@ describe('mobile notifications in PostgreSQL', () => {
       ['announcement', membersOnly],
       ['follow', shown],
     ]);
+  });
+  describe('member notifications', () => {
+    const MEMBERS = ['announcement', 'member'] as const;
+
+    async function member(
+      name: string,
+      extra: { visibility?: string; banned?: boolean; avatarPassed?: boolean } = {}
+    ): Promise<string> {
+      const id = randomUUID();
+      const avatar = `https://cdn.example/${name}.png`;
+      await client`
+        INSERT INTO profiles (id, username, display_name, profile_visibility, banned_at,
+                              avatar_url, avatar_check_url, avatar_check_verdict)
+        VALUES (${id}, ${name}, ${name.toUpperCase()}, ${extra.visibility ?? 'public'},
+                ${extra.banned ? '2026-12-01T00:00:00Z' : null}, ${avatar},
+                ${extra.avatarPassed ? avatar : null}, ${extra.avatarPassed ? 'passed' : null})`;
+      return id;
+    }
+
+    async function fromMember(
+      actorId: string,
+      type: string,
+      targetType: string | null,
+      metadata: Record<string, unknown> = {},
+      opts: { at?: string; read?: boolean } = {}
+    ): Promise<string> {
+      const [row] = await client`
+        INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata,
+                                   is_read, created_at)
+        VALUES (${userId}, ${actorId}, ${type}, ${targetType}, ${randomUUID()},
+                ${JSON.stringify(metadata)}::jsonb, ${opts.read ?? false},
+                ${opts.at ?? '2026-12-01T00:00:00Z'})
+        RETURNING id`;
+      return row.id as string;
+    }
+
+    const commentOn = (slug: string) => ({
+      topicType: 'announcement',
+      topicKey: slug,
+      postId: randomUUID(),
+    });
+
+    it('lists each member kind the app can open, with its actor and destination', async () => {
+      await announcement('notice', 'en', 'Notice');
+      await announcement('notice', 'ja', 'お知らせ');
+      const bob = await member('bob', { avatarPassed: true });
+      await fromMember(bob, 'follow', 'user', {}, { at: '2026-12-05T00:00:00Z' });
+      await fromMember(bob, 'like', 'member_joined', {}, { at: '2026-12-04T00:00:00Z' });
+      await fromMember(
+        bob,
+        'like',
+        'challenge_rank_update',
+        { menuType: 'square_colors', leaderboardKey: 'default' },
+        { at: '2026-12-03T00:00:00Z' }
+      );
+      await fromMember(bob, 'like', 'topic_post', commentOn('notice'), {
+        at: '2026-12-02T00:00:00Z',
+      });
+      await fromMember(bob, 'reply', 'topic_post', commentOn('notice'), {
+        at: '2026-12-01T00:00:00Z',
+        read: true,
+      });
+
+      const page = await listMobileNotifications(userId, 'ja', 1, MEMBERS);
+      const actor = {
+        userId: bob,
+        username: 'bob',
+        displayName: 'BOB',
+        avatarUrl: 'https://cdn.example/bob.png',
+      };
+      expect(page.items).toEqual([
+        expect.objectContaining({ kind: 'follow', actor, read: false }),
+        expect.objectContaining({ kind: 'joinLike', actor }),
+        expect.objectContaining({
+          kind: 'rankUpdateLike',
+          actor,
+          module: 'square_colors',
+          leaderboardKey: 'default',
+        }),
+        expect.objectContaining({ kind: 'commentLike', actor, slug: 'notice', title: 'お知らせ' }),
+        expect.objectContaining({ kind: 'commentReply', slug: 'notice', read: true }),
+      ]);
+      expect(page.unreadCount).toBe(4);
+      expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(4);
+    });
+
+    it('sends nothing of a member to an app that asks for announcements only', async () => {
+      const bob = await member('bob');
+      await fromMember(bob, 'follow', 'user');
+
+      expect((await listMobileNotifications(userId, 'en', 1)).items).toEqual([]);
+      expect(await getMobileUnreadNotificationCount(userId)).toBe(0);
+    });
+
+    it('leaves out actors who cannot be named or are blocked, and kinds with no screen', async () => {
+      await announcement('members', 'en', 'Members', { visibility: 'members' });
+      const shown = await member('shown');
+      const hidden = await member('hidden', { visibility: 'private' });
+      const banned = await member('banned', { banned: true });
+      const blocked = await member('blocked');
+      state.blockedIds = [blocked];
+      await fromMember(shown, 'follow', 'user');
+      await fromMember(hidden, 'follow', 'user');
+      await fromMember(banned, 'follow', 'user');
+      await fromMember(blocked, 'follow', 'user');
+      await fromMember(shown, 'like', 'position', { positionId: randomUUID() });
+      await fromMember(shown, 'puzzle_forked', 'position');
+      await fromMember(shown, 'like', 'topic_post', {
+        topicType: 'opening',
+        topicKey: 'e4',
+        postId: randomUUID(),
+      });
+      await fromMember(shown, 'like', 'topic_post', commentOn('members'));
+      await fromMember(shown, 'like', 'challenge_rank_update', {
+        menuType: 'no_such_module',
+        leaderboardKey: 'default',
+      });
+
+      const page = await listMobileNotifications(userId, 'en', 1, MEMBERS);
+      expect(page.items).toEqual([
+        expect.objectContaining({
+          kind: 'follow',
+          actor: expect.objectContaining({ userId: shown }),
+        }),
+      ]);
+      expect(page.unreadCount).toBe(1);
+      // An avatar that never passed its check is not sent.
+      expect(page.items[0]).toMatchObject({ actor: { avatarUrl: null } });
+    });
+
+    it('marks one notification read by id, and only among those the app shows', async () => {
+      const bob = await member('bob');
+      const blocked = await member('blocked');
+      state.blockedIds = [blocked];
+      const follow = await fromMember(bob, 'follow', 'user');
+      await fromMember(bob, 'like', 'member_joined');
+      const hiddenRow = await fromMember(blocked, 'follow', 'user');
+
+      await markMobileNotificationsRead(userId, { id: follow }, MEMBERS);
+      await markMobileNotificationsRead(userId, { id: hiddenRow }, MEMBERS);
+      expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(1);
+
+      await markMobileNotificationsRead(userId, 'all', MEMBERS);
+      const unread = await client`SELECT id FROM notifications WHERE is_read = false`;
+      expect(unread.map((row) => row.id)).toEqual([hiddenRow]);
+    });
+
+    it('leaves member notifications unread when an announcement-only app marks all', async () => {
+      const bob = await member('bob');
+      await fromMember(bob, 'follow', 'user');
+
+      await markMobileNotificationsRead(userId, 'all');
+
+      expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(1);
+    });
+
+    describe('on published games', () => {
+      const GAMES = ['announcement', 'member', 'game'] as const;
+      const passed = (column: string) =>
+        client.unsafe(`encode(sha256(convert_to(${column}, 'UTF8')), 'hex')`);
+
+      /** A published game; its title and description pass the check unless `checked` is false. */
+      async function game(
+        authorId: string,
+        extra: { checked?: boolean; status?: string } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO games (id, author_id, title, description, moves, player_color, engine_config,
+                             result, engine_kind, engine_elo, move_count, status)
+          VALUES (${id}, ${authorId}, 'A game', 'Notes', ${JSON.stringify(['e4'])}::jsonb, 'white',
+                  ${JSON.stringify({ kind: 'stockfish', skillLevel: 5 })}::jsonb, 'win',
+                  'stockfish', 1500, 1, ${extra.status ?? 'public'})`;
+        if (extra.checked !== false) {
+          await client`
+            UPDATE games SET content_check_verdict = 'passed',
+              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+            WHERE id = ${id}`;
+        }
+        return id;
+      }
+
+      /** A comment on `gameId`; its body passes the check unless `checked` is false. */
+      async function comment(
+        gameId: string,
+        authorId: string,
+        extra: { parentId?: string; ply?: number | null; checked?: boolean; deleted?: boolean } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO game_comments (id, game_id, parent_id, ply, author_id, body, deleted_at)
+          VALUES (${id}, ${gameId}, ${extra.parentId ?? null}, ${extra.ply ?? null}, ${authorId},
+                  ${`Comment ${id}`}, ${extra.deleted ? '2026-12-01T00:00:00Z' : null})`;
+        if (extra.checked !== false) {
+          await client`
+            UPDATE game_comments SET content_check_verdict = 'passed',
+              content_check_hash = ${passed('body')}
+            WHERE id = ${id}`;
+        }
+        return id;
+      }
+
+      async function about(
+        actorId: string,
+        type: string,
+        targetType: string,
+        targetId: string,
+        at = '2026-12-01T00:00:00Z'
+      ): Promise<void> {
+        await client`
+          INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata,
+                                     created_at)
+          VALUES (${userId}, ${actorId}, ${type}, ${targetType}, ${targetId}, '{}'::jsonb, ${at})`;
+      }
+
+      it('lists a comment, a reply, a comment like and a game like, opening the game at the move', async () => {
+        const bob = await member('bob');
+        // The player's own game and comment, both still waiting for the check.
+        const own = await game(userId, { checked: false });
+        const onGame = await comment(own, bob, { ply: 3 });
+        const mine = await comment(own, userId, { ply: 5, checked: false });
+        const reply = await comment(own, bob, { parentId: mine, ply: 5 });
+        await about(bob, 'new_comment_on_topic', 'game_comment', onGame, '2026-12-04T00:00:00Z');
+        await about(bob, 'reply', 'game_comment', reply, '2026-12-03T00:00:00Z');
+        await about(bob, 'like', 'game_comment', mine, '2026-12-02T00:00:00Z');
+        await about(bob, 'like', 'game', own, '2026-12-01T00:00:00Z');
+
+        const page = await listMobileNotifications(userId, 'en', 1, GAMES);
+
+        const actor = expect.objectContaining({ userId: bob, username: 'bob' });
+        expect(page.items).toEqual([
+          expect.objectContaining({
+            kind: 'gameComment',
+            actor,
+            gameId: own,
+            commentId: onGame,
+            ply: 3,
+          }),
+          expect.objectContaining({
+            kind: 'gameCommentReply',
+            actor,
+            gameId: own,
+            commentId: reply,
+            ply: 5,
+          }),
+          expect.objectContaining({
+            kind: 'gameCommentLike',
+            actor,
+            gameId: own,
+            commentId: mine,
+            ply: 5,
+          }),
+          expect.objectContaining({ kind: 'gameLike', actor, gameId: own }),
+        ]);
+        expect(page.unreadCount).toBe(4);
+        // An app that does not ask for the game group is not sent them, nor counts them.
+        expect((await listMobileNotifications(userId, 'en', 1, MEMBERS)).items).toEqual([]);
+        expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(0);
+      });
+
+      it('leaves out what the app would not show the player, and blocked or unnamed actors', async () => {
+        const bob = await member('bob');
+        const blocked = await member('blocked');
+        const hidden = await member('hidden', { visibility: 'private' });
+        const bannedAuthor = await member('banned', { banned: true });
+        state.blockedIds = [blocked];
+        const own = await game(userId);
+        const privateGame = await game(userId, { status: 'private' });
+        const bannedGame = await game(bannedAuthor);
+
+        const unchecked = await comment(own, bob, { checked: false });
+        const deletedParent = await comment(own, userId, { deleted: true });
+        const underDeleted = await comment(own, bob, { parentId: deletedParent });
+        const reported = await comment(own, bob);
+        await client`
+          INSERT INTO content_reports (reporter_id, target_type, target_id, reason, content_hash, status)
+          VALUES (${userId}, 'game_comment', ${reported}, 'spam', ${randomUUID()}, 'open')`;
+        const onBannedGame = await comment(bannedGame, userId);
+        const fine = await comment(own, bob);
+
+        await about(bob, 'new_comment_on_topic', 'game_comment', unchecked);
+        await about(bob, 'reply', 'game_comment', underDeleted);
+        await about(bob, 'new_comment_on_topic', 'game_comment', reported);
+        await about(bob, 'like', 'game_comment', onBannedGame);
+        await about(bob, 'like', 'game', privateGame);
+        await about(blocked, 'like', 'game', own);
+        await about(hidden, 'like', 'game', own);
+        await about(blocked, 'new_comment_on_topic', 'game_comment', fine);
+        // Controls: the same comment from a nameable actor, and a like on the
+        // player's comment on another member's checked game, are listed.
+        const bobGame = await game(bob);
+        const onBobGame = await comment(bobGame, userId);
+        await about(bob, 'new_comment_on_topic', 'game_comment', fine, '2026-12-03T00:00:00Z');
+        await about(bob, 'like', 'game_comment', onBobGame, '2026-12-02T00:00:00Z');
+
+        const page = await listMobileNotifications(userId, 'en', 1, GAMES);
+        expect(
+          page.items.map((item) => [item.kind, 'commentId' in item && item.commentId])
+        ).toEqual([
+          ['gameComment', fine],
+          ['gameCommentLike', onBobGame],
+        ]);
+        expect(await getMobileUnreadNotificationCount(userId, GAMES)).toBe(2);
+      });
+    });
   });
 });

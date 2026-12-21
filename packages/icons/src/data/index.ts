@@ -1,6 +1,6 @@
 export { getPieceData } from "./chess-pieces";
 export type { PieceType } from "./chess-pieces";
-export { getMedalData, trophyData } from "./awards";
+export { getMedalData, isMedalRank, trophyData } from "./awards";
 export type { MedalRank } from "./awards";
 export { beltData } from "./belt";
 export { antiDiagonalArrowData, diagonalArrowData } from "./diagonal-direction";

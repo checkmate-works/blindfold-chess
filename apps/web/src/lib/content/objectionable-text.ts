@@ -1,9 +1,14 @@
 /**
- * A short block list for conversation bodies — topic posts and replies, and
- * comments on shared games, both when they are created and when they are
- * edited. Posting is refused before anything is stored, which is the
- * "filter objectionable content before it is posted" that app-store review
- * asks of apps hosting user-generated content.
+ * A short block list for the text members publish, applied when it is
+ * written and again when it is edited, on the web and from the app alike:
+ * conversation bodies (topic posts, replies and comments), a published
+ * game's title and description, and profile bios.
+ *
+ * The write is refused before anything is stored, which is the "filter
+ * objectionable content before it is posted" that app-store review asks of
+ * apps hosting user-generated content. The automatic text check judges what
+ * passes this list afterwards; it is a classifier, not a list, and decides
+ * what the app shows.
  *
  * What it aims at: slurs and explicit sexual terms. Mild swearing is
  * deliberately out of scope — members venting about a blunder is ordinary
@@ -17,9 +22,8 @@
  * Known gaps, accepted on purpose: the list is English-centred (with a few
  * common Russian transliterations), so other languages and paraphrases
  * pass. Reporting covers what slips through — members report, a moderator
- * reviews and deletes. Titles and descriptions of chunks and positions,
- * profile bios, and images are not filtered here either; they also rely on
- * reporting.
+ * reviews and deletes. Titles and descriptions of chunks and positions, and
+ * images, are not filtered here; they rely on reporting.
  *
  * Matching is per token, not per substring, so that place names and
  * ordinary words that merely contain a blocked word (`Scunthorpe`, `Slutsk`,

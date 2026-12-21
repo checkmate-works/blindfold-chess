@@ -224,7 +224,17 @@ jobs:
           # scripts, so apps/web/package.json decides what those commands
           # execute just as much as the root one does. pnpm-workspace.yaml
           # carries the overrides and the build-script allowlist.
-          if printf '%s\n' "$changed" | grep -E '(^|/)(package\.json|\.npmrc)$|^(\.github/|\.claude/|\.husky/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$)'; then
+          #
+          # scripts/ (the root one) is protected because the protected
+          # configuration only points at it: .husky/pre-push runs
+          # scripts/check.mjs, .claude/settings.json runs
+          # scripts/claude-worktree/seed.mjs after every Bash call and
+          # scripts/claude-cloud/session-start.sh at session start, and the
+          # root package.json's check:* scripts run scripts/check.mjs. Guarding
+          # the hook files but not what they execute would let a merged change
+          # run on the maintainer's machine at the next push or Claude Code
+          # session.
+          if printf '%s\n' "$changed" | grep -E '(^|/)(package\.json|\.npmrc)$|^(\.github/|\.claude/|\.husky/|scripts/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$)'; then
             echo "::error::protected path touched; not opening a PR"
             exit 1
           fi

@@ -23,6 +23,8 @@
  *      `MOBILE_PRACTICE_MODULES` in
  *      `apps/mobile/src/navigation/practice-modules.ts` (typed: the slug must
  *      be a registered one), which drives the mobile practice list and stack.
+ *      Place it in `PRACTICE_LIST_ORDER` (`list-order.ts` beside the
+ *      registry; typed), the order both apps' practice lists show.
  *   2. The module's line icon, which names the module wherever either app
  *      shows it (the practice list, the leaderboard, My Records):
  *      `PRACTICE_ICON_NAMES` and `practiceIconData` in
@@ -48,9 +50,9 @@
  *      (not typed).
  *   8. Pure game logic goes in `packages/features/src/<slug>/` with
  *      `package.json#exports` entries (see packages/features/CLAUDE.md).
- *   9. Optional nav/learn integration: `app/[locale]/_lib/practice-modules.ts`
- *      (`PRACTICE_MODULES`, a separate learn-side list) and
- *      `learn/_lib/types.ts` (`ARTICLE_PRACTICE_MAPPING`).
+ *   9. Optional learn integration: the module's articles in `PRACTICE_ARTICLES`
+ *      (`packages/features/src/practice-articles/articles.ts`), which both
+ *      apps' article pages read back as "Practice this".
  *
  * Challenge modules (`hasChallenge: true`) additionally:
  *   10. `packages/features/src/<slug>/challenge.ts` — the module's

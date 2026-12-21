@@ -18,6 +18,7 @@ import {
   touchTarget,
   withAlpha,
 } from "../../../theme";
+import { useLiveRegion } from "../../../lib/live-region";
 import { FenBoard } from "./FenBoard";
 
 type FenBoardEditorProps = {
@@ -167,18 +168,25 @@ export function FenEditorBoard({
   );
 }
 
-/** The line under the board saying what a tap on a square does now. */
+/**
+ * The line under the board saying what a tap on a square does now. It is
+ * there from the start, so only a change of the picked piece is announced.
+ */
 export function FenEditorMode({ selected }: { selected: EditorPiece }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const mode =
+    selected === null
+      ? t("fen.session.removePieceMode")
+      : // fen.pieceNames.<piece>: fen.pieceNames.K, fen.pieceNames.Q, fen.pieceNames.R, fen.pieceNames.B, fen.pieceNames.N, fen.pieceNames.P, fen.pieceNames.k, fen.pieceNames.q, fen.pieceNames.r, fen.pieceNames.b, fen.pieceNames.n, fen.pieceNames.p
+        `${t("fen.session.placingPiece")} ${t(`fen.pieceNames.${selected}`)}`;
+  const modeRegion = useLiveRegion(mode);
   return (
     <Text
       style={[styles.mode, { color: colors.mutedForeground }]}
-      accessibilityLiveRegion="polite"
+      {...modeRegion}
     >
-      {selected === null
-        ? t("fen.session.removePieceMode")
-        : `${t("fen.session.placingPiece")} ${t(`fen.pieceNames.${selected}`)}`}
+      {mode}
     </Text>
   );
 }

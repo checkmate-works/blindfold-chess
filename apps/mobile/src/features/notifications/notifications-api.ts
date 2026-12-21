@@ -1,5 +1,7 @@
 import type {
+  MobileLeaderboardPlayer,
   MobileNotification,
+  MobileNotificationGroup,
   MobileNotificationPage,
 } from "@blindfold-chess/features/mobile-api";
 
@@ -8,10 +10,25 @@ import { readMobileJson } from "../../auth/read-mobile-json";
 
 /**
  * In-app notifications (サイト内通知): the announcements the operators
- * published with "send notification" on. Which notifications reach the app,
- * and why the others stay on the web, is decided on the server (the module
- * TSDoc of the web's `lib/mobile-api/notifications.ts`); the app shows what
- * it is given.
+ * published with "send notification" on, and what another member did to the
+ * player that the app can open (a follow, a like, a reply). Which
+ * notifications reach the app, and why the others stay on the web, is
+ * decided on the server (the module TSDoc of the web's
+ * `lib/mobile-api/notifications.ts`); the app shows what it is given.
+ *
+ * The rule is that a kind reaches the app only once the app has a screen to
+ * open it on. The published games' page is one, so the `game` group is
+ * drawn: what was done to the player's published game or to their comment
+ * on one. Without them a player who commented in the app would never learn that
+ * someone answered.
+ *
+ * Every call names the groups this version draws (`?kinds=`): the server
+ * answers a call without them for announcements alone, which keeps the
+ * bell's count right in an older app that cannot draw member notifications.
+ * The game notifications are a group of their own rather than more `member`
+ * kinds for the same reason: an app from before them asks for
+ * `announcement,member`, drops the kinds it cannot draw, and would still
+ * count them in the bell's dot with nothing to clear it.
  *
  * Every call needs a signed-in user. As in `announcements-api.ts`, a 2xx is
  * not proof of a JSON body from our API, so every body is checked for the
@@ -21,16 +38,99 @@ import { readMobileJson } from "../../auth/read-mobile-json";
 export type AppNotification = MobileNotification;
 export type NotificationPage = MobileNotificationPage;
 
-function isNotification(v: unknown): v is AppNotification {
-  return (
-    isRecord(v) &&
-    typeof v.id === "string" &&
-    v.kind === "announcement" &&
-    typeof v.slug === "string" &&
-    typeof v.title === "string" &&
-    typeof v.createdAt === "string" &&
-    typeof v.read === "boolean"
-  );
+/** The groups this version of the app draws. */
+const GROUPS: readonly MobileNotificationGroup[] = [
+  "announcement",
+  "member",
+  "game",
+];
+const KINDS_QUERY = `kinds=${GROUPS.join(",")}`;
+
+function readActor(v: unknown): MobileLeaderboardPlayer | undefined {
+  if (
+    !isRecord(v) ||
+    typeof v.userId !== "string" ||
+    typeof v.username !== "string" ||
+    (v.displayName !== null && typeof v.displayName !== "string")
+  ) {
+    return undefined;
+  }
+  return {
+    userId: v.userId,
+    username: v.username,
+    displayName: v.displayName,
+    avatarUrl: typeof v.avatarUrl === "string" ? v.avatarUrl : null,
+  };
+}
+
+/**
+ * The notification `v` describes, rebuilt field by field for its kind, or
+ * `undefined` for one malformed or of a kind this version does not know.
+ */
+export function readNotification(v: unknown): AppNotification | undefined {
+  if (
+    !isRecord(v) ||
+    typeof v.id !== "string" ||
+    typeof v.createdAt !== "string" ||
+    typeof v.read !== "boolean"
+  ) {
+    return undefined;
+  }
+  const base = { id: v.id, createdAt: v.createdAt, read: v.read };
+  if (v.kind === "announcement") {
+    return typeof v.slug === "string" && typeof v.title === "string"
+      ? { ...base, kind: "announcement", slug: v.slug, title: v.title }
+      : undefined;
+  }
+  const actor = readActor(v.actor);
+  if (actor === undefined) return undefined;
+  switch (v.kind) {
+    case "follow":
+    case "joinLike":
+      return { ...base, kind: v.kind, actor };
+    case "rankUpdateLike":
+      return typeof v.module === "string" &&
+        typeof v.leaderboardKey === "string"
+        ? {
+            ...base,
+            kind: "rankUpdateLike",
+            actor,
+            module: v.module,
+            leaderboardKey: v.leaderboardKey,
+          }
+        : undefined;
+    case "commentLike":
+    case "commentReply":
+      return typeof v.slug === "string" && typeof v.title === "string"
+        ? { ...base, kind: v.kind, actor, slug: v.slug, title: v.title }
+        : undefined;
+    case "gameComment":
+    case "gameCommentReply":
+    case "gameCommentLike":
+      return typeof v.gameId === "string" &&
+        typeof v.commentId === "string" &&
+        (v.ply === null || isMoveIndex(v.ply))
+        ? {
+            ...base,
+            kind: v.kind,
+            actor,
+            gameId: v.gameId,
+            commentId: v.commentId,
+            ply: v.ply,
+          }
+        : undefined;
+    case "gameLike":
+      return typeof v.gameId === "string"
+        ? { ...base, kind: "gameLike", actor, gameId: v.gameId }
+        : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/** A 0-based move index: a comment's `ply` when it is about a move. */
+function isMoveIndex(v: unknown): v is number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0;
 }
 
 function readUnreadCount(body: unknown): number | "failed" {
@@ -52,7 +152,7 @@ export async function fetchNotificationPage(
   page: number,
   locale: string,
 ): Promise<NotificationPage | "failed"> {
-  const query = `page=${page}&locale=${encodeURIComponent(locale)}`;
+  const query = `page=${page}&locale=${encodeURIComponent(locale)}&${KINDS_QUERY}`;
   const result = await readMobileJson(`/notifications?${query}`);
   if ("error" in result) return "failed";
   const body = result.body;
@@ -66,7 +166,7 @@ export async function fetchNotificationPage(
     return "failed";
   }
   return {
-    items: body.items.filter(isNotification),
+    items: body.items.flatMap((item) => readNotification(item) ?? []),
     page: body.page,
     totalPages: body.totalPages,
     unreadCount: body.unreadCount,
@@ -77,22 +177,24 @@ export async function fetchNotificationPage(
 export async function fetchUnreadNotificationCount(): Promise<
   number | "failed"
 > {
-  const result = await readMobileJson("/notifications/unread-count");
+  const result = await readMobileJson(
+    `/notifications/unread-count?${KINDS_QUERY}`,
+  );
   return "error" in result ? "failed" : readUnreadCount(result.body);
 }
 
 /**
- * Marks read the notifications of the announcement `slug`, or with `"all"`
- * every notification the app lists, and resolves to the unread count left.
- * Never rejects; "failed" leaves them as they were, to be marked the next
- * time.
+ * Marks read the notifications of the announcement `slug`, the one
+ * notification `id`, or with `"all"` every notification the app lists, and
+ * resolves to the unread count left. Never rejects; "failed" leaves them as
+ * they were, to be marked the next time.
  */
 export async function markNotificationsRead(
-  which: { slug: string } | "all",
+  which: { slug: string } | { id: string } | "all",
 ): Promise<number | "failed"> {
-  const result = await readMobileJson("/notifications/read", {
+  const result = await readMobileJson(`/notifications/read?${KINDS_QUERY}`, {
     method: "POST",
-    body: which === "all" ? { all: true } : { slug: which.slug },
+    body: which === "all" ? { all: true } : which,
   });
   return "error" in result ? "failed" : readUnreadCount(result.body);
 }

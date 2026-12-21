@@ -10,6 +10,7 @@ import type { FlatGuide } from '@/lib/guides';
 import { JsonLd } from '@/lib/seo/jsonld';
 
 import { GuidePageFooter } from '@/app/[locale]/(public)/dojo/guides/_components/GuidePageFooter';
+import { GuidePageReadMarker } from '@/app/[locale]/(public)/dojo/guides/_components/GuidePageReadMarker';
 import { RankHeader } from '@/app/[locale]/(public)/dojo/ranks/_components/RankHeader';
 import { RequirementsList } from '@/app/[locale]/(public)/dojo/ranks/_components/RequirementsList';
 import { buildRequirementItems } from '@/app/[locale]/(public)/dojo/ranks/_lib/requirement-items';
@@ -109,13 +110,22 @@ export async function renderFlatBody(
       <PageLayout title={rankName} locale={locale}>
         <RankHeader beltColor={beltColor}>{guideHeaderLabel}</RankHeader>
 
-        {hasTermLinks ? (
-          <GlossaryTermModalProvider terms={termPreviews} viewDetailsLabel={viewDetailsLabel}>
-            {paragraphsNode}
-          </GlossaryTermModalProvider>
-        ) : (
-          paragraphsNode
-        )}
+        {/* One block with the read marker after the text, so the marker
+            adds no gap of the panel's spacing of its own. */}
+        <div>
+          {hasTermLinks ? (
+            <GlossaryTermModalProvider terms={termPreviews} viewDetailsLabel={viewDetailsLabel}>
+              {paragraphsNode}
+            </GlossaryTermModalProvider>
+          ) : (
+            paragraphsNode
+          )}
+          <GuidePageReadMarker
+            key={`${rankSlug}:${pageNumber}`}
+            rank={rankSlug}
+            page={pageNumber}
+          />
+        </div>
 
         {showChallengeCta && (
           <>

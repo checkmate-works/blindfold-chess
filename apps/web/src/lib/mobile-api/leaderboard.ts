@@ -35,9 +35,9 @@ export type MobileLeaderboardPageQuery = {
  * that passed the content check leave the server. Each is checked before it
  * is shown (the username rule and word filter at registration, the
  * display-name checks wherever one is saved, the image check on upload or
- * by the `check-avatars` cron); a bio, a flair, a country, a supporter badge
- * or an unchecked or flagged avatar has no such check, and the app may only
- * show member content that something filters. So the result is built field
+ * by the `check-avatars` cron). A row needs nothing more, and an unchecked or
+ * flagged avatar has no passing check: the app may only show member content
+ * that something filters. So the result is built field
  * by field from an allow-list: the row the query hands back carries those
  * other columns at run time (the plain `avatarUrl`, and the supporter badge
  * even though its type does not say so), and spreading it would put them on
@@ -100,9 +100,11 @@ export function toMobileLeaderboardEntry(
  *   `PAGE_SIZE` rows. The page comes from the ranking shared by every viewer
  *   in the Data Cache; narrowing it there would hand one viewer's blocks to
  *   whoever reads the cache next.
- * - the web's leaderboard pages, which are shared and indexed. Blocking is a
- *   "stop showing me this member" control on the viewer's own signed-in
- *   screens, not a privacy boundary.
+ * - what a signed-out visitor, a crawler included, sees on the web's
+ *   leaderboard pages. The web's `getLeaderboard` drops the same rows for a
+ *   signed-in viewer in the same way. Blocking is a "stop showing me this
+ *   member" control on the viewer's own signed-in screens, not a privacy
+ *   boundary.
  *
  * `viewerEntry` follows the web's `getLeaderboard`: the viewer's own ranked
  * row when they are not on this page and have not hidden themselves, and

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { makePost } from '../_lib/__test-support__/post-fixture';
 import type { CommentTreeNode, FlatReply, ReplyGroup } from '../_lib/comment-tree';
 import { CommentNode } from './CommentNode';
 import { type CommentTreeContextValue, CommentTreeProvider } from './CommentTreeContext';
@@ -67,32 +68,25 @@ const i18n = {
 
 function makeNode(overrides: Partial<CommentTreeNode> & { id: string }): CommentTreeNode {
   const defaults: CommentTreeNode = {
-    id: overrides.id,
-    userId: 'user-1',
-    topicType: 'position_puzzle',
-    topicKey: 'pos-1',
-    parentId: null,
-    rootPostId: null,
-    content: 'hello world',
-    replyPermission: 'everyone',
-    isSpoiler: false,
-    imageAttachmentCount: 0,
-    deletedAt: null,
-    createdAt: new Date('2026-01-01T00:00:00Z'),
-    updatedAt: new Date('2026-01-01T00:00:00Z'),
-    author: {
-      username: 'alice',
-      displayName: 'Alice',
-      avatarUrl: null,
-      flair: null,
-      supporterBadgeShape: null,
-      supporterBadgeColor: null,
-      country: null,
-    },
-    replyMeta: { replyCount: 0, latestReplyAt: null, repliers: [], uniqueReplierCount: 0 },
-    likeMeta: { likeCount: 0, likedByMe: false },
+    ...makePost({
+      id: overrides.id,
+      topicType: 'position_puzzle',
+      topicKey: 'pos-1',
+      content: 'hello world',
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+      updatedAt: new Date('2026-01-01T00:00:00Z'),
+      author: {
+        username: 'alice',
+        displayName: 'Alice',
+        avatarUrl: null,
+        flair: null,
+        supporterBadgeShape: null,
+        supporterBadgeColor: null,
+        country: null,
+      },
+    }),
     children: [],
-  } as CommentTreeNode;
+  };
   return { ...defaults, ...overrides };
 }
 

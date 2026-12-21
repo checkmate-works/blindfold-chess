@@ -92,9 +92,17 @@ for any SDK. The simulator runs on your computer, so the backend is reached on
 
 Without a simulator, `npx expo export --platform web` (react-native-web is a
 dev dependency) builds the app for the web; open the export in Chromium at a
-phone-sized viewport. It is good for layout and flows only: the native parts
+phone-sized viewport. `pnpm web` (`expo start --web`) serves the same with
+reloads on save. It is good for layout and flows only: the native parts
 are web fallbacks there (`NativeTabs` becomes a tab strip at the top, sheets
 and headers differ), so check those on a simulator or device.
+
+`pnpm web-smoke` keeps this working: it exports the app, opens each tab in
+headless Chromium and fails when a screen throws or draws nothing, which is
+what a native-only module does on the web. The repository's `check:changed`
+and `check:all` run it whenever `mobile` is checked, and name it as not run
+when Playwright's Chromium is missing
+(`pnpm exec playwright-core install chromium` installs it).
 
 ### Running on a physical device
 
@@ -162,6 +170,7 @@ Run from `apps/mobile`, or from the root with `pnpm --filter mobile <script>`:
 - `pnpm testflight`, `pnpm testflight:status`: Build for iOS on EAS and submit to TestFlight (see [Shipping to TestFlight](#shipping-to-testflight))
 - `pnpm copy-stockfish`: Copy the Stockfish engine into `assets/stockfish/` (required before the first run)
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: Quality gates (Vitest for tests)
+- `pnpm web-smoke`: Export the app for the web and open each tab in headless Chromium (see [Looking at screens in a browser](#looking-at-screens-in-a-browser))
 - `pnpm bundle-learn-content`, `pnpm bundle-glossary`, `pnpm bundle-guides`: Regenerate the content copied from the web app. Re-run them after the web's articles, glossary or dojo guides change
 - `pnpm bundle-country-names`: Regenerate the country names the sign-up form lists (Hermes has no `Intl.DisplayNames`). Re-run it after `COUNTRY_CODES` or the supported locales change
 - `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it after a dependency change (`pnpm test` fails until you do)
@@ -296,9 +305,14 @@ changes what the app sends, stores or shows. The facts they rest on:
   analytics SDK, and `ios.privacyManifests` declares no tracking.
 - **Other members:** their usernames and display names, and their avatars
   that passed the server's image check at upload, appear on the challenge
-  leaderboards, and nowhere else. Report and Block are on each member's
-  row, the blocked members are listed on My Page, and the leaderboard
-  screen links to the contact page.
+  leaderboards and beside a featured problem's author. The comments under an
+  announcement show the same, with the comment's text, which the server sends
+  only after its text check passed it; attachments are not sent. The app
+  does not post comments (a row opens the web to write one), so it sends
+  nothing new for them. Report and Block are on each member's row and on
+  each comment (the report names the comment, the block its author), the
+  blocked members are listed on My Page, and the leaderboard screen links
+  to the contact page.
 
 Where each fact is declared (check whether it applies; do not copy an
 answer from this list):
@@ -310,8 +324,8 @@ answer from this list):
   is **Photos or Videos**: linked to the user, not used for tracking, for
   app functionality.
 - App Store Connect, **Age Rating**: the User-Generated Content question,
-  since other members' names and avatars are shown and can be reported and
-  blocked.
+  since other members' names, avatars and comments are shown and can be
+  reported and blocked.
 - Play Console, **App content > Data safety**: the data collected and
   shared, its purposes, and the account deletion URL (Data deletion), which
   points at the web's account deletion page; the app also deletes an
@@ -343,7 +357,8 @@ pnpm --filter mobile testflight:status <ID> --watch # follow the build and the s
 are installed, that you are logged in to EAS, and that the three variables
 above exist in the `production` environment, then runs
 `eas build --platform ios --profile production --auto-submit` without waiting.
-Pass `-- --any-branch` to build from another branch.
+Pass `-- --any-branch` to build from another branch, and `--local` to build
+on this Mac (below).
 
 - **The first build is interactive.** Run
   `npx eas-cli build --platform ios --profile production --auto-submit` once
@@ -366,6 +381,16 @@ Pass `-- --any-branch` to build from another branch.
 - EAS's free plan allows a limited number of iOS builds per month
   (`npx eas-cli account:usage`). Check changes in the simulator before
   spending a build on them.
+- **When the month's builds have run out**, `pnpm --filter mobile testflight
+--local` runs the same checks, builds on this Mac and submits, waiting for
+  both (7-15 minutes). The signing credentials, the `production` variables
+  and the build number still come from EAS. It needs Xcode and fastlane
+  (`fastlane --version` must start: Homebrew's fastlane on Ruby 4 lacks
+  `bigdecimal`, `digest-crc`, `nkf`, `rbs` and `cgi`), and the keychain needs
+  Apple's WWDR G3 intermediate certificate, without which EAS reports that the
+  distribution certificate "hasn't been imported successfully". Its last line
+  is the ipa's path; a failed submission is sent again with
+  `npx eas-cli submit --platform ios --profile production --path <ipa>`.
 
 ## Versions and tags
 

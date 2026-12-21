@@ -1,4 +1,5 @@
 import { Pressable, View, Text, StyleSheet } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -27,6 +28,21 @@ import {
  */
 const MOVE_NUMBER_WIDTH = 48;
 
+/**
+ * A mark drawn after a move (`MoveHistory`'s `moveMark`): an Ionicons glyph
+ * in a theme colour, and the words a screen reader says after the move for
+ * it ("e4, has comments"), since the glyph alone says nothing when read out.
+ */
+export type MoveMark = {
+  readonly icon: keyof typeof Ionicons.glyphMap;
+  /** A colour from `useTheme().colors`. */
+  readonly color: string;
+  readonly label: string;
+};
+
+/** The mark's glyph: about the move text's cap height, so the row keeps its height. */
+const MOVE_MARK_SIZE = 14;
+
 type MoveHistoryProps = {
   moves: AlgebraicNotation[];
   /** The game's starting position; the standard position when absent. */
@@ -40,6 +56,13 @@ type MoveHistoryProps = {
   onMovePress?: (index: number) => void;
   /** A dot before the move in this colour, or none for `undefined`. */
   markColor?: (index: number) => string | undefined;
+  /**
+   * A glyph after the move, or none for `undefined`: a second, independent
+   * mark beside `markColor`'s dot. After the move and a glyph rather than a
+   * dot, so the two never read as one another, which another colour of dot
+   * before the move would.
+   */
+  moveMark?: (index: number) => MoveMark | undefined;
 };
 
 /**
@@ -59,6 +82,7 @@ export function MoveHistory({
   selectedIndex,
   onMovePress,
   markColor,
+  moveMark,
 }: MoveHistoryProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -87,8 +111,17 @@ export function MoveHistory({
   const moveCell = (move: string | undefined, index: number | undefined) => {
     const selected = index !== undefined && index === marked;
     const dot = index === undefined ? undefined : markColor?.(index);
+    const mark = index === undefined ? undefined : moveMark?.(index);
+    // Read out as the move, then what its mark stands for; the glyph itself
+    // is hidden from the screen reader.
+    const label =
+      mark && move !== undefined ? `${move}, ${mark.label}` : undefined;
     const text = (
-      <View style={styles.moveContent}>
+      <View
+        style={styles.moveContent}
+        accessible={!onMovePress && label !== undefined ? true : undefined}
+        accessibilityLabel={!onMovePress ? label : undefined}
+      >
         {markColor && (
           <View
             style={[styles.markDot, { backgroundColor: dot ?? "transparent" }]}
@@ -105,6 +138,19 @@ export function MoveHistory({
         >
           {move ?? "…"}
         </Text>
+        {mark && (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            testID={`move-history-mark-${index}`}
+          >
+            <Ionicons
+              name={mark.icon}
+              size={MOVE_MARK_SIZE}
+              color={mark.color}
+            />
+          </View>
+        )}
       </View>
     );
     return (
@@ -114,6 +160,7 @@ export function MoveHistory({
             onPress={() => onMovePress(index)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
+            accessibilityLabel={label}
             style={styles.movePressable}
           >
             {text}

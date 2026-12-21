@@ -2,7 +2,6 @@ import type { MetadataRoute } from 'next';
 
 import { SUPPORTED_LOCALES } from '@/config';
 
-import { ARTICLE_CATEGORIES } from '@/app/[locale]/(public)/learn/_lib/types';
 import {
   getAllArticles,
   getLearnArticleAvailableLocales,
@@ -14,7 +13,7 @@ import {
 
 import { BASE_URL, buildSitemapSection, generateAlternates } from './shared';
 
-export async function buildLearnArticleEntries(now: Date): Promise<MetadataRoute.Sitemap> {
+export async function buildLearnArticleEntries(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 
   // One section per locale, not one for the whole loop: a locale whose
@@ -38,21 +37,6 @@ export async function buildLearnArticleEntries(now: Date): Promise<MetadataRoute
       }
     );
     entries.push(...localeEntries);
-  }
-
-  // Learn category pages — category landing pages are translated for every
-  // supported locale via next-intl messages, so they emit the full set of
-  // alternates (default behavior of `generateAlternates`).
-  const learnCategories = Object.values(ARTICLE_CATEGORIES);
-  for (const locale of SUPPORTED_LOCALES) {
-    for (const category of learnCategories) {
-      const path = `/learn/${category}`;
-      entries.push({
-        url: `${BASE_URL}/${locale}${path}`,
-        lastModified: now,
-        alternates: generateAlternates(path),
-      });
-    }
   }
 
   return entries;

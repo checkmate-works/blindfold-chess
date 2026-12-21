@@ -4,6 +4,7 @@
     "cancel": "Cancelar",
     "continue": "Continuar",
     "back": "Voltar",
+    "backToHelp": "Voltar à ajuda",
     "settings": "Configurações",
     "gameSettings": "Configuração do jogo",
     "home": "Início",
@@ -14,6 +15,7 @@
     "goToChallenge": "Aceitar o Desafio",
     "skip": "Pular",
     "close": "Fechar",
+    "clearText": "Limpar texto",
     "quit": "Sair",
     "quitConfirmTitle": "Sair desta sessão?",
     "quitConfirmMessage": "O resultado desta sessão não será registrado.",
@@ -52,7 +54,34 @@
     "empty": "Ainda não há anúncios.",
     "loadMore": "Mostrar mais",
     "loadFailed": "Não foi possível carregar os anúncios. Puxe para tentar novamente.",
-    "notFound": "Este anúncio não está mais disponível."
+    "notFound": "Este anúncio não está mais disponível.",
+    "comments": {
+      "title": "Comentários",
+      "empty": "Ainda não há comentários.",
+      "loadFailed": "Não foi possível carregar os comentários.",
+      "edited": "Editado",
+      "write": "Escrever um comentário",
+      "writeTitle": "Escrever um comentário",
+      "replyTitle": "Responder a {{name}}",
+      "reply": "Responder",
+      "replyTo": "Responder a {{name}}",
+      "submit": "Publicar",
+      "bodyLabel": "Comentário",
+      "publicNote": "Outros membros podem ver seu comentário. Seja gentil e respeite os termos de serviço.",
+      "errors": {
+        "contentTooLong": "Um comentário pode ter no máximo 2.000 caracteres.",
+        "inappropriateContent": "Seu comentário contém palavras não permitidas. Reescreva-o, por favor.",
+        "termsAcceptanceRequired": "Aceite os termos de serviço mais recentes na web antes de comentar.",
+        "blocked": "Você não pode responder a este membro.",
+        "repliesDisabled": "As respostas estão desativadas para este comentário.",
+        "followRequired": "Só membros que esta pessoa segue podem responder.",
+        "rateLimited": "Você publicou muito em pouco tempo. Tente novamente mais tarde.",
+        "commentNotFound": "O comentário que você está respondendo foi removido.",
+        "notFound": "Este anúncio não está mais disponível.",
+        "offline": "Você está offline. Verifique sua conexão e tente novamente.",
+        "generic": "Não foi possível publicar seu comentário. Tente novamente."
+      }
+    }
   },
   "notifications": {
     "title": "Notificações",
@@ -61,7 +90,18 @@
     "unread": "Não lida",
     "empty": "Ainda não há notificações.",
     "loadFailed": "Não foi possível carregar as notificações. Puxe para tentar novamente.",
-    "markAllRead": "Marcar todas como lidas"
+    "markAllRead": "Marcar todas como lidas",
+    "member": {
+      "follow": "{{name}} começou a seguir você",
+      "joinLike": "{{name}} curtiu seu aviso de chegada",
+      "rankUpdateLike": "{{name}} curtiu sua entrada no ranking",
+      "commentLike": "{{name}} curtiu seu comentário",
+      "commentReply": "{{name}} respondeu ao seu comentário",
+      "gameComment": "{{name}} comentou na sua partida",
+      "gameCommentReply": "{{name}} respondeu ao seu comentário em uma partida",
+      "gameCommentLike": "{{name}} curtiu seu comentário em uma partida",
+      "gameLike": "{{name}} curtiu sua partida"
+    }
   },
   "recordCta": {
     "signUpButton": "Cadastre-se grátis",
@@ -103,6 +143,19 @@
     "likeWithCount": "Curtir, {{count}} curtidas",
     "unlikeWithCount": "Descurtir, {{count}} curtidas",
     "failed": "Não foi possível atualizar a curtida. Tente de novo."
+  },
+  "problemAuthor": {
+    "label": "Criado por {{name}}"
+  },
+  "memberProfile": {
+    "title": "Perfil",
+    "notFound": "Este perfil não está disponível.",
+    "loadFailed": "Não foi possível carregar o perfil. Verifique sua conexão e tente novamente.",
+    "blocked": "Você bloqueou {{name}}.",
+    "rank": "Graduação",
+    "country": "País",
+    "bio": "Biografia",
+    "openProfile": "Abre o perfil de {{name}}"
   },
   "mypage": {
     "title": "Minha página",
@@ -229,7 +282,14 @@
       "description": "Encontre o melhor lance em posições selecionadas"
     },
     "requiredKnowledge": "Conhecimento Necessário",
-    "relatedArticles": "Artigos Relacionados"
+    "relatedArticles": "Artigos Relacionados",
+    "levels": {
+      "beginner": "Iniciante",
+      "intermediate": "Intermediário",
+      "advanced": "Avançado",
+      "expert": "Especialista",
+      "introduction": "Introdução"
+    }
   },
   "practiceResult": {
     "correctAnswers": "Respostas corretas",
@@ -343,6 +403,8 @@
         "text": "Texto",
         "icon": "Ícone"
       },
+      "shakeUndo": "Agitar para desfazer",
+      "shakeUndoDescription": "Agitar o aparelho durante uma partida contra a IA pergunta se você quer desfazer os dois últimos lances.",
       "resetDefaults": "Redefinir valores padrão",
       "aiReplyDuration": "Tempo de exibição da jogada da IA",
       "aiReplyDurationModes": {
@@ -466,7 +528,8 @@
       "timeRemaining": "Tempo restante",
       "score": "Pontuação",
       "whiteToMove": "Vez das brancas",
-      "blackToMove": "Vez das pretas"
+      "blackToMove": "Vez das pretas",
+      "showStartingPosition": "Mostrar posição inicial"
     },
     "result": {
       "title": "Resultados",
@@ -583,6 +646,7 @@
       },
       "gameMenu": "Menu da partida",
       "undoHint": "Desfaz seu último lance e a resposta da IA",
+      "undoHintShake": "Desfaz seu último lance e a resposta da IA. Agitar o aparelho pergunta o mesmo.",
       "resignHint": "Admite a derrota e encerra a partida",
       "positionCheck": "Recriar esta posição",
       "startRecall": "De memória",
@@ -1167,6 +1231,20 @@
       "settings": {
         "noPieces": "Nenhum"
       }
+    },
+    "sort": {
+      "lastPlayed": "Última jogada",
+      "created": "Criado"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publique uma partida para chegar a 1.º Kyū",
+        "1dan": "Publique uma partida para ganhar a faixa preta"
+      },
+      "body": {
+        "1kyu": "Você tem uma partida que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Publique-a para ser promovido.",
+        "1dan": "Você tem uma partida que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Publique-a para ser promovido."
+      }
     }
   },
   "glossary": {
@@ -1389,13 +1467,24 @@
     "actionsFor": "Denunciar ou bloquear {{name}}",
     "note": "Os nomes são os que cada usuário escolheu. Use ⋯ em uma linha para denunciar um nome ou bloquear um usuário. Analisamos as denúncias em até 24 horas.",
     "contact": "Fale conosco",
-    "listNote": "Toque em um ranking para ver a posição de cada jogador."
+    "listNote": "Toque em um ranking para ver a posição de cada jogador.",
+    "filterLabel": "Filtrar por prática",
+    "tryChallenge": "Experimentar Este Desafio"
+  },
+  "expLeaderboard": {
+    "title": "Ranking de Exp",
+    "level": "Nível {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "Ninguém ganhou Exp neste período ainda.",
+    "listNote": "Os 50 jogadores que mais ganharam Exp no período. O nível de cada jogador vem de toda a sua Exp."
   },
   "moderation": {
     "report": {
       "action": "Denunciar",
       "title": "Denunciar {{name}}",
+      "commentTitle": "Denunciar o comentário de {{name}}",
       "description": "Sua denúncia vai para os moderadores. O usuário denunciado não fica sabendo quem o denunciou.",
+      "commentDescription": "O texto do comentário vai para os moderadores com a sua denúncia.",
       "reasonLegend": "Qual é o problema?",
       "reasons": {
         "spam": "Spam ou publicidade",
@@ -1417,7 +1506,7 @@
     },
     "block": {
       "action": "Bloquear",
-      "description": "Você e este usuário deixam de aparecer nos rankings um do outro."
+      "description": "Você e este usuário deixam de se ver no app: nos rankings, nos comentários, nos perfis e nas notificações."
     },
     "blocked": "{{name}} foi bloqueado.",
     "unblocked": "{{name}} foi desbloqueado.",
@@ -1531,7 +1620,6 @@
       "whitePlayed": "Brancas jogam {{move}}",
       "blackPlayed": "Pretas jogam {{move}}",
       "replyLabel": "Resposta do adversário",
-      "replyPending": "Aguardando sua jogada",
       "progress": "Lance {{done}} de {{total}}",
       "hint": "Dica",
       "hintPlayed": "Dica: {{move}} foi jogado por você"
@@ -1701,13 +1789,38 @@
     }
   },
   "voiceInput": {
+    "moreSettings": "Mais opções de voz",
+    "settingsTitle": "Configurações de voz",
+    "readingGroup": "Leitura em voz alta",
+    "inputGroup": "Entrada por voz",
     "openSettings": "Abrir Ajustes",
-    "autoSubmit": "Jogar na hora os lances falados",
-    "autoSubmitDescription": "Quando desativado, o lance falado é escrito no campo e você mesmo envia.",
-    "speakAiMoves": "Ler em voz alta os lances da IA",
-    "speakAiMovesDescription": "Com o painel de voz aberto, o lance da IA é lido em voz alta e depois a escuta recomeça.",
+    "autoSubmit": "Envio automático",
+    "autoSubmitDescription": "Lances legais são enviados assim que reconhecidos. Desative para revisar e enviar cada lance manualmente.",
+    "speakOwnMoves": "Ler meus lances em voz alta",
+    "speakOwnMovesDescription": "Com o painel de voz aberto, ouça seus lances em inglês depois de jogar.",
+    "readingOwn": "Lendo seu lance",
+    "spokenGuidance": "Pedir para repetir o lance",
+    "spokenGuidanceDescription": "Ouça um aviso se o lance não for entendido ou não for legal nesta posição.",
+    "illegalPrompt": "Esse lance não é válido nesta posição. Tente novamente.",
+    "incorrectPrompt": "Esse não é o lance. Tente novamente.",
+    "retryMove": "Não entendi o lance. Repita, por favor.",
+    "chooseOrigin": "Qual peça? Diga a casa de origem.",
+    "specifyMove": "Há vários lances possíveis. Repita o lance incluindo a peça da promoção ou o lado do roque.",
+    "guideTitle": "Guia de voz",
+    "silencePrompt": "Escuta pausada. Toque no microfone para continuar.",
+    "confirmPrompt": "Confira o lance e toque em enviar.",
+    "practice": "Praticar a entrada de voz",
+    "practiceHint": "Toque no microfone e diga o lance. O treino não joga nenhum lance.",
+    "practiceListeningHint": "Diga o lance do cartão",
+    "matched": "Lance reconhecido corretamente",
+    "mismatch": "Entendi {{move}}. Tente de novo.",
+    "unsureResult": "Talvez seja {{move}}. Na partida seria preciso confirmar.",
+    "speakAiMoves": "Ler os lances do adversário",
+    "speakAiMovesDescription": "Com o painel de voz aberto, ouça os lances do adversário em inglês.",
     "notice": {
       "notRecognized": "Não foi possível ler “{{heard}}” como um lance",
+      "illegalMove": "“{{heard}}” não é um lance legal nesta posição",
+      "incorrectMove": "{{move}} não é o lance",
       "ambiguous": "Mais de um lance corresponde: {{moves}}",
       "notHeard": "Nada foi ouvido",
       "unavailable": "A entrada por voz não está disponível neste aparelho neste idioma",
@@ -1722,6 +1835,75 @@
       "noRecognition": "Este aparelho não consegue reconhecer a fala no próprio aparelho.",
       "noRecognitionIos": "Não foi possível reconhecer a fala neste idioma neste aparelho. Se a Siri e o Ditado estiverem desativados, ative um deles no app Ajustes e toque no microfone para tentar de novo.",
       "noRecognitionRetry": "Não foi possível reconhecer a fala neste idioma neste aparelho. Toque no microfone para tentar de novo."
+    }
+  },
+  "movePractice": {
+    "previous": "Anterior",
+    "next": "Próximo",
+    "restart": "Recomeçar",
+    "position": "Lance {{current}} de {{total}}",
+    "solved": "Resolvido"
+  },
+  "keyboardHelp": {
+    "exampleLabel": "{{description}}: digite {{typed}}",
+    "pages": {
+      "basics": {
+        "title": "Primeiro a peça, depois a casa",
+        "body": "Toque na peça e depois na casa para onde ela vai: a coluna (a–h) e depois a fileira (1–8). O peão não tem tecla de peça, então toque só na casa dele. Toque em ✓ para jogar."
+      },
+      "captures": {
+        "title": "Capturas e xeques",
+        "body": "Para capturar, toque em × entre a peça e a casa. Sem o ×, o lance é o mesmo. Para capturar com um peão, toque primeiro na coluna em que o peão está. O + do xeque e o # do xeque-mate podem ser digitados ou omitidos."
+      },
+      "special": {
+        "title": "Roque e promoção",
+        "body": "O roque é uma única tecla: O-O para o roque curto, O-O-O para o roque longo. Para a promoção, toque na casa, depois em = e depois na peça. O = pode ser omitido, mas a peça não."
+      },
+      "twoPieces": {
+        "title": "Distinguir peças do mesmo tipo",
+        "body": "Quando duas peças do mesmo tipo podem chegar à mesma casa, toque na coluna em que está a peça que vai mover logo depois da tecla da peça. Se elas estão na mesma coluna, toque na fileira; se nenhuma das duas basta, toque na casa inteira antes do destino. Sem isso, ✓ devolve o lance como inválido."
+      },
+      "editing": {
+        "title": "Corrigir um lance e o teclado do dispositivo",
+        "body": "⌫ apaga um caractere; mantenha pressionado para apagar tudo. Um lance que não pode ser jogado é indicado como inválido e fica no campo, para você corrigir e tocar em ✓ de novo. Toque no campo para digitar com o teclado do dispositivo. Nele, as peças são letras maiúsculas (N, B) e as colunas, minúsculas (b)."
+      }
+    },
+    "examples": {
+      "piece": "Cavalo para f3",
+      "pawn": "Peão para e4",
+      "pieceTakes": "O cavalo captura em d4",
+      "pieceTakesShort": "O mesmo lance sem ×",
+      "pawnTakes": "O peão da coluna e captura em d5",
+      "checkOmitted": "Um xeque-mate, digitado sem #",
+      "castleShort": "Roque curto",
+      "castleLong": "Roque longo",
+      "promotion": "Promoção a dama em e8",
+      "byFile": "O cavalo da coluna b para d2",
+      "byRank": "A torre da primeira fileira para a3",
+      "bySquare": "O cavalo de d2 para e4"
+    },
+    "tasks": {
+      "piece": "Mova o cavalo de g1 para f3.",
+      "pawn": "Avance o peão de e2 para e4.",
+      "pieceTakes": "Capture o peão de d4 com o cavalo de f3.",
+      "pawnTakes": "Capture o peão de d5 com o peão de e4.",
+      "checkOmitted": "Mova a torre de e1 para e8. É xeque-mate.",
+      "castleShort": "Faça o roque curto.",
+      "castleLong": "Faça o roque longo.",
+      "promotion": "Avance o peão de e7 para e8 e promova a dama.",
+      "byFile": "Os cavalos de b1 e f3 podem ir para d2. Mova o cavalo de b1 para d2.",
+      "byRank": "As torres de a1 e a5 podem ir para a3. Mova a torre de a1 para a3.",
+      "bySquare": "Os cavalos de d2, d6 e f2 podem ir para e4. Mova o cavalo de d2 para e4."
+    },
+    "practice": {
+      "title": "Praticar a digitação de lances",
+      "hint": "Digite o lance abaixo e toque em ✓. O treino nunca faz um lance na sua partida.",
+      "showAnswer": "Mostrar as teclas",
+      "answer": "Teclas",
+      "matched": "Digitado corretamente",
+      "otherMove": "Foi lido como {{move}}, outro lance.",
+      "ambiguous": "Pode ser {{candidates}}. Depois da tecla da peça, adicione a coluna ou a fileira em que ela está.",
+      "notAMove": "Isso não pode ser jogado nesta posição."
     }
   },
   "voiceHelp": {
@@ -1741,36 +1923,37 @@
         "body": "Diga para que lado você faz o roque. Se só um lado for possível, basta “roque”. Para promover, diga a peça depois da casa."
       },
       "twoPieces": {
-        "title": "Quando duas peças podem ir para a mesma casa",
-        "body": "Acrescente a coluna ou a fileira em que a peça está, ou diga as duas casas. Se você não disser, os lances possíveis são mostrados."
+        "title": "Como distinguir peças do mesmo tipo",
+        "body": "Após o nome da peça, diga a coluna (b) ou a fileira (1) de origem. Se nenhuma delas bastar, diga a casa de origem completa (d2) antes do destino."
       },
       "trouble": {
         "title": "Se o lance não for entendido",
-        "body": "As palavras aparecem na tela enquanto são ouvidas, para você ver como o lance foi entendido. Se uma letra continuar sendo entendida errado, diga alfa, bravo, charlie, delta, eco, foxtrot, golf ou hotel. Um lance que não foi ouvido com clareza não é jogado na hora: ele fica no campo à espera de ✓."
+        "body": "As palavras aparecem na tela enquanto são ouvidas, para você ver como o lance foi entendido. Se uma letra continuar sendo entendida errado, diga alfa, bravo, charlie, delta, eco, foxtrot, golf ou hotel. Um lance que não foi ouvido com clareza não é jogado na hora: ele fica no campo à espera de ✓. Se um lance mal entendido foi jogado, agite o aparelho para desfazê-lo (você pode desativar isso em Configurações)."
       }
     },
     "examples": {
       "piece": "cavalo f3",
       "pawn": "e4",
       "other": "knight f3",
-      "pieceTo": "dama d4",
+      "pieceTo": "cavalo d4",
       "pieceTakes": "cavalo por d4",
       "pawnTakes": "e por d5",
       "castleShort": "roque pequeno",
       "castleLong": "roque grande",
       "promotion": "e8 dama",
       "byFile": "cavalo b d2",
-      "bySquare": "f3 d2",
+      "byRank": "torre 1 a3",
+      "bySquare": "cavalo d2 e4",
       "alphabet": "eco 4"
     }
   },
   "moveInputDock": {
-    "choose": "Escolha o teclado ou a voz para inserir um lance",
+    "keyHint": "Digite um lance como Nf3 ou e4.",
+    "keyHelp": "Como digitar um lance",
     "keys": "Teclado",
     "voice": "Voz",
     "close": "Fechar",
     "backspace": "Apagar um caractere (segure para apagar tudo)",
-    "autoSubmit": "Jogar um lance legal assim que for ouvido",
     "clear": "Apagar o lance",
     "field": "Lance sendo inserido",
     "switchToKeys": "Mudar para o teclado",
@@ -1778,6 +1961,7 @@
     "voiceUnavailable": "Voz (não disponível)",
     "stopListening": "Parar de ouvir",
     "startListening": "Começar a ouvir",
+    "skipGuide": "Pular a orientação e falar",
     "tryVoiceAgain": "Tentar a entrada por voz de novo",
     "status": {
       "starting": "Preparando o microfone",
@@ -1786,9 +1970,9 @@
       "listeningHint": "Diga seu lance. Toque em ? para ver exemplos",
       "hearing": "“{{heard}}”",
       "sayAgain": ". Diga de novo.",
-      "speaking": "Lendo o lance da IA. A escuta recomeça quando terminar.",
-      "waiting": "Vez da IA",
-      "waitingHint": "A escuta começa quando a IA jogar",
+      "speaking": "Lendo o lance. A escuta recomeça quando terminar.",
+      "waiting": "Ainda não é sua vez",
+      "waitingHint": "A escuta começa quando for sua vez",
       "confirm": "{{move}} foi ouvido",
       "confirmHint": "Toque em ✓ para jogar ou no microfone para repetir",
       "paused": "A escuta está parada",
@@ -1881,7 +2065,7 @@
     },
     "reply": {
       "title": "A resposta do adversário",
-      "body": "Depois de um lance certo, o adversário responde e o lance aparece na faixa acima do tabuleiro (também com vibração e aviso falado). Os pontos contam os lances que você já resolveu."
+      "body": "Depois de um lance certo, o adversário responde e o lance aparece no topo da tela, ao lado do × (também com vibração e aviso falado). Os pontos abaixo dele contam os lances que você já resolveu."
     },
     "peek": {
       "title": "Olhar o tabuleiro",
@@ -1932,5 +2116,162 @@
     "openFailedMessage": "Abra este endereço no seu navegador:\n{{url}}",
     "copyLink": "Copiar link",
     "close": "Fechar"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "Publicar partida",
+      "editTitle": "Editar partida publicada",
+      "titleLabel": "Título",
+      "titlePlaceholder": "ex.: Minha primeira vitória às cegas",
+      "descriptionLabel": "Descrição",
+      "descriptionPlaceholder": "O que aconteceu nesta partida",
+      "checkNote": "Os outros membros a verão depois que for verificada, o que leva até uns 10 minutos.",
+      "termsDescription": "Aceite os Termos de Serviço vigentes para publicar. Conteúdo impróprio e comportamento abusivo não são tolerados.",
+      "submit": "Publicar",
+      "save": "Salvar",
+      "gameUnavailable": "Esta partida não pode ser publicada.",
+      "loadFailed": "Não foi possível carregar a partida publicada.",
+      "retry": "Tentar novamente",
+      "problems": {
+        "titleRequired": "Digite um título.",
+        "titleTooLong": "O título é longo demais.",
+        "descriptionTooLong": "A descrição é longa demais."
+      },
+      "errors": {
+        "inappropriate": "O título ou a descrição contém palavras que não podem ser publicadas.",
+        "termsRequired": "Aceite os Termos de Serviço vigentes para publicar.",
+        "invalidTitle": "Digite um título de até 120 caracteres.",
+        "invalidDescription": "A descrição pode ter até 2000 caracteres.",
+        "profileRequired": "Escolha seu nome de usuário antes de publicar.",
+        "signedOut": "Entre para publicar.",
+        "forbidden": "Sua conta não pode publicar partidas.",
+        "rateLimited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+        "notFound": "Esta partida publicada não existe mais.",
+        "offline": "Sem conexão. Verifique sua conexão e tente novamente.",
+        "generic": "Algo deu errado. Tente novamente."
+      },
+      "row": {
+        "statusLabel": "Publicação",
+        "publish": "Publicar",
+        "publishDescription": "Compartilhe esta partida com outros membros",
+        "published": "Publicada",
+        "edit": "Editar partida publicada",
+        "withdraw": "Retirar publicação"
+      },
+      "withdrawConfirm": {
+        "title": "Retirar esta partida?",
+        "message": "Ela some das partidas compartilhadas e suas curtidas são perdidas. Isso não pode ser desfeito.",
+        "confirm": "Retirar"
+      },
+      "publishedNotice": "Partida publicada. Os outros a verão após a verificação (até uns 10 minutos).",
+      "updatedNotice": "Alterações salvas. Os outros as verão após a verificação (até uns 10 minutos).",
+      "withdrawnNotice": "Publicação retirada",
+      "withdrawFailedNotice": "Não foi possível retirar a partida. Tente novamente."
+    },
+    "list": {
+      "sides": {
+        "mine": "Suas partidas",
+        "shared": "Partidas compartilhadas"
+      },
+      "sortLabel": "Ordenar as partidas compartilhadas",
+      "sorts": {
+        "new": "Mais recentes",
+        "clean": "Menos ajudas",
+        "strong": "Adversário mais forte"
+      },
+      "mine": "Suas partidas publicadas",
+      "mineNote": "Os outros membros veem uma partida depois que o título e a descrição são verificados.",
+      "mineEmpty": "Você ainda não publicou nenhuma partida.",
+      "publish": "Publicar uma partida",
+      "publishDescription": "Escolha uma partida terminada deste dispositivo",
+      "pickTitle": "Escolha a partida para publicar",
+      "empty": "Nenhuma partida foi compartilhada ainda.",
+      "loadFailed": "Não foi possível carregar as partidas.",
+      "tapToRetry": "Toque para tentar novamente",
+      "retry": "Tentar novamente",
+      "loadMore": "Carregar mais",
+      "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} lances",
+      "likes": "{{count}} curtidas",
+      "comments": "{{count}} comentários",
+      "inReview": "Em análise",
+      "signUpMessage": "Cadastre-se grátis para ver as partidas que outros membros publicaram",
+      "usernameMessage": "Escolha um nome de usuário para ver as partidas que outros membros publicaram"
+    },
+    "detail": {
+      "opponentLabel": "Adversário",
+      "openingLabel": "Abertura",
+      "share": "Compartilhar",
+      "notFound": "Esta partida não pode ser exibida.",
+      "loadFailed": "Não foi possível carregar a partida.",
+      "inReviewNote": "Os outros membros verão esta partida depois que o título e a descrição forem verificados (até uns 10 minutos).",
+      "report": {
+        "title": "Denunciar a partida de {{name}}",
+        "description": "O título e a descrição da partida vão para os moderadores com a sua denúncia."
+      },
+      "sideLabel": "Jogou de",
+      "statsTitle": "Como a partida foi jogada",
+      "playerMoves": "Lances do jogador",
+      "totalsNote": "Contado na partida inteira, incluindo os lances desfeitos."
+    },
+    "comments": {
+      "moveTitle": "Comentários sobre {{move}}",
+      "gameTitle": "Comentários sobre a partida",
+      "startTitle": "Sobre a posição inicial",
+      "allTitle": "Todos os comentários",
+      "wholeGame": "Partida inteira",
+      "startPosition": "Posição inicial",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "Mostrar {{label}} no tabuleiro, {{count}} comentários",
+      "empty": "Ainda não há comentários sobre este lance.",
+      "emptyGame": "Ainda não há comentários sobre a partida.",
+      "allEmpty": "Ainda não há comentários.",
+      "loadFailed": "Não foi possível carregar os comentários. Toque para tentar de novo.",
+      "write": "Escrever um comentário",
+      "reply": "Responder",
+      "replyTo": "Responder a {{name}}",
+      "replyingTo": "Em resposta a {{name}}",
+      "edited": "Editado",
+      "inReview": "Em análise",
+      "ownActions": "Editar ou excluir seu comentário",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "legend": "Comentários",
+      "hasComments": "com comentários",
+      "deleteConfirm": {
+        "title": "Excluir este comentário?",
+        "message": "Não dá para desfazer. As respostas a ele também deixam de aparecer.",
+        "confirm": "Excluir"
+      },
+      "deleteFailed": "Não foi possível excluir o comentário.",
+      "composer": {
+        "newMoveTitle": "Comentar {{move}}",
+        "newGameTitle": "Comentar a partida",
+        "newStartTitle": "Comentar a posição inicial",
+        "editTitle": "Editar comentário",
+        "label": "Comentário",
+        "placeholder": "Conte o que você vê nesta posição",
+        "remaining": "Restam {{count}} caracteres",
+        "checkNote": "Os outros membros o verão depois que for verificado, normalmente em segundos.",
+        "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados.",
+        "submit": "Publicar",
+        "replySubmit": "Responder",
+        "save": "Salvar"
+      },
+      "errors": {
+        "inappropriate": "O comentário contém palavras que não podem ser publicadas.",
+        "termsRequired": "Aceite os Termos de Serviço vigentes para comentar.",
+        "blocked": "Você não pode interagir com este membro.",
+        "invalidBody": "Escreva um comentário de até 2000 caracteres.",
+        "profileRequired": "Escolha seu nome de usuário antes de comentar.",
+        "signedOut": "Entre para comentar.",
+        "forbidden": "Sua conta não pode comentar.",
+        "rateLimited": "Muitos comentários. Aguarde um momento e tente de novo.",
+        "notFound": "Este comentário ou esta partida não existe mais.",
+        "offline": "Você está offline. Verifique a conexão e tente de novo.",
+        "generic": "Algo deu errado. Tente de novo."
+      }
+    }
   }
 }

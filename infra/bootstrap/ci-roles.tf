@@ -12,10 +12,14 @@
 #   CI writes, the role's effective permissions stay within the boundary.
 # - It cannot attach managed policies at all.
 #
-# The boundary allows nothing but rekognition:DetectModerationLabels. It is
-# defined here, in the root only a person applies, so CI cannot widen it.
-# Adding an action an app role needs means changing the boundary here and
-# applying this root by hand, then changing the role in infra/aws.
+# The boundary allows nothing but the calls the app's checks make:
+# rekognition:DetectModerationLabels (the avatar check) and
+# bedrock:ApplyGuardrail (the text check). Each check has its own role in
+# infra/aws whose inline policy grants only its own action; the boundary is
+# the ceiling over all of them. It is defined here, in the root only a person
+# applies, so CI cannot widen it. Adding an action an app role needs means
+# changing the boundary here and applying this root by hand, then changing
+# the role in infra/aws.
 
 locals {
   state_bucket_arn  = aws_s3_bucket.state.arn
@@ -24,6 +28,13 @@ locals {
   app_boundary_arn  = "arn:aws:iam::${local.account_id}:policy/${local.app_boundary_name}"
   vercel_oidc_arn   = "arn:aws:iam::${local.account_id}:oidc-provider/${local.vercel_oidc_host}/*"
   budgets_arn       = "arn:aws:budgets::${local.account_id}:budget/${local.budget_name_prefix}*"
+
+  # A guardrail's ARN ends in a generated ID, not its name, so these cannot be
+  # narrowed to blindfold-chess-* the way roles and budgets are; they are
+  # narrowed to this account. Guardrail profiles are system-defined resources
+  # (us.guardrail.v1:0 and the like), matched in any region and account.
+  guardrails_arn         = "arn:aws:bedrock:*:${local.account_id}:guardrail/*"
+  guardrail_profiles_arn = "arn:aws:bedrock:*:*:guardrail-profile/*"
 }
 
 resource "aws_iam_policy" "app_boundary" {
@@ -37,6 +48,16 @@ data "aws_iam_policy_document" "app_boundary" {
     sid       = "AvatarModeration"
     actions   = ["rekognition:DetectModerationLabels"]
     resources = ["*"]
+  }
+
+  # The text check's role narrows this to its own guardrail; the boundary
+  # admits the action on any of the account's guardrails and the guardrail
+  # profiles cross-Region inference runs through, so that a new guardrail
+  # does not need this root applied again.
+  statement {
+    sid       = "TextModeration"
+    actions   = ["bedrock:ApplyGuardrail"]
+    resources = [local.guardrails_arn, local.guardrail_profiles_arn]
   }
 }
 
@@ -72,6 +93,18 @@ data "aws_iam_policy_document" "infra_plan" {
     sid       = "BudgetsRead"
     actions   = ["budgets:ViewBudget", "budgets:ListTagsForResource"]
     resources = [local.budgets_arn]
+  }
+
+  statement {
+    sid       = "GuardrailsRead"
+    actions   = ["bedrock:GetGuardrail", "bedrock:ListTagsForResource"]
+    resources = [local.guardrails_arn]
+  }
+
+  statement {
+    sid       = "GuardrailsList"
+    actions   = ["bedrock:ListGuardrails"]
+    resources = ["*"]
   }
 }
 
@@ -168,6 +201,40 @@ data "aws_iam_policy_document" "infra_apply" {
       "budgets:ListTagsForResource",
     ]
     resources = [local.budgets_arn]
+  }
+
+  # The text-check guardrail and its published versions (infra/aws). Not
+  # bedrock:ApplyGuardrail: CI manages the guardrail and never uses it.
+  # Creating or updating a guardrail with a cross-Region configuration also
+  # needs permission on the guardrail profile it names.
+  statement {
+    sid = "Guardrails"
+    actions = [
+      "bedrock:CreateGuardrail",
+      "bedrock:CreateGuardrailVersion",
+      "bedrock:GetGuardrail",
+      "bedrock:UpdateGuardrail",
+      "bedrock:DeleteGuardrail",
+      "bedrock:TagResource",
+      "bedrock:UntagResource",
+      "bedrock:ListTagsForResource",
+    ]
+    resources = [local.guardrails_arn]
+  }
+
+  statement {
+    sid = "GuardrailProfiles"
+    actions = [
+      "bedrock:CreateGuardrail",
+      "bedrock:UpdateGuardrail",
+    ]
+    resources = [local.guardrail_profiles_arn]
+  }
+
+  statement {
+    sid       = "GuardrailsList"
+    actions   = ["bedrock:ListGuardrails"]
+    resources = ["*"]
   }
 }
 

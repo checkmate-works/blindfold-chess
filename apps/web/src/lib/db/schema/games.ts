@@ -11,9 +11,10 @@
 //    without an account, and claim the game on later sign-up. Losing the secret
 //    leaves an orphan (admin-moderatable only) — accepted by design.
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import {
+  check,
   index,
   integer,
   jsonb,
@@ -164,6 +165,51 @@ export const games = pgTable(
     /** 0–100, blindfold "perf" (% of clean moves). Null when no logs. */
     cleanRate: integer('clean_rate'),
 
+    // --- Text check of the title and description ---
+    /**
+     * The SHA-256 (lowercase hex) of the text the text check last judged,
+     * `gameTextSql()`, and what it found (`content_check_verdict`: `'passed'`
+     * or `'flagged'`). Same types and meaning as the `topic_posts` columns of
+     * the same names. A game's text counts as checked only when
+     * `gameTextPassedSql()` holds. Both `null` means never checked (a game
+     * published before the check, or not reached yet).
+     *
+     * @design One verdict for the title and the description together
+     * The two are written and edited together and shown together, so they
+     * are judged as one text. Two verdicts would double the calls against the
+     * check's daily budget for no difference in what the app can show: a game
+     * is shown with both or not at all.
+     *
+     * @design The verdict is bound to the text it was made for
+     * As for posts: editing the title or description needs no reset here.
+     * Once the text changes its hash no longer matches, and the game falls
+     * back to unchecked on its own — out of the app until the new text is
+     * judged. The hash is computed by Postgres both when it is written and
+     * when it is compared, over the same expression, so the two can never
+     * disagree about the bytes.
+     *
+     * @design Judged after publishing, never while publishing
+     * Publishing does not wait for the check: it would make publishing fail
+     * whenever the external service is down. The game is judged right after
+     * the response, with the cron behind it (`check-unchecked-game-texts.ts`).
+     *
+     * To re-judge every game under a new policy, write a migration that sets
+     * both columns back to `NULL`. No index: as for posts, the unchecked rows
+     * are a short queue the cron drains.
+     */
+    contentCheckHash: varchar('content_check_hash', { length: 64 }),
+    contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * When the text check last failed to judge this game (the service threw
+     * or timed out); `null` when it has not failed since its last verdict.
+     * The check skips the game for `TEXT_CHECK_RETRY_AFTER_HOURS` after a
+     * failure and clears the column when it writes a verdict — the same
+     * back-off as `topic_posts.content_check_failed_at`, for the same reason:
+     * every attempt spends the check's daily budget, so a text the service
+     * keeps rejecting must not stay at the head of the queue.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
+
     // --- Lifecycle ---
     status: varchar('status', { length: 20 }).notNull().default('public'),
     ...softDeleteTimestamp,
@@ -186,11 +232,41 @@ export const games = pgTable(
       .where(sql`deleted_at IS NULL`),
     index('idx_games_engine_elo').on(table.engineElo),
     index('idx_games_clean_rate').on(table.cleanRate),
+    check(
+      'games_chk_content_check_verdict',
+      sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
+    ),
   ]
 );
 
 export type GameRecord = typeof games.$inferSelect;
 export type NewGameRecord = typeof games.$inferInsert;
+
+/**
+ * SQL: the text of a game that the text check judges — the title, a newline,
+ * then the description (empty when there is none). What is judged, what is
+ * hashed ({@link gameTextHashSql}) and what is compared before a verdict is
+ * written are this one expression.
+ */
+export const gameTextSql = (): SQL<string> =>
+  sql<string>`(${games.title} || E'\\n' || coalesce(${games.description}, ''))`;
+
+/**
+ * SQL: the SHA-256 (hex) of the game's current {@link gameTextSql}, as
+ * Postgres computes it. Store this — not a hash computed in JavaScript — in
+ * `content_check_hash`, so that the value written and the value compared
+ * against come from the same function over the same bytes.
+ */
+export const gameTextHashSql = (): SQL<string> =>
+  sql<string>`encode(sha256(convert_to(${gameTextSql()}, 'UTF8')), 'hex')`;
+
+/**
+ * SQL: the game's current title and description were judged `passed`. False
+ * for a flagged game, a never-checked game, and a game whose title or
+ * description was edited since its check (its hash no longer matches).
+ */
+export const gameTextPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${games.contentCheckVerdict} = 'passed' and ${games.contentCheckHash} = ${gameTextHashSql()})`;
 
 /**
  * Game Tokens — capability secret for account-less game ownership.
@@ -269,17 +345,81 @@ export const gameComments = pgTable(
     // references auth.users — FK defined in custom SQL (ON DELETE SET NULL).
     authorId: uuid('author_id'),
     body: text('body').notNull(),
+
+    // --- Text check of the body ---
+    /**
+     * The SHA-256 (lowercase hex) of the body the text check last judged,
+     * and what it found (`content_check_verdict`: `'passed'` or `'flagged'`).
+     * Same types and meaning as the `topic_posts` and `games` columns of the
+     * same names. A comment counts as checked only when
+     * `gameCommentTextPassedSql()` holds, and that is the filter that lets
+     * the app show a comment written by another member. Both `null` means
+     * never checked (a comment written before the check, or not reached yet).
+     *
+     * @design Judged right after the response, with the cron behind it
+     * A write never waits for the service and never fails because it is
+     * down, so the check is not called inside the write: the comment is
+     * judged once the response is out, and the cron judges what that misses
+     * (`check-unchecked-game-comment-texts.ts`).
+     *
+     * @design The verdict is bound to the body it was made for
+     * As for posts: editing a comment needs no reset here. Once the body
+     * changes its hash no longer matches and the comment is unchecked again.
+     * The hash is computed by Postgres both when it is written and when it is
+     * compared, so the two can never disagree about the bytes. Recording a
+     * verdict never moves `updated_at`, which would label the comment
+     * "(edited)".
+     *
+     * To re-judge every comment under a new policy, write a migration that
+     * sets both columns back to `NULL`. No index: the unchecked rows are a
+     * short queue the cron drains.
+     */
+    contentCheckHash: varchar('content_check_hash', { length: 64 }),
+    contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * When the text check last failed to judge this comment (the service
+     * threw or timed out); `null` when it has not failed since its last
+     * verdict. The comment stays out of the queue for
+     * `TEXT_CHECK_RETRY_AFTER_HOURS` after a failure, and the column is
+     * cleared when a verdict is written — the same back-off as
+     * `topic_posts.content_check_failed_at`, for the same reason: every
+     * attempt spends the check's daily budget, so a text the service keeps
+     * rejecting must not stay at the head of the queue.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
+
     ...softDeleteTimestamp,
     ...timestamps,
   },
   (table) => [
     index('idx_game_comments_game_ply').on(table.gameId, table.ply),
     index('idx_game_comments_parent').on(table.parentId),
+    check(
+      'game_comments_chk_content_check_verdict',
+      sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
+    ),
   ]
 );
 
 export type GameComment = typeof gameComments.$inferSelect;
 export type NewGameComment = typeof gameComments.$inferInsert;
+
+/**
+ * SQL: the SHA-256 (hex) of the comment's current body, as Postgres computes
+ * it. Store this — not a hash computed in JavaScript — in
+ * `content_check_hash`, so that the value written and the value compared
+ * against come from the same function over the same bytes.
+ */
+export const gameCommentTextHashSql = (): SQL<string> =>
+  sql<string>`encode(sha256(convert_to(${gameComments.body}, 'UTF8')), 'hex')`;
+
+/**
+ * SQL: the comment's current body was judged `passed`. False for a flagged
+ * comment, a never-checked comment, and a comment edited since its check (its
+ * hash no longer matches).
+ */
+export const gameCommentTextPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${gameComments.contentCheckVerdict} = 'passed' and ${gameComments.contentCheckHash} = ${gameCommentTextHashSql()})`;
 
 /**
  * Game Chunks — community-suggested chunk (piece-coordination pattern) links

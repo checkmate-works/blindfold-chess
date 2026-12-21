@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  clearGamePublished,
   GameLimitReachedError,
+  loadSavedGame,
+  markGamePublished,
+  saveGame,
   hasRoomForNewGame,
   MAX_SAVED_GAMES,
   countInProgress,
   isInProgress,
   parseSavedGames,
   withGameAdded,
+  withGamePublished,
   withGameRestored,
+  withGameUnpublished,
   type SavedGame,
 } from "./game-history";
 
@@ -198,5 +204,112 @@ describe("game history", () => {
       expect(read?.playSettings).toBeUndefined();
       expect(read?.operationTotals).toEqual(operationTotals);
     });
+  });
+});
+
+describe("a published game's shared id", () => {
+  it("is read back as it was stored", () => {
+    const published = { ...game("a"), sharedGameId: "s1" };
+    expect(parseSavedGames(JSON.stringify([published]))).toEqual([published]);
+  });
+
+  it("is dropped when it is not a string, and the game is kept", () => {
+    expect(
+      parseSavedGames(JSON.stringify([{ ...game("a"), sharedGameId: 7 }])),
+    ).toEqual([game("a")]);
+    expect(
+      parseSavedGames(JSON.stringify([{ ...game("b"), sharedGameId: "" }])),
+    ).toEqual([game("b")]);
+  });
+
+  it("is set on the one game named, and on no game that is gone", () => {
+    expect(withGamePublished([game("a"), game("b")], "b", "s1")).toEqual([
+      game("a"),
+      { ...game("b"), sharedGameId: "s1" },
+    ]);
+    expect(withGamePublished([game("a")], "gone", "s1")).toEqual([game("a")]);
+  });
+
+  it("is removed on withdrawal, which makes the game publishable again", () => {
+    expect(
+      withGameUnpublished([{ ...game("a"), sharedGameId: "s1" }], "a"),
+    ).toEqual([game("a")]);
+  });
+
+  it("survives a later save of the game that does not know it", () => {
+    expect(
+      withGameAdded([{ ...game("a"), sharedGameId: "s1" }], game("a")),
+    ).toEqual([{ ...game("a"), sharedGameId: "s1" }]);
+  });
+
+  it("is written and cleared through the queued writes", async () => {
+    await saveGame(game("a"));
+    await markGamePublished("a", "s1");
+    expect(await loadSavedGame("a")).toEqual({
+      ...game("a"),
+      sharedGameId: "s1",
+    });
+    await clearGamePublished("a");
+    expect(await loadSavedGame("a")).toEqual(game("a"));
+  });
+});
+
+describe("a game's start time", () => {
+  const started = "2026-01-01T09:00:00.000Z";
+
+  it("is read back as it was stored", () => {
+    const stamped = { ...game("a"), createdAt: started };
+    expect(parseSavedGames(JSON.stringify([stamped]))).toEqual([stamped]);
+  });
+
+  it("is dropped when it is not a string, and the game is kept", () => {
+    expect(
+      parseSavedGames(JSON.stringify([{ ...game("a"), createdAt: 7 }])),
+    ).toEqual([game("a")]);
+  });
+
+  it("is still absent on a game saved before it was kept", () => {
+    expect(parseSavedGames(JSON.stringify([game("a")]))[0]).not.toHaveProperty(
+      "createdAt",
+    );
+  });
+
+  it("is set by the first save of a new game", () => {
+    expect(withGameAdded([], { ...game("a"), createdAt: started })).toEqual([
+      { ...game("a"), createdAt: started },
+    ]);
+  });
+
+  it("survives a later save of the game that does not carry it", () => {
+    expect(
+      withGameAdded([{ ...game("a"), createdAt: started }], game("a")),
+    ).toEqual([{ ...game("a"), createdAt: started }]);
+  });
+
+  it("is not moved by a later save that carries another", () => {
+    expect(
+      withGameAdded([{ ...game("a"), createdAt: started }], {
+        ...game("a"),
+        createdAt: "2026-03-01T00:00:00.000Z",
+      }),
+    ).toEqual([{ ...game("a"), createdAt: started }]);
+  });
+
+  it("is never made up for a stored game that has none", () => {
+    expect(withGameAdded([game("a")], game("a"))[0]).not.toHaveProperty(
+      "createdAt",
+    );
+  });
+
+  it("is kept through the queued writes of every move and the finish", async () => {
+    const { result: _result, ...unfinished } = game("q");
+    await saveGame({ ...unfinished, createdAt: started });
+    await saveGame({ ...unfinished, moves: ["e4", "e5", "Nf3"] });
+    await saveGame({
+      ...game("q"),
+      finishedAt: "2026-01-02T00:00:00.000Z",
+      result: "loss",
+    });
+    expect((await loadSavedGame("q"))?.createdAt).toBe(started);
   });
 });

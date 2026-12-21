@@ -13,7 +13,13 @@ vi.mock("../../auth/api-client", () => ({
 
 import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
-import { fetchLikeState, likePath, toggleLike } from "./likes-api";
+import {
+  fetchLikeState,
+  likePath,
+  resetSharedGameLikesForTests,
+  toggleLike,
+  writeLike,
+} from "./likes-api";
 
 const api = vi.mocked(callMobileApi);
 
@@ -24,8 +30,11 @@ const announcement = {
   locale: "pt-BR",
 } as const;
 
+const sharedGame = { kind: "sharedGame", id: "g 1" } as const;
+
 beforeEach(() => {
   api.mockReset();
+  resetSharedGameLikesForTests();
 });
 
 describe("likePath", () => {
@@ -37,6 +46,7 @@ describe("likePath", () => {
     expect(likePath(announcement)).toBe(
       "/announcements/new-dojo/like?locale=pt-BR",
     );
+    expect(likePath(sharedGame)).toBe("/games/shared/g%201/like");
   });
 });
 
@@ -87,5 +97,111 @@ describe("toggleLike", () => {
 
     api.mockResolvedValue("offline");
     await expect(toggleLike(puzzle)).resolves.toBe("failed");
+  });
+});
+
+describe("a published game's like", () => {
+  it("is read from the game itself, keeping only the like's fields", async () => {
+    api.mockResolvedValue(
+      json({ id: "g 1", title: "A win", liked: true, likeCount: 4 }),
+    );
+
+    await expect(fetchLikeState(sharedGame, true)).resolves.toEqual({
+      liked: true,
+      likeCount: 4,
+    });
+    expect(api).toHaveBeenCalledWith("/games/shared/g%201", {
+      anonymous: false,
+    });
+  });
+
+  it("unlikes with DELETE when the last read said it was liked", async () => {
+    api.mockResolvedValueOnce(json({ liked: true, likeCount: 4 }));
+    await fetchLikeState(sharedGame, true);
+
+    api.mockResolvedValueOnce(json({ liked: false, likeCount: 3 }));
+    await expect(toggleLike(sharedGame)).resolves.toEqual({
+      liked: false,
+      likeCount: 3,
+    });
+    expect(api).toHaveBeenLastCalledWith("/games/shared/g%201/like", {
+      method: "DELETE",
+    });
+
+    // The answer is the like now known: the next press likes again.
+    api.mockResolvedValueOnce(json({ liked: true, likeCount: 4 }));
+    await toggleLike(sharedGame);
+    expect(api).toHaveBeenLastCalledWith("/games/shared/g%201/like", {
+      method: "POST",
+    });
+  });
+
+  it("reads the like first when none is known yet", async () => {
+    api
+      .mockResolvedValueOnce(json({ liked: false, likeCount: 0 }))
+      .mockResolvedValueOnce(json({ liked: true, likeCount: 1 }));
+
+    await expect(toggleLike(sharedGame)).resolves.toEqual({
+      liked: true,
+      likeCount: 1,
+    });
+    expect(api.mock.calls.map((call) => call[0])).toEqual([
+      "/games/shared/g%201",
+      "/games/shared/g%201/like",
+    ]);
+    expect(api.mock.calls[1]?.[1]).toEqual({ method: "POST" });
+  });
+
+  it("does not let a read that overlapped a press overwrite the press's answer", async () => {
+    api.mockResolvedValueOnce(json({ liked: false, likeCount: 0 }));
+    await fetchLikeState(sharedGame, true);
+
+    let answerRead: (response: Response) => void = () => undefined;
+    api.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        answerRead = resolve;
+      }),
+    );
+    const read = fetchLikeState(sharedGame, true);
+    api.mockResolvedValueOnce(json({ liked: true, likeCount: 1 }));
+    await toggleLike(sharedGame);
+    answerRead(json({ liked: false, likeCount: 0 }));
+    await read;
+
+    api.mockResolvedValueOnce(json({ liked: false, likeCount: 0 }));
+    await toggleLike(sharedGame);
+    expect(api).toHaveBeenLastCalledWith("/games/shared/g%201/like", {
+      method: "DELETE",
+    });
+  });
+
+  it("fails without a write when the first read fails", async () => {
+    api.mockResolvedValueOnce("offline");
+    await expect(toggleLike(sharedGame)).resolves.toBe("failed");
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("writeLike", () => {
+  const path = "/games/shared/g/comments/c/like";
+
+  it("sends the method it is given and returns the server's state", async () => {
+    api.mockResolvedValueOnce(json({ liked: false, likeCount: 3 }));
+    await expect(writeLike(path, "DELETE")).resolves.toEqual({
+      liked: false,
+      likeCount: 3,
+    });
+    expect(api).toHaveBeenCalledWith(path, { method: "DELETE" });
+  });
+
+  it("names a missing username, passes signedOut through, and fails otherwise", async () => {
+    api.mockResolvedValueOnce(json({ error: "profileRequired" }, 403));
+    await expect(writeLike(path, "POST")).resolves.toBe("profileRequired");
+    api.mockResolvedValueOnce("signedOut");
+    await expect(writeLike(path, "POST")).resolves.toBe("signedOut");
+    api.mockResolvedValueOnce(json({ error: "moderation.blocked" }, 403));
+    await expect(writeLike(path, "POST")).resolves.toBe("failed");
+    api.mockResolvedValueOnce(json({ liked: "yes" }));
+    await expect(writeLike(path, "POST")).resolves.toBe("failed");
   });
 });

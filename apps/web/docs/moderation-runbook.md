@@ -8,28 +8,75 @@ reasons live in TSDoc next to the code: `contentReports` in
 `src/lib/db/schema/auth.ts`, and the modules under `src/lib/moderation/` and
 `src/lib/legal/`.
 
+## The admin inbox
+
+Everything a moderator should hear about arrives in one place: the
+notifications of the admin panel (`/admin/notifications`, the bell at the top
+of the sidebar with the number of unread ones). A reported target, a block
+between members, an avatar, post, bio, published game or game comment
+flagged by an automated check, the text check's budget notices and a ban whose Stripe cancellation failed each
+put a row there. Email is sent from that inbox and from nowhere else:
+
+| Kind                                                                      | In the inbox | Email                                          |
+| ------------------------------------------------------------------------- | ------------ | ---------------------------------------------- |
+| Needs a decision (reports, flagged content, budget spent, Stripe failure) | At once      | The hourly email, when there is something new  |
+| For information (blocks, half of the text check's budget spent)           | At once      | One summary a day, when there is something new |
+
+- **A notification says what kind of thing happened and links to the admin
+  page for it. It holds no reported content, no reporter, no username, and
+  not who blocked whom**; the emails carry counts and links to list pages
+  only. Everything else is read behind the admin gate, so nothing
+  objectionable or personal is copied into the inbox table or a mailbox.
+- **Read state is shared by all admins.** Marking a notification read (its
+  **Mark read** button, or **Mark all read**) marks it for everyone. Opening
+  a notification marks it read, except one about a reported target, which
+  stays unread until the target is resolved.
+- **The bell counts what is new; the dashboard counts what is left.** The
+  "Needs attention" numbers on `/admin` (open reports, flagged avatars and
+  posts) are the work still outstanding, whether or not anyone has read the
+  notification about it.
+- Notifications read more than 90 days ago, and emails sent more than 90 days
+  ago, are deleted by the hourly job.
+
+The kinds, with their labels, links and which email they go to, are one list
+in `src/lib/admin-notifications/kinds.ts`; its TSDoc says how to add one.
+
 ## How a report reaches a moderator
 
 1. A signed-in member opens **Report** on a post or reply, a comment on a
    shared game, a profile, a chunk or a position. The link goes to
    `/{locale}/report?type=…&id=…`; signed-out visitors are sent to sign in
-   first (or can use `/contact`). In the mobile app, a member reports another
-   member from that member's row on a challenge leaderboard (⋯ → Report).
+   first (or can use `/contact`). On a web score leaderboard, a signed-in
+   member's ⋯ on another member's row opens a dialog whose Report goes to
+   the same page (target type `user`). In the mobile app, a member reports another
+   member from that member's row on a challenge leaderboard (⋯ → Report), or
+   a comment under an announcement from that comment's own ⋯ → Report. A
+   comment reported in the app is stored like one reported on the web
+   (target type `topic_post`), so it is resolved from `/admin/reports` the
+   same way.
 2. The report is stored in `content_reports` with a snapshot of the content
    as it was at that moment. For the reporter, a reported post, reply or
    game comment is folded away while the report is open. Nobody else's view
    changes, and the reported member is never told who reported them.
-3. Within the hour, the cron `/api/cron/notify-content-reports` emails one
-   digest to `MODERATION_NOTIFY_EMAIL` (or `CONTACT_TO_EMAIL`). The email
-   carries counts only — how many reports, on how many targets, of which
-   types, and a link to `/admin/reports`. It never contains the reported
-   content, usernames or ids, so nothing objectionable or personal is copied
-   into a mailbox.
-4. A report still open after 12 hours is mentioned once more in a reminder
-   digest. A report open for more than 24 hours raises the Sentry warning
-   `content-reports-overdue` every hour until it is resolved.
-5. The moderator opens `/admin/reports`, where reports are grouped one row
+3. In the same database transaction, the target gets a notification in the
+   admin inbox ("Content reported"), which links to the target's page in the
+   report queue. There is one notification per target: more reports on a
+   target that is still waiting add none, and the bell does not count them
+   again. A target reported again after it was resolved gets a new one.
+4. Within the hour, the cron `/api/cron/deliver-admin-notifications` emails
+   `MODERATION_NOTIFY_EMAIL` (or `CONTACT_TO_EMAIL`) how many targets were
+   newly reported, with a link to `/admin/reports`. A notification that was
+   already read in the panel, or whose target was already resolved, is not
+   emailed.
+5. A target still unresolved 12 hours after its notification is mentioned
+   once more, in the same hourly email, whether or not anyone marked the
+   notification read. A report open for more than 24 hours raises the Sentry
+   warning `content-reports-overdue` every hour until it is resolved.
+6. The moderator opens `/admin/reports`, where reports are grouped one row
    per target (count, reasons, first report time), and resolves the target.
+   Resolving it (any of the five actions below) marks its notification read.
+   If a new report arrived on the target after the moderator's review, that
+   report stays open and so does the notification.
 
 ## How a block reaches a moderator
 
@@ -38,20 +85,31 @@ block takes effect at once. The operator is still told, because a block says
 something went wrong between two members, and because App Store review
 expects that blocking also notifies the developer.
 
-1. The same hourly digest counts the blocks made since the previous digest
-   counted them, and says how many there are. New blocks alone are enough for
-   a digest to be sent; with no report in it, its subject is
-   `[Blindfold Chess] N new blocks`.
-2. As for reports, the email carries the number only, never who blocked
-   whom, and links to `/admin/activity-log?action=block`, where each block is
-   listed with both members. Unblocks are under `?action=unblock`.
-3. The number is counted from the `user_blocks` table, so a block that was
-   lifted before the digest ran is not in it, while the Activity Log shows
-   both the block and the unblock. The log is written on a best-effort basis,
-   so on a rare lost write the digest can count a block the log does not
-   list. The table is the authority:
+1. A new block writes a notification to the admin inbox ("Member blocked
+   another member") in the same database transaction as the block, whether
+   it was made in the app or on the web. It appears on the bell at once.
+2. Once a day, in the run at 00:00 UTC (09:00 in Japan), the blocks not yet
+   emailed are counted in one summary email, subject
+   `[Blindfold Chess] Daily summary: N new blocks between members`. If that
+   run fails, the runs at 01:00 and 02:00 UTC send it instead. A block made
+   after the day's summary waits for the next day's. No summary is sent on a
+   day without anything new. A block is emailed even when its notification
+   was already read in the panel: the summary is how the operator is told.
+3. As for reports, the notification and the email carry the number only,
+   never who blocked whom. Both link to `/admin/activity-log?action=block`,
+   where each block is listed with both members. Unblocks are under
+   `?action=unblock`.
+4. **A block that was lifted is still counted.** The notification is written
+   when the block is made and is not taken back by an unblock: it holds no
+   ids, so it cannot be matched to its block, and a block lifted an hour
+   later is still something that happened between two members. The summary
+   therefore says how many blocks were made since the last one, not how many
+   stand. The blocks that stand are the rows of the table:
    `SELECT blocker_id, blocked_id, created_at FROM public.user_blocks ORDER BY created_at DESC LIMIT 20;`
-4. What to do with it is a judgment: one block is usually nothing. A member
+   The Activity Log shows both the block and the unblock, but is written on a
+   best-effort basis, so on a rare lost write a counted block is missing from
+   it; the table is the authority for what stands.
+5. What to do with it is a judgment: one block is usually nothing. A member
    blocked by several others in a short time is worth a look at their
    profile and recent content, even when nobody has filed a report.
 
@@ -59,8 +117,8 @@ expects that blocking also notifies the developer.
 
 The terms of service promise that reports are reviewed within 24 hours. This
 is **our own promise**, written into our terms — not a uniform requirement of
-the App Store or Google Play. The email and the Sentry warning only make it
-possible to keep: the promise is kept only when a moderator actually opens
+the App Store or Google Play. The inbox, the email and the Sentry warning only
+make it possible to keep: the promise is kept only when a moderator actually opens
 the queue and decides. If no one with the admin role will look at the queue
 for more than a day, arrange cover before leaving.
 
@@ -74,13 +132,13 @@ appends a row to the moderation audit log (`moderation_actions`) —
 `metadata.reportIds`. No action notifies the reported member or the
 reporter; notifications could be used to identify the reporter.
 
-| Button (`/admin/reports`)          | Applies to                                  | What it does                                                                                                                                            |
-| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Remove content                     | post / reply, game comment, chunk, position | A soft delete, which every read path already excludes. Game comments use their own moderator delete (reason required, logged as `delete_game_comment`). |
-| Reset profile                      | profile                                     | Clears the public profile fields (see below). Logged as `reset_profile`.                                                                                |
-| Ban author (Ban user on a profile) | any target                                  | The existing ban (`profiles.banned_at`). The member can no longer post or report, and their public profile pages return 404.                            |
-| Mark handled                       | any target                                  | Closes the reports as actioned: the report was handled (for example, the problem was already fixed) without changing the content.                       |
-| Dismiss                            | any target                                  | Records that the content does not break the rules. The same reporter cannot report the same unchanged content again.                                    |
+| Button (`/admin/reports`)          | Applies to                                                  | What it does                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remove content                     | post / reply, game comment, chunk, position, published game | A soft delete, which every read path already excludes. Game comments use their own moderator delete (reason required, logged as `delete_game_comment`). A published game is taken down as its author's own delete does, which removes its reported title and description with it (logged as `delete_game`, with the title, description and author in its metadata). |
+| Reset profile                      | profile                                                     | Clears the public profile fields (see below). Logged as `reset_profile`.                                                                                                                                                                                                                                                                                            |
+| Ban author (Ban user on a profile) | any target                                                  | The existing ban (`profiles.banned_at`). The member can no longer post or report, and their public profile pages return 404.                                                                                                                                                                                                                                        |
+| Mark handled                       | any target                                                  | Closes the reports as actioned: the report was handled (for example, the problem was already fixed) without changing the content.                                                                                                                                                                                                                                   |
+| Dismiss                            | any target                                                  | Records that the content does not break the rules. The same reporter cannot report the same unchanged content again.                                                                                                                                                                                                                                                |
 
 Remove content and Reset profile also offer a checkbox to ban the author in
 the same step.
@@ -202,64 +260,70 @@ LIMIT 20;
 
 ## When the email does not arrive
 
-The digest is sent only when there is a new report, a report waiting over 12
-hours or a new block, so a quiet mailbox can be correct. To tell the
-difference:
+The hourly email is sent only when a notification that needs a decision is
+new and unread, or one is still unresolved after 12 hours; the daily summary
+only when there is a new block or other information. A quiet mailbox can be
+correct. To tell the difference:
 
-1. Count what should have been sent:
-   `SELECT count(*) FROM public.content_reports WHERE status = 'open' AND notified_at IS NULL;`
-   Rows older than an hour mean the digest is not going out. For blocks,
-   compare the newest block with the point up to which a digest has counted
-   them:
-   `SELECT max(created_at) FROM public.user_blocks;` against
-   `SELECT max(payload -> 'blocks' ->> 'countedUntil') FROM public.report_notification_batches;`
-   A block more than an hour newer than that point means the digest is not
-   going out. (The point is null until the first digest after blocks began
-   to be counted; that digest looks back 24 hours.)
-2. Sentry: `content-reports-notify-unconfigured` means a recipient
+1. Count what should have been sent. For the hourly email:
+   `SELECT kind, count(*), min(created_at) FROM public.admin_notifications WHERE urgency = 'action' AND emailed_at IS NULL AND read_at IS NULL GROUP BY kind;`
+   Rows older than an hour mean it is not going out. For the daily summary:
+   `SELECT kind, count(*), min(created_at) FROM public.admin_notifications WHERE urgency = 'info' AND emailed_at IS NULL GROUP BY kind;`
+   Rows older than a day mean it is not going out.
+2. Check that the notification itself exists. A report, a block and a flagged
+   verdict are each written in one transaction with their notification, so an
+   open report without one points at a bug, not at delivery:
+   `SELECT r.target_type, r.target_id FROM public.content_reports r WHERE r.status = 'open' AND NOT EXISTS (SELECT 1 FROM public.admin_notifications n WHERE n.kind = 'content_report' AND n.target_type = r.target_type AND n.target_id = r.target_id AND n.resolved_at IS NULL);`
+3. Sentry: `admin-notifications-notify-unconfigured` means a recipient
    (`MODERATION_NOTIFY_EMAIL` / `CONTACT_TO_EMAIL`), `CONTACT_FROM_EMAIL` or
-   `RESEND_API_KEY` is missing in the Production environment.
-   `Content-report notification failed` means the send (or a query) threw;
-   the next hourly run retries the persisted batch with the same payload and
-   Resend idempotency key, including when delivery succeeded but the database
-   completion update failed.
-   `content-reports-overdue` means a report has waited over 24 hours.
-3. Vercel → Settings → Cron Jobs: `/api/cron/notify-content-reports` is
+   `RESEND_API_KEY` is missing in the Production environment; it is raised on
+   every hourly run, nothing is marked as emailed, and everything waiting is
+   sent once the settings exist. `Admin notification delivery failed` means a
+   send (or a query) threw; the next hourly run sends the stored email again
+   with the same Resend idempotency key, including when delivery succeeded
+   but the database completion update failed.
+   `content-reports-overdue` means a report has waited over 24 hours; it is
+   raised from the reports themselves, whatever was emailed or read.
+4. Vercel → Settings → Cron Jobs: `/api/cron/deliver-admin-notifications` is
    registered with `0 * * * *` (UTC). Settings → Environment Variables:
    `CRON_SECRET` exists in Production; without it every cron call fails
    (see `README.md`, Cron Jobs).
-4. Resend dashboard: the sending domain of `CONTACT_FROM_EMAIL` is verified
+5. Resend dashboard: the sending domain of `CONTACT_FROM_EMAIL` is verified
    and the email was not bounced or marked as spam.
 
-### Delivery batches and uncertain outcomes
+### Deliveries and uncertain outcomes
 
-`report_notification_batches` stores one pending payload and its report IDs
-before sending. Concurrent runs reuse that batch; new reports wait for the
-next batch. Completion stamps the reports and batch in one transaction. Normal
-hourly scheduling produces at most 24 digests per day; manual calls are not a
-separate delivery quota.
+`admin_notification_deliveries` stores each email, exactly as it is handed to
+Resend, before it is sent, with the ids of the notifications it counts
+(`notification_ids`) and reminds about (`reminder_ids`). `digest` is `action`
+for the hourly email and `info` for the daily summary; at most one delivery
+of each is pending (`sent_at IS NULL`) at a time. Concurrent runs reuse the
+pending delivery; notifications written meanwhile wait for the next one.
+Completion stamps the notifications (`emailed_at`, `reminded_at`) and the
+delivery (`sent_at`) in one transaction. Normal scheduling produces at most
+24 hourly emails and one summary per day; manual calls of the cron are not a
+separate quota.
 
-Blocks have no per-row stamp. Each batch instead records in
-`payload -> 'blocks'` how many blocks it counted and the time up to which it
-counted them (`countedUntil`, one minute before the batch was written, so a
-block still being saved at that moment is left for the next digest rather
-than skipped). The next batch counts the blocks created after the latest
-`countedUntil`. A pending batch is resent with the count it stored; blocks
-made while it is pending wait for the next batch, like new reports.
+Resend retains idempotency keys for 24 hours. At 23 hours from its creation,
+a pending delivery stops being sent automatically and every run raises
+`admin-notifications-delivery-needs-review` (the event names the digest and
+the delivery id). While it is pending, no new email of that digest is
+written. Check the Resend delivery record using the key
+`admin-notifications/<delivery id>`:
 
-Resend retains idempotency keys for 24 hours. At 23 hours from batch creation,
-a pending batch stops automatic sending and raises
-`content-reports-delivery-needs-review`. Check the Resend delivery record using
-the batch ID / `content-reports/<id>` key. If confirmed delivered, reconcile
-`notified_at` / `reminded_at` for the stored report ID arrays and `sent_at` in
-one privileged transaction. If confirmed never accepted by Resend, remove that
-pending batch to let the next cron create a new one; the blocks it had counted
-are counted again by that new batch, since the removed batch's `countedUntil`
-goes with it. If the outcome remains
-uncertain, do not resend with a fresh key: review the queue manually until the
-provider outcome is known. Overdue-report warnings continue independently.
-Review and remove sent delivery batches older than 90 days during the monthly
-maintenance; never remove an unresolved pending batch just because it is old.
+- **Confirmed delivered:** in one privileged transaction, set `emailed_at`
+  on the notifications in `notification_ids` and `reminded_at` on those in
+  `reminder_ids` (where still null), and `sent_at` on the delivery.
+- **Confirmed never accepted by Resend:** delete that pending delivery. The
+  next run writes a new one, which counts the same notifications again,
+  since none of them was stamped.
+- **Still uncertain:** do not resend with a fresh key. Read
+  `/admin/notifications` and the report queue by hand until the provider's
+  outcome is known.
+
+The overdue-report warning continues independently in every case. Sent
+deliveries are deleted automatically after 90 days; a pending one is never
+deleted for being old.
 
 ## Revising the terms of service
 
@@ -316,46 +380,186 @@ the TSDoc in that file says how words are chosen. Keep it to words that are
 never legitimate in a chess conversation in any language members write in,
 and prefer exact words to prefixes, which also catch ordinary longer words
 (the TSDoc names the words taken out for these reasons). The username filter (`isLameName`) is deliberately not reused, because it blocks
-words like "resign" and "cheat". Titles and descriptions of chunks and
-positions, and profile bios, are not filtered; they are handled through
-reports.
+words like "resign" and "cheat". Profile bios are checked against the same
+list when they are saved (the profile editor and onboarding). Titles and
+descriptions of chunks and positions are not filtered; they are handled
+through reports.
 
 ## Not covered (yet)
 
-- **Shared games and repertoires cannot be reported**, because there is no
-  moderator delete for them. Report the owner's profile instead, or use
+- **Repertoires cannot be reported**, because there is no moderator delete
+  for them. Report the owner's profile instead, or use `/contact`.
+- **The web has no Report link on a published game.** The report page
+  accepts the target type `game`, and the app reports games through it, but
+  no web screen links to it yet: on the web, report the game's author or use
   `/contact`.
 
 ## What the mobile app shows of other members
 
-The app shows other members in one place only: the challenge leaderboards.
-Everything else it shows is the member's own or curated by the operator.
+The app shows other members in six places only: the leaderboards (each
+challenge board, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
+position-memory problem, the comments under an announcement, the player's
+notifications, the published games with their comments, and a member's
+profile, which each of the other five opens when its member is tapped. The
+leaderboards, the author line and the notifications show the same three
+kinds of content from the table below (a notification adds only what the
+member did: followed, liked, replied, commented); the comments show one
+more, the text of the comment itself; the published games show the title
+and description their author wrote beside the moves that were played, and
+the text of the comments on them; the profile adds the bio, the flair, the
+country and the highest rank reached. Everything else it shows is
+the member's own or curated by the operator (the featured problems
+themselves, title and description included, are in the app because an
+operator featured them).
 Each kind of content it shows has a check when it is written and an action
 for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                               | Check when written                                                                                                                                                                                                                                                                                                                                      | After a report       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Username                           | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                       | Ban                  |
-| Display name                       | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                            | Reset profile        |
-| Avatar                             | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check") | Reset profile        |
-| Bio, flair, external account names | None                                                                                                                                                                                                                                                                                                                                                    | Not shown in the app |
+| Kind                                 | Check when written                                                                                                                                                                                                                                                                                                                                                                                          | After a report                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Username                             | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                           | Ban                                  |
+| Display name                         | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                | Reset profile                        |
+| Avatar                               | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                     | Reset profile                        |
+| Announcement comment text            | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                  | Remove content                       |
+| Published game title and description | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check") | Remove content (takes the game down) |
+| Game comment text                    | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                  | Remove content                       |
+| Bio                                  | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                   | Reset profile                        |
+| Flair                                | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                 | Reset profile                        |
+| External account names               | None                                                                                                                                                                                                                                                                                                                                                                                                        | Not shown in the app                 |
 
-- **Where members report and block:** on a leaderboard row, ⋯ opens Report
+- **Where members report and block:** on a leaderboard row and beside a
+  featured problem's author, ⋯ opens Report
   (`POST /api/mobile/v1/reports`, target type `user`) and Block
-  (`/api/mobile/v1/blocks`). The blocked members are listed under My Page,
-  where a block is lifted. The leaderboard screen also links to the contact
-  page.
+  (`/api/mobile/v1/blocks`). On a comment under an announcement, ⋯ opens the
+  same sheet: Report names the comment (target type `topic_post`), Block
+  names its author. A member's profile has the same ⋯ beside the name. A
+  notification about another member has no ⋯ of its own: its avatar opens
+  the member's profile, one tap from Report and Block. The
+  blocked members are listed under My Page, where a
+  block is lifted. The leaderboard screen also links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
-  rows in the app, whichever of them blocked. Ranks and counts do not change,
-  since the boards are the same for everyone, and the web leaderboards are
-  not affected. The operator is told as well: the next hourly digest counts
-  the block (see "How a block reaches a moderator"), whether it was made in
-  the app or on the web.
+  rows, comments, profiles and notifications in the app, whichever of them
+  blocked (a notification from before the block is hidden too, and comes
+  back if the block is lifted). Ranks and counts do not change,
+  since the boards are the same for everyone. The web's score leaderboards
+  drop the same rows for a signed-in member, who can also block from a
+  row's ⋯ there (Undo in the same dialog); signed-out visitors and search
+  engines still see every row. The operator is told as well: the block appears in the admin
+  inbox at once and in the next daily summary email (see "How a block
+  reaches a moderator"), whether it was made in the app or on the web.
 - **Who sees the leaderboards in the app:** only registered members who are
-  not suspended. A signed-out player can neither report nor block, so the
-  leaderboards are closed to them.
+  not suspended (`GET /api/mobile/v1/leaderboard/entries` for a challenge
+  board, `GET /api/mobile/v1/leaderboard/exp` for the Exp ranking). A
+  signed-out player can neither report nor block, so the leaderboards are
+  closed to them. An Exp ranking row shows the member's three kinds of
+  content above beside their rank, Exp and level, both numbers the server
+  computes; like a challenge board it lists the top 50 the web lists, keeps
+  a private member's row anonymous, and leaves out the members either side
+  has blocked.
+- **Who sees a featured problem's author in the app:** the same members
+  (`GET /api/mobile/v1/puzzles/[id]/author`, `.../position-memory/[id]/author`).
+  The problem's page itself is open to everyone; a signed-out player, or one
+  without a username, sees it with no author. The author is not named either
+  when their profile is private, when they are suspended (so a ban takes a
+  bad username off these pages at once, as off the leaderboards), or when the
+  viewer and the author are in a block relationship, whichever of them
+  blocked. The problem stays in the list in each case: unfeature it
+  if the problem itself is what was reported.
+- **Who sees an announcement's comments in the app:** the same members
+  (`GET /api/mobile/v1/announcements/[slug]/comments`); the announcement
+  itself stays open to everyone. A comment is sent only when its current
+  text passed the text check, its author can be named (an account with a
+  public profile and a username, not suspended), the viewer and the author
+  are not in a block relationship, and the viewer has no open report on it.
+  A reply is sent only when its parent is. The text is drawn as plain text,
+  with no Markdown and no links, so an address a member wrote cannot be
+  tapped. Another member's comment is not in the app until the check has
+  passed it, which takes up to ten minutes after it is written or edited;
+  the member's own comments are sent back to them whatever their verdict,
+  since their text is their own.
+- **Who writes comments in the app:** the same members
+  (`POST /api/mobile/v1/announcements/[slug]/comments`), a comment or a reply,
+  text only (no attachment). It runs the web's own create path
+  (`insertPost` / `insertReply` in `topics/_lib/insert-topic-post.ts`), so
+  the terms, blocks, reply permissions, length, the blocked-word list, the
+  rate limits and the notifications are the web's. A comment written in the
+  app is a `topic_post` like any other: Remove content, Ban and the text
+  check treat it the same way.
+- **Who sees the published games in the app:** the same members (the
+  app's published-games endpoints under `/api/mobile/v1/games`). Another
+  member's game is sent only when all four hold: its current title and
+  description passed the text check (`gameTextPassedSql`), its author can be
+  named (an account with a public profile and a username, not suspended),
+  the viewer and the author are not in a block relationship, whichever of
+  them blocked, and the viewer has no open report on the game. A game
+  published without an account is never sent: nobody could block its
+  author, and showing it anonymously would leave the viewer no way to stop
+  seeing that author. A new or edited game waits for the check, up to ten
+  minutes (the next run of the cron), longer on a day the check's budget is
+  spent. The author's own games are sent at once, before the check, marked
+  as not checked yet, so that a game the member has just published does not
+  seem to vanish: the member's own game is in the shared list once the check
+  has passed it, and before that only in "Your published games" and on its
+  own page. On another member's game, ⋯ opens Report (target type `game`,
+  which names the title and description) and Block (its author). Each game
+  in a list carries its number of comments: those that passed the text
+  check and are not deleted, the same number for every member, so it can
+  count comments a member does not see (those of someone they blocked).
+- **Who sees the comments on a published game in the app:** the same members
+  (`GET /api/mobile/v1/games/shared/[id]/comments`), and only on a game the
+  app shows them (otherwise the answer is "not found", as for the game). A
+  comment is sent only when all of these hold: its current text passed the
+  text check, its author can be named (an account with a public profile and
+  a username, not suspended; a comment whose author deleted their account
+  is never sent), the viewer and the author are not in a block
+  relationship, whichever of them blocked, the viewer has no open report on
+  it, and, for a reply, its parent is sent too. A deleted comment is not
+  shown as "deleted" the way the web shows it: it and every reply under it
+  are left out. The member's own comments are sent at once, before the
+  check, marked as not checked yet, and others see them once the check has
+  passed them. The check runs right after a comment is written or edited,
+  so this normally takes seconds; only when that fails (an error, a
+  timeout, the day's budget spent) does the comment wait for the cron, up
+  to ten minutes, longer on a day the budget is spent. At most the 500
+  oldest comments of a game are read, so past that the newest are not
+  shown. A comment can be liked from the app only when this same list sends
+  it. On another member's comment, ⋯ opens Report (target type
+  `game_comment`) and Block (its author). The text is drawn as plain text.
+- **Who sees a member's profile in the app:** the same members
+  (`GET /api/mobile/v1/members/[username]`). It answers 404, as for a
+  username that does not exist, when the profile is private, the account is
+  deleted or suspended, or the viewer and the member are in a block
+  relationship, whichever of them blocked. The avatar is sent only once it
+  passed, the bio only once its current text passed the text check (a bio
+  waits up to the next run of the cron after each edit, and a bio the daily
+  budget has not reached yet is left out), the flair only when it is in the
+  allow-list. The member's own profile is sent as stored. The bio is drawn
+  as plain text, with no links.
+- **Which notifications reach the app:** the same members
+  (`GET /api/mobile/v1/notifications?kinds=announcement,member,game`), and of
+  another member's doings only those the app has a screen for: a follow and
+  a like on the player's arrival card (they open the member's profile), a
+  like on their leaderboard rank-update card (opens the board), a like on
+  or a reply to their comment under a public announcement (opens the
+  announcement), and, in the `game` group, a comment on their published
+  game, a reply to or a like on their comment on a published game, and a
+  like on their published game (each opens the game, at the comment's
+  move). A notification is not sent, nor counted in the bell's dot,
+  when its member cannot be named (a private or deleted profile, no
+  username, suspended) or is in a block relationship with the viewer. A
+  `game` notification is also not sent while the game, or the comment or
+  its parent, is one the app would not show the player (the rules above;
+  comments further up a thread are not looked at). It
+  carries no text the member wrote: a reply notification names the
+  announcement or the game, not the reply, which shows only once the text
+  check has passed it. An app version from before member notifications asks
+  without `kinds` and is sent announcements only; one from before game
+  comments asks without `game` and is sent none of those.
+- **What stays out of the app:** a comment's attachments (images, PGN, FEN,
+  video, embeds), which no check covers; the posts of every other topic;
+  external account names, which have no check; and a profile's games,
+  repertoires, posts and statistics, which the web profile shows.
 - **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
   banning a member whose username is the problem takes it out of the app at
   once. A display name is cleared by Reset profile.
@@ -364,8 +568,22 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards have: closed to signed-out players, the viewer's blocks
-removed, and Report and Block on each member.
+leaderboards, the author line, the comments, the notifications, the published games and the profile have: closed to signed-out
+players, the viewer's blocks removed, and Report and Block on each member
+(for a notification, through the member's profile its avatar opens).
+
+### Seeing whether the checks work
+
+`/admin/content-checks` (Content checks in the admin sidebar) shows both
+automated checks below on one page, read from the deployment's environment
+and the database without calling AWS: whether each runs against AWS or its
+stub, which required variables are set (presence only), how many current
+avatars and posts passed, were flagged or wait for a verdict, the posts
+backing off after a failure, how long the oldest waiting item has waited,
+and today's usage against each daily cap. An oldest-waiting age that keeps
+growing while usage is under its cap means the cron is not getting through:
+the Sentry warnings below say why. The queries further down give the same
+numbers row by row.
 
 ### The avatar image check
 
@@ -420,8 +638,10 @@ profile uses) empties both columns and invalidates the cached leaderboards.
 **Avatars uploaded before the check existed** are checked by the cron
 `/api/cron/check-avatars` (every hour at minute 20, 25 avatars a run). A
 flagged one is **not deleted**: the cron records `flagged`, the app stops
-showing it, and the web still does. Each run that flags any raises the
-Sentry warning `avatar-check-flagged` with the count only, never who. As
+showing it, and the web still does. Each flagged avatar puts a notification
+in the admin inbox ("Avatar flagged by the image check"), which reaches the
+hourly email, and each run that flags any raises the Sentry warning
+`avatar-check-flagged`; both carry the count only, never who. As
 with everything already public, a person decides whether it goes: list the
 flagged avatars that are still current, look at each image, and Reset
 profile the ones that break the rules.
@@ -461,6 +681,212 @@ a report like anything else, and Reset profile removes it. A report keeps no
 copy of the image (see "Evidence and its limits"): **look at the avatar
 before resetting the profile**, because once it is reset, or the member
 replaces it, the image can no longer be seen.
+
+### The text check
+
+The text of a comment reaches the app only after `checkText`
+(`src/lib/content/text-check.ts`) has passed it. `checkText` sends the text
+to Amazon Bedrock Guardrails (`ApplyGuardrail`), which only reports how
+confident it is for each of five categories; the code decides what is enough
+to flag a text. Setting it up is in
+[infra/README.md](../../../infra/README.md), Text check; the variables are in
+[environment-variables.md](environment-variables.md).
+
+**What it stops.** A text is flagged when one category reaches its
+threshold:
+
+| Category   | Flagged from confidence | Why                                                                                                                                                      |
+| ---------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hate       | HIGH                    | At MEDIUM it flagged the Spanish "Las negras están estranguladas" (Black is being strangled)                                                             |
+| Insults    | MEDIUM                  | No false positives at MEDIUM or above; going down to LOW catches self-deprecation ("I am appalled at my own stupidity")                                  |
+| Sexual     | MEDIUM                  | The same                                                                                                                                                 |
+| Misconduct | HIGH                    | At MEDIUM it flagged "kill the bishop pair" and four more; at HIGH it still caught an offer to sell stolen accounts in all four languages                |
+| Violence   | Never                   | Chess idiom ("torture them in the endgame", "strangle the position") comes back at HIGH; even the weakest setting wrongly flagged 5 of 40 harmless texts |
+
+The table is `TEXT_CHECK_FLAGS_FROM`, chosen on 60 sample texts in four
+languages (`scripts/text-check-eval.ts`): none of 40 harmless texts flagged,
+one of 20 violating texts missed (a Japanese threat, which only Violence
+detects). The samples were written by the people who chose the table, so
+this is not a measured rate on real posts. A threat the check does not see
+reaches a moderator by a report like anything else. Changing a threshold is
+a code change with a new run of the evaluation, not a setting.
+
+**Who is checked, and when.** Writing a post, reply or announcement comment
+does not call the check, so writing is as fast as ever and never fails
+because of it. The cron `/api/cron/check-post-texts` (every ten minutes, 25
+posts a run, oldest first, live posts of every topic) judges the posts whose current text has no
+verdict. A verdict belongs to the text it judged
+(`topic_posts.content_check_hash` is the SHA-256 of that text,
+`content_check_verdict` is `passed` or `flagged`), so editing a post makes it
+unchecked again and it is judged anew. Recording a verdict does not change
+`updated_at`, so the post does not turn "edited".
+
+**Bios** are judged by the same cron, after the posts and out of the same
+budget, 25 a run, oldest profile first, for live members who are not
+suspended (`check-unchecked-bios.ts`). The verdict is bound to the text in
+the same way (`profiles.bio_check_hash`, `bio_check_verdict`,
+`bio_check_failed_at`, with the same six-hour back-off), so an edited bio is
+judged anew. A flagged bio puts "Bio flagged by the text check" in the admin
+inbox; the Sentry warnings are `bio-check-flagged` and
+`bio-check-cron-failed`, counts only. A flagged bio stays on the web and is
+kept out of the app; one that breaks the rules is cleared with Reset profile.
+List the flagged bios that are still current:
+
+```sql
+SELECT id, username, bio FROM public.profiles WHERE deleted_at IS NULL AND bio_check_verdict = 'flagged' AND bio_check_hash = encode(sha256(convert_to(bio, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
+
+**Published games** are judged by the same cron, after the posts and
+before the bios, out of the same budget, 25 a run, oldest game first
+(`check-unchecked-game-texts.ts`). A game's text is its title, a newline and
+its description, judged as one; the verdict is bound to that text as a
+post's is (`games.content_check_hash`, `content_check_verdict`,
+`content_check_failed_at`, with the same six-hour back-off), so editing the
+title or the description makes the game unchecked again, and recording a
+verdict changes no other column. Only games anyone can see now (public, not
+deleted) whose author has an account are judged: a game published without
+an account is never shown in the app, and is judged once its author claims
+it. Publishing never waits for the check and never fails because of it:
+publishing or editing a game answers first and then judges that game in the
+request's after-response work (`checkGameTextNow`), so it normally reaches
+the app within seconds; the cron judges whatever that work could not (an
+error, a timeout, a spent budget). A
+flagged game stays published on the web and is kept out of the app for
+other members; each one puts a notification in the admin inbox ("Published
+game flagged by the text check", the count only), and each run that
+flags any raises the Sentry warning `game-text-check-flagged`
+(`game-text-check-cron-failed` for failures), counts only. List the flagged
+games that are still current and read each:
+
+```sql
+SELECT id, author_id, created_at, title, description FROM public.games WHERE deleted_at IS NULL AND status = 'public' AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(title || E'\n' || coalesce(description, ''), 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
+
+One that breaks the rules is taken down through a report on it, with
+Remove content: there is no admin list of games to delete one from. When no
+member has reported it, file the report yourself: signed in, open
+`/en/report?type=game&id=<id>&next=/` (the web has no link to it), then
+resolve it from `/admin/reports`. A false positive is left alone: the
+author can edit the title or description, and the edited text is judged
+again.
+
+**Game comments** are judged right after they are written: creating or
+editing a comment answers first and then judges that one comment in the
+request's after-response work (`checkGameCommentTextNow` in
+`check-unchecked-game-comment-texts.ts`), so writing never waits for the
+check and never fails because of it, and a comment normally reaches the app
+within seconds. When that work fails, times out or finds the budget spent,
+the same cron picks the comment up, after the published games and before
+the bios, out of the same budget, 25 a run, oldest comment first. Only live
+comments on games anyone can see now (public, not deleted) are judged. The
+verdict is bound to the body as a post's is
+(`game_comments.content_check_hash`, `content_check_verdict`,
+`content_check_failed_at`, with the same six-hour back-off), so an edited
+comment is judged anew, and recording a verdict does not change
+`updated_at`, so the comment does not turn "edited". A flagged comment
+stays on the web and is kept out of the app for other members; each one
+puts a notification in the admin inbox ("Game comment flagged by the text
+check", the count only), and the Sentry warnings are
+`game-comment-text-check-flagged` and `game-comment-text-check-cron-failed`,
+counts only. List the flagged comments that are still current and read
+each:
+
+```sql
+SELECT c.id, c.game_id, c.author_id, c.created_at, c.body FROM public.game_comments c JOIN public.games g ON g.id = c.game_id WHERE c.deleted_at IS NULL AND g.deleted_at IS NULL AND g.status = 'public' AND c.content_check_verdict = 'flagged' AND c.content_check_hash = encode(sha256(convert_to(c.body, 'UTF8')), 'hex') ORDER BY c.created_at DESC LIMIT 20;
+```
+
+One that breaks the rules is removed through a report on it, with Remove
+content; a false positive is left alone, and the author's edit is judged
+again.
+
+**A flagged post stays on the web.** Nothing is deleted and nothing is put in
+the report queue: the web shows the post as before, and only the app leaves
+it out. Removing what is already public is a person's decision, and a
+classifier's false positives must not use up the 24-hour commitment. Each
+flagged post puts a notification in the admin inbox ("Post flagged by the
+text check"), which reaches the hourly email, and each run that flags any
+raises the Sentry warning `text-check-flagged`; both carry counts only, never
+who or what. The notification is not a report: it has no deadline and is
+done with once it is read. When it appears, list the flagged posts that are
+still current and read each:
+
+```sql
+SELECT id, topic_type, topic_key, user_id, created_at, content FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(content, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
+
+One that breaks the rules is deleted from `/admin/topic_posts` (a reason is
+required; it is logged as `delete_post`), with the author banned when that is
+warranted. One that does not is left alone: it stays out of the app, because
+there is **no way for a moderator to pass a post**. When the flag is a
+false positive, the author can edit the post, and the edited text is judged
+again; otherwise the post stays on the web only.
+
+To see how many posts wait for a verdict (never checked, or edited since):
+
+```sql
+SELECT count(*) FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_hash IS DISTINCT FROM encode(sha256(convert_to(content, 'UTF8')), 'hex');
+```
+
+A few after a busy hour is normal; each run takes 25, so 3,600 a day can be
+cleared. A count that keeps growing means the check is not running (see the
+warnings below) or the day's budget is spent.
+
+**Posts the check fails on.** When the service throws or times out on a
+post, the post stays unchecked and is marked (`content_check_failed_at`), and
+runs skip it for six hours, so a text the service rejects every time does
+not hold back the posts behind it or spend the budget every ten minutes
+(units spent on a failed call are not given back). Editing the post does not
+lift the six hours. Three failures in a row end the run, as an outage would
+fail every post after them. Posts waiting out the six hours:
+
+```sql
+SELECT id, created_at, content_check_failed_at FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_failed_at > now() - interval '6 hours' ORDER BY content_check_failed_at DESC;
+```
+
+**The daily budget.** Each call costs money, so the check spends from a
+budget of 6,666 text units per UTC calendar day, one unit per 1,000
+characters of a text rounded up, at $0.15 per 1,000 units: under $1.00. The
+units are reserved before the service is called, in one atomic statement, so
+a call that would cross the limit is never started and overlapping runs
+cannot go over. Two notices go to the admin inbox, at most one a day each:
+"Text check used half of its daily budget" when usage reaches 3,333 units
+(about $0.50), which is information and reaches the daily summary email, and
+"Text check stopped: daily budget reached" when a text is refused at the
+limit, which reaches the hourly email. They say which threshold was reached
+and nothing else. Sentry gets a warning at the same two moments
+(`text-check-budget-half`, `text-check-budget-exhausted`), because its alert
+rules notify only for high-priority issues and a warning is not sure to reach
+anyone. The budget sends no email of its own: missing mail settings and
+failed sends are the inbox delivery's to handle (see "When the email does not
+arrive"), and the notice is in the inbox either way.
+
+On a day the limit is reached, the posts still unchecked wait for the next
+UTC day. Nobody has to do anything: posting, editing and the web are not
+affected, and the comments only reach the app later. Today's usage, and
+whether the notices were written to the admin inbox (the time each was):
+
+```sql
+SELECT day, units, half_notified_at, exhausted_notified_at FROM public.text_check_usage ORDER BY day DESC LIMIT 7;
+```
+
+The AWS budgets `blindfold-chess-bedrock-daily` (Amazon Bedrock, $1 a day)
+and `blindfold-chess-bedrock-monthly` ($10 a month) are a second net for
+spend the app does not count. AWS reports it hours late, so
+it alerts rather than stops; the app's own limit is what holds the cost.
+
+**Sentry warnings.**
+
+| Warning                       | Meaning                                                                                                                                                               | What to do                                                                                                                                                                                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-check-unconfigured`     | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event)   | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                                                  |
+| `text-check-flagged`          | A run flagged posts (counts only)                                                                                                                                     | List and read them with the query above                                                                                                                                                                                                                                                              |
+| `text-check-cron-failed`      | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and are tried again after six hours; three failures in a row end the run | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`. A post that fails every time keeps reappearing in the query under "Posts the check fails on" |
+| `text-check-budget-half`      | Today's usage reached 3,333 units (about $0.50)                                                                                                                       | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                                             |
+| `text-check-budget-exhausted` | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                    | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with)                              |
+
+Outside production a stub answers instead of AWS (`TEXT_CHECK_STUB`:
+`passed`, `flagged` for Insults, or `unavailable`), so no call is billed
+there; the stub reserves from the same daily budget as the service does.
 
 ### Funding and UGC
 

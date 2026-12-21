@@ -13,3 +13,12 @@ export const CHART_TOOLTIP_STYLE = {
   borderRadius: '8px',
   color: 'var(--color-foreground)',
 } as const;
+
+/**
+ * `itemStyle` for a Recharts `<Tooltip>`. Recharts paints each row in its
+ * series' colour by default, which turns a value into blue or grey text;
+ * values stay in the text colour, and the series colour is left to the marks.
+ */
+export const CHART_TOOLTIP_ITEM_STYLE = {
+  color: 'var(--color-foreground)',
+} as const;

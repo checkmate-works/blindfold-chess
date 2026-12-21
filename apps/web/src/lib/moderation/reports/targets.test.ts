@@ -347,6 +347,72 @@ describe('loadReportTarget — position', () => {
   });
 });
 
+describe('loadReportTarget — game', () => {
+  function seedGame(overrides: Record<string, unknown> = {}) {
+    rowsByTable.set(schema.games, [
+      {
+        authorId: AUTHOR_ID,
+        title: 'A rude title',
+        description: 'and a description',
+        ...overrides,
+      },
+    ]);
+    seedAuthor();
+  }
+
+  it('returns a public game with its title and description as the snapshot, and its author', async () => {
+    seedGame();
+
+    const target = await loadReportTarget('game', TARGET_ID, VIEWER_ID);
+
+    expect(target).toMatchObject({
+      authorId: AUTHOR_ID,
+      authorUsername: 'author',
+      snapshot: {
+        title: 'A rude title',
+        body: 'and a description',
+        context: {},
+        attachments: [],
+      },
+    });
+    expect(target?.contentHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(getPublicGameAuthorId).toHaveBeenCalledWith(TARGET_ID);
+  });
+
+  it('changes its hash when the title is edited, so the game can be reported again', async () => {
+    seedGame();
+    const before = await loadReportTarget('game', TARGET_ID, VIEWER_ID);
+    seedGame({ title: 'A new title' });
+    const after = await loadReportTarget('game', TARGET_ID, VIEWER_ID);
+
+    expect(after?.contentHash).not.toBe(before?.contentHash);
+  });
+
+  it('is null when the game is no longer public, except for the admin reader', async () => {
+    seedGame();
+    vi.mocked(getPublicGameAuthorId).mockResolvedValue(undefined);
+
+    await expect(loadReportTarget('game', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
+    await expect(loadReportTargetForAdmin('game', TARGET_ID)).resolves.not.toBeNull();
+  });
+
+  it('has no author to block for a game published without an account', async () => {
+    seedGame({ authorId: null, description: null });
+    vi.mocked(getPublicGameAuthorId).mockResolvedValue(null);
+
+    await expect(loadReportTarget('game', TARGET_ID, VIEWER_ID)).resolves.toMatchObject({
+      authorId: null,
+      authorUsername: null,
+      snapshot: { title: 'A rude title', body: null },
+    });
+  });
+
+  it('is null when the game is missing or deleted', async () => {
+    await expect(loadReportTarget('game', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
+    await expect(loadReportTargetForAdmin('game', TARGET_ID)).resolves.toBeNull();
+  });
+});
+
 describe('hashReportSnapshot', () => {
   const base: ReportSnapshot = {
     title: 'title',

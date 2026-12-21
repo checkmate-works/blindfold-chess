@@ -1,10 +1,18 @@
 import { useCallback, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Stack, useFocusEffect } from "expo-router";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { challengeSetupParams } from "@blindfold-chess/features/challenge-records";
 
 import { useAuth } from "../../auth/use-auth";
-import { Button, ListRow, ListSection, OptionsField } from "../../components";
+import {
+  BottomBar,
+  Button,
+  FilterChips,
+  ListRow,
+  ListSection,
+} from "../../components";
+import { practiceModuleRoute } from "../../navigation/practice-modules";
 import { openWebPage } from "../../lib/web-pages";
 import { spacing } from "../../theme";
 import { RecordCtaCard } from "../account/RecordCtaCard";
@@ -13,6 +21,7 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../moderation";
+import { practiceModuleOf } from "../records/menu-name";
 import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
 import {
   fetchLeaderboardPage,
@@ -37,7 +46,10 @@ type Loaded = {
   rows: LeaderboardListRow[];
   /** The last page read, whose counts say whether there is another. */
   last: LeaderboardPage;
-  /** The viewer's own row and whether they are hidden, from page 1. */
+  /**
+   * The viewer's own row, from page 1 or sent apart when it is on a later
+   * page, and whether they are hidden.
+   */
   viewerEntry: LeaderboardEntry | null;
   viewerHidden: boolean;
   /** The "Show more" request: none, in flight, or failed. */
@@ -76,6 +88,10 @@ type ListState =
  * back in its place. Removing a block for good is on mypage's blocked
  * members screen.
  *
+ * At the foot, "Try This Challenge" opens the practice's setup on this
+ * board's setting (`challengeSetupParams`: the orientation or piece), as
+ * the web's board page does, so a player can go for a place on it.
+ *
  * Under the list, the note on names and reports, and the contact page,
  * opened in the browser: App Store Guideline 1.2 asks for a published way to
  * reach the developer, and it is reachable from the very screen that shows
@@ -96,6 +112,7 @@ export function LeaderboardScreen({
   route: LeaderboardRoute | null;
 }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const auth = useAuth();
   // The viewer's own row draws the account's avatar as this device holds it:
   // the server sends that row without a player (`LeaderboardRow`).
@@ -136,7 +153,13 @@ export function LeaderboardScreen({
       status: "loaded",
       rows: keyedRows(result),
       last: result,
-      viewerEntry: result.viewerEntry,
+      // The server sends the viewer's row apart only when it falls on
+      // another page; on page 1 it is one of the entries. "Your rank"
+      // shows it either way, as the web does.
+      viewerEntry:
+        result.viewerEntry ??
+        result.entries.find((entry) => entry.self) ??
+        null,
       viewerHidden: result.viewerHidden,
       more: "idle",
     });
@@ -191,6 +214,15 @@ export function LeaderboardScreen({
     );
 
   const title = route ? boardTitle(t, route.module, route.key) : "";
+  // The practice whose challenge the board ranks, when the app has it.
+  const practice = route ? practiceModuleOf(route.module) : undefined;
+  const openChallenge = () => {
+    if (!route || !practice) return;
+    router.push({
+      pathname: `/practice/${practiceModuleRoute(practice)}`,
+      params: challengeSetupParams(route.module, route.key),
+    });
+  };
   // The offer only when the device agrees the account lacks something;
   // otherwise `RecordCtaCard` draws nothing, and the failure is said.
   const offersAccount =
@@ -220,14 +252,22 @@ export function LeaderboardScreen({
         ) : (
           <>
             {route && (
-              // ownRanks.periods.{all-time,weekly,monthly}
-              <OptionsField
-                label={t("leaderboard.period")}
-                options={RANK_PERIODS}
-                value={period}
-                onChange={changePeriod}
-                formatOption={(p) => t(`ownRanks.periods.${p}`)}
-              />
+              <View style={styles.chips}>
+                <FilterChips
+                  options={RANK_PERIODS.map((p) => ({
+                    value: p,
+                    // ownRanks.periods.{all-time,weekly,monthly}
+                    label: t(`ownRanks.periods.${p}`),
+                  }))}
+                  selected={period}
+                  onSelect={(value) => {
+                    const next = RANK_PERIODS.find((p) => p === value);
+                    if (next) changePeriod(next);
+                  }}
+                  accessibilityLabel={t("leaderboard.period")}
+                  testID="leaderboard-period"
+                />
+              </View>
             )}
             {state.status === "loaded" && state.viewerHidden ? (
               <ListSection title={t("leaderboard.yourRow")}>
@@ -263,6 +303,19 @@ export function LeaderboardScreen({
           </>
         )}
       </ScrollView>
+      {practice && state.status !== "signUp" ? (
+        // The bar pads the home indicator itself, as My Records' does.
+        <BottomBar>
+          <Button
+            title={t("leaderboard.tryChallenge")}
+            icon="play"
+            size="lg"
+            fullWidth
+            onPress={openChallenge}
+            testID="leaderboard-try-challenge"
+          />
+        </BottomBar>
+      ) : null}
       <PlayerActionsSheet
         player={actionsFor}
         onClose={() => setActionsFor(null)}
@@ -309,5 +362,9 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     gap: spacing.lg,
+  },
+  /** The chip row runs to the screen's edges, past the content's padding. */
+  chips: {
+    marginHorizontal: -spacing.md,
   },
 });

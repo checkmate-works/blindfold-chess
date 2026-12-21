@@ -42,7 +42,12 @@
         "CSP_REPORT_SAMPLE_RATE",
         "AVATAR_CHECK_AWS_ROLE_ARN",
         "AVATAR_CHECK_AWS_REGION",
-        "AVATAR_CHECK_STUB"
+        "AVATAR_CHECK_STUB",
+        "TEXT_CHECK_AWS_ROLE_ARN",
+        "TEXT_CHECK_AWS_REGION",
+        "TEXT_CHECK_GUARDRAIL_ID",
+        "TEXT_CHECK_GUARDRAIL_VERSION",
+        "TEXT_CHECK_STUB"
       ]
     },
     "dev": {
@@ -66,6 +71,13 @@
     },
     "test": {
       "dependsOn": ["transit"]
+    },
+    // The mobile web export opened in headless Chromium
+    // (apps/mobile/scripts/web-smoke.ts). Run by scripts/check.mjs after
+    // lint, typecheck and test, only where a browser is installed.
+    "web-smoke": {
+      "dependsOn": ["transit"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
     },
     "test:db": {
       "cache": false

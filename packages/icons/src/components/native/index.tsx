@@ -134,6 +134,7 @@ export type {
   TonedIconProps,
 } from "../types";
 export type { MedalRank } from "../../data/awards";
+export { isMedalRank } from "../../data/awards";
 export type { SideMarkerSide } from "../../data/marks";
 export type { PieceType } from "../../data/chess-pieces";
 export type { PieceColor, RatingFaceLevel } from "../../data/types";

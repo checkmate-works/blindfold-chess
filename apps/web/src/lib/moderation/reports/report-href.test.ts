@@ -11,6 +11,12 @@ describe('buildReportHref', () => {
     );
   });
 
+  it('builds the report page link for a published game', () => {
+    expect(buildReportHref('en', 'game', 'gid', '/en/games/shared/gid')).toBe(
+      '/en/report?type=game&id=gid&next=%2Fen%2Fgames%2Fshared%2Fgid'
+    );
+  });
+
   it('encodes a return path that carries its own query string', () => {
     const href = buildReportHref('en', 'user', 'id', '/en/u/a?tab=posts&page=2');
     expect(new URL(href, 'https://example.test').searchParams.get('next')).toBe(

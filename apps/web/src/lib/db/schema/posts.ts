@@ -4,7 +4,7 @@
 // Topic posts (the threaded discussion primitive used by both topics/* and
 // chunks/* surfaces), per-post likes, per-post ratings, and the five
 // attachment kinds: PGN, embed (Lichess/Chess.com URL), image, FEN, and video.
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import {
   boolean,
   check,
@@ -13,6 +13,7 @@ import {
   pgTable,
   smallint,
   text,
+  timestamp,
   unique,
   uniqueIndex,
   uuid,
@@ -131,6 +132,60 @@ export const topicPosts = pgTable(
      * single source of truth.
      */
     imageAttachmentCount: smallint('image_attachment_count').notNull().default(0),
+    /**
+     * The SHA-256 (lowercase hex) of the `content` that the text content check
+     * last judged, and what it found (`content_check_verdict`: `'passed'` or
+     * `'flagged'`). A post counts as checked only when
+     * `content_check_verdict = 'passed' AND content_check_hash =
+     * sha256(content)` — `topicPostContentPassedSql()` is that predicate.
+     * Both `null` means never checked (a post written while the check was not
+     * configured, or older than the check). A row whose hash differs from its
+     * current content's hash is unchecked, which is what the periodic job that
+     * checks unchecked posts looks for.
+     *
+     * @design The verdict is bound to the content it was made for
+     * Any path that rewrites `content` — editing a post today, whatever is
+     * added later — can leave these two columns alone: once the text changes,
+     * its hash no longer matches and the post falls back to unchecked on its
+     * own. A single boolean would instead have to be reset by every such
+     * path, and the first one that forgot would let an unchecked text inherit
+     * a pass. The hash is computed by Postgres (`sha256(convert_to(content,
+     * 'UTF8'))`, built in since PostgreSQL 11; not pgcrypto's `digest`), so the
+     * writer and the reader compare the same bytes.
+     *
+     * To re-judge every post under a new policy, write a migration that sets
+     * both columns back to `NULL`; the periodic job then works through them.
+     *
+     * @design No index on these columns
+     * The unchecked rows form a short queue: the periodic job drains it every
+     * ten minutes, so scanning for them stays cheap. If the table grows to
+     * where that scan is slow, add a partial index for the unchecked side
+     * rather than a full one on the hash.
+     */
+    contentCheckHash: varchar('content_check_hash', { length: 64 }),
+    contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * When the periodic text check last failed to judge this row (the
+     * service threw or timed out); `null` when it has not failed since its
+     * last verdict. The job skips a row for six hours after a failure and
+     * clears the column when it writes a verdict.
+     *
+     * @design Take a failing row out of the queue for a while
+     * Each attempt reserves units from the check's daily budget, and a
+     * reservation is never given back, even when the call fails. A text the
+     * service rejects on every attempt would otherwise stay at the head of
+     * the oldest-first queue and spend budget on every run, every ten
+     * minutes, while holding back the posts behind it. Skipping it for a
+     * while lets the queue move on and caps what it can spend to a few
+     * attempts a day.
+     *
+     * Editing a post does not clear this column (no write path touches it),
+     * so a post edited after a failure also waits until the six hours have
+     * passed before its new text is judged. Clearing it on edit was not done:
+     * every path that rewrites `content` would have to remember to, which is
+     * what binding the verdict to a hash avoids for the other two columns.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...timestamps,
   },
@@ -166,11 +221,32 @@ export const topicPosts = pgTable(
     index('idx_topic_posts_user').on(table.userId),
     index('idx_topic_posts_parent').on(table.parentId),
     index('idx_topic_posts_root').on(table.rootPostId),
+    check(
+      'topic_posts_chk_content_check_verdict',
+      sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
+    ),
   ]
 );
 
 export type TopicPost = typeof topicPosts.$inferSelect;
 export type NewTopicPost = typeof topicPosts.$inferInsert;
+
+/**
+ * SQL: the SHA-256 (hex) of the row's current content, as Postgres computes
+ * it. Store this — not a hash computed in JavaScript — in
+ * `content_check_hash`, so that the value written and the value compared
+ * against come from the same function over the same bytes.
+ */
+export const topicPostContentHashSql = (): SQL<string> =>
+  sql<string>`encode(sha256(convert_to(${topicPosts.content}, 'UTF8')), 'hex')`;
+
+/**
+ * SQL: the current content was judged `passed`. False for a flagged post, a
+ * never-checked post, and a post edited since its check (its hash no longer
+ * matches).
+ */
+export const topicPostContentPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${topicPosts.contentCheckVerdict} = 'passed' and ${topicPosts.contentCheckHash} = ${topicPostContentHashSql()})`;
 
 /**
  * Polymorphic likes table.

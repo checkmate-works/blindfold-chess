@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, TextInput } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { ListRow, ListSection, Screen } from "../../../components";
+import { SearchField } from "../../../components/SearchField";
 import { GLOSSARY_TERMS } from "../../../features/glossary/generated/terms";
 import {
   GLOSSARY_CATEGORIES,
@@ -44,18 +45,12 @@ export default function GlossaryScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        <TextInput
+        <SearchField
           value={query}
           onChangeText={setQuery}
           placeholder={t("glossary.search")}
-          placeholderTextColor={colors.mutedForeground}
-          autoCapitalize="none"
-          autoCorrect={false}
-          clearButtonMode="while-editing"
-          style={[
-            styles.search,
-            { color: colors.foreground, backgroundColor: colors.muted },
-          ]}
+          returnKeyType="default"
+          style={[styles.search, { backgroundColor: colors.muted }]}
         />
         {/* glossary.categories.{tactics,strategy,endgame,opening,structure,general,principle} */}
         {GLOSSARY_CATEGORIES.map((category) => {

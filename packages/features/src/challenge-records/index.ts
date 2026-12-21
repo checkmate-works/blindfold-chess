@@ -29,6 +29,8 @@ export {
   isKeyedMenu,
   latestLeaderboardKey,
 } from "./keyed-menus";
+export { leaderboardBoardTitle } from "./board-title";
+export { challengeSetupParams } from "./challenge-setup-params";
 export {
   type LeaderboardPeriod,
   LEADERBOARD_PAGE_SIZE,

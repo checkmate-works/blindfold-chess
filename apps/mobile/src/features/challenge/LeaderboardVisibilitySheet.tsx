@@ -25,9 +25,9 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * so the player does not read the switch as "stop recording".
  *
  * Under it, a row opens the app's own leaderboards (`/ranks`, the list
- * mypage opens), where the player sees the setting take effect. They are
- * the one place the app shows other members — by name only, with Report and
- * Block on each row — so they need no trip to the website. The row is
+ * mypage opens), where the player sees the setting take effect. The app
+ * draws them itself, with Report and Block on each row, so they need no
+ * trip to the website. The row is
  * labelled as mypage's is ("Leaderboards"). It closes the sheet first and
  * then opens the screen through `useOpenRootScreen`, as `RankUpSheet` does:
  * the setup screens that draw this sheet sit on the root stack, where that

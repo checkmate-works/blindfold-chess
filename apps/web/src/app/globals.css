@@ -60,6 +60,10 @@
   --color-caution-foreground: var(--color-caution-foreground);
   --color-caution-soft: var(--color-caution-soft);
   --color-caution-soft-foreground: var(--color-caution-soft-foreground);
+  --color-accent-blue: var(--color-accent-blue);
+  --color-accent-blue-soft: var(--color-accent-blue-soft);
+  --color-list-icon-purple: var(--color-list-icon-purple);
+  --color-list-icon-purple-soft: var(--color-list-icon-purple-soft);
   --color-accent-purple: var(--color-accent-purple);
   --color-accent-purple-soft: var(--color-accent-purple-soft);
   --color-accent-orange: var(--color-accent-orange);

@@ -7,8 +7,25 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 export type AuthPageProps = {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ error?: string; next?: string }>;
+  /**
+   * Typed as Next.js delivers it, not as the app's own links write it: a
+   * key repeated in the URL (`?next=/a&next=/b`) arrives as an array, and the
+   * query is whatever the visitor sent. Read through {@link single}.
+   */
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+/**
+ * A query value the page can use, or `undefined` when it is absent or
+ * repeated. A repeated key is not a value any link here produces (every
+ * `?next=` is written with `encodeURIComponent`), so the page ignores it
+ * rather than guess which copy was meant. Passing the array on crashed the
+ * render: `sanitizeNext` called `.replace` on it, and the page answered 500
+ * to a URL whose inner `&` had been decoded by whoever rewrote it.
+ */
+function single(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
 
 export type AuthPageEntry = {
   locale: Locale;
@@ -44,8 +61,9 @@ export async function resolveAuthPageEntry({
 
   const { locale } = await params;
 
-  const { error, next: nextRaw } = await searchParams;
-  const next = resolveReturnPath(nextRaw);
+  const query = await searchParams;
+  const error = single(query.error);
+  const next = resolveReturnPath(single(query.next));
 
   const user = await getOptionalUser();
 

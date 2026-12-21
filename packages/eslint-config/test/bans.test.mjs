@@ -36,6 +36,8 @@ import { hoverUnderlineBan } from "../hover-underline-ban.js";
 import { revalidatePathBan } from "../revalidate-path-ban.js";
 import { streakPaidCouplingBan } from "../streak-paid-coupling-ban.js";
 import { layoutClassBan } from "../layout-class-ban.js";
+import { moveInputBan } from "../move-input-ban.js";
+import { onePlatformPropsBan } from "../one-platform-props-ban.js";
 import { windowSizeBan } from "../window-size-ban.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -156,6 +158,67 @@ export const ld = layoutClassFor;
 const LAYOUT_WITHOUT_CLASS = `import { useContentWidth } from "../../layout";
 export const lw = useContentWidth;
 `;
+// One-platform props: each trips ban/one-platform-props on its own, and the
+// written-for-both-platforms forms beside them trip nothing.
+const BUTTON_INPUT = `import { ButtonInput, MoveHistory } from "../../../features/ai-game/components";
+export const bi = [ButtonInput, MoveHistory];
+`;
+const BUTTON_INPUT_DEEP = `import { ButtonInput } from "../../../features/ai-game/components/ButtonInput";
+export const bd = ButtonInput;
+`;
+const AI_GAME_COMPONENTS = `import { MoveHistory } from "../../../features/ai-game/components";
+export const ac = MoveHistory;
+`;
+const VOICE_PANEL = `import { useVoicePanel } from "../../../features/voice-input/useVoicePanel";
+export const vp = useVoicePanel;
+`;
+const VOICE_MOVE_INPUT = `import { useVoiceMoveInput } from "../../features/voice-input/useVoiceMoveInput";
+export const vm = useVoiceMoveInput;
+`;
+const DOCK_MODE = `import * as mode from "../../../../features/move-input/input-dock-mode";
+export const dm = mode;
+`;
+const DOCK_VOICE_FALLBACK = `import * as fallback from "../../../../features/move-input/use-dock-voice-fallback";
+export const df = fallback;
+`;
+const DOCK_DEEP = `import { MoveInputDock } from "../../../../features/move-input/MoveInputDock";
+export const dd = MoveInputDock;
+`;
+const MOVE_INPUT_INDEX = `import { MoveInputDock, useMoveInput } from "../../../../features/move-input";
+export const mi = [MoveInputDock, useMoveInput];
+`;
+const LIVE_REGION_PROP = `export const lr = <Text accessibilityLiveRegion="polite">x</Text>;
+`;
+const LIVE_REGION_HOOK = `import { useLiveRegion } from "../lib/live-region";
+export const LiveRegionText = ({ m }) => <Text {...useLiveRegion(m)}>{m}</Text>;
+`;
+const CLEAR_BUTTON_MODE = `export const cb = <TextInput clearButtonMode="while-editing" />;
+`;
+const ASCII_KEYBOARD_LITERAL = `export const ak = <TextInput keyboardType="ascii-capable" />;
+`;
+const ASCII_KEYBOARD_CONSTANT = `import { ASCII_KEYBOARD_TYPE } from "../lib/ascii-keyboard";
+export const akc = <TextInput keyboardType={ASCII_KEYBOARD_TYPE} />;
+`;
+const HIDDEN_IOS_ONLY = `export const hi = <View accessibilityElementsHidden><Text>x</Text></View>;
+`;
+const HIDDEN_ANDROID_ONLY = `export const ha = <View importantForAccessibility="no-hide-descendants"><Text>x</Text></View>;
+`;
+const HIDDEN_BOTH = `export const hb = (
+  <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden />
+  </View>
+);
+`;
+// The pair is checked per element: a hidden parent does not excuse a child
+// that hides on one platform only.
+const HIDDEN_PAIR_ON_PARENT_ONLY = `export const hp = (
+  <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View accessibilityElementsHidden />
+  </View>
+);
+`;
+const IMPORTANT_NO_ALONE = `export const ino = <Icon accessible={false} importantForAccessibility="no" />;
+`;
 const ALL = [REVALIDATE_PATH, CHESS_JS, INTL_HOOKS, HOVER_UNDERLINE];
 
 /** Prefix the fixture's first line with a disable for `rule`. */
@@ -202,6 +265,8 @@ const CASES = {
     ["src/app/[locale]/x/_components/StreakNote.tsx", BILLING_IMPORT, ["ban/streak-paid-coupling"]],
     ["src/app/api/mobile/v1/streak/route.ts", GRANT_TYPES_IMPORT, ["ban/streak-paid-coupling"]],
     ["src/lib/a.ts", BILLING_IMPORT, []],
+    // The mobile-only one-platform-props ban does not reach web.
+    ["src/components/a.tsx", LIVE_REGION_PROP, []],
     // The collision: one file tripping every ban reports every ban.
     [
       "src/app/[locale]/a.tsx",
@@ -272,6 +337,23 @@ const CASES = {
     ["src/components/a.tsx", LAYOUT_CLASS_DEEP, []],
     ["src/layout/a.ts", LAYOUT_CLASS_DEEP, []],
     ["src/features/x/a.test.tsx", LAYOUT_CLASS, []],
+    // Move input: a screen under src/app/ goes through useMoveInput and
+    // MoveInputDock from the move-input index, not ButtonInput, the voice
+    // hooks or the dock's modules (see move-input-ban.js).
+    ["src/app/x/session.tsx", BUTTON_INPUT, ["ban/move-input"]],
+    ["src/app/x/session.tsx", BUTTON_INPUT_DEEP, ["ban/move-input"]],
+    ["src/app/x/session.tsx", VOICE_PANEL, ["ban/move-input"]],
+    ["src/app/session.tsx", VOICE_MOVE_INPUT, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", DOCK_MODE, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", DOCK_VOICE_FALLBACK, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", DOCK_DEEP, ["ban/move-input"]],
+    ["src/app/(s)/x/session.tsx", MOVE_INPUT_INDEX, []],
+    // The rest of the ai-game components index stays open to screens.
+    ["src/app/x/session.tsx", AI_GAME_COMPONENTS, []],
+    // Features may still use ButtonInput (help illustrations, keypad
+    // practice) and the move-input module wires the voice hooks itself.
+    ["src/features/puzzle/help.tsx", BUTTON_INPUT, []],
+    ["src/features/move-input/useMoveInput.ts", VOICE_PANEL, []],
     // Every mobile ban in one file reports every one.
     [
       "src/a.ts",
@@ -296,6 +378,27 @@ const CASES = {
       "src/a.ts",
       RN_LINKING_AND_VIBRATION,
       ["ban/direct-haptics", "ban/direct-linking"],
+    ],
+    // Props one platform ignores: everywhere under src/ except tests and,
+    // for clearButtonMode, SearchField itself (see one-platform-props-ban.js).
+    ["src/features/a.tsx", LIVE_REGION_PROP, ["ban/one-platform-props"]],
+    ["src/features/a.tsx", LIVE_REGION_HOOK, []],
+    ["src/components/a.tsx", CLEAR_BUTTON_MODE, ["ban/one-platform-props"]],
+    ["src/components/SearchField.tsx", CLEAR_BUTTON_MODE, []],
+    ["src/features/a.tsx", ASCII_KEYBOARD_LITERAL, ["ban/one-platform-props"]],
+    ["src/features/a.tsx", ASCII_KEYBOARD_CONSTANT, []],
+    ["src/features/a.tsx", HIDDEN_IOS_ONLY, ["ban/one-platform-props"]],
+    ["src/features/a.tsx", HIDDEN_ANDROID_ONLY, ["ban/one-platform-props"]],
+    ["src/features/a.tsx", HIDDEN_BOTH, []],
+    ["src/features/a.tsx", HIDDEN_PAIR_ON_PARENT_ONLY, ["ban/one-platform-props"]],
+    ["src/features/a.tsx", IMPORTANT_NO_ALONE, []],
+    ["src/features/a.test.tsx", LIVE_REGION_PROP, []],
+    ["src/features/__tests__/a.tsx", HIDDEN_IOS_ONLY, []],
+    // It sits beside the import bans: a file tripping both reports both.
+    [
+      "src/a.tsx",
+      combine(EXPO_HAPTICS, CLEAR_BUTTON_MODE),
+      ["ban/direct-haptics", "ban/one-platform-props"],
     ],
     // The apps/web bans do not reach mobile.
     ["src/a.tsx", combine(REVALIDATE_PATH, INTL_HOOKS, HOVER_UNDERLINE), []],
@@ -323,6 +426,8 @@ const DISABLE_CASES = {
     ["src/a.ts", RN_LINKING, "ban/direct-linking"],
     ["src/a.ts", RN_DIMENSIONS, "ban/window-size"],
     ["src/a.ts", LAYOUT_CLASS_DEEP, "ban/layout-class"],
+    ["src/a.tsx", HIDDEN_ANDROID_ONLY, "ban/one-platform-props"],
+    ["src/app/x/a.tsx", BUTTON_INPUT_DEEP, "ban/move-input"],
   ],
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
@@ -399,6 +504,8 @@ describe("ban modules", () => {
     "ban/direct-linking": directLinkingBan,
     "ban/window-size": windowSizeBan,
     "ban/layout-class": layoutClassBan,
+    "ban/one-platform-props": onePlatformPropsBan,
+    "ban/move-input": moveInputBan,
   };
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {

@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { VOICE_HELP_PAGES } from "./help-examples";
 import type { SpeechEvents, SpeechRecognizer } from "./speech-recognizer";
 import { recognitionLanguage, useVoiceMoveInput } from "./useVoiceMoveInput";
 
@@ -70,7 +71,7 @@ function fakeRecognizer(
 
 function setup(
   fake = fakeRecognizer(),
-  props: { fen?: string; enabled?: boolean } = {},
+  props: { fen?: string; enabled?: boolean; stopOnNotice?: boolean } = {},
 ) {
   const onMove = vi.fn();
   const onUnsureMove = vi.fn();
@@ -91,6 +92,114 @@ function setup(
 }
 
 describe("useVoiceMoveInput", () => {
+  it.each([
+    ["Nbd2", "ナイト ビー", "D2"],
+    ["R1a3", "ルーク ワン", "A3"],
+    ["Nd2e4", "ナイト D2", "E4"],
+    ["Nbd2", "ナイト", "BD2"],
+    ["Nfd2", "F3", "D2"],
+  ])("joins a split origin for %s", async (san, start, end) => {
+    i18n.language = "ja";
+    const fen =
+      VOICE_HELP_PAGES.flatMap((page) => page.examples).find(
+        (e) => e.san === san,
+      )?.fen ?? TWO_KNIGHTS;
+    const { tap, recognizer, onMove, onNotice, say } = setup(fakeRecognizer(), {
+      fen,
+      stopOnNotice: true,
+    });
+    await tap();
+    act(() => recognizer.listen.mock.calls[0][1].onTranscripts([start], true));
+    expect(onNotice).not.toHaveBeenCalled();
+    say(end);
+    expect(onMove).toHaveBeenCalledExactlyOnceWith(san);
+  });
+
+  it("does not attach an unrelated destination to an origin", async () => {
+    const { tap, recognizer, onMove, say } = setup(fakeRecognizer(), {
+      fen: TWO_KNIGHTS,
+    });
+    await tap();
+    act(() =>
+      recognizer.listen.mock.calls[0][1].onTranscripts(["knight b"], true),
+    );
+    say("king h1");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("Kh1");
+  });
+
+  it("forgets an incomplete origin after the retry prompt", async () => {
+    vi.useFakeTimers();
+    const { tap, recognizer, onMove, onNotice, say } = setup(fakeRecognizer(), {
+      fen: TWO_KNIGHTS,
+    });
+    await tap();
+    act(() =>
+      recognizer.listen.mock.calls[0][1].onTranscripts(["knight b"], true),
+    );
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(onNotice).toHaveBeenCalledOnce();
+    say("d2");
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  const promotion = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1";
+
+  it.each([true, false])(
+    "joins a split Japanese promotion (practice %s)",
+    async (stopOnNotice) => {
+      i18n.language = "ja";
+      const { tap, recognizer, onMove, onNotice, say } = setup(
+        fakeRecognizer(),
+        { fen: promotion, stopOnNotice },
+      );
+      await tap();
+      const events = recognizer.listen.mock.calls[0][1];
+      act(() => events.onTranscripts(["e8"], true));
+      expect(onNotice).not.toHaveBeenCalled();
+      expect(recognizer.abort).not.toHaveBeenCalled();
+      act(() => events.onTranscripts(["クイーン"], false));
+      say("クイーン");
+      expect(onMove).toHaveBeenCalledExactlyOnceWith("e8=Q+");
+      expect(onNotice).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows a revised whole promotion and a different move", async () => {
+    const { tap, recognizer, onMove, say } = setup(fakeRecognizer(), {
+      fen: promotion,
+    });
+    await tap();
+    act(() => recognizer.listen.mock.calls[0][1].onTranscripts(["e8"], false));
+    say("e8 knight");
+    expect(onMove).toHaveBeenCalledWith("e8=N");
+    await tap();
+    act(() => recognizer.listen.mock.calls[1][1].onTranscripts(["e8"], true));
+    say("king d1");
+    expect(onMove).toHaveBeenLastCalledWith("Kd1");
+  });
+
+  it("reports a missing promotion piece once and stops practice after the grace period", async () => {
+    vi.useFakeTimers();
+    const { tap, recognizer, onNotice, onMove } = setup(fakeRecognizer(), {
+      fen: promotion,
+      stopOnNotice: true,
+    });
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["e8"], true));
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(recognizer.abort).toHaveBeenCalledOnce();
+    act(() => events.onEnd());
+    expect(onNotice).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ kind: "ambiguous" }),
+    );
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
   it("offers nothing where the device has no recognizer", () => {
     const { result } = renderHook(() =>
       useVoiceMoveInput({
@@ -138,7 +247,7 @@ describe("useVoiceMoveInput", () => {
     act(() => events.onTranscripts(["Nights"], false));
     act(() => events.onTranscripts(["c3"], false));
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(450);
     });
     expect(onMove).not.toHaveBeenCalled();
     act(() => events.onTranscripts(["knight c3"], false));
@@ -150,6 +259,50 @@ describe("useVoiceMoveInput", () => {
     act(() => events.onEnd());
     expect(onMove).toHaveBeenCalledExactlyOnceWith("Nc3");
     expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["f3", 600],
+    ["e4", 300],
+    ["pawn f3", 300],
+  ] as const)("allows the correction window for %s", async (said, ms) => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onMove } = setup();
+    await tap();
+    act(() => recognizer.listen.mock.calls[0][1].onTranscripts([said], false));
+    act(() => {
+      vi.advanceTimersByTime(ms - 1);
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(onMove).toHaveBeenCalledExactlyOnceWith(said.slice(-2));
+  });
+
+  it("waits for conflicting hypotheses to resolve", async () => {
+    vi.useFakeTimers();
+    const { recognizer, tap, onMove, say } = setup();
+    await tap();
+    act(() =>
+      recognizer.listen.mock.calls[0][1].onTranscripts(["e4", "d4"], false),
+    );
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    say("d4");
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("d4");
+  });
+
+  it("holds conflicting interim results when the recognizer ends without a final", async () => {
+    const { recognizer, tap, onMove, onUnsureMove } = setup();
+    await tap();
+    const events = recognizer.listen.mock.calls[0][1];
+    act(() => events.onTranscripts(["e4", "a4"], false));
+    act(() => events.onEnd());
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onUnsureMove).toHaveBeenCalledExactlyOnceWith("e4");
   });
 
   it("hands over an unsure move apart, and only once it is final", async () => {
@@ -235,13 +388,24 @@ describe("useVoiceMoveInput", () => {
     expect(onNotice).not.toHaveBeenCalled();
   });
 
-  it("says what was heard when it is no legal move", async () => {
+  it("says what was heard when it does not read as a move", async () => {
+    const { onMove, onNotice, tap, say } = setup();
+    await tap();
+    say("hello there");
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onNotice).toHaveBeenCalledWith({
+      kind: "not-recognized",
+      heard: "hello there",
+    });
+  });
+
+  it("says that a move cannot be played, apart from not reading one", async () => {
     const { onMove, onNotice, tap, say } = setup();
     await tap();
     say("Knight f6");
     expect(onMove).not.toHaveBeenCalled();
     expect(onNotice).toHaveBeenCalledWith({
-      kind: "not-recognized",
+      kind: "illegal-move",
       heard: "Knight f6",
     });
   });

@@ -24,6 +24,14 @@ const notification = {
   read: false,
 };
 
+const actor = {
+  userId: "u-2",
+  username: "bob",
+  displayName: null,
+  avatarUrl: "https://cdn.example/bob.png",
+};
+const base = { createdAt: "2026-12-01T00:00:00.000Z", read: true };
+
 beforeEach(() => {
   api.mockReset();
 });
@@ -34,16 +42,43 @@ describe("fetchNotificationPage", () => {
       json({ items: [], page: 2, totalPages: 2, unreadCount: 0 }),
     );
     await fetchNotificationPage(2, "pt-BR");
-    expect(api).toHaveBeenCalledWith("/notifications?page=2&locale=pt-BR");
+    expect(api).toHaveBeenCalledWith(
+      "/notifications?page=2&locale=pt-BR&kinds=announcement,member,game",
+    );
   });
 
   it("keeps well-formed items of a known kind and drops the rest", async () => {
+    const follow = { ...base, id: "n-2", kind: "follow", actor };
+    const joinLike = { ...base, id: "n-3", kind: "joinLike", actor };
+    const rankUpdateLike = {
+      ...base,
+      id: "n-4",
+      kind: "rankUpdateLike",
+      actor,
+      module: "square_colors",
+      leaderboardKey: "default",
+    };
+    const commentReply = {
+      ...base,
+      id: "n-5",
+      kind: "commentReply",
+      actor,
+      slug: "app-release",
+      title: "The app is out",
+    };
     api.mockResolvedValue(
       json({
         items: [
           notification,
-          { ...notification, id: "n-2", kind: "follow" },
-          { ...notification, id: "n-3", read: "no" },
+          { ...follow, extra: "not passed on" },
+          joinLike,
+          rankUpdateLike,
+          commentReply,
+          { ...notification, id: "n-6", read: "no" },
+          { ...base, id: "n-7", kind: "puzzleForked", actor },
+          { ...base, id: "n-8", kind: "follow" },
+          { ...base, id: "n-9", kind: "rankUpdateLike", actor },
+          { ...base, id: "n-10", kind: "commentLike", actor, slug: "x" },
         ],
         page: 1,
         totalPages: 1,
@@ -51,10 +86,82 @@ describe("fetchNotificationPage", () => {
       }),
     );
     await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
-      items: [notification],
+      items: [notification, follow, joinLike, rankUpdateLike, commentReply],
       page: 1,
       totalPages: 1,
       unreadCount: 3,
+    });
+  });
+
+  it("keeps the game notifications, with the comment and its move, and drops a malformed one", async () => {
+    const gameComment = {
+      ...base,
+      id: "g-1",
+      kind: "gameComment",
+      actor,
+      gameId: "game-1",
+      commentId: "c-1",
+      ply: 12,
+    };
+    const gameCommentReply = {
+      ...gameComment,
+      id: "g-2",
+      kind: "gameCommentReply",
+      commentId: "c-2",
+      ply: null,
+    };
+    const gameCommentLike = {
+      ...gameComment,
+      id: "g-3",
+      kind: "gameCommentLike",
+      ply: 0,
+    };
+    const gameLike = {
+      ...base,
+      id: "g-4",
+      kind: "gameLike",
+      actor,
+      gameId: "game-1",
+    };
+    api.mockResolvedValue(
+      json({
+        items: [
+          gameComment,
+          gameCommentReply,
+          gameCommentLike,
+          gameLike,
+          { ...gameComment, id: "g-5", commentId: undefined },
+          { ...gameComment, id: "g-6", ply: -1 },
+          { ...gameComment, id: "g-7", ply: "3" },
+          { ...gameComment, id: "g-8", ply: undefined },
+          { ...gameLike, id: "g-9", gameId: 5 },
+        ],
+        page: 1,
+        totalPages: 1,
+        unreadCount: 0,
+      }),
+    );
+    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+      items: [gameComment, gameCommentReply, gameCommentLike, gameLike],
+      page: 1,
+      totalPages: 1,
+      unreadCount: 0,
+    });
+  });
+
+  it("draws an actor without a checked avatar with none", async () => {
+    const { avatarUrl: _omitted, ...withoutAvatar } = actor;
+    api.mockResolvedValue(
+      json({
+        items: [{ ...base, id: "n-1", kind: "follow", actor: withoutAvatar }],
+        page: 1,
+        totalPages: 1,
+        unreadCount: 0,
+      }),
+    );
+    const page = await fetchNotificationPage(1, "en");
+    expect(page).toMatchObject({
+      items: [{ actor: { ...withoutAvatar, avatarUrl: null } }],
     });
   });
 
@@ -74,7 +181,9 @@ describe("fetchUnreadNotificationCount", () => {
   it("reads the count", async () => {
     api.mockResolvedValue(json({ unreadCount: 4 }));
     await expect(fetchUnreadNotificationCount()).resolves.toBe(4);
-    expect(api).toHaveBeenCalledWith("/notifications/unread-count");
+    expect(api).toHaveBeenCalledWith(
+      "/notifications/unread-count?kinds=announcement,member,game",
+    );
   });
 
   it("resolves to failed without one", async () => {
@@ -86,17 +195,23 @@ describe("fetchUnreadNotificationCount", () => {
 });
 
 describe("markNotificationsRead", () => {
-  it("posts the slug, or all, and reads the count left", async () => {
+  it("posts the slug, the id, or all, and reads the count left", async () => {
+    const path = "/notifications/read?kinds=announcement,member,game";
     api.mockResolvedValue(json({ unreadCount: 1 }));
     await expect(markNotificationsRead({ slug: "app-release" })).resolves.toBe(
       1,
     );
-    expect(api).toHaveBeenCalledWith("/notifications/read", {
+    expect(api).toHaveBeenCalledWith(path, {
       method: "POST",
       body: { slug: "app-release" },
     });
+    await markNotificationsRead({ id: "n-2" });
+    expect(api).toHaveBeenLastCalledWith(path, {
+      method: "POST",
+      body: { id: "n-2" },
+    });
     await markNotificationsRead("all");
-    expect(api).toHaveBeenLastCalledWith("/notifications/read", {
+    expect(api).toHaveBeenLastCalledWith(path, {
       method: "POST",
       body: { all: true },
     });

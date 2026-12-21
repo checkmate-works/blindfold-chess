@@ -12,6 +12,10 @@ import {
 } from "../components";
 import { formatAnnouncementDate } from "../features/announcements/announcements-api";
 import {
+  MemberNotificationRow,
+  type MemberNotification,
+} from "../features/notifications/MemberNotificationRow";
+import {
   fetchNotificationPage,
   markNotificationsRead,
   type AppNotification,
@@ -26,14 +30,31 @@ const LIST_SKELETON_ROWS = 6;
 /**
  * Notifications (通知, the web's `/mypage/notifications`): the signed-in
  * player's in-app notifications, newest first, opened from the home tab's
- * bell. They are the announcements the operators sent as notifications;
- * why nothing else is here is the TSDoc of `notifications-api.ts`.
+ * bell: the announcements the operators sent as notifications, and what
+ * another member did to the player (a follow, a like, a reply) where the
+ * app has a screen to open. Which kinds reach the app is the TSDoc of
+ * `notifications-api.ts`.
  *
  * @description
- * A row opens its announcement, and the announcement's screen marks it read
- * on the server (so one read from home's list is cleared too); the row
- * turns read here at once rather than waiting for a reload. An unread row
- * carries the bell's dot at its trailing edge.
+ * An announcement's row opens it, and the announcement's screen marks it
+ * read on the server (so one read from home's list is cleared too). A
+ * member notification (`MemberNotificationRow`) opens the actor's profile
+ * for a follow or a like on the player's arrival card, the board for a like
+ * on their leaderboard entry, the announcement for a like on or a reply to
+ * their comment under it, and the published game for what was done to it or
+ * to the player's comment on it, and is marked read by its id as it opens.
+ * A notification about a comment on a game opens the game on the comment's
+ * move with the comment scrolled into view and briefly highlighted; when
+ * the comment is no longer there to show (deleted, not yet through the text
+ * check, its author blocked since) the game opens on that move all the
+ * same. A like on the game opens the game. Each
+ * row turns read here at once rather than waiting for a reload; an unread
+ * row carries the bell's dot at its trailing edge.
+ *
+ * Report and Block for a notification's member are on their profile, which
+ * the row's avatar opens (`MemberNotificationRow` says why the row has no
+ * "⋯"). Once the player blocks them there, the server leaves their rows
+ * out, from the list's next load.
  *
  * "Mark all as read" sits in the header, shown only while something is
  * unread, and runs without asking: it changes nothing but the dots, as on
@@ -75,35 +96,82 @@ export default function NotificationsScreen() {
     });
   };
 
-  /** Marks read here every row of `slug`, or every row, as the server will. */
-  const markReadLocally = (slug: string | "all") =>
+  /** Marks read here the rows `matches` picks, as the server will. */
+  const markReadLocally = (matches: (item: AppNotification) => boolean) =>
     setList((current) => {
       if (current === null || current === "failed") return current;
-      const items = current.items.map((item) =>
-        slug === "all" || item.slug === slug ? { ...item, read: true } : item,
-      );
+      const marked = current.items.filter(
+        (item) => matches(item) && !item.read,
+      ).length;
       return {
         ...current,
-        items,
-        unreadCount:
-          slug === "all"
-            ? 0
-            : Math.max(
-                0,
-                current.unreadCount -
-                  current.items.filter((i) => i.slug === slug && !i.read)
-                    .length,
-              ),
+        items: current.items.map((item) =>
+          matches(item) ? { ...item, read: true } : item,
+        ),
+        unreadCount: Math.max(0, current.unreadCount - marked),
       };
     });
 
-  const open = (notification: AppNotification) => {
-    markReadLocally(notification.slug);
-    router.push({
-      pathname: "/announcements/[slug]",
-      params: { slug: notification.slug, title: notification.title },
-    });
+  const openAnnouncement = (notification: AppNotification) => {
+    if (notification.kind !== "announcement") return;
+    const { slug, title } = notification;
+    markReadLocally(
+      (item) => item.kind === "announcement" && item.slug === slug,
+    );
+    router.push({ pathname: "/announcements/[slug]", params: { slug, title } });
   };
+
+  const openMemberNotification = (notification: MemberNotification) => {
+    markReadLocally((item) => item.id === notification.id);
+    void markNotificationsRead({ id: notification.id });
+    switch (notification.kind) {
+      case "follow":
+      case "joinLike":
+        router.push({
+          pathname: "/members/[username]",
+          params: { username: notification.actor.username },
+        });
+        return;
+      case "rankUpdateLike":
+        router.push({
+          pathname: "/leaderboard/[module]/[key]",
+          params: {
+            module: notification.module,
+            key: notification.leaderboardKey,
+          },
+        });
+        return;
+      case "commentLike":
+      case "commentReply":
+        router.push({
+          pathname: "/announcements/[slug]",
+          params: { slug: notification.slug, title: notification.title },
+        });
+        return;
+      case "gameComment":
+      case "gameCommentReply":
+      case "gameCommentLike":
+        router.push({
+          pathname: "/play/shared/[id]",
+          params: {
+            id: notification.gameId,
+            comment: notification.commentId,
+            ...(notification.ply === null
+              ? {}
+              : { ply: String(notification.ply) }),
+          },
+        });
+        return;
+      case "gameLike":
+        router.push({
+          pathname: "/play/shared/[id]",
+          params: { id: notification.gameId },
+        });
+        return;
+    }
+  };
+
+  const shown = list === null || list === "failed" ? [] : list.items;
 
   const hasUnread = list !== null && list !== "failed" && list.unreadCount > 0;
 
@@ -117,7 +185,7 @@ export default function NotificationsScreen() {
                   icon="checkmark-done-outline"
                   accessibilityLabel={t("notifications.markAllRead")}
                   onPress={() => {
-                    markReadLocally("all");
+                    markReadLocally(() => true);
                     void markNotificationsRead("all");
                   }}
                   testID="notifications-mark-all-read"
@@ -145,17 +213,25 @@ export default function NotificationsScreen() {
           <ListSection>
             {list === "failed" ? (
               <ListRow title={t("notifications.loadFailed")} />
-            ) : list.items.length === 0 ? (
+            ) : shown.length === 0 ? (
               <ListRow title={t("notifications.empty")} />
             ) : (
               [
-                ...list.items.map((notification) => (
-                  <NotificationRow
-                    key={notification.id}
-                    notification={notification}
-                    onPress={() => open(notification)}
-                  />
-                )),
+                ...shown.map((notification) =>
+                  notification.kind === "announcement" ? (
+                    <NotificationRow
+                      key={notification.id}
+                      notification={notification}
+                      onPress={() => openAnnouncement(notification)}
+                    />
+                  ) : (
+                    <MemberNotificationRow
+                      key={notification.id}
+                      notification={notification}
+                      onOpen={() => openMemberNotification(notification)}
+                    />
+                  ),
+                ),
                 list.page < list.totalPages ? (
                   <ListRow
                     key="more"
@@ -183,7 +259,7 @@ function NotificationRow({
   notification,
   onPress,
 }: {
-  notification: AppNotification;
+  notification: Extract<AppNotification, { kind: "announcement" }>;
   onPress: () => void;
 }) {
   const { t, i18n } = useTranslation();

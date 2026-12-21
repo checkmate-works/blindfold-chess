@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { leaderboardBoardTitle } from "@blindfold-chess/features/challenge-records";
 
 import { MOBILE_PRACTICE_MODULES } from "../../navigation/practice-modules";
 import {
@@ -54,7 +55,8 @@ export function boardTitle(t: TFunction, module: string, key: string): string {
   const practice = MOBILE_PRACTICE_MODULES.find((m) => m.slug === slug);
   const name = practice ? t(`practice.${practice.i18nKey}.title`) : module;
   // records.keys.{white,black,random,king,queen,rook,bishop,knight,pawn}
-  return key === "default"
-    ? name
-    : `${name} · ${t(`records.keys.${key}`, { defaultValue: key })}`;
+  return leaderboardBoardTitle(
+    name,
+    key === "default" ? null : t(`records.keys.${key}`, { defaultValue: key }),
+  );
 }

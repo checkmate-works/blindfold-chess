@@ -943,24 +943,16 @@
   },
   "learn": {
     "title": "Learn Chess",
-    "description": "Educational articles and guides to improve your chess understanding",
-    "practiceYourSkills": "Related Practice",
-    "relatedLearning": "Learn More",
-    "articlesTitle": "Articles",
-    "relatedArticles": "Related Articles",
-    "browseByCategory": "Browse by Category",
-    "articleCount": "{count, plural, one {# article} other {# articles}}",
-    "categories": {
-      "piece-movement": "Piece Movement",
-      "coordinates": "Coordinates",
-      "notation": "Notation",
-      "memory": "Memory",
-      "practice": "Practice",
-      "moves": "Piece Movement",
-      "visualization": "Visualization"
-    },
-    "categoryTitle": "{category} Articles",
-    "articleNotFound": "Article Not Found"
+    "practiceThis": "Practice this",
+    "articleNotFound": "Article Not Found",
+    "previousArticle": "Previous article",
+    "nextArticle": "Next article",
+    "toContents": "Back to Learn contents",
+    "contentsTitle": "Contents",
+    "guide": "Guide",
+    "guidePagesRead": "{done} of {total} pages read",
+    "guideRead": "Read",
+    "columns": "Columns"
   },
   "practice": {
     "keyboard": {
@@ -970,20 +962,11 @@
     "title": "Practice",
     "filter": {
       "all": "All",
-      "label": "Filter practices by level"
+      "label": "Filter by rank"
     },
-    "modulesTitle": "Practice Modules",
-    "levelBeginner": "Beginner",
-    "levelIntermediate": "Intermediate",
-    "levelAdvanced": "Advanced",
-    "levelExpert": "Expert",
-    "levelIntroduction": "Introduction",
-    "viewLeaderboard": "View Leaderboard",
-    "viewDojo": "View Dojo",
-    "related": "Related",
     "relatedPractice": {
       "title": "More at This Level",
-      "viewAll": "See all {level} practices"
+      "viewAll": "See all practices"
     },
     "tryAgain": "Try Again",
     "changeSettings": "Change Settings",
@@ -1275,6 +1258,7 @@
       "clickSquare": "Click on this square",
       "whiteToMove": "White to move",
       "blackToMove": "Black to move",
+      "showStartingPosition": "Show starting position",
       "wrong": "Wrong",
       "timeRemaining": "Time",
       "finished": "Quiz Complete!",
@@ -2234,7 +2218,22 @@
         "profileRequired": "Please set up your username to create a puzzle",
         "rateLimited": "Too many attempts. Try again later."
       }
-    }
+    },
+    "challengeSection": "Challenges",
+    "freePlaySection": "Free play",
+    "details": "Details",
+    "tried": "Tried",
+    "triedCount": "Tried {done} / {total}",
+    "rankSheet": {
+      "pillLabel": "About {rank}",
+      "openRank": "View rank details"
+    },
+    "modulesTitle": "Practice Modules",
+    "levelBeginner": "Beginner",
+    "levelIntermediate": "Intermediate",
+    "levelAdvanced": "Advanced",
+    "levelExpert": "Expert",
+    "levelIntroduction": "Introduction"
   },
   "home": {
     "pageTitle": "Latest Activity",
@@ -2772,7 +2771,8 @@
       "submitting": "Publishing…",
       "errors": {
         "rateLimited": "Too many publishes. Please try again later.",
-        "generic": "Could not publish this game. Please try again."
+        "generic": "Could not publish this game. Please try again.",
+        "inappropriate": "This text contains language that is not allowed here. Please edit it and try again."
       }
     },
     "comments": {
@@ -3963,6 +3963,7 @@
   "onboardingWizard": {
     "pageTitle": "Getting Started",
     "saveError": "Failed to save. Please try again.",
+    "bioInappropriate": "This bio contains words that are not allowed.",
     "nav": {
       "back": "Back",
       "next": "Next",
@@ -4331,6 +4332,7 @@
     "bioLabel": "Bio",
     "bioPlaceholder": "Tell us about yourself...",
     "bioMaxLength": "Bio must be 500 characters or less.",
+    "bioInappropriate": "This bio contains words that are not allowed.",
     "countryLabel": "Country",
     "countryPlaceholder": "Select a country",
     "countrySearch": "Search countries...",
@@ -4340,6 +4342,7 @@
     "flairLabel": "Flair",
     "flairPlaceholder": "Choose an emoji",
     "flairClear": "Clear flair",
+    "flairNotAllowed": "This flair can't be used. Please choose another emoji.",
     "fideIdLabel": "FIDE ID",
     "fideIdPlaceholder": "e.g., 12345678",
     "chesscomUsernameLabel": "Chess.com Username",
@@ -4401,12 +4404,36 @@
       "past7days": "Past 7 days",
       "past28days": "Past 28 days",
       "past90days": "Past 90 days",
-      "newUsersPeriodTotal": "New Users (Period Total)",
-      "ugcPostsPeriodTotal": "UGC Posts (Period Total)",
-      "dailyTrends": "Daily Trends",
       "newUsers": "New Users",
       "ugcPosts": "UGC Posts",
       "noData": "No data for the selected period.",
+      "likes": "Likes",
+      "activePosters": "Active Posters",
+      "perDaySuffix": "/ day",
+      "perDayTitle": "{metric} per day",
+      "comparedWith": "Compared with the previous period: {from} – {to}",
+      "thisPeriod": "This period",
+      "previousPeriod": "Previous period",
+      "noComparison": "No data in the previous period",
+      "ugcBySource": "UGC Posts by Source",
+      "sourceNames": {
+        "topic_posts": "Topic posts",
+        "positions": "Positions",
+        "chunks": "Chunks",
+        "games": "Games",
+        "repertoires": "Repertoires",
+        "repertoire_lines": "Repertoire lines"
+      },
+      "fullBreakdown": "Full KPI breakdown",
+      "breakdownTitle": "KPI Breakdown",
+      "needsAttention": "Needs Attention",
+      "openReports": "Open reports",
+      "flaggedAvatars": "Flagged avatars",
+      "flaggedPosts": "Flagged posts",
+      "allTime": "All Time",
+      "totalUsers": "Users",
+      "totalUgcPosts": "UGC posts",
+      "activeSupporters": "Active supporters",
       "summaryTable": {
         "title": "KPI Summary",
         "category": "Category",
@@ -4850,6 +4877,12 @@
     "reports": {
       "navLabel": "Reports"
     },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "contentChecks": {
+      "navLabel": "Content checks"
+    },
     "announcements": "Announcements",
     "announcementsTable": {
       "title": "Announcements",
@@ -4925,7 +4958,38 @@
         "publishedConfirmTitle": "Confirm Save",
         "publishedConfirmMessage": "This announcement is published. Your changes will be reflected immediately. Are you sure?",
         "publishedConfirmConfirm": "Save",
-        "publishedConfirmCancel": "Cancel"
+        "publishedConfirmCancel": "Cancel",
+        "editor": {
+          "toolbar": "Formatting",
+          "heading": "Heading",
+          "headingPlaceholder": "Heading",
+          "bold": "Bold",
+          "boldPlaceholder": "bold text",
+          "link": "Link",
+          "linkPlaceholder": "link text",
+          "list": "Bulleted list",
+          "listPlaceholder": "List item",
+          "image": "Image",
+          "write": "Write",
+          "livePreview": "Preview",
+          "previewEmpty": "Nothing to preview yet.",
+          "previewError": "This cannot be displayed as written:",
+          "imageDialogTitle": "Insert image",
+          "imageLibrary": "Site images",
+          "imagePath": "Or a path or URL",
+          "imagePathPlaceholder": "/images/… or https://…",
+          "imageAdd": "Add",
+          "imageSelected": "Selected",
+          "imageNoneSelected": "Select an image above or add a path.",
+          "imageAlt": "Alt text",
+          "imageAltPlaceholder": "What the image shows",
+          "imageRemove": "Remove",
+          "imagePhoneFrame": "Show in a phone frame",
+          "imagePhoneFrameHint": "For tall app screenshots: the image keeps its height instead of being fitted into a 16:9 box. Two or three framed images are placed side by side.",
+          "imageMarkdown": "Markdown to insert",
+          "imageInsert": "Insert",
+          "imageCancel": "Cancel"
+        }
       },
       "likes": "Cumulative likes",
       "firstPublished": "First publication (UTC)",
@@ -6009,9 +6073,9 @@
     "moduleLabel": "Practice module",
     "settingLabel": "Setting",
     "period": {
-      "all-time": "All Time",
-      "weekly": "Weekly",
-      "monthly": "Monthly"
+      "all-time": "All time",
+      "weekly": "This week",
+      "monthly": "This month"
     },
     "module": {
       "coordinate_quiz": "Coordinate Quiz",
@@ -6050,13 +6114,15 @@
       "rank": "Rank",
       "player": "Player",
       "score": "Score",
-      "miss": "Miss"
+      "miss": "Miss",
+      "actions": "Actions"
     },
     "emptyState": "No scores recorded yet. Be the first to set a record!",
-    "yourRank": "You",
+    "yourRow": "Your rank",
+    "incorrect": "{count} wrong",
     "hiddenNotice": "You're hidden from leaderboards by your privacy settings.",
     "optOutLink": "Hide my rank",
-    "moduleFilterLabel": "Module filter",
+    "moduleFilterLabel": "Filter by practice",
     "moduleFilter": {
       "all": "All",
       "coordinate_quiz": "Coordinate Quiz",
@@ -6066,37 +6132,11 @@
       "board_symmetry": "Board Symmetry",
       "route_planner": "Route Planner"
     },
-    "scoreLeaderboardSection": "Score Leaderboard",
     "rankLabel": "Your Rank: #{rank}",
     "notRanked": "Not ranked",
-    "cardTitle": {
-      "coordinate_quiz": {
-        "white": "Coordinate Quiz — White",
-        "black": "Coordinate Quiz — Black",
-        "random": "Coordinate Quiz — Random"
-      },
-      "legal_moves": {
-        "king": "Legal Moves — King",
-        "queen": "Legal Moves — Queen",
-        "rook": "Legal Moves — Rook",
-        "bishop": "Legal Moves — Bishop",
-        "knight": "Legal Moves — Knight",
-        "random": "Legal Moves — Random"
-      },
-      "square_colors": {
-        "default": "Square Colors"
-      },
-      "diagonal_quiz": {
-        "default": "Diagonal Quiz"
-      },
-      "board_symmetry": {
-        "default": "Board Symmetry"
-      },
-      "route_planner": {
-        "knight": "Route Planner — Knight",
-        "bishop": "Route Planner — Bishop"
-      }
-    },
+    "rankValue": "#{rank}",
+    "noRank": "—",
+    "listNote": "Tap a leaderboard to see every player's rank.",
     "tryChallenge": "Try This Challenge",
     "backToList": "Back to Leaderboard",
     "viewMore": "View Full Leaderboard",
@@ -6107,9 +6147,19 @@
       "description": "Create a free account to track your scores and compete with other players.",
       "cta": "Sign Up Free"
     },
-    "tabs": {
-      "score": "Score",
-      "exp": "Exp"
+    "playerActions": {
+      "open": "Report or block {name}",
+      "report": "Report",
+      "block": "Block",
+      "blockDescription": "You and this member stop seeing each other: on leaderboards, in feeds and on profiles. Neither of you can follow or notify the other.",
+      "blocked": "Blocked {name}.",
+      "undo": "Undo",
+      "close": "Close",
+      "errors": {
+        "userNotFound": "This member is no longer available.",
+        "rateLimited": "You're doing that too often. Please wait a moment and try again.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "expLeaderboard": {
@@ -6451,14 +6501,31 @@
   },
   "dojo": {
     "pageTitle": "Dojo",
-    "currentRankTitle": "Current Rank",
-    "nextRankTitle": "Next Rank",
-    "nextRankRequirementsComingSoon": "Requirements coming soon",
+    "currentRank": "Current rank",
+    "rankProgress": "{done} / {total}",
+    "rankProgressValue": "{rank}, {done} of {total}",
+    "signInNote": "An account is needed to record your rank.",
+    "signInLink": "Sign in",
+    "nextGoal": "Next goal",
+    "status": {
+      "achieved": "Earned",
+      "next": "Next",
+      "locked": "Not yet"
+    },
+    "stages": {
+      "learn": "Learn",
+      "practice": "Practice",
+      "exam": "Exam"
+    },
+    "stageExamPassed": "Passed",
+    "stageExamNotPassed": "Not yet",
+    "requirementsTitle": "Requirements",
+    "met": "Done",
+    "bestOfRequired": "Best {best} / needed {required}",
+    "challengeHint": "Take it in challenge mode",
+    "examHint": "Take the exam",
+    "journeyTitle": "Road to black belt",
     "allAchieved": "You have achieved every rank",
-    "viewAllRanks": "View all ranks",
-    "viewAllPractices": "View all practices",
-    "startAiGame": "Start a game vs the AI",
-    "viewAllGuides": "View all guides",
     "curriculum": {
       "title": "Curriculum",
       "achieved": "Achieved",
@@ -6473,13 +6540,21 @@
     },
     "help": {
       "label": "Help",
-      "overview": {
-        "title": "Dojo",
-        "description": "The curriculum is structured so that, by climbing the ranks to black belt, you build the skill to beat low-rated AI at blindfold chess."
+      "ladder": {
+        "title": "Ranks",
+        "description": "In the Dojo you earn one rank at a time, from Unranked to 1st dan, the black belt. The row of belts at the top shows where you are now."
       },
-      "viewAllRanks": {
-        "title": "All ranks",
-        "description": "Check each rank's requirements and guides from here."
+      "goal": {
+        "title": "Next goal",
+        "description": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Select one to open that stage."
+      },
+      "requirements": {
+        "title": "Requirements",
+        "description": "What the next rank asks for. Select a row to open the exercise or task that meets it. Meet them all and you earn the rank."
+      },
+      "journey": {
+        "title": "Road to black belt",
+        "description": "Every rank in order. Select a row to see what that rank teaches and what it asks for."
       }
     },
     "backToDojo": "Back to Dojo"
@@ -6991,7 +7066,8 @@
       "game_comment": "Comment on a game",
       "user": "User profile",
       "chunk": "Chunk",
-      "position": "Puzzle or position"
+      "position": "Puzzle or position",
+      "game": "Shared game (title and description)"
     },
     "preview": {
       "empty": "(no text)"

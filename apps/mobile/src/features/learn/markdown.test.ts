@@ -33,6 +33,49 @@ describe("parseMarkdown", () => {
     ]);
   });
 
+  it("reads a titled image, and keeps one without a phone title a plain image", () => {
+    expect(parseMarkdown('![Alt](/images/x.webp "A caption")')).toEqual([
+      { type: "image", alt: "Alt", src: "/images/x.webp" },
+    ]);
+  });
+
+  it("turns an image titled phone into a phone-framed block", () => {
+    expect(
+      parseMarkdown('![Voice](/images/android-beta/app-voice-en.webp "phone")'),
+    ).toEqual([
+      {
+        type: "phoneImages",
+        images: [
+          { alt: "Voice", src: "/images/android-beta/app-voice-en.webp" },
+        ],
+      },
+    ]);
+  });
+
+  it("puts phone images of one line or of consecutive lines in one row", () => {
+    expect(
+      parseMarkdown(
+        'Look:\n\n![a](/a.webp "phone") ![b](/b.webp "phone")\n![c](/c.webp "phone")\n\n![d](/d.webp "phone")',
+      ),
+    ).toEqual([
+      { type: "paragraph", inline: [{ type: "text", text: "Look:" }] },
+      {
+        type: "phoneImages",
+        images: [
+          { alt: "a", src: "/a.webp" },
+          { alt: "b", src: "/b.webp" },
+          { alt: "c", src: "/c.webp" },
+        ],
+      },
+      { type: "phoneImages", images: [{ alt: "d", src: "/d.webp" }] },
+    ]);
+  });
+
+  it("keeps a line that mixes a phone image with a plain one out of the row", () => {
+    const [block] = parseMarkdown('![a](/a.webp "phone") ![b](/b.webp)');
+    expect(block.type).toBe("paragraph");
+  });
+
   it("turns a linked image on its own line into an image block with the link", () => {
     expect(
       parseMarkdown(

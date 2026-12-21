@@ -7,17 +7,27 @@ import {
   View,
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
+import { AnnouncementComments } from "../../features/announcements/AnnouncementComments";
+import {
+  CommentComposerSheet,
+  type CommentComposeTarget,
+} from "../../features/announcements/CommentComposerSheet";
 import {
   fetchAnnouncement,
   formatAnnouncementDate,
 } from "../../features/announcements/announcements-api";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LikeToggle } from "../../features/likes/LikeButton";
+import {
+  ModerationSnackbar,
+  PlayerActionsSheet,
+  type ModeratedPlayer,
+} from "../../features/moderation";
 import { markNotificationsRead } from "../../features/notifications/notifications-api";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
@@ -31,6 +41,17 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
  * read, however they came here (the notifications list, home's section or
  * the full list), so the home bell's dot does not wait on something already
  * read. A failed mark is left for the next opening.
+ *
+ * Under the like, a signed-in member with a username sees the comments
+ * (`AnnouncementComments`) and writes them in `CommentComposerSheet`; once
+ * one is stored the list is read again. Report and Block on a comment open
+ * `PlayerActionsSheet`, drawn with its `ModerationSnackbar` last in the
+ * screen's outermost view, where the snackbar has to be. Both sheets are
+ * drawn outside the scrolling body. The screen keeps
+ * what was blocked or reported here for as long as it is open, so a comment
+ * goes from the list at once rather than at the next reading; a block's
+ * Undo brings its author's comments back. The server leaves both out of
+ * every later reading, so nothing needs to outlive the screen.
  */
 export default function AnnouncementScreen() {
   const { slug, title } = useLocalSearchParams<{
@@ -44,6 +65,15 @@ export default function AnnouncementScreen() {
     () => fetchAnnouncement(slug ?? "", i18n.language),
   );
   const signedIn = useAuth().status === "signedIn";
+  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
+  const [composing, setComposing] = useState<CommentComposeTarget | null>(null);
+  const [commentsRefreshKey, setCommentsRefreshKey] = useState(0);
+  const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const loadedSlug = loaded?.slug;
   useEffect(() => {
     if (signedIn && loadedSlug !== undefined) {
@@ -89,11 +119,45 @@ export default function AnnouncementScreen() {
                 slug: loaded.slug,
                 locale: i18n.language,
               }}
+              likeCount={loaded.likeCount}
               testID="announcement-like"
             />
           </View>
+          <AnnouncementComments
+            slug={loaded.slug}
+            hidden={{ blockedUserIds, reportedIds }}
+            onActions={setActionsFor}
+            onCompose={setComposing}
+            refreshKey={commentsRefreshKey}
+          />
         </ScrollView>
       )}
+      {loaded !== null && (
+        <CommentComposerSheet
+          slug={loaded.slug}
+          target={composing}
+          onClose={() => setComposing(null)}
+          onPosted={() => setCommentsRefreshKey((key) => key + 1)}
+        />
+      )}
+      <PlayerActionsSheet
+        player={actionsFor}
+        onClose={() => setActionsFor(null)}
+        onBlocked={(userId) =>
+          setBlockedUserIds((ids) => new Set(ids).add(userId))
+        }
+        onUnblocked={(userId) =>
+          setBlockedUserIds((ids) => {
+            const next = new Set(ids);
+            next.delete(userId);
+            return next;
+          })
+        }
+        onReported={(commentId) =>
+          setReportedIds((ids) => new Set(ids).add(commentId))
+        }
+      />
+      <ModerationSnackbar />
     </Screen>
   );
 }

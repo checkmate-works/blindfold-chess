@@ -22,7 +22,11 @@ export function BeltDot({ slug }: { slug: RankSlug }) {
   const { colors } = useTheme();
   const belt = beltColors(slug, colors);
   return (
-    <View style={styles.box} importantForAccessibility="no-hide-descendants">
+    <View
+      style={styles.box}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <View
         style={[
           styles.dot,

@@ -21,12 +21,16 @@
       "schedule": "0 7 * * *"
     },
     {
-      "path": "/api/cron/notify-content-reports",
+      "path": "/api/cron/deliver-admin-notifications",
       "schedule": "0 * * * *"
     },
     {
       "path": "/api/cron/check-avatars",
       "schedule": "20 * * * *"
+    },
+    {
+      "path": "/api/cron/check-post-texts",
+      "schedule": "*/10 * * * *"
     },
     {
       "path": "/api/cron/streak-reminders",

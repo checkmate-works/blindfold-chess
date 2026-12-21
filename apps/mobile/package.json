@@ -20,7 +20,8 @@
     "bundle-glossary": "tsx scripts/bundle-glossary.ts",
     "bundle-guides": "tsx scripts/bundle-guides.ts",
     "bundle-licenses": "tsx scripts/bundle-licenses.ts",
-    "bundle-country-names": "tsx scripts/bundle-country-names.ts"
+    "bundle-country-names": "tsx scripts/bundle-country-names.ts",
+    "web-smoke": "tsx scripts/web-smoke.ts"
   },
   "dependencies": {
     "@blindfold-chess/features": "workspace:^",
@@ -51,6 +52,7 @@
     "expo-notifications": "~58.1.11",
     "expo-router": "~58.0.34",
     "expo-secure-store": "~58.0.3",
+    "expo-sensors": "~58.0.5",
     "expo-speech": "~58.0.4",
     "expo-speech-recognition": "~58.2.0",
     "expo-splash-screen": "~58.0.14",
@@ -81,6 +83,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "eslint": "^9.39.4",
     "jsdom": "^27.4.0",
+    "playwright-core": "1.58.2",
     "react-dom": "19.3.1",
     "react-native-web": "~0.21.4",
     "stockfish": "17.1.0",

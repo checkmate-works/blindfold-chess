@@ -4,6 +4,7 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "back": "Back",
+    "backToHelp": "Back to the help",
     "settings": "Settings",
     "gameSettings": "Game Settings",
     "home": "Home",
@@ -14,6 +15,7 @@
     "goToChallenge": "Take the Challenge",
     "skip": "Skip",
     "close": "Close",
+    "clearText": "Clear text",
     "quit": "Quit",
     "quitConfirmTitle": "Quit this session?",
     "quitConfirmMessage": "This session's result won't be recorded.",
@@ -52,7 +54,34 @@
     "empty": "No announcements yet.",
     "loadMore": "Show more",
     "loadFailed": "Could not load announcements. Pull to retry.",
-    "notFound": "This announcement is no longer available."
+    "notFound": "This announcement is no longer available.",
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "loadFailed": "Could not load the comments.",
+      "edited": "Edited",
+      "write": "Write a comment",
+      "writeTitle": "Write a comment",
+      "replyTitle": "Reply to {{name}}",
+      "reply": "Reply",
+      "replyTo": "Reply to {{name}}",
+      "submit": "Post",
+      "bodyLabel": "Comment",
+      "publicNote": "Other members can see your comment. Be kind, and keep to the terms of service.",
+      "errors": {
+        "contentTooLong": "A comment can be at most 2,000 characters.",
+        "inappropriateContent": "Your comment contains words that aren't allowed. Please reword it.",
+        "termsAcceptanceRequired": "Please accept the latest terms of service on the web before commenting.",
+        "blocked": "You can't reply to this member.",
+        "repliesDisabled": "Replies are turned off for this comment.",
+        "followRequired": "Only members this person follows can reply.",
+        "rateLimited": "You've posted a lot recently. Please try again later.",
+        "commentNotFound": "The comment you're replying to has been removed.",
+        "notFound": "This announcement is no longer available.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Could not post your comment. Please try again."
+      }
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -61,7 +90,18 @@
     "unread": "Unread",
     "empty": "No notifications yet.",
     "loadFailed": "Could not load notifications. Pull to retry.",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "member": {
+      "follow": "{{name}} started following you",
+      "joinLike": "{{name}} liked your arrival announcement",
+      "rankUpdateLike": "{{name}} liked your leaderboard entry",
+      "commentLike": "{{name}} liked your comment",
+      "commentReply": "{{name}} replied to your comment",
+      "gameComment": "{{name}} commented on your game",
+      "gameCommentReply": "{{name}} replied to your comment on a game",
+      "gameCommentLike": "{{name}} liked your comment on a game",
+      "gameLike": "{{name}} liked your game"
+    }
   },
   "recordCta": {
     "signUpButton": "Sign up free",
@@ -103,6 +143,19 @@
     "likeWithCount": "Like, {{count}} likes",
     "unlikeWithCount": "Unlike, {{count}} likes",
     "failed": "Could not update the like. Please try again."
+  },
+  "problemAuthor": {
+    "label": "Created by {{name}}"
+  },
+  "memberProfile": {
+    "title": "Profile",
+    "notFound": "This profile isn't available.",
+    "loadFailed": "Couldn't load the profile. Check your connection and try again.",
+    "blocked": "You blocked {{name}}.",
+    "rank": "Rank",
+    "country": "Country",
+    "bio": "Bio",
+    "openProfile": "Opens {{name}}'s profile"
   },
   "mypage": {
     "title": "My Page",
@@ -229,7 +282,14 @@
       "description": "Find the best move in curated positions"
     },
     "requiredKnowledge": "Required Knowledge",
-    "relatedArticles": "Related Articles"
+    "relatedArticles": "Related Articles",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "expert": "Expert",
+      "introduction": "Introduction"
+    }
   },
   "practiceResult": {
     "correctAnswers": "Correct Answers",
@@ -343,6 +403,8 @@
         "text": "Text",
         "icon": "Icon"
       },
+      "shakeUndo": "Shake to take back",
+      "shakeUndoDescription": "Shaking the device during an AI game asks whether to take back the last two moves.",
       "resetDefaults": "Reset to defaults",
       "aiReplyDuration": "AI move display time",
       "aiReplyDurationModes": {
@@ -466,7 +528,8 @@
       "timeRemaining": "Time Remaining",
       "score": "Score",
       "whiteToMove": "White to move",
-      "blackToMove": "Black to move"
+      "blackToMove": "Black to move",
+      "showStartingPosition": "Show starting position"
     },
     "result": {
       "title": "Results",
@@ -583,6 +646,7 @@
       },
       "gameMenu": "Game menu",
       "undoHint": "Take back your last move and the AI's reply",
+      "undoHintShake": "Take back your last move and the AI's reply. Shaking the device asks the same.",
       "resignHint": "Concede the game and end it",
       "positionCheck": "Recreate this position",
       "startRecall": "Recall",
@@ -1167,6 +1231,20 @@
       "settings": {
         "noPieces": "Neither"
       }
+    },
+    "sort": {
+      "lastPlayed": "Last played",
+      "created": "Started"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "Publish a game to reach 1st Kyū",
+        "1dan": "Publish a game to earn the black belt"
+      },
+      "body": {
+        "1kyu": "One of your games meets the 1st Kyū conditions but has not counted toward your rank yet. Publish it to be promoted.",
+        "1dan": "One of your games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. Publish it to be promoted."
+      }
     }
   },
   "glossary": {
@@ -1389,13 +1467,24 @@
     "actionsFor": "Report or block {{name}}",
     "note": "Names are the ones members chose. Use ⋯ on a row to report a name or block a member. We review reports within 24 hours.",
     "contact": "Contact us",
-    "listNote": "Tap a leaderboard to see every player's rank."
+    "listNote": "Tap a leaderboard to see every player's rank.",
+    "filterLabel": "Filter by practice",
+    "tryChallenge": "Try This Challenge"
+  },
+  "expLeaderboard": {
+    "title": "Exp Leaderboard",
+    "level": "Level {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "No one has earned Exp in this period yet.",
+    "listNote": "The 50 players who earned the most Exp in the period. A player's level comes from all of their Exp."
   },
   "moderation": {
     "report": {
       "action": "Report",
       "title": "Report {{name}}",
+      "commentTitle": "Report {{name}}'s comment",
       "description": "Your report goes to the moderators. The member you report is not told who reported them.",
+      "commentDescription": "The comment's text goes to the moderators with your report.",
       "reasonLegend": "What is the problem?",
       "reasons": {
         "spam": "Spam or advertising",
@@ -1417,7 +1506,7 @@
     },
     "block": {
       "action": "Block",
-      "description": "You and this member stop appearing on each other's leaderboards."
+      "description": "You and this member stop seeing each other in the app: on leaderboards, in comments, on profiles and in notifications."
     },
     "blocked": "Blocked {{name}}.",
     "unblocked": "Unblocked {{name}}.",
@@ -1531,7 +1620,6 @@
       "whitePlayed": "White plays {{move}}",
       "blackPlayed": "Black plays {{move}}",
       "replyLabel": "Opponent's reply",
-      "replyPending": "Waiting for your move",
       "progress": "Move {{done}} of {{total}}",
       "hint": "Hint",
       "hintPlayed": "Hint: {{move}} was played for you"
@@ -1701,13 +1789,38 @@
     }
   },
   "voiceInput": {
+    "moreSettings": "More voice settings",
+    "settingsTitle": "Voice input settings",
+    "readingGroup": "Read aloud",
+    "inputGroup": "Voice input",
     "openSettings": "Open Settings",
-    "autoSubmit": "Play spoken moves at once",
-    "autoSubmitDescription": "When off, a spoken move is put in the input field and you send it yourself.",
-    "speakAiMoves": "Read the AI's moves aloud",
-    "speakAiMovesDescription": "While the voice panel is open, the AI's move is read aloud, then listening starts again.",
+    "autoSubmit": "Auto-submit moves",
+    "autoSubmitDescription": "Play recognized legal moves immediately. Turn this off to review and submit each move yourself.",
+    "speakOwnMoves": "Read my moves aloud",
+    "speakOwnMovesDescription": "Hear your moves in English after you play them with the voice panel open.",
+    "readingOwn": "Reading your move",
+    "spokenGuidance": "Ask me to repeat a move",
+    "spokenGuidanceDescription": "Hear a prompt if a move is unclear or illegal in the current position.",
+    "illegalPrompt": "That move is illegal in this position. Please try again.",
+    "incorrectPrompt": "That is not the move. Please try again.",
+    "retryMove": "I missed that move. Please say it again.",
+    "chooseOrigin": "Which piece? Say the starting square.",
+    "specifyMove": "More than one move fits. Repeat the move with the promotion piece or castling side.",
+    "guideTitle": "Voice guidance",
+    "silencePrompt": "Listening paused. Tap the microphone to resume.",
+    "confirmPrompt": "Check your move and press submit.",
+    "practice": "Practice voice input",
+    "practiceHint": "Tap the microphone and say the move. Practice never plays a move.",
+    "practiceListeningHint": "Say the move on the card",
+    "matched": "Correctly recognized",
+    "mismatch": "Recognized {{move}}. Try again.",
+    "unsureResult": "Possibly {{move}}. In a game you would need to confirm.",
+    "speakAiMoves": "Read my opponent’s moves aloud",
+    "speakAiMovesDescription": "Hear your opponent’s moves in English while the voice panel is open.",
     "notice": {
       "notRecognized": "Could not read “{{heard}}” as a move",
+      "illegalMove": "“{{heard}}” is not a legal move here",
+      "incorrectMove": "{{move}} is not the move",
       "ambiguous": "More than one move fits: {{moves}}",
       "notHeard": "Nothing was heard",
       "unavailable": "Voice input is not available on this device in this language",
@@ -1722,6 +1835,75 @@
       "noRecognition": "This device cannot recognize speech on the device itself.",
       "noRecognitionIos": "Speech in this language could not be recognized on this device. If Siri and Dictation are both off, turn one of them on in the Settings app, then press the microphone to try again.",
       "noRecognitionRetry": "Speech in this language could not be recognized on this device. Press the microphone to try again."
+    }
+  },
+  "movePractice": {
+    "previous": "Previous",
+    "next": "Next",
+    "restart": "Start over",
+    "position": "Move {{current}} of {{total}}",
+    "solved": "Done"
+  },
+  "keyboardHelp": {
+    "exampleLabel": "{{description}}: type {{typed}}",
+    "pages": {
+      "basics": {
+        "title": "Piece first, then the square",
+        "body": "Tap the piece, then the square it goes to: the file (a–h), then the rank (1–8). A pawn has no piece key, so tap only its square. Tap ✓ to play."
+      },
+      "captures": {
+        "title": "Captures and checks",
+        "body": "For a capture, tap × between the piece and the square. Leaving × out plays the same move. For a pawn capture, tap the file the pawn stands on first. The + for check and the # for checkmate can be typed or left out."
+      },
+      "special": {
+        "title": "Castling and promotion",
+        "body": "Castling is a single key: O-O for the kingside, O-O-O for the queenside. To promote, tap the square, then =, then the piece. The = can be left out, but the piece cannot."
+      },
+      "twoPieces": {
+        "title": "Choosing between identical pieces",
+        "body": "When two pieces of the same kind can reach the same square, tap the file the moving piece stands on right after the piece key. If they share a file, tap its rank; if neither alone identifies it, tap its whole square before the destination. Without it, ✓ gives the move back as invalid."
+      },
+      "editing": {
+        "title": "Fixing a move, and the device keyboard",
+        "body": "⌫ deletes one character; hold it to delete them all. A move that cannot be played is reported as invalid and stays in the field, so you can fix it and tap ✓ again. Tap the field to type on your device keyboard instead. There, pieces are capital letters (N, B) and files are lowercase (b)."
+      }
+    },
+    "examples": {
+      "piece": "Knight to f3",
+      "pawn": "Pawn to e4",
+      "pieceTakes": "Knight takes on d4",
+      "pieceTakesShort": "The same move without ×",
+      "pawnTakes": "The e-pawn takes on d5",
+      "checkOmitted": "A checkmate, typed without #",
+      "castleShort": "Castle kingside",
+      "castleLong": "Castle queenside",
+      "promotion": "Promote to a queen on e8",
+      "byFile": "The knight on the b-file to d2",
+      "byRank": "The rook on the first rank to a3",
+      "bySquare": "The knight on d2 to e4"
+    },
+    "tasks": {
+      "piece": "Move the knight on g1 to f3.",
+      "pawn": "Push the pawn on e2 to e4.",
+      "pieceTakes": "Take the pawn on d4 with the knight on f3.",
+      "pawnTakes": "Take the pawn on d5 with the pawn on e4.",
+      "checkOmitted": "Move the rook on e1 to e8. It is checkmate.",
+      "castleShort": "Castle kingside.",
+      "castleLong": "Castle queenside.",
+      "promotion": "Push the pawn on e7 to e8 and promote to a queen.",
+      "byFile": "Knights on b1 and f3 can both reach d2. Move the knight on b1 to d2.",
+      "byRank": "Rooks on a1 and a5 can both reach a3. Move the rook on a1 to a3.",
+      "bySquare": "Knights on d2, d6 and f2 can all reach e4. Move the knight on d2 to e4."
+    },
+    "practice": {
+      "title": "Practice typing moves",
+      "hint": "Type the move below and tap ✓. Practice never plays a move in your game.",
+      "showAnswer": "Show the keys",
+      "answer": "Keys",
+      "matched": "Typed correctly",
+      "otherMove": "That was read as {{move}}, a different move.",
+      "ambiguous": "That could be {{candidates}}. Add the file or rank the piece stands on after the piece key.",
+      "notAMove": "That cannot be played in this position."
     }
   },
   "voiceHelp": {
@@ -1741,36 +1923,37 @@
         "body": "Say which side you castle on. Where only one side is possible, “castle” is enough. To promote, say the piece after the square."
       },
       "twoPieces": {
-        "title": "When two pieces can go there",
-        "body": "Add the file or rank the piece stands on, or say both squares. If you leave it out, the moves that fit are listed for you."
+        "title": "Choosing between identical pieces",
+        "body": "After the piece name, say its starting file (b) or rank (1). If neither alone identifies it, say the whole starting square (d2) before the destination."
       },
       "trouble": {
         "title": "When a move is not picked up",
-        "body": "The words appear on screen as they are heard, so you can see what your move was taken for. If a letter keeps being misheard, say alpha, bravo, charlie, delta, echo, foxtrot, golf or hotel instead. A move that was not heard clearly is not played at once: it waits in the field for ✓."
+        "body": "The words appear on screen as they are heard, so you can see what your move was taken for. If a letter keeps being misheard, say alpha, bravo, charlie, delta, echo, foxtrot, golf or hotel instead. A move that was not heard clearly is not played at once: it waits in the field for ✓. If a misheard move was played, shake the device to take it back (you can turn this off in Settings)."
       }
     },
     "examples": {
       "piece": "knight f3",
       "pawn": "e4",
       "other": "g1 f3",
-      "pieceTo": "queen d4",
+      "pieceTo": "knight d4",
       "pieceTakes": "knight takes d4",
       "pawnTakes": "e takes d5",
       "castleShort": "castle kingside",
       "castleLong": "castle queenside",
       "promotion": "e8 queen",
       "byFile": "knight b d2",
-      "bySquare": "f3 d2",
+      "byRank": "rook 1 a3",
+      "bySquare": "knight d2 e4",
       "alphabet": "echo 4"
     }
   },
   "moveInputDock": {
-    "choose": "Choose the keyboard or your voice to enter a move",
+    "keyHint": "Enter a move like Nf3 or e4.",
+    "keyHelp": "How to type a move",
     "keys": "Keyboard",
     "voice": "Voice",
     "close": "Close",
     "backspace": "Delete one character (hold to delete all)",
-    "autoSubmit": "Play a legal move as soon as it is heard",
     "clear": "Clear the move",
     "field": "Move being entered",
     "switchToKeys": "Switch to the keyboard",
@@ -1778,6 +1961,7 @@
     "voiceUnavailable": "Voice (not available)",
     "stopListening": "Stop listening",
     "startListening": "Start listening",
+    "skipGuide": "Skip the guide and speak",
     "tryVoiceAgain": "Try voice input again",
     "status": {
       "starting": "Preparing microphone",
@@ -1786,9 +1970,9 @@
       "listeningHint": "Say your move. Tap ? for examples",
       "hearing": "“{{heard}}”",
       "sayAgain": ". Say it again.",
-      "speaking": "Reading the AI's move. Listening starts again when it is done.",
-      "waiting": "The AI's turn",
-      "waitingHint": "Listening starts once the AI has moved",
+      "speaking": "Reading the move. Listening starts again when it is done.",
+      "waiting": "Not your move yet",
+      "waitingHint": "Listening starts when it is your move",
       "confirm": "Heard {{move}}",
       "confirmHint": "Press ✓ to play it, or the microphone to say it again",
       "paused": "Listening is stopped",
@@ -1881,7 +2065,7 @@
     },
     "reply": {
       "title": "The opponent's reply",
-      "body": "After a right move the opponent answers, and the reply appears in the strip above the board (with a tap and a spoken announcement too). The dots count the moves you have solved."
+      "body": "After a right move the opponent answers, and the reply appears at the top of the screen, beside the × (with a tap and a spoken announcement too). The dots under it count the moves you have solved."
     },
     "peek": {
       "title": "Looking at the board",
@@ -1932,5 +2116,162 @@
     "openFailedMessage": "Open this address in your browser:\n{{url}}",
     "copyLink": "Copy Link",
     "close": "Close"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "Publish Game",
+      "editTitle": "Edit Published Game",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. My first blindfold win",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What happened in this game",
+      "checkNote": "Other members see it once it has been checked, which takes up to about 10 minutes.",
+      "termsDescription": "Agree to the current Terms of Service to publish. Objectionable content and abusive behavior are not tolerated.",
+      "submit": "Publish",
+      "save": "Save",
+      "gameUnavailable": "This game can't be published.",
+      "loadFailed": "Couldn't load the published game.",
+      "retry": "Try Again",
+      "problems": {
+        "titleRequired": "Enter a title.",
+        "titleTooLong": "The title is too long.",
+        "descriptionTooLong": "The description is too long."
+      },
+      "errors": {
+        "inappropriate": "The title or description contains words that can't be published.",
+        "termsRequired": "Agree to the current Terms of Service to publish.",
+        "invalidTitle": "Enter a title of up to 120 characters.",
+        "invalidDescription": "The description can be up to 2000 characters.",
+        "profileRequired": "Set your username before publishing.",
+        "signedOut": "Sign in to publish.",
+        "forbidden": "Your account can't publish games.",
+        "rateLimited": "Too many requests. Wait a moment and try again.",
+        "notFound": "This published game is no longer there.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      },
+      "row": {
+        "statusLabel": "Publication",
+        "publish": "Publish",
+        "publishDescription": "Share this game with other members",
+        "published": "Published",
+        "edit": "Edit Published Game",
+        "withdraw": "Withdraw Publication"
+      },
+      "withdrawConfirm": {
+        "title": "Withdraw this game?",
+        "message": "It disappears from the shared games, and its likes are lost. This can't be undone.",
+        "confirm": "Withdraw"
+      },
+      "publishedNotice": "Game published. Other members see it once checked (up to about 10 minutes).",
+      "updatedNotice": "Changes saved. Other members see them once checked (up to about 10 minutes).",
+      "withdrawnNotice": "Publication withdrawn",
+      "withdrawFailedNotice": "Couldn't withdraw the game. Try again."
+    },
+    "list": {
+      "sides": {
+        "mine": "Your games",
+        "shared": "Shared games"
+      },
+      "sortLabel": "Sort the shared games",
+      "sorts": {
+        "new": "Newest",
+        "clean": "Fewest aids",
+        "strong": "Strongest opponent"
+      },
+      "mine": "Your published games",
+      "mineNote": "Other members see a game once its title and description have been checked.",
+      "mineEmpty": "You haven't published a game yet.",
+      "publish": "Publish a game",
+      "publishDescription": "Pick a finished game from this device",
+      "pickTitle": "Choose a game to publish",
+      "empty": "No games have been shared yet.",
+      "loadFailed": "Couldn't load the games.",
+      "tapToRetry": "Tap to try again",
+      "retry": "Try Again",
+      "loadMore": "Load more",
+      "loadMoreFailed": "Couldn't load more. Tap to try again.",
+      "opponent": "{{engine}} (Elo {{elo}})",
+      "rowFacts": "{{result}} · vs {{opponent}} · {{moves}} moves",
+      "likes": "{{count}} likes",
+      "comments": "{{count}} comments",
+      "inReview": "In review",
+      "signUpMessage": "Sign up free to see the games other members published",
+      "usernameMessage": "Choose a username to see the games other members published"
+    },
+    "detail": {
+      "opponentLabel": "Opponent",
+      "openingLabel": "Opening",
+      "share": "Share",
+      "notFound": "This game can't be shown.",
+      "loadFailed": "Couldn't load the game.",
+      "inReviewNote": "Other members see this game once its title and description have been checked (up to about 10 minutes).",
+      "report": {
+        "title": "Report {{name}}'s game",
+        "description": "The game's title and description go to the moderators with your report."
+      },
+      "sideLabel": "Played as",
+      "statsTitle": "How the game was played",
+      "playerMoves": "Player's moves",
+      "totalsNote": "Counted over the whole game, including moves taken back."
+    },
+    "comments": {
+      "moveTitle": "Comments on {{move}}",
+      "gameTitle": "Comments on the game",
+      "startTitle": "About the starting position",
+      "allTitle": "All comments",
+      "wholeGame": "Whole game",
+      "startPosition": "Starting position",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "Show {{label}} on the board, {{count}} comments",
+      "empty": "No comments on this move yet.",
+      "emptyGame": "No comments on the game yet.",
+      "allEmpty": "No comments yet.",
+      "loadFailed": "Couldn't load the comments. Tap to try again.",
+      "write": "Write a comment",
+      "reply": "Reply",
+      "replyTo": "Reply to {{name}}",
+      "replyingTo": "Replying to {{name}}",
+      "edited": "Edited",
+      "inReview": "In review",
+      "ownActions": "Edit or delete your comment",
+      "edit": "Edit",
+      "delete": "Delete",
+      "legend": "Comments",
+      "hasComments": "has comments",
+      "deleteConfirm": {
+        "title": "Delete this comment?",
+        "message": "It can't be undone. Replies to it are no longer shown either.",
+        "confirm": "Delete"
+      },
+      "deleteFailed": "Couldn't delete the comment.",
+      "composer": {
+        "newMoveTitle": "Comment on {{move}}",
+        "newGameTitle": "Comment on the game",
+        "newStartTitle": "Comment on the starting position",
+        "editTitle": "Edit comment",
+        "label": "Comment",
+        "placeholder": "Share what you see in this position",
+        "remaining": "{{count}} characters left",
+        "checkNote": "Other members see it once it has been checked, usually within seconds.",
+        "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated.",
+        "submit": "Post",
+        "replySubmit": "Reply",
+        "save": "Save"
+      },
+      "errors": {
+        "inappropriate": "The comment contains words that can't be posted.",
+        "termsRequired": "Agree to the current Terms of Service to comment.",
+        "blocked": "You can't interact with this member.",
+        "invalidBody": "Enter a comment of up to 2000 characters.",
+        "profileRequired": "Set your username before commenting.",
+        "signedOut": "Sign in to comment.",
+        "forbidden": "Your account can't comment.",
+        "rateLimited": "Too many comments. Wait a moment and try again.",
+        "notFound": "This comment or game is no longer there.",
+        "offline": "You're offline. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    }
   }
 }

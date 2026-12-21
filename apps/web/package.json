@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 3100",
+    "dev:3101": "NEXT_PUBLIC_SITE_URL=http://chess.localhost:3101 next dev --turbopack -p 3101",
     "prebuild": "tsx scripts/copy-stockfish.ts && tsx scripts/download-maia.ts && tsx scripts/prebuild-db.ts",
     "build": "next build",
     "start": "next start",
@@ -25,6 +26,7 @@
     "db:seed:dev": "tsx scripts/dev-seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
     "@aws-sdk/client-rekognition": "^3.1190.0",
     "@blindfold-chess/features": "workspace:^",
     "@blindfold-chess/icons": "workspace:^",
@@ -53,7 +55,7 @@
     "drizzle-orm": "^0.45.2",
     "env-ribbon": "^0.1.0",
     "heic-to": "^1.5.2",
-    "katex": "^0.16.45",
+    "katex": "^0.19.1",
     "next": "16.4.6",
     "next-intl": "^4.13.4",
     "next-navigation-guard": "0.2.0",

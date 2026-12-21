@@ -5,12 +5,14 @@ import { revalidatePath } from 'next/cache';
 
 import { eq } from 'drizzle-orm';
 
+import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
 import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
+import { captureError } from '@/lib/sentry/capture-error';
 import { handleAdminActionError } from '@/lib/server-action-error';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -39,7 +41,9 @@ type BanUserError =
  * with their plan revoked. So the ban lands first, and a Stripe failure is
  * reported as `bannedButSubscriptionNotCanceled` rather than rolled back: the
  * moderation outcome stands, and the operator is told to finish the
- * cancellation in the Stripe dashboard. Unbanning does not restore the plan;
+ * cancellation in the Stripe dashboard: on screen by the returned error, and
+ * by a `ban_subscription_not_canceled` notification in the admin inbox, which
+ * stays until someone reads it and reaches the hourly email. Unbanning does not restore the plan;
  * the user subscribes again if they wish.
  */
 export async function banUser(
@@ -134,6 +138,20 @@ export async function banUser(
   try {
     await cancelAllActiveSubscriptions(targetUserId);
   } catch (error) {
+    // The moderator is told on screen, but that message is gone with the
+    // tab, and the subscription keeps charging until someone cancels it. The
+    // inbox keeps the task. It has no transaction to join: the ban is
+    // already committed, and what happened is the failure of a call to
+    // Stripe. If this write fails too, the error returned below and its
+    // Sentry report still stand.
+    try {
+      await notifyAdmins(db, {
+        kind: 'ban_subscription_not_canceled',
+        target: { type: 'user', id: targetUserId },
+      });
+    } catch (notifyError) {
+      captureError(notifyError, `[banUser] admin notification for ${targetUserId}`);
+    }
     return handleAdminActionError(
       error,
       `[banUser] cancel subscriptions for ${targetUserId}`,

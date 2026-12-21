@@ -11,6 +11,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { isValidGameTitle } from '@/lib/games/publish-constants';
 import { getSharedGameByPublishedId } from '@/lib/games/shared-game-store';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
+import { OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
 import { TermsAcceptanceCheckbox } from '@/app/[locale]/_components/TermsAcceptanceCheckbox';
@@ -107,9 +108,12 @@ export function EditGameClient({
       setError(
         res.error === TERMS_VERSION_MISMATCH_ERROR
           ? common('termsConsent.outdated')
-          : res.error === 'forbidden'
-            ? t('detail.errors.forbidden')
-            : t('detail.errors.generic')
+          : res.error === OBJECTIONABLE_CONTENT_ERROR
+            ? // The publish form's wording: the same rule refuses the same two fields.
+              t('new.errors.inappropriate')
+            : res.error === 'forbidden'
+              ? t('detail.errors.forbidden')
+              : t('detail.errors.generic')
       );
       return;
     }

@@ -7,7 +7,9 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  date,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -156,6 +158,16 @@ export type NewModerationAction = typeof moderationActions.$inferInsert;
  * moderation record and stays, like `moderation_actions`; only its link to
  * the deleted account FK goes; the target ID and evidence remain. No client role has privileges on the table; only
  * the server's Drizzle connection reads and writes it.
+ *
+ * @design Telling the moderators is not this table's job
+ *
+ * A report has no "emailed" or "reminded" column. The moderators hear of a
+ * reported target through its row in `admin_notifications`, written in the
+ * transaction that stores the report (`submitContentReport`) and resolved in
+ * the one that closes it (`closeOpenReports`); the emails and the one
+ * reminder after 12 hours are that table's delivery state. This table only
+ * answers what is open, which is also what the 24-hour warning reads
+ * (`warnOverdueContentReports`).
  */
 export const contentReports = pgTable(
   'content_reports',
@@ -183,10 +195,6 @@ export const contentReports = pgTable(
     status: varchar('status', { length: 20 }).$type<ReportStatus>().notNull().default('open'),
     resolvedAt: timestamp('resolved_at', { withTimezone: true }),
     resolvedBy: uuid('resolved_by'), // references auth.users ON DELETE SET NULL
-    /** When the moderators' digest email first counted this report. */
-    notifiedAt: timestamp('notified_at', { withTimezone: true }),
-    /** When the digest reminded the moderators that this report was still open. */
-    remindedAt: timestamp('reminded_at', { withTimezone: true }),
     ...createdAtOnly,
   },
   (table) => [
@@ -367,39 +375,49 @@ export const reportResolutionClaims = pgTable('report_resolution_claims', {
 });
 
 /**
- * Durable, private notification payloads; retries reuse the same delivery ID.
+ * Text Check Usage — how much of each day's budget for the text content check
+ * has been spent, one row per UTC calendar day.
  *
- * `payload` holds the email exactly as it is handed to Resend (`from`, `to`,
- * `subject`, `html`) and, on batches written since the digest began counting
- * blocks, `blocks`: how many new blocks between members this batch counted,
- * and the upper bound (`countedUntil`, an ISO timestamp from
- * `Date#toISOString`) of the `user_blocks.created_at` window it counted them
- * in. The next batch starts its window at the latest `countedUntil`, which is
- * what keeps a block from being counted twice. The key is optional because
- * older rows lack it; it is a change to the TypeScript type of a `jsonb`
- * column only, so the table itself is unchanged.
+ * @description
+ * `units` counts the text units sent to the content check service that day
+ * (one unit per 1,000 characters of a text, rounded up). The daily limit is
+ * 6,666 units: at $0.15 per 1,000 units that stays under $1.00 a day.
+ * `half_notified_at` / `exhausted_notified_at` record when the day's
+ * "half the budget is spent" and "the budget is spent" notices were written
+ * to the admin inbox, so each is written at most once per day. `null` means
+ * not yet written, and the next reservation writes it.
+ *
+ * @design Reserve before calling, in one UPDATE
+ * A caller reserves the units of the text it is about to send before it calls
+ * the service. The day's row is first created with
+ * `INSERT ... ON CONFLICT (day) DO NOTHING`; the reservation itself is then a
+ * single `UPDATE` of that row that adds the units only while the total stays
+ * within the limit (`units + n <= limit` in its `WHERE`). A reservation that
+ * would cross the limit matches no row, and the caller does not call the
+ * service at all. The limit therefore means "never start a call that would
+ * exceed it", not "stop once it has been exceeded", and since the `UPDATE`
+ * is atomic, two cron runs that overlap cannot together exceed it. Only the
+ * post-text cron checks texts (writing a post does not), so overlapping cron
+ * runs are the only concurrent callers.
+ *
+ * @design A dedicated table, not `rate_limit_events`
+ * `rate_limit_events.user_id` is required, and the periodic job that checks
+ * posts acts for no user; and that table counts one row per event, while one
+ * check costs a variable number of units. Capping only the number of texts
+ * per run was also rejected: at the worst case it comes to about $1.08 a
+ * day, over the $1.00 the limit is meant to hold.
+ *
+ * @design Server-side only
+ * Read and written only by server-side Drizzle (pooler role, BYPASSRLS).
+ * RLS + FORCE with no policies denies all client access; grants are REVOKEd
+ * from `authenticated` / `anon`.
  */
-export const reportNotificationBatches = pgTable(
-  'report_notification_batches',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    payload: jsonb('payload')
-      .$type<{
-        from: string;
-        to: string;
-        subject: string;
-        html: string;
-        blocks?: { count: number; countedUntil: string };
-      }>()
-      .notNull(),
-    newReportIds: jsonb('new_report_ids').$type<string[]>().notNull(),
-    reminderReportIds: jsonb('reminder_report_ids').$type<string[]>().notNull(),
-    sentAt: timestamp('sent_at', { withTimezone: true }),
-    ...createdAtOnly,
-  },
-  (table) => [
-    index('idx_report_notification_batches_pending')
-      .on(table.createdAt)
-      .where(sql`${table.sentAt} IS NULL`),
-  ]
-);
+export const textCheckUsage = pgTable('text_check_usage', {
+  day: date('day').primaryKey(),
+  units: integer('units').notNull().default(0),
+  halfNotifiedAt: timestamp('half_notified_at', { withTimezone: true }),
+  exhaustedNotifiedAt: timestamp('exhausted_notified_at', { withTimezone: true }),
+});
+
+export type TextCheckUsage = typeof textCheckUsage.$inferSelect;
+export type NewTextCheckUsage = typeof textCheckUsage.$inferInsert;

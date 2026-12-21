@@ -123,8 +123,10 @@ export function parseLeaderboardPage(
   return { page, pageSize, totalCount, entries, viewerEntry, viewerHidden };
 }
 
-/** Whether a page after `page` exists. */
-export function hasNextPage(page: LeaderboardPage): boolean {
+/** Whether a page after `page` exists, on a challenge board or the Exp ranking. */
+export function hasNextPage(
+  page: Pick<LeaderboardPage, "page" | "pageSize" | "totalCount">,
+): boolean {
   return page.page * page.pageSize < page.totalCount;
 }
 

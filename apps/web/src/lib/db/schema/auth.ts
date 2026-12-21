@@ -5,7 +5,7 @@
 // the `app_role` enum, and per-user role assignments. The FK to `auth.users`
 // is defined in Supabase-side SQL (not Drizzle) — that's why `userId` columns
 // elsewhere are marked `.notNull()` without a `.references()` clause.
-import { isNotNull, sql } from 'drizzle-orm';
+import { type SQL, isNotNull, sql } from 'drizzle-orm';
 import {
   boolean,
   check,
@@ -135,6 +135,35 @@ export const profiles = pgTable(
      */
     avatarCheckUrl: varchar('avatar_check_url', { length: 1024 }),
     avatarCheckVerdict: varchar('avatar_check_verdict', { length: 16 }),
+    /**
+     * The SHA-256 (lowercase hex) of the `bio` that the text content check
+     * last judged, and what it found (`bio_check_verdict`: `'passed'` or
+     * `'flagged'`). A bio counts as checked only when `bio_check_verdict =
+     * 'passed' AND bio_check_hash = sha256(bio)` — `profileBioPassedSql()` is
+     * that predicate, and only a bio it holds for is shown to other members
+     * in the app. Both `null` means never checked (a bio older than the
+     * check). The periodic job (`check-unchecked-bios.ts`) works through the
+     * rows whose hash differs from their current bio's.
+     *
+     * @design The verdict is bound to the text it was made for
+     * The same choice as `topic_posts.content_check_hash`: every path that
+     * rewrites `bio` (the profile editor, onboarding, Reset profile, account
+     * deletion) can leave these columns alone, because a changed bio no
+     * longer matches the hash and falls back to unchecked on its own. The
+     * hash is computed by Postgres, so the writer and the reader compare the
+     * same bytes.
+     */
+    bioCheckHash: varchar('bio_check_hash', { length: 64 }),
+    bioCheckVerdict: varchar('bio_check_verdict', { length: 16 }),
+    /**
+     * When the periodic text check last failed to judge this bio (the service
+     * threw or timed out); `null` when it has not failed since its last
+     * verdict. The job skips the row for
+     * `TEXT_CHECK_RETRY_AFTER_HOURS` after a failure, as it does a post,
+     * so a bio the service keeps rejecting cannot spend the daily budget on
+     * every run.
+     */
+    bioCheckFailedAt: timestamp('bio_check_failed_at', { withTimezone: true }),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...createdAtOnly,
@@ -182,8 +211,25 @@ export const profiles = pgTable(
       'profiles_chk_avatar_check_verdict',
       sql`${table.avatarCheckVerdict} IN ('passed', 'flagged')`
     ),
+    check('profiles_chk_bio_check_verdict', sql`${table.bioCheckVerdict} IN ('passed', 'flagged')`),
   ]
 );
+
+/**
+ * SQL: the SHA-256 (hex) of the row's current bio, as Postgres computes it
+ * (`null` for no bio). Store this — not a hash computed in JavaScript — in
+ * `bio_check_hash`, so that the value written and the value compared against
+ * come from the same function over the same bytes.
+ */
+export const profileBioHashSql = (): SQL<string | null> =>
+  sql<string | null>`encode(sha256(convert_to(${profiles.bio}, 'UTF8')), 'hex')`;
+
+/**
+ * SQL: the current bio was judged `passed`. False for no bio, a flagged bio,
+ * a never-checked bio, and a bio edited since its check.
+ */
+export const profileBioPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${profiles.bioCheckVerdict} = 'passed' and ${profiles.bioCheckHash} = ${profileBioHashSql()})`;
 
 export type Profile = typeof profiles.$inferSelect;
 export type NewProfile = typeof profiles.$inferInsert;

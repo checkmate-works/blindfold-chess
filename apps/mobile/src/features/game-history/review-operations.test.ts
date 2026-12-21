@@ -97,6 +97,34 @@ describe("operationLogsByMoveIndex", () => {
     expect([...byIndex.keys()]).toEqual([0]);
   });
 
+  it("skips the set-up moves of a game that started from an opening line", () => {
+    // 1.e4 e5 2.Nf3 were set up; White's records start at 3.Bc4 (index 4).
+    const byIndex = operationLogsByMoveIndex({
+      moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3"],
+      setupPlies: 3,
+      playerColor: "white",
+      operationLogs: [first, second],
+    });
+    expect([...byIndex.entries()]).toEqual([
+      [4, first],
+      [6, second],
+    ]);
+  });
+
+  it("starts Black's records after an odd-length set-up line", () => {
+    // 1.e4 was set up; Black's first record is 1...e5 (index 1).
+    const byIndex = operationLogsByMoveIndex({
+      moves: ["e4", "e5", "Nf3", "Nc6"],
+      setupPlies: 1,
+      playerColor: "black",
+      operationLogs: [first, second],
+    });
+    expect([...byIndex.entries()]).toEqual([
+      [1, first],
+      [3, second],
+    ]);
+  });
+
   it("is empty for a game with no per-move records", () => {
     expect(
       operationLogsByMoveIndex({ moves: ["e4"], playerColor: "white" }).size,

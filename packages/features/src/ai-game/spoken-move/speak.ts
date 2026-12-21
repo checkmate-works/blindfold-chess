@@ -11,8 +11,17 @@ import type { PieceType } from "@blindfold-chess/types";
  * letter and a digit correctly, and spelling them out ("eff three") reads
  * worse.
  */
+export const ENGLISH_PIECES = {
+  p: "pawn",
+  k: "king",
+  q: "queen",
+  r: "rook",
+  b: "bishop",
+  n: "knight",
+} as const;
+
 const WORDS = {
-  pieces: { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight" },
+  pieces: ENGLISH_PIECES,
   takes: "takes",
   check: "check",
   checkmate: "checkmate",

@@ -672,5 +672,17 @@ DROP POLICY IF EXISTS "position_tags_select" ON "position_tags";
 ALTER TABLE "report_resolution_claims" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "report_resolution_claims" FORCE ROW LEVEL SECURITY;
 
-ALTER TABLE "report_notification_batches" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "report_notification_batches" FORCE ROW LEVEL SECURITY;
+-- admin_notifications / admin_notification_deliveries (server-side only;
+-- deny-by-default). The admin inbox and the emails built from it. No policy
+-- and no grant: only the server's Drizzle connection reads and writes them,
+-- behind the admin gate of the pages that show them.
+ALTER TABLE "admin_notifications" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "admin_notifications" FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.admin_notifications FROM authenticated, anon;
+ALTER TABLE "admin_notification_deliveries" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "admin_notification_deliveries" FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.admin_notification_deliveries FROM authenticated, anon;
+
+ALTER TABLE "text_check_usage" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "text_check_usage" FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.text_check_usage FROM authenticated, anon;

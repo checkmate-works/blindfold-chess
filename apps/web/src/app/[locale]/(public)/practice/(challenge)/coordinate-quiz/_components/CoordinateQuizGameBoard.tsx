@@ -25,6 +25,12 @@ type Props = {
    * `BoardOverlay`, which is `absolute inset-0`).
    */
   boardOverlay?: ReactNode;
+  /**
+   * Training only: the starting position's pieces as a faint backdrop (see
+   * `CoordinateQuizBoard`). The challenge leaves it out, which keeps its
+   * board empty.
+   */
+  showStartingPosition?: boolean;
 };
 
 /**
@@ -48,6 +54,7 @@ export function CoordinateQuizGameBoard({
   countdown,
   isObscured = false,
   boardOverlay,
+  showStartingPosition = false,
 }: Props) {
   return (
     <>
@@ -68,6 +75,7 @@ export function CoordinateQuizGameBoard({
           <CoordinateQuizBoard
             orientation={currentQuestion?.orientation || 'white'}
             onSquareClick={onSquareClick}
+            showStartingPosition={showStartingPosition}
             highlightedSquares={
               countdown === null && showFeedback && currentQuestion
                 ? {
@@ -82,7 +90,8 @@ export function CoordinateQuizGameBoard({
             }
           />
 
-          {/* Target Square Overlay. Kept off during feedback, which in a
+          {/* Target Square Overlay, after the board in the DOM so it paints
+              over the starting-position pieces. Kept off during feedback, which in a
               server-run challenge also covers the wait for the next question,
               so an answered coordinate never reappears as a new prompt. */}
           {currentQuestion && !showFeedback && countdown === null && (

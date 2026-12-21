@@ -4,6 +4,7 @@
     "cancel": "キャンセル",
     "continue": "続ける",
     "back": "戻る",
+    "backToHelp": "説明に戻る",
     "settings": "設定",
     "gameSettings": "ゲーム設定",
     "home": "ホーム",
@@ -14,6 +15,7 @@
     "goToChallenge": "チャレンジする",
     "skip": "スキップ",
     "close": "閉じる",
+    "clearText": "入力を消去",
     "quit": "中止する",
     "quitConfirmTitle": "中止しますか？",
     "quitConfirmMessage": "このセッションの成績は記録されません。",
@@ -52,7 +54,34 @@
     "empty": "お知らせはまだありません。",
     "loadMore": "さらに表示",
     "loadFailed": "お知らせを読み込めませんでした。下に引っ張って再読み込みしてください。",
-    "notFound": "このお知らせは公開を終了しました。"
+    "notFound": "このお知らせは公開を終了しました。",
+    "comments": {
+      "title": "コメント",
+      "empty": "まだコメントはありません。",
+      "loadFailed": "コメントを読み込めませんでした。",
+      "edited": "編集済み",
+      "write": "コメントを書く",
+      "writeTitle": "コメントを書く",
+      "replyTitle": "{{name}} さんに返信",
+      "reply": "返信",
+      "replyTo": "{{name}} さんに返信",
+      "submit": "投稿",
+      "bodyLabel": "コメント",
+      "publicNote": "コメントは他の会員に表示されます。思いやりを持ち、利用規約を守って投稿してください。",
+      "errors": {
+        "contentTooLong": "コメントは 2,000 文字までです。",
+        "inappropriateContent": "使用できない言葉が含まれています。表現を変えてください。",
+        "termsAcceptanceRequired": "コメントするには、web で最新の利用規約に同意してください。",
+        "blocked": "この会員には返信できません。",
+        "repliesDisabled": "このコメントへの返信は受け付けていません。",
+        "followRequired": "この会員がフォローしている人だけが返信できます。",
+        "rateLimited": "短時間に多く投稿しています。しばらくしてからもう一度お試しください。",
+        "commentNotFound": "返信先のコメントは削除されました。",
+        "notFound": "このお知らせは表示できなくなりました。",
+        "offline": "オフラインです。接続を確認してもう一度お試しください。",
+        "generic": "コメントを投稿できませんでした。もう一度お試しください。"
+      }
+    }
   },
   "notifications": {
     "title": "通知",
@@ -61,7 +90,18 @@
     "unread": "未読",
     "empty": "通知はまだありません。",
     "loadFailed": "通知を読み込めませんでした。下に引っ張って再読み込みしてください。",
-    "markAllRead": "すべて既読にする"
+    "markAllRead": "すべて既読にする",
+    "member": {
+      "follow": "{{name}} があなたをフォローしました",
+      "joinLike": "{{name}} があなたの参加のお知らせにいいねしました",
+      "rankUpdateLike": "{{name}} があなたのランクインにいいねしました",
+      "commentLike": "{{name}} があなたのコメントにいいねしました",
+      "commentReply": "{{name}} があなたのコメントに返信しました",
+      "gameComment": "{{name}} があなたの対局にコメントしました",
+      "gameCommentReply": "{{name}} が対局でのあなたのコメントに返信しました",
+      "gameCommentLike": "{{name}} が対局でのあなたのコメントにいいねしました",
+      "gameLike": "{{name}} があなたの対局にいいねしました"
+    }
   },
   "recordCta": {
     "signUpButton": "無料登録",
@@ -103,6 +143,19 @@
     "likeWithCount": "いいね、{{count}}件",
     "unlikeWithCount": "いいねを取り消す、{{count}}件",
     "failed": "いいねを更新できませんでした。もう一度お試しください。"
+  },
+  "problemAuthor": {
+    "label": "作者: {{name}}"
+  },
+  "memberProfile": {
+    "title": "プロフィール",
+    "notFound": "このプロフィールは表示できません。",
+    "loadFailed": "プロフィールを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "blocked": "{{name}}さんをブロックしました。",
+    "rank": "段級位",
+    "country": "国・地域",
+    "bio": "自己紹介",
+    "openProfile": "{{name}}さんのプロフィールを開きます"
   },
   "mypage": {
     "title": "マイページ",
@@ -229,7 +282,14 @@
       "description": "厳選された局面で最善手を見つける練習"
     },
     "requiredKnowledge": "関連記事",
-    "relatedArticles": "関連記事"
+    "relatedArticles": "関連記事",
+    "levels": {
+      "beginner": "初級",
+      "intermediate": "中級",
+      "advanced": "上級",
+      "expert": "エキスパート",
+      "introduction": "入門"
+    }
   },
   "practiceResult": {
     "correctAnswers": "正解数",
@@ -343,6 +403,8 @@
         "text": "テキスト",
         "icon": "アイコン"
       },
+      "shakeUndo": "振って待った",
+      "shakeUndoDescription": "AI対局中に端末を振ると、待ったの確認を開きます。",
       "resetDefaults": "デフォルトに戻す",
       "aiReplyDuration": "AIの手の表示時間",
       "aiReplyDurationModes": {
@@ -466,7 +528,8 @@
       "timeRemaining": "残り時間",
       "score": "スコア",
       "whiteToMove": "白の手番",
-      "blackToMove": "黒の手番"
+      "blackToMove": "黒の手番",
+      "showStartingPosition": "初期配置を表示"
     },
     "result": {
       "title": "結果",
@@ -583,6 +646,7 @@
       },
       "gameMenu": "対局メニュー",
       "undoHint": "あなたの直前の手とAIの応手を取り消します",
+      "undoHintShake": "あなたの直前の手とAIの応手を取り消します。端末を振っても開けます",
       "resignHint": "負けを認めて対局を終えます",
       "positionCheck": "このポジションを再現",
       "startRecall": "棋譜再現",
@@ -1167,6 +1231,20 @@
       "settings": {
         "noPieces": "なし"
       }
+    },
+    "sort": {
+      "lastPlayed": "最終プレイ順",
+      "created": "作成順"
+    },
+    "publishNudge": {
+      "title": {
+        "1kyu": "対局を公開して1級に",
+        "1dan": "対局を公開して黒帯（初段）に"
+      },
+      "body": {
+        "1kyu": "1級への昇級条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇級できます。",
+        "1dan": "黒帯（初段）の取得条件を満たした対局のうち、まだ段級位に反映されていないものがあります。公開すると昇格できます。"
+      }
     }
   },
   "glossary": {
@@ -1389,13 +1467,24 @@
     "actionsFor": "{{name}} を通報・ブロック",
     "note": "名前は各ユーザーが付けたものです。行の ⋯ から名前を通報したり、ユーザーをブロックしたりできます。通報は 24 時間以内に確認します。",
     "contact": "お問い合わせ",
-    "listNote": "ランキングをタップすると、全プレイヤーの順位を表示します。"
+    "listNote": "ランキングをタップすると、全プレイヤーの順位を表示します。",
+    "filterLabel": "練習で絞り込む",
+    "tryChallenge": "この種目にチャレンジ"
+  },
+  "expLeaderboard": {
+    "title": "Exp ランキング",
+    "level": "レベル {{level}}",
+    "exp": "{{exp}} Exp",
+    "empty": "この期間に Exp を獲得したプレイヤーはまだいません。",
+    "listNote": "期間中に獲得した Exp の上位 50 人です。レベルは累計の Exp で決まります。"
   },
   "moderation": {
     "report": {
       "action": "通報する",
       "title": "{{name}} を通報",
+      "commentTitle": "{{name}} のコメントを通報",
       "description": "通報は運営に届きます。通報された相手に、誰が通報したかは伝わりません。",
+      "commentDescription": "コメントの本文が通報とともに運営に届きます。",
       "reasonLegend": "どのような問題ですか？",
       "reasons": {
         "spam": "スパム・宣伝",
@@ -1417,7 +1506,7 @@
     },
     "block": {
       "action": "ブロックする",
-      "description": "お互いのランキングに、相手が表示されなくなります。"
+      "description": "アプリ内で、お互いが相手に表示されなくなります（ランキング、コメント、プロフィール、通知）。"
     },
     "blocked": "{{name}} をブロックしました。",
     "unblocked": "{{name}} のブロックを解除しました。",
@@ -1531,7 +1620,6 @@
       "whitePlayed": "白が {{move}} を指しました",
       "blackPlayed": "黒が {{move}} を指しました",
       "replyLabel": "相手の応手",
-      "replyPending": "あなたの手を待っています",
       "progress": "{{total}} 手中 {{done}} 手目",
       "hint": "ヒント",
       "hintPlayed": "ヒント: {{move}} を指しました"
@@ -1701,13 +1789,38 @@
     }
   },
   "voiceInput": {
+    "moreSettings": "その他の音声設定",
+    "settingsTitle": "音声入力設定",
+    "readingGroup": "読み上げ",
+    "inputGroup": "音声入力",
     "openSettings": "設定を開く",
-    "autoSubmit": "音声で入力した手をすぐに指す",
-    "autoSubmitDescription": "オフのときは、聞き取った手を入力欄に入れ、送信は自分で行います。",
-    "speakAiMoves": "AI の手を読み上げる",
-    "speakAiMovesDescription": "音声入力のパネルを開いているあいだ、AI の手を読み上げます。読み終えると聞き取りを再開します。",
+    "autoSubmit": "指し手を自動送信",
+    "autoSubmitDescription": "合法手と認識したら、確認せずに指します。オフにすると、入力欄で確認してから自分で送信できます。",
+    "speakOwnMoves": "自分の手を読み上げる",
+    "speakOwnMovesDescription": "音声パネルを開いているとき、自分が指した手を英語で読み上げます。",
+    "readingOwn": "自分の手を読み上げています",
+    "spokenGuidance": "入力できないときに聞き返す",
+    "spokenGuidanceDescription": "聞き取れなかったときや、その局面で指せない手だったときに、音声で言い直しを案内します。",
+    "illegalPrompt": "この局面では指せません。もう一度どうぞ。",
+    "incorrectPrompt": "その手は正しくありません。もう一度どうぞ。",
+    "retryMove": "手を聞き取れませんでした。もう一度どうぞ。",
+    "chooseOrigin": "どの駒ですか？ 移動元のマスを言ってください。",
+    "specifyMove": "候補が複数あります。成る駒やキャスリングの方向も含めて、もう一度どうぞ。",
+    "guideTitle": "音声ガイド",
+    "silencePrompt": "音声がなかったので停止しました。再開するにはマイクを押してください。",
+    "confirmPrompt": "入力した手を確認して、送信してください。",
+    "practice": "音声入力を練習する",
+    "practiceHint": "マイクを押して、例のように言ってみましょう。練習では手は指されません。",
+    "practiceListeningHint": "カードの手を言ってください",
+    "matched": "正しく認識できました",
+    "mismatch": "{{move}} と認識しました。もう一度どうぞ。",
+    "unsureResult": "{{move}} の可能性があります。対局では確認が必要です。",
+    "speakAiMoves": "相手の手を読み上げる",
+    "speakAiMovesDescription": "音声パネルを開いているとき、相手が指した手を英語で読み上げます。",
     "notice": {
       "notRecognized": "「{{heard}}」を手として読み取れませんでした",
+      "illegalMove": "「{{heard}}」はこの局面では指せません",
+      "incorrectMove": "{{move}} は正しい手ではありません",
       "ambiguous": "当てはまる手が複数あります: {{moves}}",
       "notHeard": "聞き取れませんでした",
       "unavailable": "この端末では、この言語の音声入力を使えません",
@@ -1722,6 +1835,75 @@
       "noRecognition": "この端末は、端末内での音声認識に対応していません。",
       "noRecognitionIos": "この端末では、この言語の音声を認識できませんでした。Siri と音声入力が両方オフのときは、設定アプリでどちらかをオンにしてから、マイクを押してもう一度お試しください。",
       "noRecognitionRetry": "この端末では、この言語の音声を認識できませんでした。マイクを押すともう一度試せます。"
+    }
+  },
+  "movePractice": {
+    "previous": "前の手",
+    "next": "次の手",
+    "restart": "最初から",
+    "position": "{{total}} 問中 {{current}} 問目",
+    "solved": "正解済み"
+  },
+  "keyboardHelp": {
+    "exampleLabel": "{{description}}：{{typed}} と入力します",
+    "pages": {
+      "basics": {
+        "title": "駒、行き先の順に押す",
+        "body": "駒のキーを押してから、行き先のマスを列（a〜h）、段（1〜8）の順に押します。ポーンには駒のキーがなく、マスだけを押します。最後に ✓ で指します。"
+      },
+      "captures": {
+        "title": "取る手とチェック",
+        "body": "取る手は、駒と行き先のあいだに × を押します。× は省いても同じ手になります。ポーンで取るときは、ポーンが今いる列を先に押します。チェックの + とチェックメイトの # は、押しても押さなくても構いません。"
+      },
+      "special": {
+        "title": "キャスリングとプロモーション",
+        "body": "キャスリングは、O-O（キング側）か O-O-O（クイーン側）のキーをひとつ押すだけです。プロモーションは、行き先のマス、=、成る駒の順に押します。= は省けますが、成る駒は省けません。"
+      },
+      "twoPieces": {
+        "title": "同じ種類の駒を区別する",
+        "body": "同じ種類の駒が同じマスへ行けるときは、駒のキーのすぐあとに、動かす駒が今いる列を押します。列が同じなら段を、どちらでも決まらないときは今いるマスを押してから、行き先を続けます。区別を入れずに ✓ を押すと、無効な手として戻されます。"
+      },
+      "editing": {
+        "title": "直すとき、端末のキーボードで打つとき",
+        "body": "⌫ は 1 文字消し、長押しで全部消します。指せない手は無効な手として知らされ、入力は欄に残るので、直して ✓ を押し直せます。入力欄をタップすると端末のキーボードでも打てます。そのとき駒は大文字（N や B）、列は小文字（b など）で打ってください。"
+      }
+    },
+    "examples": {
+      "piece": "ナイトを f3 へ",
+      "pawn": "ポーンを e4 へ",
+      "pieceTakes": "ナイトで d4 の駒を取る",
+      "pieceTakesShort": "× を省いても同じ手",
+      "pawnTakes": "e 列のポーンで d5 の駒を取る",
+      "checkOmitted": "チェックメイトの手も # なしで指せる",
+      "castleShort": "キング側にキャスリング",
+      "castleLong": "クイーン側にキャスリング",
+      "promotion": "e8 でクイーンに成る",
+      "byFile": "b 列のナイトを d2 へ",
+      "byRank": "1 段目のルークを a3 へ",
+      "bySquare": "d2 のナイトを e4 へ"
+    },
+    "tasks": {
+      "piece": "g1 のナイトを f3 へ動かしてください。",
+      "pawn": "e2 のポーンを e4 へ進めてください。",
+      "pieceTakes": "f3 のナイトで d4 のポーンを取ってください。",
+      "pawnTakes": "e4 のポーンで d5 のポーンを取ってください。",
+      "checkOmitted": "e1 のルークを e8 へ動かしてください。チェックメイトになる手です。",
+      "castleShort": "キング側にキャスリングしてください。",
+      "castleLong": "クイーン側にキャスリングしてください。",
+      "promotion": "e7 のポーンを e8 へ進めて、クイーンに成ってください。",
+      "byFile": "ナイトが b1 と f3 にいて、どちらも d2 へ行けます。b1 のナイトを d2 へ動かしてください。",
+      "byRank": "ルークが a1 と a5 にいて、どちらも a3 へ行けます。a1 のルークを a3 へ動かしてください。",
+      "bySquare": "ナイトが d2・d6・f2 にいて、どれも e4 へ行けます。d2 のナイトを e4 へ動かしてください。"
+    },
+    "practice": {
+      "title": "キーボード入力を練習する",
+      "hint": "次の手をキーで入力して ✓ を押しましょう。練習で対局の手は進みません。",
+      "showAnswer": "入力例を見る",
+      "answer": "入力例",
+      "matched": "正しく入力できました",
+      "otherMove": "{{move}} と読まれました。別の手です。",
+      "ambiguous": "{{candidates}} のどれか決まりません。駒のあとに、今いる列か段を入れます。",
+      "notAMove": "この局面では指せない入力です。"
     }
   },
   "voiceHelp": {
@@ -1741,36 +1923,37 @@
         "body": "キャスリングは、どちら側かを添えて言います。片側しかできない局面では「キャスリング」だけで足ります。プロモーションは、マスのあとに成る駒を言います。"
       },
       "twoPieces": {
-        "title": "同じ種類の駒が2つ行けるとき",
-        "body": "どちらの駒かを、今いる列か段を添えるか、元のマスと行き先のマスを続けて言って伝えます。言わなかったときは、当てはまる手が表示されます。"
+        "title": "同じ種類の駒を区別する",
+        "body": "駒の名前のあとに、移動元の列（B）か段（1）を言います。片方だけでは決まらないときは、移動元のマス（D2）を言ってから行き先を続けます。"
       },
       "trouble": {
         "title": "うまく聞き取られないとき",
-        "body": "聞き取り中の言葉は画面に出るので、どう聞き取られたかを確かめられます。列の文字が通らないときは、アルファ・ブラボー・チャーリー・デルタ・エコー・フォックストロット・ゴルフ・ホテルと言い換えられます。はっきり聞き取れなかった手は、すぐには指さずに入力欄に入ります。✓ で指してください。"
+        "body": "聞き取り中の言葉は画面に出るので、どう聞き取られたかを確かめられます。列の文字が通らないときは、アルファ・ブラボー・チャーリー・デルタ・エコー・フォックストロット・ゴルフ・ホテルと言い換えられます。はっきり聞き取れなかった手は、すぐには指さずに入力欄に入ります。✓ で指してください。聞き間違えた手が指されてしまったら、端末を振ると待ったの確認が開きます（設定でオフにできます）。"
       }
     },
     "examples": {
       "piece": "ナイト エフ スリー",
       "pawn": "イー フォー",
       "other": "knight f3",
-      "pieceTo": "クイーン ディー フォー",
+      "pieceTo": "ナイト ディー フォー",
       "pieceTakes": "ナイト テイク ディー フォー",
       "pawnTakes": "イー テイク ディー ファイブ",
       "castleShort": "キャスリング ショート",
       "castleLong": "キャスリング ロング",
       "promotion": "イー エイト クイーン",
       "byFile": "ナイト ビー ディー ツー",
-      "bySquare": "エフ スリー ディー ツー",
+      "byRank": "ルーク ワン エー スリー",
+      "bySquare": "ナイト ディー ツー イー フォー",
       "alphabet": "エコー フォー"
     }
   },
   "moveInputDock": {
-    "choose": "キーボードか音声を選んで指し手を入力",
+    "keyHint": "Nf3 や e4 と入力します",
+    "keyHelp": "キーボードの使い方",
     "keys": "キーボード",
     "voice": "音声",
     "close": "閉じる",
     "backspace": "1 文字消す（長押しで全部消す）",
-    "autoSubmit": "合法手と聞き取ったらすぐ指す",
     "clear": "入力した手を消す",
     "field": "入力中の指し手",
     "switchToKeys": "キーボードに切り替える",
@@ -1778,6 +1961,7 @@
     "voiceUnavailable": "音声（使えません）",
     "stopListening": "聞き取りを止める",
     "startListening": "聞き取りを始める",
+    "skipGuide": "案内を止めて話す",
     "tryVoiceAgain": "音声入力をもう一度試す",
     "status": {
       "starting": "マイクを準備中",
@@ -1786,9 +1970,9 @@
       "listeningHint": "指し手を言ってください。言い方の例は ? から",
       "hearing": "「{{heard}}」",
       "sayAgain": "。もう一度どうぞ",
-      "speaking": "AI の手を読み上げています。読み終えたら聞き取りを再開します",
-      "waiting": "AI の番です",
-      "waitingHint": "AI が指したら聞き取りを始めます",
+      "speaking": "手を読み上げています。読み終えたら聞き取りを再開します",
+      "waiting": "まだあなたの番ではありません",
+      "waitingHint": "あなたの番になったら聞き取りを始めます",
       "confirm": "{{move}} と聞き取りました",
       "confirmHint": "✓ で指します。違うときはマイクを押して言い直してください",
       "paused": "聞き取りを止めています",
@@ -1881,7 +2065,7 @@
     },
     "reply": {
       "title": "相手の応手",
-      "body": "正しい手を指すと相手が応じ、その手が盤の上の帯に表示されます（振動と読み上げでも知らせます）。帯の点は、解き終えた手数です。"
+      "body": "正しい手を指すと相手が応じ、その手が画面上部の × の隣に表示されます（振動と読み上げでも知らせます）。その下の点は、解き終えた手数です。"
     },
     "peek": {
       "title": "盤を見る",
@@ -1932,5 +2116,162 @@
     "openFailedMessage": "次のアドレスをブラウザで開いてください。\n{{url}}",
     "copyLink": "リンクをコピー",
     "close": "閉じる"
+  },
+  "sharedGames": {
+    "publish": {
+      "title": "対局を公開",
+      "editTitle": "公開した内容を編集",
+      "titleLabel": "題名",
+      "titlePlaceholder": "例: 初めての目隠し勝利",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "この対局で起きたこと",
+      "checkNote": "他のメンバーには確認後に表示されます。最大 10 分ほどかかります。",
+      "termsDescription": "公開するには最新の利用規約への同意が必要です。不適切なコンテンツや迷惑行為は一切認めていません。",
+      "submit": "公開する",
+      "save": "保存",
+      "gameUnavailable": "この対局は公開できません。",
+      "loadFailed": "公開した対局を読み込めませんでした。",
+      "retry": "再試行",
+      "problems": {
+        "titleRequired": "題名を入力してください。",
+        "titleTooLong": "題名が長すぎます。",
+        "descriptionTooLong": "説明が長すぎます。"
+      },
+      "errors": {
+        "inappropriate": "題名か説明に公開できない言葉が含まれています。",
+        "termsRequired": "公開するには最新の利用規約に同意してください。",
+        "invalidTitle": "題名は 120 文字以内で入力してください。",
+        "invalidDescription": "説明は 2000 文字以内にしてください。",
+        "profileRequired": "公開する前にユーザー名を設定してください。",
+        "signedOut": "公開するにはサインインしてください。",
+        "forbidden": "このアカウントでは対局を公開できません。",
+        "rateLimited": "操作が多すぎます。少し待ってからもう一度お試しください。",
+        "notFound": "この公開対局はもうありません。",
+        "offline": "オフラインです。接続を確認してもう一度お試しください。",
+        "generic": "問題が発生しました。もう一度お試しください。"
+      },
+      "row": {
+        "statusLabel": "公開",
+        "publish": "公開する",
+        "publishDescription": "この対局を他のメンバーに見せる",
+        "published": "公開済み",
+        "edit": "公開した内容を編集",
+        "withdraw": "公開を取り下げる"
+      },
+      "withdrawConfirm": {
+        "title": "公開を取り下げますか？",
+        "message": "みんなの対局から消え、付いたいいねも失われます。元に戻せません。",
+        "confirm": "取り下げる"
+      },
+      "publishedNotice": "公開しました。他のメンバーには確認後に表示されます（最大 10 分ほど）。",
+      "updatedNotice": "保存しました。他のメンバーには確認後に表示されます（最大 10 分ほど）。",
+      "withdrawnNotice": "公開を取り下げました",
+      "withdrawFailedNotice": "公開を取り下げられませんでした。もう一度お試しください。"
+    },
+    "list": {
+      "sides": {
+        "mine": "自分の対局",
+        "shared": "みんなの対局"
+      },
+      "sortLabel": "みんなの対局の並び替え",
+      "sorts": {
+        "new": "新着",
+        "clean": "補助の少ない順",
+        "strong": "相手の強い順"
+      },
+      "mine": "自分が公開した対局",
+      "mineNote": "題名と説明の確認が済んだ対局が、他のメンバーに表示されます。",
+      "mineEmpty": "まだ公開した対局はありません。",
+      "publish": "対局を公開する",
+      "publishDescription": "この端末の終局した対局から選ぶ",
+      "pickTitle": "公開する対局を選ぶ",
+      "empty": "公開された対局はまだありません。",
+      "loadFailed": "対局を読み込めませんでした。",
+      "tapToRetry": "タップして再試行",
+      "retry": "再試行",
+      "loadMore": "さらに読み込む",
+      "loadMoreFailed": "読み込めませんでした。タップして再試行",
+      "opponent": "{{engine}}（Elo {{elo}}）",
+      "rowFacts": "{{result}} · 対 {{opponent}} · {{moves}}手",
+      "likes": "いいね {{count}}件",
+      "comments": "コメント {{count}}件",
+      "inReview": "確認中",
+      "signUpMessage": "無料登録すると、他のメンバーが公開した対局を見られます",
+      "usernameMessage": "ユーザー名を決めると、他のメンバーが公開した対局を見られます"
+    },
+    "detail": {
+      "opponentLabel": "対戦相手",
+      "openingLabel": "オープニング",
+      "share": "共有",
+      "notFound": "この対局は表示できません。",
+      "loadFailed": "対局を読み込めませんでした。",
+      "inReviewNote": "題名と説明の確認が済むと、他のメンバーに表示されます（最大 10 分ほど）。",
+      "report": {
+        "title": "{{name}} の対局を通報",
+        "description": "対局の題名と説明が通報とともに運営に届きます。"
+      },
+      "sideLabel": "対局者の手番",
+      "statsTitle": "対局の内容",
+      "playerMoves": "対局者の手数",
+      "totalsNote": "待ったで取り消した手の分も含めた、対局全体の回数です。"
+    },
+    "comments": {
+      "moveTitle": "{{move}} へのコメント",
+      "gameTitle": "対局全体へのコメント",
+      "startTitle": "開始局面について",
+      "allTitle": "すべてのコメント",
+      "wholeGame": "対局全体",
+      "startPosition": "開始局面",
+      "groupCount": "{{label}} · {{count}}",
+      "showMove": "{{label}} を盤に表示、コメント {{count}} 件",
+      "empty": "この手にはまだコメントがありません。",
+      "emptyGame": "この対局にはまだコメントがありません。",
+      "allEmpty": "まだコメントはありません。",
+      "loadFailed": "コメントを読み込めませんでした。タップしてやり直す",
+      "write": "コメントを書く",
+      "reply": "返信",
+      "replyTo": "{{name}} に返信",
+      "replyingTo": "{{name}} への返信",
+      "edited": "編集済み",
+      "inReview": "確認中",
+      "ownActions": "自分のコメントを編集・削除",
+      "edit": "編集",
+      "delete": "削除",
+      "legend": "コメント",
+      "hasComments": "コメントあり",
+      "deleteConfirm": {
+        "title": "このコメントを削除しますか？",
+        "message": "取り消せません。このコメントへの返信も表示されなくなります。",
+        "confirm": "削除"
+      },
+      "deleteFailed": "コメントを削除できませんでした。",
+      "composer": {
+        "newMoveTitle": "{{move}} にコメント",
+        "newGameTitle": "対局全体にコメント",
+        "newStartTitle": "開始局面にコメント",
+        "editTitle": "コメントを編集",
+        "label": "コメント",
+        "placeholder": "この局面で気づいたことを書く",
+        "remaining": "残り {{count}} 文字",
+        "checkNote": "確認が済むと他のメンバーに表示されます。通常は数秒です。",
+        "termsDescription": "コメントするには、現在の利用規約への同意が必要です。不適切な内容や迷惑行為は禁止しています。",
+        "submit": "投稿",
+        "replySubmit": "返信",
+        "save": "保存"
+      },
+      "errors": {
+        "inappropriate": "コメントに投稿できない語句が含まれています。",
+        "termsRequired": "コメントするには、現在の利用規約に同意してください。",
+        "blocked": "このメンバーとはやり取りできません。",
+        "invalidBody": "コメントは 2000 文字以内で入力してください。",
+        "profileRequired": "コメントする前にユーザー名を設定してください。",
+        "signedOut": "コメントするにはサインインしてください。",
+        "forbidden": "このアカウントではコメントできません。",
+        "rateLimited": "コメントの回数が多すぎます。しばらくしてからやり直してください。",
+        "notFound": "このコメントまたは対局はもうありません。",
+        "offline": "オフラインです。接続を確かめてからやり直してください。",
+        "generic": "うまくいきませんでした。やり直してください。"
+      }
+    }
   }
 }

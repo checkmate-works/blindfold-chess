@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as Localization from "expo-localization";
 import {
+  tokenizeSpokenMove,
   matchSpokenMove,
   spokenMovePhrases,
 } from "@blindfold-chess/features/ai-game/spoken-move";
+import { getLegalMoves } from "@blindfold-chess/features/chess-core";
 import { findSupportedLocale } from "@blindfold-chess/features/locale";
 import type { AlgebraicNotation, Locale } from "@blindfold-chess/types";
 
@@ -14,11 +16,52 @@ import {
   type SpeechRecognizer,
 } from "./speech-recognizer";
 
+// Only wait for a destination if a legal move actually needs disambiguation.
+// A whole starting square may also be spoken without naming the piece.
+function originTargets(fen: string, said: string, locale: Locale) {
+  const tokens = tokenizeSpokenMove(said, locale);
+  let index = 0;
+  const first = tokens[index];
+  const piece = first?.kind === "piece" ? first.piece : undefined;
+  if (piece) index++;
+  const column = tokens[index];
+  const file = column?.kind === "file" ? column.file : undefined;
+  if (file) index++;
+  const row = tokens[index];
+  const rank = row?.kind === "rank" ? row.rank : undefined;
+  if (rank) index++;
+  if (index !== tokens.length || (!piece && !(file && rank))) return [];
+  let moves;
+  try {
+    moves = getLegalMoves(fen, { verbose: true });
+  } catch {
+    return [];
+  }
+  return moves
+    .filter(
+      (move) =>
+        /^[KQRBN][a-h1-8][a-h1-8]?x?[a-h][1-8][+#]?$/.test(move.san) &&
+        (!piece || piece === move.piece) &&
+        (!file || file === move.from[0]) &&
+        (!rank || rank === move.from[1]),
+    )
+    .map((move) => move.san);
+}
+
 /**
- * What the player is told when speaking did not produce a move:
+ * What the player is told when speaking did not produce a move, or produced
+ * one that was not taken:
  *
- * - `not-recognized`: `heard` was written down but is no legal move here.
+ * - `not-recognized`: `heard` was written down but does not read as a
+ *   move.
+ * - `illegal-move`: `heard` is a move, and one that cannot be played in
+ *   this position (`SpokenMoveMatch`'s `illegal`).
  * - `ambiguous`: what was said fits each of `candidates`.
+ * - `incorrect-move`: `move` was heard clearly and is the one legal move
+ *   that fits, but the screen did not take it (a puzzle's or a replayed
+ *   game's wrong move), so the position stays. Only the voice panel tells
+ *   it (`useVoicePanel`, when its `onMove` answers `false`); this hook
+ *   never does. Like a misheard move, it is answered by listening again.
  * - `not-heard`, `unavailable`, `failed`: the recognizer's own
  *   (`SpeechProblem`).
  * - `permission-denied`: the microphone is not allowed.
@@ -27,7 +70,9 @@ import {
  */
 export type VoiceNotice =
   | { kind: "not-recognized"; heard: string }
+  | { kind: "illegal-move"; heard: string }
   | { kind: "ambiguous"; candidates: AlgebraicNotation[] }
+  | { kind: "incorrect-move"; move: AlgebraicNotation }
   | { kind: "not-heard" }
   | { kind: "unavailable" }
   | { kind: "failed" }
@@ -76,6 +121,10 @@ type Options = {
   onUnsureMove: (san: AlgebraicNotation) => void;
   onNotice: (notice: VoiceNotice) => void;
   /** For tests; the device's recognizer otherwise. */
+  origins?: Record<string, AlgebraicNotation>;
+  stopOnNotice?: boolean;
+  /** Practice shows the top transcript even after a match closes the microphone. */
+  onTranscript?: (text: string) => void;
   recognizer?: SpeechRecognizer | null;
 };
 
@@ -91,7 +140,8 @@ type Options = {
  * unmatched interim guesses stay silent. A legal interim must survive
  * a short correction window because the recognizer may revise even the
  * piece ("c3" and "Nc3" are both legal in the initial position). Final
- * segments are handled immediately. An unsure interim waits for its final
+ * segments are handled immediately except for a promotion or origin awaiting
+ * the rest of the move. An unsure interim waits for its final
  * instead: the words that make it unsure are the ones a recognizer most
  * often rewrites. A failed segment can be followed by
  * another attempt without reopening the microphone.
@@ -115,6 +165,9 @@ export function useVoiceMoveInput({
   onMove,
   onUnsureMove,
   onNotice,
+  origins,
+  onTranscript,
+  stopOnNotice,
   recognizer = getSpeechRecognizer(),
 }: Options) {
   const { i18n } = useTranslation();
@@ -144,9 +197,27 @@ export function useVoiceMoveInput({
 
   // The latest of everything a result is read with: the transcript of an
   // utterance arrives after renders that may have replaced them.
-  const latest = useRef({ fen, locale, onMove, onUnsureMove, onNotice });
+  const latest = useRef({
+    fen,
+    locale,
+    onMove,
+    onUnsureMove,
+    onNotice,
+    origins,
+    onTranscript,
+    stopOnNotice,
+  });
   useEffect(() => {
-    latest.current = { fen, locale, onMove, onUnsureMove, onNotice };
+    latest.current = {
+      fen,
+      locale,
+      onMove,
+      onUnsureMove,
+      onNotice,
+      origins,
+      onTranscript,
+      stopOnNotice,
+    };
   });
 
   const cancel = useCallback(() => {
@@ -210,10 +281,24 @@ export function useVoiceMoveInput({
       cancel();
       hand(move);
     };
+    let prefix:
+      | { text: string; expires: number; targets?: AlgebraicNotation[] }
+      | undefined;
+    const report = (notice: VoiceNotice) => {
+      if (!stillCurrent()) return;
+      prefix = undefined;
+      outcome = null;
+      setHeard(null);
+      if (latest.current.stopOnNotice) cancel();
+      latest.current.onNotice(notice);
+    };
     const unsubscribe = recognizer.listen(
       {
         lang,
-        phrases: spokenMovePhrases(latest.current.fen, latest.current.locale),
+        phrases: [
+          ...Object.keys(latest.current.origins ?? {}),
+          ...spokenMovePhrases(latest.current.fen, latest.current.locale),
+        ],
       },
       {
         onStart: () => {
@@ -221,30 +306,107 @@ export function useVoiceMoveInput({
           setPhase("listening");
           microphoneReadyHaptics();
         },
-        onTranscripts: (transcripts, isFinal) => {
+        onTranscripts: (received, isFinal) => {
           if (!stillCurrent()) return;
-          clearTimeout(pending);
+          let transcripts = received;
           const now = latest.current;
-          const said = transcripts.find((t) => t.trim() !== "")?.trim();
+          let said = transcripts.find((t) => t.trim() !== "")?.trim();
+          if (prefix && !said) return;
+          clearTimeout(pending);
+          if (prefix && Date.now() >= prefix.expires) {
+            prefix = undefined;
+          }
+          // Recheck the combined words against the original legal candidates.
+          // A new move or a cumulative revision must stand on its own.
+          if (prefix && said) {
+            const tokens = tokenizeSpokenMove(said, now.locale);
+            const combined = `${prefix.text} ${said}`;
+            const joined =
+              prefix.targets &&
+              matchSpokenMove(now.fen, [combined], now.locale);
+            const completes = prefix.targets
+              ? joined?.kind === "move" &&
+                !joined.unsure &&
+                prefix.targets.includes(joined.san) &&
+                tokens.every((t) => t.kind === "file" || t.kind === "rank")
+              : tokens.length === 1 && tokens[0].kind === "piece";
+            if (completes) {
+              said = combined;
+              transcripts = [said];
+            } else if (isFinal) {
+              prefix = undefined;
+            }
+          }
+          if (said) now.onTranscript?.(said);
           // A final is answered with a move or a notice, which says what
           // was heard itself.
           setHeard(isFinal ? null : (said ?? null));
-          const match = matchSpokenMove(now.fen, transcripts, now.locale);
+          // An origin is a reply to a specific question. Never act on
+          // the first half of a longer utterance or a lower alternative.
+          if (now.origins && said) {
+            const tokens = tokenizeSpokenMove(said, now.locale);
+            const [file, rank] = tokens;
+            if (
+              tokens.length === 2 &&
+              file.kind === "file" &&
+              rank.kind === "rank"
+            ) {
+              const san = now.origins[file.file + rank.rank];
+              if (san) {
+                if (isFinal) return accept({ kind: "move", san });
+                outcome = { kind: "move", san, unsure: true };
+                return;
+              }
+            }
+          }
+          const match = matchSpokenMove(now.fen, transcripts, now.locale, {
+            interim: !isFinal,
+          });
           if (match.kind === "move") {
             if (isFinal) return accept(match);
             outcome = match;
-            if (!match.unsure) pending = setTimeout(() => accept(match), 300);
+            if (!match.unsure) {
+              pending = setTimeout(
+                () => accept(match),
+                match.interim === "extend" ? 600 : 300,
+              );
+            }
             return;
           }
           const notice: VoiceNotice =
             match.kind === "ambiguous"
               ? { kind: "ambiguous", candidates: match.candidates }
-              : said
-                ? { kind: "not-recognized", heard: said }
-                : { kind: "not-heard" };
+              : match.kind === "illegal"
+                ? { kind: "illegal-move", heard: match.heard }
+                : said
+                  ? { kind: "not-recognized", heard: said }
+                  : { kind: "not-heard" };
+          if (said && !now.origins) {
+            const targets =
+              notice.kind === "ambiguous"
+                ? []
+                : originTargets(now.fen, said, now.locale);
+            const base =
+              notice.kind === "ambiguous" && notice.candidates[0].split("=")[0];
+            const promotion =
+              notice.kind === "ambiguous" &&
+              notice.candidates.every((san) => san.startsWith(`${base}=`)) &&
+              matchSpokenMove(now.fen, [said], now.locale).kind === "ambiguous";
+            if (promotion || targets.length) {
+              const graceMs = 1500;
+              prefix = {
+                text: said,
+                expires: Date.now() + graceMs,
+                targets: promotion ? undefined : targets,
+              };
+              outcome = notice;
+              setHeard(said);
+              if (isFinal) pending = setTimeout(() => report(notice), graceMs);
+              return;
+            }
+          }
           if (isFinal && notice.kind !== "not-heard") {
-            outcome = null;
-            now.onNotice(notice);
+            report(notice);
           } else {
             outcome = notice;
           }
