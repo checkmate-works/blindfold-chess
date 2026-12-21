@@ -47,7 +47,8 @@
         "TEXT_CHECK_AWS_REGION",
         "TEXT_CHECK_GUARDRAIL_ID",
         "TEXT_CHECK_GUARDRAIL_VERSION",
-        "TEXT_CHECK_STUB"
+        "TEXT_CHECK_STUB",
+        "MEMBER_ARTICLES_ALLOWED_USER_IDS"
       ]
     },
     "dev": {
