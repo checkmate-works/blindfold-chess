@@ -155,6 +155,8 @@
     "rank": "Rango",
     "country": "País",
     "bio": "Biografía",
+    "games": "Partidas publicadas",
+    "gamesSeeAll": "Ver todas",
     "openProfile": "Abre el perfil de {{name}}"
   },
   "mypage": {
