@@ -7,9 +7,20 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 
 import { ARTICLES_CACHE_TAG } from '@/lib/cache-tags';
 import { type Article, articles, db } from '@/lib/db';
-import { publiclyVisibleArticle } from '@/lib/db/articles-visibility';
+import {
+  publiclyVisibleArticle,
+  publiclyVisibleEditorialArticle,
+} from '@/lib/db/articles-visibility';
 
 import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
+
+// Two visibility predicates, by surface. The list, its count, the home page's
+// latest articles, the sitemap and the detail page's prerendered params read
+// editorial articles only: member articles are kept off `/articles` by product
+// decision and off the sitemap so that a spam article is never submitted to
+// search engines by us. Only `getPublishedArticle` (the detail page) reads both
+// origins, because a member article's public URL is the same
+// `/[locale]/articles/[slug]` as an editorial one's.
 
 // NOTE: Currently articles have a flat structure without categories.
 // If categories are needed in the future, add an `article_categories` table,
@@ -50,7 +61,9 @@ async function getDeduplicatedArticles(
       pinned_at AS "pinnedAt",
       published_at AS "publishedAt",
       created_at AS "createdAt",
-      updated_at AS "updatedAt"
+      updated_at AS "updatedAt",
+      author_id AS "authorId",
+      origin
     FROM (
       SELECT *,
         ROW_NUMBER() OVER (
@@ -63,7 +76,7 @@ async function getDeduplicatedArticles(
             END
         ) AS rn
       FROM ${articles}
-      WHERE ${publiclyVisibleArticle()}
+      WHERE ${publiclyVisibleEditorialArticle()}
     ) ranked
     WHERE rn = 1
     ORDER BY pinned_at DESC NULLS LAST, published_at DESC
@@ -75,14 +88,16 @@ async function getDeduplicatedArticles(
 }
 
 /**
- * Get all published articles (used by generateStaticParams).
+ * Get all published editorial articles (used by generateStaticParams).
  * Does NOT deduplicate by slug — callers extract unique slugs themselves.
+ * Member articles are excluded, so the detail page prerenders editorial
+ * articles only.
  */
 export async function getPublishedArticles(): Promise<Article[]> {
   return db
     .select()
     .from(articles)
-    .where(publiclyVisibleArticle())
+    .where(publiclyVisibleEditorialArticle())
     .orderBy(...pinnedFirstOrdering);
 }
 
@@ -102,14 +117,14 @@ export const getLatestPublishedArticles = unstable_cache(
 );
 
 /**
- * Count published articles deduplicated by slug.
+ * Count published editorial articles deduplicated by slug.
  */
 export const getPublishedArticleCount = unstable_cache(
   async (): Promise<number> => {
     const [result] = await db
       .select({ count: sql<number>`COUNT(DISTINCT ${articles.slug})` })
       .from(articles)
-      .where(publiclyVisibleArticle());
+      .where(publiclyVisibleEditorialArticle());
 
     return Number(result.count);
   },
@@ -133,7 +148,8 @@ export async function getPublishedArticlesPaginated(
 }
 
 /**
- * Get a single published article by slug.
+ * Get a single published article by slug, editorial or member — the only
+ * public read that returns member articles under `/articles/[slug]`.
  * Fetches all locale variants for the slug and picks the best match:
  *   1. Requested locale
  *   2. Default locale (en)
@@ -157,7 +173,10 @@ export const getPublishedArticle = cache(
 );
 
 /**
- * Get all published articles for sitemap generation (all locales)
+ * Get all published editorial articles for sitemap generation (all locales).
+ * Member articles are left out so that a spam article is never handed to
+ * search engines by us; they are reached from the author's profile or by a
+ * direct link.
  */
 export async function getPublishedArticlesForSitemap(): Promise<
   Pick<Article, 'slug' | 'locale' | 'updatedAt' | 'publishedAt'>[]
@@ -170,5 +189,5 @@ export async function getPublishedArticlesForSitemap(): Promise<
       publishedAt: articles.publishedAt,
     })
     .from(articles)
-    .where(publiclyVisibleArticle());
+    .where(publiclyVisibleEditorialArticle());
 }

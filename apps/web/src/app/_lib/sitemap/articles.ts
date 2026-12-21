@@ -24,6 +24,13 @@ function lastModifiedOf(article: { updatedAt: Date | null; publishedAt: Date | n
   return updatedAt ?? publishedAt;
 }
 
+/**
+ * Sitemap entries for editorial articles only. Member articles (会員記事) share
+ * the `/articles/[slug]` URL but are left out: listing them would have us
+ * submit any spam a member publishes to search engines ourselves. They stay
+ * reachable from the author's profile and by direct link. The filter lives in
+ * `getPublishedArticlesForSitemap`, so this module never sees a member row.
+ */
 export async function buildArticleEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   return buildSitemapSection('Error fetching articles for sitemap', async () => {
     const entries: MetadataRoute.Sitemap = [];
