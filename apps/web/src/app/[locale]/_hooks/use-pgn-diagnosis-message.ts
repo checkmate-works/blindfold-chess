@@ -26,10 +26,12 @@ export function usePgnDiagnosisMessage(): (diagnosis: PgnDiagnosis | null) => st
         case 'illegalMove':
           return t('illegalMove', {
             san: diagnosis.san,
-            // Strings, not numbers: these are notation, and a numeric argument
-            // would pick up locale digit grouping ("1,024").
+            // A string, not a number: it is notation, and a numeric argument
+            // would pick up locale digit grouping ("1,024"). The diagnosis's
+            // ply is left out of the sentence: "ply" is a programmer's word
+            // for a half-move, and the move's own name and its move number
+            // already find it in the text.
             moveNumber: String(diagnosis.moveNumber),
-            ply: String(diagnosis.ply),
           });
         case 'illegalMoveUnlocated':
           return t('illegalMoveUnlocated', { san: diagnosis.san });
