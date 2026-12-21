@@ -1,6 +1,9 @@
+import { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
+
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
 
 import type { FeedItem } from '../_lib/types';
+import { ArticleCard } from './ArticleCard';
 import { ChallengeRankUpdateCard } from './ChallengeRankUpdateCard';
 import { ChunkFeedCard } from './ChunkFeedCard';
 import { GameFeedCard } from './GameFeedCard';
@@ -101,6 +104,15 @@ export function FeedCard({
           justNowLabel={justNowLabel}
           actionSize={actionSize}
           onRemoved={onRemove ? () => onRemove(item.id) : undefined}
+        />
+      );
+    case ARTICLE_FEED_ENTITY_TYPE:
+      return (
+        <ArticleCard
+          data={item.data}
+          createdAt={item.createdAt}
+          locale={locale}
+          justNowLabel={justNowLabel}
         />
       );
     default: {
