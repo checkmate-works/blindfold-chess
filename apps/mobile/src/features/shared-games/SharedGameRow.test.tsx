@@ -141,6 +141,37 @@ describe("SharedGameRow", () => {
     expect(facts).toContain('"moves":21');
   });
 
+  it("counts the moves played in the game, not those set up before it", () => {
+    render(
+      <SharedGameRow
+        game={{ ...others, moveCount: 13, setupPlies: 6 }}
+        onActions={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("shared-game-g1-open").textContent).toContain(
+      '"moves":4',
+    );
+  });
+
+  it("without its author keeps Report and Block, and says a game is in review", () => {
+    const onActions = vi.fn();
+    render(
+      <SharedGameRow game={others} onActions={onActions} showAuthor={false} />,
+    );
+    expect(screen.queryByText("Alice")).toBeNull();
+    fireEvent.click(screen.getByTestId("shared-game-g1-actions"));
+    expect(onActions).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reportTarget: { targetType: "game", targetId: "g1" },
+      }),
+    );
+    cleanup();
+
+    render(<SharedGameRow game={own} onActions={vi.fn()} showAuthor={false} />);
+    expect(screen.queryByText("leaderboard.you")).toBeNull();
+    expect(screen.getByTestId("shared-game-g2-in-review")).not.toBeNull();
+  });
+
   it("draws the description as plain text, exactly as written", () => {
     render(
       <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,

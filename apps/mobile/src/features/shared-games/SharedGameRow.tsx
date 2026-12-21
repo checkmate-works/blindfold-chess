@@ -14,6 +14,7 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
+import { playedMoveCount } from "../ai-game/lib/start-params";
 import { SideMark } from "../game-history/SideMark";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
@@ -45,10 +46,19 @@ export function sharedGameAuthorName(
 
 type Props = {
   game: SharedGameSummary;
-  /** The account's own avatar, drawn on the viewer's own game. */
-  selfAvatarUrl: string | null | undefined;
+  /**
+   * The account's own avatar, drawn on the viewer's own game; not needed
+   * when the author is not drawn.
+   */
+  selfAvatarUrl?: string | null;
   /** Another member's "⋯" was tapped: open `PlayerActionsSheet` for them. */
   onActions: (player: ModeratedPlayer) => void;
+  /**
+   * `false` on a list of one member's games, whose rows would all repeat the
+   * member and link to the profile the player came from. The "⋯" stays: a
+   * report names the game, which nothing else on such a list does.
+   */
+  showAuthor?: boolean;
 };
 
 /**
@@ -74,7 +84,12 @@ type Props = {
  * "In review" until the server's text check has passed it: until then
  * nobody else sees it.
  */
-export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
+export function SharedGameRow({
+  game,
+  selfAvatarUrl,
+  onActions,
+  showAuthor = true,
+}: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -88,7 +103,10 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
   const facts = t("sharedGames.list.rowFacts", {
     result,
     opponent: sharedGameOpponent(t, game),
-    moves: Math.ceil(game.moveCount / 2),
+    moves: playedMoveCount({
+      total: game.moveCount,
+      setupPlies: game.setupPlies,
+    }),
   });
   const likes = t("sharedGames.list.likes", { count: game.likeCount });
   // The comments that passed the text check and are not deleted, as the
@@ -102,6 +120,22 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
     game.commentCount === undefined
       ? null
       : t("sharedGames.list.comments", { count: game.commentCount });
+
+  const reviewBadge = inReview ? (
+    <Text
+      style={[
+        styles.badge,
+        {
+          color: colors.mutedForeground,
+          borderColor: colors.panelBorder,
+        },
+      ]}
+      maxFontSizeMultiplier={1.5}
+      testID={`shared-game-${game.id}-in-review`}
+    >
+      {t("sharedGames.list.inReview")}
+    </Text>
+  ) : null;
 
   return (
     <View style={styles.row} testID={`shared-game-${game.id}`}>
@@ -164,41 +198,31 @@ export function SharedGameRow({ game, selfAvatarUrl, onActions }: Props) {
       </Pressable>
 
       <View style={styles.footer}>
-        <MemberLink
-          username={author ? author.username : null}
-          name={name}
-          style={styles.author}
-          testID={author ? `shared-game-${game.id}-author` : undefined}
-        >
-          {/* Keyed by the URL so that a new picture gets another try after
-              an earlier one failed to load. */}
-          <MemberAvatar
-            key={avatarUrl ?? ""}
-            url={avatarUrl}
-            size={AVATAR_SIZE}
-          />
-          <Text
-            style={[styles.name, { color: colors.foreground }]}
-            numberOfLines={1}
+        {showAuthor ? (
+          <MemberLink
+            username={author ? author.username : null}
+            name={name}
+            style={styles.author}
+            testID={author ? `shared-game-${game.id}-author` : undefined}
           >
-            {name}
-          </Text>
-          {inReview ? (
+            {/* Keyed by the URL so that a new picture gets another try after
+                an earlier one failed to load. */}
+            <MemberAvatar
+              key={avatarUrl ?? ""}
+              url={avatarUrl}
+              size={AVATAR_SIZE}
+            />
             <Text
-              style={[
-                styles.badge,
-                {
-                  color: colors.mutedForeground,
-                  borderColor: colors.panelBorder,
-                },
-              ]}
-              maxFontSizeMultiplier={1.5}
-              testID={`shared-game-${game.id}-in-review`}
+              style={[styles.name, { color: colors.foreground }]}
+              numberOfLines={1}
             >
-              {t("sharedGames.list.inReview")}
+              {name}
             </Text>
-          ) : null}
-        </MemberLink>
+            {reviewBadge}
+          </MemberLink>
+        ) : (
+          <View style={styles.author}>{reviewBadge}</View>
+        )}
         <View
           style={styles.likes}
           accessible
@@ -269,9 +293,15 @@ const SKELETON_WIDTHS = [
 
 /**
  * A game row's shape while the list loads, at the row's own padding and line
- * heights, so the rows arrive in its place.
+ * heights, so the rows arrive in its place. `showAuthor` as the row's.
  */
-export function SharedGameRowSkeleton({ index }: { index: number }) {
+export function SharedGameRowSkeleton({
+  index,
+  showAuthor = true,
+}: {
+  index: number;
+  showAuthor?: boolean;
+}) {
   const [titleWidth, bodyWidth] =
     SKELETON_WIDTHS[index % SKELETON_WIDTHS.length] ?? SKELETON_WIDTHS[0];
   return (
@@ -286,14 +316,16 @@ export function SharedGameRowSkeleton({ index }: { index: number }) {
         <SkeletonText width="58%" lineHeight={BODY_LINE} />
       </View>
       <View style={styles.footer}>
-        <View style={styles.author}>
-          <SkeletonBlock
-            width={AVATAR_SIZE}
-            height={AVATAR_SIZE}
-            radius={AVATAR_SIZE / 2}
-          />
-          <SkeletonText width={96} lineHeight={BODY_LINE} />
-        </View>
+        {showAuthor ? (
+          <View style={styles.author}>
+            <SkeletonBlock
+              width={AVATAR_SIZE}
+              height={AVATAR_SIZE}
+              radius={AVATAR_SIZE / 2}
+            />
+            <SkeletonText width={96} lineHeight={BODY_LINE} />
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -345,7 +377,8 @@ const styles = StyleSheet.create({
     minHeight: touchTarget.actionSize,
   },
   // The avatar and name: one button that opens the author's profile. It
-  // shrinks before the likes and the "⋯" do.
+  // shrinks before the likes and the "⋯" do. Without an author it is the
+  // room that keeps those two at the row's end.
   author: {
     flexShrink: 1,
     flexGrow: 1,

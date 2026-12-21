@@ -142,11 +142,14 @@ export function SharedGamesRows({
   emptyTitle,
   selfAvatarUrl,
   onActions,
+  showAuthor = true,
 }: {
   list: UseSharedGames;
   emptyTitle: string;
-  selfAvatarUrl: string | null | undefined;
+  selfAvatarUrl?: string | null;
   onActions: (player: ModeratedPlayer) => void;
+  /** `false` on a list of one member's games (`SharedGameRow`). */
+  showAuthor?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -155,7 +158,7 @@ export function SharedGamesRows({
   let rows: ReactNode;
   if (state.status === "loading") {
     rows = Array.from({ length: SKELETON_ROWS }, (_, i) => (
-      <SharedGameRowSkeleton key={i} index={i} />
+      <SharedGameRowSkeleton key={i} index={i} showAuthor={showAuthor} />
     ));
   } else if (state.status !== "loaded") {
     rows = (
@@ -173,6 +176,7 @@ export function SharedGamesRows({
         game={game}
         selfAvatarUrl={selfAvatarUrl}
         onActions={onActions}
+        showAuthor={showAuthor}
       />
     ));
     if (items.length === 0) {
