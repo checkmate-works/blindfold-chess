@@ -50,7 +50,8 @@ const NOTHING_CHECKED: Checked = { text: "", check: { status: "empty" } };
  * adds a line and nothing on the keyboard closes it; with Next under the
  * keyboard a player who had just pasted a game saw no way on. The screen
  * is padded by what the keyboard covers, less the home indicator's inset,
- * which the bar pads for itself and the keyboard already covers.
+ * which the bar pads for itself and the keyboard already covers, plus a
+ * small gap so the button does not touch the keys.
  *
  * Everything is worked out on the device, so a signed-out player uses the
  * screen as is.
@@ -98,7 +99,12 @@ export default function PgnStartScreen() {
   return (
     <Screen
       edges={[]}
-      style={{ paddingBottom: Math.max(0, keyboardCover - insets.bottom) }}
+      style={{
+        paddingBottom:
+          keyboardCover > 0
+            ? Math.max(0, keyboardCover - insets.bottom) + spacing.sm
+            : 0,
+      }}
     >
       <ScrollView
         style={styles.scrollView}
