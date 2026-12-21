@@ -1,6 +1,8 @@
 import { type SQL, sql } from 'drizzle-orm';
 
+import { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
 import {
+  articles,
   challengeResults,
   chunks,
   feedItems,
@@ -9,6 +11,7 @@ import {
   profiles,
   topicPosts,
 } from '@/lib/db';
+import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import { publiclyVisible } from '@/lib/db/games-visibility';
 
@@ -83,6 +86,19 @@ const FEED_RANK_THRESHOLD = 10;
  * players' saves wrote while the removed score was on the board still name
  * their own, live results, and they stay: they recorded a real change at the
  * time, and rewriting them would mean recomputing past leaderboards.
+ *
+ * @design A member article is shown only while it is publicly visible
+ * The `article` row is written once, when the article is first published, and
+ * is not deleted when the author unpublishes it or an admin sets it to
+ * `removed` — only the author deleting the article removes the row. The branch
+ * therefore re-checks `publiclyVisibleMemberArticle()` (published, with a
+ * `published_at`, and `origin = 'member'`) on every read: unpublishing or
+ * removal hides the card everywhere, and publishing again brings it back in
+ * its original position instead of announcing the article a second time. A
+ * hard-deleted article makes the subquery `NULL`, so it is hidden too. Like
+ * the other branches it is a scalar subquery, not `EXISTS` (see above). The
+ * type string is bound as a parameter from `ARTICLE_FEED_ENTITY_TYPE`, as the
+ * rank threshold is, so the writer and this reader cannot spell it apart.
  */
 export function liveFeedRow(): SQL {
   return sql`
@@ -114,6 +130,10 @@ export function liveFeedRow(): SQL {
       WHEN 'member_joined' THEN (
         SELECT ${profiles.deletedAt} IS NULL
         FROM ${profiles} WHERE ${profiles.id} = ${feedItems.actorId}
+      )
+      WHEN ${ARTICLE_FEED_ENTITY_TYPE} THEN (
+        SELECT ${publiclyVisibleMemberArticle()}
+        FROM ${articles} WHERE ${articles.id} = ${feedItems.entityId}
       )
       ELSE false
     END`;

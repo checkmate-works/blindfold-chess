@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, lt, notInArray } from 'drizzle-orm';
 
+import { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
 import { db, feedItems } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
 import { profilePresentable } from '@/lib/db/profile-not-deleted';
@@ -7,6 +8,7 @@ import { RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
 
 import { liveFeedRow } from './feed-liveness';
+import { loadArticlesForFeed } from './feed-queries/load-articles';
 import { loadChunksForFeed } from './feed-queries/load-chunks';
 import { loadGamesForFeed } from './feed-queries/load-games';
 import { loadMemberJoinedForFeed } from './feed-queries/load-member-joined';
@@ -43,7 +45,7 @@ export const TOPICS_FEED_ENTITY_TYPES = ['topic_post', 'chunk'] as const;
  * read an empty result as "the feed is exhausted".
  *
  * @design Per-entity-type loaders
- * After fetching the `feed_items` rows, the four entity loaders run in
+ * After fetching the `feed_items` rows, the entity loaders run in
  * parallel — one per `entityType`. Each loader returns a
  * `Map<entityId, data>`. Splitting one loader per type makes each loader read
  * like a focused query helper instead of a branch inside a 200-line IIFE
@@ -141,6 +143,9 @@ export async function getFeedData({
   const rankUpdateActorIds = [...new Set(rankUpdateRows.map((r) => r.actorId))];
 
   const memberJoinedRows = rows.filter((r) => r.entityType === 'member_joined');
+  const articleIds = rows
+    .filter((r) => r.entityType === ARTICLE_FEED_ENTITY_TYPE)
+    .map((r) => r.entityId);
 
   const [
     topicPostMap,
@@ -150,6 +155,7 @@ export async function getFeedData({
     rankUpdateActorMap,
     rankUpdateLikeMetaMap,
     memberJoinedMap,
+    articleMap,
   ] = await Promise.all([
     loadTopicPostsForFeed(topicPostIds, currentUserId),
     loadPositionsForFeed(positionIds, currentUserId),
@@ -162,6 +168,7 @@ export async function getFeedData({
       currentUserId
     ),
     loadMemberJoinedForFeed(memberJoinedRows, currentUserId),
+    loadArticlesForFeed(articleIds, currentUserId ?? null),
   ]);
 
   const items = assembleFeedItems(rows, {
@@ -172,6 +179,7 @@ export async function getFeedData({
     rankUpdateActorMap,
     rankUpdateLikeMetaMap,
     memberJoinedMap,
+    articleMap,
   });
 
   return { items, nextCursor };
@@ -221,6 +229,8 @@ export type FeedEntityMaps = {
   rankUpdateLikeMetaMap: Awaited<ReturnType<typeof getLikeMetaMap>>;
   /** Keyed by feed row id, not entity id — see `loadMemberJoinedForFeed`. */
   memberJoinedMap: Awaited<ReturnType<typeof loadMemberJoinedForFeed>>;
+  /** Keyed by article id (the row's `entityId`); see `loadArticlesForFeed`. */
+  articleMap: Awaited<ReturnType<typeof loadArticlesForFeed>>;
 };
 
 /**
@@ -284,6 +294,9 @@ export function assembleFeedItems(rows: readonly FeedRow[], maps: FeedEntityMaps
     } else if (row.entityType === 'member_joined') {
       const data = maps.memberJoinedMap.get(row.id);
       if (data) items.push({ ...base, entityType: 'member_joined', data });
+    } else if (row.entityType === ARTICLE_FEED_ENTITY_TYPE) {
+      const data = maps.articleMap.get(row.entityId);
+      if (data) items.push({ ...base, entityType: ARTICLE_FEED_ENTITY_TYPE, data });
     }
   }
 
