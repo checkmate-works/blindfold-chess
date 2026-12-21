@@ -751,8 +751,16 @@ export type MobileSharedGameSummary = {
   engineKind: string;
   /** The opponent's approximate Elo, comparable across engines. */
   engineElo: number;
-  /** Plies. */
+  /** Plies of the whole game, the `setupPlies` first ones included. */
   moveCount: number;
+  /**
+   * How many of the game's first moves were set up (an opening line, a pasted
+   * PGN), not played by the player; null when none were recorded. A list that
+   * shows how many moves were played subtracts them from `moveCount`, whose
+   * meaning stays the whole game: a released app draws it as it is, and
+   * narrowing it would silently change the number there.
+   */
+  setupPlies: number | null;
   /** 0–100, the share of the player's moves made without aid; null when unrecorded. */
   cleanRate: number | null;
   /** The deepest named opening, in the requested locale; null when none. */
@@ -788,8 +796,6 @@ export type MobileSharedGamesPage = {
 export type MobileSharedGameDetail = MobileSharedGameSummary & {
   moves: string[];
   startingFen: string | null;
-  /** Leading moves that were set up (an opening line, a pasted PGN), not played. */
-  setupPlies: number | null;
   /** The records below are validated where the app reads them. */
   operationLogs: unknown[] | null;
   operationTotals: unknown | null;

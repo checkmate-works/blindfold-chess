@@ -131,6 +131,7 @@ export type SharedGameSummaryRow = {
   engineKind: string;
   engineElo: number;
   moveCount: number;
+  setupPlies: number | null;
   cleanRate: number | null;
   /** `null` for a game published without an account. */
   authorId: string | null;
@@ -151,7 +152,6 @@ export type SharedGameSummaryRow = {
 export type SharedGameDetailRow = SharedGameSummaryRow & {
   moves: string[];
   startingFen: string | null;
-  setupPlies: number | null;
   operationLogs: unknown[] | null;
   operationTotals: unknown;
   playSettings: unknown;
@@ -217,6 +217,7 @@ export function toMobileSharedGameSummary(
     engineKind: row.engineKind,
     engineElo: row.engineElo,
     moveCount: row.moveCount,
+    setupPlies: row.setupPlies,
     cleanRate: row.cleanRate,
     openingName: extras.openingName,
     likeCount: extras.likeCount,
@@ -252,7 +253,6 @@ export function toMobileSharedGameDetail(
     ...summary,
     moves: row.moves,
     startingFen: row.startingFen,
-    setupPlies: row.setupPlies,
     operationLogs: row.operationLogs,
     operationTotals: row.operationTotals ?? null,
     playSettings: row.playSettings ?? null,
@@ -312,6 +312,7 @@ function summaryColumns(viewerId: string) {
     engineKind: games.engineKind,
     engineElo: games.engineElo,
     moveCount: games.moveCount,
+    setupPlies: games.setupPlies,
     cleanRate: games.cleanRate,
     authorId: games.authorId,
     username: profiles.username,
@@ -335,6 +336,7 @@ type SummaryQueryRow = {
   engineKind: string;
   engineElo: number;
   moveCount: number;
+  setupPlies: number | null;
   cleanRate: number | null;
   authorId: string | null;
   username: string | null;
@@ -356,6 +358,7 @@ function toSummaryRow(row: SummaryQueryRow): SharedGameSummaryRow {
     engineKind: row.engineKind,
     engineElo: row.engineElo,
     moveCount: row.moveCount,
+    setupPlies: row.setupPlies,
     cleanRate: row.cleanRate,
     authorId: row.authorId,
     username: row.username,
@@ -493,7 +496,6 @@ export async function getMobileSharedGame(
   const [row] = await db
     .select({
       ...summaryColumns(viewerId),
-      setupPlies: games.setupPlies,
       operationLogs: games.operationLogs,
       operationTotals: games.operationTotals,
       playSettings: games.playSettings,
@@ -515,7 +517,6 @@ export async function getMobileSharedGame(
       ...toSummaryRow(row),
       moves: row.moves,
       startingFen: row.startingFen,
-      setupPlies: row.setupPlies,
       operationLogs: row.operationLogs,
       operationTotals: row.operationTotals,
       playSettings: row.playSettings,

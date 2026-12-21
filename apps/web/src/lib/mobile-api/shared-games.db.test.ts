@@ -71,17 +71,24 @@ async function profile(
 /** A published game by `authorId`; its text passes the check unless `checked` is false. */
 async function game(
   authorId: string | null,
-  extra: { checked?: boolean; status?: string; deleted?: boolean; title?: string } = {}
+  extra: {
+    checked?: boolean;
+    status?: string;
+    deleted?: boolean;
+    title?: string;
+    setupPlies?: number;
+  } = {}
 ): Promise<string> {
   const id = nextGameId();
   await client`
     INSERT INTO games (id, author_id, title, description, moves, player_color, engine_config,
                        result, engine_kind, engine_elo, move_count, status, deleted_at,
-                       operation_totals)
+                       operation_totals, setup_plies)
     VALUES (${id}, ${authorId}, ${extra.title ?? `Game ${sequence}`}, 'Notes',
             ${JSON.stringify(['e4', 'e5'])}::jsonb, 'white', ${JSON.stringify({ kind: 'stockfish', skillLevel: 5 })}::jsonb,
             'win', 'stockfish', 1500, 2, ${extra.status ?? 'public'},
-            ${extra.deleted ? new Date().toISOString() : null}, ${JSON.stringify({ peeks: 0 })}::jsonb)`;
+            ${extra.deleted ? new Date().toISOString() : null}, ${JSON.stringify({ peeks: 0 })}::jsonb,
+            ${extra.setupPlies ?? null})`;
   if (extra.checked !== false) {
     await (state.db as ReturnType<typeof drizzle>)
       .update(games)
@@ -293,6 +300,20 @@ describe('mobile shared games in PostgreSQL', () => {
       page: 2,
       hasMore: false,
     });
+  });
+
+  it('sends the moves set up before the game in every list and on the page', async () => {
+    const id = await game(author, { setupPlies: 1 });
+    const own = await game(viewer, { setupPlies: 2 });
+
+    const shared = await listMobileSharedGames(viewer, { sort: 'new', page: 1, locale: 'en' });
+    expect(shared.games.map((g) => [g.id, g.moveCount, g.setupPlies])).toEqual([
+      [own, 2, 2],
+      [id, 2, 1],
+    ]);
+    const mine = await listOwnMobileSharedGames(viewer, { page: 1, locale: 'en' });
+    expect(mine.games.map((g) => g.setupPlies)).toEqual([2]);
+    expect(await getMobileSharedGame(viewer, id, 'en')).toMatchObject({ setupPlies: 1 });
   });
 
   it('answers undefined for an id that is not a UUID', async () => {
