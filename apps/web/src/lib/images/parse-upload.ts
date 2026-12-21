@@ -36,13 +36,14 @@ export type ParsedImageUpload =
  * surfaces is only the allow-list and the cap, so those are the parameters —
  * everything else is the same gate.
  *
- * The post-image endpoint deliberately does NOT use this. It refuses on
- * `Content-Length` before parsing at all, answers 413 rather than 400 for an
- * oversized file, rejects zero-byte files, and returns the accepted-type list
- * in its error body. Those are real differences in its API contract; folding
+ * The topic-post and member-article image endpoints
+ * deliberately do NOT use this but `processImageUpload`. They refuse on
+ * `Content-Length` before parsing at all, answer 413 rather than 400 for an
+ * oversized file, reject zero-byte files, and return the accepted-type list
+ * in the error body. Those are real differences in the API contract; folding
  * them in would mean status codes and body shapes as arguments, which is the
- * signal that it is a second thing rather than a variant of this one. It
- * shares {@link validateImageBinarySignature} directly.
+ * signal that it is a second thing rather than a variant of this one. Both
+ * share {@link validateImageBinarySignature}.
  */
 export async function parseImageUpload(
   request: Request,
