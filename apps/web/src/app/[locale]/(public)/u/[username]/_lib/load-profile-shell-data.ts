@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 
 import { and, eq } from 'drizzle-orm';
 
+import { countPublishedMemberArticlesByAuthor } from '@/lib/articles/member-article-queries';
 import { db, userFollows } from '@/lib/db';
 import { type UserAchievementGroup, getUserAchievementGroups } from '@/lib/db/achievement-queries';
 import type { RankSlug } from '@/lib/db/data/ranks';
@@ -34,6 +35,12 @@ export type ProfileShellData = {
   postsCount: number;
   problemsCount: number;
   gamesCount: number;
+  /**
+   * Published member articles. Members' articles are listed on their profile
+   * (and in the home feed), never in the editorial `/articles` index, so this
+   * tab is where a reader finds everything a member has written.
+   */
+  articlesCount: number;
   /** One entry per badge definition, most recently earned first. */
   userAchievementGroups: UserAchievementGroup[];
   /** Highest rank actually held; `null` for an unranked (mukyu) member. */
@@ -51,12 +58,13 @@ type PublicProfileStats = Pick<
   | 'postsCount'
   | 'problemsCount'
   | 'gamesCount'
+  | 'articlesCount'
   | 'userAchievementGroups'
   | 'rankSlug'
 >;
 
 /**
- * The six profile-scoped aggregates, in one round.
+ * The seven profile-scoped aggregates, in one round.
  *
  * Every one of them is a separate pooled connection, and they are opened
  * simultaneously — this fan-out, times four locales, is what a crawler sweep
@@ -70,6 +78,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
     userAchievementGroups,
     problemsCount,
     gamesCount,
+    articlesCount,
     achievedSlugs,
   ] = await Promise.all([
     countRows(
@@ -80,6 +89,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
     getUserAchievementGroups(profileId),
     countPositions({ userId: profileId }),
     countGamesByAuthorId(profileId),
+    countPublishedMemberArticlesByAuthor(profileId),
     getAchievedSlugsForUser(profileId),
   ]);
 
@@ -89,6 +99,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
     userAchievementGroups,
     problemsCount,
     gamesCount,
+    articlesCount,
     rankSlug: resolveHighestAchievedSlug(achievedSlugs),
   };
 }
@@ -97,7 +108,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
  * {@link loadPublicProfileStats} behind the Data Cache, one entry per profile.
  *
  * @design Why a plain TTL and no tags
- * These six reads are the shell's whole query fan-out, and caching them takes
+ * These seven reads are the shell's whole query fan-out, and caching them takes
  * it to zero for every viewer but the profile's owner. That is the point: the
  * `/u/[username]` archives are the pages a crawler hits hardest, and the
  * session pooler's connection budget is shared across every warm instance — a
@@ -105,9 +116,10 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
  * `EMAXCONNSESSION` (Sentry BLINDFOLD-CHESS-WEB-5H, 2026-08-22).
  *
  * Unlike the pagination COUNTs, these are not tag-invalidated. Their writers
- * are most of the app — publishing a puzzle or a game, posting a topic, being
- * followed, earning a badge, being granted a rank — so a tag would have to be
- * expired from a dozen call sites, and the one that eventually gets forgotten
+ * are most of the app — publishing a puzzle, a game or an article, posting a
+ * topic, being followed, earning a badge, being granted a rank — so a tag
+ * would have to be expired from a dozen call sites, and the one that
+ * eventually gets forgotten
  * leaves a profile stale with nothing pointing at the cause. A five-minute TTL
  * is a bounded, uniform staleness that no writer has to remember, and the one
  * viewer who would notice is handled structurally instead: the owner's own
@@ -117,15 +129,26 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
  * Everything here survives the JSON round-trip as itself — counts, a slug, and
  * achievement groups whose `occurrences` are already `jsonb`. A `Date` added to
  * `PublicProfileStats` would not.
+ *
+ * The key carries a shape version. The Data Cache outlives a deployment, and
+ * an expired entry is served once more while it revalidates, so an entry
+ * written before a field was added comes back without it: a missing
+ * `articlesCount` would leave the tab badge blank and make the articles
+ * archive's page count `NaN`. Raise the version whenever `PublicProfileStats`
+ * gains or changes a field.
  */
+const PUBLIC_PROFILE_STATS_SHAPE = 'v2';
+
 const getCachedPublicProfileStats = (profileId: string) =>
-  unstable_cache(() => loadPublicProfileStats(profileId), ['public-profile-stats', profileId], {
-    revalidate: 300,
-  })();
+  unstable_cache(
+    () => loadPublicProfileStats(profileId),
+    ['public-profile-stats', PUBLIC_PROFILE_STATS_SHAPE, profileId],
+    { revalidate: 300 }
+  )();
 
 /**
  * Loads everything the profile "shell" needs regardless of which top-level
- * tab (timeline/topics/problems/games) is active: follow relationship,
+ * tab (timeline/topics/problems/games/articles) is active: follow relationship,
  * follower/following counts, the tab-badge counts, achievements, and the
  * member's belt rank. Shared by every page under `/u/[username]` that renders
  * the shell, so the header, stats band, and tab bar stay identical across all
