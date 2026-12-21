@@ -21,6 +21,8 @@ import type {
 } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 import { PAGE_SIZE } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 
+import { toMobilePlayer } from './player';
+
 export type MobileLeaderboardPageQuery = {
   module: LeaderboardModule;
   key: string;
@@ -64,15 +66,7 @@ export function toMobileLeaderboardEntry(
   viewerId: string
 ): MobileLeaderboardEntry {
   const self = row.userId === viewerId;
-  const player =
-    self || row.username === null
-      ? null
-      : {
-          userId: row.userId,
-          username: row.username,
-          displayName: row.displayName,
-          avatarUrl: row.checkedAvatarUrl ?? null,
-        };
+  const player = self ? null : toMobilePlayer(row);
   return {
     rank: row.rank,
     score: row.score,

@@ -105,6 +105,8 @@ import { UUID_RE } from '@/lib/validations/uuid';
 
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 
+import { toMobilePlayer } from './player';
+
 /** Games per page of the list and of `mine`. */
 export const MOBILE_SHARED_GAMES_PER_PAGE = 20;
 
@@ -222,15 +224,7 @@ export function toMobileSharedGameSummary(
     likeCount: extras.likeCount,
     liked: extras.liked,
     commentCount: extras.commentCount,
-    author:
-      self || row.authorId === null || row.username === null
-        ? null
-        : {
-            userId: row.authorId,
-            username: row.username,
-            displayName: row.displayName,
-            avatarUrl: row.checkedAvatarUrl,
-          },
+    author: self ? null : toMobilePlayer({ ...row, userId: row.authorId }),
     self,
     checked: row.textPassed,
   };
