@@ -764,6 +764,13 @@
       "when": 1797763526674,
       "tag": "20261220104526_add_game_comment_text_check",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1797841336395,
+      "tag": "20261221082216_add_author_and_origin_to_articles",
+      "breakpoints": true
     }
   ]
 }

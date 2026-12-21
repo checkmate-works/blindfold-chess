@@ -411,6 +411,20 @@ SELECT public.ensure_auth_users_fk('positions', 'positions_user_id_fkey', 'user_
 SELECT public.ensure_auth_users_fk('chunks', 'chunks_user_id_fkey', 'user_id', 'SET NULL');
 
 -- =============================================================================
+-- articles
+-- =============================================================================
+
+-- FK constraint: articles.author_id → auth.users(id) ON DELETE SET NULL
+-- Only member articles carry an author (editorial ones keep NULL, enforced by
+-- the CHECK articles_member_author). A published member article is public
+-- content like a game, a chunk or a topic post, so it outlives its author's
+-- account anonymised rather than disappearing with it. Who wrote the row is
+-- read from articles.origin, never from author_id IS NULL, so the orphaned
+-- article stays a member article. Drafts are not left behind this way:
+-- account deletion removes a member's draft articles before the auth row goes.
+SELECT public.ensure_auth_users_fk('articles', 'articles_author_id_fkey', 'author_id', 'SET NULL');
+
+-- =============================================================================
 -- chunk_edit_requests
 -- =============================================================================
 
