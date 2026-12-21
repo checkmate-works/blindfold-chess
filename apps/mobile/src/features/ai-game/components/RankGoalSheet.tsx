@@ -24,8 +24,14 @@ type Props = {
   readonly goal: GameRankGoal;
   /** The settings of the game being set up. */
   readonly preferences: PerGamePreferences;
-  /** A guide's position the game starts from; undefined for the standard. */
+  /** The position the game starts from; undefined for the standard. */
   readonly startingFen: string | undefined;
+  /**
+   * How many moves were set up before the game (an opening's line, a PGN's
+   * moves); undefined for none. With `startingFen` it says whether the game
+   * starts from the standard position, which 1dan asks for.
+   */
+  readonly setupPlies: number | undefined;
   readonly signedIn: boolean;
   /** Writes the fix into this game's settings, as a row change would. */
   readonly onApply: (updates: Partial<PerGamePreferences>) => void;
@@ -51,6 +57,7 @@ export function RankGoalSheet({
   goal,
   preferences,
   startingFen,
+  setupPlies,
   signedIn,
   onApply,
 }: Props) {
@@ -58,7 +65,7 @@ export function RankGoalSheet({
   const { colors } = useTheme();
   const { requirement, rank } = goal;
   const settings = playSettingsOf(preferences);
-  const start = { startingFen };
+  const start = { startingFen, setupPlies };
   const conditions = goalConditions(requirement, settings, start);
   const fix = goalFix(requirement, settings, start);
   const ready = goalSettingsMet(requirement, settings, start);

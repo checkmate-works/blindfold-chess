@@ -15,3 +15,5 @@ export { GameSettingsSection } from "./GameSettingsSection";
 export { Spinner } from "./Spinner";
 export { HideBoardBadge, InlineBoard } from "./InlineBoard";
 export { RankGoalSheet } from "./RankGoalSheet";
+export { OtherStartsSheet } from "./OtherStartsSheet";
+export { PositionDetails } from "./PositionDetails";

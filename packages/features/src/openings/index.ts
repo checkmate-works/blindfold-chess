@@ -2,6 +2,8 @@
  * Chess opening families: name, ECO code and the PGN of the defining moves.
  * The web seeds its `chess_openings` table from this list; the mobile app
  * reads it directly to offer "start from an opening" without the server.
+ * Display names in each app language (`OPENING_NAMES`, `openingDisplayName`)
+ * are exported from here too; the entries themselves carry English only.
  *
  * Do not reorder or rename entries: the web's seed keeps the order (and
  * `sortOrder`) it shipped with.
@@ -21,3 +23,4 @@ export const CHESS_OPENINGS: readonly ChessOpeningSeed[] = [
   ...openingsAdditionalE4,
   ...openingsAdditionalD4,
 ];
+export { OPENING_NAMES, openingDisplayName } from "./names";

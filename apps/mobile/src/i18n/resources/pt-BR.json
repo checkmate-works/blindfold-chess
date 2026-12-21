@@ -595,10 +595,72 @@
       },
       "preview": "Pré-visualização",
       "startingPosition": "Posição Inicial",
+      "setupPlies_one": "A partir da posição após {{count}} meio-lance",
+      "setupPlies_other": "A partir da posição após {{count}} meios-lances",
+      "startUnreadable": "Não foi possível ler a posição inicial que você abriu, então a partida começa da posição padrão.",
       "display": "Durante a partida",
       "engineHelp": {
         "title": "O motor de xadrez da IA",
         "body": "O adversário de IA é o Stockfish 17.1 (versão Lite de thread único), um motor de xadrez de código aberto. Ele roda neste aparelho."
+      }
+    },
+    "starts": {
+      "otherStarts": "Outras formas de começar",
+      "position": {
+        "title": "A partir de uma posição",
+        "description": "Jogue a partir de uma posição que você montar no tabuleiro",
+        "sideToMove": "Vez de",
+        "details": "Configuração avançada",
+        "castling": "Direitos de roque",
+        "whiteKingside": "Brancas O-O (flanco do rei)",
+        "whiteQueenside": "Brancas O-O-O (flanco da dama)",
+        "blackKingside": "Pretas O-O (flanco do rei)",
+        "blackQueenside": "Pretas O-O-O (flanco da dama)",
+        "enPassant": "Casa-alvo de en passant",
+        "none": "Nenhuma",
+        "fenLabel": "Colar um FEN",
+        "fenHint": "Monta o tabuleiro, a vez e a configuração avançada a partir do FEN.",
+        "fenApply": "Montar no tabuleiro",
+        "fenUnreadable": "Não foi possível ler este FEN. Verifique a posição das peças.",
+        "positionValid": "Posição válida",
+        "errors": {
+          "positionEmpty": "Coloque ao menos uma peça no tabuleiro",
+          "positionInvalid": "Posição inválida (ex., cada lado deve ter exatamente um rei)",
+          "positionAlreadyCheckmate": "Esta posição já é xeque-mate — a partida terminaria imediatamente",
+          "positionAlreadyStalemate": "Esta posição já é afogamento — a partida terminaria imediatamente",
+          "positionInsufficientMaterial": "Material insuficiente para continuar — a partida seria empate imediatamente",
+          "positionCheckCorrected": {
+            "white": "O lado em xeque deve mover primeiro — mude a vez para as brancas",
+            "black": "O lado em xeque deve mover primeiro — mude a vez para as pretas"
+          }
+        }
+      },
+      "opening": {
+        "title": "A partir de uma abertura",
+        "description": "Jogue a partir dos lances de uma abertura conhecida",
+        "search": "Buscar por nome ou código ECO",
+        "noResults": "Nenhuma abertura corresponde à busca."
+      },
+      "pgn": {
+        "title": "A partir de um PGN",
+        "description": "Jogue a partir do fim de uma partida que você colar",
+        "footer": "A partida começa na posição após o último lance. Para começar antes, apague os lances depois desse ponto.",
+        "summary": {
+          "white_one": "{{count}} meio-lance lido. Jogam as brancas.",
+          "white_other": "{{count}} meios-lances lidos. Jogam as brancas.",
+          "black_one": "{{count}} meio-lance lido. Jogam as pretas.",
+          "black_other": "{{count}} meios-lances lidos. Jogam as pretas."
+        },
+        "positionOnly": {
+          "white": "Começa da posição do PGN. Jogam as brancas.",
+          "black": "Começa da posição do PGN. Jogam as pretas."
+        },
+        "diagnosis": {
+          "illegalMove": "Não é possível jogar {{san}} no lance {{moveNumber}}, ply {{ply}}",
+          "illegalMoveUnlocated": "\"{{san}}\" é um movimento inválido",
+          "noMoves": "Este PGN não contém lances.",
+          "unreadable": "Não foi possível ler este PGN. Verifique a notação."
+        }
       }
     },
     "eloHelp": {

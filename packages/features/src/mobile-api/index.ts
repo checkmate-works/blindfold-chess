@@ -803,6 +803,13 @@ export type MobilePublishGameRequest = {
   description?: string | null;
   moves: string[];
   startingFen?: string | null;
+  /**
+   * How many of the first `moves` were already on the board before the game
+   * began (a game started from an opening or a PGN). The player did not play
+   * them, so no operation log belongs to them. Missing or out of range counts
+   * as 0.
+   */
+  setupPlies?: number | null;
   playerColor: "white" | "black";
   result: "win" | "loss" | "draw";
   /** The app plays Stockfish only. */
