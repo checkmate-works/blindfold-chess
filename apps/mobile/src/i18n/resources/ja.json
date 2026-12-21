@@ -1241,6 +1241,7 @@
     "engine": "Stockfish（レベル{{level}}）",
     "inProgress": "対局中",
     "resume": "対局を再開",
+    "newGameFromPosition": "この局面から新しい対局",
     "savedNotice": "対局を保存しました",
     "resumeShort": "再開",
     "saveFailedNotice": "対局を保存できませんでした",
