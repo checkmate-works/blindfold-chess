@@ -1,3 +1,5 @@
+import { type SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
@@ -10,6 +12,9 @@ import type { ReportSnapshot } from './types';
  * `deleted_at IS NULL` in the query.
  */
 const rowsByTable = new Map<unknown, unknown[]>();
+
+/** The last `where` condition each table was read with, to check filters the mock does not apply. */
+const whereByTable = new Map<unknown, SQL>();
 
 function answer(table: unknown) {
   const rows = rowsByTable.get(table) ?? [];
@@ -24,7 +29,10 @@ vi.mock('@/lib/db', async () => ({
   db: {
     select: () => ({
       from: (table: unknown) => ({
-        where: () => answer(table),
+        where: (condition: SQL) => {
+          whereByTable.set(table, condition);
+          return answer(table);
+        },
       }),
     }),
   },
@@ -57,6 +65,7 @@ function seedAuthor(username = 'author') {
 
 beforeEach(() => {
   rowsByTable.clear();
+  whereByTable.clear();
   vi.mocked(getPublicGameAuthorId).mockReset().mockResolvedValue(AUTHOR_ID);
   vi.mocked(getRepertoireVisibleTo).mockReset().mockResolvedValue({ userId: AUTHOR_ID });
   vi.mocked(getChunkBySlug)
@@ -410,6 +419,85 @@ describe('loadReportTarget — game', () => {
   it('is null when the game is missing or deleted', async () => {
     await expect(loadReportTarget('game', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
     await expect(loadReportTargetForAdmin('game', TARGET_ID)).resolves.toBeNull();
+  });
+});
+
+describe('loadReportTarget — article', () => {
+  function seedArticle(overrides: Record<string, unknown> = {}) {
+    rowsByTable.set(schema.articles, [
+      {
+        authorId: AUTHOR_ID,
+        title: 'A rude title',
+        content: 'Plain text of the body',
+        slug: 'a-rude-title',
+        isPublic: true,
+        ...overrides,
+      },
+    ]);
+    seedAuthor();
+  }
+
+  it('returns a published member article with its title, body, slug and images, and its author', async () => {
+    seedArticle();
+    rowsByTable.set(schema.articleImages, [
+      { publicUrl: 'https://cdn.example.test/a.png' },
+      { publicUrl: 'https://cdn.example.test/b.png' },
+    ]);
+
+    const target = await loadReportTarget('article', TARGET_ID, VIEWER_ID);
+
+    expect(target).toMatchObject({
+      authorId: AUTHOR_ID,
+      authorUsername: 'author',
+      snapshot: {
+        title: 'A rude title',
+        body: 'Plain text of the body',
+        context: { slug: 'a-rude-title' },
+        attachments: [
+          { kind: 'image', value: 'https://cdn.example.test/a.png' },
+          { kind: 'image', value: 'https://cdn.example.test/b.png' },
+        ],
+      },
+    });
+    expect(target?.contentHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('keeps only the first 5000 characters of a long body in the snapshot', async () => {
+    seedArticle({ content: 'x'.repeat(6000) });
+
+    const target = await loadReportTarget('article', TARGET_ID, VIEWER_ID);
+
+    expect(target?.snapshot.body).toBe('x'.repeat(5000));
+  });
+
+  it('reads member articles only and treats a removed one as gone, so editorial articles are not reportable', async () => {
+    seedArticle();
+    await loadReportTarget('article', TARGET_ID, VIEWER_ID);
+
+    const { params } = new PgDialect().sqlToQuery(whereByTable.get(schema.articles)!);
+    expect(params).toContain('member');
+    expect(params).toContain('removed');
+  });
+
+  it('is null when the article is no longer published, except for the admin reader', async () => {
+    seedArticle({ isPublic: false });
+
+    await expect(loadReportTarget('article', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
+    await expect(loadReportTargetForAdmin('article', TARGET_ID)).resolves.not.toBeNull();
+  });
+
+  it('has no author to block once the author deleted their account', async () => {
+    seedArticle({ authorId: null });
+
+    await expect(loadReportTarget('article', TARGET_ID, VIEWER_ID)).resolves.toMatchObject({
+      authorId: null,
+      authorUsername: null,
+    });
+  });
+
+  it('is null for a missing, editorial or removed article, for the admin reader too', async () => {
+    await expect(loadReportTarget('article', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
+    await expect(loadReportTargetForAdmin('article', TARGET_ID)).resolves.toBeNull();
   });
 });
 

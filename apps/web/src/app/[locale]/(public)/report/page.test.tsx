@@ -151,6 +151,16 @@ describe('ReportPage', () => {
     expect(form.getAttribute('data-block')).toBe('/en/u/author/block');
   });
 
+  it('names a reported member article as an article and returns to its page', async () => {
+    await renderPage({ type: 'article', id: TARGET_ID, next: '/en/articles/my-article' });
+
+    expect(loadReportTarget).toHaveBeenCalledWith('article', TARGET_ID, VIEWER_ID);
+    expect(screen.getByText('targetLabel.article')).toBeDefined();
+    expect(screen.getByTestId('report-form').getAttribute('data-return')).toBe(
+      '/en/articles/my-article'
+    );
+  });
+
   it('cuts a long body to the first 200 characters', async () => {
     vi.mocked(loadReportTarget).mockResolvedValue({
       ...target,

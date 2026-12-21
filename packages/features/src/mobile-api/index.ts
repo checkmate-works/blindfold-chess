@@ -587,7 +587,13 @@ export type MobileBlockResult = { blocked: boolean };
  */
 export type MobileReportRequest = {
   targetType:
-    "topic_post" | "game_comment" | "user" | "chunk" | "position" | "game";
+    | "topic_post"
+    | "game_comment"
+    | "user"
+    | "chunk"
+    | "position"
+    | "game"
+    | "article";
   targetId: string;
   reason:
     | "spam"

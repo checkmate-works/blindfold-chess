@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getClientIp } from '@/lib/security/client-ip';
+
 import { resolveReportedTarget } from './resolveReportedTarget';
 
 const mocks = vi.hoisted(() => ({
@@ -12,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   deletePostAdmin: vi.fn(),
   deleteGameCommentAdmin: vi.fn(),
   deleteGameAdmin: vi.fn(),
+  removeMemberArticleByModerator: vi.fn(),
   deleteChunk: vi.fn(),
   deletePosition: vi.fn(),
   deletePuzzle: vi.fn(),
@@ -41,6 +44,9 @@ vi.mock('../../positions/puzzle/_actions/deletePuzzle', () => ({
   deletePuzzle: mocks.deletePuzzle,
 }));
 vi.mock('./deleteGameAdmin', () => ({ deleteGameAdmin: mocks.deleteGameAdmin }));
+vi.mock('@/lib/articles/member-article-mutations', () => ({
+  removeMemberArticleByModerator: mocks.removeMemberArticleByModerator,
+}));
 vi.mock('./deleteGameCommentAdmin', () => ({
   deleteGameCommentAdmin: mocks.deleteGameCommentAdmin,
 }));
@@ -86,6 +92,7 @@ beforeEach(() => {
   ]) {
     action.mockResolvedValue(ok);
   }
+  mocks.removeMemberArticleByModerator.mockResolvedValue({ ok: true, slug: 'my-article' });
 });
 
 function resolve(
@@ -196,6 +203,27 @@ describe('resolveReportedTarget: removal by content type', () => {
     mocks.deleteGameAdmin.mockResolvedValue({ error: 'removalFailed' });
 
     expect(await resolve('game', 'remove')).toEqual({ error: 'removalFailed' });
+    expect(mocks.recordReportResolution).not.toHaveBeenCalled();
+  });
+
+  it('takes a reported member article down as the acting admin, with the reason and address for its audit row', async () => {
+    vi.mocked(getClientIp).mockResolvedValue('203.0.113.7');
+
+    expect(await resolve('article', 'remove')).toEqual(ok);
+
+    expect(mocks.removeMemberArticleByModerator).toHaveBeenCalledWith({
+      articleId: TARGET_ID,
+      actorId: ADMIN_ID,
+      reason: REASON,
+      ipAddress: '203.0.113.7',
+    });
+    expectClosedAs('remove', 'article');
+  });
+
+  it('leaves the reports on an article open when it is no longer there to remove', async () => {
+    mocks.removeMemberArticleByModerator.mockResolvedValue({ ok: false, error: 'notFound' });
+
+    expect(await resolve('article', 'remove')).toEqual({ error: 'removalFailed' });
     expect(mocks.recordReportResolution).not.toHaveBeenCalled();
   });
 

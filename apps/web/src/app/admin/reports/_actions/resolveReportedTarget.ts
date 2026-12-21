@@ -1,5 +1,6 @@
 'use server';
 
+import { removeMemberArticleByModerator } from '@/lib/articles/member-article-mutations';
 import { withReportResolutionClaim } from '@/lib/moderation/reports/resolution-claim';
 import type { ReportResolution } from '@/lib/moderation/reports/resolve';
 import {
@@ -32,7 +33,8 @@ import { resetProfileContentAdmin } from './resetProfileContentAdmin';
  *
  * - `remove`: soft-delete the content through the admin removal that already
  *   exists for its type (for a `game`, taking the published game down, which
- *   is what removes its reported title and description). Not for `user`.
+ *   is what removes its reported title and description; for a member
+ *   `article`, setting its status to `removed`). Not for `user`.
  * - `reset_profile`: clear a reported profile's public fields. `user` only.
  * - `ban`: ban the content's author, or the reported user.
  * - `handled`: remove nothing and close as actioned; for content the author
@@ -149,9 +151,16 @@ export async function resolveReportedTarget(input: {
       return { error: 'invalidResolution' } as const;
     }
 
+    // Read before the remedy: a member article's removal writes its own audit
+    // row, which records the address the same way the report closing does.
+    const ipAddress = await getClientIp();
+
     let subscriptionWarning = false;
     if (resolution === 'remove' && targetType !== 'user') {
-      const removed = await removeContent(targetType, targetId, reason);
+      const removed = await removeContent(targetType, targetId, reason, {
+        actorId: auth.userId,
+        ipAddress,
+      });
       if (removed !== 'removed') return { error: removed };
     } else if (resolution === 'reset_profile') {
       const reset = await resetProfileContentAdmin(targetId, reason);
@@ -174,7 +183,6 @@ export async function resolveReportedTarget(input: {
     const remedyApplied =
       resolution === 'remove' || resolution === 'reset_profile' || resolution === 'ban';
 
-    const ipAddress = await getClientIp();
     try {
       const closedIds = await recordReportResolution({
         reportIds: input.reportIds,
@@ -230,11 +238,21 @@ export async function resolveReportedTarget(input: {
  *
  * `deleteChunk`, `deletePosition` and `deletePuzzle` answer with English
  * sentences rather than codes, so every failure becomes `removalFailed`.
+ *
+ * A member `article` has no admin action of its own to reuse: it is taken
+ * down by `removeMemberArticleByModerator`, which sets its status to
+ * `removed`, writes the `remove_article` audit row and expires the public
+ * page. That function trusts its caller to have checked the admin and the
+ * reason, which this action did above, and needs the actor and address for
+ * the audit row. `notFound` (already removed, deleted by its author, or not a
+ * member article) becomes `removalFailed`, leaving the reports open for "Mark
+ * handled".
  */
 async function removeContent(
   targetType: Exclude<ReportTargetType, 'user'>,
   targetId: string,
-  reason: string
+  reason: string,
+  audit: { actorId: string; ipAddress: string | null }
 ): Promise<'removed' | 'removalFailed' | 'invalidResolution'> {
   const outcome = (result: { success: true } | { error: string }) =>
     'success' in result ? ('removed' as const) : ('removalFailed' as const);
@@ -246,6 +264,15 @@ async function removeContent(
       return outcome(await deleteGameCommentAdmin(targetId, reason));
     case 'game':
       return outcome(await deleteGameAdmin(targetId, reason));
+    case 'article': {
+      const removed = await removeMemberArticleByModerator({
+        articleId: targetId,
+        actorId: audit.actorId,
+        reason,
+        ipAddress: audit.ipAddress,
+      });
+      return removed.ok ? 'removed' : 'removalFailed';
+    }
     case 'chunk':
       return outcome(await deleteChunk(targetId));
     case 'position': {
