@@ -17,6 +17,12 @@ describe('buildReportHref', () => {
     );
   });
 
+  it('builds the report page link for a member article, returning to the article', () => {
+    expect(buildReportHref('ja', 'article', 'aid', '/ja/articles/my-article')).toBe(
+      '/ja/report?type=article&id=aid&next=%2Fja%2Farticles%2Fmy-article'
+    );
+  });
+
   it('encodes a return path that carries its own query string', () => {
     const href = buildReportHref('en', 'user', 'id', '/en/u/a?tab=posts&page=2');
     expect(new URL(href, 'https://example.test').searchParams.get('next')).toBe(

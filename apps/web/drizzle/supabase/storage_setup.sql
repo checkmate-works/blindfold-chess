@@ -56,11 +56,14 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = EXCLUDED.file_size_limit,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
--- Allow anyone to read article images (public bucket)
+-- No SELECT policy. The bucket is public, so an image's URL serves it
+-- without consulting any policy; a SELECT policy only adds LIST and
+-- authenticated downloads, which nothing in the apps uses. Members upload
+-- images to their own articles under `${articleId}/...`, drafts included, so
+-- a bucket-wide SELECT policy would let anyone LIST the bucket and find the
+-- images (and the ids) of articles that are not published. The DROP
+-- withdraws the one earlier deploys created.
 DROP POLICY IF EXISTS "article_images_select_public" ON storage.objects;
-CREATE POLICY "article_images_select_public" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'article-images');
 
 -- Article uploads and replacements go through the validating admin API.
 DROP POLICY IF EXISTS "article_images_insert_admin" ON storage.objects;

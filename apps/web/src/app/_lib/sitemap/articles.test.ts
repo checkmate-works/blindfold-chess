@@ -1,5 +1,11 @@
 import { SITE_URL } from '@/config';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { mockChain } from '@/lib/db/__test-support__/query-chain';
+import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { publiclyVisibleEditorialArticle } from '@/lib/db/articles-visibility';
 
 import { buildArticleEntries } from './articles';
 
@@ -12,18 +18,30 @@ type SitemapRow = {
 
 const rows = vi.hoisted(() => ({ current: [] as SitemapRow[] }));
 
-vi.mock('@/app/[locale]/(public)/articles/_lib/queries', () => ({
-  getPublishedArticlesForSitemap: () => Promise.resolve(rows.current),
+// The real sitemap query runs against a mocked `db`, so these tests see both
+// the rows that come back and the condition the query filtered them by.
+vi.mock('@/lib/db', async () => ({
+  ...(await actualDbSchema()),
+  db: { select: vi.fn() },
 }));
 
 vi.mock('@sentry/nextjs');
 
+const { db } = await import('@/lib/db');
+const mockSelect = vi.mocked(db.select);
+
+let chain: Record<string, unknown>;
+
+beforeEach(() => {
+  rows.current = [];
+  mockSelect.mockImplementation(() => {
+    chain = mockChain(rows.current);
+    return chain as unknown as ReturnType<typeof db.select>;
+  });
+});
+
 describe('buildArticleEntries — lastModified', () => {
   const now = new Date('2026-01-01T00:00:00Z');
-
-  beforeEach(() => {
-    rows.current = [];
-  });
 
   const lastModifiedFor = async (row: SitemapRow) => {
     rows.current = [row];
@@ -61,5 +79,18 @@ describe('buildArticleEntries — lastModified', () => {
     expect(
       await lastModifiedFor({ slug: 'undated', locale: 'en', updatedAt, publishedAt: null })
     ).toEqual(updatedAt);
+  });
+});
+
+describe('buildArticleEntries — member articles', () => {
+  const render = (condition: unknown) =>
+    new PgDialect().sqlToQuery(condition as SQL).sql.replace(/\$\d+/g, '?');
+
+  it('lists editorial articles only, never member articles', async () => {
+    await buildArticleEntries(new Date('2026-01-01T00:00:00Z'));
+
+    const where = (chain.where as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0];
+    expect(render(where)).toBe(render(publiclyVisibleEditorialArticle()));
+    expect(render(where)).toContain('"articles"."origin"');
   });
 });

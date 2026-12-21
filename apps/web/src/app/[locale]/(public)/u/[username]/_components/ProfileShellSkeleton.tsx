@@ -70,7 +70,8 @@ export function ProfileShellSkeleton({ title, locale, titleAction = true, childr
           {/* Tab row — same underline classes as the real `LinkTabs` so the
               rule and the tab baseline do not move. Labels are static per
               locale but their trailing counts are not, so the whole tab is a
-              bar; four of them, matching `ProfileTabBar`. */}
+              bar; four of them, the tabs `ProfileTabBar` shows on a profile without
+              published articles, which is nearly every profile. */}
           <div className={tabsScrollClass.underline}>
             <div className={tabsRowClass.underline}>
               {Array.from({ length: 4 }, (_, i) => (

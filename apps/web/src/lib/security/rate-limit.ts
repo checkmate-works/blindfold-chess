@@ -117,6 +117,17 @@ export const RATE_LIMITS = {
    */
   uploadPostImage: { action: 'upload_post_image', maxAttempts: 15, windowMs: 600_000 },
   /**
+   * Per-user limit for image uploads into a member article. The same budget
+   * as `uploadArticleImage`; an article holds at most
+   * `MAX_IMAGES_PER_MEMBER_ARTICLE` (20) images, so this lets one article be
+   * filled in a sitting and no faster.
+   */
+  uploadMemberArticleImage: {
+    action: 'upload_member_article_image',
+    maxAttempts: 20,
+    windowMs: 600_000,
+  },
+  /**
    * Per-user limit for attaching a FEN to a post. The 1:0..1 invariant
    * already caps successful inserts at one per post; this limit guards
    * against spam attempts that hit the validator. 10 / hour matches
@@ -256,6 +267,15 @@ export const RATE_LIMITS = {
   createChunk: { action: 'create_chunk', maxAttempts: 10, windowMs: 3_600_000 },
   updateChunk: { action: 'update_chunk', maxAttempts: 20, windowMs: 3_600_000 },
   deleteChunk: { action: 'delete_chunk', maxAttempts: 10, windowMs: 3_600_000 },
+  /** Starting a new member article (a draft row). */
+  createMemberArticle: { action: 'create_member_article', maxAttempts: 5, windowMs: 3_600_000 },
+  /**
+   * Saving, publishing or unpublishing a member article. Looser than the
+   * create limit because the editor saves the same draft many times while it
+   * is being written.
+   */
+  updateMemberArticle: { action: 'update_member_article', maxAttempts: 60, windowMs: 3_600_000 },
+  deleteMemberArticle: { action: 'delete_member_article', maxAttempts: 20, windowMs: 3_600_000 },
   createRepertoire: { action: 'create_repertoire', maxAttempts: 20, windowMs: 3_600_000 },
   deleteRepertoire: { action: 'delete_repertoire', maxAttempts: 20, windowMs: 3_600_000 },
   updateRepertoireLine: { action: 'update_repertoire_line', maxAttempts: 20, windowMs: 3_600_000 },

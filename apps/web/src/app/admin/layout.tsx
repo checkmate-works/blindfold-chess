@@ -97,6 +97,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: '/admin/positions/memory', label: t('positionMemory') },
         { href: '/admin/positions/puzzle', label: t('puzzle') },
         { href: '/admin/chunks', label: t('chunks') },
+        { href: '/admin/member-articles', label: t('memberArticles.navLabel') },
       ],
     },
     {

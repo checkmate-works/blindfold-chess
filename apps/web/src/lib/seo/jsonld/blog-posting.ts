@@ -17,6 +17,17 @@ export type BlogPostData = {
    */
   updatedAt?: Date | null;
   locale: Locale;
+  /**
+   * The member who wrote the post, for a member article. Emitted as a
+   * schema.org `Person`; `url` is their profile page and is left out when
+   * there is none (a deleted or hidden author, whose `name` is then the
+   * translated "anonymous" label). Omitted or `null` for an editorial
+   * article, which keeps the site `Organization` as its author.
+   *
+   * `publisher` stays the site `Organization` either way: the site hosts and
+   * serves the post even when a member wrote it.
+   */
+  author?: { name: string; url: string | null } | null;
 };
 
 /**
@@ -65,11 +76,17 @@ export function generateBlogPostingSchema(post: BlogPostData) {
     datePublished: post.publishedAt ? post.publishedAt.toISOString() : undefined,
     // Omitted rather than `undefined`, matching `generateLearningResourceSchema`.
     ...(dateModified !== undefined && { dateModified }),
-    author: {
-      '@type': 'Organization',
-      name: AUTHOR_NAME,
-      url: SITE_URL,
-    },
+    author: post.author
+      ? {
+          '@type': 'Person',
+          name: post.author.name,
+          ...(post.author.url && { url: post.author.url }),
+        }
+      : {
+          '@type': 'Organization',
+          name: AUTHOR_NAME,
+          url: SITE_URL,
+        },
     publisher: {
       '@type': 'Organization',
       name: AUTHOR_NAME,

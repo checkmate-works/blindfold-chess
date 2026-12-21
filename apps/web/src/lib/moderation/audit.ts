@@ -74,7 +74,13 @@ export type ModerationActionType =
    * screen, which is how a member filing false reports is noticed.
    */
   | 'dismiss_report'
-  | 'redact_report';
+  | 'redact_report'
+  /**
+   * A member article taken down by an admin: its status set to `'removed'`,
+   * the row kept. `metadata` holds the slug, the title and the author as they
+   * were. Always carries a reason.
+   */
+  | 'remove_article';
 
 /** What the action was performed on. Pairs with `targetId`. */
 export type ModerationTargetType =
@@ -87,7 +93,9 @@ export type ModerationTargetType =
   /** A `game_comments` row. */
   | 'game_comment'
   /** A `games` row: a published game. */
-  | 'game';
+  | 'game'
+  /** An `articles` row: a member article (`origin = 'member'`). */
+  | 'article';
 
 type LogInput = {
   /** The admin performing the action (`requireAdmin()`'s `userId`). */

@@ -56,6 +56,9 @@ const ADMIN_ERROR_MESSAGES = {
   resolvedButBanFailed:
     'The reports were closed, but the author could not be banned. Ban them from their user page.',
 
+  // Member articles (/admin/member-articles).
+  articleNotFound: 'That article does not exist or has already been removed.',
+
   // Notifications (/admin/notifications).
   invalidNotification: 'That notification is not valid. Reload the page and try again.',
   failedToMarkNotificationRead: 'Could not mark the notification read. Please retry.',

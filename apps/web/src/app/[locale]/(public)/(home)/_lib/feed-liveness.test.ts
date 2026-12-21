@@ -83,6 +83,19 @@ describe('liveFeedRow', () => {
     );
   });
 
+  it('admits a member article only while it is published and member-written', () => {
+    // The row is written on first publish and kept through unpublish and an
+    // admin's `removed`, so this read-time check is what hides the card then
+    // (and brings it back if the author publishes again). Spelled by
+    // `publiclyVisibleMemberArticle()`, so the parentheses and lower-case
+    // operators are drizzle's rendering of that predicate.
+    expect(sql).toContain(
+      `WHEN 'article' THEN ( SELECT (("articles"."status" = 'published' ` +
+        `and "articles"."published_at" is not null) and "articles"."origin" = 'member') ` +
+        `FROM "articles" WHERE "articles"."id" = "feed_items"."entity_id" )`
+    );
+  });
+
   it('rejects an entity type it has not been taught', () => {
     // Fail-closed. A new type is invisible until it is added here, alongside
     // its loader and its branch of the orchestrator switch in `queries.ts`.
@@ -97,6 +110,7 @@ describe('liveFeedRow', () => {
       'game',
       'challenge_rank_update',
       'member_joined',
+      'article',
     ]) {
       expect(sql).toContain(`WHEN '${type}' THEN`);
     }
@@ -110,9 +124,9 @@ describe('liveFeedRow', () => {
     // dropping `EXISTS` does.
     expect(sql).not.toContain('EXISTS');
     // One scalar subquery per branch, plus a second one in the rank-update
-    // branch for the result it announces: seven in all. (Drizzle emits the
+    // branch for the result it announces: eight in all. (Drizzle emits the
     // outer `select` lowercase, so only this predicate's own subqueries are
     // counted.)
-    expect(sql.match(/SELECT/g)?.length).toBe(7);
+    expect(sql.match(/SELECT/g)?.length).toBe(8);
   });
 });

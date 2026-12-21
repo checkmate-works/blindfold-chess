@@ -10,6 +10,7 @@ import { getProfileByUsername } from './queries';
 type ArchiveLabelKey =
   | 'topicsTab'
   | 'gamesTab'
+  | 'articlesTab'
   | 'problemTypePuzzle'
   | 'problemTypeMemory'
   | 'achievementsPageTitle'

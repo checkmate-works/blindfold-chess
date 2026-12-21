@@ -14,6 +14,19 @@
  * 4. Add batch-fetch logic in `queries.ts` (see existing patterns)
  * 5. Add a card component and a `case` in `FeedCard.tsx`
  * 6. INSERT into `feed_items` transactionally alongside entity creation
+ * Then teach `liveFeedRow()` (`feed-liveness.ts`) the new type: its `CASE`
+ * ends in `ELSE false`, so a type it does not name never reaches a page.
+ *
+ * @design Member articles (`entityType: 'article'`)
+ * Followed the steps above like the older types. The feed row is written once,
+ * in the same transaction as the article's *first* publish, and never again
+ * (a re-publish after unpublishing does not add a second row). Nothing deletes
+ * it on unpublish or on an admin's `removed`: `liveFeedRow()` decides per read
+ * that the row is shown only while the article is a published member article,
+ * so the card drops out of every feed when the article is unpublished or
+ * removed and comes back in its original place if it is published again. Only
+ * the author deleting the article deletes the row. The row is written by the
+ * publish path in `@/lib/articles`, never by the feed code.
  *
  * @design isNewEntry (challenge_rank_update)
  * `true` when the user's first-ever score for a leaderboard key is recorded;
@@ -22,6 +35,7 @@
 import type { BlindfoldDisplaySettings } from '@blindfold-chess/features/board-display';
 import type { FinalGameOutcome } from '@blindfold-chess/types';
 
+import type { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
@@ -167,6 +181,26 @@ export type MemberJoinedFeedItem = FeedItemBase & {
   data: MemberJoinedFeedData;
 };
 
+/**
+ * A member's published article, announced once when it is first published.
+ * Neither likeable nor repliable from the feed (the article page owns its own
+ * interactions), hence no `likeMeta` / `replyMeta`. `author` is null when the
+ * author's profile may not be shown (deleted or private), the same as for the
+ * other content cards.
+ */
+export type ArticleFeedData = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  author: SocialAuthorProfile | null;
+};
+
+export type ArticleFeedItem = FeedItemBase & {
+  entityType: typeof ARTICLE_FEED_ENTITY_TYPE;
+  data: ArticleFeedData;
+};
+
 // Discriminated union — extend with new entity types here
 export type FeedItem =
   | TopicPostFeedItem
@@ -174,7 +208,8 @@ export type FeedItem =
   | PositionFeedItem
   | ChunkFeedItem
   | GameFeedItem
-  | MemberJoinedFeedItem;
+  | MemberJoinedFeedItem
+  | ArticleFeedItem;
 
 export type FeedResponse = {
   items: FeedItem[];

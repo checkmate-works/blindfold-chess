@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type {
+  ArticleFeedItem,
   ChallengeRankUpdateFeedItem,
   ChunkFeedItem,
   FeedItem,
@@ -47,6 +48,12 @@ vi.mock('./MemberJoinedCard', () => ({
     <button type="button" data-testid="member-joined-card" onClick={onRemoved}>
       {feedItemId}
     </button>
+  ),
+}));
+
+vi.mock('./ArticleCard', () => ({
+  ArticleCard: ({ data }: { data: unknown }) => (
+    <div data-testid="article-card">{JSON.stringify(data)}</div>
   ),
 }));
 
@@ -342,6 +349,37 @@ describe('FeedCard', () => {
     expect(card.textContent).toBe('feed-mj');
     card.click();
     expect(onRemove).toHaveBeenCalledWith('feed-mj');
+  });
+
+  it('should render ArticleCard for a published member article', () => {
+    const item: ArticleFeedItem = {
+      id: 'feed-art',
+      entityType: 'article',
+      entityId: 'article-1',
+      actorId: 'user-1',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      data: {
+        id: 'article-1',
+        slug: 'my-first-article',
+        title: 'My First Article',
+        excerpt: 'How I learned to see the board',
+        author: {
+          username: 'alice',
+          displayName: 'Alice',
+          avatarUrl: null,
+          country: null,
+          flair: null,
+          supporterBadgeShape: null,
+          supporterBadgeColor: null,
+        },
+      },
+    };
+
+    render(<FeedCard item={item} {...defaultProps} />);
+
+    const card = screen.getByTestId('article-card');
+    expect(card.textContent).toContain('my-first-article');
+    expect(card.textContent).toContain('My First Article');
   });
 
   it('should return null for unknown entityType', () => {

@@ -52,6 +52,18 @@ describe('buildProfileArchiveMetadata', () => {
     expect(result.title).toBe('[gamesTab] - Alice');
   });
 
+  it('titles and canonicalises the member articles archive under the profile', async () => {
+    const result = await buildProfileArchiveMetadata({
+      locale: 'en',
+      username: 'alice',
+      labelKey: 'articlesTab',
+      segment: 'articles',
+    });
+
+    expect(result.title).toBe('[articlesTab] - Alice');
+    expect(result.alternates?.canonical).toBe(`${SITE}/en/u/alice/articles`);
+  });
+
   it('falls back to the username when the profile has no display name', async () => {
     mockGetProfileByUsername.mockResolvedValue({ displayName: '' });
 
