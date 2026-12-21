@@ -92,8 +92,9 @@ export default function MemberGamesScreen() {
         player={actionsFor}
         onClose={() => setActionsFor(null)}
         onBlocked={() => setBlockedName(actionsFor?.name ?? username)}
-        // Undo may be tapped on the profile, once this screen has gone back
-        // to it: the profile's own list has to hear of it too.
+        // A block still on its way when this screen is left lands, and
+        // offers its Undo, on the profile underneath, whose own list has to
+        // hear of it.
         onUnblocked={() => {
           setBlockedName(null);
           notifySharedGamesChanged();
