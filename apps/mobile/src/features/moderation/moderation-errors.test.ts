@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { REPORT_DETAILS_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
+
 import en from "../../i18n/resources/en.json";
-import {
-  REPORT_DETAILS_MAX_LENGTH,
-  moderationErrorKey,
-  reportDetailsProblem,
-} from "./moderation-errors";
+import { moderationErrorKey, reportDetailsProblem } from "./moderation-errors";
 
 function lookup(key: string): unknown {
   return key

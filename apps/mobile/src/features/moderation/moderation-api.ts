@@ -2,6 +2,7 @@ import type {
   MobileBlockedPlayer,
   MobileBlockRequest,
   MobileReportRequest,
+  ReportReason,
 } from "@blindfold-chess/features/mobile-api";
 
 import {
@@ -25,18 +26,6 @@ import { readMobileJson } from "../../auth/read-mobile-json";
 export type ModerationFailure = { readonly error: string };
 
 export type BlockedPlayer = MobileBlockedPlayer;
-export type ReportReason = MobileReportRequest["reason"];
-
-/** The report reasons, in the order the report form lists them. */
-export const REPORT_REASONS: readonly ReportReason[] = [
-  "spam",
-  "harassment",
-  "hate",
-  "sexual",
-  "violence",
-  "privacy",
-  "other",
-];
 
 /**
  * Sends a write and reads its 2xx JSON body; the error code otherwise. The

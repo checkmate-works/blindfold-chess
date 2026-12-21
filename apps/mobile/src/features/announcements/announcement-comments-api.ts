@@ -67,9 +67,6 @@ export async function fetchAnnouncementComments(
   return body.comments.flatMap((c) => asComment(c) ?? []);
 }
 
-/** The most a comment may hold once trimmed, as the server counts it. */
-export const COMMENT_MAX_LENGTH = 2000;
-
 /**
  * Where a new comment goes: under the announcement itself, or as a reply to
  * one of its comments (`threadId` its top-level comment, `commentId` the

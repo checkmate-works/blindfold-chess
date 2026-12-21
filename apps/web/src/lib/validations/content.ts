@@ -1,6 +1,8 @@
+import { COMMENT_MAX_LENGTH } from '@blindfold-chess/features/mobile-api';
+
 import { containsObjectionableText } from '@/lib/content/objectionable-text';
 
-export const MAX_CONTENT_LENGTH = 2000;
+export const MAX_CONTENT_LENGTH = COMMENT_MAX_LENGTH;
 
 /**
  * Returned when a body contains a word from the conversation block list.

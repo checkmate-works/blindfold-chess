@@ -5,6 +5,11 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import {
+  SHARED_GAME_DESCRIPTION_MAX_LENGTH,
+  SHARED_GAME_TITLE_MAX_LENGTH,
+} from "@blindfold-chess/features/mobile-api";
+
+import {
   Button,
   FieldHeader,
   FormError,
@@ -19,8 +24,6 @@ import { openWebPage } from "../../lib/web-pages";
 import { fontSize, spacing, useTheme } from "../../theme";
 import {
   acceptTerms,
-  MAX_DESCRIPTION_LENGTH,
-  MAX_TITLE_LENGTH,
   publishErrorKey,
   type SharedGameText,
   sharedGameTextProblem,
@@ -187,7 +190,7 @@ export function PublishGameForm({
           if (titleProblem !== null) setProblem(null);
         }}
         placeholder={t("sharedGames.publish.titlePlaceholder")}
-        maxLength={MAX_TITLE_LENGTH}
+        maxLength={SHARED_GAME_TITLE_MAX_LENGTH}
         hint={titleProblem ?? undefined}
         error={titleProblem !== null}
         editable={!busy}
@@ -209,7 +212,7 @@ export function PublishGameForm({
           if (descriptionProblem !== null) setProblem(null);
         }}
         placeholder={t("sharedGames.publish.descriptionPlaceholder")}
-        maxLength={MAX_DESCRIPTION_LENGTH}
+        maxLength={SHARED_GAME_DESCRIPTION_MAX_LENGTH}
         hint={descriptionProblem ?? undefined}
         error={descriptionProblem !== null}
         editable={!busy}

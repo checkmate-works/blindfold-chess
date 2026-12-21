@@ -32,14 +32,6 @@ export type GameComment = MobileGameComment;
  */
 export type GameCommentFailure = { readonly error: string };
 
-/**
- * The longest comment the server accepts, once trimmed: the web's
- * `MAX_CONTENT_LENGTH` (`apps/web/src/lib/validations/content.ts`), which no
- * package exports. The server checks it again, so a drift shows as a refusal
- * rather than as a stored oversized text.
- */
-export const MAX_COMMENT_LENGTH = 2000;
-
 function isPly(value: unknown): value is number | null {
   return (
     value === null ||

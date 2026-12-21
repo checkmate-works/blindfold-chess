@@ -1,9 +1,13 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import {
+  REPORT_REASONS,
+  type ReportReason,
+} from "@blindfold-chess/features/mobile-api";
+
 import { FormError, ListRow, ListSection, TextField } from "../../components";
 import { fontSize, spacing, useTheme } from "../../theme";
-import { REPORT_REASONS, type ReportReason } from "./moderation-api";
 import type { ModerationErrorKey } from "./moderation-errors";
 
 /** What the player has filled in so far. */

@@ -1,9 +1,11 @@
-import type {
-  MobilePublishGameRequest,
-  MobilePublishGameResponse,
-  MobileSharedGameDetail,
-  MobileTermsAcceptanceRequest,
-  MobileUpdateSharedGameRequest,
+import {
+  type MobilePublishGameRequest,
+  type MobilePublishGameResponse,
+  type MobileSharedGameDetail,
+  type MobileTermsAcceptanceRequest,
+  type MobileUpdateSharedGameRequest,
+  SHARED_GAME_DESCRIPTION_MAX_LENGTH,
+  SHARED_GAME_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/mobile-api";
 
 import {
@@ -40,16 +42,6 @@ import {
  */
 export type PublishFailure = { readonly error: string };
 
-/**
- * The longest title and description the server accepts, once trimmed. Copied
- * from the web's `MAX_TITLE_LENGTH` / `MAX_DESCRIPTION_LENGTH`
- * (`apps/web/src/lib/games/publish-constants.ts`), which no package exports;
- * the server checks them again, so a drift shows as `invalid_title` /
- * `invalid_description` rather than as a stored oversized text.
- */
-export const MAX_TITLE_LENGTH = 120;
-export const MAX_DESCRIPTION_LENGTH = 2000;
-
 /** The words of a shared game the owner may change. */
 export type SharedGameText = {
   readonly title: string;
@@ -63,8 +55,8 @@ export function sharedGameTextProblem(
 ): "titleRequired" | "titleTooLong" | "descriptionTooLong" | null {
   const title = text.title.trim();
   if (title === "") return "titleRequired";
-  if (title.length > MAX_TITLE_LENGTH) return "titleTooLong";
-  if (text.description.trim().length > MAX_DESCRIPTION_LENGTH)
+  if (title.length > SHARED_GAME_TITLE_MAX_LENGTH) return "titleTooLong";
+  if (text.description.trim().length > SHARED_GAME_DESCRIPTION_MAX_LENGTH)
     return "descriptionTooLong";
   return null;
 }

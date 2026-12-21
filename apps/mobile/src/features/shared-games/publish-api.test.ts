@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SHARED_GAME_TITLE_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
+
 vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
 vi.mock("../../auth/supabase-client", () => ({
   backendConfig: null,
@@ -23,7 +25,6 @@ import {
 import {
   acceptTerms,
   canPublishGame,
-  MAX_TITLE_LENGTH,
   publishErrorKey,
   publishGame,
   publishRequestOf,
@@ -77,7 +78,7 @@ describe("sharedGameTextProblem", () => {
     );
     expect(
       sharedGameTextProblem({
-        title: "x".repeat(MAX_TITLE_LENGTH + 1),
+        title: "x".repeat(SHARED_GAME_TITLE_MAX_LENGTH + 1),
         description: "",
       }),
     ).toBe("titleTooLong");
@@ -86,7 +87,7 @@ describe("sharedGameTextProblem", () => {
     ).toBe("descriptionTooLong");
     expect(
       sharedGameTextProblem({
-        title: ` ${"x".repeat(MAX_TITLE_LENGTH)} `,
+        title: ` ${"x".repeat(SHARED_GAME_TITLE_MAX_LENGTH)} `,
         description: "",
       }),
     ).toBeNull();
