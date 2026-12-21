@@ -15,7 +15,7 @@
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 
-import { UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS } from '@/lib/content/check-unchecked-post-texts';
+import { textCheckBackingOffSql, textCheckRetryDueSql } from '@/lib/content/text-check-queue';
 import {
   db,
   profileBioHashSql,
@@ -58,7 +58,7 @@ export type PostTextCheckStatus = {
   waiting: number;
   /**
    * Of {@link waiting}, the posts the cron skips for now because the check
-   * failed on them in the last `UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS` hours.
+   * failed on them in the last `TEXT_CHECK_RETRY_AFTER_HOURS` hours.
    */
   backingOff: number;
   /**
@@ -142,8 +142,8 @@ export async function getPostTextCheckStatus(now: Date = new Date()): Promise<Po
   const hash = topicPostContentHashSql();
   const judgedCurrent = sql`${topicPosts.contentCheckHash} = ${hash}`;
   const waiting = sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${hash}`;
-  const backingOff = sql`${topicPosts.contentCheckFailedAt} >= now() - make_interval(hours => ${UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS})`;
-  const queued = sql`(${topicPosts.contentCheckFailedAt} IS NULL OR ${topicPosts.contentCheckFailedAt} < now() - make_interval(hours => ${UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS}))`;
+  const backingOff = textCheckBackingOffSql(topicPosts.contentCheckFailedAt);
+  const queued = textCheckRetryDueSql(topicPosts.contentCheckFailedAt);
   const day = now.toISOString().slice(0, 10);
 
   const [[row], [usage]] = await Promise.all([
@@ -196,7 +196,7 @@ export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
   const hash = profileBioHashSql();
   const judgedCurrent = sql`${profiles.bioCheckHash} = ${hash}`;
   const waiting = sql`${profiles.bioCheckHash} IS DISTINCT FROM ${hash}`;
-  const backingOff = sql`${profiles.bioCheckFailedAt} >= now() - make_interval(hours => ${UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS})`;
+  const backingOff = textCheckBackingOffSql(profiles.bioCheckFailedAt);
 
   const [row] = await db
     .select({

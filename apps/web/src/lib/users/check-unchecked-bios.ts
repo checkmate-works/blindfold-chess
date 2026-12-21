@@ -40,9 +40,9 @@ import 'server-only';
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import {
   TEXT_CHECK_BATCH_SIZE,
-  TEXT_CHECK_RETRY_AFTER_HOURS,
   type TextCheckQueueReport,
   judgeTextQueue,
+  textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { db, profileBioHashSql, profiles } from '@/lib/db';
 
@@ -61,7 +61,7 @@ export async function checkUncheckedBios(): Promise<TextCheckQueueReport> {
         isNull(profiles.deletedAt),
         isNull(profiles.bannedAt),
         sql`${profiles.bioCheckHash} IS DISTINCT FROM ${profileBioHashSql()}`,
-        sql`(${profiles.bioCheckFailedAt} IS NULL OR ${profiles.bioCheckFailedAt} < now() - make_interval(hours => ${TEXT_CHECK_RETRY_AFTER_HOURS}))`
+        textCheckRetryDueSql(profiles.bioCheckFailedAt)
       )
     )
     .orderBy(asc(profiles.createdAt), asc(profiles.id))
