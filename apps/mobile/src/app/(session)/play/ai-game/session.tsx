@@ -10,7 +10,6 @@ import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import {
   findDisambiguations,
   generatePgn,
-  validateFen,
 } from "@blindfold-chess/features/chess-core";
 import { STARTING_FEN } from "@blindfold-chess/features/chess-core/fen";
 import {
@@ -69,6 +68,11 @@ import {
   playSettingsChanges,
   playSettingsOf,
 } from "../../../../features/ai-game/lib/rank-evidence";
+import {
+  decodeStartParams,
+  playedPlies,
+  setupPliesOf,
+} from "../../../../features/ai-game/lib/start-params";
 import { RankUpSheet } from "../../../../features/dojo/RankUpSheet";
 import { rankUpHeadline } from "../../../../features/dojo/rank-up";
 import {
@@ -120,6 +124,12 @@ type GameSetup = {
   skillLevel: SkillLevel;
   startingFen?: string;
   moves: AlgebraicNotation[];
+  /**
+   * How many of `moves` were on the board before the game began (an
+   * opening's line, a PGN's moves); absent for none. A new game's are all of
+   * its starting moves, a resumed game's are what it was saved with.
+   */
+  setupPlies?: number;
   operationLogs: MoveOperationLog[];
   /** This game's preferences, laid over the global ones. */
   gamePrefs: Partial<GamePreferences>;
@@ -167,9 +177,12 @@ function resultHeadlineText(
  * The AI game, new or resumed.
  *
  * A new game comes with its setup's choices as route params (`playerColor`,
- * `skillLevel`, `gamePrefs`, and `startingFen` for a game from a guide's
- * position; a game sent without `gamePrefs` plays under the global
- * preferences). A game picked up
+ * `skillLevel`, `gamePrefs`, and the start, `fen` and `moves`, read by
+ * `decodeStartParams`; a game sent without `gamePrefs` plays under the
+ * global preferences). Its starting moves are the moves set up before it
+ * (`setupPlies`): on the board and in the game's record, but not the
+ * player's, so nothing that asks whether the game has been played counts
+ * them (`playedPlies`). A game picked up
  * from the history comes as `resume`, the saved game's id, and everything
  * else is read from the device, so the game continues from the position,
  * the operation record and the settings it was left with.
@@ -179,32 +192,34 @@ export default function AiGameSession() {
     playerColor?: string;
     skillLevel?: string;
     gamePrefs?: string;
-    startingFen?: string;
+    fen?: string;
+    moves?: string;
     resume?: string;
   }>();
   const { close } = useCloseSession("/play");
 
   // Built once: a new game's id must not change between renders.
-  const [setup, setSetup] = useState<GameSetup | null>(() =>
-    params.resume
-      ? null
-      : {
-          gameId: Crypto.randomUUID(),
-          playerColor: parseEnumParam<Side>(params.playerColor, SIDES, "white"),
-          skillLevel: skillLevelOf(Number(params.skillLevel)),
-          // A deep link can carry anything; a FEN chess.js rejects starts
-          // from the standard position instead.
-          startingFen:
-            params.startingFen && validateFen(params.startingFen)
-              ? params.startingFen
-              : undefined,
-          moves: [],
-          operationLogs: [],
-          gamePrefs: decodeGamePrefsParam(params.gamePrefs),
-          resumed: false,
-          playSettingsLog: [],
-        },
-  );
+  const [setup, setSetup] = useState<GameSetup | null>(() => {
+    if (params.resume) return null;
+    // A deep link can carry anything. The setup screen has already said so
+    // when it could not read the start, and sent none; a start that still
+    // does not read here begins from the standard position.
+    const decoded = decodeStartParams({ fen: params.fen, moves: params.moves });
+    const start = decoded.ok ? decoded.value : { moves: [] };
+    const setupPlies = setupPliesOf(start);
+    return {
+      gameId: Crypto.randomUUID(),
+      playerColor: parseEnumParam<Side>(params.playerColor, SIDES, "white"),
+      skillLevel: skillLevelOf(Number(params.skillLevel)),
+      ...(start.startingFen ? { startingFen: start.startingFen } : {}),
+      moves: start.moves,
+      ...(setupPlies !== undefined ? { setupPlies } : {}),
+      operationLogs: [],
+      gamePrefs: decodeGamePrefsParam(params.gamePrefs),
+      resumed: false,
+      playSettingsLog: [],
+    };
+  });
 
   const resumeId = params.resume;
   useEffect(() => {
@@ -223,6 +238,7 @@ export default function AiGameSession() {
         skillLevel: skillLevelOf(saved.skillLevel),
         startingFen: saved.startingFen,
         moves: saved.moves as AlgebraicNotation[],
+        setupPlies: saved.setupPlies,
         operationLogs: saved.operationLogs ?? [],
         gamePrefs: pickValidPerGamePreferences(saved.gamePrefs),
         resumed: true,
@@ -305,8 +321,18 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     resetAi: ai.reset,
     startingFen: start.startingFen,
     initialMoves: start.moves,
+    setupPlies: start.setupPlies,
     initialOperationLogs: start.operationLogs,
     initialOperationTotals: start.operationTotals,
+  });
+  // Half-moves played in this game, the ones set up before it left out.
+  // Every question of whether the game has been played yet (the sign-up
+  // offer, recall, the position check, review, publishing, the finish
+  // sheet's move count) reads this one count, never `game.moves.length`: a
+  // game begun from an opening and resigned at once was never played.
+  const played = playedPlies({
+    moves: game.moves,
+    setupPlies: start.setupPlies,
   });
 
   // What the 1kyu / 1dan requirements grade (`buildRankEvidence`): the
@@ -602,7 +628,8 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // The game is written to the device after every move, so leaving the
   // screen (or losing the app) never loses it: the history lists it as in
   // progress and opens it again here. A game with no move yet is not worth a
-  // row, so saving starts with the first one; a resumed game is already on
+  // row, so saving starts with the first one played (moves set up before
+  // the game are not one); a resumed game is already on
   // the device, so it is written again only once it changes
   // (`differsFromStart`). Once written, it is written on every change, even
   // back to where it started.
@@ -632,6 +659,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           moves: start.moves,
           prefsKey: startPrefsKey,
           recordKey: startRecordKey,
+          resumed: start.resumed,
         },
         {
           moves: game.moves,
@@ -657,6 +685,9 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       ...(game.playerResult ? { result: game.playerResult } : {}),
       moves: [...game.moves],
       startingFen: start.startingFen,
+      ...(start.setupPlies !== undefined
+        ? { setupPlies: start.setupPlies }
+        : {}),
       operationLogs: game.operationLogs,
       gamePrefs: perGamePrefs,
       ...(playSettings ? { playSettings } : {}),
@@ -679,6 +710,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     playerColor,
     skillLevel,
     start.startingFen,
+    start.setupPlies,
     start.moves,
     start.resumed,
     startPrefsKey,
@@ -778,6 +810,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             playSettingsLog,
             operationTotals: game.operationTotals,
             startingFen: start.startingFen,
+            setupPlies: start.setupPlies,
           })
         : undefined,
     [
@@ -788,6 +821,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       playSettingsLog,
       game.operationTotals,
       start.startingFen,
+      start.setupPlies,
     ],
   );
 
@@ -854,7 +888,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // counted it for Exp. A game ended before any move has nothing to count.
   // A player who already went to sign-up from the finish sheet's rank pitch
   // has been asked about this game, so leaving it asks nothing more.
-  useArmSignUpOffer("game", finished && game.moves.length > 0 && !signUpTaken);
+  useArmSignUpOffer("game", finished && played > 0 && !signUpTaken);
 
   const grant = useAiGameExpGrant({
     gameId,
@@ -927,8 +961,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // the moves do. Neither opens while the engine is thinking (leaving would
   // drop the pending reply) or before the first move (there is nothing to
   // recreate yet).
-  const practiceLocked =
-    game.moves.length === 0 || game.isAiThinking || ai.isLoading;
+  const practiceLocked = played === 0 || game.isAiThinking || ai.isLoading;
 
   // "Recreate this position": an instant position-memory problem over the
   // live position, recreated straight away since the memorising happened
@@ -944,7 +977,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     });
   };
   const positionCheckAction =
-    game.moves.length > 0 && !finished ? (
+    played > 0 && !finished ? (
       <Button
         title={t("aiGame.session.positionCheck")}
         icon="grid-outline"
@@ -1210,22 +1243,18 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
           termination={game.termination}
           playerColor={playerColor}
           skillLevel={skillLevel}
-          moveCount={game.moves.length}
+          moveCount={played}
           earnedExp={grant?.exp?.earnedExp}
-          // A game with no move is never saved (`differsFromStart`), so
-          // there is no page to review.
-          onReview={game.moves.length > 0 ? reviewGame : undefined}
+          // A game with no move played is never saved (`differsFromStart`),
+          // so there is no page to review.
+          onReview={played > 0 ? reviewGame : undefined}
           onRecall={
-            game.moves.length > 0
+            played > 0
               ? () => openRecall(() => setFinishSheetOpen(false))
               : undefined
           }
-          // No move: never saved, nothing to publish.
-          onPublish={
-            game.moves.length > 0 && canReachPublishing
-              ? openPublish
-              : undefined
-          }
+          // No move played: never saved, nothing to publish.
+          onPublish={played > 0 && canReachPublishing ? openPublish : undefined}
           guestPromotion={
             guestPromotionRank
               ? { rank: guestPromotionRank, onSignUp: openSignUp }

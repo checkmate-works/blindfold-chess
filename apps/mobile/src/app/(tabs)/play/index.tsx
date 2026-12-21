@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -11,12 +12,14 @@ import {
   SkeletonListRow,
   TabScrollView,
 } from "../../../components";
+import { OtherStartsSheet } from "../../../features/ai-game/components/OtherStartsSheet";
 import { GameRow } from "../../../features/game-history/GameRow";
 import { PublishNudge } from "../../../features/game-history/PublishNudge";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { ModerationSnackbar } from "../../../features/moderation";
 import { SharedGamesList } from "../../../features/shared-games/SharedGamesList";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
+import { spacing } from "../../../theme";
 
 /** Rows of recent games shown before "see all". */
 const RECENT_COUNT = 5;
@@ -43,7 +46,12 @@ type PlaySide = (typeof PLAY_SIDES)[number];
  * "Start a game" is the same button in the same place on both sides, at
  * the top under nothing that loads: below the list it would sit under a
  * long list on one side and a few rows on the other. It is
- * drawn from the first frame, so it never moves.
+ * drawn from the first frame, so it never moves. Right under it, a quiet
+ * text button, "Other ways to start", opens a sheet (`OtherStartsSheet`) of
+ * the starts that do not begin from the standard position: a choice most
+ * games never use, so it stays one line and leaves the standard game one
+ * tap away. It is not stopped when the device's game limit is reached: the
+ * setup screen every start ends on stops the game and says why.
  *
  * Without accounts in the build (no backend), there are no published games
  * to show: the switch is left out and the tab is the player's own games.
@@ -53,6 +61,7 @@ export default function PlayTab() {
   const router = useRouter();
   const auth = useAuth();
   const [side, setSide] = useState<PlaySide>("mine");
+  const [otherStartsOpen, setOtherStartsOpen] = useState(false);
   const showsSwitch = auth.status !== "unavailable";
   const shown = showsSwitch ? side : "mine";
 
@@ -62,13 +71,24 @@ export default function PlayTab() {
   return (
     <>
       <TabScrollView>
-        <Button
-          title={t("aiGame.setup.startGame")}
-          onPress={() => router.push("/play/ai-game")}
-          size="lg"
-          fullWidth
-          testID="play-start-game"
-        />
+        {/* One block, so the quiet button sits right under the one it is an
+          alternative to rather than a section's gap away. */}
+        <View style={styles.starts}>
+          <Button
+            title={t("aiGame.setup.startGame")}
+            onPress={() => router.push("/play/ai-game")}
+            size="lg"
+            fullWidth
+            testID="play-start-game"
+          />
+          <Button
+            title={t("aiGame.starts.otherStarts")}
+            variant="ghost"
+            onPress={() => setOtherStartsOpen(true)}
+            fullWidth
+            testID="play-other-starts"
+          />
+        </View>
 
         {showsSwitch ? (
           <SegmentedControl
@@ -87,6 +107,10 @@ export default function PlayTab() {
       </TabScrollView>
       <ScreenNoticeSnackbar />
       <ModerationSnackbar />
+      <OtherStartsSheet
+        visible={otherStartsOpen}
+        onClose={() => setOtherStartsOpen(false)}
+      />
     </>
   );
 }
@@ -134,3 +158,9 @@ function OwnGames() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  starts: {
+    gap: spacing.xs,
+  },
+});

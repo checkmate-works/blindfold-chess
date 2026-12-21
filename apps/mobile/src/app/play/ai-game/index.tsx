@@ -1,11 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import {
-  isBlackToMoveFromFen,
-  validateFen,
-} from "@blindfold-chess/features/chess-core";
 import type { Side } from "@blindfold-chess/types";
 import {
   gameRankGoal,
@@ -17,6 +13,7 @@ import {
 } from "@blindfold-chess/features/game-preferences";
 
 import {
+  FormError,
   ListIcon,
   ListRow,
   ListSection,
@@ -37,6 +34,10 @@ import {
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { encodeGamePrefsParam } from "../../../features/ai-game/lib/game-prefs-param";
 import { playSettingsOf } from "../../../features/ai-game/lib/rank-evidence";
+import {
+  encodeStartParams,
+  setupStartOf,
+} from "../../../features/ai-game/lib/start-params";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { spacing } from "../../../theme";
 
@@ -51,15 +52,31 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * Setting up a game against the engine: the player's colour, the engine's
  * strength, and how blind the game is played.
  *
- * A game starts from the standard position, except one opened from a
- * guide's link card with `fen` (the web's `/games/new/position?fen=`): it
- * starts from that position, shown first, and the player takes the side to
- * move unless they pick the other. That colour is this game's only and is
- * not written to the saved settings. Setting up a position by hand, an
- * opening or a PGN stays on the web.
+ * A game starts from the standard position, except one opened with a start
+ * in its route params (`fen`, `moves`: `decodeStartParams`), sent by a
+ * guide's link card or by one of the other ways to start (a position set up
+ * by hand, an opening, a PGN). Those three are not offered here: they are
+ * reached from the play tab's "other ways to start", whose sheet leads to a
+ * screen for each, and that screen opens this one with the start it chose.
+ * They were once placed at the top of this screen (2026-11), where choices
+ * most games never use pushed the settings every game needs down the
+ * screen; so they stay off it, and the standard game is one tap to start.
  *
- * Every way into a new game passes through here (the play tab, a guide's
- * link card, a finished game's Play Again), so this is where the device's
+ * Only a game given a start shows the "starting position" section, so the
+ * standard game's screen is exactly as it was: the position the game will
+ * be played from (after the given moves, if any, with how many were played),
+ * shown first. The player takes the side to move there, or the side the
+ * route's `color` names (an opening is chosen for one side), unless they
+ * pick the other; that colour is this game's only and is not written to the
+ * saved settings. A start the params do not make (a deep link's FEN chess.js
+ * rejects, a move that is not legal) opens the standard game and says so in
+ * one line, rather than quietly starting a game the player did not ask for.
+ * The rank sheet is told the start too: 1dan asks for a win from the
+ * standard start with nothing set up, and the sheet says so when it is not.
+ *
+ * Every way into a new game passes through here (the play tab and its
+ * other ways to start, a guide's link card, a finished game's Play Again),
+ * so this is where the device's
  * game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
  * the screen opens on a row into the saved games, where one is deleted.
  * Resuming a saved game does not come here and is never stopped.
@@ -76,13 +93,26 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
 export default function AiGameSetup() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ fen?: string }>();
-  const startingFen =
-    params.fen && validateFen(params.fen) ? params.fen : undefined;
+  const params = useLocalSearchParams<{
+    fen?: string;
+    moves?: string;
+    color?: string;
+  }>();
+  const { start, unreadable, positionFen, setupPlies, ...given } = useMemo(
+    () =>
+      setupStartOf({
+        fen: params.fen,
+        moves: params.moves,
+        color: params.color,
+      }),
+    [params.fen, params.moves, params.color],
+  );
+  const startingFen = start.startingFen;
   const { settings, isLoaded, updateSettings } = useGameSettings();
-  // A position's game starts with the player on the side to move.
-  const [positionColor, setPositionColor] = useState<Side | null>(() =>
-    startingFen ? sideToMove(startingFen) : null,
+  // A given start's colour is this game's only: changing it here is not
+  // written to the saved settings.
+  const [positionColor, setPositionColor] = useState<Side | null>(
+    () => given.positionColor ?? null,
   );
   const playerColor = positionColor ?? settings.playerColor;
   const { preferences, isLoaded: preferencesLoaded } = useGamePreferences();
@@ -114,6 +144,7 @@ export default function AiGameSetup() {
     signedIn &&
     goalSettingsMet(rankGoal.requirement, playSettingsOf(gamePrefs), {
       startingFen,
+      setupPlies,
     });
 
   const handleStart = () => {
@@ -123,7 +154,7 @@ export default function AiGameSetup() {
         playerColor,
         skillLevel: settings.skillLevel.toString(),
         gamePrefs: encodeGamePrefsParam(gamePrefs),
-        ...(startingFen ? { startingFen } : {}),
+        ...encodeStartParams(start),
       },
     });
   };
@@ -171,11 +202,24 @@ export default function AiGameSetup() {
             />
           </ListSection>
         )}
-        {startingFen && (
-          <ListSection title={t("aiGame.setup.startingPosition")}>
+        {unreadable && (
+          <FormError
+            message={t("aiGame.setup.startUnreadable")}
+            testID="start-unreadable"
+          />
+        )}
+        {positionFen && (
+          <ListSection
+            title={t("aiGame.setup.startingPosition")}
+            footer={
+              setupPlies
+                ? t("aiGame.setup.setupPlies", { count: setupPlies })
+                : undefined
+            }
+          >
             <View style={styles.startBoard} testID="starting-position">
               <FenBoard
-                fen={startingFen}
+                fen={positionFen}
                 flipped={playerColor === "black"}
                 maxSize={280}
                 horizontalInset={START_BOARD_INSET}
@@ -187,7 +231,7 @@ export default function AiGameSetup() {
           playerColor={playerColor}
           skillLevel={settings.skillLevel}
           onUpdatePlayerColor={(color) =>
-            startingFen
+            positionFen
               ? setPositionColor(color)
               : updateSettings({ playerColor: color })
           }
@@ -196,7 +240,7 @@ export default function AiGameSetup() {
         <GameSettingsSection
           preferences={gamePrefs}
           playerColor={playerColor}
-          startingFen={startingFen}
+          startingFen={positionFen}
           onChange={changeGamePrefs}
         />
       </View>
@@ -207,16 +251,13 @@ export default function AiGameSetup() {
           goal={rankGoal}
           preferences={gamePrefs}
           startingFen={startingFen}
+          setupPlies={setupPlies}
           signedIn={signedIn}
           onApply={changeGamePrefs}
         />
       )}
     </PracticeSetupScreen>
   );
-}
-
-function sideToMove(fen: string): Side {
-  return isBlackToMoveFromFen(fen) ? "black" : "white";
 }
 
 const styles = StyleSheet.create({

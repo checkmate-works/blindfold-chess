@@ -595,10 +595,72 @@
       },
       "preview": "Vista Previa",
       "startingPosition": "Posición Inicial",
+      "setupPlies_one": "Desde la posición tras {{count}} media jugada",
+      "setupPlies_other": "Desde la posición tras {{count}} medias jugadas",
+      "startUnreadable": "No se pudo leer la posición inicial que abriste, así que la partida empieza desde la posición estándar.",
       "display": "Durante la partida",
       "engineHelp": {
         "title": "El motor de ajedrez de la IA",
         "body": "El rival de IA es Stockfish 17.1 (versión Lite de un solo hilo), un motor de ajedrez de código abierto. Se ejecuta en este dispositivo."
+      }
+    },
+    "starts": {
+      "otherStarts": "Otras formas de empezar",
+      "position": {
+        "title": "Desde una posición",
+        "description": "Juega desde una posición que coloques en el tablero",
+        "sideToMove": "Turno de",
+        "details": "Configuración avanzada",
+        "castling": "Derechos de enroque",
+        "whiteKingside": "Blancas O-O (flanco de rey)",
+        "whiteQueenside": "Blancas O-O-O (flanco de dama)",
+        "blackKingside": "Negras O-O (flanco de rey)",
+        "blackQueenside": "Negras O-O-O (flanco de dama)",
+        "enPassant": "Casilla objetivo de captura al paso",
+        "none": "Ninguna",
+        "fenLabel": "Pegar un FEN",
+        "fenHint": "Coloca el tablero, el turno y la configuración avanzada según el FEN.",
+        "fenApply": "Colocar en el tablero",
+        "fenUnreadable": "No se pudo leer este FEN. Revisa la colocación de las piezas.",
+        "positionValid": "Posición válida",
+        "errors": {
+          "positionEmpty": "Coloca al menos una pieza en el tablero",
+          "positionInvalid": "Posición inválida (ej., cada bando debe tener exactamente un rey)",
+          "positionAlreadyCheckmate": "Esta posición ya es jaque mate — la partida terminaría inmediatamente",
+          "positionAlreadyStalemate": "Esta posición ya es ahogado — la partida terminaría inmediatamente",
+          "positionInsufficientMaterial": "Material insuficiente para continuar — la partida sería tablas inmediatamente",
+          "positionCheckCorrected": {
+            "white": "El bando en jaque debe mover primero — cambia el turno a las blancas",
+            "black": "El bando en jaque debe mover primero — cambia el turno a las negras"
+          }
+        }
+      },
+      "opening": {
+        "title": "Desde una apertura",
+        "description": "Juega desde las jugadas de una apertura conocida",
+        "search": "Buscar por nombre o código ECO",
+        "noResults": "Ninguna apertura coincide con la búsqueda."
+      },
+      "pgn": {
+        "title": "Desde un PGN",
+        "description": "Juega desde el final de una partida que pegues",
+        "footer": "La partida empieza en la posición tras la última jugada. Para empezar antes, borra las jugadas posteriores.",
+        "summary": {
+          "white_one": "Se leyó {{count}} media jugada. Juegan las blancas.",
+          "white_other": "Se leyeron {{count}} medias jugadas. Juegan las blancas.",
+          "black_one": "Se leyó {{count}} media jugada. Juegan las negras.",
+          "black_other": "Se leyeron {{count}} medias jugadas. Juegan las negras."
+        },
+        "positionOnly": {
+          "white": "Empieza desde la posición del PGN. Juegan las blancas.",
+          "black": "Empieza desde la posición del PGN. Juegan las negras."
+        },
+        "diagnosis": {
+          "illegalMove": "No se puede jugar {{san}} en la jugada {{moveNumber}}, ply {{ply}}",
+          "illegalMoveUnlocated": "\"{{san}}\" es un movimiento inválido",
+          "noMoves": "Este PGN no contiene jugadas.",
+          "unreadable": "No se pudo leer este PGN. Revisa la notación."
+        }
       }
     },
     "eloHelp": {

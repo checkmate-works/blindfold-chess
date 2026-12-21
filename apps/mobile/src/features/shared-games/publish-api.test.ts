@@ -61,6 +61,13 @@ describe("which games may be published", () => {
     expect(canPublishGame(game({ moves: [] }))).toBe(false);
     expect(canPublishGame(game({ sharedGameId: "s1" }))).toBe(false);
   });
+
+  it("does not offer a game whose only moves were set up before it began", () => {
+    expect(canPublishGame(game({ setupPlies: 2 }))).toBe(false);
+    expect(
+      canPublishGame(game({ moves: ["e4", "e5", "Nf3"], setupPlies: 2 })),
+    ).toBe(true);
+  });
 });
 
 describe("sharedGameTextProblem", () => {
@@ -126,6 +133,16 @@ describe("publishRequestOf", () => {
 
   it("is null for a game in progress", () => {
     expect(publishRequestOf(game({ result: undefined }), text)).toBeNull();
+  });
+
+  it("sends the moves set up before the game, and is null when none was played after them", () => {
+    expect(
+      publishRequestOf(
+        game({ moves: ["e4", "e5", "Nf3"], setupPlies: 2 }),
+        text,
+      ),
+    ).toMatchObject({ moves: ["e4", "e5", "Nf3"], setupPlies: 2 });
+    expect(publishRequestOf(game({ setupPlies: 2 }), text)).toBeNull();
   });
 });
 

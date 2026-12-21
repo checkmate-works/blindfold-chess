@@ -73,9 +73,17 @@ export async function GET(request: Request) {
  * `invalid_input`.
  *
  * The app plays Stockfish only, so an `engine` of any other kind is 422
- * `invalid_engine`. The app keeps
- * no seeded setup prefix and no archive of undone moves, so `setupPlies` and
- * `undoneLogs` are never passed on, whatever the body holds.
+ * `invalid_engine`.
+ *
+ * `setupPlies` is passed on, as the web's publish does: a game the app
+ * started from an opening or a pasted PGN begins with moves the player did
+ * not play, and the published game must keep saying how many, or its review
+ * would count them as the player's. The route does not check the value
+ * itself: the shared core keeps only an integer from 1 to `moves.length` and
+ * reads anything else as no setup prefix, without an error, so the web and
+ * the app cannot disagree on it. A value that is not a number is passed as
+ * null (no prefix). The app keeps no archive of undone moves, so `undoneLogs`
+ * is never passed on, whatever the body holds.
  *
  * Rate limited per member with the web's per-IP publish budget. Once the
  * response is out, the new game's title and description are sent to the
@@ -122,7 +130,8 @@ function publishRefusalStatus(error: string): 403 | 422 {
 /**
  * The request as the shared publish core reads it, or null for an engine
  * that is not Stockfish. The remaining fields go through unchecked: the core
- * validates every one of them.
+ * validates every one of them (`setupPlies` only has a non-number turned into
+ * null, so that the input never carries a value of the wrong type).
  */
 function toPublishGameInput(
   body: Partial<Record<keyof MobilePublishGameRequest, unknown>>
@@ -134,6 +143,7 @@ function toPublishGameInput(
     description: body.description,
     moves: body.moves,
     startingFen: body.startingFen,
+    setupPlies: typeof body.setupPlies === 'number' ? body.setupPlies : null,
     playerColor: body.playerColor,
     engineConfig: { kind: 'stockfish', skillLevel: engine.skillLevel },
     result: body.result,

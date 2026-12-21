@@ -14,6 +14,7 @@ import type {
 } from "@blindfold-chess/features/game-record";
 import { useMoveOperationTracker } from "@blindfold-chess/features/game-record/client";
 
+import { playedPlies } from "../lib/start-params";
 import type { GameStatus, PlayerResult, SkillLevel } from "../lib/types";
 import {
   moveRejectedHaptics,
@@ -49,6 +50,12 @@ type UseGameSessionProps = {
    * sees the whole game. Read once on mount, like any initial state.
    */
   initialMoves?: AlgebraicNotation[];
+  /**
+   * How many leading `moves` were on the board before the game began (an
+   * opening's line, a PGN's moves) rather than played in it. Undo never
+   * reaches into them. Absent for a game with none.
+   */
+  setupPlies?: number;
   /** The operation logs of a game being resumed. Read once on mount. */
   initialOperationLogs?: MoveOperationLog[];
   /**
@@ -78,6 +85,7 @@ export function useGameSession({
   resetAi,
   startingFen,
   initialMoves,
+  setupPlies,
   initialOperationLogs,
   initialOperationTotals,
 }: UseGameSessionProps) {
@@ -245,12 +253,16 @@ export function useGameSession({
   }, [resetAi]);
 
   // Undo takes back the player's last move and the reply to it, so it is
-  // offered on the player's turn only, once both exist.
+  // offered on the player's turn only, once both were played in this game.
+  // Moves set up before the game began (`setupPlies`) are not the player's
+  // to take back: counting them would let undo walk a game started from an
+  // opening back into the opening's own line. So only the played plies
+  // count, and undo needs two of them.
   const canUndo =
     gameStatus === "in_progress" &&
     isPlayerTurn &&
     !isAiThinking &&
-    moves.length >= UNDO_PLIES;
+    playedPlies({ moves, setupPlies }) >= UNDO_PLIES;
 
   const undo = useCallback(() => {
     if (!canUndo) return;

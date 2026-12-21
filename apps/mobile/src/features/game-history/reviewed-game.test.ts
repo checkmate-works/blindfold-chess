@@ -58,6 +58,19 @@ describe("reviewedGameOfSaved", () => {
     expect(reviewed.playedAt).toBe("2026-11-30T08:00:00.000Z");
     expect(reviewed.playerColor).toBe("black");
   });
+
+  it("carries the moves set up before the game, so each log lands on its own move", () => {
+    const game: SavedGame = {
+      id: "g2",
+      finishedAt: "2026-11-30T08:00:00.000Z",
+      playerColor: "white",
+      skillLevel: 3,
+      moves: ["e4", "e5", "Nf3"],
+      setupPlies: 2,
+      operationLogs: [],
+    };
+    expect(reviewedGameOfSaved(game).setupPlies).toBe(2);
+  });
 });
 
 describe("reviewedGameOfShared", () => {

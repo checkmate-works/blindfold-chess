@@ -130,6 +130,20 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {moduleSetupScreens(t, ALL_MODULE_ROUTES)}
+        {/* The play tab's other ways to start, each opening the AI-game
+          setup with the start it chose. */}
+        <Stack.Screen
+          name="play/ai-game/position"
+          options={{ title: t("aiGame.starts.position.title") }}
+        />
+        <Stack.Screen
+          name="play/ai-game/opening"
+          options={{ title: t("aiGame.starts.opening.title") }}
+        />
+        <Stack.Screen
+          name="play/ai-game/pgn"
+          options={{ title: t("aiGame.starts.pgn.title") }}
+        />
         <Stack.Screen
           name="play/games/index"
           options={{ title: t("gameHistory.title") }}

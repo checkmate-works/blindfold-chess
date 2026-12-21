@@ -35,8 +35,7 @@ export type ReviewedGame = {
   /**
    * How many leading `moves` were set up rather than played: an opening line
    * or a pasted PGN the game started from. `operationLogs` has no entry for
-   * them, so the per-move records start after them. Absent (none) for a game
-   * on the device, which always starts from its first move.
+   * them, so the per-move records start after them. Absent for none.
    */
   setupPlies?: number;
   playerColor: Side;
@@ -62,6 +61,7 @@ export function reviewedGameOfSaved(game: SavedGame): ReviewedGame {
   return {
     moves: game.moves,
     startingFen: game.startingFen,
+    ...(game.setupPlies !== undefined ? { setupPlies: game.setupPlies } : {}),
     playerColor: game.playerColor,
     result: game.result,
     operationLogs: game.operationLogs,

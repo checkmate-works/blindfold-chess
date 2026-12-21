@@ -91,6 +91,7 @@ describe('POST /api/mobile/v1/games/shared', () => {
         description: 'A short note',
         moves: ['e4', 'e5'],
         startingFen: null,
+        setupPlies: null,
         playerColor: 'white',
         engineConfig: { kind: 'stockfish', skillLevel: 5 },
         result: 'win',
@@ -111,12 +112,40 @@ describe('POST /api/mobile/v1/games/shared', () => {
     expect(checkGameTextNow).toHaveBeenCalledWith(GAME_ID);
   });
 
-  it('never passes on a setup prefix or undone moves, which the app does not keep', async () => {
-    await post({ ...BODY, setupPlies: 2, undoneLogs: [{ san: 'e4' }] });
+  const publishedInput = () =>
+    (publishGameForAuthor.mock.calls[0]![0] as { input: Record<string, unknown> }).input;
 
-    const { input } = publishGameForAuthor.mock.calls[0]![0] as { input: object };
-    expect(input).not.toHaveProperty('setupPlies');
-    expect(input).not.toHaveProperty('undoneLogs');
+  it('passes on how many leading moves were set up before the game (an opening, a PGN)', async () => {
+    await post({ ...BODY, setupPlies: 2 });
+
+    expect(publishedInput().setupPlies).toBe(2);
+  });
+
+  it('leaves an out-of-range setup prefix to the shared core, which drops it without an error', async () => {
+    await post({ ...BODY, setupPlies: 5 });
+
+    expect(publishedInput().setupPlies).toBe(5);
+  });
+
+  it.each(['2', true, { plies: 2 }, null])(
+    'passes a setup prefix that is not a number (%o) as none',
+    async (setupPlies) => {
+      await post({ ...BODY, setupPlies });
+
+      expect(publishedInput().setupPlies).toBeNull();
+    }
+  );
+
+  it('passes no setup prefix when the request leaves it out', async () => {
+    await post(BODY);
+
+    expect(publishedInput().setupPlies).toBeNull();
+  });
+
+  it('never passes on undone moves, which the app does not keep', async () => {
+    await post({ ...BODY, undoneLogs: [{ san: 'e4' }] });
+
+    expect(publishedInput()).not.toHaveProperty('undoneLogs');
   });
 
   it('answers the guard’s response for a request it refuses', async () => {

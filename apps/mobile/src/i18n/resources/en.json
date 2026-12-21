@@ -595,10 +595,72 @@
       },
       "preview": "Preview",
       "startingPosition": "Starting Position",
+      "setupPlies_one": "From the position after {{count}} half-move",
+      "setupPlies_other": "From the position after {{count}} half-moves",
+      "startUnreadable": "Couldn't read the starting position you opened, so this game starts from the standard position.",
       "display": "During the game",
       "engineHelp": {
         "title": "The AI's chess engine",
         "body": "The AI opponent is Stockfish 17.1 (Lite single-threaded version), an open-source chess engine. It runs on this device."
+      }
+    },
+    "starts": {
+      "otherStarts": "Other ways to start",
+      "position": {
+        "title": "From a position",
+        "description": "Play on from a position you set up on a board",
+        "sideToMove": "Side to move",
+        "details": "Advanced settings",
+        "castling": "Castling rights",
+        "whiteKingside": "White O-O (kingside)",
+        "whiteQueenside": "White O-O-O (queenside)",
+        "blackKingside": "Black O-O (kingside)",
+        "blackQueenside": "Black O-O-O (queenside)",
+        "enPassant": "En passant target square",
+        "none": "None",
+        "fenLabel": "Paste a FEN",
+        "fenHint": "Sets the board, the side to move and the advanced settings from the FEN.",
+        "fenApply": "Set up the board",
+        "fenUnreadable": "This FEN could not be read. Check the piece placement.",
+        "positionValid": "Valid position",
+        "errors": {
+          "positionEmpty": "Place at least one piece on the board",
+          "positionInvalid": "Invalid position (e.g., each side must have exactly one king)",
+          "positionAlreadyCheckmate": "This position is already checkmate — the game would end immediately",
+          "positionAlreadyStalemate": "This position is already stalemate — the game would end immediately",
+          "positionInsufficientMaterial": "Insufficient material to continue — the game would be an immediate draw",
+          "positionCheckCorrected": {
+            "white": "The checked side must move first — set the side to move to White",
+            "black": "The checked side must move first — set the side to move to Black"
+          }
+        }
+      },
+      "opening": {
+        "title": "From an opening",
+        "description": "Play on from a named opening's moves",
+        "search": "Search by name or ECO code",
+        "noResults": "No openings match your search."
+      },
+      "pgn": {
+        "title": "From a PGN",
+        "description": "Play on from the end of a game you paste",
+        "footer": "The game starts from the position after the last move. To start earlier, delete the moves after that point.",
+        "summary": {
+          "white_one": "{{count}} half-move read. White to move.",
+          "white_other": "{{count}} half-moves read. White to move.",
+          "black_one": "{{count}} half-move read. Black to move.",
+          "black_other": "{{count}} half-moves read. Black to move."
+        },
+        "positionOnly": {
+          "white": "Starts from the PGN's position. White to move.",
+          "black": "Starts from the PGN's position. Black to move."
+        },
+        "diagnosis": {
+          "illegalMove": "Can't play {{san}} at move {{moveNumber}}, ply {{ply}}",
+          "illegalMoveUnlocated": "\"{{san}}\" is an invalid move",
+          "noMoves": "This PGN has no moves.",
+          "unreadable": "This PGN could not be read. Check the notation."
+        }
       }
     },
     "eloHelp": {

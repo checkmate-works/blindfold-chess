@@ -12,6 +12,7 @@ import {
   type MobileApiInit,
 } from "../../auth/api-client";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import { playedPlies } from "../ai-game/lib/start-params";
 import {
   clearGamePublished,
   loadSavedGames,
@@ -69,13 +70,15 @@ export function sharedGameTextProblem(
 
 /**
  * Whether `game` may be offered for publishing: finished, with at least one
- * move, and not published already. A game in progress could still change
- * after it is shown to others, and a game with no move has nothing to show.
+ * move played in it, and not published already. A game in progress could
+ * still change after it is shown to others, and a game with no move played
+ * has nothing to show: one started from an opening and resigned at once
+ * holds only the opening's moves, which nobody played (`playedPlies`).
  */
 export function canPublishGame(game: SavedGame): boolean {
   return (
     game.result !== undefined &&
-    game.moves.length > 0 &&
+    playedPlies(game) > 0 &&
     game.sharedGameId === undefined
   );
 }
@@ -84,7 +87,11 @@ export function canPublishGame(game: SavedGame): boolean {
  * The request that publishes `game` with `text`. The game's records
  * (`operationLogs`, `operationTotals`, `playSettings`, `playSettingsLog`) go
  * as kept: the server validates them and grades a published win for the
- * 1kyu / 1dan game requirements from them, as it does a reported one. Null
+ * 1kyu / 1dan game requirements from them, as it does a reported one. So do
+ * the moves set up before the game began (`setupPlies`), sent only when
+ * there were any, as the web's publication sends them: the server needs them
+ * to put each operation log on its own move, and to refuse a rank to a game
+ * that did not start from the first move. Null
  * for a game {@link canPublishGame} would not offer, whose result the request
  * could not carry.
  */
@@ -92,13 +99,14 @@ export function publishRequestOf(
   game: SavedGame,
   text: SharedGameText,
 ): MobilePublishGameRequest | null {
-  if (game.result === undefined || game.moves.length === 0) return null;
+  if (game.result === undefined || playedPlies(game) === 0) return null;
   const description = text.description.trim();
   return {
     title: text.title.trim(),
     ...(description ? { description } : {}),
     moves: game.moves,
     ...(game.startingFen ? { startingFen: game.startingFen } : {}),
+    ...(game.setupPlies ? { setupPlies: game.setupPlies } : {}),
     playerColor: game.playerColor,
     result: game.result,
     engine: { kind: "stockfish", skillLevel: game.skillLevel },

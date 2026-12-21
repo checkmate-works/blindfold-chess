@@ -79,6 +79,7 @@ describe("buildRankEvidence", () => {
     playSettingsLog: [],
     operationTotals: TOTALS,
     startingFen: undefined,
+    setupPlies: undefined,
   };
 
   it("reports a win with what the server grades", () => {
@@ -121,6 +122,14 @@ describe("buildRankEvidence", () => {
     expect(graded(evidence)).toEqual(["game:win"]);
   });
 
+  it("reports the moves set up before the game, which keep it from 1dan", () => {
+    const evidence = buildRankEvidence({ ...win, setupPlies: 6 });
+    expect(evidence?.setupPlies).toBe(6);
+    // The whole game's length, set-up moves included, as the log counts.
+    expect(evidence?.moveCount).toBe(40);
+    expect(graded(evidence)).toEqual(["game:win"]);
+  });
+
   it("keeps a reveal that an undo carried past the game's end", () => {
     const evidence = buildRankEvidence({
       ...win,
@@ -153,6 +162,7 @@ describe("the signed-out pitch over the same evidence", () => {
     playSettingsLog: [],
     operationTotals: TOTALS,
     startingFen: undefined,
+    setupPlies: undefined,
   };
   const pitched = (evidence: ReturnType<typeof buildRankEvidence>) =>
     gameWinQualification({ ...evidence!, operationLogs: null });

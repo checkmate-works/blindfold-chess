@@ -44,6 +44,17 @@ export type SavedGame = {
   /** SAN moves from the start position (or `startingFen`). */
   moves: string[];
   startingFen?: string;
+  /**
+   * How many leading `moves` were on the board before the game began (an
+   * opening's line, a PGN's moves) rather than played in it: a whole number
+   * from 1 up to `moves.length`, absent when there were none. The player
+   * played none of them, so `operationLogs` holds no log for them, and the
+   * review places each log on the move after them. Whether the game has
+   * been played at all (`playedPlies`), undo, and the 1kyu / 1dan grading
+   * (a rank asks for the standard start with nothing set up) all read it,
+   * and a publication sends it with the game.
+   */
+  setupPlies?: number;
   /** One log per player move; absent on games saved before it was kept. */
   operationLogs?: MoveOperationLog[];
   /**
@@ -214,6 +225,21 @@ function withCheckedCreatedAt(game: SavedGame): SavedGame {
   return typeof createdAt === "string" ? { ...rest, createdAt } : rest;
 }
 
+/**
+ * Drops a `setupPlies` that is not a whole number from 1 to the game's move
+ * count, keeping the game: the moves are what is played on, and a count that
+ * cannot be read only costs the review its alignment of the per-move logs.
+ */
+function withCheckedSetupPlies(game: SavedGame): SavedGame {
+  const { setupPlies, ...rest } = game as SavedGame & { setupPlies?: unknown };
+  return typeof setupPlies === "number" &&
+    Number.isInteger(setupPlies) &&
+    setupPlies >= 1 &&
+    setupPlies <= game.moves.length
+    ? { ...rest, setupPlies }
+    : rest;
+}
+
 /** Reads a stored payload, dropping anything that is not a saved game. */
 export function parseSavedGames(raw: string | null): SavedGame[] {
   if (!raw) return [];
@@ -225,6 +251,7 @@ export function parseSavedGames(raw: string | null): SavedGame[] {
           .map(withCheckedRankRecord)
           .map(withCheckedSharedGameId)
           .map(withCheckedCreatedAt)
+          .map(withCheckedSetupPlies)
       : [];
   } catch {
     return [];
