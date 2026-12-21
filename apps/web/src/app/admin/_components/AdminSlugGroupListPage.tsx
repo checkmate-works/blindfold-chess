@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
 
 import { db } from '@/lib/db';
@@ -33,6 +33,16 @@ type AdminSlugGroupListPageConfig = {
    * total from this loader. Slugs missing from the map render 0.
    */
   loadLikeCounts?: (slugs: string[]) => Promise<Map<string, number>>;
+  /**
+   * Narrows the rows before they are grouped by slug, in both the slug count
+   * and the listed page, so the pagination matches what is listed. Without it
+   * every row of `table` is listed.
+   *
+   * `/admin/articles` passes `origin = 'editorial'`: the `articles` table also
+   * holds members' articles, which are not edited here and are listed on
+   * their own page, `/admin/member-articles`.
+   */
+  where?: SQL;
 };
 
 export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfig) {
@@ -46,8 +56,11 @@ export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfi
     const { page } = await pageSearchParamsCache.parse(searchParams);
     const t = await getTranslations({ locale: 'en', namespace: config.translationNamespace });
 
+    const whereClause = config.where ? sql`WHERE ${config.where}` : sql``;
+
     const [countResult] = await db.execute<{ count: number }>(sql`
       SELECT COUNT(DISTINCT ${config.table.slug}) AS count FROM ${config.table}
+      ${whereClause}
     `);
     const totalCount = Number(countResult?.count ?? 0);
 
@@ -65,6 +78,7 @@ export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfi
         ))[1] AS representative_title,
         ${config.loadLikeCounts ? sql`MIN(${config.table.publishedAt})` : sql`NULL`} AS first_published_at
       FROM ${config.table}
+      ${whereClause}
       GROUP BY ${config.table.slug}
       ORDER BY MAX(${config.table.createdAt}) DESC
       LIMIT ${limit}
