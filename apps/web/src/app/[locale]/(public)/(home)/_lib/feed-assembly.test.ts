@@ -25,6 +25,7 @@ const emptyMaps = () => ({
   rankUpdateActorMap: new Map(),
   rankUpdateLikeMetaMap: new Map(),
   memberJoinedMap: new Map(),
+  articleMap: new Map(),
 });
 
 describe('splitFeedPage', () => {
@@ -175,6 +176,27 @@ describe('assembleFeedItems', () => {
       [row({ entityType: 'member_joined', entityId: 'actor-1' })],
       maps()
     );
+    expect(items).toEqual([]);
+  });
+
+  it('joins a member article by its entity id', () => {
+    const items = assembleFeedItems(
+      [row({ id: 'feed-art', entityType: 'article', entityId: 'art-1' })],
+      maps({ articleMap: new Map([['art-1', { slug: 'my-first-article', title: 'Hello' }]]) })
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      id: 'feed-art',
+      entityType: 'article',
+      entityId: 'art-1',
+      data: { slug: 'my-first-article', title: 'Hello' },
+    });
+  });
+
+  it('drops a member article the loader did not return (unpublished, removed or deleted)', () => {
+    // The loader only returns publicly visible member articles, so a state
+    // change after the feed query surfaces here as a missing entry.
+    const items = assembleFeedItems([row({ entityType: 'article', entityId: 'art-gone' })], maps());
     expect(items).toEqual([]);
   });
 
