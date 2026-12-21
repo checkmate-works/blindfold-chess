@@ -14,9 +14,11 @@ import { deleteOwnAccount } from '../_actions/deleteOwnAccount';
 
 type Props = {
   locale: string;
+  /** Whether the member has written any article; the delete-articles choice is offered only then. */
+  hasArticles: boolean;
 };
 
-export function DeleteAccountButton({ locale }: Props) {
+export function DeleteAccountButton({ locale, hasArticles }: Props) {
   const t = useTranslations('deleteAccount');
   const router = useRouter();
   const { signOut } = useAuth();
@@ -84,19 +86,21 @@ export function DeleteAccountButton({ locale }: Props) {
         onConfirm={handleConfirm}
         onCancel={handleCancel}
       >
-        <label className="mt-4 flex items-start gap-2 text-sm text-foreground">
-          <input
-            type="checkbox"
-            className="mt-0.5"
-            checked={deleteArticles}
-            disabled={isDeleting}
-            onChange={(event) => setDeleteArticles(event.target.checked)}
-          />
-          <span className="space-y-0.5">
-            <span className="block">{t('deleteArticlesLabel')}</span>
-            <span className="block text-muted-foreground">{t('deleteArticlesHint')}</span>
-          </span>
-        </label>
+        {hasArticles && (
+          <label className="mt-4 flex items-start gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={deleteArticles}
+              disabled={isDeleting}
+              onChange={(event) => setDeleteArticles(event.target.checked)}
+            />
+            <span className="space-y-0.5">
+              <span className="block">{t('deleteArticlesLabel')}</span>
+              <span className="block text-muted-foreground">{t('deleteArticlesHint')}</span>
+            </span>
+          </label>
+        )}
       </ConfirmationModal>
     </div>
   );

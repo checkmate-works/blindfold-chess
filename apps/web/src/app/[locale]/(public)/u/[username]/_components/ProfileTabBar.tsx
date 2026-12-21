@@ -27,6 +27,12 @@ type Props = {
  * archives. Articles comes last because it was added last: appending keeps
  * every existing tab where returning readers already look for it.
  *
+ * The Articles tab is shown only for a member who has a published article
+ * (or on the articles page itself, so the page never lacks its own tab).
+ * Writing articles is open to a few members only, so on almost every profile
+ * the tab would otherwise read "Articles 0" and lead to a page that can only
+ * be empty, advertising something the reader cannot do.
+ *
  * One row across all five pages is what makes them read as one profile: the
  * timeline used to carry filter chips in the same position instead, so a
  * reader who navigated from it to an archive saw a differently-shaped control
@@ -75,15 +81,19 @@ export function ProfileTabBar({
         </>
       ),
     },
-    {
-      value: 'articles',
-      href: profileArchiveHref(username, 'articles'),
-      label: (
-        <>
-          {labels.articlesTab} <span className="font-normal">{articlesCount}</span>
-        </>
-      ),
-    },
+    ...(articlesCount > 0 || activeTab === 'articles'
+      ? [
+          {
+            value: 'articles',
+            href: profileArchiveHref(username, 'articles'),
+            label: (
+              <>
+                {labels.articlesTab} <span className="font-normal">{articlesCount}</span>
+              </>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return <LinkTabs items={tabItems} activeValue={activeTab} locale={locale} variant="underline" />;
