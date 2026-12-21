@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   clearGamePublished,
+  deleteSavedGames,
   GameLimitReachedError,
   loadSavedGame,
+  loadSavedGames,
   markGamePublished,
+  restoreSavedGames,
   saveGame,
   hasRoomForNewGame,
   MAX_SAVED_GAMES,
@@ -14,6 +18,8 @@ import {
   withGameAdded,
   withGamePublished,
   withGameRestored,
+  withGamesDeleted,
+  withGamesRestored,
   withGameUnpublished,
   type SavedGame,
 } from "./game-history";
@@ -128,6 +134,87 @@ describe("game history", () => {
     expect(() => withGameRestored(games, game("gone"))).toThrow(
       GameLimitReachedError,
     );
+  });
+
+  describe("several games at once", () => {
+    const at = (id: string, hour: number): SavedGame => ({
+      ...game(id),
+      finishedAt: `2026-11-29T${String(hour).padStart(2, "0")}:00:00.000Z`,
+    });
+    const kept = [at("d", 13), at("c", 12), at("b", 10), at("a", 8)];
+    const ids = (games: readonly SavedGame[]) => games.map((g) => g.id);
+
+    it("deletes the named games and passes over an id no longer kept", () => {
+      expect(ids(withGamesDeleted(kept, ["c", "a", "gone"]))).toEqual([
+        "d",
+        "b",
+      ]);
+      expect(withGamesDeleted(kept, [])).toEqual(kept);
+    });
+
+    it("restores every deleted game to its place, in whatever order given", () => {
+      const left = [at("d", 13), at("b", 10)];
+      expect(withGamesRestored(left, [at("c", 12), at("a", 8)])).toEqual(kept);
+      expect(withGamesRestored(left, [at("a", 8), at("c", 12)])).toEqual(kept);
+      expect(withGamesRestored([], kept)).toEqual(kept);
+    });
+
+    it("restores a game still kept without doubling it", () => {
+      expect(withGamesRestored(kept, [at("b", 10)])).toEqual(kept);
+    });
+
+    it("refuses to restore any when there is no room for all", () => {
+      const games = Array.from({ length: MAX_SAVED_GAMES - 1 }, (_, i) =>
+        game(String(i)),
+      );
+      expect(() => withGamesRestored(games, [at("x", 1), at("y", 2)])).toThrow(
+        GameLimitReachedError,
+      );
+    });
+
+    it("deletes and restores them in one write each", async () => {
+      for (const g of [...kept].reverse()) await saveGame(g);
+      const written = vi.mocked(AsyncStorage.setItem);
+      written.mockClear();
+
+      await deleteSavedGames(["d", "b"]);
+      expect(written).toHaveBeenCalledTimes(1);
+      expect(ids(await loadSavedGames())).toEqual(["c", "a"]);
+
+      await restoreSavedGames([at("d", 13), at("b", 10)]);
+      expect(written).toHaveBeenCalledTimes(2);
+      expect(await loadSavedGames()).toEqual(kept);
+    });
+
+    it("deletes none of them when the write fails", async () => {
+      for (const g of [...kept].reverse()) await saveGame(g);
+      vi.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error("full"));
+
+      await expect(deleteSavedGames(["d", "b"])).rejects.toThrow("full");
+      expect(await loadSavedGames()).toEqual(kept);
+    });
+
+    it("restores none of them when the place of one is taken", async () => {
+      for (const g of [...kept].reverse()) await saveGame(g);
+      await deleteSavedGames(["d", "b"]);
+      for (let i = 0; i < MAX_SAVED_GAMES - 3; i++) {
+        await saveGame(at(`new${i}`, 14));
+      }
+      const before = await loadSavedGames();
+
+      await expect(
+        restoreSavedGames([at("d", 13), at("b", 10)]),
+      ).rejects.toThrow(GameLimitReachedError);
+      expect(await loadSavedGames()).toEqual(before);
+    });
+
+    it("keeps a published game's shared id through delete and restore", async () => {
+      const published = { ...at("b", 10), sharedGameId: "s1" };
+      await saveGame(published);
+      await deleteSavedGames(["b"]);
+      await restoreSavedGames([published]);
+      expect(await loadSavedGames()).toEqual([published]);
+    });
   });
 
   it("has room below the limit only", () => {
