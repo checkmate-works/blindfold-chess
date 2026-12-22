@@ -5,7 +5,10 @@ import {
 
 import { matchLanguageTag } from "@blindfold-chess/features/locale";
 import { validateFen } from "@blindfold-chess/features/chess-core";
-import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
+import {
+  decodeFenFromBase64Url,
+  validateFenFormat,
+} from "@blindfold-chess/features/chess-core/fen";
 
 import { guideProblemSessionParams } from "../fen/lib/route-params";
 import { MODULE_HELP_PAGES } from "../help/module-help-pages";
@@ -264,23 +267,4 @@ function hasTutorialHelp(moduleKey: string): boolean {
 function guidePositionMemoryHref(fen: string, seconds?: string): string {
   const params = new URLSearchParams(guideProblemSessionParams([fen], seconds));
   return `/practice/position-memory/session?${params.toString()}`;
-}
-
-/**
- * The FEN in a web instant-problem token: Base64URL without padding, as the
- * web's `encodeFenToBase64Url` writes it. `null` for anything that does not
- * decode; the caller still validates the FEN.
- */
-export function decodeFenFromBase64Url(token: string): string | null {
-  // A FEN is under 100 characters; a longer token is not one of the web's.
-  if (token.length === 0 || token.length > 256) return null;
-  if (!/^[A-Za-z0-9_-]+$/.test(token)) return null;
-  try {
-    const base64 = token.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    const decoded = atob(padded);
-    return decoded.length > 0 ? decoded : null;
-  } catch {
-    return null;
-  }
 }

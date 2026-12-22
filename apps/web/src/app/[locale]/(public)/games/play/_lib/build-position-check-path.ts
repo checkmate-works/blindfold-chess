@@ -1,4 +1,4 @@
-import { encodeFenToBase64Url } from '@/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/share-url';
+import { encodeFenToBase64Url } from '@blindfold-chess/features/chess-core/fen';
 
 type BuildPositionCheckPathArgs = {
   locale: string;

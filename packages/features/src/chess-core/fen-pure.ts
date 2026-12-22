@@ -14,6 +14,8 @@
  * this file.
  */
 
+export { decodeFenFromBase64Url, encodeFenToBase64Url } from "./fen-token";
+
 /**
  * The standard chess starting position.
  *

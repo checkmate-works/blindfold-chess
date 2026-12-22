@@ -8,11 +8,11 @@ import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
+import { encodeFenToBase64Url } from '@blindfold-chess/features/chess-core/fen';
 import { FaBrain, FaPlay, FaPlusCircle } from 'react-icons/fa';
 
 import { createPositionDetailPage } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-detail-page';
 import { PUZZLE_ROUTE } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-route-pages';
-import { encodeFenToBase64Url } from '@/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/share-url';
 import { Divider } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
