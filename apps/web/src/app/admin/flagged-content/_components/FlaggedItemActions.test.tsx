@@ -97,6 +97,13 @@ describe('FlaggedItemActions', () => {
     expect(mocks.deletePost).not.toHaveBeenCalled();
   });
 
+  it('colours only the button that takes the content down red', () => {
+    render(<FlaggedItemActions kind="post" id={ID} version="v1" />);
+
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('bg-destructive');
+    expect(screen.getByRole('button', { name: 'Allow' })).not.toHaveClass('bg-destructive');
+  });
+
   it('says so, without refreshing, when the content changed since it was listed', async () => {
     mocks.allow.mockResolvedValue({ error: 'flaggedContentChanged' });
     decide('post', 'Allow');

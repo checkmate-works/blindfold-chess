@@ -96,6 +96,7 @@ export function FlaggedItemActions({ kind, id, version }: Props) {
 
       <ReasonConfirmButton
         reasonId={`flagged-allow-${kind}-${id}`}
+        tone="primary"
         labels={{
           ...COMMON_LABELS,
           reasonPlaceholder: 'Why this is fine...',
