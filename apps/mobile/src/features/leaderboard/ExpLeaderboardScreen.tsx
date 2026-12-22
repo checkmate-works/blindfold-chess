@@ -28,6 +28,7 @@ import {
   type LeaderboardListRow,
 } from "./leaderboard-list";
 import { RankedPlayerRowSkeleton } from "./RankedPlayerRow";
+import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads. */
 const SKELETON_ROWS = 8;
@@ -85,7 +86,6 @@ export function ExpLeaderboardScreen({
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
   const [period, setPeriod] = useState<RankPeriod>(initialPeriod);
   const [state, setState] = useState<ListState>({ status: "loading" });
-  const [refreshing, setRefreshing] = useState(false);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   /**
    * Bumped by every read of page 1 and when the screen loses the focus: a
@@ -118,6 +118,8 @@ export function ExpLeaderboardScreen({
       more: "idle",
     });
   }, [period]);
+
+  const pullToRefresh = usePullToRefresh(loadFirst);
 
   useFocusEffect(
     useCallback(() => {
@@ -172,16 +174,7 @@ export function ExpLeaderboardScreen({
       <Stack.Screen options={{ title: t("expLeaderboard.title") }} />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await loadFirst();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {state.status === "signUp" && offersAccount ? (
           <RecordCtaCard placement="home" />

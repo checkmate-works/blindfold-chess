@@ -14,6 +14,7 @@ import {
   type AnnouncementPage,
 } from "../../features/announcements/announcements-api";
 import { spacing } from "../../theme";
+import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads: about a screenful. */
 const LIST_SKELETON_ROWS = 6;
@@ -28,11 +29,12 @@ export default function AnnouncementList() {
   const language = i18n.language;
   const [list, setList] = useState<AnnouncementPage | "failed" | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   const loadFirst = useCallback(async () => {
     setList(await fetchAnnouncementPage(1, language));
   }, [language]);
+
+  const pullToRefresh = usePullToRefresh(loadFirst);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
@@ -60,16 +62,7 @@ export default function AnnouncementList() {
     <Screen edges={[]}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await loadFirst();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {list === null ? (
           <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />

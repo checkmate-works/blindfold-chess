@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -47,6 +46,7 @@ import { SCORE_CHART_HEIGHT, ScoreChart } from "../features/records/ScoreChart";
 import { menuNameOf, practiceModuleOf } from "../features/records/menu-name";
 import { useRecordsDashboard } from "../features/records/use-records-dashboard";
 import { fontSize, spacing, useTheme } from "../theme";
+import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 
 /**
  * The shared selection-to-piece table, looked up by the key filter, which is
@@ -96,7 +96,7 @@ export default function RecordsScreen() {
   const initialPeriod =
     DASHBOARD_PERIODS.find((p) => p === params.period) ?? "thisWeek";
   const dashboard = useRecordsDashboard(locale, initialMenu, initialPeriod);
-  const [refreshing, setRefreshing] = useState(false);
+  const pullToRefresh = usePullToRefresh(dashboard.refresh);
 
   const {
     period,
@@ -306,16 +306,7 @@ export default function RecordsScreen() {
     <Screen edges={[]}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await dashboard.refresh();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         <View style={styles.chips}>
           <FilterChips

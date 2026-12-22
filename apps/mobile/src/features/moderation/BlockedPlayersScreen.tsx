@@ -19,6 +19,7 @@ import { fontWeight, spacing, useTheme } from "../../theme";
 import { unblockWithUndo } from "./block-actions";
 import { fetchBlockedPlayers, type BlockedPlayer } from "./moderation-api";
 import { ModerationSnackbar } from "./ModerationSnackbar";
+import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Rows of placeholder while the list loads. */
 const SKELETON_ROWS = 3;
@@ -40,7 +41,6 @@ export function BlockedPlayersScreen() {
   const { t } = useTranslation();
   const [players, setPlayers] = useState<BlockedPlayer[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async (isCurrent: () => boolean = () => true) => {
     const result = await fetchBlockedPlayers();
@@ -52,6 +52,8 @@ export function BlockedPlayersScreen() {
       setPlayers(result);
     }
   }, []);
+
+  const pullToRefresh = usePullToRefresh(() => load());
 
   useFocusEffect(
     useCallback(() => {
@@ -88,16 +90,7 @@ export function BlockedPlayersScreen() {
     <View style={styles.root}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await load();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         <ListSection>
           {failed && players === null ? (

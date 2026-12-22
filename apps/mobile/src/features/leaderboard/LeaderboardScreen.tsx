@@ -37,6 +37,7 @@ import {
 } from "./leaderboard-list";
 import { boardTitle, type LeaderboardRoute } from "./leaderboard-route";
 import { LeaderboardRow, LeaderboardRowSkeleton } from "./LeaderboardRow";
+import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads. */
 const SKELETON_ROWS = 8;
@@ -122,7 +123,6 @@ export function LeaderboardScreen({
   const [state, setState] = useState<ListState>(
     route ? { status: "loading" } : { status: "failed" },
   );
-  const [refreshing, setRefreshing] = useState(false);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   /**
    * Bumped by every read of page 1 and when the screen loses the focus. A request remembers the
@@ -164,6 +164,8 @@ export function LeaderboardScreen({
       more: "idle",
     });
   }, [module, key, period]);
+
+  const pullToRefresh = usePullToRefresh(loadFirst);
 
   // Read on focus, not only on mount: a player who signs up or picks a
   // username from the account offer comes back to this screen, which then
@@ -235,16 +237,7 @@ export function LeaderboardScreen({
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
-          route ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={async () => {
-                setRefreshing(true);
-                await loadFirst();
-                setRefreshing(false);
-              }}
-            />
-          ) : undefined
+          route ? <RefreshControl {...pullToRefresh} /> : undefined
         }
       >
         {state.status === "signUp" && offersAccount ? (
