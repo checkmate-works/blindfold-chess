@@ -12,8 +12,6 @@ import { getMypageDashboardData } from './getMypageDashboardData';
 
 const hoisted = vi.hoisted(() => {
   const profilesTable = { __table: 'profiles' };
-  const likesTable = { __table: 'likes' };
-  const topicPostsTable = { __table: 'topic_posts' };
   const userExpTable = { __table: 'user_exp' };
 
   const state = {
@@ -22,14 +20,11 @@ const hoisted = vi.hoisted(() => {
       displayName: string | null;
       avatarUrl: string | null;
     }>,
-    likesCountRows: [] as Array<{ value: number }>,
     userExpRows: [] as Array<{ totalExp: number }>,
   };
 
   return {
     profilesTable,
-    likesTable,
-    topicPostsTable,
     userExpTable,
     state,
   };
@@ -43,21 +38,12 @@ vi.mock('@/lib/db', () => {
         const tableName = (table as { __table?: string })?.__table;
 
         // For profiles: select().from(profiles).where().limit()
-        // For likes: select().from(likes).innerJoin().where()
         // For userExp: select().from(userExp).where().limit()
 
         if (tableName === 'profiles') {
           return {
             where: () => ({
               limit: () => hoisted.state.profileRows,
-            }),
-          };
-        }
-
-        if (tableName === 'likes') {
-          return {
-            innerJoin: () => ({
-              where: () => hoisted.state.likesCountRows,
             }),
           };
         }
@@ -74,9 +60,6 @@ vi.mock('@/lib/db', () => {
         return {
           where: () => ({
             limit: () => [],
-          }),
-          innerJoin: () => ({
-            where: () => [],
           }),
         };
       },
@@ -98,17 +81,12 @@ vi.mock('@/lib/db', () => {
       'presentableProfileJoinOn',
       ownerColumn,
     ]),
-    likes: hoisted.likesTable,
-    topicPosts: hoisted.topicPostsTable,
     userExp: hoisted.userExpTable,
   };
 });
 
 vi.mock('drizzle-orm', () => ({
-  and: (...args: unknown[]) => ({ __and: args }),
   eq: (column: unknown, value: unknown) => ({ __eq: { column, value } }),
-  count: () => ({ __count: true }),
-  isNull: (column: unknown) => ({ __isNull: { column } }),
 }));
 
 // ---------------------------------------------------------------------------
@@ -117,7 +95,6 @@ vi.mock('drizzle-orm', () => ({
 
 beforeEach(() => {
   hoisted.state.profileRows = [];
-  hoisted.state.likesCountRows = [];
   hoisted.state.userExpRows = [];
 });
 
@@ -133,7 +110,6 @@ describe('getMypageDashboardData', () => {
       hoisted.state.profileRows = [
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 250 }];
 
       const result = await getMypageDashboardData(userId);
@@ -145,7 +121,6 @@ describe('getMypageDashboardData', () => {
       hoisted.state.profileRows = [
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
@@ -157,7 +132,6 @@ describe('getMypageDashboardData', () => {
       hoisted.state.profileRows = [
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 999999999 }];
 
       const result = await getMypageDashboardData(userId);
@@ -169,7 +143,6 @@ describe('getMypageDashboardData', () => {
       hoisted.state.profileRows = [
         { username: 'testuser', displayName: 'Test User', avatarUrl: null },
       ];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 0 }];
 
       const result = await getMypageDashboardData(userId);
@@ -187,7 +160,6 @@ describe('getMypageDashboardData', () => {
           avatarUrl: 'https://example.com/avatar.png',
         },
       ];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [{ totalExp: 100 }];
 
       const result = await getMypageDashboardData(userId);
@@ -199,7 +171,6 @@ describe('getMypageDashboardData', () => {
 
     it('returns undefined username and null displayName/avatarUrl when no profile exists', async () => {
       hoisted.state.profileRows = [];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
@@ -211,33 +182,12 @@ describe('getMypageDashboardData', () => {
 
     it('returns null displayName when profile has null displayName', async () => {
       hoisted.state.profileRows = [{ username: 'testuser', displayName: null, avatarUrl: null }];
-      hoisted.state.likesCountRows = [{ value: 0 }];
       hoisted.state.userExpRows = [];
 
       const result = await getMypageDashboardData(userId);
 
       expect(result.displayName).toBeNull();
       expect(result.avatarUrl).toBeNull();
-    });
-
-    it('returns correct likesCount', async () => {
-      hoisted.state.profileRows = [{ username: 'testuser', displayName: 'Test', avatarUrl: null }];
-      hoisted.state.likesCountRows = [{ value: 42 }];
-      hoisted.state.userExpRows = [];
-
-      const result = await getMypageDashboardData(userId);
-
-      expect(result.likesCount).toBe(42);
-    });
-
-    it('returns 0 likesCount when likes query returns no rows', async () => {
-      hoisted.state.profileRows = [{ username: 'testuser', displayName: 'Test', avatarUrl: null }];
-      hoisted.state.likesCountRows = [];
-      hoisted.state.userExpRows = [];
-
-      const result = await getMypageDashboardData(userId);
-
-      expect(result.likesCount).toBe(0);
     });
   });
 
@@ -250,7 +200,6 @@ describe('getMypageDashboardData', () => {
           avatarUrl: 'https://example.com/gm.jpg',
         },
       ];
-      hoisted.state.likesCountRows = [{ value: 15 }];
       hoisted.state.userExpRows = [{ totalExp: 5000 }];
 
       const result = await getMypageDashboardData(userId);
@@ -259,7 +208,6 @@ describe('getMypageDashboardData', () => {
         username: 'grandmaster',
         displayName: 'Grand Master',
         avatarUrl: 'https://example.com/gm.jpg',
-        likesCount: 15,
         totalExp: 5000,
       });
     });
