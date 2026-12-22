@@ -159,12 +159,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
           .set({
             contentCheckHash: topicPostContentHashSql(),
             contentCheckVerdict: result.verdict,
-            // TODO: store `result.categories` for a flagged post once the public
-            // topic pages stop selecting whole `topic_posts` rows. They hand
-            // the row to Client Components, so a stored category would reach
-            // every visitor in the page's payload. Until then the reason
-            // reads as not recorded.
-            contentCheckCategories: null,
+            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
             contentCheckFailedAt: null,
             // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
             // column is set explicitly; set it to itself so the post does not

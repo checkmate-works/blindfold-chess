@@ -116,10 +116,9 @@ describe('post text check cron in PostgreSQL', () => {
     expect(olderRow.content_check_verdict).toBe('passed');
     expect(olderRow.content_check_hash).toBe(olderRow.current_hash);
     expect(new Date(olderRow.updated_at).toISOString()).toBe(UPDATED_AT);
-    // The categories are withheld: the public topic pages send whole rows to visitors.
     expect(await readPost(newer)).toMatchObject({
       content_check_verdict: 'flagged',
-      content_check_categories: null,
+      content_check_categories: ['INSULTS'],
     });
     // The flagged verdict brought one notification for the admin inbox, with
     // nothing on it that points at the post or its author.
@@ -146,6 +145,21 @@ describe('post text check cron in PostgreSQL', () => {
       failed: 0,
     });
     expect(check).not.toHaveBeenCalled();
+  });
+
+  it('stores the categories a post was flagged for, and clears them when its edited text passes', async () => {
+    const id = await insertPost('rude', '2030-01-01T00:00:00Z');
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
+    await checkUncheckedPostTexts();
+    expect((await readPost(id)).content_check_categories).toEqual(['INSULTS', 'HATE']);
+
+    await client`UPDATE topic_posts SET content = 'polite' WHERE id = ${id}`;
+    check.mockResolvedValue({ verdict: 'passed' });
+    await checkUncheckedPostTexts();
+    expect(await readPost(id)).toMatchObject({
+      content_check_verdict: 'passed',
+      content_check_categories: null,
+    });
   });
 
   it('puts an edited post back in the queue, and its earlier pass no longer counts', async () => {

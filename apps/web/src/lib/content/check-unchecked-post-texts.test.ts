@@ -31,6 +31,7 @@ type PostRow = {
   content: string;
   contentCheckHash: string | null;
   contentCheckVerdict: string | null;
+  contentCheckCategories: string[] | null;
   contentCheckFailedAt: Date | null;
   deletedAt: Date | null;
 };
@@ -107,6 +108,7 @@ vi.mock('@/lib/db', async () => {
               // The real SET computes the hash of the row's text in Postgres.
               p.contentCheckHash = sha256(p.content);
               p.contentCheckVerdict = values.contentCheckVerdict as string;
+              p.contentCheckCategories = values.contentCheckCategories as string[] | null;
             }
             if ('contentCheckFailedAt' in values) {
               // `null`, or Postgres' `now()`.
@@ -140,6 +142,7 @@ function addPost(id: string, overrides: Partial<PostRow> = {}): PostRow {
     content: `text of ${id}`,
     contentCheckHash: null,
     contentCheckVerdict: null,
+    contentCheckCategories: null,
     contentCheckFailedAt: null,
     deletedAt: null,
     ...overrides,
@@ -233,17 +236,19 @@ describe('checkUncheckedPostTexts', () => {
     );
   });
 
-  it("does not store a flagged post's categories, which the public pages would send to visitors", async () => {
-    addPost('p1');
-    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS'] });
-
+  it('stores the categories with a flagged verdict, and clears them when the edited text passes', async () => {
+    const row = addPost('p1', { content: 'old text' });
+    check.mockResolvedValueOnce({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
     await checkUncheckedPostTexts();
-
-    expect(state.updateSets).toHaveLength(1);
-    expect(state.updateSets[0]).toMatchObject({
+    expect(row).toMatchObject({
       contentCheckVerdict: 'flagged',
-      contentCheckCategories: null,
+      contentCheckCategories: ['INSULTS', 'HATE'],
     });
+
+    row.content = 'edited text';
+    check.mockResolvedValueOnce({ verdict: 'passed' });
+    await checkUncheckedPostTexts();
+    expect(row).toMatchObject({ contentCheckVerdict: 'passed', contentCheckCategories: null });
   });
 
   it('does not write the verdict when the post was edited while it was being judged', async () => {
