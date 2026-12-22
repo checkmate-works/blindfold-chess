@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -6,17 +6,12 @@ import { useTranslation } from "react-i18next";
 import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Screen } from "../../../components";
-import {
-  ModerationSnackbar,
-  PlayerActionsSheet,
-  type ModeratedPlayer,
-} from "../../../features/moderation";
+import { ModerationSnackbar } from "../../../features/moderation";
 import {
   SharedGamesRows,
   SharedGamesSignUpOffer,
 } from "../../../features/shared-games/SharedGamesList";
 import {
-  notifySharedGamesChanged,
   useSharedGames,
   type SharedGamesSource,
 } from "../../../features/shared-games/use-shared-games";
@@ -36,11 +31,14 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * underneath.
  *
  * What the server sends is what the shared games list would show the viewer
- * of this member (`shared-games-api.ts`), so the same rules hold: signed-in
- * members with a username only, and Report (naming the game) and Block
- * behind each row's "⋯". A block takes the whole list off at once, in
- * place, as on the profile, and Undo brings it back. A member the viewer may
- * not be shown reads "not available", never why.
+ * of this member (`shared-games-api.ts`), so the same rule holds: signed-in
+ * members with a username only. Report and Block are on the game's page, not
+ * on its row (`SharedGameRow`). Blocking the author there closes the page
+ * and leaves the notice, with its Undo, to this screen's
+ * `ModerationSnackbar`; the list, read again on the way back, is answered
+ * "not found" and reads "not available", as for every member the viewer may
+ * not be shown, never why. Undo has the list read again, which brings the
+ * games back.
  */
 export default function MemberGamesScreen() {
   const { username = "" } = useLocalSearchParams<{ username: string }>();
@@ -48,19 +46,13 @@ export default function MemberGamesScreen() {
   const { colors } = useTheme();
   const auth = useAuth();
   const isMember = hasUsername(auth);
-  const [blockedName, setBlockedName] = useState<string | null>(null);
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   const source = useMemo<SharedGamesSource>(
     () => ({ kind: "member", username }),
     [username],
   );
-  const list = useSharedGames(source, isMember && blockedName === null);
+  const list = useSharedGames(source, isMember);
   const message =
-    blockedName !== null
-      ? t("memberProfile.blocked", { name: blockedName })
-      : list.state.status === "notFound"
-        ? t("memberProfile.notFound")
-        : null;
+    list.state.status === "notFound" ? t("memberProfile.notFound") : null;
 
   return (
     <Screen edges={["bottom"]}>
@@ -82,28 +74,11 @@ export default function MemberGamesScreen() {
             <SharedGamesRows
               list={list}
               emptyTitle={t("sharedGames.list.empty")}
-              onActions={setActionsFor}
               showAuthor={false}
             />
           )}
         </ScrollView>
       )}
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={() => setBlockedName(actionsFor?.name ?? username)}
-        // A block still on its way when this screen is left lands, and
-        // offers its Undo, on the profile underneath, whose own list has to
-        // hear of it.
-        onUnblocked={() => {
-          setBlockedName(null);
-          notifySharedGamesChanged();
-        }}
-        onReported={(gameId) => {
-          list.hideGame(gameId);
-          void list.reload();
-        }}
-      />
       <ModerationSnackbar />
     </Screen>
   );

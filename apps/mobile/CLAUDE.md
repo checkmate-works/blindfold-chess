@@ -62,12 +62,21 @@ end).
   (1) is closed to signed-out players, who can neither report nor block (a page that is itself public
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
-  (`getBlockedUserIds`), and (3) puts Report and Block on that member's own
-  line (`PlayerActionsSheet`; on a comment or a published game, Report
-  names the comment or the game and Block its author). A notification's row
-  is the one exception: it shows
-  only the member's name, avatar and what they did, and its avatar opens
-  their profile, where Report and Block are. A new field or
+  (`getBlockedUserIds`), and (3) leads to Report and Block
+  (`PlayerActionsSheet`). Their "⋯" is in four places only: beside the name
+  on a member's profile (the report names the member), on another member's
+  comment under an announcement or on a published game (it names the
+  comment; Block, its author), and on the author line of a published game's
+  page (it names the game; Block, its author). A ranking row, a problem's
+  author line, a row of a list of games and a notification's row have no
+  "⋯": they show the name and avatar (a game's row, its title and
+  description too), and tapping the name opens the profile, or the row the
+  game's page, where the entry is. A line that shows only a member needs no
+  entry of its own, since the profile's report has the same target; what a
+  member wrote keeps one, so that the report names it, the moderators get
+  its text and it leaves the reporter's screen. A block is lifted from the
+  blocked members list on My Page, and the list under a ranking carries the
+  contact link. A new field or
   surface starts in the table of `apps/web/docs/moderation-runbook.md`
   ("What the mobile app shows of other members"), not in the app.
   Everything else the app shows is the player's own or operator-curated
@@ -203,7 +212,8 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - A screen's move input (keypad, voice, and switching between them):
   `features/move-input/useMoveInput.ts`
 - Leaderboards, reporting and blocking: `app/leaderboard/[module]/[key].tsx`,
-  `app/leaderboard/exp.tsx`, their rows' `features/leaderboard/RankedPlayerRow.tsx`,
+  `app/leaderboard/exp.tsx`, their rows' `features/leaderboard/RankedPlayerRow.tsx`
+  (a name opens the profile, which has Report and Block),
   `features/moderation/PlayerActionsSheet.tsx`; the server side
   `apps/web/src/lib/mobile-api/leaderboard.ts` and `exp-leaderboard.ts`
 - A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
@@ -217,7 +227,8 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`
 - An announcement's comments: `features/announcements/AnnouncementComments.tsx`
-  (Report and Block through `features/moderation/PlayerActionsSheet.tsx`); the
+  (each other member's comment has a "⋯" for Report and Block,
+  `features/moderation/PlayerActionsSheet.tsx`); the
   server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the
   text check that decides which comments exist for it,
   `apps/web/src/lib/content/text-check.ts`

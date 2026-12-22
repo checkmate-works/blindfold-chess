@@ -113,10 +113,10 @@ function ResultLikeSkeleton({
 
 /**
  * The heart with its count under a piece of content — the web's
- * `LikeToggleButton`. The count is the total only; who liked is never shown:
- * the app shows another member only where that member's own line carries
- * Report and Block (a leaderboard row, a featured problem's author line),
- * and a list of likers has no such line.
+ * `LikeToggleButton`. The count is the total only; who liked is never shown.
+ * Every place the app shows another member has to lead to Report and Block,
+ * on their profile or on what they wrote, and a like needs no such place:
+ * the number is all it has to say.
  *
  * The count comes with the content's page, so it is there from the first
  * frame. A signed-in player's own like is read apart; until it answers the

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -8,11 +7,6 @@ import { Button, FilterChips, ListRow, ListSection } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
 import { spacing } from "../../theme";
 import { RecordCtaCard } from "../account/RecordCtaCard";
-import {
-  ModerationSnackbar,
-  PlayerActionsSheet,
-  type ModeratedPlayer,
-} from "../moderation";
 import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
 import {
   fetchExpLeaderboardPage,
@@ -35,21 +29,21 @@ const fetchPage = (period: RankPeriod, page: number) =>
 
 /**
  * Exp Leaderboard (Exp ランキング): the members who earned the most Exp in
- * the chosen period, with their rank, name, level and Exp, and on each other
- * member's row a "⋯" button to report or block them. Opened from the first
- * row of the leaderboards list (`app/ranks.tsx`); pushed on the root stack.
- * The web's `/leaderboard/exp/[period]` lists the same 50 members.
+ * the chosen period, with their rank, name, level and Exp, where tapping
+ * another member opens their profile. Opened from the first row of the
+ * leaderboards list (`app/ranks.tsx`); pushed on the root stack. The web's
+ * `/leaderboard/exp/[period]` lists the same 50 members.
  *
  * @description
  * Built as a challenge board's screen is (`LeaderboardScreen`), and for the
  * same reasons, which its TSDoc gives: open only to a member with a username
  * who is not suspended (others see the account offer, or the load failure);
- * Report and Block on each other member's row through `PlayerActionsSheet`,
- * a block taking the row off at once with Undo in `ModerationSnackbar`; the
- * viewer's own place first under "Your rank"; "Show more" while
- * `page * pageSize < totalCount`; an answer for a period no longer asked for
- * dropped (`useLeaderboardPages`); and the note on names with the contact page under
- * the list.
+ * Report and Block on the profile each other member's row opens, a block made
+ * there showing here when the screen regains the focus and reads the ranking
+ * again, with no snackbar here to say so; the viewer's own place first under
+ * "Your rank"; "Show more" while `page * pageSize < totalCount`; an answer
+ * for a period no longer asked for dropped (`useLeaderboardPages`); and the note on
+ * names with the contact page under the list.
  *
  * Each row shows the level under the name and the Exp at its end
  * (`ExpLeaderboardRow`). In a week or a month the Exp is what the member
@@ -65,8 +59,7 @@ export function ExpLeaderboardScreen({
   const auth = useAuth();
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  const { period, changePeriod, state, loadFirst, loadMore, onBlocked } =
+  const { period, changePeriod, state, loadFirst, loadMore } =
     useLeaderboardPages(fetchPage, initialPeriod);
   const pullToRefresh = usePullToRefresh(loadFirst);
 
@@ -109,7 +102,6 @@ export function ExpLeaderboardScreen({
               <ListSection title={t("leaderboard.yourRow")}>
                 <ExpLeaderboardRow
                   entry={state.viewerEntry}
-                  onActions={setActionsFor}
                   selfAvatarUrl={selfAvatarUrl}
                 />
               </ListSection>
@@ -137,13 +129,6 @@ export function ExpLeaderboardScreen({
           </>
         )}
       </ScrollView>
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={onBlocked}
-        onUnblocked={() => void loadFirst()}
-      />
-      <ModerationSnackbar />
     </View>
   );
 
@@ -160,7 +145,6 @@ export function ExpLeaderboardScreen({
       <ExpLeaderboardRow
         key={row.key}
         entry={row.entry}
-        onActions={setActionsFor}
         selfAvatarUrl={selfAvatarUrl}
       />
     ));

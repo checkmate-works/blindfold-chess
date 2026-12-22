@@ -309,10 +309,14 @@ changes what the app sends, stores or shows. The facts they rest on:
   announcement show the same, with the comment's text, which the server sends
   only after its text check passed it; attachments are not sent. The app
   does not post comments (a row opens the web to write one), so it sends
-  nothing new for them. Report and Block are on each member's row and on
-  each comment (the report names the comment, the block its author), the
-  blocked members are listed on My Page, and the leaderboard screen links
-  to the contact page.
+  nothing new for them. Report and Block are on each member's profile (the
+  report names the member), on each comment under an announcement or on a
+  published game (it names the comment, the block its author) and on a
+  published game's page (it names the game, the block its author). A
+  leaderboard row, a problem's author, a row of a list of games and a
+  notification have no entry of their own: they lead to the profile or the
+  game's page. The blocked members are listed on My Page, and the
+  leaderboard screen links to the contact page.
 
 Where each fact is declared (check whether it applies; do not copy an
 answer from this list):

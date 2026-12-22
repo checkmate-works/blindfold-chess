@@ -5,7 +5,6 @@ import type { RankPeriod } from "../records/records-api";
 import {
   appendPage,
   keyedRows,
-  withoutPlayer,
   type LeaderboardListRow,
 } from "./leaderboard-list";
 import type { LeaderboardFailure, RankedPage } from "./leaderboard-page";
@@ -34,8 +33,8 @@ export type LeaderboardListState<E extends RankedRowEntry> =
   | Loaded<E>;
 
 /**
- * The list of a leaderboard screen: its period, page 1 read on focus, the
- * further pages of "Show more", and a blocked member's rows taken off.
+ * The list of a leaderboard screen: its period, page 1 read on focus, and the
+ * further pages of "Show more".
  *
  * `fetchPage` reads one page of a period and must keep its identity between
  * renders, since a new one reads page 1 again; `null` is a board the route
@@ -95,7 +94,9 @@ export function useLeaderboardPages<E extends RankedRowEntry>(
 
   // Read on focus, not only on mount: a player who signs up or picks a
   // username from the account offer comes back to this screen, which then
-  // has the board to show. Losing the focus drops any answer in flight.
+  // has the board to show, and one who blocked a member on their profile
+  // comes back to a board without them. Losing the focus drops any answer in
+  // flight.
   useFocusEffect(
     useCallback(() => {
       void loadFirst();
@@ -134,12 +135,5 @@ export function useLeaderboardPages<E extends RankedRowEntry>(
     });
   };
 
-  const onBlocked = (userId: string) =>
-    setState((current) =>
-      current.status === "loaded"
-        ? { ...current, rows: withoutPlayer(current.rows, userId) }
-        : current,
-    );
-
-  return { period, changePeriod, state, loadFirst, loadMore, onBlocked };
+  return { period, changePeriod, state, loadFirst, loadMore };
 }

@@ -73,10 +73,12 @@ import {
  * blocked them on a game's page opened from here and came back.
  *
  * Report and Block are behind the "⋯" beside the member's name
- * (`PlayerActionsSheet`), as on a leaderboard row, and behind each game's,
- * where Report names the game. A block takes the
- * profile off the screen at once, in place, and the sheet's snackbar offers
- * Undo, which brings it back; the screen does not close on its own.
+ * (`PlayerActionsSheet`), about the member. A game is reported from its own
+ * page, which its row opens. A block takes the profile off the screen at
+ * once, in place, and the sheet's snackbar offers Undo, which brings it
+ * back; the screen does not close on its own. The same `ModerationSnackbar`
+ * shows the notice a game's page leaves when it closes on a block of its
+ * author.
  *
  * Only a signed-in member with a username can open it (the server refuses
  * anyone else, who could neither report nor block); every member the viewer
@@ -151,11 +153,6 @@ export default function MemberProfileScreen() {
         onClose={() => setActionsFor(null)}
         onBlocked={setBlockedId}
         onUnblocked={() => setBlockedId(null)}
-        // The member's id when the report is of the member: no game has it.
-        onReported={(targetId) => {
-          games.hideGame(targetId);
-          void games.reload();
-        }}
       />
       <ModerationSnackbar />
     </Screen>
@@ -261,7 +258,6 @@ function ProfileBody({
       <MemberGamesSection
         username={profile.username}
         state={games}
-        onActions={onActions}
         style={styles.section}
       />
     </ScrollView>

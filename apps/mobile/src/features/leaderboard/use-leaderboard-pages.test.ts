@@ -51,7 +51,7 @@ function shownIds(state: { status: string; rows?: { entry: Entry }[] }) {
 describe("useLeaderboardPages", () => {
   beforeEach(() => fetchPage.mockReset());
 
-  it("appends the next page and takes a blocked member's row off", async () => {
+  it("appends the next page", async () => {
     fetchPage.mockImplementation(async (_, page) =>
       page === 1 ? pageOf(1, ["a", "b"]) : pageOf(2, ["c", "d"]),
     );
@@ -67,9 +67,6 @@ describe("useLeaderboardPages", () => {
       "c",
       "d",
     ]);
-
-    act(() => result.current.onBlocked("b"));
-    expect(shownIds(result.current.state as never)).toEqual(["a", "c", "d"]);
   });
 
   it("keeps the rows when a further page fails", async () => {

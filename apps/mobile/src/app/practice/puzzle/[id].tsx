@@ -39,9 +39,9 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * member only what is.
  *
  * Under the board is the line with the puzzle's author and the heart
- * (`useProblemByline`, which says who is shown an author and where Report
- * and Block are), so a puzzle can be liked before it is solved, as on the
- * web, and not only from the result screen.
+ * (`useProblemByline`, which says who is shown an author; Report and Block
+ * are on the profile the author's name opens), so a puzzle can be liked
+ * before it is solved, as on the web, and not only from the result screen.
  */
 export default function PuzzleDetail() {
   const { t } = useTranslation();
@@ -126,7 +126,6 @@ export default function PuzzleDetail() {
         </>
       )}
       {help.sheet}
-      {byline.overlays}
     </Screen>
   );
 }

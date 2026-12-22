@@ -62,19 +62,31 @@ const INITIAL_STATE: SheetState = {
 };
 
 /**
- * Report or block another member: the sheet behind the "⋯" button on a
- * leaderboard row, on a featured problem's author line, on another
- * member's comment under an announcement, on another member's published
- * game, and beside the name on a
- * member's profile (which is where a notification about another member
- * reaches it).
+ * Report or block another member: the sheet behind the "⋯" button beside the
+ * name on a member's profile, on another member's comment (under an
+ * announcement or on a published game), and on the author line of another
+ * member's published game on its page.
  *
  * @description
- * The entry is a visible button on each line where a member meets another,
- * rather than a tap or a long press on the whole line (which opens the
- * member's profile), so that a player and an App Store reviewer find it
- * without looking for it. The sheet, titled with the
- * member's name, offers two rows:
+ * Those four are the only entries. A line that shows only a member (a ranking
+ * row, a problem's author line, a notification) has none: tapping the name or
+ * avatar opens the profile, whose report names the same target, the member.
+ * A row of a list of published games has none either: tapping it opens the
+ * game's page, which shows the listed title and description and has the
+ * "⋯". App Store Guideline 1.2 asks for a way to report and to block, not
+ * for an entry on every line.
+ *
+ * A comment and a game's page keep their own "⋯" because the report then
+ * names that comment or game: the moderators receive its text as evidence,
+ * it leaves the reporter's screen at once, and the server stops sending it to
+ * them. A report from the profile names the person and does not say which
+ * post is meant, and free text written by members is where a store review
+ * looks for a means of reporting. The entry is a visible button rather than
+ * a long press, which a player would not find; a "⋯" on another member's
+ * comment does not by itself suggest reporting, as a player's own comment on
+ * a published game has one too, for edit and delete.
+ *
+ * The sheet, titled with the member's name, offers two rows:
  *
  * - **Report** turns the same sheet into a form: one of seven reasons (the
  *   web's), details that `other` requires, at most 1000 characters. It goes

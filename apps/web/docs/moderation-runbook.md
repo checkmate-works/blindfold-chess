@@ -50,8 +50,9 @@ in `src/lib/admin-notifications/kinds.ts`; its TSDoc says how to add one.
    first (or can use `/contact`). On a web score leaderboard, a signed-in
    member's ⋯ on another member's row opens a dialog whose Report goes to
    the same page (target type `user`). In the mobile app, a member reports another
-   member from that member's row on a challenge leaderboard (⋯ → Report), or
-   a comment under an announcement from that comment's own ⋯ → Report. A
+   member from that member's profile (⋯ → Report, beside the name), a comment
+   under an announcement or on a published game from that comment's own ⋯ →
+   Report, and a published game from the ⋯ on its page. A
    comment reported in the app is stored like one reported on the web
    (target type `topic_post`), so it is resolved from `/admin/reports` the
    same way.
@@ -433,16 +434,18 @@ is filtered, and reports alone do not count as filtering.
 | Flair                                | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                 | Reset profile                        |
 | External account names               | None                                                                                                                                                                                                                                                                                                                                                                                                        | Not shown in the app                 |
 
-- **Where members report and block:** on a leaderboard row and beside a
-  featured problem's author, ⋯ opens Report
-  (`POST /api/mobile/v1/reports`, target type `user`) and Block
-  (`/api/mobile/v1/blocks`). On a comment under an announcement, ⋯ opens the
-  same sheet: Report names the comment (target type `topic_post`), Block
-  names its author. A member's profile has the same ⋯ beside the name. A
-  notification about another member has no ⋯ of its own: its avatar opens
-  the member's profile, one tap from Report and Block. The
-  blocked members are listed under My Page, where a
-  block is lifted. The leaderboard screen also links to the contact page.
+- **Where members report and block:** beside the name on a member's profile,
+  ⋯ opens Report (`POST /api/mobile/v1/reports`, target type `user`) and
+  Block (`/api/mobile/v1/blocks`). On a comment under an announcement or on a
+  published game, ⋯ opens the same sheet: Report names the comment (target
+  type `topic_post` or `game_comment`), Block names its author. So does the ⋯
+  on the author line of a published game's page, where Report names the game
+  (target type `game`). A leaderboard row, a featured problem's author, a row
+  of a list of published games and a notification have no ⋯: they show the
+  member (a game's row, its title and description too), and tapping the name
+  opens the profile, or the game's row its page. The blocked members are
+  listed under My Page, where a block is lifted. The leaderboard screen also
+  links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
   rows, comments, profiles and notifications in the app, whichever of them
   blocked (a notification from before the block is hidden too, and comes
@@ -506,7 +509,8 @@ is filtered, and reports alone do not count as filtering.
   as not checked yet, so that a game the member has just published does not
   seem to vanish: the member's own game is in the shared list once the check
   has passed it, and before that only in "Your published games", on the
-  member's own profile and on its own page. On another member's game, ⋯ opens Report (target type `game`,
+  member's own profile and on its own page. On another member's game, the ⋯ on
+  its page (not on its row in a list) opens Report (target type `game`,
   which names the title and description) and Block (its author). Each game
   in a list carries its number of comments: those that passed the text
   check and are not deleted, the same number for every member, so it can
@@ -574,8 +578,10 @@ in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
 leaderboards, the author line, the comments, the notifications, the published games and the profile have: closed to signed-out
-players, the viewer's blocks removed, and Report and Block on each member
-(for a notification, through the member's profile its avatar opens).
+players, the viewer's blocks removed, and a way to Report and Block each
+member: a ⋯ on what a member wrote, so that the report names it, and
+otherwise the member's name or avatar opening their profile (or the row, the
+page of what it lists) where the ⋯ is.
 
 ### Seeing whether the checks work
 

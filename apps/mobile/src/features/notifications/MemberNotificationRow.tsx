@@ -33,13 +33,13 @@ const AVATAR_SIZE = 40;
  * @description
  * Two buttons side by side, so a screen reader reaches each: the avatar
  * opens the actor's profile (`MemberLink`), and the sentence opens what the
- * notification is about (`onOpen`). Unlike the other lines that name a
- * member, the row has no "⋯": Report and Block are on the actor's profile,
- * one tap away through the avatar. A notification shows nothing the member
- * wrote, only their name and avatar and what they did, and a third button
- * on every row crowded the list. The actor arrives already checked by the
- * server (nameable, not blocked, an avatar only once it passed); the row
- * draws what it is given.
+ * notification is about (`onOpen`). The row has no "⋯": Report and Block are
+ * on the actor's profile, one tap away through the avatar, as for every line
+ * that shows only a member. A notification shows nothing the member wrote,
+ * only their name and avatar and what they did, so a report of the member is
+ * all there is to make from it, and a third button on every row would crowd
+ * the list. The actor arrives already checked by the server (nameable, not
+ * blocked, an avatar only once it passed); the row draws what it is given.
  */
 export function MemberNotificationRow({
   notification,
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: borderRadius.full,
   },
-  // Takes the room left; a long sentence wraps rather than pushing the "⋯".
+  // Takes the room left; a long sentence wraps rather than pushing the dot.
   body: {
     flex: 1,
     flexDirection: "row",

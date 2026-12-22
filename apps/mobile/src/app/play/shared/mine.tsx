@@ -21,8 +21,7 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * The viewer's own games are listed whether the server's text check has
  * passed them yet or not; one it has not says "In review" on its row, since
  * nobody else sees it until then. Hiding it instead would make a game look
- * gone right after it was published. Every row is the viewer's own, so none
- * has a "⋯" for Report and Block.
+ * gone right after it was published.
  */
 export default function OwnSharedGamesScreen() {
   const { t } = useTranslation();
@@ -49,8 +48,6 @@ export default function OwnSharedGamesScreen() {
               list={list}
               emptyTitle={t("sharedGames.list.mineEmpty")}
               selfAvatarUrl={selfAvatarUrl}
-              // Every row is the viewer's own: there is no "⋯" to open.
-              onActions={() => undefined}
             />
           </>
         )}

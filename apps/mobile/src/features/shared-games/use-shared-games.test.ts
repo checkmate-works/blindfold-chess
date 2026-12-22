@@ -33,8 +33,6 @@ import {
   notifySharedGamesChanged,
   resetSharedGamesForTests,
   useSharedGames,
-  withoutSharedGame,
-  withoutSharedGamesBy,
   type SharedGamesSource,
 } from "./use-shared-games";
 
@@ -73,7 +71,7 @@ beforeEach(() => {
   resetSharedGamesForTests();
 });
 
-describe("the list's edits", () => {
+describe("appendSharedGames", () => {
   it("does not list a game twice when the next page repeats one", () => {
     const listed = [game("a", "u1"), game("b", "u2")];
     expect(
@@ -81,19 +79,6 @@ describe("the list's edits", () => {
         (g) => g.id,
       ),
     ).toEqual(["a", "b", "c"]);
-  });
-
-  it("takes off a reported game, and every game of a blocked author", () => {
-    const listed = [game("a", "u1"), game("b", "u2"), game("c", "u1")];
-    expect(withoutSharedGame(listed, "b").map((g) => g.id)).toEqual(["a", "c"]);
-    expect(withoutSharedGamesBy(listed, "u1").map((g) => g.id)).toEqual(["b"]);
-  });
-
-  it("never takes off the viewer's own games for a block", () => {
-    const listed = [game("mine", null), game("b", "u2")];
-    expect(withoutSharedGamesBy(listed, "u2").map((g) => g.id)).toEqual([
-      "mine",
-    ]);
   });
 });
 

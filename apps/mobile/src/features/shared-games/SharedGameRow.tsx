@@ -6,7 +6,6 @@ import type { TFunction } from "i18next";
 
 import { SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
-import { MoreButton } from "../../components/MoreButton";
 import { memberName } from "../../lib/member-name";
 import {
   borderRadius,
@@ -19,7 +18,6 @@ import {
 import { playedMoveCount } from "../ai-game/lib/start-params";
 import { SideMark } from "../game-history/SideMark";
 import { MemberLink } from "../members/MemberLink";
-import type { ModeratedPlayer } from "../moderation";
 import { engineDisplayName, type SharedGameSummary } from "./shared-games-api";
 
 /**
@@ -53,12 +51,9 @@ type Props = {
    * when the author is not drawn.
    */
   selfAvatarUrl?: string | null;
-  /** Another member's "⋯" was tapped: open `PlayerActionsSheet` for them. */
-  onActions: (player: ModeratedPlayer) => void;
   /**
    * `false` on a list of one member's games, whose rows would all repeat the
-   * member and link to the profile the player came from. The "⋯" stays: a
-   * report names the game, which nothing else on such a list does.
+   * member and link to the profile the player came from.
    */
   showAuthor?: boolean;
 };
@@ -77,19 +72,18 @@ type Props = {
  * exactly as written: no Markdown, no link detection, so an address a member
  * wrote cannot be tapped.
  *
- * The row is three things a screen reader reaches apart, so it is not one
- * `ListRow`: the game (title, description and facts), which opens its page;
- * the author (`MemberLink`), which opens their profile; and, on another
- * member's game, the "⋯" that opens `PlayerActionsSheet`, where Report names
- * the game (its title and description are the evidence) and Block its
- * author, as on a comment. The viewer's own game has no "⋯" and says
- * "In review" until the server's text check has passed it: until then
- * nobody else sees it.
+ * The row is two things a screen reader reaches apart, so it is not one
+ * `ListRow`: the game (title, description and facts), which opens its page,
+ * and the author (`MemberLink`), which opens their profile. Reporting the
+ * game and blocking its author are on the game's page, one tap away, behind
+ * its "⋯": the page shows the title and description the row does, so
+ * nothing a member would report is on the row alone, and a "⋯" on every row
+ * would only repeat it. The viewer's own game says "In review" until the
+ * server's text check has passed it: until then nobody else sees it.
  */
 export function SharedGameRow({
   game,
   selfAvatarUrl,
-  onActions,
   showAuthor = true,
 }: Props) {
   const { t } = useTranslation();
@@ -257,19 +251,6 @@ export function SharedGameRow({
             </Text>
           </View>
         ) : null}
-        {author ? (
-          <MoreButton
-            onPress={() =>
-              onActions({
-                userId: author.userId,
-                name,
-                reportTarget: { targetType: "game", targetId: game.id },
-              })
-            }
-            accessibilityLabel={t("leaderboard.actionsFor", { name })}
-            testID={`shared-game-${game.id}-actions`}
-          />
-        ) : null}
       </View>
     </View>
   );
@@ -368,8 +349,8 @@ const styles = StyleSheet.create({
     minHeight: touchTarget.actionSize,
   },
   // The avatar and name: one button that opens the author's profile. It
-  // shrinks before the likes and the "⋯" do. Without an author it is the
-  // room that keeps those two at the row's end.
+  // shrinks before the counts of likes and comments do. Without an author it
+  // is the room that keeps those two at the row's end.
   author: {
     flexShrink: 1,
     flexGrow: 1,

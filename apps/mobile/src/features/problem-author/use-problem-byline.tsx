@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import { hasUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
-import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import {
@@ -21,11 +20,6 @@ import { LikeToggle } from "../likes/LikeButton";
 import { MemberLink } from "../members/MemberLink";
 import type { LikeTarget } from "../likes/likes-api";
 import {
-  ModerationSnackbar,
-  PlayerActionsSheet,
-  type ModeratedPlayer,
-} from "../moderation";
-import {
   fetchProblemAuthor,
   problemAuthorPath,
   type AuthoredProblem,
@@ -38,10 +32,6 @@ import {
  * author and like under a puzzle's board).
  *
  * @description
- * `row` goes in the page's column and `overlays` (the report-or-block sheet
- * and its snackbar) last in the screen's outermost view, where
- * `ModerationSnackbar` has to be.
- *
  * The author is the second place the app shows another member, after the
  * challenge leaderboards, and follows the same three rules:
  *
@@ -51,9 +41,12 @@ import {
  * - The server answers with no one for a member either side has blocked
  *   (also for a private profile, a deleted or a suspended account). The
  *   problem stays: it is in the app because an operator featured it.
- * - Report and Block are on the line itself, behind a visible "⋯" beside
- *   the name (`PlayerActionsSheet`), as on a leaderboard row. A block takes
- *   the author off the line at once and its Undo puts them back.
+ * - Report and Block are on the member's profile, which a tap on the name
+ *   opens (`MemberLink`), as from a leaderboard row. The line shows nothing
+ *   of the member but their name and avatar, so a report made from it would
+ *   be about the member, exactly as the profile's is, and App Store
+ *   Guideline 1.2 asks for a way to report and block, not for one beside
+ *   every name.
  *
  * Of the member the line draws the display name (or the username when
  * there is none) and the avatar, and nothing else: those are what pass a
@@ -62,11 +55,14 @@ import {
  * The viewer's own problem says "You" beside the account's own avatar, which
  * is the viewer's own content and shown to them checked or not.
  *
- * The line is as tall as the "⋯" button from the first frame, with or
+ * The line is at least a touch target tall from the first frame, with or
  * without an author, and the heart is pinned to its right end, so the
  * author arriving (a skeleton of its shape until then) moves nothing. The
- * author is read again whenever the page regains the focus: a block made on
- * a leaderboard meanwhile then shows here too.
+ * author is read again whenever the page regains the focus, and that is how
+ * a block made on the profile shows here: the server then answers with no
+ * one, and after an Undo with the author again. The pages with this line have
+ * no snackbar to say "Blocked": the profile stays open after a block and says
+ * so itself, and no screen that closes on a block returns to them.
  */
 export function useProblemByline(
   problem: AuthoredProblem | null,
@@ -74,7 +70,6 @@ export function useProblemByline(
   likeCount?: number,
 ): {
   row: ReactNode;
-  overlays: ReactNode;
 } {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -94,8 +89,6 @@ export function useProblemByline(
     request: string;
     author: ProblemAuthor | null;
   } | null>(null);
-  const [blockedId, setBlockedId] = useState<string | null>(null);
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   const problemRef = useRef(problem);
   problemRef.current = problem;
 
@@ -116,8 +109,7 @@ export function useProblemByline(
   const loading = request !== null && answer?.request !== request;
   const author =
     request !== null && answer?.request === request ? answer.author : null;
-  const player =
-    author?.player && author.player.userId !== blockedId ? author.player : null;
+  const player = author?.player ?? null;
   const name = player
     ? memberName(player)
     : author?.self
@@ -139,35 +131,26 @@ export function useProblemByline(
           <SkeletonText width={120} lineHeight={NAME_LINE} />
         </View>
       ) : name !== null ? (
-        <>
-          <MemberLink
-            username={player ? player.username : null}
-            name={name}
-            style={styles.author}
-            accessibilityLabel={t("problemAuthor.label", { name })}
-            testID="problem-author"
+        <MemberLink
+          username={player ? player.username : null}
+          name={name}
+          style={styles.author}
+          accessibilityLabel={t("problemAuthor.label", { name })}
+          testID="problem-author"
+        >
+          <MemberAvatar
+            key={avatarUrl ?? ""}
+            url={avatarUrl}
+            size={AVATAR_SIZE}
+            testID="problem-author-avatar"
+          />
+          <Text
+            style={[styles.name, { color: colors.foreground }]}
+            numberOfLines={2}
           >
-            <MemberAvatar
-              key={avatarUrl ?? ""}
-              url={avatarUrl}
-              size={AVATAR_SIZE}
-              testID="problem-author-avatar"
-            />
-            <Text
-              style={[styles.name, { color: colors.foreground }]}
-              numberOfLines={2}
-            >
-              {name}
-            </Text>
-          </MemberLink>
-          {player ? (
-            <MoreButton
-              onPress={() => setActionsFor({ userId: player.userId, name })}
-              accessibilityLabel={t("leaderboard.actionsFor", { name })}
-              testID="problem-author-actions"
-            />
-          ) : null}
-        </>
+            {name}
+          </Text>
+        </MemberLink>
       ) : null}
       <View style={styles.like}>
         {likeTarget ? (
@@ -181,19 +164,7 @@ export function useProblemByline(
     </View>
   );
 
-  const overlays = (
-    <>
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={setBlockedId}
-        onUnblocked={() => setBlockedId(null)}
-      />
-      <ModerationSnackbar />
-    </>
-  );
-
-  return { row, overlays };
+  return { row };
 }
 
 /** A leaderboard row's avatar and name sizes: the same member, drawn alike. */
@@ -206,8 +177,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     minHeight: touchTarget.actionSize,
   },
-  // Shrinks before the heart does: a long name wraps onto a second line.
+  // Shrinks before the heart does: a long name wraps onto a second line. The
+  // avatar and one line of name are shorter than a touch target, so the link
+  // takes the target's height itself.
   author: {
+    minHeight: touchTarget.actionSize,
     flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
