@@ -3,6 +3,7 @@ import {
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
 
+import { matchLanguageTag } from "@blindfold-chess/features/locale";
 import { validateFen } from "@blindfold-chess/features/chess-core";
 import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
 
@@ -18,8 +19,6 @@ import { LEARN_ARTICLES } from "../learn/generated/articles";
 import { GUIDE_CONTENT } from "./generated/guides";
 import type { FlatGuide, GuideLocaleContent, GuideParagraph } from "./types";
 
-type GuideLocale = keyof typeof GUIDE_CONTENT;
-
 /** The web tutorial's position (its `PositionMemoryTutorial`): the Lucena. */
 export const POSITION_MEMORY_TUTORIAL_FEN =
   "1K1k4/1P6/8/8/8/8/r7/4R3 w - - 0 1";
@@ -29,14 +28,7 @@ export const POSITION_MEMORY_TUTORIAL_FEN =
  * (`pt` → `pt-BR`), then English.
  */
 export function guideContent(language: string): GuideLocaleContent {
-  const base = language.split("-")[0];
-  const locale =
-    (Object.keys(GUIDE_CONTENT) as GuideLocale[]).find((l) => l === language) ??
-    (Object.keys(GUIDE_CONTENT) as GuideLocale[]).find(
-      (l) => l.split("-")[0] === base,
-    ) ??
-    "en";
-  return GUIDE_CONTENT[locale];
+  return GUIDE_CONTENT[matchLanguageTag(language) ?? "en"];
 }
 
 /**
