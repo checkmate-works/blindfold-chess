@@ -165,6 +165,31 @@ export const topicPosts = pgTable(
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
     /**
+     * Why the text check flagged the post: the names of the categories it
+     * found (`TextCheckCategory`, e.g. `INSULTS`), for the moderator who
+     * decides about it. Belongs to the same UPDATE as the verdict, and holds
+     * a value only with `'flagged'`; a `'passed'` verdict sets it to `null`.
+     *
+     * @design Kept on the row, beside the verdict
+     * The categories say nothing on their own about which text they were
+     * found in: `content_check_hash` does, for them as for the verdict, so
+     * they count only while that hash is the current content's. A table of
+     * its own would have to keep that binding a second time.
+     *
+     * `null` on a flagged row means the reason was not recorded: verdicts
+     * older than this column have none, and they are not judged again just to
+     * fill it in, which would notify the moderators a second time and spend
+     * the daily budget.
+     *
+     * The names are the classifier's output, not the member's writing, but
+     * they are a judgement about a member: they stay in the database, out of
+     * notifications, emails and Sentry, and are never sent to visitors.
+     * The public topic pages select whole rows and pass them to Client
+     * Components, so until they leave this column out the job stores `null`
+     * for a flagged post too (`check-unchecked-post-texts.ts`).
+     */
+    contentCheckCategories: text('content_check_categories').array(),
+    /**
      * When the periodic text check last failed to judge this row (the
      * service threw or timed out); `null` when it has not failed since its
      * last verdict. The job skips a row for six hours after a failure and

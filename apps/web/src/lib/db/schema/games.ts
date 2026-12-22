@@ -200,6 +200,23 @@ export const games = pgTable(
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
     /**
+     * The categories the text check flagged the game for (`TextCheckCategory`
+     * names, e.g. `INSULTS`), for the moderator who decides about it. Written
+     * in the same UPDATE as the verdict, with a value only for `'flagged'`; a
+     * `'passed'` verdict sets it to `null`.
+     *
+     * Which text they were found in is what `content_check_hash` says, for
+     * them as for the verdict: they count only while it is the hash of the
+     * current title and description. That is why they are kept here and not in a table of
+     * their own, which would have to repeat the binding.
+     *
+     * `null` on a flagged row means the reason was not recorded (a verdict
+     * older than this column). The names are the classifier's output, not the
+     * member's writing, but they stay in the database: never in
+     * notifications, emails or Sentry.
+     */
+    contentCheckCategories: text('content_check_categories').array(),
+    /**
      * When the text check last failed to judge this game (the service threw
      * or timed out); `null` when it has not failed since its last verdict.
      * The check skips the game for `TEXT_CHECK_RETRY_AFTER_HOURS` after a
@@ -376,6 +393,23 @@ export const gameComments = pgTable(
      */
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * The categories the text check flagged the comment for (`TextCheckCategory`
+     * names, e.g. `INSULTS`), for the moderator who decides about it. Written
+     * in the same UPDATE as the verdict, with a value only for `'flagged'`; a
+     * `'passed'` verdict sets it to `null`.
+     *
+     * Which text they were found in is what `content_check_hash` says, for
+     * them as for the verdict: they count only while it is the hash of the
+     * current body. That is why they are kept here and not in a table of
+     * their own, which would have to repeat the binding.
+     *
+     * `null` on a flagged row means the reason was not recorded (a verdict
+     * older than this column). The names are the classifier's output, not the
+     * member's writing, but they stay in the database: never in
+     * notifications, emails or Sentry.
+     */
+    contentCheckCategories: text('content_check_categories').array(),
     /**
      * When the text check last failed to judge this comment (the service
      * threw or timed out); `null` when it has not failed since its last

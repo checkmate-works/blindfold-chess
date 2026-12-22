@@ -136,6 +136,25 @@ export const profiles = pgTable(
     avatarCheckUrl: varchar('avatar_check_url', { length: 1024 }),
     avatarCheckVerdict: varchar('avatar_check_verdict', { length: 16 }),
     /**
+     * The moderation labels the content check flagged the avatar for (label
+     * names, e.g. `Explicit`), for the moderator who decides about it. Written
+     * in the same UPDATE as the verdict, with a value only for `'flagged'`; a
+     * `'passed'` verdict, a new upload and clearing the avatar set it to
+     * `null`. Only the cron writes labels: an upload that is flagged is
+     * refused and never becomes the avatar.
+     *
+     * Which image they were found in is what `avatar_check_url` says, for
+     * them as for the verdict: they count only while it equals `avatar_url`.
+     * That is why they are kept here and not in a table of their own, which
+     * would have to repeat the binding.
+     *
+     * `null` on a flagged row means the reason was not recorded (a verdict
+     * older than this column). The names are the classifier's output, not
+     * something the member wrote, but they stay in the database: never in
+     * notifications, emails or Sentry.
+     */
+    avatarCheckLabels: text('avatar_check_labels').array(),
+    /**
      * The SHA-256 (lowercase hex) of the `bio` that the text content check
      * last judged, and what it found (`bio_check_verdict`: `'passed'` or
      * `'flagged'`). A bio counts as checked only when `bio_check_verdict =
@@ -155,6 +174,20 @@ export const profiles = pgTable(
      */
     bioCheckHash: varchar('bio_check_hash', { length: 64 }),
     bioCheckVerdict: varchar('bio_check_verdict', { length: 16 }),
+    /**
+     * The categories the text check flagged the bio for (`TextCheckCategory`
+     * names, e.g. `INSULTS`), for the moderator who decides about it. Written
+     * in the same UPDATE as the verdict, with a value only for `'flagged'`; a
+     * `'passed'` verdict sets it to `null`. They count only while
+     * `bio_check_hash` is the current bio's hash, the same binding as the
+     * verdict's, so a path that rewrites `bio` can leave them alone too.
+     *
+     * `null` on a flagged row means the reason was not recorded (a verdict
+     * older than this column). The names are the classifier's output, not the
+     * member's writing, but they stay in the database: never in
+     * notifications, emails or Sentry.
+     */
+    bioCheckCategories: text('bio_check_categories').array(),
     /**
      * When the periodic text check last failed to judge this bio (the service
      * threw or timed out); `null` when it has not failed since its last
