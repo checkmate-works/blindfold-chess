@@ -52,3 +52,34 @@ export function getLevelProgress(totalExp: number): LevelProgress {
     progress,
   };
 }
+
+/** What an account page's level bar draws, in Exp within the level. */
+export type LevelBar = {
+  level: number;
+  /** Exp earned since the level was reached. */
+  current: number;
+  /** Exp the level spans, from reaching it to reaching the next. */
+  span: number;
+  /** Exp still to earn before the next level. */
+  remaining: number;
+  /** `current / span`, clamped to 0–1. */
+  ratio: number;
+};
+
+/**
+ * The level bar's figures, from the account's total Exp alone, so the bar and
+ * the figures beside it always agree with each other and between web and app.
+ */
+export function levelBarOf(totalExp: number): LevelBar {
+  const total = Math.max(totalExp, 0);
+  const progress = getLevelProgress(total);
+  const current = total - progress.currentLevelExp;
+  const span = progress.nextLevelExp - progress.currentLevelExp;
+  return {
+    level: progress.level,
+    current,
+    span,
+    remaining: Math.max(span - current, 0),
+    ratio: Math.min(Math.max(progress.progress, 0), 1),
+  };
+}

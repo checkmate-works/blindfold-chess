@@ -2,6 +2,7 @@ import {
   fullmoveNumberFromFen,
   isBlackToMoveFromFen,
 } from "../chess-core/fen-pure";
+import { sideAtPly } from "../chess-core/move-numbering";
 import type { Side } from "@blindfold-chess/types";
 
 /**
@@ -29,14 +30,7 @@ export function getMovingSide(
   moveIndex: number,
   startingFen?: string | null,
 ): Side {
-  const { startsAsBlack } = parseFenMeta(startingFen);
-  const isStartingSideMove = moveIndex % 2 === 0;
-  const startingSide: Side = startsAsBlack ? "black" : "white";
-  return isStartingSideMove
-    ? startingSide
-    : startingSide === "white"
-      ? "black"
-      : "white";
+  return sideAtPly(moveIndex, parseFenMeta(startingFen).startsAsBlack);
 }
 
 /**

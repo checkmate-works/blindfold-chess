@@ -1,4 +1,7 @@
-import { computeMoveNumber } from "@blindfold-chess/features/chess-core/move-numbering";
+import {
+  computeMoveNumber,
+  sideAtPly,
+} from "@blindfold-chess/features/chess-core/move-numbering";
 import { isRecallMoveMatch } from "@blindfold-chess/features/recall";
 import type { MoveLogEntry } from "@blindfold-chess/features/recall";
 import type { Side } from "@blindfold-chess/types";
@@ -31,8 +34,7 @@ export type RecallState = {
 };
 
 export function sideOfPly(state: RecallState, ply: number): Side {
-  const firstIsWhite = state.firstMover === "white";
-  return (ply % 2 === 0) === firstIsWhite ? "white" : "black";
+  return sideAtPly(ply, state.firstMover === "black");
 }
 
 export function moveNumberOf(
