@@ -218,6 +218,9 @@ describe('LeaderboardTable report and block', () => {
     expect(mockBlockPlayer).toHaveBeenCalledWith('user-1');
     expect(mockRefresh).toHaveBeenCalledTimes(1);
 
+    // "Blocked" renders one commit before the block's transition ends, and Undo
+    // stays disabled until it does: a click in between is silently dropped.
+    await waitFor(() => expect(screen.getByTestId('leaderboard-unblock')).toBeEnabled());
     fireEvent.click(screen.getByTestId('leaderboard-unblock'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(mockUnblockPlayer).toHaveBeenCalledWith('user-1');
