@@ -2,7 +2,6 @@ import { after } from 'next/server';
 
 import type { MobileGameCommentEditRequest } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
 import { checkGameCommentTextNow } from '@/lib/content/check-unchecked-game-comment-texts';
 import {
   type GameCommentWriteFailure,
@@ -10,7 +9,7 @@ import {
   editGameCommentForUser,
   gameCommentWriteErrorStatus,
 } from '@/lib/games/game-comment-writes';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -43,9 +42,8 @@ function refusal(result: GameCommentWriteFailure) {
  */
 export async function PATCH(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]/comments/[commentId]', async () => {
-    const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.editGameComment });
+    const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.editGameComment });
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const body = await readJsonBody(request);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -74,11 +72,10 @@ export async function PATCH(request: Request, { params }: Params) {
  */
 export async function DELETE(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]/comments/[commentId]', async () => {
-    const auth = await authorizeMobileRequest(request, {
+    const auth = await authorizeMobileMember(request, {
       rateLimit: RATE_LIMITS.createGameComment,
     });
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const { id, commentId } = await params;
     if (!UUID_RE.test(id) || !UUID_RE.test(commentId)) return mobileError('notFound', 404);

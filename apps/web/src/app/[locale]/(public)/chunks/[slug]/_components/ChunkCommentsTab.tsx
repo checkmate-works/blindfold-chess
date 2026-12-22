@@ -1,10 +1,5 @@
-import { getTranslations } from 'next-intl/server';
-
-import { CommentTreeBatch } from '@/app/[locale]/(public)/topics/_components/CommentTreeBatch';
-import { CommentTreeLoadMore } from '@/app/[locale]/(public)/topics/_components/CommentTreeLoadMore';
-import { JoinConversationToggle } from '@/app/[locale]/(public)/topics/_components/JoinConversationToggle';
+import { CommentThreadSection } from '@/app/[locale]/(public)/topics/_components/CommentThreadSection';
 import { SortSelect } from '@/app/[locale]/(public)/topics/_components/SortSelect';
-import { COMMENT_TREE_PAGE_SIZE } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import type { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -21,7 +16,7 @@ import { NewPostForm } from './NewPostForm';
  * `ChunkCommentTreeBatch`, further batches stream in through the
  * `loadMoreChunkComments` Server Action via `CommentTreeLoadMore`.
  */
-export async function ChunkCommentsTab({
+export function ChunkCommentsTab({
   locale,
   slug,
   userId,
@@ -49,57 +44,26 @@ export async function ChunkCommentsTab({
    */
   representativeFen: string;
 }) {
-  const tTopics = await getTranslations({ locale, namespace: 'topics' });
-
   return (
-    <>
-      {/*
-       * Logged-out users get the same "Join the conversation" button as
-       * every other comment surface (puzzle / position-memory / repertoire
-       * / topic posts) — JoinConversationToggle's auth guard opens the
-       * "sign in to continue" modal on click — instead of a bespoke
-       * inline sign-in link. The dedicated `commentCount === 0` form is
-       * kept only for the signed-in author so they can post the first
-       * comment without a click.
-       */}
-      {userId && commentCount === 0 ? (
-        <NewPostForm locale={locale} slug={slug} />
-      ) : (
-        <JoinConversationToggle count={commentCount} joinLabel={tTopics('joinConversation')}>
-          <NewPostForm locale={locale} slug={slug} />
-        </JoinConversationToggle>
-      )}
-
-      {comments.length > 0 && (
-        <>
-          <SortSelect
-            basePath={`/chunks/${slug}`}
-            translationKey="topics.chunks.sort"
-            currentSort={sortBy}
-          />
-          <CommentTreeLoadMore
-            resetKey={sortBy}
-            initialHasMore={hasMoreComments}
-            initialOffset={COMMENT_TREE_PAGE_SIZE}
-            loadMoreAction={loadMoreChunkComments.bind(null, slug, locale, sortBy)}
-            labels={{
-              showMore: tTopics('loadMoreComments.showMore'),
-              loading: tTopics('loadMoreComments.loading'),
-              retry: tTopics('loadMoreComments.retry'),
-              error: tTopics('loadMoreComments.error'),
-            }}
-          >
-            <CommentTreeBatch
-              {...chunkCommentThread(locale, slug, representativeFen)}
-              locale={locale}
-              userId={userId}
-              comments={comments}
-              attachments={attachments}
-              sortBy={sortBy}
-            />
-          </CommentTreeLoadMore>
-        </>
-      )}
-    </>
+    <CommentThreadSection
+      locale={locale}
+      currentUserId={userId}
+      commentCount={commentCount}
+      comments={comments}
+      hasMoreComments={hasMoreComments}
+      attachments={attachments}
+      sortBy={sortBy}
+      resetKey={sortBy}
+      loadMoreAction={loadMoreChunkComments.bind(null, slug, locale, sortBy)}
+      thread={chunkCommentThread(locale, slug, representativeFen)}
+      newPostForm={<NewPostForm locale={locale} slug={slug} />}
+      sortControl={
+        <SortSelect
+          basePath={`/chunks/${slug}`}
+          translationKey="topics.chunks.sort"
+          currentSort={sortBy}
+        />
+      }
+    />
   );
 }

@@ -49,6 +49,8 @@ import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profi
 import { contentReports, profiles, topicPostContentPassedSql, topicPosts } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 
+import { toMobilePlayer } from './player';
+
 /**
  * How many comments one read takes, newest first. An announcement's thread
  * is short, so this is a guard against an unbounded read rather than a page
@@ -113,15 +115,7 @@ function toWire(row: AnnouncementCommentRow, viewerId: string): MobileAnnounceme
     body: row.content,
     createdAt: row.createdAt.toISOString(),
     edited: row.updatedAt.getTime() > row.createdAt.getTime(),
-    author:
-      self || row.userId === null || row.username === null
-        ? null
-        : {
-            userId: row.userId,
-            username: row.username,
-            displayName: row.displayName,
-            avatarUrl: row.checkedAvatarUrl,
-          },
+    author: self ? null : toMobilePlayer(row),
     self,
   };
 }

@@ -13,6 +13,8 @@ import { featuredMemoryPositions, featuredPuzzles, positions, profiles } from '@
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { isValidUUID } from '@/lib/validations/uuid';
 
+import { toMobilePlayer } from './player';
+
 /** Which featured set a problem belongs to. */
 export type MobileProblemKind = 'puzzle' | 'memory';
 
@@ -61,16 +63,9 @@ export function toMobileProblemAuthor(
 ): MobileProblemAuthorResponse {
   if (row.userId === null) return NOBODY;
   if (row.userId === viewerId) return { author: null, self: true };
-  if (row.username === null || row.banned || blockedIds.includes(row.userId)) return NOBODY;
-  return {
-    author: {
-      userId: row.userId,
-      username: row.username,
-      displayName: row.displayName,
-      avatarUrl: row.checkedAvatarUrl,
-    },
-    self: false,
-  };
+  const author = toMobilePlayer(row);
+  if (!author || row.banned || blockedIds.includes(row.userId)) return NOBODY;
+  return { author, self: false };
 }
 
 /**

@@ -9,6 +9,7 @@
  * is in the post job's module TSDoc, which was the first and is the model.
  */
 import * as Sentry from '@sentry/nextjs';
+import { type AnyColumn, type SQL, sql } from 'drizzle-orm';
 import 'server-only';
 
 import {
@@ -33,6 +34,20 @@ export const TEXT_CHECK_BATCH_SIZE = 25;
  * day.
  */
 export const TEXT_CHECK_RETRY_AFTER_HOURS = 6;
+
+/**
+ * Whether a row may be judged now, by its "check failed at" column: it never
+ * failed, or its last failure is more than
+ * {@link TEXT_CHECK_RETRY_AFTER_HOURS} hours old.
+ */
+export function textCheckRetryDueSql(failedAt: AnyColumn): SQL {
+  return sql`(${failedAt} IS NULL OR ${failedAt} < now() - make_interval(hours => ${TEXT_CHECK_RETRY_AFTER_HOURS}))`;
+}
+
+/** The rows {@link textCheckRetryDueSql} leaves out: those still backing off. */
+export function textCheckBackingOffSql(failedAt: AnyColumn): SQL {
+  return sql`${failedAt} >= now() - make_interval(hours => ${TEXT_CHECK_RETRY_AFTER_HOURS})`;
+}
 
 /**
  * Failures in a row that end a run. A row that fails on its own is followed

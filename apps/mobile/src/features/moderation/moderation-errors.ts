@@ -1,4 +1,7 @@
-import type { ReportReason } from "./moderation-api";
+import {
+  REPORT_DETAILS_MAX_LENGTH,
+  type ReportReason,
+} from "@blindfold-chess/features/mobile-api";
 
 /**
  * The error codes that have words of their own under `moderation.errors.*`.
@@ -31,9 +34,6 @@ export function moderationErrorKey(code: string): ModerationErrorKey {
   const known = CODES_WITH_WORDS.find((c) => c === code);
   return `moderation.errors.${known ?? "generic"}`;
 }
-
-/** The most details a report may carry, as the server counts them. */
-export const REPORT_DETAILS_MAX_LENGTH = 1000;
 
 /**
  * What is wrong with a report's details before it is sent, or `null`: the

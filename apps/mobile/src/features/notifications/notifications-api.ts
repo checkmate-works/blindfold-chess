@@ -1,11 +1,10 @@
 import type {
-  MobileLeaderboardPlayer,
   MobileNotification,
   MobileNotificationGroup,
   MobileNotificationPage,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 /**
@@ -46,23 +45,6 @@ const GROUPS: readonly MobileNotificationGroup[] = [
 ];
 const KINDS_QUERY = `kinds=${GROUPS.join(",")}`;
 
-function readActor(v: unknown): MobileLeaderboardPlayer | undefined {
-  if (
-    !isRecord(v) ||
-    typeof v.userId !== "string" ||
-    typeof v.username !== "string" ||
-    (v.displayName !== null && typeof v.displayName !== "string")
-  ) {
-    return undefined;
-  }
-  return {
-    userId: v.userId,
-    username: v.username,
-    displayName: v.displayName,
-    avatarUrl: typeof v.avatarUrl === "string" ? v.avatarUrl : null,
-  };
-}
-
 /**
  * The notification `v` describes, rebuilt field by field for its kind, or
  * `undefined` for one malformed or of a kind this version does not know.
@@ -82,7 +64,7 @@ export function readNotification(v: unknown): AppNotification | undefined {
       ? { ...base, kind: "announcement", slug: v.slug, title: v.title }
       : undefined;
   }
-  const actor = readActor(v.actor);
+  const actor = parseMobilePlayer(v.actor);
   if (actor === undefined) return undefined;
   switch (v.kind) {
     case "follow":

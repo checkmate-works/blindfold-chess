@@ -22,6 +22,8 @@ import {
 } from '@/app/[locale]/(public)/leaderboard/exp/_lib/exp-ranking';
 import { getExpViewerRank } from '@/app/[locale]/(public)/leaderboard/exp/_lib/exp-viewer-rank';
 
+import { toMobilePlayer } from './player';
+
 /**
  * One ranked row as the app is sent it.
  *
@@ -38,15 +40,7 @@ export function toMobileExpLeaderboardEntry(
   viewerId: string
 ): MobileExpLeaderboardEntry {
   const self = row.userId === viewerId;
-  const player =
-    self || row.username === null
-      ? null
-      : {
-          userId: row.userId,
-          username: row.username,
-          displayName: row.displayName,
-          avatarUrl: row.checkedAvatarUrl ?? null,
-        };
+  const player = self ? null : toMobilePlayer(row);
   return { rank: row.rank, totalExp: row.totalExp, level: row.level, player, self };
 }
 

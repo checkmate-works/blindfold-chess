@@ -5,12 +5,11 @@ import type {
   MobilePublishGameResponse,
 } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
 import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import { type PublishGameInput, publishGameForAuthor } from '@/lib/games/publish-game-for-author';
 import { parseSharedGamesSort } from '@/lib/games/shared-sort';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -37,9 +36,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   return withMobileErrors('games/shared', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const query = new URL(request.url).searchParams;
     return mobileJson(
@@ -91,10 +89,9 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   return withMobileErrors('games/shared', async () => {
-    const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.publishGame });
+    const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.publishGame });
     if (!auth.ok) return auth.response;
     const userId = auth.user.id;
-    if (!(await userHasProfile(userId))) return mobileError('profileRequired', 403);
 
     const body = await readJsonBody(request);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {

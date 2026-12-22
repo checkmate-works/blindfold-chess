@@ -2,14 +2,11 @@ import type {
   MobileBlockedPlayer,
   MobileBlockRequest,
   MobileReportRequest,
+  ReportReason,
 } from "@blindfold-chess/features/mobile-api";
 
-import {
-  callMobileApi,
-  failureCodeOf,
-  type MobileApiInit,
-} from "../../auth/api-client";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import { isRecord } from "../../auth/json-guards";
+import { readMobileJson, writeMobileRecord } from "../../auth/read-mobile-json";
 
 /**
  * Reporting and blocking other members from the app (`/api/mobile/v1/reports`
@@ -24,40 +21,6 @@ import { readMobileJson } from "../../auth/read-mobile-json";
 export type ModerationFailure = { readonly error: string };
 
 export type BlockedPlayer = MobileBlockedPlayer;
-export type ReportReason = MobileReportRequest["reason"];
-
-/** The report reasons, in the order the report form lists them. */
-export const REPORT_REASONS: readonly ReportReason[] = [
-  "spam",
-  "harassment",
-  "hate",
-  "sexual",
-  "violence",
-  "privacy",
-  "other",
-];
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-/**
- * Sends a write and reads its 2xx JSON body; the error code otherwise. The
- * write routes answer a refusal with a code in a non-2xx body, which
- * `failureCodeOf` reads, so `readMobileJson` (which drops it) is not used.
- */
-async function write(
-  path: string,
-  init: MobileApiInit,
-): Promise<{ body: Record<string, unknown> } | ModerationFailure> {
-  const response = await callMobileApi(path, init);
-  const error = await failureCodeOf(response);
-  if (error !== null || typeof response === "string") {
-    return { error: error ?? "serverError" };
-  }
-  const body: unknown = await response.json().catch(() => undefined);
-  return isObject(body) ? { body } : { error: "serverError" };
-}
 
 /**
  * What a report names: a member by their `userId`, or one item of theirs by
@@ -96,7 +59,10 @@ export async function sendReport(
     reason,
     ...(details ? { details } : {}),
   };
-  const result = await write("/reports", { method: "POST", body: request });
+  const result = await writeMobileRecord("/reports", {
+    method: "POST",
+    body: request,
+  });
   if ("error" in result) return result;
   const { success, alreadyReported } = result.body;
   return success === true && typeof alreadyReported === "boolean"
@@ -130,7 +96,10 @@ export async function blockPlayer(
   userId: string,
 ): Promise<{ blocked: true } | ModerationFailure> {
   const request: MobileBlockRequest = { userId };
-  const result = await write("/blocks", { method: "POST", body: request });
+  const result = await writeMobileRecord("/blocks", {
+    method: "POST",
+    body: request,
+  });
   if ("error" in result) return result;
   return result.body.blocked === true
     ? { blocked: true }
@@ -145,9 +114,12 @@ export async function blockPlayer(
 export async function unblockPlayer(
   userId: string,
 ): Promise<{ blocked: false } | ModerationFailure> {
-  const result = await write(`/blocks/${encodeURIComponent(userId)}`, {
-    method: "DELETE",
-  });
+  const result = await writeMobileRecord(
+    `/blocks/${encodeURIComponent(userId)}`,
+    {
+      method: "DELETE",
+    },
+  );
   if ("error" in result) return result;
   return result.body.blocked === false
     ? { blocked: false }
@@ -155,7 +127,7 @@ export async function unblockPlayer(
 }
 
 function asBlockedPlayer(value: unknown): BlockedPlayer | null {
-  if (!isObject(value)) return null;
+  if (!isRecord(value)) return null;
   const { userId, username, displayName, blockedAt } = value;
   const nullableString = (v: unknown): v is string | null =>
     v === null || typeof v === "string";
@@ -182,7 +154,7 @@ export async function fetchBlockedPlayers(): Promise<
   const result = await readMobileJson("/blocks");
   if ("error" in result) return { error: result.error };
   const body = result.body;
-  if (!isObject(body) || !Array.isArray(body.blocks)) {
+  if (!isRecord(body) || !Array.isArray(body.blocks)) {
     return { error: "serverError" };
   }
   return body.blocks.flatMap((b) => asBlockedPlayer(b) ?? []);

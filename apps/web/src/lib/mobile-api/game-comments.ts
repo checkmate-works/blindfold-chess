@@ -74,6 +74,7 @@ import { contentReports, gameCommentTextPassedSql, gameComments, profiles } from
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { UUID_RE } from '@/lib/validations/uuid';
 
+import { toMobilePlayer } from './player';
 import { isMobileSharedGameShown } from './shared-games';
 
 /**
@@ -218,15 +219,7 @@ export function toMobileGameComment(
     edited: row.updatedAt.getTime() > row.createdAt.getTime(),
     likeCount: like?.likeCount ?? 0,
     liked: like?.likedByMe ?? false,
-    author:
-      self || row.authorId === null || row.username === null
-        ? null
-        : {
-            userId: row.authorId,
-            username: row.username,
-            displayName: row.displayName,
-            avatarUrl: row.checkedAvatarUrl,
-          },
+    author: self ? null : toMobilePlayer({ ...row, userId: row.authorId }),
     self,
     checked: row.textPassed,
   };

@@ -1,5 +1,4 @@
 import type {
-  MobileLeaderboardPlayer,
   MobileNotification,
   MobileNotificationGroup,
   MobileNotificationPage,
@@ -36,6 +35,7 @@ import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
 import { gameCommentShownOnItsOwnSql } from './game-comments';
+import { toMobilePlayer } from './player';
 import { shownToViewerSql } from './shared-games';
 
 /**
@@ -362,13 +362,13 @@ export function toMobileNotification(
     if (slug === null || !title) return undefined;
     return { ...base, kind: 'announcement', slug, title };
   }
-  if (row.actorId === null || row.actorUsername === null) return undefined;
-  const actor: MobileLeaderboardPlayer = {
+  const actor = toMobilePlayer({
     userId: row.actorId,
     username: row.actorUsername,
     displayName: row.actorDisplayName,
-    avatarUrl: row.actorAvatarUrl,
-  };
+    checkedAvatarUrl: row.actorAvatarUrl,
+  });
+  if (actor === null) return undefined;
   if (row.type === 'follow') return { ...base, kind: 'follow', actor };
   if (row.type === 'like' && row.targetType === MEMBER_JOINED_LIKE_TARGET) {
     return { ...base, kind: 'joinLike', actor };

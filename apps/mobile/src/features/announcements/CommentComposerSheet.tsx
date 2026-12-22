@@ -2,10 +2,11 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
+
 import { BottomSheet, Button, FormError, TextField } from "../../components";
 import { fontSize, spacing, useTheme } from "../../theme";
 import {
-  COMMENT_MAX_LENGTH,
   commentErrorKey,
   postAnnouncementComment,
   type CommentErrorKey,
