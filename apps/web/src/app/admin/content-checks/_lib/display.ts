@@ -1,8 +1,22 @@
+import type { AdminBadgeVariant } from '../../_components/AdminBadge';
+import type { CheckConfiguration } from './configuration';
+
 /**
- * Labels and thresholds for the content check status panel. The admin
- * surface is English-only, so these are written here rather than in the
- * message files.
+ * Labels and thresholds for the content check status panel, and for the
+ * summary of it on the moderation overview (`/admin`), so that both say the
+ * same of a check. The admin surface is English-only, so these are written
+ * here rather than in the message files.
  */
+
+/** How each {@link CheckConfiguration} status is shown. */
+export const STATUS_BADGES: Record<
+  CheckConfiguration['status'],
+  { variant: AdminBadgeVariant; label: string }
+> = {
+  configured: { variant: 'success', label: 'Configured' },
+  unconfigured: { variant: 'danger', label: 'Not configured' },
+  stub: { variant: 'info', label: 'Stub (not production)' },
+};
 
 const MINUTE_MS = 60_000;
 

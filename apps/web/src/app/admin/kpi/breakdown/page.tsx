@@ -1,11 +1,11 @@
 /**
- * KPI Breakdown (KPI 内訳, `/admin/kpi-breakdown`)
+ * KPI Breakdown (KPI 内訳, `/admin/kpi/breakdown`)
  *
  * @description
- * The dashboard's figures for one period in full: every UGC source split by
- * its kind or status, and posts per active poster. Reached from the
- * dashboard, which shows only the headline numbers; `from` / `to` carry the
- * dashboard's period over.
+ * The KPI dashboard's figures for one period in full: every UGC source split
+ * by its kind or status, and posts per active poster. Reached from the KPI
+ * dashboard (`/admin/kpi`), which shows only the headline numbers; `from` /
+ * `to` carry its period over.
  */
 import { getTranslations } from 'next-intl/server';
 
@@ -13,10 +13,10 @@ import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
 
-import { DateRangePicker } from '../_components/DateRangePicker';
-import { KpiSummaryTable } from '../_components/KpiSummaryTable';
-import { dateKeyOr, daysAgo, today } from '../_lib/date-utils';
-import { getKpiSummary, getNewUsersPerDay, getPostsPerDay } from '../_lib/queries';
+import { DateRangePicker } from '../../_components/DateRangePicker';
+import { KpiSummaryTable } from '../../_components/KpiSummaryTable';
+import { dateKeyOr, daysAgo, today } from '../../_lib/date-utils';
+import { getKpiSummary, getNewUsersPerDay, getPostsPerDay } from '../../_lib/queries';
 
 const searchParamsCache = createSearchParamsCache({
   from: parseAsString.withDefault(daysAgo(28)),
@@ -50,7 +50,7 @@ export default async function AdminKpiBreakdownPage({
   return (
     <AdminPageLayout
       breadcrumbs={[
-        { label: t('dashboard'), href: '/admin' },
+        { label: 'KPI', href: '/admin/kpi' },
         { label: t('dashboardKpi.breakdownTitle') },
       ]}
       contentClassName="space-y-6"

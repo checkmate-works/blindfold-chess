@@ -31,9 +31,10 @@ put a row there. Email is sent from that inbox and from nowhere else:
   **Mark read** button, or **Mark all read**) marks it for everyone. Opening
   a notification marks it read, except one about a reported target, which
   stays unread until the target is resolved.
-- **The bell counts what is new; the dashboard counts what is left.** The
-  "Needs attention" numbers on `/admin` (open reports, flagged avatars and
-  posts) are the work still outstanding, whether or not anyone has read the
+- **The bell counts what is new; the overview counts what is left.** The
+  "Needs a decision" numbers on `/admin`, the page the admin panel opens on
+  (open reports, and flagged avatars, bios, posts, games and game comments),
+  are the work still outstanding, whether or not anyone has read the
   notification about it.
 - Notifications read more than 90 days ago, and emails sent more than 90 days
   ago, are deleted by the hourly job.
@@ -582,8 +583,67 @@ avatars and posts passed, were flagged or wait for a verdict, the posts
 backing off after a failure, how long the oldest waiting item has waited,
 and today's usage against each daily cap. An oldest-waiting age that keeps
 growing while usage is under its cap means the cron is not getting through:
-the Sentry warnings below say why. The queries further down give the same
-numbers row by row.
+the Sentry warnings below say why. The overview (`/admin`) repeats the
+configuration and the oldest-waiting age of both checks. What to do about
+what they flagged is a separate page, the next section.
+
+### Deciding what the checks flagged
+
+`/admin/flagged-content` (Flagged content in the admin sidebar) lists what is
+flagged now, one tab per kind: avatars, bios, posts, games and game comments.
+Each row shows the content itself, what it was flagged for, its author and
+its public page. The "Flagged ..." rows on `/admin`, the flagged numbers on
+`/admin/content-checks` and the notifications about flagged content all lead
+to its tabs. None of this is a report: it has no deadline, and flagged
+content stays on the web and out of the app until someone decides.
+
+Read the content and what it was flagged for, then use one of the two
+buttons. Both require a reason, which goes to the audit log.
+
+| Button                               | When                | What it does                                                                                                                                                       |
+| ------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Remove (posts, games, game comments) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game` or `delete_game_comment`                              |
+| Reset profile (avatars, bios)        | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                 |
+| Allow                                | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app shows it. Logged as `allow_flagged_content`, with the content and what it was flagged for |
+
+- **Any admin can allow, and the decision is about the content as shown.** If
+  the author changed it after the page was loaded, Allow answers with an error
+  and writes nothing: reload and read it again. An allowed text or avatar that
+  is changed later is checked again like any other.
+- **To ban the author**, follow the author's name to the user page.
+- **Removing here closes no report.** When the same content was also
+  reported, close the report at `/admin/reports` with Mark handled.
+
+**"Not recorded" instead of a reason** means the verdict is older than the
+storing of reasons. The content is shown all the same, so it can be decided
+as it is. To have the reason filled in, make the row unchecked again: empty
+its verdict, what the verdict is bound to and its reason, and a later run of
+the cron judges it anew (avatars hourly, everything else every ten minutes,
+the oldest unchecked rows first). This is not done for all of them by itself,
+because each row judged again **is one more billed call (a text also spends
+from the daily budget), and one that is flagged again puts a second
+notification in the inbox** and the hourly email. Until it is judged, the
+item is off the list and still out of the app; if it passes this time, the
+app shows it and nobody is told. Use the statement for the item's kind, with
+the id from the queries in the sections below:
+
+```sql
+-- Avatar (the id is the member's)
+UPDATE public.profiles SET avatar_check_verdict = NULL, avatar_check_url = NULL, avatar_check_labels = NULL WHERE id = '<id>' AND avatar_check_verdict = 'flagged' AND avatar_check_labels IS NULL;
+-- Bio (the id is the member's)
+UPDATE public.profiles SET bio_check_verdict = NULL, bio_check_hash = NULL, bio_check_categories = NULL, bio_check_failed_at = NULL WHERE id = '<id>' AND bio_check_verdict = 'flagged' AND bio_check_categories IS NULL;
+-- Post
+UPDATE public.topic_posts SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Published game
+UPDATE public.games SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Game comment
+UPDATE public.game_comments SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+```
+
+The hash (for an avatar, the URL) is what puts the row back in the cron's
+queue: with only the verdict emptied it would never be judged again. The
+failure time is emptied because the cron skips a text for six hours after a
+failure; avatars have no such column.
 
 ### The avatar image check
 
@@ -628,12 +688,13 @@ deployment could not reach Rekognition even by mistake: the AWS role trusts
 only this project's Production environment.
 
 **The verdict** is kept in `profiles.avatar_check_url` and
-`profiles.avatar_check_verdict` (`passed` / `flagged`). An avatar counts as
+`profiles.avatar_check_verdict` (`passed` / `flagged`), and the labels it was
+flagged for in `profiles.avatar_check_labels`. An avatar counts as
 passed only when the verdict is `passed` **and** `avatar_check_url` equals
 `avatar_url`, so a newer image never inherits the verdict of an older one.
 The app's leaderboards show only passed avatars. The web shows avatars as it
 always did, checked or not. Removing an avatar (`clearAvatar`, which Reset
-profile uses) empties both columns and invalidates the cached leaderboards.
+profile uses) empties all three columns and invalidates the cached leaderboards.
 
 **Avatars uploaded before the check existed** are checked by the cron
 `/api/cron/check-avatars` (every hour at minute 20, 25 avatars a run). A
@@ -642,16 +703,17 @@ showing it, and the web still does. Each flagged avatar puts a notification
 in the admin inbox ("Avatar flagged by the image check"), which reaches the
 hourly email, and each run that flags any raises the Sentry warning
 `avatar-check-flagged`; both carry the count only, never who. As
-with everything already public, a person decides whether it goes: list the
-flagged avatars that are still current, look at each image, and Reset
-profile the ones that break the rules.
+with everything already public, a person decides whether it goes: open the
+Avatars tab of `/admin/flagged-content`, look at each image and the labels it
+was flagged for, and Reset profile the ones that break the rules or Allow the
+ones that do not (see "Deciding what the checks flagged"). An allowed avatar
+is shown on the app's leaderboards until its owner uploads another image,
+which is checked like any upload. The same list as rows, to verify the
+screen or to get an id:
 
 ```sql
-SELECT id, username, avatar_url FROM public.profiles WHERE avatar_check_verdict = 'flagged' AND avatar_check_url = avatar_url;
+SELECT id, username, avatar_url, avatar_check_labels FROM public.profiles WHERE deleted_at IS NULL AND avatar_check_verdict = 'flagged' AND avatar_check_url = avatar_url ORDER BY created_at DESC;
 ```
-
-There is no override for a verdict: a flagged avatar that breaks no rule
-stays out of the app until its owner uploads another image.
 
 **Limits on checks.** Each check costs money, so there are three caps:
 
@@ -729,11 +791,12 @@ the same way (`profiles.bio_check_hash`, `bio_check_verdict`,
 judged anew. A flagged bio puts "Bio flagged by the text check" in the admin
 inbox; the Sentry warnings are `bio-check-flagged` and
 `bio-check-cron-failed`, counts only. A flagged bio stays on the web and is
-kept out of the app; one that breaks the rules is cleared with Reset profile.
-List the flagged bios that are still current:
+kept out of the app until it is decided on the Bios tab of
+`/admin/flagged-content`: Reset profile when it breaks the rules, Allow when
+it does not. The same list as rows:
 
 ```sql
-SELECT id, username, bio FROM public.profiles WHERE deleted_at IS NULL AND bio_check_verdict = 'flagged' AND bio_check_hash = encode(sha256(convert_to(bio, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+SELECT id, username, bio, bio_check_categories FROM public.profiles WHERE deleted_at IS NULL AND banned_at IS NULL AND bio_check_verdict = 'flagged' AND bio_check_hash = encode(sha256(convert_to(bio, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
 ```
 
 **Published games** are judged by the same cron, after the posts and
@@ -755,20 +818,14 @@ flagged game stays published on the web and is kept out of the app for
 other members; each one puts a notification in the admin inbox ("Published
 game flagged by the text check", the count only), and each run that
 flags any raises the Sentry warning `game-text-check-flagged`
-(`game-text-check-cron-failed` for failures), counts only. List the flagged
-games that are still current and read each:
+(`game-text-check-cron-failed` for failures), counts only. Decide each on the
+Games tab of `/admin/flagged-content`, which shows the title and the
+description: Remove takes the game down whether or not a member has reported
+it, and Allow lets the app show it. The same list as rows:
 
 ```sql
-SELECT id, author_id, created_at, title, description FROM public.games WHERE deleted_at IS NULL AND status = 'public' AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(title || E'\n' || coalesce(description, ''), 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+SELECT id, author_id, created_at, title, description, content_check_categories FROM public.games WHERE deleted_at IS NULL AND status = 'public' AND author_id IS NOT NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(title || E'\n' || coalesce(description, ''), 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
 ```
-
-One that breaks the rules is taken down through a report on it, with
-Remove content: there is no admin list of games to delete one from. When no
-member has reported it, file the report yourself: signed in, open
-`/en/report?type=game&id=<id>&next=/` (the web has no link to it), then
-resolve it from `/admin/reports`. A false positive is left alone: the
-author can edit the title or description, and the edited text is judged
-again.
 
 **Game comments** are judged right after they are written: creating or
 editing a comment answers first and then judges that one comment in the
@@ -788,16 +845,13 @@ stays on the web and is kept out of the app for other members; each one
 puts a notification in the admin inbox ("Game comment flagged by the text
 check", the count only), and the Sentry warnings are
 `game-comment-text-check-flagged` and `game-comment-text-check-cron-failed`,
-counts only. List the flagged comments that are still current and read
-each:
+counts only. Decide each on the Game comments tab of
+`/admin/flagged-content`: Remove when it breaks the rules, Allow when it does
+not. The same list as rows:
 
 ```sql
-SELECT c.id, c.game_id, c.author_id, c.created_at, c.body FROM public.game_comments c JOIN public.games g ON g.id = c.game_id WHERE c.deleted_at IS NULL AND g.deleted_at IS NULL AND g.status = 'public' AND c.content_check_verdict = 'flagged' AND c.content_check_hash = encode(sha256(convert_to(c.body, 'UTF8')), 'hex') ORDER BY c.created_at DESC LIMIT 20;
+SELECT c.id, c.game_id, c.author_id, c.created_at, c.body, c.content_check_categories FROM public.game_comments c JOIN public.games g ON g.id = c.game_id WHERE c.deleted_at IS NULL AND g.deleted_at IS NULL AND g.status = 'public' AND c.content_check_verdict = 'flagged' AND c.content_check_hash = encode(sha256(convert_to(c.body, 'UTF8')), 'hex') ORDER BY c.created_at DESC LIMIT 20;
 ```
-
-One that breaks the rules is removed through a report on it, with Remove
-content; a false positive is left alone, and the author's edit is judged
-again.
 
 **A flagged post stays on the web.** Nothing is deleted and nothing is put in
 the report queue: the web shows the post as before, and only the app leaves
@@ -806,20 +860,15 @@ classifier's false positives must not use up the 24-hour commitment. Each
 flagged post puts a notification in the admin inbox ("Post flagged by the
 text check"), which reaches the hourly email, and each run that flags any
 raises the Sentry warning `text-check-flagged`; both carry counts only, never
-who or what. The notification is not a report: it has no deadline and is
-done with once it is read. When it appears, list the flagged posts that are
-still current and read each:
+who or what. The notification is not a report: it has no deadline. When it
+appears, open the Posts tab of `/admin/flagged-content` and decide each post:
+Remove when it breaks the rules, with the author banned from the user page
+when that is warranted, or Allow when it does not, after which the app shows
+it. The same list as rows:
 
 ```sql
-SELECT id, topic_type, topic_key, user_id, created_at, content FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(content, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+SELECT id, topic_type, topic_key, user_id, created_at, content, content_check_categories FROM public.topic_posts WHERE deleted_at IS NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(content, 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
 ```
-
-One that breaks the rules is deleted from `/admin/topic_posts` (a reason is
-required; it is logged as `delete_post`), with the author banned when that is
-warranted. One that does not is left alone: it stays out of the app, because
-there is **no way for a moderator to pass a post**. When the flag is a
-false positive, the author can edit the post, and the edited text is judged
-again; otherwise the post stays on the web only.
 
 To see how many posts wait for a verdict (never checked, or edited since):
 
@@ -879,7 +928,7 @@ it alerts rather than stops; the app's own limit is what holds the cost.
 | Warning                       | Meaning                                                                                                                                                               | What to do                                                                                                                                                                                                                                                                                           |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `text-check-unconfigured`     | Production is missing one of `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`, `TEXT_CHECK_GUARDRAIL_ID`, `TEXT_CHECK_GUARDRAIL_VERSION` (names are in the event)   | Set it for Production and redeploy ([infra/README.md](../../../infra/README.md)). Until then nothing is judged and the app shows no comments; the web is unaffected                                                                                                                                  |
-| `text-check-flagged`          | A run flagged posts (counts only)                                                                                                                                     | List and read them with the query above                                                                                                                                                                                                                                                              |
+| `text-check-flagged`          | A run flagged posts (counts only)                                                                                                                                     | Decide each one on the Posts tab of `/admin/flagged-content`                                                                                                                                                                                                                                         |
 | `text-check-cron-failed`      | A run could not judge some posts: the service threw or timed out. Those posts stay unchecked and are tried again after six hours; three failures in a row end the run | One warning is an outage that passed. Repeated ones: look at the Sentry error beside it (the service's own error), the role's permissions, and the guardrail version in `TEXT_CHECK_GUARDRAIL_VERSION`. A post that fails every time keeps reappearing in the query under "Posts the check fails on" |
 | `text-check-budget-half`      | Today's usage reached 3,333 units (about $0.50)                                                                                                                       | Usually nothing. Look at `text_check_usage` if it comes early in the day                                                                                                                                                                                                                             |
 | `text-check-budget-exhausted` | Today's usage reached the limit; the rest waits for tomorrow (UTC)                                                                                                    | Nothing is required. If it repeats, read the posts being written: a flood from a few accounts is abuse to handle like any other, a steady rise is real use outgrowing the limit (raise `TEXT_CHECK_DAILY_BUDGET_UNITS` with the other two constants it is derived with)                              |
