@@ -8,13 +8,10 @@ import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
-import {
-  createPositionDraftForUser,
-  listPositionDraftsForUser,
-} from '@/lib/position-drafts/store';
+import { createPositionDraftForUser, listPositionDraftsForUser } from '@/lib/position-drafts/store';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import { draftErrorResponse } from './_lib/draft-responses';
@@ -52,7 +49,7 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.createPositionDraft,
     });
     if (!auth.ok) return auth.response;
-    const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
+    const body = await readJsonObject<'kind' | 'payload'>(request);
     const result = await createPositionDraftForUser(auth.user.id, {
       kind: body?.kind,
       payload: body?.payload,
