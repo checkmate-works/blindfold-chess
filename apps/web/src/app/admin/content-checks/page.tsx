@@ -35,7 +35,7 @@ import { TEXT_CHECK_DAILY_BUDGET_UNITS } from '@/lib/content/text-check-budget';
 import { flaggedContentHref } from '@/lib/moderation/flagged-content/kinds';
 import { AVATAR_CHECK_DAILY_BUDGET } from '@/lib/users/avatar-check';
 
-import { AdminBadge, type AdminBadgeVariant } from '../_components/AdminBadge';
+import { AdminBadge } from '../_components/AdminBadge';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
 import {
   type CheckConfiguration,
@@ -45,6 +45,7 @@ import {
 import {
   AVATAR_WAITING_THRESHOLDS,
   POST_TEXT_WAITING_THRESHOLDS,
+  STATUS_BADGES,
   type WaitingAgeThresholds,
   usageLevel,
   waitingAge,
@@ -165,15 +166,6 @@ export default async function AdminContentChecksPage() {
     </AdminPageLayout>
   );
 }
-
-const STATUS_BADGES: Record<
-  CheckConfiguration['status'],
-  { variant: AdminBadgeVariant; label: string }
-> = {
-  configured: { variant: 'success', label: 'Configured' },
-  unconfigured: { variant: 'danger', label: 'Not configured' },
-  stub: { variant: 'info', label: 'Stub (not production)' },
-};
 
 function CheckSection({
   id,
