@@ -54,9 +54,9 @@ const LIST_SKELETON_ROWS = 6;
  * row carries the bell's dot at its trailing edge.
  *
  * Report and Block for a notification's member are on their profile, which
- * the row's avatar opens (`MemberNotificationRow` says why the row has no
- * "⋯"). Once the player blocks them there, the server leaves their rows
- * out, from the list's next load.
+ * the row's avatar opens: a row shows only the member and what they did, so
+ * it has no "⋯" of its own (`MemberNotificationRow`). Once the player blocks
+ * them there, the server leaves their rows out, from the list's next load.
  *
  * A published game opened from here closes back onto this screen when its
  * author is blocked or the player withdraws it, so both snackbars are drawn

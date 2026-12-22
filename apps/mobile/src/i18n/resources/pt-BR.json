@@ -1538,7 +1538,7 @@
     "hiddenNote": "Sua configuração de privacidade oculta você dos rankings, então você não tem uma linha aqui.",
     "incorrect": "{{count}} erros",
     "actionsFor": "Denunciar ou bloquear {{name}}",
-    "note": "Os nomes são os que cada usuário escolheu. Use ⋯ em uma linha para denunciar um nome ou bloquear um usuário. Analisamos as denúncias em até 24 horas.",
+    "note": "Os nomes são os que cada usuário escolheu. Toque em um nome para abrir o perfil; lá você pode denunciar ou bloquear o usuário.",
     "contact": "Fale conosco",
     "listNote": "Toque em um ranking para ver a posição de cada jogador.",
     "filterLabel": "Filtrar por prática",

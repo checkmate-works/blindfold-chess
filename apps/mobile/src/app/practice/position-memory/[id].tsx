@@ -30,9 +30,9 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * memorization time — the web's start form, both kept across problems —
  * and Start in the footer. Under the board is the line with the problem's
  * author and the heart (`useProblemByline`, which says who is shown an
- * author and where Report and Block are). The web's other problems, forks
- * and comments are not ported: none is checked when it is written, and the
- * app shows of another member only what is.
+ * author; Report and Block are on the profile the author's name opens). The
+ * web's other problems, forks and comments are not ported: none is checked
+ * when it is written, and the app shows of another member only what is.
  */
 export default function MemoryPositionDetail() {
   const { t } = useTranslation();
@@ -118,7 +118,6 @@ export default function MemoryPositionDetail() {
         </>
       )}
       {help.sheet}
-      {byline.overlays}
     </Screen>
   );
 }

@@ -110,28 +110,16 @@ afterEach(() => {
 });
 
 describe("SharedGameRow", () => {
-  it("opens Report and Block on another member's game, the report naming the game", () => {
-    const onActions = vi.fn();
-    render(
-      <SharedGameRow
-        game={others}
-        selfAvatarUrl={null}
-        onActions={onActions}
-      />,
-    );
+  it("has no Report or Block button on another member's game: they are on its page", () => {
+    render(<SharedGameRow game={others} selfAvatarUrl={null} />);
 
-    fireEvent.click(screen.getByTestId("shared-game-g1-actions"));
-    expect(onActions).toHaveBeenCalledWith({
-      userId: "u2",
-      name: "Alice",
-      reportTarget: { targetType: "game", targetId: "g1" },
-    });
+    expect(
+      screen.getAllByRole("button").map((button) => button.dataset.testid),
+    ).toEqual(["shared-game-g1-open"]);
   });
 
   it("names the opponent by engine and rounded Elo, never by a level", () => {
-    render(
-      <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,
-    );
+    render(<SharedGameRow game={others} selfAvatarUrl={null} />);
 
     const facts = screen.getByTestId("shared-game-g1-open").textContent ?? "";
     expect(facts).toContain("sharedGames.list.opponent");
@@ -143,59 +131,34 @@ describe("SharedGameRow", () => {
 
   it("counts the moves played in the game, not those set up before it", () => {
     render(
-      <SharedGameRow
-        game={{ ...others, moveCount: 13, setupPlies: 6 }}
-        onActions={vi.fn()}
-      />,
+      <SharedGameRow game={{ ...others, moveCount: 13, setupPlies: 6 }} />,
     );
     expect(screen.getByTestId("shared-game-g1-open").textContent).toContain(
       '"moves":4',
     );
   });
 
-  it("without its author keeps Report and Block, and says a game is in review", () => {
-    const onActions = vi.fn();
-    render(
-      <SharedGameRow game={others} onActions={onActions} showAuthor={false} />,
-    );
-    expect(screen.queryByText("Alice")).toBeNull();
-    fireEvent.click(screen.getByTestId("shared-game-g1-actions"));
-    expect(onActions).toHaveBeenCalledWith(
-      expect.objectContaining({
-        reportTarget: { targetType: "game", targetId: "g1" },
-      }),
-    );
-    cleanup();
-
-    render(<SharedGameRow game={own} onActions={vi.fn()} showAuthor={false} />);
+  it("says a game is in review on a row without its author too", () => {
+    render(<SharedGameRow game={own} showAuthor={false} />);
     expect(screen.queryByText("leaderboard.you")).toBeNull();
     expect(screen.getByTestId("shared-game-g2-in-review")).not.toBeNull();
   });
 
   it("draws the description as plain text, exactly as written", () => {
-    render(
-      <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,
-    );
+    render(<SharedGameRow game={others} selfAvatarUrl={null} />);
     expect(screen.getByText("Visit https://example.com for more").tagName).toBe(
       "SPAN",
     );
   });
 
-  it("has no ⋯ on the viewer's own game, and says it is in review until checked", () => {
-    render(
-      <SharedGameRow game={own} selfAvatarUrl={null} onActions={vi.fn()} />,
-    );
+  it("says the viewer's own game is in review until checked", () => {
+    render(<SharedGameRow game={own} selfAvatarUrl={null} />);
 
-    expect(screen.queryByTestId("shared-game-g2-actions")).toBeNull();
     expect(screen.getByTestId("shared-game-g2-in-review")).not.toBeNull();
     cleanup();
 
     render(
-      <SharedGameRow
-        game={{ ...own, checked: true }}
-        selfAvatarUrl={null}
-        onActions={vi.fn()}
-      />,
+      <SharedGameRow game={{ ...own, checked: true }} selfAvatarUrl={null} />,
     );
     expect(screen.queryByTestId("shared-game-g2-in-review")).toBeNull();
   });
@@ -205,7 +168,6 @@ describe("SharedGameRow", () => {
       <SharedGameRow
         game={{ ...others, commentCount: 7 }}
         selfAvatarUrl={null}
-        onActions={vi.fn()}
       />,
     );
     expect(screen.getByTestId("shared-game-g1-comments").textContent).toBe("7");
@@ -214,9 +176,7 @@ describe("SharedGameRow", () => {
     ).toContain('sharedGames.list.comments {"count":7}');
     cleanup();
 
-    render(
-      <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,
-    );
+    render(<SharedGameRow game={others} selfAvatarUrl={null} />);
     expect(screen.queryByTestId("shared-game-g1-comments")).toBeNull();
     expect(
       screen.getByTestId("shared-game-g1-open").getAttribute("aria-label"),
@@ -224,9 +184,7 @@ describe("SharedGameRow", () => {
   });
 
   it("opens the game's page", () => {
-    render(
-      <SharedGameRow game={others} selfAvatarUrl={null} onActions={vi.fn()} />,
-    );
+    render(<SharedGameRow game={others} selfAvatarUrl={null} />);
     fireEvent.click(screen.getByTestId("shared-game-g1-open"));
     expect(push).toHaveBeenCalledWith({
       pathname: "/play/shared/[id]",
