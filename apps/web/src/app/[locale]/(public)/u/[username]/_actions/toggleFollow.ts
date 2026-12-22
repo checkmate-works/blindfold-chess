@@ -4,15 +4,11 @@
 import { revalidatePath } from 'next/cache';
 
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
-import { and, eq } from 'drizzle-orm';
 
 import { authenticateGuardAndRequireProfile } from '@/lib/auth';
-import { db, userFollows } from '@/lib/db';
-import { toggleByInsert } from '@/lib/db/toggle-by-insert';
 import { assertNotBlocked } from '@/lib/moderation/block';
-import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
-import { logActivityEvent } from '@/lib/users/activity-log';
+import { followUser, unfollowUser } from '@/lib/social/follow-write';
 
 import { findPresentableProfileIdByUsername } from '../_lib/queries';
 
@@ -46,32 +42,10 @@ export async function toggleFollow(
   const blocked = await assertNotBlocked(user.id, targetProfileId);
   if (blocked) return blocked;
 
-  const following = await toggleByInsert(
-    () => db.insert(userFollows).values({ followerId: user.id, followingId: targetProfileId }),
-    () =>
-      db
-        .delete(userFollows)
-        .where(
-          and(eq(userFollows.followerId, user.id), eq(userFollows.followingId, targetProfileId))
-        )
-  );
-
-  logActivityEvent({
-    userId: user.id,
-    action: following ? 'follow' : 'unfollow',
-    targetType: 'user',
-    targetId: targetProfileId,
-  });
-
-  if (following) {
-    createNotification({
-      userId: targetProfileId,
-      actorId: user.id,
-      type: 'follow',
-      targetType: 'user',
-      targetId: targetProfileId,
-    });
-  }
+  // Following first and unfollowing when that changed nothing reads the
+  // current state from the insert itself, with no separate read to race.
+  const { changed: following } = await followUser(user.id, targetProfileId);
+  if (!following) await unfollowUser(user.id, targetProfileId);
 
   revalidatePath(`/${locale}/u/${targetUsername}`);
   revalidatePath(`/${locale}/mypage/following`);
