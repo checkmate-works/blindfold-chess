@@ -247,7 +247,8 @@ function SharedGameReview({
 
   // Once the game is reported or its author blocked, it is not this
   // viewer's to look at any more. Only once, as a report's "Block this
-  // member too" does both.
+  // member too" does both. The page's snackbars read `left`, to leave the
+  // notice of what was done here to the screen underneath.
   const leave = () => {
     if (left.current) return;
     left.current = true;
@@ -473,8 +474,8 @@ function SharedGameReview({
               }}
             />
             {comments.sheet}
-            <ScreenNoticeSnackbar />
-            <ModerationSnackbar />
+            <ScreenNoticeSnackbar leaving={left} />
+            <ModerationSnackbar leaving={left} />
           </>
         }
       />
