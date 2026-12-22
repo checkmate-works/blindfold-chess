@@ -59,22 +59,6 @@ export function appendSharedGames(
   return [...games, ...next.filter((g) => !seen.has(g.id))];
 }
 
-/** The list without the game the viewer just reported. */
-export function withoutSharedGame(
-  games: readonly SharedGameSummary[],
-  gameId: string,
-): SharedGameSummary[] {
-  return games.filter((g) => g.id !== gameId);
-}
-
-/** The list without any game by the member the viewer just blocked. */
-export function withoutSharedGamesBy(
-  games: readonly SharedGameSummary[],
-  userId: string,
-): SharedGameSummary[] {
-  return games.filter((g) => g.author?.userId !== userId);
-}
-
 const changes = createListeners();
 
 /**
@@ -171,10 +155,6 @@ export type UseSharedGames = {
   loadMore: () => void;
   /** Reads the list again, as many pages as it shows. */
   reload: () => Promise<void>;
-  /** Takes the reported game off at once, before the list is read again. */
-  hideGame: (gameId: string) => void;
-  /** Takes the blocked member's games off at once, likewise. */
-  hideAuthor: (userId: string) => void;
 };
 
 /**
@@ -281,24 +261,5 @@ export function useSharedGames(
     });
   }, [update]);
 
-  const hideGame = useCallback(
-    (gameId: string) =>
-      update(latest.current.key, (prev) =>
-        prev.status === "loaded"
-          ? { ...prev, games: withoutSharedGame(prev.games, gameId) }
-          : prev,
-      ),
-    [update],
-  );
-  const hideAuthor = useCallback(
-    (userId: string) =>
-      update(latest.current.key, (prev) =>
-        prev.status === "loaded"
-          ? { ...prev, games: withoutSharedGamesBy(prev.games, userId) }
-          : prev,
-      ),
-    [update],
-  );
-
-  return { state, loadMore, reload, hideGame, hideAuthor };
+  return { state, loadMore, reload };
 }
