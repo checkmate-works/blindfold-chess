@@ -14,6 +14,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import 'server-only';
 
+import { GAME_GIFS_BUCKET, gameGifsPrefix } from '@/lib/games/gif/storage';
 import { generateManageToken } from '@/lib/games/manage-token';
 import type { GameColumns, ValidatedGame } from '@/lib/games/publish-game';
 import { toGameInsertValues } from '@/lib/games/publish-game';
@@ -54,14 +55,12 @@ export async function publishGame(params: {
     let manageToken: string | undefined;
     if (!authorId) {
       const { token, tokenHash } = generateManageToken();
-      await tx
-        .insert(gameTokens)
-        .values({
-          gameId: row.id,
-          tokenHash,
-          termsVersion: params.acceptedTermsVersion,
-          termsAcceptedAt: new Date(),
-        });
+      await tx.insert(gameTokens).values({
+        gameId: row.id,
+        tokenHash,
+        termsVersion: params.acceptedTermsVersion,
+        termsAcceptedAt: new Date(),
+      });
       manageToken = token;
     } else {
       // Surface the publish on the home timeline. Account-less games have no
@@ -79,8 +78,6 @@ export async function publishGame(params: {
   });
 }
 
-const GAME_GIFS_BUCKET = 'game-gifs';
-
 /**
  * Best-effort removal of any cached replay GIFs for a deleted game
  * (`gifs/${gameId}/*.gif` — see `generateGameGif`). Failures are swallowed:
@@ -93,7 +90,7 @@ const GAME_GIFS_BUCKET = 'game-gifs';
 async function cleanupGameGifs(gameId: string): Promise<void> {
   try {
     const admin = createAdminClient();
-    const prefix = `gifs/${gameId}`;
+    const prefix = gameGifsPrefix(gameId);
     const { data: files } = await admin.storage.from(GAME_GIFS_BUCKET).list(prefix);
     if (!files || files.length === 0) return;
     await admin.storage.from(GAME_GIFS_BUCKET).remove(files.map((f) => `${prefix}/${f.name}`));
