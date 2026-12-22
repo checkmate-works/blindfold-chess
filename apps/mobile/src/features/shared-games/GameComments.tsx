@@ -22,9 +22,13 @@ import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
 
 import { useAuth } from "../../auth/use-auth";
 import { Button, ListRow, ListSection } from "../../components";
+import {
+  COMMENT_SIZES,
+  CommentSkeleton,
+} from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
-import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
+import { SkeletonBlock } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import {
   borderRadius,
@@ -431,7 +435,7 @@ function MoveComments({
     <View style={styles.section} testID="game-comments-move">
       <ListSection title={title}>
         {lines.state === "loading" ? (
-          SKELETON_WIDTHS.map((_, i) => <CommentSkeleton key={i} index={i} />)
+          [0, 1].map((i) => <CommentRowSkeleton key={i} index={i} />)
         ) : lines.state === "failed" ? (
           <ListRow
             title={t("sharedGames.comments.loadFailed")}
@@ -487,7 +491,7 @@ function AllComments({
   return (
     <ListSection title={t("sharedGames.comments.allTitle")}>
       {lines.state === "loading" ? (
-        <CommentSkeleton index={0} />
+        <CommentRowSkeleton index={0} />
       ) : lines.state === "failed" ? (
         <ListRow
           title={t("sharedGames.comments.loadFailed")}
@@ -657,7 +661,7 @@ function CommentLine({
           <MemberAvatar
             key={avatarUrl ?? ""}
             url={avatarUrl}
-            size={AVATAR_SIZE}
+            size={COMMENT_SIZES.avatar}
           />
           <View style={styles.meta}>
             <Text
@@ -763,41 +767,15 @@ function CommentLine({
   );
 }
 
-/** The name and body bars' widths of the placeholder rows, one per row. */
-const SKELETON_WIDTHS = [
-  ["40%", "88%"],
-  ["30%", "64%"],
-] as const;
-
-/** A comment's shape while the list loads. */
-function CommentSkeleton({ index }: { index: number }) {
-  const [nameWidth, bodyWidth] =
-    SKELETON_WIDTHS[index % SKELETON_WIDTHS.length] ?? SKELETON_WIDTHS[0];
+/** A comment's row while the list loads: its text, then its like and reply. */
+function CommentRowSkeleton({ index }: { index: number }) {
   return (
     <View style={styles.comment}>
-      <View style={styles.header}>
-        <SkeletonBlock
-          width={AVATAR_SIZE}
-          height={AVATAR_SIZE}
-          radius={AVATAR_SIZE / 2}
-        />
-        <View style={styles.meta}>
-          <SkeletonText width={nameWidth} lineHeight={NAME_LINE} />
-          <SkeletonText width={80} lineHeight={DATE_LINE} />
-        </View>
-      </View>
-      <SkeletonText width="100%" lineHeight={BODY_LINE} />
-      <SkeletonText width={bodyWidth} lineHeight={BODY_LINE} />
+      <CommentSkeleton index={index} />
       <SkeletonBlock width={96} height={touchTarget.actionSize} />
     </View>
   );
 }
-
-/** An announcement comment's sizes: the same member, drawn alike. */
-const AVATAR_SIZE = 32;
-const NAME_LINE = 20;
-const DATE_LINE = 18;
-const BODY_LINE = 22;
 
 const styles = StyleSheet.create({
   section: {
@@ -835,20 +813,20 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: fontSize.md,
-    lineHeight: NAME_LINE,
+    lineHeight: COMMENT_SIZES.nameLine,
     fontWeight: fontWeight.medium,
   },
   date: {
     fontSize: fontSize.sm,
-    lineHeight: DATE_LINE,
+    lineHeight: COMMENT_SIZES.dateLine,
   },
   replyTo: {
     fontSize: fontSize.sm,
-    lineHeight: DATE_LINE,
+    lineHeight: COMMENT_SIZES.dateLine,
   },
   body: {
     fontSize: fontSize.md,
-    lineHeight: BODY_LINE,
+    lineHeight: COMMENT_SIZES.bodyLine,
   },
   actions: {
     flexDirection: "row",

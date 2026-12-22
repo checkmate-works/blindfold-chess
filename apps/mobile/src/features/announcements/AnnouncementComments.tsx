@@ -5,10 +5,13 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { ListIcon, ListRow, ListSection } from "../../components";
+import {
+  COMMENT_SIZES,
+  CommentSkeleton,
+} from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { MemberLink } from "../members/MemberLink";
-import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import {
   borderRadius,
@@ -137,7 +140,11 @@ export function AnnouncementComments({
 
   const rows =
     comments === null ? (
-      [0, 1].map((i) => <CommentSkeleton key={i} index={i} />)
+      [0, 1].map((i) => (
+        <View key={i} style={styles.comment}>
+          <CommentSkeleton index={i} />
+        </View>
+      ))
     ) : visible === null ? (
       <ListRow
         title={t("announcements.comments.loadFailed")}
@@ -216,7 +223,7 @@ function CommentRow({
           <MemberAvatar
             key={avatarUrl ?? ""}
             url={avatarUrl}
-            size={AVATAR_SIZE}
+            size={COMMENT_SIZES.avatar}
             testID={`announcement-comment-${comment.id}-avatar`}
           />
           <View style={styles.meta}>
@@ -286,41 +293,6 @@ function CommentRow({
   );
 }
 
-/** The name and date bars' widths of the two placeholder rows. */
-const SKELETON_WIDTHS = [
-  ["40%", "88%"],
-  ["30%", "64%"],
-] as const;
-
-/** A comment's shape while the list loads: avatar, name, date, two lines. */
-function CommentSkeleton({ index }: { index: number }) {
-  const [nameWidth, bodyWidth] =
-    SKELETON_WIDTHS[index % 2] ?? SKELETON_WIDTHS[0];
-  return (
-    <View style={styles.comment}>
-      <View style={styles.header}>
-        <SkeletonBlock
-          width={AVATAR_SIZE}
-          height={AVATAR_SIZE}
-          radius={AVATAR_SIZE / 2}
-        />
-        <View style={styles.meta}>
-          <SkeletonText width={nameWidth} lineHeight={NAME_LINE} />
-          <SkeletonText width={80} lineHeight={DATE_LINE} />
-        </View>
-      </View>
-      <SkeletonText width="100%" lineHeight={BODY_LINE} />
-      <SkeletonText width={bodyWidth} lineHeight={BODY_LINE} />
-    </View>
-  );
-}
-
-/** A leaderboard row's avatar and name sizes: the same member, drawn alike. */
-const AVATAR_SIZE = 32;
-const NAME_LINE = 20;
-const DATE_LINE = 18;
-const BODY_LINE = 22;
-
 const styles = StyleSheet.create({
   section: {
     marginTop: spacing.lg,
@@ -357,16 +329,16 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: fontSize.md,
-    lineHeight: NAME_LINE,
+    lineHeight: COMMENT_SIZES.nameLine,
     fontWeight: fontWeight.medium,
   },
   date: {
     fontSize: fontSize.sm,
-    lineHeight: DATE_LINE,
+    lineHeight: COMMENT_SIZES.dateLine,
   },
   body: {
     fontSize: fontSize.md,
-    lineHeight: BODY_LINE,
+    lineHeight: COMMENT_SIZES.bodyLine,
   },
   // "Reply": words the player taps, at the body's start, its target grown to
   // the minimum by padding rather than by a fixed height.
