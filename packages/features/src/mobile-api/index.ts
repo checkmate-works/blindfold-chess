@@ -398,7 +398,24 @@ export type MobileMemberProfileResponse = {
     rankSlug: string | null;
   };
   self: boolean;
+  /**
+   * The viewer follows this member; always false for `self`. The viewer's
+   * own state, not something of the member's, so it sits beside `self`
+   * rather than in `member`. Absent from a server older than the follow
+   * routes: the app then draws no Follow button, since it cannot tell
+   * which way a press would go.
+   */
+  following?: boolean;
 };
+
+/**
+ * `POST /members/[username]/follow` follows the member and `DELETE`
+ * unfollows, each idempotent: the request says which way it goes, so one
+ * sent twice (a retry after a lost answer, a double tap) ends in the same
+ * state instead of undoing itself, as a toggle would. `following` is the
+ * state the server now holds.
+ */
+export type MobileFollowResult = { following: boolean };
 
 /**
  * `GET /puzzles/[id]/author` and `GET /position-memory/[id]/author`: who
