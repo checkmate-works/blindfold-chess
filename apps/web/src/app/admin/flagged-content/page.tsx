@@ -108,12 +108,20 @@ export default async function AdminFlaggedContentPage({
       <AdminDataTable
         headers={['Content', 'Flagged for', 'Author', 'Created', 'Links', 'Actions']}
         items={rows}
+        pinLastColumn
         // Deciding the last item of a later page leaves that page empty.
         emptyMessage={totalCount > 0 ? 'Nothing on this page.' : 'Nothing flagged.'}
         renderRow={(row) => (
           <tr key={`${row.kind}:${row.id}`} className="border-t border-border align-top">
             <td className="px-4 py-3 max-w-md">
-              <FlaggedContent item={row} />
+              {/*
+                `wrap-anywhere`, unlike `break-words`, also lets the column
+                shrink: a long unbroken string would otherwise hold it at its
+                full width and push the other columns out of view.
+              */}
+              <div className="min-w-48 wrap-anywhere">
+                <FlaggedContent item={row} />
+              </div>
             </td>
             <td className="px-4 py-3">
               {row.reasons ? (
@@ -199,18 +207,16 @@ function FlaggedContent({ item }: { item: FlaggedContentItem }) {
 
   const text = item.text ?? '';
   if (!isLongText(text)) {
-    return <p className="whitespace-pre-wrap break-words">{text}</p>;
+    return <p className="whitespace-pre-wrap">{text}</p>;
   }
   return (
     <details className="group">
       <summary className="cursor-pointer">
         <span className="text-primary underline group-open:hidden">Show all</span>
         <span className="hidden text-primary underline group-open:inline">Show less</span>
-        <span className="mt-1 line-clamp-4 whitespace-pre-wrap break-words group-open:hidden">
-          {text}
-        </span>
+        <span className="mt-1 line-clamp-4 whitespace-pre-wrap group-open:hidden">{text}</span>
       </summary>
-      <p className="mt-1 whitespace-pre-wrap break-words">{text}</p>
+      <p className="mt-1 whitespace-pre-wrap">{text}</p>
     </details>
   );
 }
