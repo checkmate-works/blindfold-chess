@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { ARTICLE_IMAGES_BUCKET } from '@/app/api/admin/articles/[id]/images/image-validation';
 import { randomUUID } from 'crypto';
-import { and, count, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { guardApiMutation } from '@/lib/api-mutation-guard';
@@ -10,6 +10,7 @@ import { canWriteMemberArticles } from '@/lib/articles/access';
 import { ARTICLE_STATUS_REMOVED, MAX_IMAGES_PER_MEMBER_ARTICLE } from '@/lib/articles/constants';
 import { ownMemberArticles } from '@/lib/articles/member-article-queries';
 import { articleImages, articles, db } from '@/lib/db';
+import { countRows } from '@/lib/db/list-query';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { processImageUpload, refuseOversizedImageRequest } from '@/lib/post-images/process-upload';
 import {
@@ -104,11 +105,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'removed' }, { status: 403 });
   }
 
-  const [imageCount] = await db
-    .select({ value: count() })
-    .from(articleImages)
-    .where(eq(articleImages.articleId, articleId));
-  if ((imageCount?.value ?? 0) >= MAX_IMAGES_PER_MEMBER_ARTICLE) {
+  const imageCount = await countRows(articleImages, eq(articleImages.articleId, articleId));
+  if (imageCount >= MAX_IMAGES_PER_MEMBER_ARTICLE) {
     return NextResponse.json({ error: 'too_many_images' }, { status: 409 });
   }
 

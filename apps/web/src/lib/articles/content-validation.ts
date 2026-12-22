@@ -1,6 +1,7 @@
 import { extractPlainText } from '@/app/admin/articles/_lib/extract-plain-text';
 import type { TiptapJsonContent } from '@/app/admin/articles/_lib/types';
 import { extractYouTubeVideoId } from '@/app/admin/articles/_lib/youtube';
+import { isPlainObject } from '@blindfold-chess/features/common';
 
 import { classifyLinkTarget } from '@/lib/content/link-target';
 
@@ -49,10 +50,6 @@ export type MemberArticleContentValidation =
   { ok: true; doc: TiptapJsonContent; plainText: string } | { ok: false };
 
 type Attrs = Record<string, unknown>;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** Absent, for an optional attribute: missing, `undefined` or `null` (Tiptap's unset default). */
 function isAbsent(value: unknown): boolean {

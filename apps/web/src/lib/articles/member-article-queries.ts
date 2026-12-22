@@ -1,9 +1,10 @@
 import type { TiptapJsonContent } from '@/app/admin/articles/_lib/types';
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { articles, db, profiles } from '@/lib/db';
 import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
+import { countRows } from '@/lib/db/list-query';
 import { AUTHOR_PROFILE_COLUMNS, isPresentableProfile } from '@/lib/db/profile-select';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 import { isValidUUID } from '@/lib/validations/uuid';
@@ -128,11 +129,7 @@ export async function listPublishedMemberArticlesByAuthor(
 
 /** How many publicly visible member articles `authorId` has. */
 export async function countPublishedMemberArticlesByAuthor(authorId: string): Promise<number> {
-  const [row] = await db
-    .select({ value: count() })
-    .from(articles)
-    .where(and(publiclyVisibleMemberArticle(), eq(articles.authorId, authorId)));
-  return Number(row?.value ?? 0);
+  return countRows(articles, and(publiclyVisibleMemberArticle(), eq(articles.authorId, authorId)));
 }
 
 /**

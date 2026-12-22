@@ -40,8 +40,12 @@
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 
-import { db, positionChunks, positionThemes, positions, puzzleSolutions } from '@/lib/db';
+import { db, positions, puzzleSolutions } from '@/lib/db';
 import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
+import {
+  getLinkedChunkIdsForPosition,
+  getLinkedThemeIdsForPosition,
+} from '@/lib/position-edit-requests/queries';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 import type { PositionType } from './types';
@@ -169,15 +173,9 @@ async function loadBaseForkRow<T extends PositionType>(params: {
 
   if (!position) return null;
 
-  const [themeRows, chunkRows] = await Promise.all([
-    db
-      .select({ termId: positionThemes.termId })
-      .from(positionThemes)
-      .where(eq(positionThemes.positionId, position.id)),
-    db
-      .select({ chunkId: positionChunks.chunkId })
-      .from(positionChunks)
-      .where(eq(positionChunks.positionId, position.id)),
+  const [themeIds, chunkIds] = await Promise.all([
+    getLinkedThemeIdsForPosition(position.id),
+    getLinkedChunkIdsForPosition(position.id),
   ]);
 
   return {
@@ -189,8 +187,8 @@ async function loadBaseForkRow<T extends PositionType>(params: {
     fen: position.fen,
     title: position.title,
     description: position.description ?? '',
-    themeIds: themeRows.map((r) => r.termId),
-    chunkIds: chunkRows.map((r) => r.chunkId),
+    themeIds,
+    chunkIds,
   } satisfies BaseForkSeed<T>;
 }
 

@@ -102,7 +102,7 @@ beforeEach(() => {
   vi.stubEnv(MEMBER_ARTICLES_ALLOWED_USER_IDS_ENV, userId);
   mocks.guard.mockResolvedValue({ user: { id: userId } });
   mocks.articleRows.mockReturnValue([{ status: 'draft' }]);
-  mocks.countRows.mockReturnValue([{ value: 0 }]);
+  mocks.countRows.mockReturnValue([{ count: 0 }]);
   mocks.normalize.mockResolvedValue(processed);
   mocks.upload.mockResolvedValue({ error: null });
   mocks.remove.mockResolvedValue({ error: null });
@@ -210,7 +210,7 @@ describe('POST /api/articles/[id]/images', () => {
   });
 
   it('answers 409 too_many_images once the article holds 20 images', async () => {
-    mocks.countRows.mockReturnValue([{ value: 20 }]);
+    mocks.countRows.mockReturnValue([{ count: 20 }]);
 
     const response = await POST(request(), params);
 
@@ -220,7 +220,7 @@ describe('POST /api/articles/[id]/images', () => {
   });
 
   it('accepts the twentieth image', async () => {
-    mocks.countRows.mockReturnValue([{ value: 19 }]);
+    mocks.countRows.mockReturnValue([{ count: 19 }]);
 
     expect((await POST(request(), params)).status).toBe(201);
   });

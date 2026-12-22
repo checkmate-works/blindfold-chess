@@ -1,3 +1,4 @@
+import { isBlackToMoveFromFen } from "../chess-core/fen-pure";
 import { shuffleArray } from "../common/utils";
 import { getFenPositions, type FenPosition } from "./problems";
 
@@ -19,14 +20,14 @@ export function selectInitialPositions(
   shuffle: boolean,
 ): FenPosition[] {
   if (customFen) {
-    const isBlackToMove = customFen.includes(" b ");
+    const isBlackToMove = isBlackToMoveFromFen(customFen);
     return [{ fen: customFen, isBlackToMove }];
   }
 
   if (fens && fens.length > 0) {
     let fenPositions: FenPosition[] = fens.map((fen) => ({
       fen,
-      isBlackToMove: fen.includes(" b "),
+      isBlackToMove: isBlackToMoveFromFen(fen),
     }));
     if (shuffle) {
       fenPositions = shuffleArray(fenPositions);
