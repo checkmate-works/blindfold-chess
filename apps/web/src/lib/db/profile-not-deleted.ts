@@ -48,9 +48,10 @@ import { profiles } from './schema';
  *
  * For `user_follows` it cannot, at both ends of the row's life:
  *
- * - Nothing can insert one. `toggleFollow` is the only writer, and it resolves
- *   the follower through the guard that requires a `profiles` row and the
- *   target by selecting `profiles` by username. A provisional user — a
+ * - Nothing can insert one. `followUser` is the only writer, and both of its
+ *   callers, the web's `toggleFollow` and the mobile API's follow route,
+ *   resolve the follower through a guard that requires a `profiles` row and
+ *   the target by selecting `profiles` by username. A provisional user — a
  *   confirmed `auth.users` row that has not completed setup — has no profile,
  *   therefore no username, and so cannot be named as a follow target.
  * - Nothing can strand one. A `profiles` row is only ever removed by
