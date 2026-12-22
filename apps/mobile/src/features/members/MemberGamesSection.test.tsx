@@ -61,9 +61,7 @@ function loaded(ids: string[], hasMore = false): SharedGamesState {
 }
 
 function draw(state: SharedGamesState) {
-  return render(
-    <MemberGamesSection username="alice" state={state} onActions={vi.fn()} />,
-  );
+  return render(<MemberGamesSection username="alice" state={state} />);
 }
 
 afterEach(() => {

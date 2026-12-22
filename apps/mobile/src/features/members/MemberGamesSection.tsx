@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import type { StyleProp, ViewStyle } from "react-native";
 
 import { ListRow, ListSection } from "../../components";
-import type { ModeratedPlayer } from "../moderation";
 import { SharedGameRow } from "../shared-games/SharedGameRow";
 import type { SharedGamesState } from "../shared-games/use-shared-games";
 
@@ -24,12 +23,10 @@ export const PROFILE_GAMES_SHOWN = 3;
 export function MemberGamesSection({
   username,
   state,
-  onActions,
   style,
 }: {
   username: string;
   state: SharedGamesState;
-  onActions: (player: ModeratedPlayer) => void;
   style?: StyleProp<ViewStyle>;
 }) {
   const { t } = useTranslation();
@@ -39,12 +36,7 @@ export function MemberGamesSection({
   return (
     <ListSection title={t("memberProfile.games")} style={style}>
       {state.games.slice(0, PROFILE_GAMES_SHOWN).map((game) => (
-        <SharedGameRow
-          key={game.id}
-          game={game}
-          onActions={onActions}
-          showAuthor={false}
-        />
+        <SharedGameRow key={game.id} game={game} showAuthor={false} />
       ))}
       {state.hasMore || state.games.length > PROFILE_GAMES_SHOWN ? (
         <ListRow
