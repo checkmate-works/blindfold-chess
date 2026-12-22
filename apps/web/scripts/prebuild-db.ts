@@ -16,8 +16,9 @@
 import 'dotenv/config';
 import { execSync } from 'node:child_process';
 
-const hasDbConnection =
-  process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || process.env.DATABASE_URL;
+import { migrationDatabaseUrl } from '../src/lib/migration-database-url';
+
+const hasDbConnection = migrationDatabaseUrl();
 
 if (!hasDbConnection) {
   console.log(
