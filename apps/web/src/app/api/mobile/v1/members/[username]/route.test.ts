@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 import { mobileError } from '@/lib/mobile-api/response';
 
@@ -7,10 +8,7 @@ import { GET } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
 
-const userHasProfile = vi.fn();
-vi.mock('@/lib/auth', () => ({
-  userHasProfile: (...args: unknown[]) => userHasProfile(...args),
-}));
+vi.mock('@/lib/auth');
 
 const loadMobileMemberProfile = vi.fn();
 vi.mock('@/lib/mobile-api/member-profile', () => ({

@@ -1,15 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 
 import { POST } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
 
-const userHasProfile = vi.fn();
-vi.mock('@/lib/auth', () => ({
-  userHasProfile: (...args: unknown[]) => userHasProfile(...args),
-}));
+vi.mock('@/lib/auth');
 
 const submitContentReport = vi.fn();
 vi.mock('@/lib/moderation/reports/submit', () => ({

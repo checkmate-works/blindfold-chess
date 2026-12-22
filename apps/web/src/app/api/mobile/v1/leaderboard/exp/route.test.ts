@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import type { MobileExpLeaderboardPageResponse } from '@blindfold-chess/features/mobile-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 import { loadMobileExpLeaderboardPage } from '@/lib/mobile-api/exp-leaderboard';
 
@@ -11,10 +12,7 @@ import { GET } from './route';
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/mobile-api/exp-leaderboard', () => ({ loadMobileExpLeaderboardPage: vi.fn() }));
 
-const userHasProfile = vi.fn();
-vi.mock('@/lib/auth', () => ({
-  userHasProfile: (...args: unknown[]) => userHasProfile(...args),
-}));
+vi.mock('@/lib/auth');
 
 const request = (query: string) =>
   new Request(`https://example.test/api/mobile/v1/leaderboard/exp${query}`, {

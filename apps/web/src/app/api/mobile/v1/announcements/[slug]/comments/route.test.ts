@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import type { MobileAnnouncementCommentsResponse } from '@blindfold-chess/features/mobile-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 import { createMobileAnnouncementComment } from '@/lib/mobile-api/announcement-comment-write';
 import { loadMobileAnnouncementComments } from '@/lib/mobile-api/announcement-comments';
@@ -19,10 +20,7 @@ vi.mock('@/lib/mobile-api/announcement-comment-write', async (importActual) => (
   createMobileAnnouncementComment: vi.fn(),
 }));
 
-const userHasProfile = vi.fn();
-vi.mock('@/lib/auth', () => ({
-  userHasProfile: (...args: unknown[]) => userHasProfile(...args),
-}));
+vi.mock('@/lib/auth');
 
 const getMobileAnnouncementVariantId = vi.fn();
 vi.mock('@/lib/mobile-api/announcements', () => ({
