@@ -8,6 +8,7 @@ import type { ClientTranslator } from '@/i18n/translator';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 import { fullmoveNumberFromFen } from '@blindfold-chess/features/chess-core/fen';
+import { REPLAY_INITIAL_DELAY_MS, REPLAY_MOVE_INTERVAL_MS } from '@blindfold-chess/features/common';
 import { buildSolutionPairs } from '@blindfold-chess/features/puzzle';
 import type { PieceColor } from '@blindfold-chess/types';
 import { FaPlay, FaRedo } from 'react-icons/fa';
@@ -17,19 +18,6 @@ import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 import { useMovePlayback } from '@/app/[locale]/(public)/practice/_hooks/use-move-playback';
 import { SectionTitle } from '@/app/[locale]/_components';
 import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
-
-/**
- * Interval between auto-advanced moves in the replay. Matches the value used
- * by `MoveSequenceMemorize` so the two surfaces feel consistent to a user
- * who uses both.
- */
-const MOVE_INTERVAL_MS = 1000;
-/**
- * Short delay before the first move starts animating after the user clicks
- * Play, so the initial position registers for a beat before the pieces move.
- * Mirrors `MoveSequenceMemorize`'s `autoPlayDelayMs` of 500 ms.
- */
-const PLAY_INITIAL_DELAY_MS = 500;
 
 type Props = {
   fen: string;
@@ -77,8 +65,8 @@ export function PuzzleSolutionReplay({
   } = useMovePlayback({
     initialFen: fen,
     moves: replayMoveSans,
-    intervalMs: MOVE_INTERVAL_MS,
-    autoPlayDelayMs: PLAY_INITIAL_DELAY_MS,
+    intervalMs: REPLAY_MOVE_INTERVAL_MS,
+    autoPlayDelayMs: REPLAY_INITIAL_DELAY_MS,
   });
 
   const display = useBoardDisplay(lastMove);

@@ -91,3 +91,7 @@ export type {
   UsePersistentSettingsOptions,
   UsePersistentSettingsReturn,
 } from "./use-persistent-settings";
+export {
+  REPLAY_INITIAL_DELAY_MS,
+  REPLAY_MOVE_INTERVAL_MS,
+} from "./replay-pace";
