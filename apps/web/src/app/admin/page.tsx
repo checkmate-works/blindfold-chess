@@ -1,198 +1,177 @@
 /**
- * Admin Dashboard (管理画面 ダッシュボード, `/admin`)
+ * Moderation Overview (モデレーション概況, `/admin`)
  *
  * @description
- * The daily check on whether the service is growing: one card per KPI (new
- * users, UGC posts, likes, active posters) with its change from the previous
- * period of the same length, the selected KPI day by day against that
- * period, UGC posts by source, what is waiting for a moderator, and the
- * all-time totals. The per-kind breakdown is on `/admin/kpi-breakdown`.
+ * What the admin panel opens on: whether there is anything to decide. Three
+ * parts, all about the work left now:
+ *
+ * - Needs a decision: open reports, with how long the oldest has waited, and
+ *   what the automated checks flagged, one row per kind. Each row links to
+ *   its queue.
+ * - The oldest open reports, so that the most urgent work is one click away
+ *   instead of two. Flagged content has no such list: its rows already lead
+ *   to it, and a list across the kinds would need one more query over five
+ *   sources.
+ * - The automated checks: whether each is set up and keeping up. While one is
+ *   not, "nothing flagged" says nothing.
+ *
+ * The page has no date range: a period would hide work that is older than it.
+ *
+ * It comes before the KPIs, which are `/admin/kpi`: reports are to be looked
+ * at within 24 hours, and growth figures can wait.
+ *
+ * @flow
+ * 1. A row with a red count, or an old report below it, is opened and decided
+ *    in its queue (`/admin/reports`, `/admin/flagged-content`).
+ * 2. A check that is not configured or whose oldest waiting item turns amber
+ *    or red is looked into on `/admin/content-checks`.
  */
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
-import { createSearchParamsCache, parseAsString } from 'nuqs/server';
+import { formatDateTime } from '@/app/admin/_lib/format';
 
-import { countOpenReportedTargets } from '@/lib/moderation/reports/queue';
+import { truncateContent } from '@/lib/content/truncate-content';
 
 import { AdminBadge } from './_components/AdminBadge';
-import { DateRangePicker } from './_components/DateRangePicker';
-import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
-import { UgcBySourceList } from './_components/UgcBySourceList';
-import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
-import { type DashboardMetricKey, getDashboardOverview } from './_lib/queries';
-import { getAvatarCheckStatus, getPostTextCheckStatus } from './content-checks/_lib/queries';
+import { AdminDataTable } from './_components/AdminDataTable';
+import { AdminUserLink } from './_components/AdminUserLink';
+import { getModerationOverview } from './_lib/moderation-overview';
+import { TARGET_TYPE_LABELS, snapshotSummary } from './reports/_lib/report-display';
 
-const searchParamsCache = createSearchParamsCache({
-  from: parseAsString.withDefault(daysAgo(28)),
-  to: parseAsString.withDefault(today()),
-});
+/** Snapshot text budget for the target cell. */
+const SUMMARY_CELL_LENGTH = 100;
 
-/** Card order, left to right; the first is the one the chart opens on. */
-const METRIC_ORDER: readonly DashboardMetricKey[] = [
-  'newUsers',
-  'ugcPosts',
-  'likes',
-  'activePosters',
-];
-
-export default async function AdminDashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function AdminModerationOverviewPage() {
   await requireAdminPage();
 
-  const params = await searchParamsCache.parse(searchParams);
-  const startDate = dateKeyOr(params.from, daysAgo(28));
-  const endDate = dateKeyOr(params.to, today());
-  const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
-
-  const period = { startDate, endDate };
-  const previous = previousPeriod(startDate, endDate);
-
-  const [overview, openReports, avatarCheck, postTextCheck] = await Promise.all([
-    getDashboardOverview(period, previous),
-    countOpenReportedTargets(),
-    getAvatarCheckStatus(),
-    getPostTextCheckStatus(),
+  const [t, { decisions, oldestReports, checks }] = await Promise.all([
+    getTranslations({ locale: 'en', namespace: 'Admin' }),
+    getModerationOverview(new Date()),
   ]);
 
-  const metrics: KpiMetric[] = METRIC_ORDER.map((key) => {
-    const label = t(`dashboardKpi.${key}`);
-    return {
-      key,
-      label,
-      chartTitle: t('dashboardKpi.perDayTitle', { metric: label }),
-      series: overview.metrics[key],
-    };
-  });
-
-  const attention = [
-    { label: t('dashboardKpi.openReports'), count: openReports, href: '/admin/reports' },
-    {
-      label: t('dashboardKpi.flaggedAvatars'),
-      count: avatarCheck.flagged,
-      href: '/admin/content-checks',
-    },
-    {
-      label: t('dashboardKpi.flaggedPosts'),
-      count: postTextCheck.flagged,
-      href: '/admin/content-checks',
-    },
-  ];
-
-  const allTime = [
-    { label: t('dashboardKpi.totalUsers'), value: overview.allTime.users },
-    { label: t('dashboardKpi.totalUgcPosts'), value: overview.allTime.ugcPosts },
-    { label: t('dashboardKpi.activeSupporters'), value: overview.allTime.activeSupporters },
-  ];
-
-  const noComparison = t('dashboardKpi.noComparison');
-
   return (
-    <AdminPageLayout breadcrumbs={[{ label: t('dashboard') }]} contentClassName="space-y-6">
-      <div className="rounded-lg border border-border bg-card p-4">
-        <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          labels={{
-            from: t('dashboardKpi.from'),
-            to: t('dashboardKpi.to'),
-            past7days: t('dashboardKpi.past7days'),
-            past28days: t('dashboardKpi.past28days'),
-            past90days: t('dashboardKpi.past90days'),
-          }}
-        />
-        <p className="mt-3 text-xs text-muted-foreground">
-          {t('dashboardKpi.comparedWith', { from: previous.startDate, to: previous.endDate })}
-        </p>
-      </div>
-
-      <KpiOverview
-        metrics={metrics}
-        labels={{
-          perDaySuffix: t('dashboardKpi.perDaySuffix'),
-          thisPeriod: t('dashboardKpi.thisPeriod'),
-          previousPeriod: t('dashboardKpi.previousPeriod'),
-          noComparison,
-          noData: t('dashboardKpi.noData'),
-        }}
-      />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+    <AdminPageLayout breadcrumbs={[{ label: 'Moderation' }]} contentClassName="space-y-6">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section
-          aria-labelledby="ugc-by-source-title"
-          className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5 lg:col-span-3"
+          aria-labelledby="needs-decision-title"
+          className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5"
         >
-          <h2 id="ugc-by-source-title" className="mb-4 text-base font-semibold">
-            {t('dashboardKpi.ugcBySource')}
+          <h2 id="needs-decision-title" className="mb-2 text-base font-semibold">
+            Needs a decision
           </h2>
-          <UgcBySourceList
-            rows={overview.ugcBySource}
-            noComparisonLabel={noComparison}
-            sourceLabels={{
-              topic_posts: t('dashboardKpi.sourceNames.topic_posts'),
-              positions: t('dashboardKpi.sourceNames.positions'),
-              chunks: t('dashboardKpi.sourceNames.chunks'),
-              games: t('dashboardKpi.sourceNames.games'),
-              repertoires: t('dashboardKpi.sourceNames.repertoires'),
-              repertoire_lines: t('dashboardKpi.sourceNames.repertoire_lines'),
-            }}
-          />
-          <Link
-            href={{ pathname: '/admin/kpi-breakdown', query: { from: startDate, to: endDate } }}
-            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
-          >
-            {t('dashboardKpi.fullBreakdown')}
-          </Link>
-        </section>
-
-        <div className="min-w-0 space-y-4 lg:col-span-2">
-          <section
-            aria-labelledby="needs-attention-title"
-            className="rounded-lg border border-border bg-card p-4 sm:p-5"
-          >
-            <h2 id="needs-attention-title" className="mb-2 text-base font-semibold">
-              {t('dashboardKpi.needsAttention')}
-            </h2>
-            <ul className="divide-y divide-border text-sm">
-              {attention.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="flex items-center justify-between gap-3 py-2 hover:opacity-80"
-                  >
-                    <span>{item.label}</span>
-                    <AdminBadge variant={item.count > 0 ? 'danger' : 'neutral'}>
+          <ul className="divide-y divide-border text-sm">
+            {decisions.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="flex items-center justify-between gap-3 py-2 hover:opacity-80"
+                >
+                  <span>{item.label}</span>
+                  <span className="flex flex-wrap items-center justify-end gap-2">
+                    {item.oldest && (
+                      <span title={formatDateTime(item.oldest.since)}>
+                        <AdminBadge variant={item.oldest.variant}>
+                          Oldest: {item.oldest.label}
+                        </AdminBadge>
+                      </span>
+                    )}
+                    <AdminBadge variant={item.variant}>
                       {item.count.toLocaleString('en')}
                     </AdminBadge>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-          <section
-            aria-labelledby="all-time-title"
-            className="rounded-lg border border-border bg-card p-4 sm:p-5"
+        <section
+          aria-labelledby="automated-checks-title"
+          className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5"
+        >
+          <h2 id="automated-checks-title" className="mb-2 text-base font-semibold">
+            Automated checks
+          </h2>
+          <ul className="divide-y divide-border text-sm">
+            {checks.map((check) => (
+              <li key={check.label} className="flex items-center justify-between gap-3 py-2">
+                <span>{check.label}</span>
+                <span className="flex flex-wrap items-center justify-end gap-2">
+                  {check.oldest ? (
+                    <span title={formatDateTime(check.oldest.since)}>
+                      <AdminBadge variant={check.oldest.variant}>
+                        Oldest in queue: {check.oldest.label}
+                      </AdminBadge>
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">Nothing in queue</span>
+                  )}
+                  <AdminBadge variant={check.status.variant}>{check.status.label}</AdminBadge>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/admin/content-checks"
+            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
           >
-            <h2 id="all-time-title" className="mb-2 text-base font-semibold">
-              {t('dashboardKpi.allTime')}
-            </h2>
-            <dl className="divide-y divide-border text-sm">
-              {allTime.map((item) => (
-                <div key={item.label} className="flex items-center justify-between gap-3 py-2">
-                  <dt className="text-muted-foreground">{item.label}</dt>
-                  <dd className="font-medium tabular-nums">{item.value.toLocaleString('en')}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </div>
+            {t('contentChecks.navLabel')}
+          </Link>
+        </section>
       </div>
+
+      <section aria-labelledby="oldest-reports-title" className="min-w-0">
+        <h2 id="oldest-reports-title" className="mb-3 text-base font-semibold">
+          Oldest open reports
+        </h2>
+        <AdminDataTable
+          headers={['Target', 'Waiting', 'Author', '']}
+          items={oldestReports}
+          emptyMessage="No open reports."
+          renderRow={(row) => (
+            <tr key={`${row.targetType}:${row.targetId}`} className="border-t border-border">
+              <td className="px-4 py-3 max-w-md">
+                <div className="mb-1">
+                  <AdminBadge variant="info">{TARGET_TYPE_LABELS[row.targetType]}</AdminBadge>
+                </div>
+                <span className="text-sm whitespace-pre-wrap break-words">
+                  {truncateContent(snapshotSummary(row.latestSnapshot), SUMMARY_CELL_LENGTH)}
+                </span>
+              </td>
+              <td className="px-4 py-3">
+                <span title={formatDateTime(row.firstReportedAt)}>
+                  <AdminBadge variant={row.age.variant}>{row.age.label}</AdminBadge>
+                </span>
+              </td>
+              <td className="px-4 py-3">
+                <AdminUserLink
+                  userId={row.targetAuthorId}
+                  username={row.targetAuthorUsername}
+                  deletedLabel={t('deletedUser')}
+                  provisionalLabel={t('provisionalUser')}
+                />
+              </td>
+              <td className="px-4 py-3">
+                <Link
+                  href={`/admin/reports/${row.targetType}/${row.targetId}`}
+                  className="text-primary underline"
+                >
+                  Details
+                </Link>
+              </td>
+            </tr>
+          )}
+        />
+        <Link
+          href="/admin/reports"
+          className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+        >
+          All reports
+        </Link>
+      </section>
     </AdminPageLayout>
   );
 }
