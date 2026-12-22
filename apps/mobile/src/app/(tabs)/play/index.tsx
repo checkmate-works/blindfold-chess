@@ -67,7 +67,9 @@ export default function PlayTab() {
 
   // The snackbars are the scroll view's siblings, not its children: the
   // scroll view stays the screen's first view, which the native header and
-  // the tab bar look for to inset it and to collapse on scroll.
+  // the tab bar look for to inset it and to collapse on scroll. The
+  // moderation one shows the block notice, with its Undo, that a published
+  // game's page leaves here when it closes on a block of its author.
   return (
     <>
       <TabScrollView>
