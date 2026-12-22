@@ -231,7 +231,7 @@ function MypageBody() {
               onPress={() => router.push("/ranks")}
               testID="mypage-ranks"
             />
-            {/* Where a block made from a leaderboard row is taken back.
+            {/* Where a block is taken back, wherever it was made.
                 Not shown to a suspended account, which the server refuses
                 on every endpoint behind it. */}
             <ListRow
