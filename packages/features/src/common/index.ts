@@ -59,7 +59,12 @@ export {
   KING_OFFSETS,
 } from "./piece-moves";
 export type { MirrorAxis } from "./geometry";
-export { mirrorSquare, flipForOrientation, flipIndex } from "./geometry";
+export {
+  boardAxes,
+  mirrorSquare,
+  flipForOrientation,
+  flipIndex,
+} from "./geometry";
 export type { MobilityPiece } from "./piece-mobility";
 export { getMovesForPiece } from "./piece-mobility";
 export type {
@@ -91,3 +96,7 @@ export type {
   UsePersistentSettingsOptions,
   UsePersistentSettingsReturn,
 } from "./use-persistent-settings";
+export {
+  REPLAY_INITIAL_DELAY_MS,
+  REPLAY_MOVE_INTERVAL_MS,
+} from "./replay-pace";

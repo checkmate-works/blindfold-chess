@@ -13,6 +13,7 @@ import { fileURLToPath } from 'url';
 import { type JournalEntry, readJournal } from '../src/lib/db/migrations/journal';
 import { describeSkipped, migrationTarget, planMigrationRun } from '../src/lib/db/migrations/order';
 import { LOCAL_SUPABASE_DB_PORT, LOCAL_SUPABASE_POOLER_PORT } from '../src/lib/local-supabase';
+import { migrationDatabaseUrl } from '../src/lib/migration-database-url';
 
 // Vercel's build containers have no IPv6 route, but the Supabase DB host can
 // resolve to an IPv6 address first, failing the migration with ENETUNREACH
@@ -59,8 +60,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  *     connection path: the Drizzle migrator wraps migrations in
  *     transactions. Run such statements out-of-band instead.
  */
-const connectionString =
-  process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || process.env.DATABASE_URL;
+const connectionString = migrationDatabaseUrl();
 
 if (!connectionString) {
   console.log('No database connection configured. Skipping migration.');

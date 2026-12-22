@@ -1,4 +1,4 @@
-import { PracticeResultLoadingSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultLoadingSkeleton';
+import ChallengeResultLoading from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeResultLoading';
 import {
   createLeaderboardPracticeResultPage,
   createPracticeResultMetadata,
@@ -17,6 +17,5 @@ export default createLeaderboardPracticeResultPage(ResultClient, {
   practiceId: 'coordinate-quiz',
   module: 'coordinate_quiz',
   resolveKey: (sp) => (typeof sp.orientation === 'string' ? sp.orientation : 'random'),
-  // Keep the inner chunk-load fallback consistent with loading.tsx.
-  loadingFallback: <PracticeResultLoadingSkeleton grantsExp showsSignUpBanner showsRecordSection />,
+  loadingFallback: <ChallengeResultLoading />,
 });

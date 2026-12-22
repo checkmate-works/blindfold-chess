@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { BoardSkeleton } from '@/app/_components';
-import { DISPLAY_RANKS, FILES, isLightSquare } from '@blindfold-chess/features/common';
+import { boardAxes, isLightSquare } from '@blindfold-chess/features/common';
 import { STARTING_POSITION_PIECES } from '@blindfold-chess/features/coordinate-quiz';
 import { ChessPieceIcon } from '@blindfold-chess/icons';
 import type { Side, Square } from '@blindfold-chess/types';
@@ -38,9 +38,7 @@ export function CoordinateQuizBoard({
 }: Props) {
   const { preferences, isLoaded } = useGamePreferences();
   const themeColors = getBoardThemeColors(preferences.boardTheme);
-  const files = orientation === 'white' ? FILES : [...FILES].reverse();
-
-  const ranks = orientation === 'white' ? DISPLAY_RANKS : [...DISPLAY_RANKS].reverse();
+  const { files, ranks } = boardAxes(orientation === 'black');
 
   const getHighlightColor = (highlight: 'correct' | 'incorrect' | 'target') => {
     switch (highlight) {

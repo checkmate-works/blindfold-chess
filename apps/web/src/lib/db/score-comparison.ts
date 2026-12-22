@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, lte, ne } from 'drizzle-orm';
+import { and, desc, eq, lte, ne } from 'drizzle-orm';
 
+import { byBestScore } from './best-score-order';
 import type { ChallengeScore } from './challenge-best-score';
 import { liveChallengeResult } from './challenge-results-visibility';
 import { db } from './index';
@@ -85,11 +86,7 @@ export async function getScoreComparison(
       .select(scoreColumns)
       .from(challengeResults)
       .where(and(...scope))
-      .orderBy(
-        desc(challengeResults.score),
-        asc(challengeResults.incorrectAnswers),
-        asc(challengeResults.timeTaken)
-      )
+      .orderBy(...byBestScore(challengeResults))
       .limit(1),
     db
       .select(scoreColumns)

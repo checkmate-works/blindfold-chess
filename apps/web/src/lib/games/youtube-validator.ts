@@ -87,6 +87,15 @@ const YOUTUBE_HOSTS = new Set([
  */
 export const YOUTUBE_VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
+/**
+ * The iframe `src` for a validated video id, on the host that sets no cookie
+ * until the visitor plays the video. The Content-Security-Policy's
+ * `frame-src` allows only this YouTube host.
+ */
+export function youtubeEmbedUrl(videoId: string): string {
+  return `https://www.youtube-nocookie.com/embed/${videoId}`;
+}
+
 const PATHNAME_SHORTS_RE = /^\/shorts\/([A-Za-z0-9_-]{11})$/;
 const PATHNAME_LIVE_RE = /^\/live\/([A-Za-z0-9_-]{11})$/;
 const PATHNAME_EMBED_RE = /^\/embed\/([A-Za-z0-9_-]{11})$/;

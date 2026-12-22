@@ -1,17 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getAttachmentsForPosts } from '@/lib/games/get-attachments-for-posts';
-
 import { CommentThreadSection } from '@/app/[locale]/(public)/topics/_components/CommentThreadSection';
 import { SortSelect } from '@/app/[locale]/(public)/topics/_components/SortSelect';
-import {
-  COMMENT_TREE_PAGE_SIZE,
-  validateSort,
-} from '@/app/[locale]/(public)/topics/_lib/pagination';
-import {
-  getCommentTreePageForTopic,
-  getPostCountByTopicKey,
-} from '@/app/[locale]/(public)/topics/_lib/queries';
+import { getFirstCommentBatch } from '@/app/[locale]/(public)/topics/_lib/first-comment-batch';
+import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import { SectionTitle } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -39,15 +31,7 @@ export async function AnnouncementCommentsSection({ locale, slug, sort, currentU
   const tComments = await getTranslations({ locale, namespace: 'topics.announcement' });
 
   const sortBy = validateSort(sort ?? 'new');
-  const commentCount = await getPostCountByTopicKey('announcement', slug);
-  const { posts, hasMore } = await getCommentTreePageForTopic(
-    'announcement',
-    slug,
-    { sortBy, offset: 0, limit: COMMENT_TREE_PAGE_SIZE },
-    currentUserId
-  );
-  const attachments =
-    posts.length > 0 ? await getAttachmentsForPosts(posts.map((p) => p.id)) : new Map();
+  const firstBatch = await getFirstCommentBatch('announcement', slug, sortBy, currentUserId);
 
   return (
     <>
@@ -56,10 +40,7 @@ export async function AnnouncementCommentsSection({ locale, slug, sort, currentU
       <CommentThreadSection
         locale={locale}
         currentUserId={currentUserId}
-        commentCount={commentCount}
-        comments={posts}
-        hasMoreComments={hasMore}
-        attachments={attachments}
+        {...firstBatch}
         sortBy={sortBy}
         resetKey={sortBy}
         loadMoreAction={loadMoreAnnouncementComments.bind(null, slug, locale, sortBy)}

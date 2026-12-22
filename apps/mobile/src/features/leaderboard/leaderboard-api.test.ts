@@ -14,7 +14,8 @@ vi.mock("../../auth/api-client", async (original) => ({
 
 import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
-import { fetchLeaderboardPage, hasNextPage } from "./leaderboard-api";
+import { fetchLeaderboardPage } from "./leaderboard-api";
+import { hasNextPage } from "./leaderboard-page";
 
 const api = vi.mocked(callMobileApi);
 

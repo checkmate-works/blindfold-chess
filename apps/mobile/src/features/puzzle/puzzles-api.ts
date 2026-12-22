@@ -10,7 +10,10 @@ import {
   isRecord,
   isTitledPositionSummary,
 } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  readMobileRecordOrNotFound,
+} from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 export type PuzzleSummary = MobileTitledPositionSummary;
@@ -89,14 +92,13 @@ export function isPuzzleList(v: unknown): v is PuzzleList {
  * move's san and note).
  */
 export async function fetchPuzzle(id: string): Promise<LoadResult<Puzzle>> {
-  const result = await readMobileJson(`/puzzles/${encodeURIComponent(id)}`, {
-    anonymous: true,
-  });
-  if ("error" in result) {
-    return result.status === 404 ? "notFound" : "failed";
-  }
-  const body = result.body;
-  return isPuzzle(body) ? body : "failed";
+  return readMobileRecordOrNotFound(
+    (body) => (isPuzzle(body) ? body : null),
+    `/puzzles/${encodeURIComponent(id)}`,
+    {
+      anonymous: true,
+    },
+  );
 }
 
 /**

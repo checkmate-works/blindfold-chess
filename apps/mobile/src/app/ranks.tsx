@@ -21,6 +21,7 @@ import {
   type RankPeriod,
 } from "../features/records/records-api";
 import { spacing } from "../theme";
+import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 
 /** The practice chip that lists every board. */
 const ALL = "all";
@@ -57,7 +58,6 @@ export default function RanksScreen() {
   const [practice, setPractice] = useState<string>(ALL);
   const [ranks, setRanks] = useState<OwnRanks | null>(null);
   const [failed, setFailed] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   /**
    * Loads the ranks of `p`. `isCurrent` is asked once the response is in;
@@ -78,6 +78,8 @@ export default function RanksScreen() {
     },
     [],
   );
+
+  const pullToRefresh = usePullToRefresh(() => load(period));
 
   // Switching the period re-runs this effect while the previous period's
   // request may still be in flight; a slow "all-time" answer arriving after
@@ -117,16 +119,7 @@ export default function RanksScreen() {
     <Screen edges={[]}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await load(period);
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         <View style={styles.chips}>
           <FilterChips

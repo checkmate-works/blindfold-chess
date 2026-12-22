@@ -5,6 +5,7 @@ import { FaPlus } from 'react-icons/fa';
 import type { ChunkLinkedGame } from '@/lib/db/games-read';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
+import { sharedGameMovePath } from '@/lib/games/shared-game-path';
 
 import { SharedGameListCard } from '@/app/[locale]/(public)/games/shared/_components/SharedGameListCard';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -94,7 +95,7 @@ export function RelatedGamesList({
                 {g.plies.map((ply) => (
                   <Link
                     key={ply}
-                    href={`/games/shared/${g.id}#${ply + 1}`}
+                    href={sharedGameMovePath(g.id, ply)}
                     locale={locale}
                     className="inline-flex items-center rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >

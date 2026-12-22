@@ -9,6 +9,7 @@ import { FieldError, fieldErrorProps } from '@/app/_components/FieldError';
 import { GenerateSlugButton } from '@/app/_components/GenerateSlugButton';
 import { UnsavedChangesDialog } from '@/app/_components/UnsavedChangesDialog';
 import { AdminFormTopBar } from '@/app/admin/_components/forms';
+import { FormSummaryError } from '@/app/admin/_components/forms/FormSummaryError';
 import { useDraftPublishWorkflow } from '@/app/admin/_hooks/useDraftPublishWorkflow';
 import { usePublishableFormErrors } from '@/app/admin/_hooks/usePublishableFormErrors';
 
@@ -175,14 +176,7 @@ export function AnnouncementForm({
           unexpected failure) — field rejections render at their field. */}
       {submitError.formMessage && (
         <div className="px-4 py-2 shrink-0">
-          <p
-            ref={submitError.summaryRef}
-            tabIndex={-1}
-            role="alert"
-            className="text-destructive text-sm"
-          >
-            {submitError.formMessage}
-          </p>
+          <FormSummaryError submitError={submitError} />
         </div>
       )}
 

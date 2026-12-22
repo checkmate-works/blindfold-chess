@@ -1,4 +1,9 @@
-import { EARNED_RANK_SLUGS, isRankSlug, nextRankSlug } from '@blindfold-chess/features/dojo-ranks';
+import {
+  EARNED_RANK_SLUGS,
+  highestEarnedRank,
+  isRankSlug,
+  nextRankSlug,
+} from '@blindfold-chess/features/dojo-ranks';
 
 import { MUKYU_SLUG, parseRequirements } from '@/lib/db/data/ranks';
 import type { RankRequirement, RankSlug } from '@/lib/db/data/ranks';
@@ -18,16 +23,12 @@ import type { Rank } from '@/lib/db/schema';
 /**
  * Index of the highest achieved rank in progression order, or -1 for none.
  *
- * The single place the "highest achieved" scan lives: every question below is
- * answered relative to it (forward-only recommendation, display expansion,
- * current rank), and having each derive its own loop is how they could drift.
+ * Every question below is answered relative to it: forward-only
+ * recommendation, display expansion, current rank.
  */
 function highestAchievedIndex(achievedSlugs: ReadonlySet<RankSlug>): number {
-  let highest = -1;
-  for (let i = 0; i < EARNED_RANK_SLUGS.length; i++) {
-    if (achievedSlugs.has(EARNED_RANK_SLUGS[i])) highest = i;
-  }
-  return highest;
+  const highest = highestEarnedRank(achievedSlugs);
+  return highest === undefined ? -1 : EARNED_RANK_SLUGS.indexOf(highest);
 }
 
 /**

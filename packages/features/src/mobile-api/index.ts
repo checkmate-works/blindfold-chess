@@ -1,5 +1,6 @@
-import type { Locale } from "@blindfold-chess/types";
+import type { Locale, Side } from "@blindfold-chess/types";
 
+import type { PlayerResult } from "../ai-game/types";
 import type { LeaderboardPeriod } from "../challenge-records/leaderboard-page";
 import type { ExpInfo } from "../exp/types";
 import type {
@@ -772,8 +773,8 @@ export type MobileSharedGameSummary = {
   description: string | null;
   /** ISO 8601. */
   createdAt: string;
-  playerColor: "white" | "black";
-  result: "win" | "loss" | "draw";
+  playerColor: Side;
+  result: PlayerResult;
   engineKind: string;
   /** The opponent's approximate Elo, comparable across engines. */
   engineElo: number;
@@ -846,8 +847,8 @@ export type MobilePublishGameRequest = {
    * as 0.
    */
   setupPlies?: number | null;
-  playerColor: "white" | "black";
-  result: "win" | "loss" | "draw";
+  playerColor: Side;
+  result: PlayerResult;
   /** The app plays Stockfish only. */
   engine: { kind: "stockfish"; skillLevel: number };
   operationLogs?: unknown[] | null;

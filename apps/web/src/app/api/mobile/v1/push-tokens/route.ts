@@ -5,7 +5,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import {
@@ -16,12 +16,6 @@ import {
 } from '@/lib/push/tokens';
 
 export const dynamic = 'force-dynamic';
-
-function field(body: unknown, name: string): unknown {
-  return typeof body === 'object' && body !== null
-    ? (body as Record<string, unknown>)[name]
-    : undefined;
-}
 
 /**
  * Registers this device's Expo push token for the signed-in member, or
@@ -37,10 +31,8 @@ export async function POST(request: Request) {
   return withMobileErrors('push-tokens', async () => {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
-    const body = await readJsonBody(request);
-    const token = field(body, 'token');
-    const platform = field(body, 'platform');
-    const locale = field(body, 'locale');
+    const body = await readJsonObject<'token' | 'platform' | 'locale'>(request);
+    const { token, platform, locale } = body ?? {};
     if (
       !isExpoPushToken(token) ||
       !isPushPlatform(platform) ||
@@ -64,7 +56,7 @@ export async function DELETE(request: Request) {
     // Banned members must still be able to remove this device and sign out.
     const auth = await authorizeMobileRequest(request, { allowBanned: true });
     if (!auth.ok) return auth.response;
-    const token = field(await readJsonBody(request), 'token');
+    const token = (await readJsonObject<'token'>(request))?.token;
     if (!isExpoPushToken(token)) return mobileError('invalid_input', 400);
     await unregisterPushToken(auth.user.id, token);
     return mobileJson({ ok: true });

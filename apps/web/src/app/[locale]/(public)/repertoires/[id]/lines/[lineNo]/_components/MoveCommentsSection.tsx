@@ -1,14 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getAttachmentsForPosts } from '@/lib/games/get-attachments-for-posts';
-
 import { CommentThreadSection } from '@/app/[locale]/(public)/topics/_components/CommentThreadSection';
+import { getFirstCommentBatch } from '@/app/[locale]/(public)/topics/_lib/first-comment-batch';
 import type { MoveNotationLine } from '@/app/[locale]/(public)/topics/_lib/move-notation';
-import { COMMENT_TREE_PAGE_SIZE } from '@/app/[locale]/(public)/topics/_lib/pagination';
-import {
-  getCommentTreePageForTopic,
-  getPostCountByTopicKey,
-} from '@/app/[locale]/(public)/topics/_lib/queries';
 import { SectionTitle } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -58,15 +52,7 @@ export async function MoveCommentsSection({
 }: Props) {
   const tComments = await getTranslations({ locale, namespace: 'topics.repertoire_move' });
 
-  const commentCount = await getPostCountByTopicKey('repertoire_move', topicKey);
-  const { posts, hasMore } = await getCommentTreePageForTopic(
-    'repertoire_move',
-    topicKey,
-    { sortBy: 'new', offset: 0, limit: COMMENT_TREE_PAGE_SIZE },
-    currentUserId
-  );
-  const attachments =
-    posts.length > 0 ? await getAttachmentsForPosts(posts.map((p) => p.id)) : new Map();
+  const firstBatch = await getFirstCommentBatch('repertoire_move', topicKey, 'new', currentUserId);
 
   return (
     <section className="space-y-4">
@@ -75,10 +61,7 @@ export async function MoveCommentsSection({
       <CommentThreadSection
         locale={locale}
         currentUserId={currentUserId}
-        commentCount={commentCount}
-        comments={posts}
-        hasMoreComments={hasMore}
-        attachments={attachments}
+        {...firstBatch}
         sortBy="new"
         // No sort control here; the key still remounts the accumulated
         // batches when a soft navigation moves focus to another ply's

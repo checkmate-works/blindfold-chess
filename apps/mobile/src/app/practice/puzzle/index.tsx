@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import { type PuzzleSummary } from "../../../features/puzzle/puzzles-api";
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { usePuzzleList } from "../../../features/puzzle/use-puzzle-list";
 import { spacing } from "../../../theme";
+import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
 
 /** Placeholder rows for the featured set while it loads. */
 const FEATURED_SKELETON_ROWS = 4;
@@ -41,7 +42,7 @@ export default function PuzzleList() {
   const { t } = useTranslation();
   const router = useRouter();
   const { state, reload } = usePuzzleList();
-  const [refreshing, setRefreshing] = useState(false);
+  const pullToRefresh = usePullToRefresh(reload);
   const navigation = useNavigation();
   const help = usePuzzleHelp();
   const openHelp = help.open;
@@ -83,16 +84,7 @@ export default function PuzzleList() {
     <Screen edges={[]} wide>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await reload();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {state.status === "loading" ? (
           <>

@@ -90,10 +90,11 @@ export type ValidatedRepertoireImport = {
   annotations: { positionKey: string; text?: string; shapes?: BoardAnnotations }[];
 };
 
+export type RepertoireDetailsError =
+  'nameRequired' | 'nameTooLong' | 'invalidSide' | 'descriptionTooLong';
+
 export type RepertoireValidationError =
-  | 'nameRequired'
-  | 'nameTooLong'
-  | 'invalidSide'
+  | RepertoireDetailsError
   | 'invalidPhase'
   | 'pgnRequired'
   | 'pgnTooLarge'
@@ -165,6 +166,32 @@ export function validateRepertoireLineEdit(input: RepertoireLineEditInput): Vali
 }
 
 /**
+ * Validate a repertoire's name, side and description, the fields both the
+ * import and the edit form write. The name comes back trimmed, the
+ * description trimmed to null when blank.
+ */
+export function validateRepertoireDetails(input: {
+  name: string;
+  side: Side;
+  description?: string | null;
+}):
+  | { ok: true; data: { name: string; side: Side; description: string | null } }
+  | { ok: false; error: RepertoireDetailsError } {
+  // `?.` although typed as required: an action's arguments are whatever the client sent.
+  const name = input.name?.trim() ?? '';
+  if (!name) return { ok: false, error: 'nameRequired' };
+  if (name.length > REPERTOIRE_NAME_MAX) return { ok: false, error: 'nameTooLong' };
+  if (input.side !== 'white' && input.side !== 'black') {
+    return { ok: false, error: 'invalidSide' };
+  }
+  const description = input.description?.trim() || null;
+  if (description && description.length > REPERTOIRE_DESCRIPTION_MAX) {
+    return { ok: false, error: 'descriptionTooLong' };
+  }
+  return { ok: true, data: { name, side: input.side, description } };
+}
+
+/**
  * Validate a create-time import. Returns a {@link RepertoireValidationError}
  * code rather than throwing. Unlike {@link validateRepertoireLineEdit}, which
  * keeps only the main line, variations are kept: every root-to-leaf path of
@@ -175,13 +202,10 @@ export function validateRepertoireLineEdit(input: RepertoireLineEditInput): Vali
  * reads it from the raw input and drops it unless `phase` is `'opening'`.
  */
 export function validateRepertoireImport(input: RepertoireImportInput): ValidateRepertoireResult {
-  const name = input.name?.trim() ?? '';
-  if (!name) return { ok: false, error: 'nameRequired' };
-  if (name.length > REPERTOIRE_NAME_MAX) return { ok: false, error: 'nameTooLong' };
+  const details = validateRepertoireDetails(input);
+  if (!details.ok) return details;
+  const { name, description } = details.data;
 
-  if (input.side !== 'white' && input.side !== 'black') {
-    return { ok: false, error: 'invalidSide' };
-  }
   if (!REPERTOIRE_PHASES.includes(input.phase)) {
     return { ok: false, error: 'invalidPhase' };
   }
@@ -207,8 +231,6 @@ export function validateRepertoireImport(input: RepertoireImportInput): Validate
     pgn: pgnOfLegalMoves(moves, startingFen ?? undefined),
     startingFen,
   }));
-
-  const description = input.description?.trim() || null;
 
   // Clean the board-authored notes + markup into one entry per position.
   // Whitespace-only notes and empty / malformed markup are dropped (an emptied

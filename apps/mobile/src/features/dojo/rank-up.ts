@@ -1,6 +1,5 @@
 import {
-  RANK_SLUGS,
-  isRankSlug,
+  highestEarnedRank,
   type EarnedRankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
 
@@ -19,15 +18,5 @@ import {
 export function rankUpHeadline(
   granted: readonly string[],
 ): EarnedRankSlug | undefined {
-  let highest: EarnedRankSlug | undefined;
-  for (const slug of granted) {
-    if (!isRankSlug(slug) || slug === "mukyu") continue;
-    if (
-      highest === undefined ||
-      RANK_SLUGS.indexOf(slug) > RANK_SLUGS.indexOf(highest)
-    ) {
-      highest = slug;
-    }
-  }
-  return highest;
+  return highestEarnedRank(granted);
 }

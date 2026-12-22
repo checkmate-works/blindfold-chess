@@ -1,3 +1,4 @@
+import type { DisplayPieceType } from "../../common/piece-glyphs";
 import type { CastlingToken, NotationChar } from "./types";
 
 /**
@@ -12,7 +13,7 @@ export type KeypadPieceLabelKey =
 
 export const PIECE_BUTTONS: ReadonlyArray<{
   char: NotationChar;
-  type: "k" | "q" | "r" | "b" | "n";
+  type: DisplayPieceType;
   labelKey: KeypadPieceLabelKey;
 }> = [
   { char: "K", type: "k", labelKey: "king" },

@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RemoteChallengePort } from "@blindfold-chess/features/challenge-attempt";
+import type { ChallengeStartState } from "@blindfold-chess/features/challenge-attempt";
 import { getChallengeModule } from "@blindfold-chess/features/challenge-attempt/modules";
 import { challengeKey } from "@blindfold-chess/features/dojo-journey";
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { useAuth } from "../../auth/use-auth";
 import { beginChallenge } from "./challenge-api";
-
-export type ChallengeAttempt<Q> =
-  | { attemptId: string; remote: RemoteChallengePort<Q> }
-  | { attemptId: null; remote: undefined };
-
-export type ChallengeAttemptState<Q> =
-  | { status: "loading" }
-  | ({ status: "ready" } & ChallengeAttempt<Q>)
-  | { status: "error"; reason: "rateLimited" | "failed"; retry: () => void };
 
 const UNRECORDED = {
   status: "ready",
@@ -61,9 +52,9 @@ export function takeSignedOutRunKey(): string | undefined {
 export function useChallengeAttempt<Q>(
   menuType: ChallengeMenuType,
   settings: unknown,
-): ChallengeAttemptState<Q> {
+): ChallengeStartState<Q> {
   const auth = useAuth();
-  const [state, setState] = useState<ChallengeAttemptState<Q>>({
+  const [state, setState] = useState<ChallengeStartState<Q>>({
     status: "loading",
   });
   const [token, setToken] = useState(0);

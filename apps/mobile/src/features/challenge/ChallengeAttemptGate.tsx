@@ -1,20 +1,27 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type {
+  ChallengeAttemptReady,
+  ChallengeStartFailure,
+} from "@blindfold-chess/features/challenge-attempt";
 import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { Button, Screen } from "../../components";
 import { useTheme, fontSize, spacing } from "../../theme";
-import {
-  useChallengeAttempt,
-  type ChallengeAttempt,
-} from "./useChallengeAttempt";
+import { useChallengeAttempt } from "./useChallengeAttempt";
+
+const START_FAILURE_MESSAGE_KEYS = {
+  rateLimited: "challenge.startRateLimited",
+  sessionExpired: "challenge.startSessionExpired",
+  failed: "challenge.startFailed",
+} as const satisfies Record<ChallengeStartFailure, string>;
 
 type Props<Q> = {
   menuType: ChallengeMenuType;
   settings: unknown;
   /** Rendered once the attempt is decided; the session mounts here. */
-  children: (attempt: ChallengeAttempt<Q>) => ReactNode;
+  children: (attempt: ChallengeAttemptReady<Q>) => ReactNode;
 };
 
 /**
@@ -46,9 +53,7 @@ export function ChallengeAttemptGate<Q>({
         ) : (
           <>
             <Text style={[styles.message, { color: colors.foreground }]}>
-              {state.reason === "rateLimited"
-                ? t("challenge.startRateLimited")
-                : t("challenge.startFailed")}
+              {t(START_FAILURE_MESSAGE_KEYS[state.reason])}
             </Text>
             <Button title={t("challenge.retry")} onPress={state.retry} />
           </>

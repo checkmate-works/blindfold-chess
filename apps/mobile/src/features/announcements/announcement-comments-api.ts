@@ -3,9 +3,8 @@ import type {
   MobileAnnouncementCommentRequest,
 } from "@blindfold-chess/features/mobile-api";
 
-import { callMobileApi, failureCodeOf } from "../../auth/api-client";
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import { readMobileJson, writeMobileRecord } from "../../auth/read-mobile-json";
 
 export type AnnouncementComment = MobileAnnouncementComment;
 
@@ -99,17 +98,13 @@ export async function postAnnouncementComment(
     body,
     ...(replyTo ? { replyTo } : {}),
   };
-  const response = await callMobileApi(
+  const result = await writeMobileRecord(
     `/announcements/${encodeURIComponent(slug)}/comments?locale=${encodeURIComponent(locale)}`,
     { method: "POST", body: request },
   );
-  const error = await failureCodeOf(response);
-  if (error !== null || typeof response === "string") {
-    return { error: error ?? "serverError" };
-  }
-  const answer: unknown = await response.json().catch(() => undefined);
-  return isRecord(answer) && typeof answer.id === "string"
-    ? { id: answer.id }
+  if ("error" in result) return result;
+  return typeof result.body.id === "string"
+    ? { id: result.body.id }
     : { error: "serverError" };
 }
 

@@ -2,6 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { advancePastCountdown } from "../__test-support__/advance-past-countdown";
 import type {
   ChallengeAnswerResponse,
   RemoteChallengePort,
@@ -35,15 +36,6 @@ import { useBoardSymmetrySession } from "./use-board-symmetry-session";
  * state at each transition. A direct `useTimedSession` test also pins down
  * the new `onAdvance` API surface.
  */
-
-// Advance through each countdown tick as separate act() steps so React
-// flushes state between ticks (3 -> 2, 2 -> 1, 1 -> 0, 0 -> null).
-function advancePastCountdown() {
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(500));
-}
 
 /**
  * Run one full feedback cycle to completion: advance past whichever flash

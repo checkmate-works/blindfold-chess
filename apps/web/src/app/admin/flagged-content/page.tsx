@@ -34,6 +34,7 @@ import {
   countFlaggedContent,
   listFlaggedContent,
 } from '@/lib/moderation/flagged-content/queries';
+import { countPages } from '@/lib/pagination';
 
 import { AdminBadge } from '../_components/AdminBadge';
 import { AdminDataTable } from '../_components/AdminDataTable';
@@ -74,7 +75,7 @@ export default async function AdminFlaggedContentPage({
   const links = await resolveTargetLinks(
     rows.map((row) => ({ targetType: PUBLIC_LINK_TARGET_TYPES[kind], targetId: row.id }))
   );
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const totalPages = countPages(totalCount, PAGE_SIZE);
 
   return (
     <AdminPageLayout breadcrumbs={[{ label: 'Flagged content' }]}>

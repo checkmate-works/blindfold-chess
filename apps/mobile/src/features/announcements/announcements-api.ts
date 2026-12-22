@@ -5,7 +5,10 @@ import type {
 } from "@blindfold-chess/features/mobile-api";
 
 import { hasOptionalLikeCount, isRecord } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  readMobileRecordOrNotFound,
+} from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 export type AnnouncementSummary = MobileAnnouncementSummary;
@@ -95,15 +98,11 @@ export async function fetchAnnouncement(
   slug: string,
   locale: string,
 ): Promise<LoadResult<Announcement>> {
-  const result = await readMobileJson(
+  return readMobileRecordOrNotFound(
+    (body) => (isAnnouncement(body) ? body : null),
     `/announcements/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
     { anonymous: true },
   );
-  if ("error" in result) {
-    return result.status === 404 ? "notFound" : "failed";
-  }
-  const body = result.body;
-  return isAnnouncement(body) ? body : "failed";
 }
 
 /** The announcement's publication date in the app's language ("Nov 28, 2026"). */

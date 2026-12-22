@@ -3,19 +3,13 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
+  stringField,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { createProfileForUser } from '@/lib/users/create-profile';
 import { appPlatformOf } from '@/lib/users/signup-platform';
-
-/** A body field as a string, or undefined when it is absent or not one. */
-function stringField(body: unknown, key: string): string | undefined {
-  if (typeof body !== 'object' || body === null) return undefined;
-  const value = (body as Record<string, unknown>)[key];
-  return typeof value === 'string' ? value : undefined;
-}
 
 /**
  * Sets the signed-in user's username, once
@@ -46,7 +40,9 @@ export async function POST(request: Request) {
   return withMobileErrors('username', async () => {
     const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.setupUsername });
     if (!auth.ok) return auth.response;
-    const body = await readJsonBody(request);
+    const body = await readJsonObject<
+      'username' | 'displayName' | 'country' | 'acceptedTermsVersion' | 'profileVisibility'
+    >(request);
     const result = await createProfileForUser(
       auth.user.id,
       {

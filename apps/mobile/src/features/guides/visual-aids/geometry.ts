@@ -1,5 +1,6 @@
 import type { Square } from "@blindfold-chess/types";
 import {
+  type DisplayPieceType,
   fileRankToSquare,
   getMovesForPiece,
   squareToFileIndex,
@@ -56,10 +57,7 @@ export function squaresBetween(from: string, to: string): string[] {
  * what the 4kyu movement boards dot. The king and knight take one step; the
  * bishop, rook and queen slide to the edge.
  */
-export function pieceReach(
-  piece: "k" | "n" | "b" | "r" | "q",
-  square: string,
-): string[] {
+export function pieceReach(piece: DisplayPieceType, square: string): string[] {
   return getMovesForPiece(piece, fileOf(square), rankIndexOf(square));
 }
 

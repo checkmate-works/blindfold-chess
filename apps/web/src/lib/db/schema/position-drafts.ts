@@ -6,6 +6,8 @@
 // draft.
 import { index, integer, jsonb, pgTable, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import type { PositionKind } from '@/lib/positions/kind';
+
 import { timestamps } from './columns';
 
 /**
@@ -73,7 +75,7 @@ export const positionDrafts = pgTable(
      * published. varchar rather than a pgEnum, like `positions.type`, so a new
      * kind needs no ALTER TYPE migration.
      */
-    kind: varchar('kind', { length: 20 }).$type<'memory' | 'puzzle'>().notNull(),
+    kind: varchar('kind', { length: 20 }).$type<PositionKind>().notNull(),
     /** The version of the payload's shape the row was written with. */
     payloadVersion: integer('payload_version').notNull(),
     /**

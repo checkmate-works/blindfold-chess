@@ -9,10 +9,10 @@ import type { Square } from '@blindfold-chess/types';
 import { CHALLENGE_TIME_LIMIT, MISTAKE_LIMIT } from '@/lib/challenge/constants';
 
 import { ChallengeAttemptGate } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
+import { ChallengeRunResultSkeleton } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeRunResultSkeleton';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
 import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
-import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { DiagonalQuizPlaySkeleton } from '../../_components/DiagonalQuizPlaySkeleton';
@@ -142,7 +142,7 @@ function DiagonalQuizChallengeSession({ locale, attemptId, remote }: SessionProp
   // by contrast, is about to render the playing screen — use the matching
   // play-shaped skeleton so the fallback doesn't diverge from what renders.
   if (isFinished) {
-    return <PracticeResultSkeleton grantsExp showsSignUpBanner showsRecordSection />;
+    return <ChallengeRunResultSkeleton />;
   }
   if (!currentSquare) {
     return <DiagonalQuizPlaySkeleton showHeader />;

@@ -1,9 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { DEFAULT_LOCALE } from '@/config';
+import { localeFromPathname } from '@/i18n/locale-from-pathname';
 import { needsLocalePrefix } from '@/i18n/locale-path';
 import { negotiateLocale } from '@/i18n/negotiate-locale';
-import { findSupportedLocale } from '@/i18n/supported-locale';
 
 import { returnTargetFor, withReturnPath } from '@/lib/auth-return-path';
 import { embedLangNeedsCollapse, isCdnCacheableEmbedRequest } from '@/lib/games/embed-cdn-cache';
@@ -239,7 +238,7 @@ export async function proxy(request: NextRequest) {
     // (`/auth/mypage`). Copied verbatim, either would send the guest to a
     // sign-in page that does not exist. The return target keeps the path as
     // requested: only the page we choose to send them to is ours to correct.
-    const locale = findSupportedLocale(pathname.split('/')[1] ?? '') ?? DEFAULT_LOCALE;
+    const locale = localeFromPathname(pathname);
     const signInUrl = new URL(
       withReturnPath(`/${locale}/sign-in`, returnTargetFor(pathname, request.nextUrl.search)),
       request.url

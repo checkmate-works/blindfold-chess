@@ -4,16 +4,16 @@ import { type ReactNode, createContext, useContext } from 'react';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type {
+  ChallengeAttemptReady,
+  ChallengeStartFailure,
+} from '@blindfold-chess/features/challenge-attempt';
 import type { ChallengeMenuType } from '@blindfold-chess/features/practice-registry';
 
 import { useScrollToElement } from '@/app/[locale]/(public)/practice/_hooks/use-scroll-to-element';
 import { PAGE_PANEL_SCROLL_MARGIN } from '@/app/[locale]/_components/PagePanel';
 
-import {
-  type ChallengeAttemptReady,
-  type ChallengeStartFailure,
-  useChallengeAttempt,
-} from '../_hooks/use-challenge-attempt';
+import { useChallengeAttempt } from '../_hooks/use-challenge-attempt';
 
 /**
  * True below a {@link ChallengeAttemptGate}: the subtree is a challenge run,

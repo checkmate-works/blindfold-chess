@@ -20,7 +20,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { isMobileSharedGameShown } from '@/lib/mobile-api/shared-games';
@@ -84,11 +84,8 @@ export async function POST(request: Request, { params }: Params) {
     if (!auth.ok) return auth.response;
     const userId = auth.user.id;
 
-    const body = await readJsonBody(request);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return mobileError('invalid_input', 400);
-    }
-    const fields = body as Partial<Record<keyof MobileGameCommentCreateRequest, unknown>>;
+    const fields = await readJsonObject<keyof MobileGameCommentCreateRequest>(request);
+    if (!fields) return mobileError('invalid_input', 400);
 
     const { id } = await params;
     if (!(await isMobileSharedGameShown(userId, id))) return mobileError('notFound', 404);

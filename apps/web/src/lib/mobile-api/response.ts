@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { isPlainObject } from '@blindfold-chess/features/common';
 import { TIME_ZONE_HEADER } from '@blindfold-chess/features/streak';
 import 'server-only';
 
@@ -44,6 +45,27 @@ export async function readJsonBody(request: Request): Promise<unknown> {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The request's JSON body when it is an object, or undefined for anything
+ * else (not JSON, an array, a bare value). The fields are untrusted: `K` names
+ * the ones the route reads, each still `unknown`.
+ */
+export async function readJsonObject<K extends string>(
+  request: Request
+): Promise<Partial<Record<K, unknown>> | undefined> {
+  const body = await readJsonBody(request);
+  return isPlainObject(body) ? (body as Partial<Record<K, unknown>>) : undefined;
+}
+
+/** A field of `readJsonObject`'s body as a string, or undefined when it is absent or not one. */
+export function stringField<K extends string>(
+  body: Partial<Record<K, unknown>> | undefined,
+  key: K
+): string | undefined {
+  const value = body?.[key];
+  return typeof value === 'string' ? value : undefined;
 }
 
 /**

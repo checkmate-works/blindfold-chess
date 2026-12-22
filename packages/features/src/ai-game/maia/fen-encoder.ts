@@ -15,6 +15,7 @@
  * `src/lib/engine/tensor.ts::boardToMaia3Tokens`.
  */
 
+import { splitFenFields } from "../../chess-core/split-fen-fields";
 import { MAIA3_BOARD_TOKENS_SIZE, type MaiaBoardTokens } from "./types";
 
 /**
@@ -54,7 +55,7 @@ const CHANNELS_PER_SQUARE = PIECE_CHANNELS.length;
  * Throws if the FEN's first field does not describe exactly 8 ranks.
  */
 export function encodeFenToMaia3BoardTokens(fen: string): MaiaBoardTokens {
-  const firstField = fen.split(" ")[0];
+  const [firstField] = splitFenFields(fen);
   if (!firstField) {
     throw new Error(`encodeFenToMaia3BoardTokens: empty FEN: ${fen}`);
   }

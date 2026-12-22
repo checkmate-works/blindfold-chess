@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useSubmitError } from '@/_hooks/useSubmitError';
 import { fieldErrorProps } from '@/app/_components/FieldError';
 import { Button, Field, Input } from '@/app/admin/_components/forms';
+import { FormSummaryError } from '@/app/admin/_components/forms/FormSummaryError';
 
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
@@ -105,16 +106,7 @@ export function ArticlePublishForm({
 
       {/* Only rejections no input owns; the published-date rule shows at the
           date field above. */}
-      {submitError.formMessage && (
-        <p
-          ref={submitError.summaryRef}
-          tabIndex={-1}
-          role="alert"
-          className="text-destructive text-sm"
-        >
-          {submitError.formMessage}
-        </p>
-      )}
+      <FormSummaryError submitError={submitError} />
 
       <div className="flex items-center gap-2 pt-2">
         <Button variant="primary" onClick={handlePublish} disabled={isPending}>

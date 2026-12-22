@@ -5,7 +5,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { submitContentReport } from '@/lib/moderation/reports/submit';
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
 
-    const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
+    const body = await readJsonObject<'targetType' | 'targetId' | 'reason' | 'details'>(request);
     const result = await submitContentReport({
       reporterId: auth.user.id,
       targetType: body?.targetType,

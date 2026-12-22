@@ -1,4 +1,9 @@
-import type { ResolvedBoardOrientation, Square } from "@blindfold-chess/types";
+import {
+  DISPLAY_RANKS,
+  FILES,
+  type ResolvedBoardOrientation,
+  type Square,
+} from "@blindfold-chess/types";
 
 import { BOARD_LAST_INDEX } from "./constants";
 import {
@@ -70,4 +75,25 @@ export function flipForOrientation(
 ): { file: number; rank: number } {
   const flipped = orientation === "black";
   return { file: flipIndex(file, flipped), rank: flipIndex(rank, flipped) };
+}
+
+type BoardAxes = {
+  /** Left to right. */
+  readonly files: readonly (typeof FILES)[number][];
+  /** Top to bottom. */
+  readonly ranks: readonly (typeof DISPLAY_RANKS)[number][];
+};
+
+const WHITE_AXES: BoardAxes = { files: FILES, ranks: DISPLAY_RANKS };
+const BLACK_AXES: BoardAxes = {
+  files: [...FILES].reverse(),
+  ranks: [...DISPLAY_RANKS].reverse(),
+};
+
+/**
+ * The file and rank names in the order a board draws them: a–h and 8–1 from
+ * White's side, both reversed from Black's.
+ */
+export function boardAxes(flipped: boolean): BoardAxes {
+  return flipped ? BLACK_AXES : WHITE_AXES;
 }

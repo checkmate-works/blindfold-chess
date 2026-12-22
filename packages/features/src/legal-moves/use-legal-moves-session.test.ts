@@ -2,19 +2,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { advancePastCountdown } from "../__test-support__/advance-past-countdown";
 import type {
   ChallengeAnswerResponse,
   RemoteChallengePort,
 } from "../challenge-attempt/types";
 import type { MoveQuestion } from "./types";
 import { useLegalMovesSession } from "./use-legal-moves-session";
-
-function advancePastCountdown() {
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(500));
-}
 
 describe("useLegalMovesSession", () => {
   beforeEach(() => {

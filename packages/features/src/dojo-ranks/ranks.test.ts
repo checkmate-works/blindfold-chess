@@ -5,6 +5,7 @@ import {
   RANK_REQUIREMENTS,
   achievedRankCount,
   challengeNameKey,
+  highestEarnedRank,
   isRankSlug,
   isRequirementPlayableOnMobile,
   nextRankSlug,
@@ -125,5 +126,18 @@ describe("RANK_REQUIREMENTS", () => {
       RANK_REQUIREMENTS[slug].map((r): string => r.type),
     );
     expect(types).not.toContain("position_submission_count");
+  });
+});
+
+describe("highestEarnedRank", () => {
+  it("goes by the ladder, not by the order given or by what is missing below", () => {
+    expect(highestEarnedRank(["1dan", "5kyu"])).toBe("1dan");
+    expect(highestEarnedRank(["4kyu", "2kyu", "3kyu"])).toBe("2kyu");
+  });
+
+  it("ignores mukyu and unknown slugs", () => {
+    expect(highestEarnedRank(["mukyu", "9dan", "5kyu"])).toBe("5kyu");
+    expect(highestEarnedRank(["mukyu", "9dan"])).toBeUndefined();
+    expect(highestEarnedRank([])).toBeUndefined();
   });
 });

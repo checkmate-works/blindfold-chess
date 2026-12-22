@@ -10,6 +10,7 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { SITE_URL } from '@/config';
 
+import { glossaryAnchor } from '@/lib/glossary/slug';
 import { JsonLd, generateDefinedTermSetSchema } from '@/lib/seo/jsonld';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
@@ -39,7 +40,7 @@ export default async function GlossaryIndexPage({ params }: Props) {
   const definedTerms = allTerms.map((term) => ({
     name: termDisplayName(term, locale),
     description: term.definition,
-    url: `${glossaryUrl}#${term.term.toLowerCase().replace(/\s+/g, '-')}`,
+    url: `${glossaryUrl}#${glossaryAnchor(term.term)}`,
   }));
 
   const definedTermSetSchema = generateDefinedTermSetSchema({

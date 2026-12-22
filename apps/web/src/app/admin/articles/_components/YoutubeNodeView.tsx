@@ -3,6 +3,8 @@
 import type { NodeViewProps } from '@tiptap/react';
 import { NodeViewWrapper } from '@tiptap/react';
 
+import { youtubeEmbedUrl } from '@/lib/games/youtube-validator';
+
 import { extractYouTubeVideoId } from '../_lib/youtube';
 
 export function YoutubeNodeView({ node }: NodeViewProps) {
@@ -26,7 +28,7 @@ export function YoutubeNodeView({ node }: NodeViewProps) {
     );
   }
 
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+  const embedUrl = youtubeEmbedUrl(videoId);
 
   return (
     <NodeViewWrapper data-youtube-video="" className="tiptap-youtube-wrapper">

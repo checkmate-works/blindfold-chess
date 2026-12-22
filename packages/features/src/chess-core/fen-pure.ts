@@ -14,6 +14,8 @@
  * this file.
  */
 
+export { decodeFenFromBase64Url, encodeFenToBase64Url } from "./fen-token";
+
 /**
  * The standard chess starting position.
  *
@@ -48,6 +50,7 @@ export const GETTING_STARTED_ENDGAME_FEN = "6k1/8/8/3KQ3/8/8/8/8 w - - 0 1";
 import type { PieceColor, PieceType } from "@blindfold-chess/types";
 
 import { findPiecePlacementError } from "./piece-placement";
+import { splitFenFields } from "./split-fen-fields";
 
 /**
  * Parse FEN piece placement into a flat 64-element array of piece characters.
@@ -56,7 +59,7 @@ import { findPiecePlacementError } from "./piece-placement";
  * Only the piece placement part of the FEN is used (before the first space).
  */
 export function fenToBoardFlat(fen: string): string[] {
-  const piecePlacement = fen.split(" ")[0];
+  const piecePlacement = splitFenFields(fen)[0];
   const board: string[] = new Array(64).fill("");
   let squareIndex = 0;
 
@@ -185,7 +188,7 @@ export function boardFlatToFen(
   }
 
   if (options.preserveFrom) {
-    const parts = options.preserveFrom.split(" ");
+    const parts = splitFenFields(options.preserveFrom);
     if (parts.length >= 6) {
       const gameStateInfo = parts.slice(1).join(" ");
       return placement + " " + gameStateInfo;
@@ -202,7 +205,7 @@ export function boardFlatToFen(
  * places that tolerate invalid input (e.g. board thumbnails).
  */
 export function isBlackToMoveFromFen(fen: string): boolean {
-  return fen.split(" ")[1] === "b";
+  return splitFenFields(fen)[1] === "b";
 }
 
 /**
@@ -210,14 +213,10 @@ export function isBlackToMoveFromFen(fen: string): boolean {
  * counterpart of {@link isBlackToMoveFromFen}, and tolerant in the same way:
  * a FEN with fewer than the two leading fields (placement + side) comes back
  * unchanged rather than throwing.
- *
- * Whitespace is normalized first — leading/trailing space trimmed, runs of
- * spaces collapsed — because some callers hand this user-typed FENs. Splitting
- * an irregularly spaced FEN on single spaces would land `side` in the wrong
- * field.
+ * Irregular spacing comes back as single spaces.
  */
 export function withSideToMove(fen: string, side: PieceColor): string {
-  const parts = fen.trim().split(/\s+/);
+  const parts = splitFenFields(fen);
   if (parts.length < 2) return fen;
   parts[1] = side;
   return parts.join(" ");
@@ -230,7 +229,7 @@ export function withSideToMove(fen: string, side: PieceColor): string {
  * separate validity check.
  */
 export function fullmoveNumberFromFen(fen: string): number {
-  return Number(fen.split(" ")[5]) || 1;
+  return Number(splitFenFields(fen)[5]) || 1;
 }
 
 /**
@@ -241,7 +240,7 @@ export function fullmoveNumberFromFen(fen: string): number {
  * transpositions and to key position-scoped data (reviews, annotations).
  */
 export function toPositionKey(fen: string): string {
-  return fen.split(" ").slice(0, 4).join(" ");
+  return splitFenFields(fen).slice(0, 4).join(" ");
 }
 
 /**
@@ -250,7 +249,7 @@ export function toPositionKey(fen: string): string {
  * the rest of the FEN is not validated.
  */
 export function getTurnFromFen(fen: string): PieceColor {
-  const parts = fen.split(" ");
+  const parts = splitFenFields(fen);
   if (parts.length < 6) {
     throw new Error("Invalid FEN: incomplete FEN string");
   }
@@ -267,8 +266,8 @@ export function getTurnFromFen(fen: string): PieceColor {
  * @returns The Lichess analysis URL compatible with both web and mobile app
  */
 export function fenToLichessUrl(fen: string): string {
-  // Replace spaces with underscores for URL encoding
-  const encodedFen = fen.replace(/ /g, "_");
+  // Lichess takes underscores in place of the spaces
+  const encodedFen = splitFenFields(fen).join("_");
   return `https://lichess.org/analysis/${encodedFen}`;
 }
 
@@ -403,13 +402,12 @@ export function fenToPieceList(fen: string): {
  * Lightweight FEN format validation without chess.js.
  * Checks the piece placement (8 ranks, valid characters, one digit per run
  * of empty squares, 8 squares per rank) and the turn, but nothing after the
- * turn field and not position legality. Fields are split on single spaces,
- * and two fields are enough.
+ * turn field and not position legality. Two fields are enough.
  */
 export function validateFenFormat(fen: string): boolean {
   // FEN must have at least 2 parts (board and turn). A FEN with only the
   // board has no `parts[1]`, so the turn check at the end rejects it.
-  const parts = fen.trim().split(" ");
+  const parts = splitFenFields(fen);
 
   // The same board rule validateFenStructure applies, so the two never
   // disagree about a board.

@@ -1,11 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type RefObject,
-} from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import type { RefObject } from "react";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Snackbar } from "../components/Snackbar";
@@ -20,6 +14,13 @@ import {
   takeScreenNotice,
   type ScreenNotice,
 } from "./screen-notice";
+import { useFocusedNotice } from "../lib/use-focused-notice";
+
+const NOTICES = {
+  subscribe: subscribeScreenNotice,
+  get: getScreenNotice,
+  take: takeScreenNotice,
+};
 
 /**
  * Shows the notice another screen (or a row on this one) posted to
@@ -53,30 +54,10 @@ export function ScreenNoticeSnackbar({
 } = {}) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
-  const pending = useSyncExternalStore(subscribeScreenNotice, getScreenNotice);
-  const [shown, setShown] = useState<ScreenNotice | null>(null);
-
-  useEffect(() => {
-    if (!focused) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-      setShown(null);
-      return;
-    }
-    if (!pending || leaving?.current) return;
-    const notice = takeScreenNotice();
-    if (notice) setShown(notice);
-  }, [focused, pending, leaving]);
+  const { shown, onDismiss } = useFocusedNotice(NOTICES, leaving);
 
   if (!shown) return null;
   const key = `${shown.kind}:${shown.postedAt}`;
-  const onDismiss = () => setShown(null);
 
   if (shown.kind === "gameSaved") {
     const { gameId } = shown;

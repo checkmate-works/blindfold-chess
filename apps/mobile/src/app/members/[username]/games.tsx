@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Screen } from "../../../components";
 import { ModerationSnackbar } from "../../../features/moderation";
@@ -44,8 +45,7 @@ export default function MemberGamesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const isMember =
-    auth.status === "signedIn" && typeof auth.account?.username === "string";
+  const isMember = hasUsername(auth);
   const source = useMemo<SharedGamesSource>(
     () => ({ kind: "member", username }),
     [username],

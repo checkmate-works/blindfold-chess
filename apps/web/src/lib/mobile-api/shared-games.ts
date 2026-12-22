@@ -61,6 +61,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { DEFAULT_LOCALE } from '@/config';
+import type { PlayerResult } from '@blindfold-chess/features/ai-game';
 import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileLikeState,
@@ -69,20 +70,8 @@ import type {
   MobileSharedGamesPage,
   MobileSharedGamesSort,
 } from '@blindfold-chess/features/mobile-api';
-import {
-  type SQL,
-  and,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  not,
-  notInArray,
-  or,
-  sql,
-} from 'drizzle-orm';
+import type { Side } from '@blindfold-chess/types';
+import { type SQL, and, count, desc, eq, inArray, isNull, not, or } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -93,7 +82,6 @@ import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { GAME_LIKE_TARGET, getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
-  contentReports,
   gameCommentTextPassedSql,
   gameComments,
   gameTextPassedSql,
@@ -106,7 +94,9 @@ import { UUID_RE } from '@/lib/validations/uuid';
 
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 
+import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
+import { viewerOpenReportSql } from './viewer-open-report';
 
 /** Games per page of the list and of `mine`. */
 export const MOBILE_SHARED_GAMES_PER_PAGE = 20;
@@ -129,8 +119,8 @@ export type SharedGameSummaryRow = {
   title: string;
   description: string | null;
   createdAt: Date;
-  playerColor: 'white' | 'black';
-  result: 'win' | 'loss' | 'draw';
+  playerColor: Side;
+  result: PlayerResult;
   engineKind: string;
   engineElo: number;
   moveCount: number;
@@ -182,13 +172,7 @@ export function isSharedGameShownTo(
 ): boolean {
   if (row.reportedByViewer) return false;
   if (row.authorId === viewerId) return ownGames === 'any' || row.textPassed;
-  return (
-    row.textPassed &&
-    row.authorId !== null &&
-    row.username !== null &&
-    !row.banned &&
-    !blockedIds.includes(row.authorId)
-  );
+  return row.textPassed && isNameableMember({ ...row, userId: row.authorId }, new Set(blockedIds));
 }
 
 /**
@@ -256,20 +240,6 @@ export function toMobileSharedGameDetail(
 }
 
 /**
- * SQL: the viewer has an open report on the game. Resolved
- * reports do not count: once a moderator dismisses one, the game comes back
- * for the reporter as for everyone else.
- */
-function viewerOpenReportSql(viewerId: string): SQL<boolean> {
-  return sql<boolean>`exists (select 1 from ${contentReports} where ${and(
-    eq(contentReports.reporterId, viewerId),
-    eq(contentReports.status, 'open'),
-    eq(contentReports.targetType, 'game'),
-    eq(contentReports.targetId, games.id)
-  )})`;
-}
-
-/**
  * The `WHERE` of every read here: a live public game that `viewerId` may be
  * shown by the module TSDoc's rules. Needs `profiles` left-joined on
  * {@link presentableProfileJoinOn}, so that a private or deleted profile
@@ -282,17 +252,12 @@ export function shownToViewerSql(
   ownGames: OwnGames
 ): SQL {
   const own = eq(games.authorId, viewerId);
-  const namedOtherAuthor = and(
-    isNotNull(games.authorId),
-    isNotNull(profiles.username),
-    isNull(profiles.bannedAt),
-    blockedIds.length > 0 ? notInArray(games.authorId, [...blockedIds]) : undefined
-  );
+  const namedOtherAuthor = nameableMemberSql(games.authorId, blockedIds);
   const shown =
     ownGames === 'any'
       ? or(own, and(gameTextPassedSql(), namedOtherAuthor))
       : and(gameTextPassedSql(), or(own, namedOtherAuthor));
-  return and(publiclyVisible(), not(viewerOpenReportSql(viewerId)), shown) as SQL;
+  return and(publiclyVisible(), not(viewerOpenReportSql(viewerId, 'game', games.id)), shown) as SQL;
 }
 
 /** The columns of a {@link SharedGameSummaryRow}, plus what the opening is derived from. */
@@ -315,7 +280,7 @@ function summaryColumns(viewerId: string) {
     checkedAvatarUrl: checkedAvatarUrlOrNull(),
     bannedAt: profiles.bannedAt,
     textPassed: gameTextPassedSql(),
-    reportedByViewer: viewerOpenReportSql(viewerId),
+    reportedByViewer: viewerOpenReportSql(viewerId, 'game', games.id),
     moves: games.moves,
     startingFen: games.startingFen,
   };
@@ -326,8 +291,8 @@ type SummaryQueryRow = {
   title: string;
   description: string | null;
   createdAt: Date;
-  playerColor: 'white' | 'black';
-  result: 'win' | 'loss' | 'draw';
+  playerColor: Side;
+  result: PlayerResult;
   engineKind: string;
   engineElo: number;
   moveCount: number;
@@ -436,6 +401,37 @@ async function toPage(
 }
 
 /**
+ * Reads one page of the games `viewerId` may be shown, newest or best first by
+ * `orderBy`. `authorId` narrows it to one author's games.
+ */
+async function readPage(
+  viewerId: string,
+  {
+    ownGames,
+    authorId,
+    orderBy,
+    page,
+    locale,
+  }: { ownGames: OwnGames; authorId?: string; orderBy: SQL[]; page: number; locale: string }
+): Promise<MobileSharedGamesPage> {
+  const blockedIds = await getBlockedUserIds(viewerId);
+  const rows = await db
+    .select(summaryColumns(viewerId))
+    .from(games)
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
+    .where(
+      and(
+        authorId === undefined ? undefined : eq(games.authorId, authorId),
+        shownToViewerSql(viewerId, blockedIds, ownGames)
+      )
+    )
+    .orderBy(...orderBy)
+    .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
+    .offset((page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
+  return toPage(rows, page, viewerId, blockedIds, ownGames, locale);
+}
+
+/**
  * One page of the shared list for `viewerId`, in the web gallery's order for
  * `sort`. A page past the end is empty, `hasMore` false.
  */
@@ -443,16 +439,12 @@ export async function listMobileSharedGames(
   viewerId: string,
   options: { sort: MobileSharedGamesSort; page: number; locale: string }
 ): Promise<MobileSharedGamesPage> {
-  const blockedIds = await getBlockedUserIds(viewerId);
-  const rows = await db
-    .select(summaryColumns(viewerId))
-    .from(games)
-    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
-    .where(shownToViewerSql(viewerId, blockedIds, 'checked'))
-    .orderBy(...sharedGamesOrderBy(options.sort))
-    .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
-    .offset((options.page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
-  return toPage(rows, options.page, viewerId, blockedIds, 'checked', options.locale);
+  return readPage(viewerId, {
+    ownGames: 'checked',
+    orderBy: sharedGamesOrderBy(options.sort),
+    page: options.page,
+    locale: options.locale,
+  });
 }
 
 /**
@@ -464,16 +456,12 @@ export async function listOwnMobileSharedGames(
   viewerId: string,
   options: { page: number; locale: string }
 ): Promise<MobileSharedGamesPage> {
-  const blockedIds = await getBlockedUserIds(viewerId);
-  const rows = await db
-    .select(summaryColumns(viewerId))
-    .from(games)
-    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
-    .where(and(eq(games.authorId, viewerId), shownToViewerSql(viewerId, blockedIds, 'any')))
-    .orderBy(desc(games.id))
-    .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
-    .offset((options.page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
-  return toPage(rows, options.page, viewerId, blockedIds, 'any', options.locale);
+  return readPage(viewerId, {
+    ownGames: 'any',
+    authorId: viewerId,
+    orderBy: [desc(games.id)],
+    ...options,
+  });
 }
 
 /**
@@ -493,17 +481,12 @@ export async function listMobileSharedGamesByAuthor(
   authorId: string,
   options: { page: number; locale: string }
 ): Promise<MobileSharedGamesPage> {
-  const ownGames: OwnGames = authorId === viewerId ? 'any' : 'checked';
-  const blockedIds = await getBlockedUserIds(viewerId);
-  const rows = await db
-    .select(summaryColumns(viewerId))
-    .from(games)
-    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
-    .where(and(eq(games.authorId, authorId), shownToViewerSql(viewerId, blockedIds, ownGames)))
-    .orderBy(desc(games.id))
-    .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
-    .offset((options.page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
-  return toPage(rows, options.page, viewerId, blockedIds, ownGames, options.locale);
+  return readPage(viewerId, {
+    ownGames: authorId === viewerId ? 'any' : 'checked',
+    authorId,
+    orderBy: [desc(games.id)],
+    ...options,
+  });
 }
 
 /**

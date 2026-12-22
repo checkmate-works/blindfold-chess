@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userHasProfile } from '@/lib/__mocks__/auth';
 import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
 import { hasAcceptedCurrentTerms, recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
@@ -11,10 +12,7 @@ import { GET, OPTIONS, POST } from './route';
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/legal/terms-acceptance');
 
-const userHasProfile = vi.fn();
-vi.mock('@/lib/auth', () => ({
-  userHasProfile: (...args: unknown[]) => userHasProfile(...args),
-}));
+vi.mock('@/lib/auth');
 vi.mock('@/lib/security/rate-limit', () => ({ RATE_LIMITS: { acceptTerms: { action: 'x' } } }));
 
 function request(method: string, body?: unknown, platform?: string): Request {

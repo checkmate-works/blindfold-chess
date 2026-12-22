@@ -9,9 +9,10 @@
  * live rows and have to be rewritten here: the all-time best in
  * `challenge_best_scores`, and the Exp the result granted.
  */
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
+import { byBestScore } from '@/lib/db/best-score-order';
 import type { ChallengeScore } from '@/lib/db/challenge-best-score';
 import { upsertBestScoreIfBetter } from '@/lib/db/challenge-best-score-upsert';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
@@ -162,12 +163,7 @@ export async function removeChallengeResult(
         liveChallengeResult()
       )
     )
-    .orderBy(
-      desc(challengeResults.score),
-      asc(challengeResults.incorrectAnswers),
-      asc(challengeResults.timeTaken),
-      asc(challengeResults.createdAt)
-    )
+    .orderBy(...byBestScore(challengeResults), asc(challengeResults.createdAt))
     .limit(1);
 
   // 5. Rewrite the best row.

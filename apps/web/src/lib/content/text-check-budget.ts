@@ -36,6 +36,7 @@
  * is meant to hold. That is also why `@/lib/security/rate-limit` is not used
  * here.
  */
+import { utcDateKey } from '@blindfold-chess/features/exp';
 import * as Sentry from '@sentry/nextjs';
 import { and, eq, isNull, lte, sql } from 'drizzle-orm';
 import 'server-only';
@@ -97,7 +98,7 @@ export async function reserveTextCheckUnits(
   units: number,
   now: Date = new Date()
 ): Promise<boolean> {
-  const day = utcDay(now);
+  const day = utcDateKey(now);
   await db
     .insert(textCheckUsage)
     .values({ day })
@@ -186,9 +187,4 @@ export async function notifyTextCheckBudget(
   } catch (error) {
     captureError(error, '[text-check-budget] notice failed', { extra: { kind, day: row.day } });
   }
-}
-
-/** `YYYY-MM-DD` of `now` in UTC, the key of the day's `text_check_usage` row. */
-function utcDay(now: Date): string {
-  return now.toISOString().slice(0, 10);
 }

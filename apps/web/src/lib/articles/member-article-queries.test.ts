@@ -167,7 +167,7 @@ describe('listPublishedMemberArticlesByAuthor', () => {
 
 describe('countPublishedMemberArticlesByAuthor', () => {
   it('counts with the same visibility rule as the list', async () => {
-    fake.returns([{ value: 3 }]);
+    fake.returns([{ count: 3 }]);
 
     expect(await countPublishedMemberArticlesByAuthor(USER_ID)).toBe(3);
     expect(render(fake.queries[0].where).params).toEqual(['published', 'member', USER_ID]);

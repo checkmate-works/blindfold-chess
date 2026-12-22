@@ -1,3 +1,4 @@
+import { matchLanguageTag } from "@blindfold-chess/features/locale";
 import type Ionicons from "@expo/vector-icons/Ionicons";
 
 /**
@@ -30,7 +31,10 @@ export type LearnArticle = {
   body: Record<string, string>;
 };
 
-/** The article text in `locale`, falling back to English. */
-export function localized(record: Record<string, string>, locale: string) {
-  return record[locale] ?? record[locale.split("-")[0]] ?? record.en;
+/**
+ * The article text for a language tag (`pt` reads the `pt-BR` copy), falling
+ * back to English.
+ */
+export function localized(record: Record<string, string>, language: string) {
+  return record[matchLanguageTag(language) ?? "en"] ?? record.en;
 }

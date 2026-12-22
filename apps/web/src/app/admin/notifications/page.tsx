@@ -33,6 +33,7 @@ import { createSearchParamsCache, parseAsInteger, parseAsStringLiteral } from 'n
 
 import { listAdminNotifications } from '@/lib/admin-notifications/inbox';
 import { adminNotificationKind } from '@/lib/admin-notifications/kinds';
+import { countPages } from '@/lib/pagination';
 
 import { AdminBadge } from '../_components/AdminBadge';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
@@ -67,7 +68,7 @@ export default async function AdminNotificationsPage({
     page: currentPage,
     pageSize: PAGE_SIZE,
   });
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const totalPages = countPages(totalCount, PAGE_SIZE);
   const hasUnread = rows.some((row) => row.readAt === null);
 
   return (

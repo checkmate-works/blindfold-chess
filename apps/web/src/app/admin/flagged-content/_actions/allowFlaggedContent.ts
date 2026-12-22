@@ -9,11 +9,10 @@ import type { FlaggedContentKind } from '@/lib/moderation/flagged-content/kinds'
 import { FLAGGED_CONTENT_KINDS } from '@/lib/moderation/flagged-content/kinds';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
+import { isValidUUID } from '@/lib/validations/uuid';
 
 import type { AdminActionResult } from '../../_lib/action-errors';
 import { requireAdmin } from '../../_lib/auth';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The audit log's name for what an item of each kind is; an avatar and a bio belong to a user. */
 const AUDIT_TARGET_TYPES = {
@@ -69,7 +68,7 @@ export async function allowFlaggedContent({
   }
 
   // The arguments come from a request, whatever their types say.
-  if (!FLAGGED_CONTENT_KINDS.includes(kind) || !UUID.test(id)) {
+  if (!FLAGGED_CONTENT_KINDS.includes(kind) || !isValidUUID(id)) {
     return { error: 'flaggedContentChanged' };
   }
 

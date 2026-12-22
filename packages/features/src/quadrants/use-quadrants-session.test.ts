@@ -2,17 +2,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { advancePastCountdown } from "../__test-support__/advance-past-countdown";
 import type { QuadrantId } from "./types";
 import { getCorrectQuadrant } from "./logic";
 import { useQuadrantsSession } from "./use-quadrants-session";
-
-// One act() per countdown tick so React flushes between 3→2→1→0→null.
-function advancePastCountdown() {
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(500));
-}
 
 const ALL_QUADRANTS: QuadrantId[] = ["q1", "q2", "q3", "q4"];
 

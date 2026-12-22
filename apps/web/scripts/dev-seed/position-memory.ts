@@ -3,6 +3,7 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 import { feedItems, positions } from '../../src/lib/db/schema';
 import { validatePositionMutationData } from '../../src/lib/positions/validation';
+import { deleteSeedRows } from './delete-seed-rows';
 
 type SeedMemoryPosition = {
   title: string;
@@ -105,11 +106,7 @@ export async function reseedPositionMemory(
       )
     );
 
-  if (stale.length > 0) {
-    const staleIds = stale.map((row) => row.id);
-    await db.delete(feedItems).where(inArray(feedItems.entityId, staleIds));
-    await db.delete(positions).where(inArray(positions.id, staleIds));
-  }
+  await deleteSeedRows(db, positions, stale);
 
   const seeded: SeededMemoryPosition[] = [];
 

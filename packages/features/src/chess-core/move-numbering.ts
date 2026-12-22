@@ -18,6 +18,8 @@
  * reader.
  */
 
+import type { Side } from "@blindfold-chess/types";
+
 /**
  * The display move number and side for the `index`-th half-move (0-based).
  *
@@ -35,6 +37,11 @@ export function computeMoveNumber(
   const isWhiteMove = startsAsBlack ? index % 2 === 1 : index % 2 === 0;
 
   return { moveNumber, isWhiteMove };
+}
+
+/** The side that plays the `index`-th half-move (0-based). */
+export function sideAtPly(index: number, startsAsBlack: boolean): Side {
+  return (index % 2 === 0) === startsAsBlack ? "black" : "white";
 }
 
 /**

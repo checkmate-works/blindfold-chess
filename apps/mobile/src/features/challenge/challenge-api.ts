@@ -1,5 +1,6 @@
 import {
   type ChallengeAnswerResponse,
+  type ChallengeStartFailure,
   FINISH_FAILURE_RESEND_DELAYS_MS,
   FINISH_MAX_PENDING_RESENDS,
   FINISH_PENDING_RESEND_MARGIN_MS,
@@ -53,9 +54,9 @@ function isAnswerResponse<Q>(v: unknown): v is ChallengeAnswerResponse<Q> {
 
 export type BeginResult<Q> =
   | { kind: "recorded"; attemptId: string; remote: RemoteChallengePort<Q> }
-  /** Plays locally, unrecorded: signed out, no backend, or banned. */
+  /** Plays locally, unrecorded: no backend, or banned. */
   | { kind: "unrecorded" }
-  | { kind: "error"; reason: "rateLimited" | "failed" };
+  | { kind: "error"; reason: ChallengeStartFailure };
 
 /**
  * Starts a recorded challenge through the mobile API — the app's
@@ -81,8 +82,11 @@ export async function beginChallenge<Q>(
     method: "POST",
     body: { menuType, settings },
   });
-  if (response === "signedOut" || response === "unavailable") {
-    return { kind: "unrecorded" };
+  if (response === "unavailable") return { kind: "unrecorded" };
+  // Only a player the app shows as signed in starts here, so this means the
+  // session could not be confirmed (it ended, or its refresh got no answer).
+  if (response === "signedOut") {
+    return { kind: "error", reason: "sessionExpired" };
   }
   if (response === "offline") return { kind: "error", reason: "failed" };
   if (!response.ok) {

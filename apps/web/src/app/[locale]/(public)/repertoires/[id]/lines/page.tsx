@@ -27,10 +27,9 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { formatMovesToPgn } from '@blindfold-chess/features/chess-core';
-import type { FormattedPgnMove } from '@blindfold-chess/features/chess-core';
 
 import { getOptionalUser } from '@/lib/auth';
-import { lineFallbackTitle } from '@/lib/repertoires/line-display-name';
+import { lineFallbackTitle, lineMovesPreview } from '@/lib/repertoires/line-display-name';
 import { getRepertoireForViewer, listChaptersForRepertoire } from '@/lib/repertoires/queries';
 import { replayRepertoireLine } from '@/lib/repertoires/replay-line';
 
@@ -65,17 +64,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** "1. Nf3 d5 2. g3 c5 …" — enough moves to tell two similar lines apart. */
-function movesPreview(formatted: FormattedPgnMove[]): string {
-  const text = formatted
-    .slice(0, PREVIEW_PAIRS)
-    .map(
-      (pair) => `${pair.moveNumber}. ${[pair.whiteMove, pair.blackMove].filter(Boolean).join(' ')}`
-    )
-    .join(' ');
-  return formatted.length > PREVIEW_PAIRS ? `${text} …` : text;
-}
-
 export default async function RepertoireLinesPage({ params }: Props) {
   const { locale, id } = await params;
   const t = await getTranslations({ locale, namespace: 'Repertoires' });
@@ -97,7 +85,7 @@ export default async function RepertoireLinesPage({ params }: Props) {
       lineNo: line.lineNo,
       label:
         line.name ?? lineFallbackTitle(formatted, t('detail.lineFallback', { n: line.lineNo })),
-      moves: movesPreview(formatted),
+      moves: lineMovesPreview(formatted, PREVIEW_PAIRS),
     });
     lineRows.set(line.chapterId, bucket);
   }

@@ -1,3 +1,4 @@
+import { levelBarOf } from "@blindfold-chess/features/exp";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,6 @@ import {
   useTheme,
 } from "../../theme";
 import { ExpHelpSheet } from "./ExpHelpSheet";
-import { levelBarOf } from "./level-progress";
 
 /**
  * The web mypage's level progress under the avatar and name: "Level 5" and

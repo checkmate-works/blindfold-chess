@@ -4,9 +4,11 @@ import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { hasUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
+import { memberName } from "../../lib/member-name";
 import {
   fontSize,
   fontWeight,
@@ -72,8 +74,7 @@ export function useProblemByline(
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const mayMeetMembers =
-    auth.status === "signedIn" && typeof auth.account?.username === "string";
+  const mayMeetMembers = hasUsername(auth);
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
@@ -110,7 +111,7 @@ export function useProblemByline(
     request !== null && answer?.request === request ? answer.author : null;
   const player = author?.player ?? null;
   const name = player
-    ? player.displayName || player.username
+    ? memberName(player)
     : author?.self
       ? t("leaderboard.you")
       : null;

@@ -13,3 +13,12 @@ export function slugifyTerm(term: string): string {
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '');
 }
+
+/**
+ * The id of a term's entry on the glossary list page, which its URL fragment
+ * and the links between terms name. Unlike {@link slugifyTerm} it keeps
+ * punctuation, as the ids already published in structured data do.
+ */
+export function glossaryAnchor(term: string): string {
+  return term.toLowerCase().replace(/\s+/g, '-');
+}

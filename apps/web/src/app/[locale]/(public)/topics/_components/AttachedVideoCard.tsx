@@ -1,3 +1,5 @@
+import { youtubeEmbedUrl } from '@/lib/games/youtube-validator';
+
 /**
  * Subset of `post_video_attachments` columns the card needs.
  *
@@ -70,7 +72,6 @@ type Props = {
   fallbackTitle: string;
 };
 
-const YOUTUBE_NOCOOKIE_HOST = 'https://www.youtube-nocookie.com';
 const YOUTUBE_THUMBNAIL_HOST = 'https://img.youtube.com';
 
 export function AttachedVideoCard({ attachment, fallbackTitle }: Props) {
@@ -81,7 +82,7 @@ export function AttachedVideoCard({ attachment, fallbackTitle }: Props) {
     return null;
   }
 
-  const embedSrc = `${YOUTUBE_NOCOOKIE_HOST}/embed/${attachment.providerVideoId}`;
+  const embedSrc = youtubeEmbedUrl(attachment.providerVideoId);
   const thumbnailUrl = `${YOUTUBE_THUMBNAIL_HOST}/vi/${attachment.providerVideoId}/hqdefault.jpg`;
   const title = attachment.title ?? fallbackTitle;
 

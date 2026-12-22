@@ -42,6 +42,8 @@
  */
 import { ANDROID_BETA_PATH } from '@/config';
 
+import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
+
 /** `localStorage` key holding `never` or the epoch-millisecond time to stay away until. */
 export const ANDROID_BETA_INVITE_KEY = 'bfc_android_beta_invite';
 
@@ -138,11 +140,8 @@ export function readAndroidBetaInviteAnswer(): string | null | undefined {
 }
 
 function store(value: string): void {
-  try {
-    window.localStorage.setItem(ANDROID_BETA_INVITE_KEY, value);
-  } catch {
-    // Storage went away after the modal opened: it still closes, unremembered.
-  }
+  // A refused write is ignored: the modal still closes, unremembered.
+  localStorageAdapter.set(ANDROID_BETA_INVITE_KEY, value);
 }
 
 /** Keep the modal away for good. */

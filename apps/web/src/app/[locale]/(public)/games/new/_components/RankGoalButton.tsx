@@ -14,7 +14,7 @@ import {
   goalFix,
   goalSettingsMet,
 } from '@blindfold-chess/features/dojo-journey';
-import { RANK_SLUGS, type RankSlug } from '@blindfold-chess/features/dojo-ranks';
+import { highestEarnedRank } from '@blindfold-chess/features/dojo-ranks';
 import { HiCheckCircle, HiInformationCircle, HiXCircle } from 'react-icons/hi2';
 import { IoRibbonOutline } from 'react-icons/io5';
 
@@ -33,11 +33,6 @@ type Props = {
    */
   start?: GameStart;
 };
-
-/** The highest rank in the viewer's display achieved set, in ladder order. */
-function highestOf(achieved: readonly string[]): RankSlug | undefined {
-  return RANK_SLUGS.filter((slug) => achieved.includes(slug)).at(-1);
-}
 
 /**
  * The game rank the viewer aims a won game at (1kyu, then 1dan), or
@@ -68,7 +63,7 @@ function useGameRankGoal(): { goal: GameRankGoal | undefined; signedIn: boolean 
   }, [user, isLoading]);
 
   return {
-    goal: achieved === undefined ? undefined : gameRankGoal(highestOf(achieved)),
+    goal: achieved === undefined ? undefined : gameRankGoal(highestEarnedRank(achieved)),
     signedIn: user !== null && user !== undefined,
   };
 }

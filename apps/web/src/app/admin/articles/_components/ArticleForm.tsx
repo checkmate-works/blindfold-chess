@@ -12,6 +12,7 @@ import {
   fieldErrorProps,
 } from '@/app/_components';
 import { AdminFormTopBar } from '@/app/admin/_components/forms';
+import { FormSummaryError } from '@/app/admin/_components/forms/FormSummaryError';
 import { useDraftPublishWorkflow } from '@/app/admin/_hooks/useDraftPublishWorkflow';
 import { usePublishableFormErrors } from '@/app/admin/_hooks/usePublishableFormErrors';
 import { LuSettings } from 'react-icons/lu';
@@ -265,14 +266,7 @@ export function ArticleForm({
           their field below. */}
       {submitError.formMessage && (
         <div className="px-4 py-2 shrink-0">
-          <p
-            ref={submitError.summaryRef}
-            tabIndex={-1}
-            role="alert"
-            className="text-destructive text-sm"
-          >
-            {submitError.formMessage}
-          </p>
+          <FormSummaryError submitError={submitError} />
         </div>
       )}
 

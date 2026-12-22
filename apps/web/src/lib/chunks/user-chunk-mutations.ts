@@ -18,6 +18,11 @@ import { findChunkBySlug } from './queries';
 import type { ChunkFeedbackTopic, ChunkMutationData } from './validation';
 import { validateChunkMutationData } from './validation';
 
+/** A published chunk must have one, whether it is created published or published later. */
+function hasDescription(chunk: { description?: string | null }): boolean {
+  return Boolean(chunk.description?.trim());
+}
+
 type ChunkFeedbackTopicTx = {
   delete: typeof db.delete;
   insert: typeof db.insert;
@@ -172,10 +177,7 @@ export async function createChunkEntry(
   // as the draft→published transition in `publishChunkEntry`. Without this
   // guard a chunk created directly as published could ship with an empty
   // description, an asymmetry with the dedicated publish path.
-  if (
-    dataWithAuthor.status === 'published' &&
-    (!dataWithAuthor.description || dataWithAuthor.description.trim().length === 0)
-  ) {
+  if (dataWithAuthor.status === 'published' && !hasDescription(dataWithAuthor)) {
     return { error: 'descriptionRequired' };
   }
 
@@ -432,7 +434,7 @@ export async function publishChunkEntry(id: string): Promise<UpdateChunkResult> 
   if (chunk.status === 'published') {
     return { success: true };
   }
-  if (!chunk.description || chunk.description.trim().length === 0) {
+  if (!hasDescription(chunk)) {
     return { error: 'descriptionRequired' };
   }
 

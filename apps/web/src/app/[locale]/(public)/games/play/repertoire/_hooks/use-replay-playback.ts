@@ -2,12 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { usePlyKeyboardNav } from '@/lib/board/use-ply-keyboard-nav';
+import { REPLAY_INITIAL_DELAY_MS, REPLAY_MOVE_INTERVAL_MS } from '@blindfold-chess/features/common';
 
-// Same pacing as PuzzleSolutionReplay / MoveSequenceMemorize, so playback
-// feels consistent across surfaces.
-const MOVE_INTERVAL_MS = 1000;
-const PLAY_INITIAL_DELAY_MS = 500;
+import { usePlyKeyboardNav } from '@/lib/board/use-ply-keyboard-nav';
 
 export type ReplayPlayback = {
   /** Current position index, already clamped to [0, maxPly]. */
@@ -52,8 +49,8 @@ export function useReplayPlayback({
       setPly((p) => (p < target ? p + 1 : p));
       interval = setInterval(() => {
         setPly((p) => (p < target ? p + 1 : p));
-      }, MOVE_INTERVAL_MS);
-    }, PLAY_INITIAL_DELAY_MS);
+      }, REPLAY_MOVE_INTERVAL_MS);
+    }, REPLAY_INITIAL_DELAY_MS);
     return () => {
       clearTimeout(timeout);
       if (interval) clearInterval(interval);

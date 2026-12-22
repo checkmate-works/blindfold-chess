@@ -1,6 +1,7 @@
-import type { SQL } from 'drizzle-orm';
-import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
+import type { SQL, desc } from 'drizzle-orm';
+import { and, asc, eq, gte, sql } from 'drizzle-orm';
 
+import { bestScoreOrderSql, byBestScore } from '@/lib/db/best-score-order';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
 
@@ -55,22 +56,6 @@ export type RankResult = {
 // ---------------------------------------------------------------------------
 
 /**
- * The leaderboard tie-break rule: best = highest score, then fewest
- * incorrect answers, then fastest time. Every ranking read in this module —
- * page queries, rank lookups, ranked-row lookups — sorts by exactly this
- * rule. It is stated twice, once for the Drizzle builder queries (this
- * function) and once for the raw-SQL queries (`BEST_SCORE_ORDER_SQL`);
- * a change to the rule must update both.
- */
-function byBestScore(cols: {
-  score: Parameters<typeof desc>[0];
-  incorrectAnswers: Parameters<typeof asc>[0];
-  timeTaken: Parameters<typeof asc>[0];
-}): SQL[] {
-  return [desc(cols.score), asc(cols.incorrectAnswers), asc(cols.timeTaken)];
-}
-
-/**
  * Display ordering: the tie-break rule, then `user_id` as an arbitrary but
  * stable last resort. Rows that match on all three ranking columns share a
  * rank (see {@link rankOver}), so nothing in the rule itself separates them
@@ -90,9 +75,6 @@ function byBestScoreThenUser(cols: {
   return [...byBestScore(cols), asc(cols.userId)];
 }
 
-/** Raw-SQL twin of {@link byBestScore}. */
-const BEST_SCORE_ORDER_SQL = sql`score DESC, incorrect_answers ASC, time_taken ASC`;
-
 /**
  * 1-based rank over the tie-break rule, for use in a SELECT list.
  *
@@ -104,7 +86,7 @@ const BEST_SCORE_ORDER_SQL = sql`score DESC, incorrect_answers ASC, time_taken A
  * lookup (the number quoted in their `challenge_rank_update` feed item) and
  * 4th by the list they were sent to.
  */
-const RANK_WINDOW_SQL = sql`RANK() OVER (ORDER BY ${BEST_SCORE_ORDER_SQL})`;
+const RANK_WINDOW_SQL = sql`RANK() OVER (ORDER BY ${bestScoreOrderSql()})`;
 
 /** Drizzle-builder twin of {@link RANK_WINDOW_SQL}, for a paginated read. */
 function rankOver(cols: {
@@ -163,7 +145,7 @@ function periodBestScoresSql(menuType: string, leaderboardKey: string, periodSta
         AND r.leaderboard_key = ${leaderboardKey}
         AND r.created_at >= ${periodStart.toISOString()}
         AND r.deleted_at IS NULL
-      ORDER BY r.user_id, ${BEST_SCORE_ORDER_SQL}
+      ORDER BY r.user_id, ${bestScoreOrderSql()}
     ) period_best`;
 }
 

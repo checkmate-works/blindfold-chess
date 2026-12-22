@@ -1,13 +1,13 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 
-import { findDisambiguations } from '@blindfold-chess/features/chess-core';
+import { findDisambiguations } from "../chess-core";
 
 /**
  * How many moves refused for an unnamed origin (`Nd2` that two knights
  * reach) bring the explanation. The first is left to the plain "Invalid
  * move": one is as likely a slip as not knowing the rule.
  */
-export const AMBIGUOUS_HINT_AFTER = 2;
+const AMBIGUOUS_HINT_AFTER = 2;
 
 export type AmbiguousMoveHintState = {
   /** The move as typed, e.g. `Nd2`. */
@@ -47,7 +47,9 @@ type Result = {
  */
 export function useAmbiguousMoveHint({ currentFen, ply }: Params): Result {
   const refusals = useRef(0);
-  const [hint, setHint] = useState<(AmbiguousMoveHintState & { ply: number }) | null>(null);
+  const [hint, setHint] = useState<
+    (AmbiguousMoveHintState & { ply: number }) | null
+  >(null);
 
   const noteRefusedMove = useCallback(
     (move: string) => {
@@ -58,7 +60,7 @@ export function useAmbiguousMoveHint({ currentFen, ply }: Params): Result {
         setHint({ move, candidates, ply });
       }
     },
-    [currentFen, ply]
+    [currentFen, ply],
   );
 
   const dismiss = useCallback(() => setHint(null), []);

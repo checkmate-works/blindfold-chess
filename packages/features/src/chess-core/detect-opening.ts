@@ -1,4 +1,9 @@
-import { getStartingFen, toPositionKey } from "./fen";
+import {
+  fullmoveNumberFromFen,
+  getStartingFen,
+  isBlackToMoveFromFen,
+  toPositionKey,
+} from "./fen";
 import { replayMoves } from "./moves";
 
 /**
@@ -53,10 +58,9 @@ export type OpeningMatch = {
  * is 2·(N−1) plies; black-to-move adds one.
  */
 function fenPlyDepth(fen: string): number {
-  const parts = fen.split(" ");
-  const side = parts[1];
-  const fullmove = Number.parseInt(parts[5] ?? "1", 10) || 1;
-  return (fullmove - 1) * 2 + (side === "b" ? 1 : 0);
+  return (
+    (fullmoveNumberFromFen(fen) - 1) * 2 + (isBlackToMoveFromFen(fen) ? 1 : 0)
+  );
 }
 
 /**

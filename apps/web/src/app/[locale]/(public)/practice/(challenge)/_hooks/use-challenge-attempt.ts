@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
   ChallengeAnswerResponse,
+  ChallengeAttemptReady,
+  ChallengeStartFailure,
+  ChallengeStartState,
   RemoteChallengePort,
 } from '@blindfold-chess/features/challenge-attempt';
 import type { ChallengeMenuType } from '@blindfold-chess/features/practice-registry';
@@ -13,28 +16,6 @@ import { captureError } from '@/lib/sentry/capture-error';
 import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
 
 import { answerChallengeAttempt, beginChallengeAttempt } from '../_actions/challenge-attempt';
-
-/**
- * What a session is mounted with once the attempt is settled: a server-run
- * attempt for a signed-in player, or none for a guest (who plays on the
- * device only and is not recorded).
- */
-export type ChallengeAttemptReady<TQuestion> =
-  | { attemptId: string; remote: RemoteChallengePort<TQuestion> }
-  | { attemptId: null; remote: undefined };
-
-/**
- * Why a start failed, as far as the player can act on it. `rateLimited` is
- * told apart because trying again at once cannot work and the connection is
- * not at fault; `sessionExpired` because the fix is to sign in again;
- * everything else (no answer, an outage, a refused request) is `failed`.
- */
-export type ChallengeStartFailure = 'rateLimited' | 'sessionExpired' | 'failed';
-
-export type ChallengeAttemptState<TQuestion> =
-  | { status: 'loading' }
-  | ({ status: 'ready' } & ChallengeAttemptReady<TQuestion>)
-  | { status: 'error'; reason: ChallengeStartFailure; retry: () => void };
 
 type BeginOutcome<TQuestion> =
   | ({ status: 'ready' } & ChallengeAttemptReady<TQuestion>)
@@ -103,11 +84,11 @@ function startFailure(error: string): ChallengeStartFailure {
 export function useChallengeAttempt<TQuestion>(
   menuType: ChallengeMenuType,
   settings: unknown
-): ChallengeAttemptState<TQuestion> {
+): ChallengeStartState<TQuestion> {
   const { user, isLoading } = useAuth();
   const userId = user?.id ?? null;
   const [attemptToken, setAttemptToken] = useState(0);
-  const [state, setState] = useState<ChallengeAttemptState<TQuestion>>({ status: 'loading' });
+  const [state, setState] = useState<ChallengeStartState<TQuestion>>({ status: 'loading' });
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const settledRef = useRef(false);

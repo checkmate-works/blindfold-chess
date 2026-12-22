@@ -1,11 +1,8 @@
 'use server';
 
-import type { Side } from '@blindfold-chess/types';
-
 import type { CreateRepertoireResult } from '@/lib/repertoires/mutations';
 import { createRepertoireEntry } from '@/lib/repertoires/mutations';
-import type { RepertoirePhase } from '@/lib/repertoires/validation';
-import type { RepertoireVisibility } from '@/lib/repertoires/visibility';
+import type { RepertoireImportInput } from '@/lib/repertoires/validation';
 
 /**
  * Create a repertoire (型) for the current user from a pasted PGN.
@@ -15,20 +12,11 @@ import type { RepertoireVisibility } from '@/lib/repertoires/visibility';
  * navigation re-queries the list on its own. See the note on
  * `performEntityToggleLike` in `@/lib/db/like-actions`.
  */
-export async function createRepertoire(input: {
-  name: string;
-  side: Side;
-  phase: RepertoirePhase;
-  description?: string | null;
-  pgn: string;
-  /** Visibility to create-and-publish at. Absent → public. */
-  visibility?: RepertoireVisibility;
-  openingIds?: string[];
-  /** Position-keyed "why this move" notes authored in board mode. */
-  annotations?: Record<string, string>;
-  /** Position-keyed board markup (arrows / circles) drawn in board mode. */
-  shapes?: Record<string, unknown>;
-}): Promise<CreateRepertoireResult> {
+export async function createRepertoire(
+  input: RepertoireImportInput
+): Promise<CreateRepertoireResult> {
+  // Copied field by field: the input crosses the network, so anything else a
+  // caller sends along is dropped here.
   const result = await createRepertoireEntry({
     name: input.name,
     side: input.side,

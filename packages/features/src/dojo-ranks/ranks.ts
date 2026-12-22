@@ -43,6 +43,18 @@ export const EARNED_RANK_SLUGS = RANK_SLUGS.filter(
 export type EarnedRankSlug = Exclude<RankSlug, typeof MUKYU_SLUG>;
 
 /**
+ * The highest earned rank among `slugs` in ladder order, or undefined when
+ * they hold none. Ranks are granted independently, so the slugs may skip some
+ * and come in any order; mukyu and slugs this build does not know are ignored.
+ */
+export function highestEarnedRank(
+  slugs: Iterable<string>,
+): EarnedRankSlug | undefined {
+  const held = new Set(slugs);
+  return EARNED_RANK_SLUGS.filter((slug) => held.has(slug)).at(-1);
+}
+
+/**
  * The belt colour of each rank as a hex value. Mukyu is white, so anything
  * drawing it on a light surface needs an outline to stay visible.
  */

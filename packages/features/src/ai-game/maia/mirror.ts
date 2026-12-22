@@ -10,6 +10,8 @@
  * `src/lib/engine/tensor.ts`.
  */
 
+import { splitFenFields } from "../../chess-core/split-fen-fields";
+
 /**
  * Mirror a square in algebraic notation along the horizontal axis.
  * The file stays put, the rank inverts (1↔8, 2↔7, ...). The square
@@ -75,7 +77,7 @@ function swapCastlingRights(castling: string): string {
  * square mirrored. Halfmove and fullmove counters pass through.
  */
 export function mirrorFen(fen: string): string {
-  const parts = fen.split(" ");
+  const parts = splitFenFields(fen);
   if (parts.length < 6) {
     throw new Error(
       `mirrorFen: FEN must have 6 space-separated fields, got: ${fen}`,

@@ -30,8 +30,8 @@ export type MobileReadFailure = { error: ApiFailure | "serverError" };
  *
  * Each feature's API module still decides what a failure means for its
  * screen: pass the `error` through, collapse it to `"failed"`, or read a 404
- * `status` as `"notFound"`. Calls that read an error code from a non-2xx body
- * (sign-up, likes, avatar, the challenge finish) keep `callMobileApi`.
+ * `status` as `"notFound"`. A call that needs the error code of a non-2xx
+ * body uses {@link writeMobileJson}.
  */
 export async function readMobileJson(
   ...args: [path: string, init?: MobileApiInit]
@@ -40,6 +40,21 @@ export async function readMobileJson(
   if (typeof response === "string") return { error: response };
   if (!response.ok) return { error: "serverError", status: response.status };
   return { body: await response.json().catch(() => undefined) };
+}
+
+/**
+ * Reads one record for a detail screen: what `parse` makes of a 2xx body,
+ * `"notFound"` for a 404 (the record does not exist or is not one the viewer
+ * may see), and `"failed"` for anything else, a body `parse` rejects with
+ * `null` or `undefined` included. Never rejects.
+ */
+export async function readMobileRecordOrNotFound<T>(
+  parse: (body: unknown) => T | null | undefined,
+  ...args: [path: string, init?: MobileApiInit]
+): Promise<T | "notFound" | "failed"> {
+  const result = await readMobileJson(...args);
+  if ("error" in result) return result.status === 404 ? "notFound" : "failed";
+  return parse(result.body) ?? "failed";
 }
 
 /**

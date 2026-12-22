@@ -49,6 +49,8 @@ import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profi
 import { contentReports, profiles, topicPostContentPassedSql, topicPosts } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 
+import { shownThreadsInOrder } from './comment-threads';
+import { isNameableMember } from './nameable-member';
 import { toMobilePlayer } from './player';
 
 /**
@@ -66,8 +68,6 @@ export type AnnouncementCommentRow = {
   userId: string | null;
   /** The comment this one answers; `null` for a top-level comment. */
   parentId: string | null;
-  /** The top-level comment of the thread; `null` for a top-level comment. */
-  rootPostId: string | null;
   content: string;
   createdAt: Date;
   updatedAt: Date;
@@ -93,13 +93,7 @@ function isShowableOnItsOwn(
 ): boolean {
   if (reported.has(row.id)) return false;
   if (row.userId === viewerId) return true;
-  return row.userId !== null && row.username !== null && !row.banned && !blocked.has(row.userId);
-}
-
-function byCreatedAtThenId(a: AnnouncementCommentRow, b: AnnouncementCommentRow): number {
-  const diff = a.createdAt.getTime() - b.createdAt.getTime();
-  if (diff !== 0) return diff;
-  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  return isNameableMember(row, blocked);
 }
 
 /**
@@ -107,11 +101,15 @@ function byCreatedAtThenId(a: AnnouncementCommentRow, b: AnnouncementCommentRow)
  * (`toMobileLeaderboardEntry`): a row may carry more columns at run time
  * than its type declares, and spreading it would put them on the wire.
  */
-function toWire(row: AnnouncementCommentRow, viewerId: string): MobileAnnouncementComment {
+function toWire(
+  row: AnnouncementCommentRow,
+  threadId: string | null,
+  viewerId: string
+): MobileAnnouncementComment {
   const self = row.userId === viewerId;
   return {
     id: row.id,
-    threadId: row.rootPostId ?? row.parentId,
+    threadId,
     body: row.content,
     createdAt: row.createdAt.toISOString(),
     edited: row.updatedAt.getTime() > row.createdAt.getTime(),
@@ -139,41 +137,9 @@ export function toMobileAnnouncementComments(
 ): MobileAnnouncementComment[] {
   const blocked = new Set(blockedIds);
   const reported = new Set(reportedIds);
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  const decided = new Map<string, boolean>();
-
-  const isShown = (row: AnnouncementCommentRow, visiting: Set<string>): boolean => {
-    const known = decided.get(row.id);
-    if (known !== undefined) return known;
-    // A parent chain that loops back is not a thread; drop it rather than recurse forever.
-    if (visiting.has(row.id)) return false;
-    visiting.add(row.id);
-    let shown = isShowableOnItsOwn(row, viewerId, blocked, reported);
-    if (shown && row.parentId !== null) {
-      const parent = byId.get(row.parentId);
-      shown = parent !== undefined && isShown(parent, visiting);
-    }
-    decided.set(row.id, shown);
-    return shown;
-  };
-
-  const shown = rows.filter((row) => isShown(row, new Set()));
-  const topLevel = shown.filter((row) => row.parentId === null).sort(byCreatedAtThenId);
-  const repliesByThread = new Map<string, AnnouncementCommentRow[]>();
-  for (const row of shown) {
-    if (row.parentId === null) continue;
-    const threadId = row.rootPostId ?? row.parentId;
-    const replies = repliesByThread.get(threadId);
-    if (replies) replies.push(row);
-    else repliesByThread.set(threadId, [row]);
-  }
-
-  return topLevel.flatMap((top) => [
-    toWire(top, viewerId),
-    ...(repliesByThread.get(top.id) ?? [])
-      .sort(byCreatedAtThenId)
-      .map((reply) => toWire(reply, viewerId)),
-  ]);
+  return shownThreadsInOrder(rows, (row) =>
+    isShowableOnItsOwn(row, viewerId, blocked, reported)
+  ).map(({ row, threadId }) => toWire(row, threadId, viewerId));
 }
 
 /**
@@ -217,7 +183,6 @@ export async function loadMobileAnnouncementComments(
         id: topicPosts.id,
         userId: topicPosts.userId,
         parentId: topicPosts.parentId,
-        rootPostId: topicPosts.rootPostId,
         content: topicPosts.content,
         createdAt: topicPosts.createdAt,
         updatedAt: topicPosts.updatedAt,
@@ -249,7 +214,6 @@ export async function loadMobileAnnouncementComments(
         id: row.id,
         userId: row.userId,
         parentId: row.parentId,
-        rootPostId: row.rootPostId,
         content: row.content,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,

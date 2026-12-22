@@ -25,6 +25,7 @@ import {
   isExamProblemKind,
   rankStanding,
 } from "../dojo-ranks/ranks";
+import { POSITION_FEN_MAX_LENGTH } from "../position-draft/limits";
 import { MAX_SOLUTION_MOVES } from "../puzzle/limits";
 import {
   type SessionState,
@@ -230,12 +231,6 @@ function failed(): ExamGrade {
   return { passed: false, accuracy: null };
 }
 
-/**
- * Longer than any FEN of a real position; an answer past it is not one and is
- * failed before it is parsed.
- */
-const MAX_ANSWER_FEN_LENGTH = 100;
-
 // `calculateAccuracy` also builds per-square descriptions for the result
 // screen. Grading only needs the number, so the names and texts are blanks.
 const NO_PIECE_NAMES: Record<string, string> = {};
@@ -251,7 +246,7 @@ function gradeMemory(problem: MemoryExamProblem, answer: unknown): ExamGrade {
   const fen: unknown = (answer as { fen?: unknown }).fen;
   if (
     typeof fen !== "string" ||
-    fen.length > MAX_ANSWER_FEN_LENGTH ||
+    fen.length > POSITION_FEN_MAX_LENGTH ||
     !validateFenFormat(fen)
   ) {
     return failed();

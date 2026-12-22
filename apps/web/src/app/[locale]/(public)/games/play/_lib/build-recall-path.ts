@@ -1,3 +1,4 @@
+import { formatPgnToText } from '@blindfold-chess/features/chess-core/pgn-format';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 
 import type { EngineConfig } from '@/lib/engines';
@@ -53,17 +54,7 @@ export function buildRecallPath({
   startingFen,
   returnTo,
 }: BuildRecallPathArgs): string {
-  const pgn = formattedPgn
-    .map((move) => {
-      const moveNumber = `${move.moveNumber}.`;
-      if (!move.whiteMove && move.blackMove) {
-        return `${moveNumber}.. ${move.blackMove}`;
-      }
-      return move.blackMove
-        ? `${moveNumber} ${move.whiteMove} ${move.blackMove}`
-        : `${moveNumber} ${move.whiteMove}`;
-    })
-    .join(' ');
+  const pgn = formatPgnToText(formattedPgn);
 
   const params = new URLSearchParams();
   params.set('pgn', pgn);

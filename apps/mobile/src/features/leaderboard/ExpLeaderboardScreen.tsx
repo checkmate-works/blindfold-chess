@@ -1,6 +1,5 @@
-import { useCallback, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Stack, useFocusEffect } from "expo-router";
+import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
@@ -12,38 +11,21 @@ import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
 import {
   fetchExpLeaderboardPage,
   type ExpLeaderboardEntry,
-  type ExpLeaderboardPage,
 } from "./exp-leaderboard-api";
 import { ExpLeaderboardRow } from "./ExpLeaderboardRow";
-import { hasNextPage } from "./leaderboard-api";
-import {
-  appendPage,
-  keyedRows,
-  type LeaderboardListRow,
-} from "./leaderboard-list";
+import { hasNextPage } from "./leaderboard-page";
 import { RankedPlayerRowSkeleton } from "./RankedPlayerRow";
+import {
+  useLeaderboardPages,
+  type LeaderboardListState,
+} from "./use-leaderboard-pages";
+import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads. */
 const SKELETON_ROWS = 8;
 
-type Loaded = {
-  status: "loaded";
-  rows: LeaderboardListRow<ExpLeaderboardEntry>[];
-  /** The last page read, whose counts say whether there is another. */
-  last: ExpLeaderboardPage;
-  /** The viewer's own row, from the page or sent apart, for "Your rank". */
-  viewerEntry: ExpLeaderboardEntry | null;
-  viewerHidden: boolean;
-  /** The "Show more" request: none, in flight, or failed. */
-  more: "idle" | "loading" | "failed";
-};
-
-type ListState =
-  | { status: "loading" }
-  | { status: "failed" }
-  /** Signed out, or signed in without a username: offer what is missing. */
-  | { status: "signUp" }
-  | Loaded;
+const fetchPage = (period: RankPeriod, page: number) =>
+  fetchExpLeaderboardPage({ period, page });
 
 /**
  * Exp Leaderboard (Exp ランキング): the members who earned the most Exp in
@@ -60,7 +42,7 @@ type ListState =
  * there showing here when the screen regains the focus and reads the ranking
  * again, with no snackbar here to say so; the viewer's own place first under
  * "Your rank"; "Show more" while `page * pageSize < totalCount`; an answer
- * for a period no longer asked for dropped (`generation`); and the note on
+ * for a period no longer asked for dropped (`useLeaderboardPages`); and the note on
  * names with the contact page under the list.
  *
  * Each row shows the level under the name and the Exp at its end
@@ -77,77 +59,9 @@ export function ExpLeaderboardScreen({
   const auth = useAuth();
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
-  const [period, setPeriod] = useState<RankPeriod>(initialPeriod);
-  const [state, setState] = useState<ListState>({ status: "loading" });
-  const [refreshing, setRefreshing] = useState(false);
-  /**
-   * Bumped by every read of page 1 and when the screen loses the focus: a
-   * request whose value has moved on drops its answer.
-   */
-  const generation = useRef(0);
-
-  const loadFirst = useCallback(async () => {
-    generation.current += 1;
-    const started = generation.current;
-    const result = await fetchExpLeaderboardPage({ period, page: 1 });
-    if (started !== generation.current) return;
-    if ("error" in result) {
-      setState(
-        result.error === "signedOut" || result.error === "profileRequired"
-          ? { status: "signUp" }
-          : { status: "failed" },
-      );
-      return;
-    }
-    setState({
-      status: "loaded",
-      rows: keyedRows(result),
-      last: result,
-      viewerEntry:
-        result.viewerEntry ??
-        result.entries.find((entry) => entry.self) ??
-        null,
-      viewerHidden: result.viewerHidden,
-      more: "idle",
-    });
-  }, [period]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void loadFirst();
-      return () => {
-        generation.current += 1;
-      };
-    }, [loadFirst]),
-  );
-
-  const changePeriod = (next: RankPeriod) => {
-    if (next === period) return;
-    setState({ status: "loading" });
-    setPeriod(next);
-  };
-
-  const loadMore = async () => {
-    if (state.status !== "loaded" || state.more === "loading") return;
-    const started = generation.current;
-    const page = state.last.page + 1;
-    setState((current) =>
-      current.status === "loaded" ? { ...current, more: "loading" } : current,
-    );
-    const result = await fetchExpLeaderboardPage({ period, page });
-    if (started !== generation.current) return;
-    setState((current) => {
-      if (current.status !== "loaded") return current;
-      return "error" in result
-        ? { ...current, more: "failed" }
-        : {
-            ...current,
-            rows: appendPage(current.rows, result),
-            last: result,
-            more: "idle",
-          };
-    });
-  };
+  const { period, changePeriod, state, loadFirst, loadMore } =
+    useLeaderboardPages(fetchPage, initialPeriod);
+  const pullToRefresh = usePullToRefresh(loadFirst);
 
   const offersAccount =
     auth.status === "signedOut" ||
@@ -158,16 +72,7 @@ export function ExpLeaderboardScreen({
       <Stack.Screen options={{ title: t("expLeaderboard.title") }} />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await loadFirst();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {state.status === "signUp" && offersAccount ? (
           <RecordCtaCard placement="home" />
@@ -227,7 +132,7 @@ export function ExpLeaderboardScreen({
     </View>
   );
 
-  function listRows(current: ListState) {
+  function listRows(current: LeaderboardListState<ExpLeaderboardEntry>) {
     if (current.status === "loading") {
       return Array.from({ length: SKELETON_ROWS }, (_, i) => (
         <RankedPlayerRowSkeleton key={i} index={i} />

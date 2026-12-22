@@ -14,7 +14,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { listMobileSharedGames, mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
@@ -93,13 +93,9 @@ export async function POST(request: Request) {
     if (!auth.ok) return auth.response;
     const userId = auth.user.id;
 
-    const body = await readJsonBody(request);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return mobileError('invalid_input', 400);
-    }
-    const input = toPublishGameInput(
-      body as Partial<Record<keyof MobilePublishGameRequest, unknown>>
-    );
+    const body = await readJsonObject<keyof MobilePublishGameRequest>(request);
+    if (!body) return mobileError('invalid_input', 400);
+    const input = toPublishGameInput(body);
     if (!input) return mobileError('invalid_engine', 422);
 
     const result = await publishGameForAuthor({ authorId: userId, input });

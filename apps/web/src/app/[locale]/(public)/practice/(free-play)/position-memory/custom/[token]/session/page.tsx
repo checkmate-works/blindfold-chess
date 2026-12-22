@@ -9,6 +9,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { validateFenFormat } from '@blindfold-chess/features/chess-core/fen';
+import { POSITION_FEN_MAX_LENGTH } from '@blindfold-chess/features/position-draft';
 
 import { sanitizeNext } from '@/lib/safe-next';
 
@@ -87,10 +88,7 @@ export default async function CustomPositionSessionPage({ params, searchParams }
   );
 }
 
-/** Same bound as the FEN token itself; any legal FEN is well under it. */
-const MAX_START_FEN_LENGTH = 128;
-
 function parseStartFen(value: string | string[] | undefined): string | undefined {
-  if (typeof value !== 'string' || value.length > MAX_START_FEN_LENGTH) return undefined;
+  if (typeof value !== 'string' || value.length > POSITION_FEN_MAX_LENGTH) return undefined;
   return validateFenFormat(value) ? value : undefined;
 }
