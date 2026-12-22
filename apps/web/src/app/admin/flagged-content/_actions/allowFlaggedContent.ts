@@ -5,10 +5,8 @@ import { TextCheckFailure } from '@/lib/content/text-check-queue';
 import { db } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { markFlaggedContentPassed } from '@/lib/moderation/flagged-content/allow';
-import {
-  FLAGGED_CONTENT_KINDS,
-  type FlaggedContentKind,
-} from '@/lib/moderation/flagged-content/kinds';
+import type { FlaggedContentKind } from '@/lib/moderation/flagged-content/kinds';
+import { FLAGGED_CONTENT_KINDS } from '@/lib/moderation/flagged-content/kinds';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
 
