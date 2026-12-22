@@ -18,7 +18,6 @@ import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "../game-history/game-history";
 import { SideMark } from "../game-history/SideMark";
 import { useSavedGames } from "../game-history/useSavedGames";
-import { PlayerActionsSheet, type ModeratedPlayer } from "../moderation";
 import { canPublishGame } from "./publish-api";
 import { SharedGameRow, SharedGameRowSkeleton } from "./SharedGameRow";
 import { SHARED_GAMES_SORTS, type SharedGamesSort } from "./shared-games-api";
@@ -47,11 +46,13 @@ const SKELETON_ROWS = 4;
  * The games come from an endpoint that drops the members either side has
  * blocked and the games the viewer has reported, and sends another member's
  * game only once its title and description have passed the text check
- * (`shared-games-api.ts`). Each row has its "⋯" for Report and Block
- * (`SharedGameRow`, `PlayerActionsSheet`); a report takes the game off at
- * once and a block every game of its author, and the list is read again
- * behind it. The screen renders `ModerationSnackbar` as the last child of
- * its outermost view, where the block's notice and its Undo come up.
+ * (`shared-games-api.ts`). Report and Block are on a game's page and Block
+ * on its author's profile, never on a row (`SharedGameRow`), so the list
+ * takes nothing off itself: it is read again when the player comes back to
+ * it, and the server no longer sends the reported game or the blocked
+ * author's games. The screen renders `ModerationSnackbar` all the same: a
+ * game's page closes as its author is blocked and leaves the notice, with
+ * its Undo, to the screen underneath.
  *
  * The first read holds the list's room with rows of a game row's shape; a
  * list shown before in this run is drawn from its last answer at once and
@@ -69,7 +70,6 @@ export function SharedGamesList() {
     [sort],
   );
   const list = useSharedGames(source, isMember);
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
 
@@ -112,21 +112,6 @@ export function SharedGamesList() {
         list={list}
         emptyTitle={t("sharedGames.list.empty")}
         selfAvatarUrl={selfAvatarUrl}
-        onActions={setActionsFor}
-      />
-
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={(userId) => {
-          list.hideAuthor(userId);
-          void list.reload();
-        }}
-        onUnblocked={() => void list.reload()}
-        onReported={(gameId) => {
-          list.hideGame(gameId);
-          void list.reload();
-        }}
       />
     </View>
   );
@@ -141,13 +126,11 @@ export function SharedGamesRows({
   list,
   emptyTitle,
   selfAvatarUrl,
-  onActions,
   showAuthor = true,
 }: {
   list: UseSharedGames;
   emptyTitle: string;
   selfAvatarUrl?: string | null;
-  onActions: (player: ModeratedPlayer) => void;
   /** `false` on a list of one member's games (`SharedGameRow`). */
   showAuthor?: boolean;
 }) {
@@ -175,7 +158,6 @@ export function SharedGamesRows({
         key={game.id}
         game={game}
         selfAvatarUrl={selfAvatarUrl}
-        onActions={onActions}
         showAuthor={showAuthor}
       />
     ));
