@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
+import {
+  EMPTY_BOARD_FEN,
+  type FenDetailedStats,
+} from "@blindfold-chess/features/fen-practice";
 import {
   calculateSquareDifferences,
   type SquareStatus,
@@ -67,13 +70,7 @@ export function accuracyStatLine(
 const SEGMENT_MAX_FONT_SCALE = 1.5;
 
 /** Piece counts the progress bar splits, per problem or summed over a run. */
-export type PieceCounts = {
-  correctPieces: number;
-  incorrectPieces: number;
-  missingPieces: number;
-  extraPieces: number;
-  totalPieces: number;
-};
+export type PieceCounts = FenDetailedStats;
 
 /**
  * The web's `PieceRecreationProgress`: "Recreation Progress" over an `h-8`

@@ -39,20 +39,62 @@ export type CommentTreeContextValue = {
   rootPostId: string;
   locale: string;
   topicKey: string;
+  /** `undefined` when the reader is anonymous — disables Reply / Delete affordances. */
   currentUserId?: string;
   canReply: boolean;
   enableSpoiler: boolean;
   redirectPath: string;
   toggleLikeAction: ToggleLikeAction;
+  /**
+   * Attachment-aware reply Server Actions (PGN + FEN). Forwarded to
+   * every `CommentNode` so the inline `ReplyForm` it spawns can route
+   * submits through the right base.
+   */
   replyAttachmentActions: ReplyAttachmentActions;
   deletePostAction: DeletePostAction;
+  /**
+   * Optional in-place edit Server Action. When provided, every author-owned
+   * `CommentNode` in the tree exposes an "Edit" button alongside "Delete".
+   * Threading this through the tree (rather than letting `CommentNode`
+   * import it directly) keeps the per-page wiring centralised in the page
+   * component, matching the existing pattern for `deletePostAction` /
+   * `toggleLikeAction`.
+   */
   editPostAction?: EditPostAction;
+  /**
+   * Optional attachment-remove Server Action. When provided alongside
+   * `attachmentsByPostId`, every author-owned `CommentNode` in the tree
+   * surfaces a remove affordance for its attachment in edit mode (per-
+   * image for the 1:N image kind, single for the 1:0..1 kinds).
+   */
   removeAttachmentAction?: RemoveAttachmentAction;
+  /**
+   * Optional edit-flow attach actions. Forwarded down to every
+   * `CommentNode` so a comment whose post has no current attachment can
+   * surface an "Add attachment" affordance in edit mode.
+   */
   attachPgnAction?: AttachAction;
   attachFenAction?: AttachAction;
+  /**
+   * Raw attachment payloads keyed by post id. Threaded through to every
+   * `CommentNode` so edit mode can wire remove buttons against the same
+   * `getAttachmentsForPosts` result that `extraContentByPostId` was
+   * pre-rendered from. Read-side rendering still flows through
+   * `extraContentByPostId`.
+   */
   attachmentsByPostId?: ReadonlyMap<string, PostAttachment>;
+  /** Fallback `<AttachedVideoCard>` title for the edit-side renderer. */
   attachmentFallbackVideoTitle?: string;
   i18n: CommentTreeI18n;
+  /**
+   * Per-post extra payload, keyed by ANY post id in the tree (root or
+   * descendant). Threaded through every `CommentNode` so an attached
+   * game / FEN / embed card renders on top-level posts AND on replies.
+   * Pages compute this via a single `getAttachmentsForPosts(allPostIds)`
+   * call and `renderAttachment(...)` per entry. Posts without a matching
+   * entry render nothing extra; existing callsites that omit the prop
+   * are unaffected.
+   */
   extraContentByPostId?: ReadonlyMap<string, ReactNode>;
   /**
    * When set, comment bodies in this thread are rendered move-notation-aware:

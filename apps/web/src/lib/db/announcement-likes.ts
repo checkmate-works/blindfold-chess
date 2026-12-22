@@ -8,11 +8,10 @@ import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 import { countLiveCommentsOnSlugs, softDeleteCommentsOnSlug } from './announcement-comments';
 import { publishedAnnouncement } from './announcements-visibility';
 import type { LikeMeta } from './like-queries';
+import type { DbTx, DbTxOrDb } from './types';
 
 /** Polymorphic `likes.target_type` for an announcement. */
 export const ANNOUNCEMENT_LIKE_TARGET = 'announcement';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
  * Serialize announcement mutations, including different locale variants.
@@ -22,14 +21,11 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * a stable parent table would allow finer locking if write volume warrants it.
  * Never acquire a row lock before this lock (lock upgrades can deadlock).
  */
-async function lockAnnouncements(tx: Transaction): Promise<void> {
+async function lockAnnouncements(tx: DbTx): Promise<void> {
   await tx.execute(sql`LOCK TABLE ${announcements} IN SHARE ROW EXCLUSIVE MODE`);
 }
 
-async function getVariantIds(
-  slug: string,
-  connection: typeof db | Transaction = db
-): Promise<string[]> {
+async function getVariantIds(slug: string, connection: DbTxOrDb = db): Promise<string[]> {
   const rows = await connection
     .select({ id: announcements.id })
     .from(announcements)
@@ -49,10 +45,7 @@ function likesOn(variantIds: string[]) {
   return and(eq(likes.targetType, ANNOUNCEMENT_LIKE_TARGET), inArray(likes.targetId, variantIds));
 }
 
-async function countLikesOn(
-  variantIds: string[],
-  connection: typeof db | Transaction = db
-): Promise<number> {
+async function countLikesOn(variantIds: string[], connection: DbTxOrDb = db): Promise<number> {
   if (variantIds.length === 0) return 0;
   const [row] = await connection
     .select({ n: uniqueReaders })
@@ -312,7 +305,7 @@ export async function getAnnouncementLikers(
  *   have a like on both variants, moving it would break `uq_like_visitor`
  *   (visitor_hash, target_type, target_id) and fail the whole admin delete.
  */
-async function moveLikesOffVariantBeingDeleted(tx: Transaction, variantId: string): Promise<void> {
+async function moveLikesOffVariantBeingDeleted(tx: DbTx, variantId: string): Promise<void> {
   const [row] = await tx
     .select({ slug: announcements.slug })
     .from(announcements)

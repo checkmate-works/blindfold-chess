@@ -1,75 +1,16 @@
-import type { PostAttachment } from '@/lib/games/get-attachments-for-posts';
-
-import type {
-  AttachAction,
-  DeletePostAction,
-  EditPostAction,
-  RemoveAttachmentAction,
-  ToggleLikeAction,
-} from '../_lib/action-types';
 import type { CommentTreeNode } from '../_lib/comment-tree';
 import { groupReplies } from '../_lib/comment-tree';
-import type { MoveNotationLine } from '../_lib/move-notation';
 import { canUserReply } from '../_lib/permissions';
 import { CommentNode } from './CommentNode';
-import { CommentTreeProvider } from './CommentTreeContext';
-import type { ReplyAttachmentActions } from './ReplyForm';
+import { type CommentTreeContextValue, CommentTreeProvider } from './CommentTreeContext';
 
-type Props = {
+/**
+ * What the threads share is declared once, on the context. The tree itself
+ * derives `rootPostId` and `canReply`, which differ per thread.
+ */
+type Props = Omit<CommentTreeContextValue, 'rootPostId' | 'canReply'> & {
   /** Root nodes already built by `buildCommentTree`. */
   comments: CommentTreeNode[];
-  locale: string;
-  topicKey: string;
-  /** `undefined` when the reader is anonymous — disables Reply / Delete affordances. */
-  currentUserId?: string;
-  enableSpoiler: boolean;
-  redirectPath: string;
-  toggleLikeAction: ToggleLikeAction;
-  /**
-   * Attachment-aware reply Server Actions (PGN + FEN). Forwarded to
-   * every `CommentNode` so the inline `ReplyForm` it spawns can route
-   * submits through the right base.
-   */
-  replyAttachmentActions: ReplyAttachmentActions;
-  deletePostAction: DeletePostAction;
-  /**
-   * Optional in-place edit Server Action. When provided, every author-owned
-   * `CommentNode` in the tree exposes an "Edit" button alongside "Delete".
-   * Threading this through the tree (rather than letting `CommentNode`
-   * import it directly) keeps the per-page wiring centralised in the page
-   * component, matching the existing pattern for `deletePostAction` /
-   * `toggleLikeAction`.
-   */
-  editPostAction?: EditPostAction;
-  /**
-   * Optional attachment-remove Server Action. When provided alongside
-   * `attachmentsByPostId`, every author-owned `CommentNode` in the tree
-   * surfaces a remove affordance for its attachment in edit mode (per-
-   * image for the 1:N image kind, single for the 1:0..1 kinds).
-   */
-  removeAttachmentAction?: RemoveAttachmentAction;
-  /**
-   * Optional edit-flow attach actions. Forwarded down to every
-   * `CommentNode` so a comment whose post has no current attachment can
-   * surface an "Add attachment" affordance in edit mode.
-   */
-  attachPgnAction?: AttachAction;
-  attachFenAction?: AttachAction;
-  /**
-   * Raw attachment payloads keyed by post id. Threaded through to every
-   * `CommentNode` so edit mode can wire remove buttons against the same
-   * `getAttachmentsForPosts` result that `extraContentByPostId` was
-   * pre-rendered from. Read-side rendering still flows through
-   * `extraContentByPostId`.
-   */
-  attachmentsByPostId?: ReadonlyMap<string, PostAttachment>;
-  /** Fallback `<AttachedVideoCard>` title for the edit-side renderer. */
-  attachmentFallbackVideoTitle?: string;
-  i18n: {
-    likeNamespace: string;
-    replyNamespace: string;
-    deleteNamespace: string;
-  };
   /**
    * Override the `rootPostId` passed down to every rendered `CommentNode`
    * (and through to the inline `ReplyForm` it spawns). Defaults to each
@@ -90,30 +31,6 @@ type Props = {
    * reply.
    */
   threadRootPostId?: string;
-  /**
-   * Per-post extra payload, keyed by ANY post id in the tree (root or
-   * descendant). Threaded through every `CommentNode` so an attached
-   * game / FEN / embed card renders on top-level posts AND on replies.
-   * Pages compute this via a single `getAttachmentsForPosts(allPostIds)`
-   * call and `renderAttachment(...)` per entry. Posts without a matching
-   * entry render nothing extra; existing callsites that omit the prop
-   * are unaffected.
-   */
-  extraContentByPostId?: ReadonlyMap<string, React.ReactNode>;
-  /**
-   * When set, every comment body in this tree is rendered
-   * move-notation-aware: a legal SAN run written against this base position
-   * (e.g. a chunk's representative FEN) becomes a clickable board-preview
-   * link. Omit on surfaces that are not anchored to a single position —
-   * their bodies keep rendering as plain linkified text.
-   */
-  moveNotationFen?: string;
-  /**
-   * Like {@link moveNotationFen}, but for a thread anchored to a whole line of
-   * play (a repertoire line). Numbered references ("1... e4") resolve against
-   * these moves and open the same board preview.
-   */
-  moveNotationLine?: MoveNotationLine;
 };
 
 /**

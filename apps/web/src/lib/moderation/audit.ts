@@ -1,7 +1,6 @@
 import type { moderationActions } from '@/lib/db';
 import { moderationActions as moderationActionsTable } from '@/lib/db';
-
-type Tx = Parameters<Parameters<typeof import('@/lib/db').db.transaction>[0]>[0];
+import type { DbTx } from '@/lib/db/types';
 
 /**
  * Every operation an admin can perform that leaves an audit trail.
@@ -138,7 +137,7 @@ type LogInput = {
  * is visible at a bare `tx.insert(...)` call, which is how `reason: null` came
  * to be spelled explicitly at some sites and omitted at others.
  */
-export async function logModerationAction(tx: Tx, input: LogInput): Promise<void> {
+export async function logModerationAction(tx: DbTx, input: LogInput): Promise<void> {
   await tx.insert(moderationActionsTable).values({
     actorId: input.actorId,
     action: input.action,
