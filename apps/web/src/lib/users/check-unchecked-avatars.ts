@@ -143,6 +143,7 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
 
     const avatarUrl = row.avatarUrl;
     const verdict = result.verdict;
+    const labels = result.verdict === 'flagged' ? result.labels : null;
     // A flagged avatar is already public and stays so until a person
     // decides, so the verdict and the notification that asks for that
     // decision are written together. The notification names no member: the
@@ -150,7 +151,11 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
     const wasWritten = await db.transaction(async (tx) => {
       const written = await tx
         .update(profiles)
-        .set({ avatarCheckUrl: avatarUrl, avatarCheckVerdict: verdict })
+        .set({
+          avatarCheckUrl: avatarUrl,
+          avatarCheckVerdict: verdict,
+          avatarCheckLabels: labels,
+        })
         .where(and(eq(profiles.id, row.id), eq(profiles.avatarUrl, avatarUrl)))
         .returning({ id: profiles.id });
       if (written.length === 0) return false;

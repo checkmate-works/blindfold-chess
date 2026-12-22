@@ -7,6 +7,7 @@ import type { SQL } from 'drizzle-orm';
 
 import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
 import {
+  PUBLIC_TOPIC_POST_COLUMNS,
   SOCIAL_AUTHOR_COLUMNS,
   db,
   presentableProfileJoinOn,
@@ -14,7 +15,7 @@ import {
   topicPostRatings,
   topicPosts,
 } from '@/lib/db';
-import type { TopicPost, TopicPostRating } from '@/lib/db';
+import type { PublicTopicPost, TopicPostRating } from '@/lib/db';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import { countRows } from '@/lib/db/list-query';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
@@ -53,7 +54,7 @@ export {
 } from './opening-master-queries';
 export type { OpeningWithChildren } from './opening-master-queries';
 
-export type OpeningPostWithAuthor = TopicPost & {
+export type OpeningPostWithAuthor = PublicTopicPost & {
   author: SocialAuthorProfile | null;
   rating: Pick<TopicPostRating, 'preferenceRating' | 'proficiencyRating'> | null;
 };
@@ -71,7 +72,7 @@ async function getPostsForOpening(
 ): Promise<OpeningPostWithAuthor[]> {
   const results = await db
     .select({
-      post: topicPosts,
+      post: PUBLIC_TOPIC_POST_COLUMNS,
       author: SOCIAL_AUTHOR_COLUMNS,
       rating: ratingSelect,
     })
@@ -117,7 +118,7 @@ export const getOpeningPostById = cache(
 
     const results = await db
       .select({
-        post: topicPosts,
+        post: PUBLIC_TOPIC_POST_COLUMNS,
         author: SOCIAL_AUTHOR_COLUMNS,
         rating: ratingSelect,
       })

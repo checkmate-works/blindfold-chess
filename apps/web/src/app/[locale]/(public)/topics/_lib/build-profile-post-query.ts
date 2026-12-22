@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import {
+  PUBLIC_TOPIC_POST_COLUMNS,
   SOCIAL_AUTHOR_COLUMNS,
   chessOpenings,
   db,
@@ -20,7 +21,7 @@ import { ratingSelect } from './shared';
 export function buildProfilePostQuery() {
   return db
     .select({
-      post: topicPosts,
+      post: PUBLIC_TOPIC_POST_COLUMNS,
       author: SOCIAL_AUTHOR_COLUMNS,
       rating: ratingSelect,
       openingName: chessOpenings.name,

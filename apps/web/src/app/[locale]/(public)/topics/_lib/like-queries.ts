@@ -1,6 +1,7 @@
 import { and, count, desc, eq, inArray, isNull } from 'drizzle-orm';
 
 import {
+  PUBLIC_TOPIC_POST_COLUMNS,
   SOCIAL_AUTHOR_COLUMNS,
   chessOpenings,
   db,
@@ -46,7 +47,7 @@ export async function getLikedPostsByUser(
 ): Promise<ProfilePostWithReplyMeta[]> {
   let query = db
     .select({
-      post: topicPosts,
+      post: PUBLIC_TOPIC_POST_COLUMNS,
       author: SOCIAL_AUTHOR_COLUMNS,
       rating: ratingSelect,
       openingName: chessOpenings.name,

@@ -7,7 +7,7 @@ import {
   profiles,
   topicPosts,
 } from '@/lib/db';
-import type { TopicPost, TopicPostRating } from '@/lib/db';
+import type { PublicTopicPost, TopicPostRating } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
@@ -94,7 +94,7 @@ export async function attachPostMeta(
  */
 export async function attachProfilePostMeta(
   results: {
-    post: TopicPost;
+    post: PublicTopicPost;
     author: SocialAuthorProfile | null;
     rating: Pick<TopicPostRating, 'preferenceRating' | 'proficiencyRating'> | null;
     openingName: string | null;

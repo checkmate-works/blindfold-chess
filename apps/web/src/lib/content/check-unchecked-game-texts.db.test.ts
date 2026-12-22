@@ -55,8 +55,8 @@ async function insertGame(
 
 async function readGame(id: string) {
   const [row] = await client`
-    SELECT content_check_hash, content_check_verdict, content_check_failed_at, title, status,
-           deleted_at,
+    SELECT content_check_hash, content_check_verdict, content_check_categories,
+           content_check_failed_at, title, status, deleted_at,
            encode(sha256(convert_to(title || E'\\n' || coalesce(description, ''), 'UTF8')), 'hex')
              AS current_hash
     FROM games WHERE id = ${id}
@@ -120,6 +120,7 @@ describe('published game text check cron in PostgreSQL', () => {
     const newerRow = await readGame(newer);
     expect(newerRow).toMatchObject({
       content_check_verdict: 'flagged',
+      content_check_categories: ['INSULTS'],
       status: 'public',
       deleted_at: null,
     });
@@ -131,6 +132,21 @@ describe('published game text check cron in PostgreSQL', () => {
     }
     expect(await passed(older)).toBe(true);
     expect(await passed(newer)).toBe(false);
+  });
+
+  it('stores the categories a game was flagged for, and clears them when its edited text passes', async () => {
+    const id = await insertGame('a game', 'rude', '2030-01-01T00:00:00Z');
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
+    await checkUncheckedGameTexts();
+    expect((await readGame(id)).content_check_categories).toEqual(['INSULTS', 'HATE']);
+
+    await client`UPDATE games SET description = 'polite' WHERE id = ${id}`;
+    check.mockResolvedValue({ verdict: 'passed' });
+    await checkUncheckedGameTexts();
+    expect(await readGame(id)).toMatchObject({
+      content_check_verdict: 'passed',
+      content_check_categories: null,
+    });
   });
 
   it('puts a game whose description was edited back in the queue, and its earlier pass no longer counts', async () => {
