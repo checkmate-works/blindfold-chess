@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { isLightSquare } from "@blindfold-chess/features/common";
 import type { Square } from "@blindfold-chess/types";
-import { DISPLAY_RANKS, FILES } from "@blindfold-chess/types";
+import { boardAxes } from "@blindfold-chess/features/common";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { useBoardSizeLimit, useContentWidth } from "../layout";
@@ -14,9 +14,6 @@ import { fontWeight } from "../theme";
  * outside its frame, which the board's own clipping does not reach.
  */
 export const STATIC_BOARD_RADIUS = 6;
-
-const REVERSED_RANKS = [...DISPLAY_RANKS].reverse();
-const REVERSED_FILES = [...FILES].reverse();
 
 type StaticBoardProps = {
   /** The widest the board gets, in points. */
@@ -112,8 +109,7 @@ export function StaticBoard({
   const boardSize = fixedSize ?? measuredWidth;
   const squareSize = boardSize / 8;
   const labelStyle = { fontSize: coordinateFontSize };
-  const ranks = flipped ? REVERSED_RANKS : DISPLAY_RANKS;
-  const files = flipped ? REVERSED_FILES : FILES;
+  const { files, ranks } = boardAxes(flipped);
 
   return (
     <View
