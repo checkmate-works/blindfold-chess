@@ -2,7 +2,8 @@ import type { Side } from "@blindfold-chess/types";
 import type { Color, Square } from "chess.js";
 import { Chess } from "chess.js";
 
-import { isBlackToMoveFromFen, validateFen } from "./fen";
+import { isBlackToMoveFromFen, validateFen, withSideToMove } from "./fen";
+import { splitFenFields } from "./split-fen-fields";
 
 export type PositionErrorKey =
   | "positionEmpty"
@@ -36,7 +37,7 @@ export function validatePosition(
   boardFen: string,
   fullFen: string,
 ): PositionValidation {
-  const boardPart = boardFen.split(" ")[0];
+  const boardPart = splitFenFields(boardFen)[0];
   if (boardPart === "8/8/8/8/8/8/8/8") {
     return { valid: false, errorKey: "positionEmpty" };
   }
@@ -112,7 +113,5 @@ function isOpponentKingInCheck(chess: Chess): boolean {
 }
 
 function swapTurn(fen: string): string {
-  const parts = fen.split(" ");
-  parts[1] = parts[1] === "w" ? "b" : "w";
-  return parts.join(" ");
+  return withSideToMove(fen, isBlackToMoveFromFen(fen) ? "w" : "b");
 }
