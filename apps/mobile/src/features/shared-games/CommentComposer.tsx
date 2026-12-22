@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -18,7 +18,6 @@ import {
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 import { openWebPage } from "../../lib/web-pages";
 import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
-import { readTermsAcceptance } from "../account/terms-acceptance";
 import type { CommentPly } from "./game-comment-thread";
 import {
   createGameComment,
@@ -26,7 +25,7 @@ import {
   gameCommentErrorKey,
   type GameComment,
 } from "./game-comments-api";
-import { acceptTerms, TERMS_REQUIRED_ERROR } from "./publish-api";
+import { useTermsGate } from "./use-terms-gate";
 
 /**
  * What the sheet is opened for:
@@ -46,12 +45,6 @@ export type ComposerIntent =
     }
   | { readonly kind: "edit"; readonly comment: GameComment }
   | { readonly kind: "own"; readonly comment: GameComment };
-
-/** Where the member stands with the terms of service. */
-type TermsState =
-  | { readonly kind: "checking" }
-  | { readonly kind: "accepted" }
-  | { readonly kind: "required"; readonly version: string };
 
 type Props = {
   readonly gameId: string;
@@ -127,8 +120,7 @@ export function CommentComposer({
     }
   }
 
-  const [terms, setTerms] = useState<TermsState>({ kind: "checking" });
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const terms = useTermsGate(intent !== null);
   const mounted = useRef(true);
   useEffect(
     () => () => {
@@ -136,30 +128,9 @@ export function CommentComposer({
     },
     [],
   );
-  const checkTerms = useCallback(async () => {
-    const answer = await readTermsAcceptance();
-    if (!mounted.current) return;
-    setAgreedToTerms(false);
-    // Unreadable, the server decides: a refusal for the terms asks again.
-    setTerms(
-      "error" in answer || answer.accepted
-        ? { kind: "accepted" }
-        : { kind: "required", version: answer.currentVersion },
-    );
-  }, []);
-  const termsRead = useRef(false);
-  useEffect(() => {
-    if (intent === null || termsRead.current) return;
-    termsRead.current = true;
-    void checkTerms();
-  }, [intent, checkTerms]);
 
   const writing = shown !== null && shown.kind !== "own";
-  const canSend =
-    writing &&
-    text.trim() !== "" &&
-    terms.kind !== "checking" &&
-    (terms.kind !== "required" || agreedToTerms);
+  const canSend = writing && text.trim() !== "" && terms.satisfied;
 
   const fail = (code: string) => {
     // sharedGames.comments.errors.{inappropriate,termsRequired,blocked,
@@ -173,15 +144,11 @@ export function CommentComposer({
     if (!shown || busy || !canSend) return;
     setBusy(true);
     setProblem(null);
-    if (terms.kind === "required") {
-      const accepted = await acceptTerms(terms.version);
-      if (!mounted.current) return;
-      if ("error" in accepted) {
-        if (accepted.error === "termsVersionMismatch") void checkTerms();
-        fail(accepted.error);
-        return;
-      }
-      setTerms({ kind: "accepted" });
+    const termsError = await terms.ensureAccepted();
+    if (!mounted.current) return;
+    if (termsError !== null) {
+      fail(termsError);
+      return;
     }
     const result =
       shown.kind === "edit"
@@ -195,8 +162,7 @@ export function CommentComposer({
           );
     if (!mounted.current) return;
     if ("error" in result) {
-      // The terms changed between the read and the send: ask for them now.
-      if (result.error === TERMS_REQUIRED_ERROR) void checkTerms();
+      terms.onRefused(result.error);
       fail(result.error);
       return;
     }
@@ -259,7 +225,9 @@ export function CommentComposer({
             }
             onPress={() => void send()}
             disabled={!canSend}
-            loading={busy || (terms.kind === "checking" && text.trim() !== "")}
+            loading={
+              busy || (terms.status === "checking" && text.trim() !== "")
+            }
             fullWidth
             testID="comment-composer-submit"
           />
@@ -316,7 +284,7 @@ export function CommentComposer({
             style={styles.body}
             testID="comment-composer-body"
           />
-          {terms.kind === "required" ? (
+          {terms.status === "required" ? (
             <View style={styles.form}>
               <FieldHeader
                 label={t("account.setupUsername.termsLabel")}
@@ -339,8 +307,8 @@ export function CommentComposer({
               />
               <SwitchRow
                 label={t("account.setupUsername.termsAgree")}
-                value={agreedToTerms}
-                onChange={setAgreedToTerms}
+                value={terms.agreed}
+                onChange={terms.setAgreed}
                 testID="comment-agree-to-terms"
               />
             </View>
