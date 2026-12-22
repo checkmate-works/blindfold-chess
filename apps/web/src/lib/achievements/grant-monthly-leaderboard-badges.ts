@@ -1,5 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm';
 
+import { bestScoreOrderSql } from '@/lib/db/best-score-order';
 import { db } from '@/lib/db/index';
 import { achievements, notifications, userAchievements } from '@/lib/db/schema';
 import type { DbTx } from '@/lib/db/types';
@@ -128,9 +129,7 @@ async function processAchievementDef(
     FROM (
       SELECT
         best.user_id, best.score, best.incorrect_answers, best.time_taken,
-        RANK() OVER (
-          ORDER BY best.score DESC, best.incorrect_answers ASC, best.time_taken ASC
-        ) AS rank
+        RANK() OVER (ORDER BY ${bestScoreOrderSql()}) AS rank
       FROM (
         SELECT DISTINCT ON (user_id)
           user_id, score, incorrect_answers, time_taken
@@ -140,7 +139,7 @@ async function processAchievementDef(
           AND created_at >= ${range.start.toISOString()}
           AND created_at < ${range.end.toISOString()}
           AND deleted_at IS NULL
-        ORDER BY user_id, score DESC, incorrect_answers ASC, time_taken ASC
+        ORDER BY user_id, ${bestScoreOrderSql()}
       ) best
       JOIN profiles p ON p.id = best.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
     ) ranked
