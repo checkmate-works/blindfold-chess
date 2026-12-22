@@ -1,18 +1,11 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
 import { isMedalRank } from "@blindfold-chess/icons";
 
 import { MedalMark, SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
-import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  touchTarget,
-  useTheme,
-} from "../../theme";
+import { fontSize, fontWeight, touchTarget, useTheme } from "../../theme";
 import { MemberLink } from "../members/MemberLink";
 
 /** What every ranking's row has: a rank, whose row it is, and who is on it. */
@@ -28,8 +21,6 @@ type Props = {
   details: string;
   /** The number at the row's end: the score, or the Exp. */
   value: string;
-  /** Opens the report-or-block sheet for the row's member. */
-  onActions: (player: { userId: string; name: string }) => void;
   /**
    * The signed-in account's own avatar, drawn on the viewer's own row
    * (`entry.self`) in place of anything the server sent: the server sends
@@ -57,8 +48,8 @@ export function useEntryName(): (entry: RankedRowEntry) => string {
  * One row of a ranking of members, a challenge board's (`LeaderboardRow`)
  * or the Exp ranking's (`ExpLeaderboardRow`): the rank (a medal for the top
  * three, as on the web), the member's avatar, the member's name, `details`
- * under it, `value` at the end, and on another member's row a "⋯" button
- * that opens `PlayerActionsSheet` (report or block).
+ * under it and `value` at the end. Tapping another member's row opens their
+ * profile, which is where Report and Block are.
  *
  * @description
  * The names and the avatar are the only things of another member the app
@@ -80,31 +71,28 @@ export function useEntryName(): (entry: RankedRowEntry) => string {
  * The avatar is decoration: the row's accessibility label stays the rank,
  * name, value and details, since the name already says who the row is.
  *
- * Tapping another member's rank, name and numbers opens their profile
- * (`MemberLink`). The way to report or block is still a button visible on
- * the row rather than a tap or long press on the whole row, so that a
- * player and an App Store reviewer find it without looking for it. Only a
- * row with a member on it has the button: the viewer's own row and an
- * anonymous row (a private profile, sent without an id) name no one to
- * report or block. Their slot stays empty so the values line up down the
- * list.
+ * Tapping another member's row opens their profile (`MemberLink`), and
+ * Report and Block are there rather than in a button on the row: the row
+ * shows nothing of the member but their name and avatar, so a report made
+ * from it would be about the member, which is exactly what the profile's
+ * report is about. App Store Guideline 1.2 asks for a way to report and to
+ * block, not for one on every row, and the note under each ranking
+ * (`leaderboard.note`) says where it is. The viewer's own row and an
+ * anonymous one (a private profile, sent without a player) open nothing.
  *
- * The row is not one `ListRow`: a row is one accessibility element, and a
- * screen reader could not reach a button inside it. The rank, name and
- * numbers are read as one element, the button as another. The viewer's own
- * row is tinted with the soft blue the app already uses for its accent
- * tiles, as the web tints the signed-in member's row; `primary` would be a
- * warm white in dark mode.
+ * The rank, name and numbers are read as one element by a screen reader. The
+ * viewer's own row is tinted with the soft blue the app already uses for its
+ * accent tiles, as the web tints the signed-in member's row; `primary` would
+ * be a warm white in dark mode.
  *
- * Every row is as tall as the button's touch target plus padding, with or
- * without the button, and `RankedPlayerRowSkeleton` takes the same room, so
- * rows arriving do not move the list.
+ * Every row is at least a touch target plus padding tall, whether or not it
+ * can be tapped, and `RankedPlayerRowSkeleton` takes the same room, so rows
+ * arriving do not move the list.
  */
 export function RankedPlayerRow({
   entry,
   details,
   value,
-  onActions,
   selfAvatarUrl,
 }: Props) {
   const { t } = useTranslation();
@@ -170,26 +158,6 @@ export function RankedPlayerRow({
           {value}
         </Text>
       </MemberLink>
-      {player ? (
-        <Pressable
-          onPress={() => onActions({ userId: player.userId, name })}
-          accessibilityRole="button"
-          accessibilityLabel={t("leaderboard.actionsFor", { name })}
-          testID={`leaderboard-actions-${player.userId}`}
-          style={({ pressed }) => [
-            styles.actions,
-            { backgroundColor: pressed ? colors.muted : "transparent" },
-          ]}
-        >
-          <Ionicons
-            name="ellipsis-horizontal"
-            size={20}
-            color={colors.mutedForeground}
-          />
-        </Pressable>
-      ) : (
-        <View style={styles.actions} />
-      )}
     </View>
   );
 }
@@ -216,7 +184,6 @@ export function RankedPlayerRowSkeleton({ index = 0 }: { index?: number }) {
         </View>
         <SkeletonBlock width={28} height={12} />
       </View>
-      <View style={styles.actions} />
     </View>
   );
 }
@@ -225,8 +192,8 @@ export function RankedPlayerRowSkeleton({ index = 0 }: { index?: number }) {
 const NAME_LINE = 20;
 const DETAILS_LINE = 18;
 /**
- * The avatar's side: smaller than the button's touch target, so the row
- * stays the height it was before rows had avatars.
+ * The avatar's side: smaller than a touch target, so it is the target and
+ * not the picture that sets the row's height.
  */
 const AVATAR_SIZE = 32;
 /** The podium's medal, in the rank's slot. */
@@ -236,17 +203,19 @@ const RANK_WIDTH = 40;
 const ROW_PADDING = 8;
 
 const styles = StyleSheet.create({
-  // `ListRow`'s left padding; the button brings its own room on the right.
+  // `ListRow`'s side padding.
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingLeft: 16,
-    paddingRight: 4,
+    paddingHorizontal: 16,
     paddingVertical: ROW_PADDING,
     minHeight: touchTarget.actionSize + ROW_PADDING * 2,
   },
+  // The part that is tapped. The two lines of text are 40pt tall, short of a
+  // touch target, so it takes the target's height itself.
   info: {
     flex: 1,
+    minHeight: touchTarget.actionSize,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -280,12 +249,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: fontWeight.semibold,
     fontVariant: ["tabular-nums"],
-  },
-  actions: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

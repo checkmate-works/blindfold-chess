@@ -1538,7 +1538,7 @@
     "hiddenNote": "Tu configuración de privacidad te oculta de las clasificaciones, así que aquí no tienes fila.",
     "incorrect": "{{count}} errores",
     "actionsFor": "Denunciar o bloquear a {{name}}",
-    "note": "Los nombres son los que eligió cada usuario. Usa ⋯ en una fila para denunciar un nombre o bloquear a un usuario. Revisamos las denuncias en un plazo de 24 horas.",
+    "note": "Los nombres son los que eligió cada usuario. Toca un nombre para abrir su perfil; desde ahí puedes denunciarlo o bloquearlo.",
     "contact": "Contacto",
     "listNote": "Toca una clasificación para ver la posición de cada jugador.",
     "filterLabel": "Filtrar por práctica",
