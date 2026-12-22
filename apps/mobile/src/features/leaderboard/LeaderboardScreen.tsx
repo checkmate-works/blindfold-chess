@@ -16,11 +16,6 @@ import { practiceModuleRoute } from "../../navigation/practice-modules";
 import { openWebPage } from "../../lib/web-pages";
 import { spacing } from "../../theme";
 import { RecordCtaCard } from "../account/RecordCtaCard";
-import {
-  ModerationSnackbar,
-  PlayerActionsSheet,
-  type ModeratedPlayer,
-} from "../moderation";
 import { practiceModuleOf } from "../records/menu-name";
 import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
 import {
@@ -32,7 +27,6 @@ import {
 import {
   appendPage,
   keyedRows,
-  withoutPlayer,
   type LeaderboardListRow,
 } from "./leaderboard-list";
 import { boardTitle, type LeaderboardRoute } from "./leaderboard-route";
@@ -65,10 +59,9 @@ type ListState =
 
 /**
  * Leaderboard (ランキング): one challenge leaderboard with every member's
- * rank, name and score, and on each other member's row a "⋯" button to
- * report or block them. Opened from Your Rankings and from a recorded
- * run's result card; pushed on the root stack, titled with the board's
- * name.
+ * rank, name and score, where tapping another member opens their profile.
+ * Opened from Your Rankings and from a recorded run's result card; pushed on
+ * the root stack, titled with the board's name.
  *
  * @description
  * Open only to a member with a username who is not suspended: the server
@@ -80,22 +73,27 @@ type ListState =
  * account offer (`RecordCtaCard`) in place of the board; a suspended one
  * sees the load failure, as mypage hides the way in from them.
  *
- * Reporting and blocking start from the row's "⋯" (`LeaderboardRow`), in
- * `PlayerActionsSheet`. A block runs at once with no question asked, since
- * its Undo can take it back: the member's row goes from the list at once,
- * and `ModerationSnackbar` (the last child of this view) says so with Undo.
- * An Undo that unblocks reloads from page 1, where the server puts the row
- * back in its place. Removing a block for good is on mypage's blocked
- * members screen.
+ * Report and Block are on each member's profile, which their row opens
+ * (`RankedPlayerRow` says why the row has no button for them). A block made
+ * there shows here through the read on focus alone: the server sends no row
+ * of a blocked member, so coming back reads a board without them, and after
+ * an Undo one with them in their place. The screen has no snackbar to say
+ * "Blocked": the profile stays open after a block and says so itself, and no
+ * screen that closes on a block (as a published game's page does) returns
+ * here.
  *
  * At the foot, "Try This Challenge" opens the practice's setup on this
  * board's setting (`challengeSetupParams`: the orientation or piece), as
  * the web's board page does, so a player can go for a place on it.
  *
- * Under the list, the note on names and reports, and the contact page,
- * opened in the browser: App Store Guideline 1.2 asks for a published way to
- * reach the developer, and it is reachable from the very screen that shows
- * other members, as it is from the report's confirmation.
+ * Under the list, a note says that members chose the names themselves and
+ * that a tap on one leads to where it can be reported or its member blocked,
+ * since nothing on a row says so. How soon a report is reviewed is left to
+ * the report's confirmation, where it answers something the player just did.
+ * With the note is the contact page, opened in the browser: App Store
+ * Guideline 1.2 asks for a published way to reach the developer, and it is
+ * reachable from the very screen that shows other members, as it is from the
+ * report's confirmation.
  *
  * Pages: "Show more" asks for the next page while `page * pageSize <
  * totalCount`, not while a page comes back full, as rows of blocked members
@@ -123,7 +121,6 @@ export function LeaderboardScreen({
     route ? { status: "loading" } : { status: "failed" },
   );
   const [refreshing, setRefreshing] = useState(false);
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   /**
    * Bumped by every read of page 1 and when the screen loses the focus. A request remembers the
    * value it started under and drops its answer when it has moved on: a
@@ -167,7 +164,8 @@ export function LeaderboardScreen({
 
   // Read on focus, not only on mount: a player who signs up or picks a
   // username from the account offer comes back to this screen, which then
-  // has the board to show. Losing the focus drops any answer in flight.
+  // has the board to show, and one who blocked a member on their profile
+  // comes back to a board without them. Losing the focus drops any answer in flight.
   useFocusEffect(
     useCallback(() => {
       void loadFirst();
@@ -205,13 +203,6 @@ export function LeaderboardScreen({
           };
     });
   };
-
-  const onBlocked = (userId: string) =>
-    setState((current) =>
-      current.status === "loaded"
-        ? { ...current, rows: withoutPlayer(current.rows, userId) }
-        : current,
-    );
 
   const title = route ? boardTitle(t, route.module, route.key) : "";
   // The practice whose challenge the board ranks, when the app has it.
@@ -277,7 +268,6 @@ export function LeaderboardScreen({
               <ListSection title={t("leaderboard.yourRow")}>
                 <LeaderboardRow
                   entry={state.viewerEntry}
-                  onActions={setActionsFor}
                   selfAvatarUrl={selfAvatarUrl}
                 />
               </ListSection>
@@ -316,13 +306,6 @@ export function LeaderboardScreen({
           />
         </BottomBar>
       ) : null}
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={onBlocked}
-        onUnblocked={() => void loadFirst()}
-      />
-      <ModerationSnackbar />
     </View>
   );
 
@@ -339,7 +322,6 @@ export function LeaderboardScreen({
       <LeaderboardRow
         key={row.key}
         entry={row.entry}
-        onActions={setActionsFor}
         selfAvatarUrl={selfAvatarUrl}
       />
     ));

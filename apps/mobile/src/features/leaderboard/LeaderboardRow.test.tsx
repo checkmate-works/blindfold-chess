@@ -95,13 +95,7 @@ const member: LeaderboardEntry = {
 };
 
 function renderRow(entry: LeaderboardEntry, selfAvatarUrl?: string | null) {
-  render(
-    <LeaderboardRow
-      entry={entry}
-      onActions={() => {}}
-      selfAvatarUrl={selfAvatarUrl}
-    />,
-  );
+  return render(<LeaderboardRow entry={entry} selfAvatarUrl={selfAvatarUrl} />);
 }
 
 const image = () => screen.queryByTestId("leaderboard-avatar-image");
@@ -184,6 +178,16 @@ describe("LeaderboardRow's link to the member's profile", () => {
       pathname: "/members/[username]",
       params: { username: "alice" },
     });
+  });
+
+  it("has no report or block button on another member's row, whose profile has them", () => {
+    const { container } = renderRow(member);
+
+    expect(screen.queryByTestId("leaderboard-actions-u2")).toBeNull();
+    expect(
+      container.querySelector('[data-icon="ellipsis-horizontal"]'),
+    ).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
   });
 
   it("links neither the viewer's own row nor an anonymous one", () => {

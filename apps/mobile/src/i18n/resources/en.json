@@ -1538,7 +1538,7 @@
     "hiddenNote": "You are hidden from leaderboards by your privacy setting, so you have no row here.",
     "incorrect": "{{count}} wrong",
     "actionsFor": "Report or block {{name}}",
-    "note": "Names are the ones members chose. Use ⋯ on a row to report a name or block a member. We review reports within 24 hours.",
+    "note": "Names are the ones members chose. Tap a name to open the member's profile, where you can report or block them.",
     "contact": "Contact us",
     "listNote": "Tap a leaderboard to see every player's rank.",
     "filterLabel": "Filter by practice",

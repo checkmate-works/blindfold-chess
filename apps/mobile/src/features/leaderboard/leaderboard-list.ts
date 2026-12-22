@@ -43,11 +43,3 @@ export function appendPage<T extends RankedRowEntry>(
   const seen = new Set(rows.map((row) => row.key));
   return [...rows, ...keyedRows(page).filter((row) => !seen.has(row.key))];
 }
-
-/** `rows` without the member `userId`, as a block leaves them. */
-export function withoutPlayer<T extends RankedRowEntry>(
-  rows: readonly LeaderboardListRow<T>[],
-  userId: string,
-): LeaderboardListRow<T>[] {
-  return rows.filter((row) => row.entry.player?.userId !== userId);
-}

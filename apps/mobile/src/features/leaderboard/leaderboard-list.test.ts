@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { LeaderboardEntry, LeaderboardPage } from "./leaderboard-api";
-import { appendPage, keyedRows, withoutPlayer } from "./leaderboard-list";
+import { appendPage, keyedRows } from "./leaderboard-list";
 
 const entry = (
   rank: number,
@@ -42,17 +42,5 @@ describe("appendPage", () => {
     const first = keyedRows(pageOf(1, [entry(1, "u1"), entry(2, "u2")]));
     const rows = appendPage(first, pageOf(2, [entry(2, "u2"), entry(3, null)]));
     expect(rows.map((r) => r.key)).toEqual(["1:u1", "2:u2", "3:p2.1"]);
-  });
-});
-
-describe("withoutPlayer", () => {
-  it("drops the blocked member's row and keeps the anonymous ones", () => {
-    const rows = keyedRows(
-      pageOf(1, [entry(1, "u1"), entry(2, null), entry(3, "u3")]),
-    );
-    expect(withoutPlayer(rows, "u1").map((r) => r.key)).toEqual([
-      "2:p1.1",
-      "3:u3",
-    ]);
   });
 });
