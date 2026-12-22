@@ -1,4 +1,4 @@
-import { DISPLAY_RANKS, FILES } from '@blindfold-chess/types';
+import { boardAxes } from '@blindfold-chess/features/common';
 
 /**
  * Where a grid cell sits and which square label it carries, for a board
@@ -14,16 +14,15 @@ import { DISPLAY_RANKS, FILES } from '@blindfold-chess/types';
 export function deriveSquareCell(squareIndex: number, flipped: boolean) {
   const gridFile = squareIndex % 8;
   const gridRank = Math.floor(squareIndex / 8);
-  const displayFiles = flipped ? [...FILES].reverse() : [...FILES];
-  const displayRanks = flipped ? [...DISPLAY_RANKS].reverse() : [...DISPLAY_RANKS];
+  const { files, ranks } = boardAxes(flipped);
 
   return {
     /** Index into the unflipped board array for the piece shown in this cell. */
     displayIndex: flipped ? 63 - squareIndex : squareIndex,
     gridFile,
     gridRank,
-    file: displayFiles[gridFile],
-    rank: displayRanks[gridRank],
+    file: files[gridFile],
+    rank: ranks[gridRank],
     /** Rank labels run down the left edge, file labels along the bottom. */
     showRankCoordinate: gridFile === 0,
     showFileCoordinate: gridRank === 7,

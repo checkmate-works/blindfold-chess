@@ -5,6 +5,10 @@ import { type ReactNode, useState } from 'react';
 import { FieldError, FlipBoardButton, fieldBorderClass, fieldErrorProps } from '@/app/_components';
 import type { ClientTranslator } from '@/i18n/translator';
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
+import {
+  POSITION_DESCRIPTION_MAX_LENGTH,
+  POSITION_TITLE_MAX_LENGTH,
+} from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -69,6 +73,10 @@ type Props = {
  * copy of the wiring is the point: the `id` / `aria-describedby` /
  * `role="group"` relationships below are easy to break in a way no visual
  * check catches, and they used to exist twice.
+ *
+ * The title and description are cut to their stored limits on each change: a
+ * draft save refuses the whole payload over one over-long field, so a single
+ * long paste would otherwise stop autosave for everything else.
  */
 export function PositionEditorFields({
   t,
@@ -105,7 +113,7 @@ export function PositionEditorFields({
           id="title"
           type="text"
           value={title}
-          onChange={(e) => onTitleChange(e.target.value)}
+          onChange={(e) => onTitleChange(e.target.value.slice(0, POSITION_TITLE_MAX_LENGTH))}
           className={`w-full px-3 py-2 rounded border bg-card text-foreground ${fieldBorderClass(titleError)}`}
           required
           {...fieldErrorProps('title-error', titleError)}
@@ -120,7 +128,9 @@ export function PositionEditorFields({
         <textarea
           id="description"
           value={description}
-          onChange={(e) => onDescriptionChange(e.target.value)}
+          onChange={(e) =>
+            onDescriptionChange(e.target.value.slice(0, POSITION_DESCRIPTION_MAX_LENGTH))
+          }
           rows={4}
           className="w-full px-3 py-2 rounded border border-border bg-card text-foreground"
         />

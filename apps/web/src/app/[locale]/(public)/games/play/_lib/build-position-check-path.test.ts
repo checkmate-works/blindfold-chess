@@ -1,7 +1,5 @@
-import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
+import { STARTING_FEN, decodeFenFromBase64Url } from '@blindfold-chess/features/chess-core/fen';
 import { describe, expect, it } from 'vitest';
-
-import { decodeFenFromBase64Url } from '@/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/share-url';
 
 import { buildPositionCheckPath } from './build-position-check-path';
 

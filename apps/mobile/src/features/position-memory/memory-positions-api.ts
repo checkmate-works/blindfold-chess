@@ -9,7 +9,10 @@ import {
   isRecord,
   isTitledPositionSummary,
 } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  readMobileRecordOrNotFound,
+} from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 /** A featured position-memory problem as a list row draws it. */
@@ -56,15 +59,11 @@ export async function fetchMemoryPositionList(): Promise<
 export async function fetchMemoryPosition(
   id: string,
 ): Promise<LoadResult<MemoryPosition>> {
-  const result = await readMobileJson(
+  return readMobileRecordOrNotFound(
+    (body) => (isPosition(body) ? body : null),
     `/position-memory/${encodeURIComponent(id)}`,
     { anonymous: true },
   );
-  if ("error" in result) {
-    return result.status === 404 ? "notFound" : "failed";
-  }
-  const body = result.body;
-  return isPosition(body) ? body : "failed";
 }
 
 /**

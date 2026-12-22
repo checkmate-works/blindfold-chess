@@ -1,3 +1,4 @@
+import { countryCodeToFlag } from "@blindfold-chess/types";
 import type { MobileMemberProfileResponse } from "@blindfold-chess/features/mobile-api";
 import {
   isRankSlug,
@@ -5,7 +6,7 @@ import {
 } from "@blindfold-chess/features/dojo-ranks";
 
 import { isRecord } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 /**
@@ -70,11 +71,10 @@ export function parseMemberProfile(body: unknown): MemberProfile | undefined {
 export async function fetchMemberProfile(
   username: string,
 ): Promise<LoadResult<MemberProfile>> {
-  const result = await readMobileJson(memberProfilePath(username));
-  if ("error" in result) {
-    return result.status === 404 ? "notFound" : "failed";
-  }
-  return parseMemberProfile(result.body) ?? "failed";
+  return readMobileRecordOrNotFound(
+    parseMemberProfile,
+    memberProfilePath(username),
+  );
 }
 
 /**
@@ -83,9 +83,7 @@ export async function fetchMemberProfile(
  */
 export function countryFlag(code: string): string | null {
   if (!/^[A-Z]{2}$/.test(code)) return null;
-  return String.fromCodePoint(
-    ...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65),
-  );
+  return countryCodeToFlag(code);
 }
 
 /**

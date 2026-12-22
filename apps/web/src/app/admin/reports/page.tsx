@@ -25,6 +25,7 @@ import { createSearchParamsCache, parseAsInteger, parseAsStringLiteral } from 'n
 import { truncateContent } from '@/lib/content/truncate-content';
 import { listReportedTargets } from '@/lib/moderation/reports/queue';
 import { REPORT_REASONS } from '@/lib/moderation/reports/types';
+import { countPages } from '@/lib/pagination';
 
 import { AdminBadge } from '../_components/AdminBadge';
 import { AdminDataTable } from '../_components/AdminDataTable';
@@ -66,7 +67,7 @@ export default async function AdminReportsPage({
     page: currentPage,
     pageSize: PAGE_SIZE,
   });
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const totalPages = countPages(totalCount, PAGE_SIZE);
   const now = new Date();
 
   return (

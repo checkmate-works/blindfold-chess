@@ -37,6 +37,7 @@ import {
   fenToBoardFlat,
   squareToBoardIndex,
 } from "./fen-pure";
+import { splitFenFields } from "./split-fen-fields";
 import { validateFenStructure } from "./validate-fen-structure";
 
 export type FenSemanticReason =
@@ -276,7 +277,7 @@ export function validateFenSemantic(fen: string): FenSemanticResult {
   }
 
   const trimmed = fen.trim();
-  const [placement, sideToMove, castling, enPassant] = trimmed.split(/\s+/);
+  const [placement, sideToMove, castling, enPassant] = splitFenFields(fen);
   const board = fenToBoardFlat(placement);
   const tally = tallyBoard(board);
 

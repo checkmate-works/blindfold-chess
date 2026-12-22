@@ -1,3 +1,4 @@
+import type { DisplayPieceType } from "./piece-glyphs";
 import type { Square } from "@blindfold-chess/types";
 
 import { BOARD_SIZE } from "./constants";
@@ -17,7 +18,7 @@ import { fileRankToSquare } from "./utils";
  * Both `legal-moves` and `route-planner` already exclude pawns from their
  * piece sets for the same reason.
  */
-export type MobilityPiece = "b" | "r" | "n" | "q" | "k";
+export type MobilityPiece = DisplayPieceType;
 
 const SLIDING_DIRS: Partial<
   Record<MobilityPiece, readonly (readonly number[])[]>

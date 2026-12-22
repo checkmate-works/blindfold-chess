@@ -2,12 +2,11 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
 import 'server-only';
 
-import { type db, gameComments, type games, type profiles, topicPosts } from '@/lib/db';
+import { gameComments, type games, type profiles, topicPosts } from '@/lib/db';
+import type { DbTx } from '@/lib/db/types';
 
 import type { FlaggedContentKind } from './kinds';
 import { flaggedContentSource } from './sources';
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** What was allowed, as it was when the verdict was cleared. */
 export type AllowedContent = {
@@ -30,7 +29,7 @@ export type AllowedContent = {
  * bound to exactly the content the moderator read.
  */
 export async function markFlaggedContentPassed(
-  tx: Tx,
+  tx: DbTx,
   { kind, id, version }: { kind: FlaggedContentKind; id: string; version: string }
 ): Promise<AllowedContent | null> {
   const source = flaggedContentSource(kind);

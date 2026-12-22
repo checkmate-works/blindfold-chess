@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { UnreadDot } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { memberName } from "../../lib/member-name";
 import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { boardTitle } from "../leaderboard/leaderboard-route";
 import { MemberLink } from "../members/MemberLink";
@@ -50,7 +51,7 @@ export function MemberNotificationRow({
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const { actor } = notification;
-  const name = actor.displayName ?? actor.username;
+  const name = memberName(actor);
   // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply,
   //   gameComment,gameCommentReply,gameCommentLike,gameLike}
   const message = t(`notifications.member.${notification.kind}`, { name });

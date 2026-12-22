@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
@@ -9,16 +9,9 @@ import { FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_component
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
-import { useLatestRef } from '@blindfold-chess/features/common/client';
-import {
-  type PositionDraftPayload,
-  readPendingPositionDraft,
-  resolveInitialPositionDraft,
-} from '@blindfold-chess/features/position-draft';
-import { flushSync } from 'react-dom';
+import { type PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
-import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { PositionKind } from '@/lib/positions/kind';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -33,12 +26,13 @@ import {
   PositionDraftSaveBar,
 } from '../../_components/position-draft';
 import { usePositionCreateState } from '../../_hooks/use-position-create-state';
-import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
 import {
-  type PositionDraftLink,
-  type PositionDraftSync,
-  usePositionDraftSync,
-} from '../../_hooks/use-position-draft-sync';
+  useAttachedPositionDraftSync,
+  usePositionDraftAttachment,
+  withDraftParam,
+} from '../../_hooks/use-position-draft-attachment';
+import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
+import type { PositionDraftSync } from '../../_hooks/use-position-draft-sync';
 import { payloadToSlotFields, puzzleSlotToPayload } from '../../_lib/position-draft-payload';
 import { usePuzzlePositionStep } from '../_hooks/use-puzzle-position-step';
 import { clearDraft, readDraft, writeDraft } from '../_lib/draft-storage';
@@ -139,10 +133,6 @@ const SOLUTION_PATH = '/practice/puzzle/new/solution';
 /** Where the member's saved drafts are listed. */
 const DRAFTS_LIST_HREF = '/mypage/drafts';
 
-function withDraftParam(path: string, draftId: string): string {
-  return `${path}?draft=${encodeURIComponent(draftId)}`;
-}
-
 /**
  * The hand-off slot this page may restore when it was opened without
  * `?draft=`. A slot that names a draft belongs to that draft's page only:
@@ -182,11 +172,9 @@ export function CreatePuzzlePositionForm({
   const t = useTranslations('practice.puzzle.create');
   const tDrafts = useTranslations('practice.positionDrafts');
 
-  // The draft the page opened with. Read once: after the first save the page
-  // re-renders with `?draft=` and a seed of its own, which must not reset
-  // the editor or re-run the opening below.
-  const openedSeed = useRef(draftSeed).current;
   const draftsEnabled = !disableUnsavedGuard;
+  const attachment = usePositionDraftAttachment({ draftSeed, firstStepPath: FIRST_STEP_PATH });
+  const { openedSeed } = attachment;
 
   // Set by the solution step's Back button (`?resumed=1`) to distinguish
   // "the user just navigated back within this authoring session" from a
@@ -235,18 +223,6 @@ export function CreatePuzzlePositionForm({
   const [startOverOpen, setStartOverOpen] = useState(false);
   // The last "Continue" stopped because the draft could not be saved.
   const [continueBlockedBySave, setContinueBlockedBySave] = useState(false);
-  // Set only around this form's own URL replacements, so the unsaved-changes
-  // guard does not ask the author about a navigation they did not make.
-  const [replacingUrl, setReplacingUrl] = useState(false);
-
-  // The link handed to the sync hook: the opened draft once its initial
-  // content is settled, then whatever the hook reports back.
-  const [link, setLink] = useState<PositionDraftLink | null>(null);
-  const [saveOnMount, setSaveOnMount] = useState(false);
-  // The same link, readable right after an `await` (state is a render behind).
-  const latestLinkRef = useRef<PositionDraftLink | null>(null);
-  // The draft id the URL currently names.
-  const urlDraftIdRef = useRef<string | null>(openedSeed?.id ?? null);
 
   const seedSolution = useRef(openedSeed ? payloadToSlotFields(openedSeed.payload) : null).current;
   const seedMoves = seedSolution?.moves ?? forkSeed?.moves ?? injectedSolution ?? [];
@@ -283,17 +259,15 @@ export function CreatePuzzlePositionForm({
     initialNotes: seedNotes,
     initialFen: seedFen,
     writeDraft: (moves, notes) => {
-      const attached = latestLinkRef.current;
-      return writeDraft({
-        ...currentSlot(moves, notes),
-        ...(attached ? { draftId: attached.draftId, draftRevision: attached.revision } : {}),
-      });
+      return writeDraft({ ...currentSlot(moves, notes), ...attachment.slotLink() });
     },
-    nextPath: link ? withDraftParam(SOLUTION_PATH, link.draftId) : SOLUTION_PATH,
+    nextPath: attachment.link
+      ? withDraftParam(SOLUTION_PATH, attachment.link.draftId)
+      : SOLUTION_PATH,
     draftWriteFailedMessage: t('draftWriteFailed'),
     // Unattached, there is no server copy to fall behind and Continue moves
     // on synchronously, as it did before drafts existed.
-    beforeNavigate: link ? flushBeforeContinue : undefined,
+    beforeNavigate: attachment.link ? flushBeforeContinue : undefined,
   });
 
   // Skipped entirely when a draft, a fork or an injection seeds the form —
@@ -311,104 +285,10 @@ export function CreatePuzzlePositionForm({
     },
   });
 
-  // Opening a saved draft: the device may hold a newer copy of it than the
-  // server — the hand-off slot of a "Back" return, or content whose save
-  // failed (the pending entry, preferred when both exist, since it is
-  // written on every failed save and cleared by every successful one). The
-  // slot counts only when it names this draft, for the same reason as
-  // above. `resolveInitialPositionDraft` decides which content to show; it
-  // is applied, solution included, before the link is handed to the sync
-  // hook, because the hook takes the editor's content at that moment as
-  // what the server has.
-  useEffect(() => {
-    if (!openedSeed || !draftsEnabled) return;
-    let cancelled = false;
-    const slot = readDraft();
-    const ownSlot = slot !== null && slot.draftId === openedSeed.id ? slot : null;
-    void readPendingPositionDraft(localStorageAdapter, 'puzzle', openedSeed.id)
-      .catch(() => null)
-      .then((pendingEntry) => {
-        if (cancelled) return;
-        const local = pendingEntry
-          ? { baseRevision: pendingEntry.baseRevision, payload: pendingEntry.payload }
-          : ownSlot
-            ? { baseRevision: ownSlot.draftRevision ?? null, payload: puzzleSlotToPayload(ownSlot) }
-            : null;
-        const resolved = resolveInitialPositionDraft(
-          { revision: openedSeed.revision, payload: openedSeed.payload },
-          local
-        );
-        if (resolved.payload !== openedSeed.payload) applyPayload(resolved.payload);
-        const solution = payloadToSlotFields(resolved.payload);
-        step.seedCarried(solution.moves, solution.notes, resolved.payload.fen.trim());
-        if (ownSlot) {
-          board.setActiveTab(ownSlot.activeTab);
-          board.setFlipped(ownSlot.flipped);
-          board.setUserFlipped(ownSlot.userFlipped);
-        } else if (resolved.payload !== openedSeed.payload) {
-          board.setFlipped(isBlackToMoveFromFen(resolved.payload.fen));
-        }
-        const opened = { draftId: openedSeed.id, revision: resolved.revision };
-        latestLinkRef.current = opened;
-        setLink(opened);
-        setSaveOnMount(resolved.saveOnMount);
-      });
-    return () => {
-      cancelled = true;
-    };
-    // Once per mount: the opened seed is fixed and the setters are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const currentSlotRef = useLatestRef(() => currentSlot(step.carriedMoves, step.carriedNotes));
-
-  /** Replace the URL without the unsaved-changes guard taking it for leaving. */
-  const replaceUrl = useCallback(
-    (path: string) => {
-      flushSync(() => setReplacingUrl(true));
-      router.replace(path);
-      setReplacingUrl(false);
-    },
-    [router]
-  );
-
-  const handleLinkChange = useCallback(
-    (next: PositionDraftLink) => {
-      latestLinkRef.current = next;
-      setLink(next);
-      // Keep the slot pointing at the draft, so a reload of any step finds
-      // it. A slot of another draft is left alone; an unattached one is this
-      // form's own only when the form did not open a draft. The content on
-      // screen goes in with the new revision: the solution step and a reload
-      // here take the slot for the server's copy at that revision, so the
-      // older content a "Back" left in it would otherwise be saved back over
-      // the newer revision without a conflict.
-      const slot = readDraft();
-      if (
-        slot !== null &&
-        (slot.draftId === next.draftId || (slot.draftId === undefined && !openedSeed))
-      ) {
-        writeDraft({
-          ...slot,
-          ...currentSlotRef.current(),
-          draftId: next.draftId,
-          draftRevision: next.revision,
-        });
-      }
-      if (urlDraftIdRef.current !== next.draftId) {
-        urlDraftIdRef.current = next.draftId;
-        replaceUrl(withDraftParam(FIRST_STEP_PATH, next.draftId));
-      }
-    },
-    [openedSeed, replaceUrl, currentSlotRef]
-  );
-
-  const sync = usePositionDraftSync({
+  const sync = useAttachedPositionDraftSync<PuzzleDraftV1>(attachment, {
     kind: 'puzzle',
-    // A guest has no drafts. An opened draft waits until its initial content
-    // is settled, so the hook never sees it as a new, unattached form.
-    enabled: draftsEnabled && (!openedSeed || link !== null),
-    link,
+    draftsEnabled,
+    firstStepPath: FIRST_STEP_PATH,
     // The draft holds content only: the solution as one list of move + note
     // pairs (the step's two parallel arrays can drift apart in length), and
     // no view state — orientation and tab belong to this device, and the
@@ -416,32 +296,26 @@ export function CreatePuzzlePositionForm({
     payload: contentPayload(
       step.carriedMoves.map((san, i) => ({ san, note: step.carriedNotes[i] ?? '' }))
     ),
-    saveOnMount,
-    firstStepPath: FIRST_STEP_PATH,
-    onLinkChange: handleLinkChange,
+    readSlot: readDraft,
+    writeSlot: writeDraft,
+    slotToPayload: puzzleSlotToPayload,
+    currentSlot: () => currentSlot(step.carriedMoves, step.carriedNotes),
+    applyOpened: ({ payload, changed, ownSlot }) => {
+      if (changed) applyPayload(payload);
+      const solution = payloadToSlotFields(payload);
+      step.seedCarried(solution.moves, solution.notes, payload.fen.trim());
+      if (ownSlot) {
+        board.setActiveTab(ownSlot.activeTab);
+        board.setFlipped(ownSlot.flipped);
+        board.setUserFlipped(ownSlot.userFlipped);
+      } else if (changed) {
+        board.setFlipped(isBlackToMoveFromFen(payload.fen));
+      }
+    },
   });
   useEffect(() => {
     syncRef.current = sync;
   });
-
-  // Deleting the draft leaves the URL naming a row that no longer exists;
-  // a reload would be a 404. The editor content stays, unattached.
-  const saveBarSync = useMemo<PositionDraftSync>(
-    () => ({
-      ...sync,
-      remove: async () => {
-        const removed = await sync.remove();
-        if (removed) {
-          latestLinkRef.current = null;
-          urlDraftIdRef.current = null;
-          setLink(null);
-          replaceUrl(FIRST_STEP_PATH);
-        }
-        return removed;
-      },
-    }),
-    [sync, replaceUrl]
-  );
 
   const restorePendingNew = (payload: PositionDraftPayload) => {
     applyPayload(payload);
@@ -467,7 +341,7 @@ export function CreatePuzzlePositionForm({
       : fieldsChanged ||
         !stringArraysEqual(step.carriedMoves, seedMoves) ||
         !stringArraysEqual(step.carriedNotes, seedNotes);
-  const isDirty = !step.submitted && !replacingUrl && contentDirty;
+  const isDirty = !step.submitted && !attachment.replacingUrl && contentDirty;
 
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
     isDirty: disableUnsavedGuard ? false : isDirty,
@@ -540,7 +414,7 @@ export function CreatePuzzlePositionForm({
           messageFor={step.submitError.messageFor}
           draftBar={
             draftsEnabled && (
-              <PositionDraftSaveBar sync={saveBarSync} canSave listHref={DRAFTS_LIST_HREF} />
+              <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />
             )
           }
           continueDisabled={forkSourceUnavailable}

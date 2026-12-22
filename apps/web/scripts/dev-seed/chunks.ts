@@ -5,6 +5,7 @@ import { buildChunkCreateValues } from '../../src/lib/chunks/mutation-helpers';
 import type { ChunkFeedbackTopic, ChunkStatus } from '../../src/lib/chunks/validation';
 import { validateChunkMutationData } from '../../src/lib/chunks/validation';
 import { chunkFeedbackTopics, chunks, feedItems } from '../../src/lib/db/schema';
+import { deleteSeedRows } from './delete-seed-rows';
 
 type SeedChunk = {
   slug: string;
@@ -147,11 +148,7 @@ export async function reseedChunks(
     .from(chunks)
     .where(inArray(chunks.slug, SEED_SLUGS));
 
-  if (stale.length > 0) {
-    const staleIds = stale.map((row) => row.id);
-    await db.delete(feedItems).where(inArray(feedItems.entityId, staleIds));
-    await db.delete(chunks).where(inArray(chunks.id, staleIds));
-  }
+  await deleteSeedRows(db, chunks, stale);
 
   const seeded: SeededChunk[] = [];
 

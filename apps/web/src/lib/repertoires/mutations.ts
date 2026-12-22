@@ -29,8 +29,8 @@ import { assertRepertoireOwner } from './queries';
 import { replayRepertoireLine } from './replay-line';
 import type { RepertoireImportInput, RepertoireLineEditError, RepertoirePhase } from './validation';
 import {
-  REPERTOIRE_DESCRIPTION_MAX,
-  REPERTOIRE_NAME_MAX,
+  type RepertoireDetailsError,
+  validateRepertoireDetails,
   validateRepertoireImport,
   validateRepertoireLineEdit,
 } from './validation';
@@ -537,13 +537,7 @@ export type UpdateRepertoireResult =
   | { ok: true; name: string }
   | {
       ok: false;
-      error:
-        | 'unauthorized'
-        | 'notFound'
-        | 'nameRequired'
-        | 'nameTooLong'
-        | 'descriptionTooLong'
-        | 'invalidSide';
+      error: 'unauthorized' | 'notFound' | RepertoireDetailsError;
     };
 
 type OpeningLinks = { repertoireId: string; phase: RepertoirePhase; openingIds: string[] };
@@ -609,16 +603,9 @@ export async function updateRepertoireDetails(params: {
   description: string | null;
   openingIds: string[];
 }): Promise<UpdateRepertoireResult> {
-  const name = params.name.trim();
-  if (!name) return { ok: false, error: 'nameRequired' };
-  if (name.length > REPERTOIRE_NAME_MAX) return { ok: false, error: 'nameTooLong' };
-  if (params.side !== 'white' && params.side !== 'black') {
-    return { ok: false, error: 'invalidSide' };
-  }
-  const description = params.description?.trim() || null;
-  if (description && description.length > REPERTOIRE_DESCRIPTION_MAX) {
-    return { ok: false, error: 'descriptionTooLong' };
-  }
+  const details = validateRepertoireDetails(params);
+  if (!details.ok) return details;
+  const { name, side, description } = details.data;
 
   const ownerError = await assertRepertoireOwner(params.repertoireId, params.viewerId);
   if (ownerError) return { ok: false, error: ownerError };
@@ -633,7 +620,7 @@ export async function updateRepertoireDetails(params: {
   await db.transaction(async (tx) => {
     await tx
       .update(repertoires)
-      .set({ name, side: params.side, description })
+      .set({ name, side, description })
       .where(eq(repertoires.id, params.repertoireId));
     await replaceOpeningLinks(tx, {
       repertoireId: params.repertoireId,

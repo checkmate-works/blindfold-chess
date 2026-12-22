@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import type { TFunction } from "i18next";
@@ -19,29 +19,14 @@ import {
   TextField,
 } from "../../components";
 import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
-import { readTermsAcceptance } from "../account/terms-acceptance";
 import { openWebPage } from "../../lib/web-pages";
 import { fontSize, spacing, useTheme } from "../../theme";
 import {
-  acceptTerms,
   publishErrorKey,
   type SharedGameText,
   sharedGameTextProblem,
-  TERMS_REQUIRED_ERROR,
 } from "./publish-api";
-
-/**
- * Where the member stands with the terms of service:
- * - `checking` — being read as the form opens;
- * - `accepted` — nothing to ask (or it could not be read: the server then
- *   decides, and a refusal for the terms turns this into `required`);
- * - `required` — a newer version than the member accepted is in force; the
- *   form asks for it, as registration does, before it sends anything.
- */
-type TermsState =
-  | { readonly kind: "checking" }
-  | { readonly kind: "accepted" }
-  | { readonly kind: "required"; readonly version: string };
+import { useTermsGate } from "./use-terms-gate";
 
 type FormProblem = {
   /** `null`: no one field owns it (the request failed), the form's. */
@@ -94,8 +79,7 @@ export function PublishGameForm({
   const { colors } = useTheme();
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
-  const [terms, setTerms] = useState<TermsState>({ kind: "checking" });
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const terms = useTermsGate(true);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const descriptionRef = useRef<TextInputInstance>(null);
@@ -107,28 +91,13 @@ export function PublishGameForm({
     [],
   );
 
-  const checkTerms = useCallback(async () => {
-    const answer = await readTermsAcceptance();
-    if (!mounted.current) return;
-    setAgreedToTerms(false);
-    setTerms(
-      "error" in answer || answer.accepted
-        ? { kind: "accepted" }
-        : { kind: "required", version: answer.currentVersion },
-    );
-  }, []);
-  useEffect(() => {
-    void checkTerms();
-  }, [checkTerms]);
-
-  if (terms.kind === "checking") return <PublishGameFormSkeleton />;
+  if (terms.status === "checking") return <PublishGameFormSkeleton />;
 
   const titleProblem = problem?.field === "title" ? problem.message : null;
   const descriptionProblem =
     problem?.field === "description" ? problem.message : null;
   const formProblem = problem?.field === null ? problem.message : null;
-  const canSubmit =
-    title.trim() !== "" && (terms.kind !== "required" || agreedToTerms);
+  const canSubmit = title.trim() !== "" && terms.satisfied;
 
   const fail = (code: string) => {
     // sharedGames.publish.errors.{inappropriate,termsRequired,invalidTitle,
@@ -153,21 +122,15 @@ export function PublishGameForm({
     }
     setBusy(true);
     setProblem(null);
-    if (terms.kind === "required") {
-      const accepted = await acceptTerms(terms.version);
-      if (!mounted.current) return;
-      if ("error" in accepted) {
-        // A version deployed since the form read it: show that one.
-        if (accepted.error === "termsVersionMismatch") void checkTerms();
-        fail(accepted.error);
-        return;
-      }
-      setTerms({ kind: "accepted" });
+    const termsError = await terms.ensureAccepted();
+    if (!mounted.current) return;
+    if (termsError !== null) {
+      fail(termsError);
+      return;
     }
     const code = await onSubmit({ title, description });
     if (!mounted.current || code === null) return;
-    // The terms changed between the read and the send: ask for them now.
-    if (code === TERMS_REQUIRED_ERROR) void checkTerms();
+    terms.onRefused(code);
     fail(code);
   };
 
@@ -221,7 +184,7 @@ export function PublishGameForm({
         style={styles.description}
         testID="publish-description"
       />
-      {terms.kind === "required" ? (
+      {terms.status === "required" ? (
         <View style={styles.field}>
           <FieldHeader
             label={t("account.setupUsername.termsLabel")}
@@ -242,8 +205,8 @@ export function PublishGameForm({
           />
           <SwitchRow
             label={t("account.setupUsername.termsAgree")}
-            value={agreedToTerms}
-            onChange={setAgreedToTerms}
+            value={terms.agreed}
+            onChange={terms.setAgreed}
             testID="publish-agree-to-terms"
           />
         </View>

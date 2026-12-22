@@ -19,6 +19,7 @@ import {
   findPiecePlacementError,
   type PiecePlacementError,
 } from "./piece-placement";
+import { splitFenFields } from "./split-fen-fields";
 
 export type FenStructureResult = { ok: true } | { ok: false; error: string };
 
@@ -57,7 +58,7 @@ export function validateFenStructure(fen: string): FenStructureResult {
     return { ok: false, error: "FEN is empty" };
   }
 
-  const fields = fen.trim().split(/\s+/);
+  const fields = splitFenFields(fen);
   if (fields.length !== 6) {
     return { ok: false, error: "FEN must have 6 space-separated fields" };
   }

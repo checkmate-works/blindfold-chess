@@ -7,17 +7,11 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
+  stringField,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
-
-/** A non-empty body field as a string, or undefined. */
-function stringField(body: unknown, key: string): string | undefined {
-  if (typeof body !== 'object' || body === null) return undefined;
-  const value = (body as Record<string, unknown>)[key];
-  return typeof value === 'string' && value !== '' ? value : undefined;
-}
 
 /**
  * Hands the server what it needs to revoke the app's Sign in with Apple at
@@ -44,7 +38,7 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.rememberAppleToken,
     });
     if (!auth.ok) return auth.response;
-    const body = await readJsonBody(request);
+    const body = await readJsonObject<'authorizationCode' | 'refreshToken'>(request);
     const authorizationCode = stringField(body, 'authorizationCode');
     const refreshToken = stringField(body, 'refreshToken');
     const { user } = auth;

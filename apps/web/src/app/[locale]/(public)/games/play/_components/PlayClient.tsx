@@ -12,6 +12,7 @@ import {
 } from '@blindfold-chess/features/board-display';
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
+import { useAmbiguousMoveHint } from '@blindfold-chess/features/game-play/client';
 import { sideToPieceColor } from '@blindfold-chess/types';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 import { FaBrain, FaChessBoard } from 'react-icons/fa';
@@ -29,7 +30,6 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { useBoardFlip, useConfirmationDialogs, useMoveNavigation } from '../_hooks';
 import { useAiGameExpGrant } from '../_hooks/use-ai-game-exp-grant';
-import { useAmbiguousMoveHint } from '../_hooks/use-ambiguous-move-hint';
 import { useFinishModal } from '../_hooks/use-finish-modal';
 import { useFinishedGameNavigation } from '../_hooks/use-finished-game-navigation';
 import type { GameSession } from '../_hooks/use-game-session';

@@ -21,7 +21,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { ChallengeCard } from '@/app/_components';
 import { Link } from '@/i18n/routing';
-import { getLevelProgress } from '@blindfold-chess/features/exp';
+import { levelBarOf } from '@blindfold-chess/features/exp';
 import { PracticeIcon } from '@blindfold-chess/icons';
 import {
   FaCalendarAlt,
@@ -92,11 +92,7 @@ export default async function MypagePage({ params }: Props) {
     getExpHeatmapData(user.id),
   ]);
 
-  const levelProgress = getLevelProgress(data.totalExp);
-  const expInCurrentLevel = data.totalExp - levelProgress.currentLevelExp;
-  const expNeededForNext = levelProgress.nextLevelExp - levelProgress.currentLevelExp;
-  const expRemaining = expNeededForNext - expInCurrentLevel;
-  const progressPercent = Math.round(levelProgress.progress * 100);
+  const levelBar = levelBarOf(data.totalExp);
 
   return (
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
@@ -142,24 +138,24 @@ export default async function MypagePage({ params }: Props) {
       <div className="mt-4">
         <div className="flex items-center gap-2 mb-1.5">
           <span className="text-sm font-semibold text-foreground">
-            {t('dashboard.levelLabel', { level: levelProgress.level })}
+            {t('dashboard.levelLabel', { level: levelBar.level })}
           </span>
           <span className="text-xs text-muted-foreground">
             {t('dashboard.expProgress', {
-              current: expInCurrentLevel.toLocaleString(),
-              next: expNeededForNext.toLocaleString(),
+              current: levelBar.current.toLocaleString(),
+              next: levelBar.span.toLocaleString(),
             })}
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
             className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${progressPercent}%` }}
+            style={{ width: `${Math.round(levelBar.ratio * 100)}%` }}
           />
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           {t('dashboard.expRemaining', {
-            remaining: expRemaining.toLocaleString(),
+            remaining: levelBar.remaining.toLocaleString(),
           })}
         </p>
         <p className="mt-2 text-center">

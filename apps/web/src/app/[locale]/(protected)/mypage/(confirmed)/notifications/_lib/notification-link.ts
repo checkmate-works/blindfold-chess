@@ -1,3 +1,4 @@
+import { sharedGameMovePath } from '@/lib/games/shared-game-path';
 import { getPositionDetailPath } from '@/lib/positions/routes';
 
 import {
@@ -133,11 +134,8 @@ export function buildNotificationLink(
 
     case 'game_chunk_linked':
       if (isGameChunkLinkMetadata(notification.metadata)) {
-        // Open the replay at the tagged move, where that move's chunk links are
-        // listed. The replay parses `#<half-move>` client-side as 1-based (see
-        // `useReplayDeepLink`), hence the +1; an out-of-range value there simply
-        // degrades to the overview board rather than 404ing.
-        return `/games/shared/${notification.metadata.gameId}#${notification.metadata.ply + 1}`;
+        // Open the replay at the tagged move, where that move's chunk links are listed.
+        return sharedGameMovePath(notification.metadata.gameId, notification.metadata.ply);
       }
       return null;
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useSubmitError } from '@/_hooks/useSubmitError';
 import { useUnsavedChanges } from '@/_hooks/useUnsavedChanges';
@@ -8,16 +8,10 @@ import { Button, FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_c
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
-import { useLatestRef } from '@blindfold-chess/features/common/client';
-import {
-  type PositionDraftPayload,
-  readPendingPositionDraft,
-  resolveInitialPositionDraft,
-} from '@blindfold-chess/features/position-draft';
+import { type PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 import { flushSync } from 'react-dom';
 
 import type { ChunkOption } from '@/lib/chunks/types';
-import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
@@ -28,12 +22,12 @@ import {
   PositionDraftSaveBar,
 } from '@/app/[locale]/(public)/practice/(free-play)/_components/position-draft';
 import { usePositionCreateState } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-create-state';
-import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 import {
-  type PositionDraftLink,
-  type PositionDraftSync,
-  usePositionDraftSync,
-} from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-sync';
+  useAttachedPositionDraftSync,
+  usePositionDraftAttachment,
+  withDraftParam,
+} from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-attachment';
+import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 import { memorySlotToPayload } from '@/app/[locale]/(public)/practice/(free-play)/_lib/position-draft-payload';
 
 import { type PositionMemoryDraftV1, readDraft, writeDraft } from '../_lib/draft-storage';
@@ -104,10 +98,6 @@ const PREVIEW_PATH = '/practice/position-memory/new/preview';
 /** Where the member's saved drafts are listed. */
 const DRAFTS_LIST_HREF = '/mypage/drafts';
 
-function withDraftParam(path: string, draftId: string): string {
-  return `${path}?draft=${encodeURIComponent(draftId)}`;
-}
-
 /**
  * The hand-off slot this page may restore when it was opened without
  * `?draft=`. A slot that names a draft belongs to that draft's page only:
@@ -171,24 +161,8 @@ export function CreatePositionForm({
   const [submitted, setSubmitted] = useState(false);
   // The last "Continue" stopped because the draft could not be saved.
   const [continueBlockedBySave, setContinueBlockedBySave] = useState(false);
-  // Set only around this form's own URL replacements, so the unsaved-changes
-  // guard does not ask the author about a navigation they did not make.
-  const [replacingUrl, setReplacingUrl] = useState(false);
-
-  // The draft the page opened with. Read once: after the first save the page
-  // re-renders with `?draft=` and a seed of its own, which must not reset
-  // the editor or re-run the opening below.
-  const openedSeed = useRef(draftSeed).current;
   const draftsEnabled = !disableUnsavedGuard;
-
-  // The link handed to the sync hook: the opened draft once its initial
-  // content is settled, then whatever the hook reports back.
-  const [link, setLink] = useState<PositionDraftLink | null>(null);
-  const [saveOnMount, setSaveOnMount] = useState(false);
-  // The same link, readable right after an `await` (state is a render behind).
-  const latestLinkRef = useRef<PositionDraftLink | null>(null);
-  // The draft id the URL currently names.
-  const urlDraftIdRef = useRef<string | null>(openedSeed?.id ?? null);
+  const attachment = usePositionDraftAttachment({ draftSeed, firstStepPath: FIRST_STEP_PATH });
 
   // A rejected position has no text control to focus while the board tab
   // is showing, so it anchors on the position block instead.
@@ -215,137 +189,25 @@ export function CreatePositionForm({
     },
   });
 
-  // Opening a saved draft: the device may hold a newer copy of it than the
-  // server — the hand-off slot of a "Back to edit" return, or content whose
-  // save failed (the pending entry, the latest of the two when both exist,
-  // since it is written on every failed save and cleared by every successful
-  // one). The slot counts only when it names this draft, for the same reason
-  // as above. `resolveInitialPositionDraft` decides which content to show;
-  // it is applied before the link is handed to the sync hook, because the
-  // hook takes the editor's content at that moment as what the server has.
-  useEffect(() => {
-    if (!openedSeed || !draftsEnabled) return;
-    let cancelled = false;
-    const slot = readDraft();
-    const ownSlot = slot !== null && slot.draftId === openedSeed.id ? slot : null;
-    void readPendingPositionDraft(localStorageAdapter, 'memory', openedSeed.id)
-      .catch(() => null)
-      .then((pendingEntry) => {
-        if (cancelled) return;
-        const local = pendingEntry
-          ? { baseRevision: pendingEntry.baseRevision, payload: pendingEntry.payload }
-          : ownSlot
-            ? { baseRevision: ownSlot.draftRevision ?? null, payload: memorySlotToPayload(ownSlot) }
-            : null;
-        const resolved = resolveInitialPositionDraft(
-          { revision: openedSeed.revision, payload: openedSeed.payload },
-          local
-        );
-        if (resolved.payload !== openedSeed.payload) applyPayload(resolved.payload);
-        if (ownSlot) {
-          board.setActiveTab(ownSlot.activeTab);
-          board.setFlipped(ownSlot.flipped);
-        } else {
-          board.setFlipped(isBlackToMoveFromFen(resolved.payload.fen));
-        }
-        const opened = { draftId: openedSeed.id, revision: resolved.revision };
-        latestLinkRef.current = opened;
-        setLink(opened);
-        setSaveOnMount(resolved.saveOnMount);
-      });
-    return () => {
-      cancelled = true;
-    };
-    // Once per mount: the opened seed is fixed and the setters are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /** Replace the URL without the unsaved-changes guard taking it for leaving. */
-  const replaceUrl = useCallback(
-    (path: string) => {
-      flushSync(() => setReplacingUrl(true));
-      router.replace(path);
-      setReplacingUrl(false);
-    },
-    [router]
-  );
-
-  // The slot fields on screen, readable from the save callback below (which
-  // is stable, so a plain closure would see the fields of an older render).
-  const currentSlotFieldsRef = useLatestRef(draftFields);
-
-  const handleLinkChange = useCallback(
-    (next: PositionDraftLink) => {
-      latestLinkRef.current = next;
-      setLink(next);
-      // Keep the slot pointing at the draft, so a reload of either step
-      // finds it. A slot of another draft is left alone; an unattached one
-      // is this form's own only when the form did not open a draft.
-      //
-      // The new revision is never written next to the content the slot
-      // already held. That content is what a "Continue" handed to the
-      // preview, possibly several saves ago; reopening the draft takes the
-      // slot as "this device's content, based on `draftRevision`", so an
-      // old content paired with the newest revision would be saved over
-      // the newer server copy without a conflict. The content on screen
-      // goes in with the revision instead. It is the content this save
-      // sent, or, when the author kept typing while the request was in
-      // flight, a later edit of it on this same screen; never an older
-      // one. The later edit is safe to pair with the revision: reopening
-      // saves it on top of that revision, which only this form's own
-      // earlier content occupies, and a save from another device in the
-      // meantime has raised the server's revision, so it still conflicts.
-      // Pairing with exactly the sent content would need the sync hook to
-      // report it, which it does not.
-      const slot = readDraft();
-      if (
-        slot !== null &&
-        (slot.draftId === next.draftId || (slot.draftId === undefined && !openedSeed))
-      ) {
-        writeDraft({
-          ...slot,
-          ...currentSlotFieldsRef.current(),
-          draftId: next.draftId,
-          draftRevision: next.revision,
-        });
-      }
-      if (urlDraftIdRef.current !== next.draftId) {
-        urlDraftIdRef.current = next.draftId;
-        replaceUrl(withDraftParam(FIRST_STEP_PATH, next.draftId));
-      }
-    },
-    [openedSeed, replaceUrl, currentSlotFieldsRef]
-  );
-
-  const sync = usePositionDraftSync({
+  const sync = useAttachedPositionDraftSync<PositionMemoryDraftV1>(attachment, {
     kind: 'memory',
-    // A guest has no drafts. An opened draft waits until its initial content
-    // is settled, so the hook never sees it as a new, unattached form.
-    enabled: draftsEnabled && (!openedSeed || link !== null),
-    link,
-    payload: contentPayload([]),
-    saveOnMount,
+    draftsEnabled,
     firstStepPath: FIRST_STEP_PATH,
-    onLinkChange: handleLinkChange,
+    payload: contentPayload([]),
+    readSlot: readDraft,
+    writeSlot: writeDraft,
+    slotToPayload: memorySlotToPayload,
+    currentSlot: draftFields,
+    applyOpened: ({ payload, changed, ownSlot }) => {
+      if (changed) applyPayload(payload);
+      if (ownSlot) {
+        board.setActiveTab(ownSlot.activeTab);
+        board.setFlipped(ownSlot.flipped);
+      } else {
+        board.setFlipped(isBlackToMoveFromFen(payload.fen));
+      }
+    },
   });
-
-  // Deleting the draft leaves the URL naming a row that no longer exists;
-  // a reload would be a 404. The editor content stays, unattached.
-  const saveBarSync = useMemo<PositionDraftSync>(
-    () => ({
-      ...sync,
-      remove: async () => {
-        const removed = await sync.remove();
-        if (removed) {
-          latestLinkRef.current = null;
-          urlDraftIdRef.current = null;
-          replaceUrl(FIRST_STEP_PATH);
-        }
-        return removed;
-      },
-    }),
-    [sync, replaceUrl]
-  );
 
   const restorePendingNew = (payload: PositionDraftPayload) => {
     applyPayload(payload);
@@ -363,7 +225,7 @@ export function CreatePositionForm({
   // baseline moves with every successful save. Unattached, it means
   // "changed from what the form was seeded with", as before drafts existed.
   const contentDirty = sync.link !== null ? sync.isDirty : fieldsChanged;
-  const isDirty = !submitted && !replacingUrl && contentDirty;
+  const isDirty = !submitted && !attachment.replacingUrl && contentDirty;
 
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
     isDirty: disableUnsavedGuard ? false : isDirty,
@@ -402,12 +264,12 @@ export function CreatePositionForm({
       setContinueBlockedBySave(true);
       return;
     }
-    const attached = latestLinkRef.current;
+    const attached = attachment.currentLink();
 
     const ok = writeDraft({
       version: 1,
       ...draftFields(),
-      ...(attached ? { draftId: attached.draftId, draftRevision: attached.revision } : {}),
+      ...attachment.slotLink(),
     });
     if (!ok) {
       setPending(false);
@@ -449,9 +311,7 @@ export function CreatePositionForm({
           messageFor={submitError.messageFor}
         />
 
-        {draftsEnabled && (
-          <PositionDraftSaveBar sync={saveBarSync} canSave listHref={DRAFTS_LIST_HREF} />
-        )}
+        {draftsEnabled && <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />}
 
         {/*
          * Only `pending` and an unusable fork source disable this. Blocking

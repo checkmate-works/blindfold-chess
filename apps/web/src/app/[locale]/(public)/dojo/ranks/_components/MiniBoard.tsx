@@ -1,51 +1,21 @@
+import { VISUAL_QUADRANT_AXES, type VisualQuadrant } from '@blindfold-chess/features/quadrants';
+
 import { QuadrantGridBoard } from './QuadrantGridBoard';
-
-type Quadrant = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-
-const QUADRANT_CONFIG: Record<
-  Quadrant,
-  { files: string[]; ranks: string[]; fileOffset: number; rankOffset: number }
-> = {
-  'top-left': {
-    files: ['a', 'b', 'c', 'd'],
-    ranks: ['8', '7', '6', '5'],
-    fileOffset: 0,
-    rankOffset: 0,
-  },
-  'top-right': {
-    files: ['e', 'f', 'g', 'h'],
-    ranks: ['8', '7', '6', '5'],
-    fileOffset: 4,
-    rankOffset: 0,
-  },
-  'bottom-left': {
-    files: ['a', 'b', 'c', 'd'],
-    ranks: ['4', '3', '2', '1'],
-    fileOffset: 0,
-    rankOffset: 4,
-  },
-  'bottom-right': {
-    files: ['e', 'f', 'g', 'h'],
-    ranks: ['4', '3', '2', '1'],
-    fileOffset: 4,
-    rankOffset: 4,
-  },
-};
 
 type MiniBoardProps = {
   highlightedSquares?: string[];
-  quadrant?: Quadrant;
+  quadrant?: VisualQuadrant;
 };
 
 export function MiniBoard({ highlightedSquares = [], quadrant = 'top-left' }: MiniBoardProps) {
-  const config = QUADRANT_CONFIG[quadrant];
+  const { files, ranks } = VISUAL_QUADRANT_AXES[quadrant];
 
   return (
     <QuadrantGridBoard
-      files={config.files}
-      ranks={config.ranks}
-      fileOffset={config.fileOffset}
-      rankOffset={config.rankOffset}
+      files={files}
+      ranks={ranks}
+      fileOffset={quadrant.endsWith('right') ? 4 : 0}
+      rankOffset={quadrant.startsWith('bottom') ? 4 : 0}
       highlightedSquares={highlightedSquares}
     />
   );

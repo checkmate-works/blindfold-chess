@@ -9,6 +9,7 @@ import {
 } from '@/lib/db';
 import type { PublicTopicPost, TopicPostRating } from '@/lib/db';
 import { EMPTY_LIKE_META, getLikeMetaMap } from '@/lib/db/like-queries';
+import { MAX_REPLIERS_DISPLAY } from '@/lib/db/reply-meta-queries';
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import type { PostWithReplyMeta, ProfilePostWithReplyMeta, TopicPostWithAuthor } from './shared';
@@ -69,9 +70,6 @@ export async function attachPostMeta(
 
   const uniqueRepliersByPost = groupUniqueRepliers(repliesWithAuthors);
 
-  /** Avatars shown before the "+N" overflow takes over. */
-  const REPLIER_PREVIEW_LIMIT = 3;
-
   return posts.map((post) => {
     const stats = statsMap.get(post.id);
     return {
@@ -79,7 +77,7 @@ export async function attachPostMeta(
       replyMeta: {
         replyCount: stats?.replyCount ?? 0,
         latestReplyAt: stats?.latestReplyAt ?? null,
-        repliers: (uniqueRepliersByPost.get(post.id) ?? []).slice(0, REPLIER_PREVIEW_LIMIT),
+        repliers: (uniqueRepliersByPost.get(post.id) ?? []).slice(0, MAX_REPLIERS_DISPLAY),
         uniqueReplierCount: uniqueRepliersByPost.get(post.id)?.length ?? 0,
       },
       likeMeta: likeMetaMap.get(post.id) ?? EMPTY_LIKE_META,

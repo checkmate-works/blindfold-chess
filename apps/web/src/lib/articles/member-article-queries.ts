@@ -1,9 +1,10 @@
 import type { TiptapJsonContent } from '@/app/admin/articles/_lib/types';
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { articles, db, profiles } from '@/lib/db';
 import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
+import { countRows } from '@/lib/db/list-query';
 import { AUTHOR_PROFILE_COLUMNS, isPresentableProfile } from '@/lib/db/profile-select';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 import { isValidUUID } from '@/lib/validations/uuid';
@@ -62,7 +63,12 @@ function toSummary<T extends { status: string | null }>(row: T): T & { status: s
   return { ...row, status: row.status ?? 'draft' };
 }
 
-function ownMemberArticles(userId: string) {
+/**
+ * Predicate: the articles `userId` wrote as a member. An editorial article
+ * credited to them (`origin` is not `member`) is not theirs to read as a
+ * draft, edit or delete.
+ */
+export function ownMemberArticles(userId: string) {
   return and(eq(articles.authorId, userId), eq(articles.origin, 'member'));
 }
 
@@ -123,11 +129,7 @@ export async function listPublishedMemberArticlesByAuthor(
 
 /** How many publicly visible member articles `authorId` has. */
 export async function countPublishedMemberArticlesByAuthor(authorId: string): Promise<number> {
-  const [row] = await db
-    .select({ value: count() })
-    .from(articles)
-    .where(and(publiclyVisibleMemberArticle(), eq(articles.authorId, authorId)));
-  return Number(row?.value ?? 0);
+  return countRows(articles, and(publiclyVisibleMemberArticle(), eq(articles.authorId, authorId)));
 }
 
 /**

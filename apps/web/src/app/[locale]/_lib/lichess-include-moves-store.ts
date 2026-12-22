@@ -12,6 +12,7 @@
  * server snapshot of `true`, so the server render and the first client
  * render agree and the stored choice is applied right after hydration.
  */
+import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 
 const STORAGE_KEY = 'blindfold-chess-lichess-include-moves';
 
@@ -43,11 +44,8 @@ export function readIncludeMoves(): boolean {
 
 export function writeIncludeMoves(value: boolean): void {
   cached = value;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, value ? '1' : '0');
-  } catch {
-    // Storage unavailable: the cached value still holds the choice for this tab.
-  }
+  // A refused write is ignored: the cached value still holds the choice for this tab.
+  localStorageAdapter.set(STORAGE_KEY, value ? '1' : '0');
   listeners.forEach((listener) => listener());
 }
 

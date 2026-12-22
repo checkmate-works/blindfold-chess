@@ -9,6 +9,7 @@ import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
+import { deletePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
 
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
@@ -640,6 +641,32 @@ describe('CreatePuzzlePositionForm', () => {
         })
       );
       expect(readSlot()).toMatchObject({ fen: OTHER_VALID_FEN, moves: [], notes: [] });
+    });
+
+    it('can save the content as a new draft after the opened one was deleted', async () => {
+      const newId = '33333333-3333-4333-8333-333333333333';
+      vi.mocked(deletePositionDraft).mockResolvedValue({ success: true } as never);
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: newId,
+        revision: 1,
+      } as never);
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+
+      fireEvent.click(screen.getByRole('button', { name: 'deleteDraft' }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'deleteConfirm' }));
+      });
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new'));
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'saveDraft' }));
+      });
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenLastCalledWith(`/practice/puzzle/new?draft=${newId}`)
+      );
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
     });
 
     it('blocks moving on when the fork source is unavailable and says why', async () => {

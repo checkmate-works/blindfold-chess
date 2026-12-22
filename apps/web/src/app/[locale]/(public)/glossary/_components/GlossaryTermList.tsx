@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 // Server Components should use standard Link with explicit locale in href.
 import Link from 'next/link';
 
-import { slugifyTerm } from '@/lib/glossary/slug';
+import { glossaryAnchor, slugifyTerm } from '@/lib/glossary/slug';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -39,7 +39,7 @@ export async function GlossaryTermList({ terms, locale }: Props) {
       {terms.map((term) => (
         <div
           key={term.term}
-          id={term.term.toLowerCase().replace(/\s+/g, '-')}
+          id={glossaryAnchor(term.term)}
           className="bg-card rounded-xl p-4 md:p-6 border border-border"
         >
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 mb-3">
@@ -89,7 +89,7 @@ export async function GlossaryTermList({ terms, locale }: Props) {
               {term.relatedTerms.map((relatedTerm, index) => (
                 <span key={relatedTerm}>
                   <a
-                    href={`#${relatedTerm.toLowerCase().replace(/\s+/g, '-')}`}
+                    href={`#${glossaryAnchor(relatedTerm)}`}
                     className="text-foreground underline hover:opacity-80"
                   >
                     {relatedTerm}

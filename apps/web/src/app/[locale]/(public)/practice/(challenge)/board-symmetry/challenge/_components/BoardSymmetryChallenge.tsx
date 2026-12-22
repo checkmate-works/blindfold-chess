@@ -12,10 +12,10 @@ import {
   AwaitingServerInputLock,
   ChallengeAttemptGate,
 } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
+import { ChallengeRunResultSkeleton } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeRunResultSkeleton';
 import { useChallengeResultSave } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-result-save';
 import { useQuitConfirm } from '@/app/[locale]/(public)/practice/(challenge)/_hooks/use-quit-confirm';
 import { challengeResultUrl } from '@/app/[locale]/(public)/practice/(challenge)/_lib/challenge-result-url';
-import { PracticeResultSkeleton } from '@/app/[locale]/(public)/practice/_components/PracticeResultSkeleton';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { BoardSymmetryPlaySkeleton } from '../../_components/BoardSymmetryPlaySkeleton';
@@ -133,7 +133,7 @@ function BoardSymmetryChallengeSession({ locale, attemptId, remote }: SessionPro
   });
 
   if (isFinished) {
-    return <PracticeResultSkeleton grantsExp showsSignUpBanner showsRecordSection />;
+    return <ChallengeRunResultSkeleton />;
   }
 
   if (!problem) {

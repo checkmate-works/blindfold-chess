@@ -1,3 +1,5 @@
+import type { FenDetailedStats } from '@blindfold-chess/features/fen-practice';
+
 // Simple score stats - for features with just correct/incorrect (coordinate-quiz, legal-moves, etc.)
 export type SimpleScoreStats = {
   correct: number;
@@ -6,13 +8,7 @@ export type SimpleScoreStats = {
 };
 
 // Detailed piece stats - for position-memory/fen with piece-level accuracy
-export type DetailedPieceStats = {
-  correctPieces: number;
-  totalPieces: number;
-  incorrectPieces: number;
-  missingPieces: number;
-  extraPieces: number;
-};
+export type DetailedPieceStats = FenDetailedStats;
 
 // Union type for PracticeComplete
 export type ScoreStats = SimpleScoreStats | DetailedPieceStats;

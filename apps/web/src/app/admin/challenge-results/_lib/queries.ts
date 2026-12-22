@@ -25,6 +25,7 @@ import {
   moderationActions,
   profiles,
 } from '@/lib/db';
+import { byBestScore } from '@/lib/db/best-score-order';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import { countRows } from '@/lib/db/list-query';
 import { getPaginationParams } from '@/lib/pagination';
@@ -136,12 +137,7 @@ function buildWhere(filters: ChallengeResultListFilters): SQL | undefined {
  */
 function buildOrderBy(sort: ChallengeResultSort): SQL[] {
   if (sort === 'score') {
-    return [
-      desc(challengeResults.score),
-      asc(challengeResults.incorrectAnswers),
-      asc(challengeResults.timeTaken),
-      desc(challengeResults.id),
-    ];
+    return [...byBestScore(challengeResults), desc(challengeResults.id)];
   }
   if (sort === 'pace') {
     return [

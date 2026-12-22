@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 
 import { SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { memberName } from "../../lib/member-name";
 import {
   borderRadius,
   fontSize,
@@ -40,7 +41,7 @@ export function sharedGameAuthorName(
   game: Pick<SharedGameSummary, "author">,
 ): string {
   const author = game.author;
-  return author ? author.displayName || author.username : t("leaderboard.you");
+  return author ? memberName(author) : t("leaderboard.you");
 }
 
 type Props = {

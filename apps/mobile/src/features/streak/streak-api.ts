@@ -11,6 +11,7 @@ import { callMobileApi, failureCodeOf } from "../../auth/api-client";
 import { isRecord } from "../../auth/json-guards";
 import {
   readMobileJson,
+  writeMobileJson,
   type MobileReadFailure,
 } from "../../auth/read-mobile-json";
 import { isStreakDisplay, isStreakSettings } from "./streak-guards";
@@ -44,16 +45,12 @@ export async function fetchStreakSettings(): Promise<
 export async function saveStreakSettings(
   update: MobileStreakSettingsUpdate,
 ): Promise<StreakSettings | { error: string }> {
-  const response = await callMobileApi("/streak/settings", {
+  const result = await writeMobileJson("/streak/settings", {
     method: "POST",
     body: update,
   });
-  const failure = await failureCodeOf(response);
-  if (failure !== null || typeof response === "string") {
-    return { error: failure ?? "serverError" };
-  }
-  const body: unknown = await response.json().catch(() => undefined);
-  return isStreakSettings(body) ? body : { error: "serverError" };
+  if ("error" in result) return result;
+  return isStreakSettings(result.body) ? result.body : { error: "serverError" };
 }
 
 /** Registers this device for pushes. Returns null on success, or why not. */

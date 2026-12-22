@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-
-/**
- * The pace of the puzzle's solution replay (`SolutionReplay`), so the app's
- * two move-by-move playbacks feel the same: a beat before the first step,
- * then one move a second.
- */
-export const PLAY_INITIAL_DELAY_MS = 500;
-export const MOVE_INTERVAL_MS = 1000;
+import {
+  REPLAY_INITIAL_DELAY_MS,
+  REPLAY_MOVE_INTERVAL_MS,
+} from "@blindfold-chess/features/common";
 
 /**
  * The shown ply of a finished game's board, with timed playback on top of
@@ -34,7 +30,7 @@ export function useAutoReplay(lastPly: number, initialPly = lastPly) {
         setFirstStep(false);
         setPly((p) => Math.min(p + 1, lastPly));
       },
-      firstStep ? PLAY_INITIAL_DELAY_MS : MOVE_INTERVAL_MS,
+      firstStep ? REPLAY_INITIAL_DELAY_MS : REPLAY_MOVE_INTERVAL_MS,
     );
     return () => clearTimeout(timer);
   }, [playing, ply, lastPly, firstStep]);

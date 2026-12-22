@@ -32,6 +32,7 @@ import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
 import { menuNameOf } from "../features/records/menu-name";
 import { fetchRecordsResults } from "../features/records/records-api";
 import { fontSize, spacing, useTheme } from "../theme";
+import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 
 const ALL = "all";
 /** How near the end, in points, the next page starts loading. */
@@ -78,7 +79,6 @@ export default function RecordsResultsScreen() {
   const [state, setState] = useState<State | null>(null);
   const [failed, setFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   // The filters the shown list belongs to. A response for other filters
   // (a slow page of the previous selection) is dropped.
   const filterId = `${menu ?? ""}:${key ?? ""}`;
@@ -113,6 +113,8 @@ export default function RecordsResultsScreen() {
     },
     [menu, key],
   );
+
+  const pullToRefresh = usePullToRefresh(() => loadPage(1));
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
@@ -223,16 +225,7 @@ export default function RecordsResultsScreen() {
             contentSize.height - layoutMeasurement.height - contentOffset.y;
           if (fromEnd < END_REACHED_DISTANCE) void loadMore();
         }}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await loadPage(1);
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {header}
         {body()}

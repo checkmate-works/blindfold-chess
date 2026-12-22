@@ -3,10 +3,16 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Square } from "@blindfold-chess/types";
 import { fenToPlacements } from "@blindfold-chess/features/chess-core/fen";
 import {
+  type DisplayPieceType,
+  BOARD_LAST_INDEX,
   computeSquareColor,
   squareToFileIndex,
   squareToRankIndex,
 } from "@blindfold-chess/features/common";
+import {
+  getVisualQuadrant,
+  type VisualQuadrant,
+} from "@blindfold-chess/features/quadrants";
 import {
   A_FILE_ANTI_DIAGONALS,
   A_FILE_DIAGONALS,
@@ -28,12 +34,7 @@ import { GUIDE_COLORS, GuideBoard } from "./GuideBoard";
 import { pieceReach, squaresBetween, tableArrow } from "./geometry";
 import { MoveLineReplay } from "./MoveLineReplay";
 import { PatternTable } from "./PatternTable";
-import {
-  QuadrantGrid,
-  gridArrow,
-  isGuideQuadrant,
-  type GuideQuadrant,
-} from "./QuadrantGrid";
+import { QuadrantGrid, gridArrow, isGuideQuadrant } from "./QuadrantGrid";
 
 type AidProps = GuideVisualAidRef["props"];
 type Renderer = (props: AidProps, content: GuideLocaleContent) => ReactNode;
@@ -100,7 +101,7 @@ function ArrowsBoard({ pairs }: { pairs: readonly DiagonalPair[] }) {
   return <GuideBoard arrows={pairs.map((p) => tableArrow(p.start, p.end))} />;
 }
 
-function MovementBoard({ piece }: { piece: "k" | "n" | "b" | "r" | "q" }) {
+function MovementBoard({ piece }: { piece: DisplayPieceType }) {
   return (
     <GuideBoard
       pieces={[{ square: "d4", type: piece, color: "w" }]}
@@ -120,18 +121,18 @@ const ALL_ANCHORS = ["8", "5", "4", "1"].flatMap((rank) =>
 );
 
 /** The web's quadrant tints (blue / emerald / amber / rose at 20%). */
-const QUADRANT_TINTS: Record<GuideQuadrant, string> = {
+const QUADRANT_TINTS: Record<VisualQuadrant, string> = {
   "top-left": withAlpha(GUIDE_COLORS.blue, 0.2),
   "top-right": withAlpha(GUIDE_COLORS.emerald, 0.2),
   "bottom-left": withAlpha(GUIDE_COLORS.amber, 0.2),
   "bottom-right": withAlpha(GUIDE_COLORS.rose, 0.2),
 };
 
-function quadrantOf(square: Square): GuideQuadrant {
-  const left = squareToFileIndex(square) < 4;
-  const top = squareToRankIndex(square) > 3;
-  if (top) return left ? "top-left" : "top-right";
-  return left ? "bottom-left" : "bottom-right";
+function quadrantOf(square: Square): VisualQuadrant {
+  return getVisualQuadrant(
+    squareToFileIndex(square),
+    BOARD_LAST_INDEX - squareToRankIndex(square),
+  );
 }
 
 /** Every quarter in its tint, split by two lines through the centre. */
@@ -198,7 +199,7 @@ function Formula({ latex }: { latex: string }) {
   return <MarkdownView source={`$$\n${latex}\n$$`} />;
 }
 
-function quadrantProp(props: AidProps): GuideQuadrant {
+function quadrantProp(props: AidProps): VisualQuadrant {
   return isGuideQuadrant(props.quadrant) ? props.quadrant : "top-left";
 }
 

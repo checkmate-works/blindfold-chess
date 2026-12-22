@@ -9,6 +9,7 @@ import { getOptionalUser } from '@/lib/auth';
 import { getExpInfoBySource } from '@/lib/db/get-exp-info-by-source';
 import type { ScoreComparison } from '@/lib/db/score-comparison';
 import { getScoreComparison } from '@/lib/db/score-comparison';
+import { captureError } from '@/lib/sentry/capture-error';
 
 import type {
   LeaderboardModule,
@@ -89,7 +90,7 @@ type AuthSlot = {
 };
 
 /**
- * History lookup is best-effort: a failed read logs and falls back to an
+ * History lookup is best-effort: a failed read is reported and falls back to an
  * empty comparison, so a signed-in player still gets the card (with dashes)
  * rather than a placeholder that collapses into nothing — which would be the
  * layout shift all of this exists to prevent.
@@ -103,7 +104,7 @@ async function fetchComparisonOrEmpty(
   try {
     return await getScoreComparison(userId, menuType, leaderboardKey, grant);
   } catch (error) {
-    console.error('Failed to load score comparison for the result page:', error);
+    captureError(error, 'Failed to load score comparison for the result page');
     return { current: undefined, previousBest: undefined, previousLast: undefined };
   }
 }

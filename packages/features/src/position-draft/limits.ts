@@ -19,8 +19,9 @@ export const POSITION_TITLE_MAX_LENGTH = 255;
 export const POSITION_DESCRIPTION_MAX_LENGTH = 5000;
 
 /**
- * Longest FEN string kept in a draft. A legal FEN is under 100 characters;
- * the bound only stops a draft from carrying arbitrary text in this field.
+ * Longest FEN string taken from a client: in a draft, as an exam answer or in
+ * a session's URL. A legal FEN is under 100 characters; the bound only stops
+ * arbitrary text from being stored or parsed as one.
  */
 export const POSITION_FEN_MAX_LENGTH = 100;
 

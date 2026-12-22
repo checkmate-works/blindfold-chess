@@ -8,6 +8,10 @@ import {
   replayMoves,
 } from "@blindfold-chess/features/chess-core";
 import {
+  REPLAY_INITIAL_DELAY_MS,
+  REPLAY_MOVE_INTERVAL_MS,
+} from "@blindfold-chess/features/common";
+import {
   buildSolutionPairs,
   type PuzzleSolutionMove,
 } from "@blindfold-chess/features/puzzle";
@@ -26,10 +30,6 @@ import {
   MoveTableHeader,
   useMoveNumberColumnWidth,
 } from "./AttemptHistoryPanel";
-
-/** The web's replay pace: a beat before the first move, then one a second. */
-const PLAY_INITIAL_DELAY_MS = 500;
-const MOVE_INTERVAL_MS = 1000;
 
 /**
  * The web's `PuzzleSolutionReplay`: the puzzle's position under a play
@@ -74,7 +74,7 @@ export function SolutionReplay({
     }
     const timer = setTimeout(
       () => setStep((s) => s + 1),
-      step === 0 ? PLAY_INITIAL_DELAY_MS : MOVE_INTERVAL_MS,
+      step === 0 ? REPLAY_INITIAL_DELAY_MS : REPLAY_MOVE_INTERVAL_MS,
     );
     return () => clearTimeout(timer);
   }, [playing, step, positions.length]);

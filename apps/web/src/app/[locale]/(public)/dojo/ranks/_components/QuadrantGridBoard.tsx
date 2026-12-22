@@ -13,8 +13,8 @@ import { Skeleton } from '@/app/[locale]/_components/Skeleton';
 import { useBoardTheme } from './useBoardTheme';
 
 type QuadrantGridBoardProps = {
-  files: string[];
-  ranks: string[];
+  files: readonly string[];
+  ranks: readonly string[];
   fileOffset: number;
   rankOffset: number;
   highlightedSquares?: string[];

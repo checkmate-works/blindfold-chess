@@ -68,7 +68,6 @@ function row(overrides: Partial<AnnouncementCommentRow> = {}): AnnouncementComme
     id: 'c1',
     userId: 'author-id',
     parentId: null,
-    rootPostId: null,
     content: 'Nice change',
     createdAt: at(0),
     updatedAt: at(0),
@@ -150,11 +149,10 @@ describe('toMobileAnnouncementComments', () => {
   it('drops a reply, and the replies under it, when its parent is not shown', () => {
     const rows = [
       row({ id: 'top', banned: true }),
-      row({ id: 'reply', parentId: 'top', rootPostId: 'top', createdAt: at(1), updatedAt: at(1) }),
+      row({ id: 'reply', parentId: 'top', createdAt: at(1), updatedAt: at(1) }),
       row({
         id: 'nested',
         parentId: 'reply',
-        rootPostId: 'top',
         createdAt: at(2),
         updatedAt: at(2),
       }),
@@ -166,18 +164,16 @@ describe('toMobileAnnouncementComments', () => {
   it('drops the subtree under a hidden reply but keeps its siblings', () => {
     const rows = [
       row({ id: 'top' }),
-      row({ id: 'hidden', parentId: 'top', rootPostId: 'top', createdAt: at(1), updatedAt: at(1) }),
+      row({ id: 'hidden', parentId: 'top', createdAt: at(1), updatedAt: at(1) }),
       row({
         id: 'under',
         parentId: 'hidden',
-        rootPostId: 'top',
         createdAt: at(2),
         updatedAt: at(2),
       }),
       row({
         id: 'sibling',
         parentId: 'top',
-        rootPostId: 'top',
         createdAt: at(3),
         updatedAt: at(3),
       }),
@@ -190,19 +186,18 @@ describe('toMobileAnnouncementComments', () => {
   });
 
   it('drops a reply whose parent is not among the rows read (deleted, unchecked or too old)', () => {
-    const orphan = row({ id: 'reply', parentId: 'gone', rootPostId: 'gone' });
+    const orphan = row({ id: 'reply', parentId: 'gone' });
 
     expect(toMobileAnnouncementComments([orphan], VIEWER, [], [])).toEqual([]);
   });
 
-  it('threads a reply under its root comment, falling back to its parent', () => {
+  it('threads a reply under the top-level comment above it, however deep it is', () => {
     const rows = [
       row({ id: 'top' }),
-      row({ id: 'direct', parentId: 'top', rootPostId: null, createdAt: at(1), updatedAt: at(1) }),
+      row({ id: 'direct', parentId: 'top', createdAt: at(1), updatedAt: at(1) }),
       row({
         id: 'nested',
         parentId: 'direct',
-        rootPostId: 'top',
         createdAt: at(2),
         updatedAt: at(2),
       }),
@@ -234,10 +229,10 @@ describe('toMobileAnnouncementComments', () => {
   it('orders top-level comments oldest first, each followed by its replies oldest first', () => {
     // Handed over newest first, as the query reads them.
     const rows = [
-      row({ id: 'b-reply-2', parentId: 'b', rootPostId: 'b', createdAt: at(6), updatedAt: at(6) }),
-      row({ id: 'a-reply-2', parentId: 'a', rootPostId: 'a', createdAt: at(5), updatedAt: at(5) }),
-      row({ id: 'b-reply-1', parentId: 'b', rootPostId: 'b', createdAt: at(4), updatedAt: at(4) }),
-      row({ id: 'a-reply-1', parentId: 'a', rootPostId: 'a', createdAt: at(3), updatedAt: at(3) }),
+      row({ id: 'b-reply-2', parentId: 'b', createdAt: at(6), updatedAt: at(6) }),
+      row({ id: 'a-reply-2', parentId: 'a', createdAt: at(5), updatedAt: at(5) }),
+      row({ id: 'b-reply-1', parentId: 'b', createdAt: at(4), updatedAt: at(4) }),
+      row({ id: 'a-reply-1', parentId: 'a', createdAt: at(3), updatedAt: at(3) }),
       row({ id: 'b', createdAt: at(2), updatedAt: at(2) }),
       row({ id: 'a', createdAt: at(1), updatedAt: at(1) }),
     ];

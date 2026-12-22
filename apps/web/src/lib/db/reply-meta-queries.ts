@@ -58,7 +58,8 @@ export const EMPTY_REPLY_META: ReplyMeta = {
   uniqueReplierCount: 0,
 };
 
-const MAX_REPLIERS_DISPLAY = 3;
+/** Replier avatars shown before the "+N" overflow takes over. */
+export const MAX_REPLIERS_DISPLAY = 3;
 
 /** The per-group aggregate half of a reply-meta lookup, keyed by the caller. */
 type ReplyMetaStatsRow = {

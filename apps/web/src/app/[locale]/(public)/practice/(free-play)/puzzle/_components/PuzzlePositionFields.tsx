@@ -1,13 +1,9 @@
 'use client';
 
-import { type ReactNode, useCallback } from 'react';
+import type { ReactNode } from 'react';
 
 import { Button, FormActionFooter } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import {
-  POSITION_DESCRIPTION_MAX_LENGTH,
-  POSITION_TITLE_MAX_LENGTH,
-} from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -99,20 +95,6 @@ export function PuzzlePositionFields({
   const t = useTranslations('practice.puzzle.create');
   const boardLabels = useEditableBoardLabels('practice.puzzle');
 
-  // Text past the stored limits could never be saved: a draft save refuses
-  // the whole payload, so one over-long paste would stop autosave for
-  // everything else. The shared field body has no length props of its own,
-  // so the limit is applied to each change here, which is what a native
-  // `maxLength` does to typing and pasting alike.
-  const handleTitleChange = useCallback(
-    (value: string) => onTitleChange(value.slice(0, POSITION_TITLE_MAX_LENGTH)),
-    [onTitleChange]
-  );
-  const handleDescriptionChange = useCallback(
-    (value: string) => onDescriptionChange(value.slice(0, POSITION_DESCRIPTION_MAX_LENGTH)),
-    [onDescriptionChange]
-  );
-
   return (
     <PositionEditorFields
       t={t}
@@ -120,9 +102,9 @@ export function PuzzlePositionFields({
       boardLabels={boardLabels}
       tags={tags}
       title={title}
-      onTitleChange={handleTitleChange}
+      onTitleChange={onTitleChange}
       description={description}
-      onDescriptionChange={handleDescriptionChange}
+      onDescriptionChange={onDescriptionChange}
       pending={pending}
       availableThemes={availableThemes}
       availableChunks={availableChunks}

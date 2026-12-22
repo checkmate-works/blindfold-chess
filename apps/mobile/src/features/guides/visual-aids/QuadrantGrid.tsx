@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { computeSquareColor } from "@blindfold-chess/features/common";
+import {
+  VISUAL_QUADRANT_AXES,
+  type VisualQuadrant,
+} from "@blindfold-chess/features/quadrants";
 import type { Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
@@ -14,21 +18,8 @@ import {
   type GuideArrow,
 } from "./GuideBoard";
 
-export type GuideQuadrant =
-  "top-left" | "top-right" | "bottom-left" | "bottom-right";
-
-const QUADRANT_SQUARES: Record<
-  GuideQuadrant,
-  { files: readonly string[]; ranks: readonly string[] }
-> = {
-  "top-left": { files: ["a", "b", "c", "d"], ranks: ["8", "7", "6", "5"] },
-  "top-right": { files: ["e", "f", "g", "h"], ranks: ["8", "7", "6", "5"] },
-  "bottom-left": { files: ["a", "b", "c", "d"], ranks: ["4", "3", "2", "1"] },
-  "bottom-right": { files: ["e", "f", "g", "h"], ranks: ["4", "3", "2", "1"] },
-};
-
-export function isGuideQuadrant(value: unknown): value is GuideQuadrant {
-  return typeof value === "string" && value in QUADRANT_SQUARES;
+export function isGuideQuadrant(value: unknown): value is VisualQuadrant {
+  return typeof value === "string" && value in VISUAL_QUADRANT_AXES;
 }
 
 /**
@@ -44,13 +35,13 @@ export function QuadrantGrid({
   highlighted = [],
   arrows = [],
 }: {
-  quadrant?: GuideQuadrant;
+  quadrant?: VisualQuadrant;
   highlighted?: readonly string[];
   arrows?: readonly GuideArrow[];
 }) {
   const { preferences } = useGamePreferences();
   const theme = boardThemeColors[preferences.boardTheme];
-  const { files, ranks } = QUADRANT_SQUARES[quadrant];
+  const { files, ranks } = VISUAL_QUADRANT_AXES[quadrant];
   // The arrows' SVG needs a size in points, known after the first layout.
   const [size, setSize] = useState(0);
 

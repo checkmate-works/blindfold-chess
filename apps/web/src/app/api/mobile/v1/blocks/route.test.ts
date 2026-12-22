@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { userHasProfile } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
 /**
@@ -48,10 +49,7 @@ vi.mock('@/lib/db', async () => {
 vi.mock('@/lib/mobile-api/auth');
 vi.mock('@/lib/security/rate-limit', () => ({ RATE_LIMITS: { toggleBlock: { action: 'block' } } }));
 
-const userHasProfile = vi.fn();
-vi.mock('@/lib/auth', () => ({
-  userHasProfile: (...args: unknown[]) => userHasProfile(...args),
-}));
+vi.mock('@/lib/auth');
 
 const logActivityEvent = vi.fn();
 vi.mock('@/lib/users/activity-log', () => ({

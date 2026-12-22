@@ -2,10 +2,11 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  MOVE_INTERVAL_MS,
-  PLAY_INITIAL_DELAY_MS,
-  useAutoReplay,
-} from "./useAutoReplay";
+  REPLAY_INITIAL_DELAY_MS,
+  REPLAY_MOVE_INTERVAL_MS,
+} from "@blindfold-chess/features/common";
+
+import { useAutoReplay } from "./useAutoReplay";
 
 describe("useAutoReplay", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -23,9 +24,9 @@ describe("useAutoReplay", () => {
     expect(result.current.ply).toBe(0);
     expect(result.current.playing).toBe(true);
 
-    act(() => vi.advanceTimersByTime(PLAY_INITIAL_DELAY_MS));
+    act(() => vi.advanceTimersByTime(REPLAY_INITIAL_DELAY_MS));
     expect(result.current.ply).toBe(1);
-    act(() => vi.advanceTimersByTime(MOVE_INTERVAL_MS));
+    act(() => vi.advanceTimersByTime(REPLAY_MOVE_INTERVAL_MS));
     expect(result.current.ply).toBe(2);
     expect(result.current.playing).toBe(false);
   });
@@ -34,23 +35,23 @@ describe("useAutoReplay", () => {
     const { result } = renderHook(() => useAutoReplay(3));
     act(() => result.current.goTo(1));
     act(() => result.current.togglePlay());
-    act(() => vi.advanceTimersByTime(PLAY_INITIAL_DELAY_MS));
+    act(() => vi.advanceTimersByTime(REPLAY_INITIAL_DELAY_MS));
     expect(result.current.ply).toBe(2);
   });
 
   it("pauses on toggle and on a manual step", () => {
     const { result } = renderHook(() => useAutoReplay(5));
     act(() => result.current.togglePlay());
-    act(() => vi.advanceTimersByTime(PLAY_INITIAL_DELAY_MS));
+    act(() => vi.advanceTimersByTime(REPLAY_INITIAL_DELAY_MS));
     act(() => result.current.togglePlay());
     expect(result.current.playing).toBe(false);
-    act(() => vi.advanceTimersByTime(MOVE_INTERVAL_MS * 3));
+    act(() => vi.advanceTimersByTime(REPLAY_MOVE_INTERVAL_MS * 3));
     expect(result.current.ply).toBe(1);
 
     act(() => result.current.togglePlay());
     act(() => result.current.goTo(4));
     expect(result.current.playing).toBe(false);
-    act(() => vi.advanceTimersByTime(MOVE_INTERVAL_MS * 3));
+    act(() => vi.advanceTimersByTime(REPLAY_MOVE_INTERVAL_MS * 3));
     expect(result.current.ply).toBe(4);
   });
 

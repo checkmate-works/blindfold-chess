@@ -4,8 +4,7 @@ import {
   fenToBoardFlat,
   squareToBoardIndex,
 } from "@blindfold-chess/features/chess-core/fen";
-import { isLightSquare } from "@blindfold-chess/features/common";
-import { DISPLAY_RANKS, FILES } from "@blindfold-chess/types";
+import { boardAxes, isLightSquare } from "@blindfold-chess/features/common";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
@@ -73,8 +72,7 @@ export function FenBoard({
 
   // a8-first, rank by rank — the order DISPLAY_RANKS × FILES walks.
   const pieces = useMemo(() => fenToBoardFlat(fen), [fen]);
-  const ranks = flipped ? [...DISPLAY_RANKS].reverse() : DISPLAY_RANKS;
-  const files = flipped ? [...FILES].reverse() : FILES;
+  const { files, ranks } = boardAxes(flipped);
 
   return (
     <View style={[styles.container, { width: boardSize, height: boardSize }]}>

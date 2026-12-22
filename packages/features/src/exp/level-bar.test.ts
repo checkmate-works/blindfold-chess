@@ -1,7 +1,6 @@
-import { getExpForLevel } from "@blindfold-chess/features/exp";
 import { describe, expect, it } from "vitest";
 
-import { levelBarOf } from "./level-progress";
+import { getExpForLevel, levelBarOf } from "./level";
 
 describe("levelBarOf", () => {
   it("starts a new account at level 0 with an empty bar", () => {

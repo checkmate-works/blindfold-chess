@@ -25,6 +25,7 @@ import {
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../theme";
+import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads: about a screenful. */
 const LIST_SKELETON_ROWS = 6;
@@ -75,11 +76,12 @@ export default function NotificationsScreen() {
   const language = i18n.language;
   const [list, setList] = useState<NotificationPage | "failed" | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   const loadFirst = useCallback(async () => {
     setList(await fetchNotificationPage(1, language));
   }, [language]);
+
+  const pullToRefresh = usePullToRefresh(loadFirst);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the first read, as the announcement list makes it
@@ -202,16 +204,7 @@ export default function NotificationsScreen() {
       />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true);
-              await loadFirst();
-              setRefreshing(false);
-            }}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {list === null ? (
           <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />

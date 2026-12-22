@@ -14,7 +14,6 @@ import {
   inArray,
   isNotNull,
   isNull,
-  notInArray,
   or,
   sql,
 } from 'drizzle-orm';
@@ -35,6 +34,7 @@ import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
 import { gameCommentShownOnItsOwnSql } from './game-comments';
+import { nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { shownToViewerSql } from './shared-games';
 
@@ -138,17 +138,6 @@ function commentKind(): SQL {
   ) as SQL;
 }
 
-/** The actor can be named and is in no block relationship with the viewer. */
-function nameableActor(blockedIds: readonly string[]): SQL {
-  return and(
-    // The actor's profile is joined through `presentableProfileJoinOn`, so a
-    // private or deleted actor has no username here.
-    isNotNull(profiles.username),
-    isNull(profiles.bannedAt),
-    blockedIds.length > 0 ? notInArray(notifications.actorId, [...blockedIds]) : undefined
-  ) as SQL;
-}
-
 /**
  * The notified comment's row in the `game` kinds' subquery. Aliased so that
  * the subqueries inside it, which read `game_comments` and `profiles` under
@@ -228,14 +217,14 @@ function gameLikeKind(userId: string, blockedIds: readonly string[]): SQL {
 
 function gameKinds(userId: string, blockedIds: readonly string[]): SQL {
   return and(
-    nameableActor(blockedIds),
+    nameableMemberSql(notifications.actorId, blockedIds),
     or(gameCommentKind(userId, blockedIds), gameLikeKind(userId, blockedIds))
   ) as SQL;
 }
 
 function memberKinds(blockedIds: readonly string[]): SQL {
   return and(
-    nameableActor(blockedIds),
+    nameableMemberSql(notifications.actorId, blockedIds),
     or(
       eq(notifications.type, 'follow'),
       and(eq(notifications.type, 'like'), eq(notifications.targetType, MEMBER_JOINED_LIKE_TARGET)),

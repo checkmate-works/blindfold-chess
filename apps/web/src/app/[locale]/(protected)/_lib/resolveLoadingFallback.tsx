@@ -1,3 +1,5 @@
+import { localeFromPathname } from '@/i18n/locale-from-pathname';
+
 import { MypageLoadingFallback } from '../_components/MypageLoadingFallback';
 import { MypageDashboardLoadingFallback } from '../mypage/(confirmed)/_components/MypageDashboardLoadingFallback';
 import { ChallengesLoadingFallback } from '../mypage/(confirmed)/challenges/_components/ChallengesLoadingFallback';
@@ -31,14 +33,10 @@ export function resolveLoadingFallback(pathname: string) {
     return <ChallengesLoadingFallback />;
   }
   if (pathname.includes('/mypage/notifications')) {
-    // pathname is `/${locale}/mypage/notifications` — the locale segment is
-    // always present and known synchronously, no await needed.
-    const locale = pathname.split('/')[1] ?? 'en';
-    return <NotificationsLoadingFallback locale={locale} />;
+    return <NotificationsLoadingFallback locale={localeFromPathname(pathname)} />;
   }
   if (pathname.includes('/mypage/drafts')) {
-    const locale = pathname.split('/')[1] ?? 'en';
-    return <DraftsLoadingFallback locale={locale} />;
+    return <DraftsLoadingFallback locale={localeFromPathname(pathname)} />;
   }
   // Dashboard top exactly (`/<locale>/mypage`), not its sub-routes.
   if (/\/mypage\/?$/.test(pathname)) {

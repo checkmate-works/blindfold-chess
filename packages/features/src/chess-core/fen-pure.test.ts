@@ -351,11 +351,9 @@ describe("validateFenFormat", () => {
     expect(validateFenFormat("8/8/8/8/8/8/8/K16 w")).toBe(false);
   });
 
-  // Fields are split on single spaces, so a doubled space leaves an empty
-  // turn field and a tab glues the turn onto the last rank.
-  it("rejects a turn separated by anything but a single space", () => {
-    expect(validateFenFormat(`${BOARD}  w`)).toBe(false);
-    expect(validateFenFormat(`${BOARD}\tw`)).toBe(false);
+  it("accepts a turn separated by any run of whitespace", () => {
+    expect(validateFenFormat(`${BOARD}  w`)).toBe(true);
+    expect(validateFenFormat(`${BOARD}\tw`)).toBe(true);
   });
 
   it("does not look past the turn field", () => {

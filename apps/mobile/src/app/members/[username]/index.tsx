@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,9 +9,11 @@ import {
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
+import { MoreButton } from "../../../components/MoreButton";
 import { BeltBadge } from "../../../features/dojo/BeltBadge";
 import {
   countryFlag,
@@ -33,6 +33,7 @@ import {
   type SharedGamesState,
 } from "../../../features/shared-games/use-shared-games";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
+import { memberName } from "../../../lib/member-name";
 import {
   borderRadius,
   fontSize,
@@ -91,8 +92,7 @@ export default function MemberProfileScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const mayMeetMembers =
-    auth.status === "signedIn" && typeof auth.account?.username === "string";
+  const mayMeetMembers = hasUsername(auth);
   const { state } = useFetchedRecord(
     `${username ?? ""}\n${mayMeetMembers ? "member" : "guest"}`,
     () =>
@@ -119,7 +119,7 @@ export default function MemberProfileScreen() {
         ? t("memberProfile.loadFailed")
         : profile && !unblocked
           ? t("memberProfile.blocked", {
-              name: profile.displayName || profile.username,
+              name: memberName(profile),
             })
           : state === "notFound" || gone
             ? t("memberProfile.notFound")
@@ -170,7 +170,7 @@ function ProfileBody({
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const name = profile.displayName || profile.username;
+  const name = memberName(profile);
   const flag = profile.country ? countryFlag(profile.country) : null;
 
   return (
@@ -200,24 +200,13 @@ function ProfileBody({
           </Text>
         </View>
         {profile.self ? (
-          <View style={styles.actions} />
+          <View style={styles.actionsSpace} />
         ) : (
-          <Pressable
+          <MoreButton
             onPress={() => onActions({ userId: profile.userId, name })}
-            accessibilityRole="button"
             accessibilityLabel={t("leaderboard.actionsFor", { name })}
             testID="member-profile-actions"
-            style={({ pressed }) => [
-              styles.actions,
-              { backgroundColor: pressed ? colors.muted : "transparent" },
-            ]}
-          >
-            <Ionicons
-              name="ellipsis-horizontal"
-              size={20}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
+          />
         )}
       </View>
 
@@ -312,12 +301,10 @@ const styles = StyleSheet.create({
   username: {
     fontSize: fontSize.sm,
   },
-  actions: {
+  /** The room the "⋯" takes, kept on a row that has none. */
+  actionsSpace: {
     width: touchTarget.actionSize,
     height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
   section: {
     marginTop: spacing.lg,

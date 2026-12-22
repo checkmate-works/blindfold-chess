@@ -12,6 +12,7 @@ import {
   type BoardPiece,
 } from "@blindfold-chess/features/chess-core";
 import {
+  boardAxes,
   DISPLAY_RANKS,
   FILES,
   flipIndex,
@@ -391,8 +392,7 @@ export function ChessBoard({
     return board;
   }, [board, flipped]);
 
-  const displayFiles = flipped ? FILES.slice().reverse() : FILES;
-  const displayRanks = flipped ? RANKS.slice().reverse() : RANKS;
+  const { files: displayFiles, ranks: displayRanks } = boardAxes(flipped);
 
   const pieceSize = squareSize * 0.8;
 

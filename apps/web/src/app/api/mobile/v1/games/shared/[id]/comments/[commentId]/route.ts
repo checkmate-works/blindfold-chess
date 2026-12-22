@@ -14,7 +14,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -45,11 +45,8 @@ export async function PATCH(request: Request, { params }: Params) {
     const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.editGameComment });
     if (!auth.ok) return auth.response;
 
-    const body = await readJsonBody(request);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return mobileError('invalid_input', 400);
-    }
-    const fields = body as Partial<Record<keyof MobileGameCommentEditRequest, unknown>>;
+    const fields = await readJsonObject<keyof MobileGameCommentEditRequest>(request);
+    if (!fields) return mobileError('invalid_input', 400);
 
     const { id, commentId } = await params;
     if (!UUID_RE.test(id) || !UUID_RE.test(commentId)) return mobileError('notFound', 404);

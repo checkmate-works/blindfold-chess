@@ -29,6 +29,7 @@ import postgres from 'postgres';
 
 import { ARTICLES_CACHE_TAG, DAILY_PUZZLE_CACHE_TAG } from '../src/lib/cache-tags';
 import { LOCAL_DATABASE_URL, LOCAL_SUPABASE_URL } from '../src/lib/local-supabase';
+import { migrationDatabaseUrl } from '../src/lib/migration-database-url';
 import { reseedArticles } from './dev-seed/articles';
 import { reseedChallenges } from './dev-seed/challenges';
 import { reseedChunks } from './dev-seed/chunks';
@@ -43,11 +44,7 @@ import { SEED_PASSWORD, SEED_USERS, ensureSeedUser } from './dev-seed/users';
 
 dotenv.config({ path: ['.env.local', '.env'] });
 
-const dbUrl =
-  process.env.POSTGRES_URL_NON_POOLING ||
-  process.env.POSTGRES_URL ||
-  process.env.DATABASE_URL ||
-  LOCAL_DATABASE_URL;
+const dbUrl = migrationDatabaseUrl() || LOCAL_DATABASE_URL;
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? LOCAL_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

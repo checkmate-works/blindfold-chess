@@ -1605,6 +1605,7 @@
   "challenge": {
     "startFailed": "Could not start a recorded challenge. Check your connection and try again.",
     "startRateLimited": "Too many challenges started. Please wait a little and try again.",
+    "startSessionExpired": "Your sign-in could not be confirmed, so this challenge would not be recorded. Try again, or sign in again if this keeps happening.",
     "retry": "Try again",
     "signInBenefit": "Record your scores on the leaderboard.",
     "record": {

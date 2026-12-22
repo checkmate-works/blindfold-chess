@@ -1,7 +1,6 @@
 import type { NextResponse } from 'next/server';
 
-import { userHasProfile } from '@/lib/auth';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import { findMobileMemberId } from '@/lib/mobile-api/member-profile';
 import {
   mobileError,
@@ -38,9 +37,8 @@ export function GET(
   { params }: { params: Promise<{ username: string }> }
 ): Promise<NextResponse> {
   return withMobileErrors('members/[username]/games', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const { username } = await params;
     const memberId = await findMobileMemberId(auth.user.id, username);

@@ -17,6 +17,7 @@ import {
   castlingRightSatisfied,
   fenToBoardFlat,
 } from "./fen-pure";
+import { splitFenFields } from "./split-fen-fields";
 
 /** Which of the four castling rights are set, keyed as a FEN spells them. */
 export type CastlingRights = Record<CastlingRight, boolean>;
@@ -45,30 +46,20 @@ export type FenFields = {
 };
 
 /**
- * Splits `fen` into its leading fields after collapsing any run of whitespace
- * and trimming both ends.
- *
- * The FENs read here are not produced by this app's own serializer: they come
- * from a URL parameter users copy, edit and paste, from the `[FEN "..."]`
- * header of a pasted PGN, or from a text field. Those routinely carry
- * leading/trailing whitespace or doubled spaces between fields. A bare
- * `split(' ')` turns a doubled space into an empty field, so every later field
- * shifts by one and, for example, the castling rights get read as the side to
- * move. Whitespace is therefore normalized before splitting, and every reader
- * goes through this one function instead of restating the split.
+ * Reads the leading fields of a FEN the user typed or pasted (a text field, a
+ * URL parameter, the `[FEN "..."]` header of a pasted PGN), whatever its
+ * spacing.
  *
  * This deliberately does not validate the position: placement, castling and
  * en-passant are passed through as strings for the callers' own validation.
  * Only the side to move is narrowed, because the forms act on it directly.
  *
- * @returns `null` when nothing is left after normalization (empty or
- *   whitespace-only input); otherwise the fields that are present.
+ * @returns `null` for an empty or whitespace-only input; otherwise the fields
+ *   that are present.
  */
 export function parseFenFields(fen: string): FenFields | null {
-  const trimmed = fen.trim();
-  if (trimmed === "") return null;
-
-  const [placement, side, castling, enPassant] = trimmed.split(/\s+/);
+  const [placement, side, castling, enPassant] = splitFenFields(fen);
+  if (placement === "") return null;
 
   return {
     placement,
@@ -104,7 +95,7 @@ export function buildFenFromParts(
   castling: CastlingRights,
   enPassant: string,
 ): string {
-  const boardPart = boardFen.split(" ")[0];
+  const boardPart = splitFenFields(boardFen)[0];
   let castlingStr = "";
   if (castling.K) castlingStr += "K";
   if (castling.Q) castlingStr += "Q";
