@@ -183,10 +183,8 @@ export const topicPosts = pgTable(
      *
      * The names are the classifier's output, not the member's writing, but
      * they are a judgement about a member: they stay in the database, out of
-     * notifications, emails and Sentry, and are never sent to visitors.
-     * The public topic pages select whole rows and pass them to Client
-     * Components, so until they leave this column out the job stores `null`
-     * for a flagged post too (`check-unchecked-post-texts.ts`).
+     * notifications, emails and Sentry, and are never sent to visitors
+     * ({@link PUBLIC_TOPIC_POST_COLUMNS} leaves them out).
      */
     contentCheckCategories: text('content_check_categories').array(),
     /**
@@ -255,6 +253,53 @@ export const topicPosts = pgTable(
 
 export type TopicPost = typeof topicPosts.$inferSelect;
 export type NewTopicPost = typeof topicPosts.$inferInsert;
+
+/**
+ * The `topic_posts` columns a public page may read: every column but the text
+ * check's own (`content_check_*`). A query whose posts are shown to visitors
+ * selects these, never the whole table.
+ *
+ * @design The check's columns never reach a visitor
+ * The public pages hand each post they read to Client Components, and
+ * everything handed over is serialized into the page's payload, where any
+ * visitor can read it whether or not it is drawn. The verdict and the
+ * categories are a classifier's judgement about a member's writing, kept for
+ * the moderators, who are the ones to decide whether it is right; sending
+ * them along would publish that judgement beside the post.
+ *
+ * The columns are listed one by one rather than taken from the table minus
+ * the check's, so a column added to `topic_posts` later stays private until
+ * someone decides here that visitors may have it.
+ */
+export const PUBLIC_TOPIC_POST_COLUMNS = {
+  id: topicPosts.id,
+  userId: topicPosts.userId,
+  topicType: topicPosts.topicType,
+  topicKey: topicPosts.topicKey,
+  parentId: topicPosts.parentId,
+  rootPostId: topicPosts.rootPostId,
+  content: topicPosts.content,
+  replyPermission: topicPosts.replyPermission,
+  isSpoiler: topicPosts.isSpoiler,
+  imageAttachmentCount: topicPosts.imageAttachmentCount,
+  createdAt: topicPosts.createdAt,
+  updatedAt: topicPosts.updatedAt,
+  deletedAt: topicPosts.deletedAt,
+} as const;
+
+/** The text check's own columns, by their name prefix so that a new one is covered. */
+type TopicPostCheckColumn = Extract<keyof TopicPost, `contentCheck${string}`>;
+
+/**
+ * A post as {@link PUBLIC_TOPIC_POST_COLUMNS} selects it, the only shape that
+ * may be handed to a Client Component. The check's columns are declared as
+ * absent, not merely left out: TypeScript accepts an object with extra
+ * properties, so without that a whole {@link TopicPost} would still pass as
+ * one of these and take the verdict with it.
+ */
+export type PublicTopicPost = Pick<TopicPost, keyof typeof PUBLIC_TOPIC_POST_COLUMNS> & {
+  [Column in TopicPostCheckColumn]?: never;
+};
 
 /**
  * SQL: the SHA-256 (hex) of the row's current content, as Postgres computes

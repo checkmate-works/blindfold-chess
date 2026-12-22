@@ -6,12 +6,14 @@ import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { TOPIC_POST_COUNTS_CACHE_TAG } from '@/lib/cache-tags';
 import {
+  PUBLIC_TOPIC_POST_COLUMNS,
   SOCIAL_AUTHOR_COLUMNS,
   db,
   presentableProfileJoinOn,
   profiles,
   topicPosts,
 } from '@/lib/db';
+import type { PublicTopicPost } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -33,7 +35,7 @@ import type { PostWithReplyMeta, SortMode, TopicPostWithAuthor } from './shared'
 function selectPostsWithAuthor() {
   return db
     .select({
-      post: topicPosts,
+      post: PUBLIC_TOPIC_POST_COLUMNS,
       author: SOCIAL_AUTHOR_COLUMNS,
     })
     .from(topicPosts)
@@ -41,7 +43,7 @@ function selectPostsWithAuthor() {
 }
 
 type PostAuthorJoinRow = {
-  post: typeof topicPosts.$inferSelect;
+  post: PublicTopicPost;
   author: TopicPostWithAuthor['author'];
 };
 

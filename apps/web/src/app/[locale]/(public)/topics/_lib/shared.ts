@@ -1,5 +1,5 @@
 import { topicPostRatings } from '@/lib/db';
-import type { TopicPost, TopicPostRating } from '@/lib/db';
+import type { PublicTopicPost, TopicPostRating } from '@/lib/db';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
 import type { SortMode } from '@/lib/sort';
@@ -26,7 +26,7 @@ export const ratingSelect = {
   proficiencyRating: topicPostRatings.proficiencyRating,
 } as const;
 
-export type TopicPostWithAuthor = TopicPost & {
+export type TopicPostWithAuthor = PublicTopicPost & {
   author: SocialAuthorProfile | null;
 };
 
