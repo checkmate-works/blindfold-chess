@@ -90,9 +90,12 @@ export type PgnMessage = {
 
 /**
  * The sentence for a PGN that does not read, one per kind of diagnosis, the
- * wording of the web's `pgnDiagnosis` messages. The move number and the ply
- * go in as strings: they are notation, and a number would be written with
- * the language's digit grouping ("1,024").
+ * wording of the web's `pgnDiagnosis` messages. A move that cannot be
+ * played is named with its move number and not its ply, on the web too:
+ * "ply" is a programmer's word for a half-move, and the move's own name
+ * and its move number already find it in the text. The move number goes in as a
+ * string: it is notation, and a number would be written with the
+ * language's digit grouping ("1,024").
  */
 export function pgnDiagnosisMessage(diagnosis: PgnDiagnosis): PgnMessage {
   switch (diagnosis.code) {
@@ -102,7 +105,6 @@ export function pgnDiagnosisMessage(diagnosis: PgnDiagnosis): PgnMessage {
         values: {
           san: diagnosis.san,
           moveNumber: String(diagnosis.moveNumber),
-          ply: String(diagnosis.ply),
         },
       };
     case "illegalMoveUnlocated":

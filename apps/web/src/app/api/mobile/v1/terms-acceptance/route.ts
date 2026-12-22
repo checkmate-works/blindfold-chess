@@ -3,10 +3,10 @@ import type {
   MobileTermsAcceptanceRequest,
 } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 import { hasAcceptedCurrentTerms, recordTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -64,9 +64,8 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   return withMobileErrors('terms-acceptance', async () => {
-    const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.acceptTerms });
+    const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.acceptTerms });
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
     const termsVersion = readTermsVersion(await readJsonBody(request));
     const outcome = await recordTermsAcceptance(auth.user.id, termsVersion, appPlatformOf(request));
     if (outcome === 'versionMismatch') return mobileError(TERMS_VERSION_MISMATCH_ERROR, 409);

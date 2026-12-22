@@ -1,7 +1,7 @@
 import type { MobileBlockResult, MobileBlocksResponse } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -56,9 +56,8 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   return withMobileErrors('blocks', async () => {
-    const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.toggleBlock });
+    const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.toggleBlock });
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const body = await readJsonBody(request);
     const raw =

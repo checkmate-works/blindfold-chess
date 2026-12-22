@@ -408,7 +408,11 @@ member did: followed, liked, replied, commented); the comments show one
 more, the text of the comment itself; the published games show the title
 and description their author wrote beside the moves that were played, and
 the text of the comments on them; the profile adds the bio, the flair, the
-country and the highest rank reached. Everything else it shows is
+country and the highest rank reached, and lists the games the member
+published, with the same titles and descriptions as the list of published
+games, under the same rules: only a game whose current title and description
+passed the text check, so the profile adds no kind of content by listing
+them. Everything else it shows is
 the member's own or curated by the operator (the featured problems
 themselves, title and description included, are in the app because an
 operator featured them).
@@ -501,8 +505,8 @@ is filtered, and reports alone do not count as filtering.
   spent. The author's own games are sent at once, before the check, marked
   as not checked yet, so that a game the member has just published does not
   seem to vanish: the member's own game is in the shared list once the check
-  has passed it, and before that only in "Your published games" and on its
-  own page. On another member's game, ⋯ opens Report (target type `game`,
+  has passed it, and before that only in "Your published games", on the
+  member's own profile and on its own page. On another member's game, ⋯ opens Report (target type `game`,
   which names the title and description) and Block (its author). Each game
   in a list carries its number of comments: those that passed the text
   check and are not deleted, the same number for every member, so it can

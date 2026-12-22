@@ -45,8 +45,17 @@ export type ScreenNoticeKind =
    * progress could not be played again once gone.
    */
   | { readonly kind: "gameDeleted"; readonly game: SavedGame }
+  /**
+   * Several saved games were deleted together from the saved games' select
+   * mode. It carries all of them, and the snackbar's one Undo writes them
+   * all back: the deletion does not ask first, since the app asks only
+   * before what Undo cannot take back. (The web's bulk delete asks, because
+   * there it is final.)
+   */
+  | { readonly kind: "gamesDeleted"; readonly games: readonly SavedGame[] }
+  /** Deleting one saved game, or several together, failed: none is gone. */
   | { readonly kind: "gameDeleteFailed" }
-  /** Undo on "Game deleted" could not write the game back. */
+  /** Undo on "Game deleted", one or several, could not write them back. */
   | { readonly kind: "gameRestoreFailed" }
   /**
    * A session that asks before leaving (a timed run) was quit. `recorded`

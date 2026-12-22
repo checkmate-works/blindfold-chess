@@ -20,9 +20,11 @@ vi.mock("../../auth/use-auth", () => ({
 vi.mock("./shared-games-api", () => ({
   fetchSharedGamesPage: vi.fn(),
   fetchOwnSharedGamesPage: vi.fn(),
+  fetchMemberSharedGames: vi.fn(),
 }));
 
 import {
+  fetchMemberSharedGames,
   fetchSharedGamesPage,
   type SharedGameSummary,
 } from "./shared-games-api";
@@ -37,6 +39,7 @@ import {
 } from "./use-shared-games";
 
 const fetchPage = vi.mocked(fetchSharedGamesPage);
+const fetchMemberPage = vi.mocked(fetchMemberSharedGames);
 
 function game(id: string, authorId: string | null): SharedGameSummary {
   return {
@@ -49,6 +52,7 @@ function game(id: string, authorId: string | null): SharedGameSummary {
     engineKind: "stockfish",
     engineElo: 1500,
     moveCount: 20,
+    setupPlies: null,
     cleanRate: null,
     openingName: null,
     likeCount: 0,
@@ -65,6 +69,7 @@ const NEWEST: SharedGamesSource = { kind: "all", sort: "new" };
 
 beforeEach(() => {
   fetchPage.mockReset();
+  fetchMemberPage.mockReset();
   resetSharedGamesForTests();
 });
 
@@ -180,5 +185,35 @@ describe("useSharedGames", () => {
 
     const again = renderHook(() => useSharedGames(NEWEST, true));
     expect(again.result.current.state.status).toBe("loaded");
+  });
+
+  it("takes a member's games off, and forgets them, once the member may not be shown", async () => {
+    const source: SharedGamesSource = { kind: "member", username: "alice" };
+    fetchMemberPage.mockResolvedValueOnce({
+      games: [game("a", "alice")],
+      page: 1,
+      hasMore: false,
+    });
+    const first = renderHook(() => useSharedGames(source, true));
+    await waitFor(() =>
+      expect(first.result.current.state.status).toBe("loaded"),
+    );
+    expect(fetchMemberPage).toHaveBeenCalledWith("alice", {
+      page: 1,
+      locale: "en",
+    });
+
+    fetchMemberPage.mockResolvedValue("notFound");
+    act(() => notifySharedGamesChanged());
+    await waitFor(() =>
+      expect(first.result.current.state).toEqual({ status: "notFound" }),
+    );
+    first.unmount();
+
+    const again = renderHook(() => useSharedGames(source, true));
+    expect(again.result.current.state.status).toBe("loading");
+    await waitFor(() =>
+      expect(again.result.current.state.status).toBe("notFound"),
+    );
   });
 });

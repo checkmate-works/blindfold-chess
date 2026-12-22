@@ -9,21 +9,12 @@ import { guardApiMutation } from '@/lib/api-mutation-guard';
 import { canWriteMemberArticles } from '@/lib/articles/access';
 import { ARTICLE_STATUS_REMOVED, MAX_IMAGES_PER_MEMBER_ARTICLE } from '@/lib/articles/constants';
 import { articleImages, articles, db } from '@/lib/db';
-import { validateImageBinarySignature } from '@/lib/images/binary-signature';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { processImageUpload, refuseOversizedImageRequest } from '@/lib/post-images/process-upload';
 import {
-  AnimatedImageNotSupportedError,
   POST_IMAGE_OUTPUT_EXTENSION,
   POST_IMAGE_OUTPUT_MIME,
-  isWithinMegapixelCap,
-  normalizePostImageBuffer,
-  probeImageDimensions,
 } from '@/lib/post-images/sharp-helpers';
-import {
-  POST_IMAGES_ALLOWED_MIME_TYPES,
-  POST_IMAGES_MAX_FILE_SIZE,
-  isAllowedPostImageMimeType,
-} from '@/lib/post-images/validation';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -92,15 +83,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'not_available' }, { status: 403 });
   }
 
-  const contentLength = request.headers.get('content-length');
-  if (contentLength !== null) {
-    const lengthNumber = Number.parseInt(contentLength, 10);
-    // The multipart envelope adds a few KB to the file; twice the file cap
-    // leaves room for it while refusing an oversized body unread.
-    if (Number.isFinite(lengthNumber) && lengthNumber > POST_IMAGES_MAX_FILE_SIZE * 2) {
-      return NextResponse.json({ error: 'file_too_large' }, { status: 413 });
-    }
-  }
+  const oversized = refuseOversizedImageRequest(request);
+  if (oversized) return oversized;
 
   const { id: articleId } = await params;
   if (!isValidUUID(articleId)) {
@@ -129,65 +113,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'too_many_images' }, { status: 409 });
   }
 
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
-    return NextResponse.json({ error: 'invalid_form_data' }, { status: 400 });
-  }
-
-  const file = formData.get('file');
-  if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'file_required' }, { status: 400 });
-  }
-
-  if (!isAllowedPostImageMimeType(file.type)) {
-    return NextResponse.json(
-      { error: 'invalid_file_type', accepted: POST_IMAGES_ALLOWED_MIME_TYPES },
-      { status: 400 }
-    );
-  }
-
-  if (file.size <= 0 || file.size > POST_IMAGES_MAX_FILE_SIZE) {
-    return NextResponse.json({ error: 'file_too_large' }, { status: 413 });
-  }
-
-  const arrayBuffer = await file.arrayBuffer();
-
-  if (!validateImageBinarySignature(arrayBuffer, file.type)) {
-    return NextResponse.json({ error: 'invalid_file_type' }, { status: 400 });
-  }
-
-  let probe;
-  try {
-    probe = await probeImageDimensions(arrayBuffer);
-  } catch (err) {
-    if (err instanceof AnimatedImageNotSupportedError) {
-      return NextResponse.json({ error: 'animated_image_not_supported' }, { status: 400 });
-    }
-    captureError(err, '[member-article-images] image_probe_failed', {
-      tags: { feature: 'member-article-image-upload', phase: 'probe' },
-      extra: { articleId, contentType: file.type, fileSize: file.size },
-    });
-    return NextResponse.json({ error: 'invalid_image' }, { status: 400 });
-  }
-  if (!isWithinMegapixelCap(probe)) {
-    return NextResponse.json({ error: 'image_too_large' }, { status: 400 });
-  }
-
-  let processedBuffer: Buffer;
-  try {
-    processedBuffer = await normalizePostImageBuffer({
-      buffer: arrayBuffer,
-      contentType: file.type,
-    });
-  } catch (err) {
-    captureError(err, '[member-article-images] image_processing_failed', {
-      tags: { feature: 'member-article-image-upload', phase: 'process' },
-      extra: { articleId, contentType: file.type, fileSize: file.size },
-    });
-    return NextResponse.json({ error: 'image_processing_failed' }, { status: 500 });
-  }
+  const upload = await processImageUpload(request, {
+    label: 'member-article-images',
+    feature: 'member-article-image-upload',
+    extra: { articleId },
+  });
+  if (upload.error) return upload.error;
+  const { processedBuffer } = upload;
 
   // Every input is re-encoded to WebP, so the path, the upload and the row
   // use the output type, not the uploaded `file.type`.

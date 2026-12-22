@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
+
 import {
   BottomSheet,
   Button,
@@ -22,7 +24,6 @@ import {
   createGameComment,
   editGameComment,
   gameCommentErrorKey,
-  MAX_COMMENT_LENGTH,
   type GameComment,
 } from "./game-comments-api";
 import { acceptTerms, TERMS_REQUIRED_ERROR } from "./publish-api";
@@ -78,7 +79,7 @@ type Props = {
  * let a fix reach only one of them. The sheet moves out of the keyboard's
  * way itself. A reply names whom it answers in its heading.
  *
- * The text may be up to `MAX_COMMENT_LENGTH` characters once trimmed, as on
+ * The text may be up to `COMMENT_MAX_LENGTH` characters once trimmed, as on
  * the web; the field stops there and says how many are left. The button is
  * held from the tap until the answer, so a second tap never posts twice, and
  * a refusal (a word the server does not allow, a block, the terms) stays in
@@ -239,7 +240,7 @@ export function CommentComposer({
           ? t("sharedGames.comments.composer.editTitle")
           : t("sharedGames.comments.ownActions");
 
-  const remaining = MAX_COMMENT_LENGTH - text.trim().length;
+  const remaining = COMMENT_MAX_LENGTH - text.trim().length;
 
   return (
     <BottomSheet
@@ -304,7 +305,7 @@ export function CommentComposer({
               if (problem !== null) setProblem(null);
             }}
             placeholder={t("sharedGames.comments.composer.placeholder")}
-            maxLength={MAX_COMMENT_LENGTH}
+            maxLength={COMMENT_MAX_LENGTH}
             hint={t("sharedGames.comments.composer.remaining", {
               count: Math.max(0, remaining),
             })}

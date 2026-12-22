@@ -8,7 +8,11 @@
  * adding a value here needs no migration; the lists are closed here so that a
  * typo is a compile error rather than a row no queue filter matches.
  */
-import type { MobileReportRequest } from '@blindfold-chess/features/mobile-api';
+import { REPORT_REASONS } from '@blindfold-chess/features/mobile-api';
+import type { MobileReportRequest, ReportReason } from '@blindfold-chess/features/mobile-api';
+
+export { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from '@blindfold-chess/features/mobile-api';
+export type { ReportReason } from '@blindfold-chess/features/mobile-api';
 
 /**
  * What a member can report.
@@ -65,18 +69,6 @@ export const REPORT_TARGET_TYPES = [
 ] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
-/** Why the member is reporting. `other` is the catch-all; details explain it. */
-export const REPORT_REASONS = [
-  'spam',
-  'harassment',
-  'hate',
-  'sexual',
-  'violence',
-  'privacy',
-  'other',
-] as const;
-export type ReportReason = (typeof REPORT_REASONS)[number];
-
 /**
  * A report is `open` until a moderator resolves its target: `actioned` when
  * something was done (removed, reset, banned, or closed as handled),
@@ -85,9 +77,6 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
  */
 export const REPORT_STATUSES = ['open', 'actioned', 'dismissed'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
-
-/** Upper bound on the reporter's free-text details. */
-export const REPORT_DETAILS_MAX_LENGTH = 1000;
 
 /**
  * New reports one member may file in a trailing 24 hours. This is the
@@ -146,10 +135,9 @@ export function reportTargetKey(targetType: string, targetId: string): string {
   return `${targetType}:${targetId}`;
 }
 
-// The mobile API package cannot import this module, so it spells the same
-// unions out. These aliases fail to compile when one side gains or loses a
+// The mobile API package cannot import this module, so it spells the target
+// types out again. This alias fails to compile when one side gains or loses a
 // member without the other.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type Assert<T extends true> = T;
 type _TargetTypesMatchMobileApi = Assert<Same<ReportTargetType, MobileReportRequest['targetType']>>;
-type _ReasonsMatchMobileApi = Assert<Same<ReportReason, MobileReportRequest['reason']>>;

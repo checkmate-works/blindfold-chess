@@ -155,6 +155,8 @@
     "rank": "段級位",
     "country": "国・地域",
     "bio": "自己紹介",
+    "games": "公開した対局",
+    "gamesSeeAll": "すべて見る",
     "openProfile": "{{name}}さんのプロフィールを開きます"
   },
   "mypage": {
@@ -656,7 +658,7 @@
           "black": "PGN の局面から、黒番で始まります。"
         },
         "diagnosis": {
-          "illegalMove": "{{san}} は指せません（{{moveNumber}}手目 / ply {{ply}}）",
+          "illegalMove": "{{san}} は指せません（{{moveNumber}}手目）",
           "illegalMoveUnlocated": "「{{san}}」は無効な手です",
           "noMoves": "この PGN には手が含まれていません。",
           "unreadable": "この PGN を読み取れませんでした。記譜を確認してください。"
@@ -1241,6 +1243,7 @@
     "engine": "Stockfish（レベル{{level}}）",
     "inProgress": "対局中",
     "resume": "対局を再開",
+    "newGameFromPosition": "この局面から新しい対局",
     "savedNotice": "対局を保存しました",
     "resumeShort": "再開",
     "saveFailedNotice": "対局を保存できませんでした",
@@ -1251,6 +1254,14 @@
     "manageGames": "保存した対局を開く",
     "undo": "元に戻す",
     "restoreFailedNotice": "対局を元に戻せませんでした",
+    "select": "選択",
+    "selectDone": "完了",
+    "selectAll": "すべて選択",
+    "deselectAll": "選択を解除",
+    "notSelected": "未選択",
+    "deleteSelected": "削除（{{count}}）",
+    "deletedManyNotice_one": "{{count}}件の対局を削除しました",
+    "deletedManyNotice_other": "{{count}}件の対局を削除しました",
     "review": {
       "movesTitle": "棋譜",
       "gameTitle": "対局",

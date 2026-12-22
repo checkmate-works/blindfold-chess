@@ -7,7 +7,6 @@ import type {
   MobileGameCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
 import { checkGameCommentTextNow } from '@/lib/content/check-unchecked-game-comment-texts';
 import {
   type AddedGameComment,
@@ -15,8 +14,8 @@ import {
   gameCommentWriteErrorStatus,
   getGameCommentThreadId,
 } from '@/lib/games/game-comment-writes';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { isMobileGameCommentShown, loadMobileGameComments } from '@/lib/mobile-api/game-comments';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -45,9 +44,8 @@ type Params = { params: Promise<{ id: string }> };
  */
 export async function GET(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]/comments', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const { id } = await params;
     const comments = await loadMobileGameComments(auth.user.id, id);
@@ -80,12 +78,11 @@ export async function GET(request: Request, { params }: Params) {
  */
 export async function POST(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]/comments', async () => {
-    const auth = await authorizeMobileRequest(request, {
+    const auth = await authorizeMobileMember(request, {
       rateLimit: RATE_LIMITS.createGameComment,
     });
     if (!auth.ok) return auth.response;
     const userId = auth.user.id;
-    if (!(await userHasProfile(userId))) return mobileError('profileRequired', 403);
 
     const body = await readJsonBody(request);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {

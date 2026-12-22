@@ -11,6 +11,7 @@ import {
   UnreadDot,
 } from "../components";
 import { formatAnnouncementDate } from "../features/announcements/announcements-api";
+import { ModerationSnackbar } from "../features/moderation";
 import {
   MemberNotificationRow,
   type MemberNotification,
@@ -22,6 +23,7 @@ import {
   type NotificationPage,
 } from "../features/notifications/notifications-api";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
+import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../theme";
 
 /** Placeholder rows while the first page loads: about a screenful. */
@@ -55,6 +57,10 @@ const LIST_SKELETON_ROWS = 6;
  * the row's avatar opens (`MemberNotificationRow` says why the row has no
  * "⋯"). Once the player blocks them there, the server leaves their rows
  * out, from the list's next load.
+ *
+ * A published game opened from here closes back onto this screen when its
+ * author is blocked or the player withdraws it, so both snackbars are drawn
+ * here: the block's notice carries its Undo.
  *
  * "Mark all as read" sits in the header, shown only while something is
  * unread, and runs without asking: it changes nothing but the dots, as on
@@ -251,6 +257,8 @@ export default function NotificationsScreen() {
           </ListSection>
         )}
       </ScrollView>
+      <ScreenNoticeSnackbar />
+      <ModerationSnackbar />
     </Screen>
   );
 }

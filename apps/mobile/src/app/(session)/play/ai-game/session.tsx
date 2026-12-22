@@ -71,6 +71,7 @@ import {
 import {
   decodeStartParams,
   playedPlies,
+  playAgainParams,
   setupPliesOf,
 } from "../../../../features/ai-game/lib/start-params";
 import { RankUpSheet } from "../../../../features/dojo/RankUpSheet";
@@ -307,9 +308,20 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // this game's settings. A game resumed from the play tab or the saved
   // games has no setup underneath, so the setup is opened over
   // whatever is (`closeOnto`); it is also the fallback with nothing below.
+  // That setup is given this game's own start (`playAgainParams`): the moves
+  // set up before it, its starting position when it was not the standard one,
+  // and the player's side. Without them a resumed game that began from an
+  // opening would be "played again" as a standard game, and its opening could
+  // not be played a second time. As on the web, a line set up is sent as that
+  // line, a position alone as that position, and a standard game as nothing,
+  // so its setup opens with the saved settings as ever.
   const { closeOnto, closeToMenu, closeAndPush } =
     useCloseSession("/play/ai-game");
-  const closeToSetup = () => closeOnto("play/ai-game/index", "/play/ai-game");
+  const closeToSetup = () =>
+    closeOnto("play/ai-game/index", {
+      pathname: "/play/ai-game",
+      params: playAgainParams(setup),
+    });
 
   const ai = useAiVersus(skillLevel);
 
@@ -1002,6 +1014,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
   // open would sit over the pushed screen. Leaving the recall comes back
   // here (`FROM_GAME`), to the finished board, whose "next" button opens
   // the finish sheet again.
+  //
+  // The whole game is sent, the moves set up before it included, as on the
+  // web: recall replays one game from its first move, an opening's line with
+  // it. Starting from where the player took over would need a start position
+  // on recall's side, which it does not have.
   const openRecall = (closeSheet: () => void) => {
     const pgn = generatePgn(game.moves, start.startingFen);
     if (!pgn.ok) return;

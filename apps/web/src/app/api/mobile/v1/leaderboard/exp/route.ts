@@ -1,6 +1,5 @@
-import { userHasProfile } from '@/lib/auth';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { loadMobileExpLeaderboardPage } from '@/lib/mobile-api/exp-leaderboard';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -30,9 +29,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   return withMobileErrors('leaderboard/exp', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const params = new URL(request.url).searchParams;
     const period = params.get('period') ?? 'all-time';

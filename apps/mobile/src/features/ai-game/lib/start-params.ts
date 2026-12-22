@@ -1,5 +1,6 @@
 import type { AiGameStart } from "@blindfold-chess/features/ai-game";
 import {
+  ChessGameManager,
   getFenAfterMoves,
   getStartingFen,
   isBlackToMoveFromFen,
@@ -7,7 +8,11 @@ import {
   validateMoveSequence,
 } from "@blindfold-chess/features/chess-core";
 import { type Result, err, ok } from "@blindfold-chess/features/utils";
-import { SIDES, type Side } from "@blindfold-chess/types";
+import {
+  type AlgebraicNotation,
+  SIDES,
+  type Side,
+} from "@blindfold-chess/types";
 
 /**
  * Route params that carry where an AI game starts, from the screen that
@@ -35,6 +40,79 @@ export function encodeStartParams(start: AiGameStart): AiGameStartParams {
     ...(start.startingFen ? { fen: start.startingFen } : {}),
     ...(start.moves.length > 0 ? { moves: JSON.stringify(start.moves) } : {}),
   };
+}
+
+/** The setup screen's params: a start, and the colour its game begins with. */
+export type SetupParams = AiGameStartParams & { color?: Side };
+
+/** What of a game, played or published, a new game can be started from. */
+export type GameToStartFrom = {
+  /** SAN, those set up before the game included. */
+  readonly moves: readonly string[];
+  /** Absent, null or the standard position for a standard start. */
+  readonly startingFen?: string | null;
+  readonly playerColor: Side;
+};
+
+/**
+ * The setup screen's params for a new game that starts where `game` stood
+ * after its first `plies` half-moves, on the same side. The standard start
+ * sends none, the colour included: the setup screen then opens as it does
+ * from the play tab, with the player's saved colour. A record that spells
+ * out the standard position as its `startingFen` is a standard start too.
+ */
+function setupParamsAt(game: GameToStartFrom, plies: number): SetupParams {
+  const startingFen =
+    game.startingFen && game.startingFen !== getStartingFen()
+      ? game.startingFen
+      : undefined;
+  const params = encodeStartParams({
+    startingFen,
+    // Records keep their moves as plain strings; `decodeStartParams` checks
+    // each of them on the setup screen.
+    moves: game.moves.slice(0, plies) as AlgebraicNotation[],
+  });
+  return params.fen || params.moves
+    ? { ...params, color: game.playerColor }
+    : {};
+}
+
+/**
+ * The setup screen's params for playing a game again from where it began:
+ * the moves set up before it when there were any (an opening's line, a
+ * PGN's), from its own starting position when it had one, and none at all
+ * for a standard game. The moves played in the game are never sent.
+ */
+export function playAgainParams(
+  game: GameToStartFrom & { readonly setupPlies?: number },
+): SetupParams {
+  return setupParamsAt(game, game.setupPlies ?? 0);
+}
+
+/**
+ * The setup screen's params for a new game from the position of `game` after
+ * `ply` half-moves, or null when no game can be started there: at ply 0,
+ * where nothing has been played yet, and where the rules have already ended
+ * the game (mate, stalemate, a draw by repetition, by the fifty-move rule or
+ * by too little material), since the new game would be over as it opened. A
+ * resignation is not in the position, so the last position of a resigned
+ * game can be played on. The moves are replayed rather than the position
+ * alone judged, because a repetition only shows in them; moves that do not
+ * replay (a damaged record) make no start.
+ */
+export function newGameParamsAt(
+  game: GameToStartFrom,
+  ply: number,
+): SetupParams | null {
+  if (ply < 1) return null;
+  try {
+    const manager = new ChessGameManager(game.startingFen ?? undefined);
+    for (const move of game.moves.slice(0, ply)) manager.move(move);
+    if (manager.isGameOver()) return null;
+  } catch {
+    return null;
+  }
+  return setupParamsAt(game, ply);
 }
 
 /**
@@ -94,6 +172,27 @@ export function playedPlies(game: {
   readonly setupPlies?: number;
 }): number {
   return Math.max(0, game.moves.length - (game.setupPlies ?? 0));
+}
+
+/**
+ * The moves a game's row in a list counts ("12 moves"): full moves, a last
+ * one only half played counted as one, of what was played in the game. The
+ * moves set up before it began are left out: a game started ten moves into
+ * an opening and over four moves later was a game of four moves, which is
+ * also what the sheet at its end counts.
+ *
+ * It takes counts rather than a game, so that every row goes through this
+ * one function: a game on the device has its list of moves, a published
+ * game's summary only their number, with `setupPlies` null when it had none.
+ * More set up than there are moves (a summary that does not add up) is no
+ * moves, never a negative number.
+ */
+export function playedMoveCount(plies: {
+  /** Every half-move of the game, those set up included. */
+  readonly total: number;
+  readonly setupPlies?: number | null;
+}): number {
+  return Math.ceil(Math.max(0, plies.total - (plies.setupPlies ?? 0)) / 2);
 }
 
 /** The `setupPlies` a start sets up: its moves, or none (undefined). */

@@ -72,6 +72,7 @@ import {
   TEXT_CHECK_RETRY_AFTER_HOURS,
   type TextCheckQueueReport,
   judgeTextQueue,
+  textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { db, topicPostContentHashSql, topicPosts } from '@/lib/db';
 
@@ -132,7 +133,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
       and(
         isNull(topicPosts.deletedAt),
         sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${topicPostContentHashSql()}`,
-        sql`(${topicPosts.contentCheckFailedAt} IS NULL OR ${topicPosts.contentCheckFailedAt} < now() - make_interval(hours => ${UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS}))`
+        textCheckRetryDueSql(topicPosts.contentCheckFailedAt)
       )
     )
     .orderBy(asc(topicPosts.createdAt), asc(topicPosts.id))

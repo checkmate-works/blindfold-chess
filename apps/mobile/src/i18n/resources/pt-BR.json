@@ -155,6 +155,8 @@
     "rank": "Graduação",
     "country": "País",
     "bio": "Biografia",
+    "games": "Partidas publicadas",
+    "gamesSeeAll": "Ver todas",
     "openProfile": "Abre o perfil de {{name}}"
   },
   "mypage": {
@@ -656,7 +658,7 @@
           "black": "Começa da posição do PGN. Jogam as pretas."
         },
         "diagnosis": {
-          "illegalMove": "Não é possível jogar {{san}} no lance {{moveNumber}}, ply {{ply}}",
+          "illegalMove": "Não é possível jogar {{san}} no lance {{moveNumber}}",
           "illegalMoveUnlocated": "\"{{san}}\" é um movimento inválido",
           "noMoves": "Este PGN não contém lances.",
           "unreadable": "Não foi possível ler este PGN. Verifique a notação."
@@ -1241,6 +1243,7 @@
     "engine": "Stockfish (nível {{level}})",
     "inProgress": "Em andamento",
     "resume": "Retomar a partida",
+    "newGameFromPosition": "Nova partida a partir desta posição",
     "savedNotice": "Partida salva",
     "resumeShort": "Retomar",
     "saveFailedNotice": "Não foi possível salvar a partida",
@@ -1251,6 +1254,14 @@
     "manageGames": "Abrir partidas salvas",
     "undo": "Desfazer",
     "restoreFailedNotice": "Não foi possível restaurar a partida",
+    "select": "Selecionar",
+    "selectDone": "Concluir",
+    "selectAll": "Selecionar tudo",
+    "deselectAll": "Desmarcar tudo",
+    "notSelected": "Não selecionada",
+    "deleteSelected": "Excluir ({{count}})",
+    "deletedManyNotice_one": "{{count}} partida excluída",
+    "deletedManyNotice_other": "{{count}} partidas excluídas",
     "review": {
       "movesTitle": "Lances",
       "gameTitle": "Partida",

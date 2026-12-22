@@ -1,8 +1,10 @@
 import {
   callMobileApi,
+  failureCodeOf,
   type ApiFailure,
   type MobileApiInit,
 } from "./api-client";
+import { isRecord } from "./json-guards";
 
 /**
  * Why {@link readMobileJson} has no body to hand back: the call produced no
@@ -38,4 +40,39 @@ export async function readMobileJson(
   if (typeof response === "string") return { error: response };
   if (!response.ok) return { error: "serverError", status: response.status };
   return { body: await response.json().catch(() => undefined) };
+}
+
+/**
+ * Sends a write and reads its 2xx JSON body (`undefined` when it has none);
+ * the error code otherwise. The write routes answer a refusal with a code in
+ * a non-2xx body, which `failureCodeOf` reads and {@link readMobileJson}
+ * drops.
+ */
+export async function writeMobileJson(
+  path: string,
+  init: MobileApiInit,
+): Promise<{ readonly body: unknown } | { readonly error: string }> {
+  const response = await callMobileApi(path, init);
+  const error = await failureCodeOf(response);
+  if (error !== null || typeof response === "string") {
+    return { error: error ?? "serverError" };
+  }
+  return { body: await response.json().catch(() => undefined) };
+}
+
+/**
+ * {@link writeMobileJson} for a route that always answers an object: a 2xx
+ * without one is a `serverError`, not a success.
+ */
+export async function writeMobileRecord(
+  path: string,
+  init: MobileApiInit,
+): Promise<
+  { readonly body: Record<string, unknown> } | { readonly error: string }
+> {
+  const result = await writeMobileJson(path, init);
+  if ("error" in result) return result;
+  return isRecord(result.body)
+    ? { body: result.body }
+    : { error: "serverError" };
 }

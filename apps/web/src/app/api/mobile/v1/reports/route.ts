@@ -1,7 +1,6 @@
 import type { MobileReportResult } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -19,7 +18,7 @@ import { submitContentReport } from '@/lib/moderation/reports/submit';
  *
  * The app calls it from a row of its in-app challenge leaderboard, with
  * `targetType: 'user'` and the `userId` the row names; that row is the only
- * other-member content the app shows. No rate limit is passed to `authorizeMobileRequest`: the core charges its
+ * other-member content the app shows. No rate limit is passed to `authorizeMobileMember`: the core charges its
  * own, counting every request.
  *
  * - 403 `profileRequired` — the account has no profile yet (not registered).
@@ -33,9 +32,8 @@ import { submitContentReport } from '@/lib/moderation/reports/submit';
  */
 export async function POST(request: Request) {
   return withMobileErrors('reports', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
     const result = await submitContentReport({

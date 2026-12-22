@@ -1,11 +1,5 @@
-import { userHasProfile } from '@/lib/auth';
-import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
-import {
-  mobileError,
-  mobileJson,
-  mobilePreflight,
-  withMobileErrors,
-} from '@/lib/mobile-api/response';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
+import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 import { listOwnMobileSharedGames, mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
 import { parsePageParam } from '@/lib/pagination';
 
@@ -23,9 +17,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   return withMobileErrors('games/shared/mine', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const query = new URL(request.url).searchParams;
     return mobileJson(

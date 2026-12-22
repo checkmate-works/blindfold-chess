@@ -2,13 +2,11 @@ import type { ReactNode } from 'react';
 
 import { getTranslations } from 'next-intl/server';
 
+import { CommentThreadSection } from '@/app/[locale]/(public)/topics/_components/CommentThreadSection';
 import type { CommentThreadWiring } from '@/app/[locale]/(public)/topics/_components/CommentTreeBatch';
-import { CommentTreeBatch } from '@/app/[locale]/(public)/topics/_components/CommentTreeBatch';
-import { CommentTreeLoadMore } from '@/app/[locale]/(public)/topics/_components/CommentTreeLoadMore';
-import { JoinConversationToggle } from '@/app/[locale]/(public)/topics/_components/JoinConversationToggle';
+import type { CommentTreeBatch } from '@/app/[locale]/(public)/topics/_components/CommentTreeBatch';
 import { SortSelect } from '@/app/[locale]/(public)/topics/_components/SortSelect';
 import type { LoadMoreCommentsAction } from '@/app/[locale]/(public)/topics/_lib/load-more-comments';
-import { COMMENT_TREE_PAGE_SIZE } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import { SectionTitle } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -63,7 +61,6 @@ export async function PositionCommentSection({
   newPostForm,
 }: Props) {
   const tComments = await getTranslations({ locale, namespace: commentsNamespace });
-  const tTopics = await getTranslations({ locale, namespace: 'topics' });
 
   const { commentCount, comments, hasMoreComments, attachments } = detail;
 
@@ -71,44 +68,26 @@ export async function PositionCommentSection({
     <>
       <SectionTitle id="comments">{tComments('commentsTitle')}</SectionTitle>
 
-      {currentUserId && commentCount === 0 ? (
-        newPostForm
-      ) : (
-        <JoinConversationToggle count={commentCount} joinLabel={tTopics('joinConversation')}>
-          {newPostForm}
-        </JoinConversationToggle>
-      )}
-
-      {comments.length > 0 && (
-        <>
+      <CommentThreadSection
+        locale={locale}
+        currentUserId={currentUserId}
+        commentCount={commentCount}
+        comments={comments}
+        hasMoreComments={hasMoreComments}
+        attachments={attachments}
+        sortBy={sortBy}
+        resetKey={sortBy}
+        loadMoreAction={loadMoreAction}
+        thread={thread}
+        newPostForm={newPostForm}
+        sortControl={
           <SortSelect
             basePath={basePath}
             translationKey={sortTranslationKey}
             currentSort={sortBy}
           />
-          <CommentTreeLoadMore
-            resetKey={sortBy}
-            initialHasMore={hasMoreComments}
-            initialOffset={COMMENT_TREE_PAGE_SIZE}
-            loadMoreAction={loadMoreAction}
-            labels={{
-              showMore: tTopics('loadMoreComments.showMore'),
-              loading: tTopics('loadMoreComments.loading'),
-              retry: tTopics('loadMoreComments.retry'),
-              error: tTopics('loadMoreComments.error'),
-            }}
-          >
-            <CommentTreeBatch
-              {...thread}
-              locale={locale}
-              userId={currentUserId}
-              comments={comments}
-              attachments={attachments}
-              sortBy={sortBy}
-            />
-          </CommentTreeLoadMore>
-        </>
-      )}
+        }
+      />
     </>
   );
 }

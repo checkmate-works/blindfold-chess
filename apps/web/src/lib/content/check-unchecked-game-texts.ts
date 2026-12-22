@@ -29,7 +29,7 @@
  *   on the web and is only left out of the app. Taking it down is a
  *   moderator's decision (a `game` report's "Remove content").
  * - A row the service fails on is backed off for
- *   {@link TEXT_CHECK_RETRY_AFTER_HOURS} hours, and a run of failures ends
+ *   `TEXT_CHECK_RETRY_AFTER_HOURS` hours, and a run of failures ends
  *   the run.
  * - What reaches a person carries counts only, never a game id, author or
  *   text: the admin inbox notification written with each `flagged` verdict,
@@ -58,10 +58,10 @@ import 'server-only';
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import {
   TEXT_CHECK_BATCH_SIZE,
-  TEXT_CHECK_RETRY_AFTER_HOURS,
   type TextCheckQueueReport,
   asTextCheckFailure,
   judgeTextQueue,
+  textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
@@ -110,7 +110,7 @@ function uncheckedGames(only?: SQL) {
         publiclyVisible(),
         isNotNull(games.authorId),
         sql`${games.contentCheckHash} IS DISTINCT FROM ${gameTextHashSql()}`,
-        sql`(${games.contentCheckFailedAt} IS NULL OR ${games.contentCheckFailedAt} < now() - make_interval(hours => ${TEXT_CHECK_RETRY_AFTER_HOURS}))`,
+        textCheckRetryDueSql(games.contentCheckFailedAt),
         only
       )
     )

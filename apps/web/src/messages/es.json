@@ -888,7 +888,7 @@
     "clearConfirmCancel": "Cancelar"
   },
   "pgnDiagnosis": {
-    "illegalMove": "No se puede jugar {san} en la jugada {moveNumber}, ply {ply}",
+    "illegalMove": "No se puede jugar {san} en la jugada {moveNumber}",
     "illegalMoveUnlocated": "\"{san}\" es un movimiento inválido",
     "noMoves": "Este PGN no contiene jugadas.",
     "unreadable": "No se pudo leer este PGN. Revisa la notación."

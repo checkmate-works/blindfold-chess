@@ -420,6 +420,13 @@ export type MobileProblemAuthorResponse = {
 };
 
 /**
+ * The most a member's comment may hold, in characters once trimmed: one under
+ * an announcement or on a published game, and any other post or reply on the
+ * web. The server refuses a longer one; the forms stop at it.
+ */
+export const COMMENT_MAX_LENGTH = 2000;
+
+/**
  * One comment under an announcement, as the signed-in member may see it.
  * Only the text is sent: a comment's attachments (images, PGN, FEN, video,
  * embeds) pass no content check, so the app never receives them.
@@ -454,7 +461,7 @@ export type MobileAnnouncementCommentsResponse = {
  * text only, as on the web's form without an attachment.
  */
 export type MobileAnnouncementCommentRequest = {
-  /** Plain text, at most 2000 characters once trimmed. */
+  /** Plain text, at most {@link COMMENT_MAX_LENGTH} characters once trimmed. */
   body: string;
   /**
    * The comment answered, for a reply; absent for a new top-level comment.
@@ -577,13 +584,29 @@ export type MobileBlockRequest = { userId: string };
 /** The answer to `POST /blocks` (`true`) and `DELETE /blocks/<userId>` (`false`). */
 export type MobileBlockResult = { blocked: boolean };
 
+/** Why a member reports something, in the order the report forms list them. */
+export const REPORT_REASONS = [
+  "spam",
+  "harassment",
+  "hate",
+  "sexual",
+  "violence",
+  "privacy",
+  /** The catch-all; the details explain it. */
+  "other",
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** The most a report's free-text details may hold, in characters once trimmed. */
+export const REPORT_DETAILS_MAX_LENGTH = 1000;
+
 /**
  * `POST /api/mobile/v1/reports`: report another member's content or profile
  * to the moderators. The route and the web report page call the same core,
- * so the app can add its report screen without server work. The vocabularies
+ * so the app can add its report screen without server work. The target types
  * are spelled out here rather than imported because this package cannot
  * depend on the web app; the web side checks at the type level that its
- * `REPORT_TARGET_TYPES` and `REPORT_REASONS` match these unions exactly.
+ * `REPORT_TARGET_TYPES` matches this union exactly.
  */
 export type MobileReportRequest = {
   targetType:
@@ -595,15 +618,11 @@ export type MobileReportRequest = {
     | "game"
     | "article";
   targetId: string;
-  reason:
-    | "spam"
-    | "harassment"
-    | "hate"
-    | "sexual"
-    | "violence"
-    | "privacy"
-    | "other";
-  /** Free text for the moderators, at most 1000 characters. */
+  reason: ReportReason;
+  /**
+   * Free text for the moderators, at most {@link REPORT_DETAILS_MAX_LENGTH}
+   * characters.
+   */
   details?: string;
 };
 
@@ -733,6 +752,13 @@ export type MobilePositionDraftPublishResponse = {
   kind: PositionDraftKind;
 };
 
+/**
+ * The most a published game's title and description may hold, in characters
+ * once trimmed. The server refuses a longer one; the forms stop at it.
+ */
+export const SHARED_GAME_TITLE_MAX_LENGTH = 120;
+export const SHARED_GAME_DESCRIPTION_MAX_LENGTH = 2000;
+
 /** The orders of `GET /games/shared`, the web gallery's own. */
 export const MOBILE_SHARED_GAMES_SORTS = ["new", "clean", "strong"] as const;
 export type MobileSharedGamesSort = (typeof MOBILE_SHARED_GAMES_SORTS)[number];
@@ -751,8 +777,16 @@ export type MobileSharedGameSummary = {
   engineKind: string;
   /** The opponent's approximate Elo, comparable across engines. */
   engineElo: number;
-  /** Plies. */
+  /** Plies of the whole game, the `setupPlies` first ones included. */
   moveCount: number;
+  /**
+   * How many of the game's first moves were set up (an opening line, a pasted
+   * PGN), not played by the player; null when none were recorded. A list that
+   * shows how many moves were played subtracts them from `moveCount`, whose
+   * meaning stays the whole game: a released app draws it as it is, and
+   * narrowing it would silently change the number there.
+   */
+  setupPlies: number | null;
   /** 0–100, the share of the player's moves made without aid; null when unrecorded. */
   cleanRate: number | null;
   /** The deepest named opening, in the requested locale; null when none. */
@@ -776,7 +810,11 @@ export type MobileSharedGameSummary = {
   commentCount?: number;
 };
 
-/** `GET /games/shared?sort=&page=&locale=` and `GET /games/shared/mine?page=&locale=`. */
+/**
+ * `GET /games/shared?sort=&page=&locale=`, `GET /games/shared/mine?page=&locale=`
+ * and `GET /members/[username]/games?page=&locale=` (one member's, newest first;
+ * 404 `notFound` for a member the viewer may not be shown, as on their profile).
+ */
 export type MobileSharedGamesPage = {
   games: MobileSharedGameSummary[];
   /** 1-based. */
@@ -788,8 +826,6 @@ export type MobileSharedGamesPage = {
 export type MobileSharedGameDetail = MobileSharedGameSummary & {
   moves: string[];
   startingFen: string | null;
-  /** Leading moves that were set up (an opening line, a pasted PGN), not played. */
-  setupPlies: number | null;
   /** The records below are validated where the app reads them. */
   operationLogs: unknown[] | null;
   operationTotals: unknown | null;

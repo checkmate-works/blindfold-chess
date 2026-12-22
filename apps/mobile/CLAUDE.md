@@ -22,7 +22,9 @@ end).
   only of the kinds the app has a screen for), the published games, their
   list on the play tab and each game's page with the comments on it
   (`features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
-  `features/shared-games/GameComments.tsx`), and a member's profile (`app/members/[username].tsx`), which the other
+  `features/shared-games/GameComments.tsx`), and a member's profile
+  (`app/members/[username]/index.tsx`, with all their published games on
+  `app/members/[username]/games.tsx`), which the other
   five open through `MemberLink` when a member is tapped. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
@@ -34,8 +36,8 @@ end).
   (a game published without an account is never sent: its author could not
   be blocked), and never one the viewer has an open report on. The viewer's
   own game is in the play tab's list once the check has passed it, as
-  anyone's is; before that it is only in their own published games and on
-  its page, unchecked (`self`, `checked: false`, shown "In review"), so it
+  anyone's is; before that it is only in their own published games, on
+  their own profile and on its page, unchecked (`self`, `checked: false`, shown "In review"), so it
   does not look gone right after it is published. Its title and description
   are drawn as plain text, as a comment is. Each is checked
   when it is written; the server
@@ -53,7 +55,8 @@ end).
   adds
   the bio (sent once the text check has passed its current text, drawn as
   plain text), the flair (one emoji of the allow-list, `isAllowedFlair`), the
-  country and the highest rank. No linked accounts: their names have no
+  country, the highest rank and the member's published games, under the same
+  rules as the list on the play tab. No linked accounts: their names have no
   check, and the app stores accept another user's content in an app only
   where it is filtered. A screen that shows another member
   (1) is closed to signed-out players, who can neither report nor block (a page that is itself public
@@ -205,9 +208,11 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `apps/web/src/lib/mobile-api/leaderboard.ts` and `exp-leaderboard.ts`
 - A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
-- A member's profile: `app/members/[username].tsx`, opened through
-  `features/members/MemberLink.tsx`; the server side
-  `apps/web/src/lib/mobile-api/member-profile.ts`
+- A member's profile: `app/members/[username]/index.tsx`, opened through
+  `features/members/MemberLink.tsx`; their published games:
+  `features/members/MemberGamesSection.tsx` (the newest three) and
+  `app/members/[username]/games.tsx` (all); the server side
+  `apps/web/src/lib/mobile-api/member-profile.ts` and `shared-games.ts`
 - Notifications, and which kinds reach the app: `app/notifications.tsx`,
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`

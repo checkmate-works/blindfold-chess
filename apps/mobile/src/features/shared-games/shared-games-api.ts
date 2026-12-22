@@ -1,18 +1,18 @@
 import {
   MOBILE_SHARED_GAMES_SORTS,
-  type MobileLeaderboardPlayer,
   type MobileSharedGameDetail,
   type MobileSharedGameSummary,
   type MobileSharedGamesSort,
 } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
-import { isRecord } from "../../auth/json-guards";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { WEB_ORIGIN } from "../../lib/web-pages";
 
 /**
  * Shared Games (みんなの対局): reading the games members published, as the
- * signed-in member may see them (`/api/mobile/v1/games/shared`).
+ * signed-in member may see them (`/api/mobile/v1/games/shared`, and one
+ * member's under `/api/mobile/v1/members/[username]/games`).
  *
  * The server sends a game of another member only when its title and
  * description have passed the text check, its author is a member the app can
@@ -45,25 +45,13 @@ export type SharedGamesPage = {
  * - `signUp` — signed out, or signed in without a username (401, 403
  *   `profileRequired`): the list is for registered members, so the screen
  *   offers what is missing.
+ * - `notFound` — one member's games only: the server will not show the viewer
+ *   this member (unknown, private, suspended, or a block either way), as on
+ *   their profile. Never why.
  * - `failed` — anything else (offline, suspended, a server error, a body of
  *   the wrong shape).
  */
-export type SharedGamesFailure = "signUp" | "failed";
-
-function asPlayer(value: unknown): MobileLeaderboardPlayer | null {
-  if (!isRecord(value)) return null;
-  const { userId, username, displayName } = value;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return null;
-  }
-  const avatarUrl =
-    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
-  return { userId, username, displayName, avatarUrl };
-}
+export type SharedGamesFailure = "signUp" | "notFound" | "failed";
 
 const isSide = (v: unknown): v is "white" | "black" =>
   v === "white" || v === "black";
@@ -102,7 +90,7 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
   ) {
     return null;
   }
-  const author = v.self ? null : asPlayer(v.author);
+  const author = v.self ? null : (parseMobilePlayer(v.author) ?? null);
   if (!v.self && author === null) return null;
   return {
     id: v.id,
@@ -114,6 +102,10 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
     engineKind: v.engineKind,
     engineElo: v.engineElo,
     moveCount: v.moveCount,
+    // Absent from a server that predates it: null then, as for a game with
+    // no moves set up, so the row counts the whole game rather than going
+    // missing.
+    setupPlies: isCount(v.setupPlies) && v.setupPlies > 0 ? v.setupPlies : null,
     cleanRate: v.cleanRate,
     openingName: v.openingName,
     likeCount: v.likeCount,
@@ -142,12 +134,11 @@ function isCount(v: unknown): v is number {
 export function asSharedGameDetail(value: unknown): SharedGameDetail | null {
   const summary = asSharedGameSummary(value);
   if (!summary || !isRecord(value)) return null;
-  const { moves, startingFen, setupPlies } = value;
+  const { moves, startingFen } = value;
   if (
     !Array.isArray(moves) ||
     !moves.every((m) => typeof m === "string") ||
-    (startingFen !== null && typeof startingFen !== "string") ||
-    (setupPlies !== null && typeof setupPlies !== "number")
+    (startingFen !== null && typeof startingFen !== "string")
   ) {
     return null;
   }
@@ -155,7 +146,6 @@ export function asSharedGameDetail(value: unknown): SharedGameDetail | null {
     ...summary,
     moves: moves as string[],
     startingFen,
-    setupPlies,
     operationLogs: Array.isArray(value.operationLogs)
       ? (value.operationLogs as unknown[])
       : null,
@@ -177,6 +167,11 @@ async function readPage(
     return (await errorCodeOf(response)) === "profileRequired"
       ? "signUp"
       : "failed";
+  }
+  // By its code: a server older than the route answers 404 too, with none,
+  // and that says nothing about the member.
+  if (response.status === 404) {
+    return (await errorCodeOf(response)) === "notFound" ? "notFound" : "failed";
   }
   if (!response.ok) return "failed";
   const body: unknown = await response.json().catch(() => undefined);
@@ -227,6 +222,25 @@ export function fetchOwnSharedGamesPage(params: {
     locale: params.locale,
   });
   return readPage(`/games/shared/mine?${query.toString()}`);
+}
+
+/**
+ * One page of the games `username` published, newest first
+ * (`GET /members/[username]/games`), as the viewer may see them: on their own
+ * name, those whose text is not checked yet too. `notFound` when the viewer
+ * may not be shown the member.
+ */
+export function fetchMemberSharedGames(
+  username: string,
+  params: { page: number; locale: string },
+): Promise<SharedGamesPage | SharedGamesFailure> {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    locale: params.locale,
+  });
+  return readPage(
+    `/members/${encodeURIComponent(username)}/games?${query.toString()}`,
+  );
 }
 
 /**

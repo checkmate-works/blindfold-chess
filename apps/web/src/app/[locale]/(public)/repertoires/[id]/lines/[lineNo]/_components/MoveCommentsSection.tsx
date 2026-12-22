@@ -2,9 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { getAttachmentsForPosts } from '@/lib/games/get-attachments-for-posts';
 
-import { CommentTreeBatch } from '@/app/[locale]/(public)/topics/_components/CommentTreeBatch';
-import { CommentTreeLoadMore } from '@/app/[locale]/(public)/topics/_components/CommentTreeLoadMore';
-import { JoinConversationToggle } from '@/app/[locale]/(public)/topics/_components/JoinConversationToggle';
+import { CommentThreadSection } from '@/app/[locale]/(public)/topics/_components/CommentThreadSection';
 import type { MoveNotationLine } from '@/app/[locale]/(public)/topics/_lib/move-notation';
 import { COMMENT_TREE_PAGE_SIZE } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import {
@@ -59,7 +57,6 @@ export async function MoveCommentsSection({
   currentUserId,
 }: Props) {
   const tComments = await getTranslations({ locale, namespace: 'topics.repertoire_move' });
-  const tTopics = await getTranslations({ locale, namespace: 'topics' });
 
   const commentCount = await getPostCountByTopicKey('repertoire_move', topicKey);
   const { posts, hasMore } = await getCommentTreePageForTopic(
@@ -75,54 +72,38 @@ export async function MoveCommentsSection({
     <section className="space-y-4">
       <SectionTitle>{tComments('commentsTitle')}</SectionTitle>
 
-      {currentUserId && commentCount === 0 ? (
-        <NewMovePostForm locale={locale} topicKey={topicKey} lineNo={lineNo} ply={ply} />
-      ) : (
-        <JoinConversationToggle count={commentCount} joinLabel={tTopics('joinConversation')}>
+      <CommentThreadSection
+        locale={locale}
+        currentUserId={currentUserId}
+        commentCount={commentCount}
+        comments={posts}
+        hasMoreComments={hasMore}
+        attachments={attachments}
+        sortBy="new"
+        // No sort control here; the key still remounts the accumulated
+        // batches when a soft navigation moves focus to another ply's
+        // thread.
+        resetKey={topicKey}
+        loadMoreAction={loadMoreMoveComments.bind(
+          null,
+          repertoireId,
+          lineNo,
+          ply,
+          topicKey,
+          locale
+        )}
+        thread={moveCommentThread({
+          locale,
+          repertoireId,
+          lineNo,
+          ply,
+          topicKey,
+          moveNotationLine,
+        })}
+        newPostForm={
           <NewMovePostForm locale={locale} topicKey={topicKey} lineNo={lineNo} ply={ply} />
-        </JoinConversationToggle>
-      )}
-
-      {posts.length > 0 && (
-        <CommentTreeLoadMore
-          // No sort control here; the key still remounts the accumulated
-          // batches when a soft navigation moves focus to another ply's
-          // thread.
-          resetKey={topicKey}
-          initialHasMore={hasMore}
-          initialOffset={COMMENT_TREE_PAGE_SIZE}
-          loadMoreAction={loadMoreMoveComments.bind(
-            null,
-            repertoireId,
-            lineNo,
-            ply,
-            topicKey,
-            locale
-          )}
-          labels={{
-            showMore: tTopics('loadMoreComments.showMore'),
-            loading: tTopics('loadMoreComments.loading'),
-            retry: tTopics('loadMoreComments.retry'),
-            error: tTopics('loadMoreComments.error'),
-          }}
-        >
-          <CommentTreeBatch
-            {...moveCommentThread({
-              locale,
-              repertoireId,
-              lineNo,
-              ply,
-              topicKey,
-              moveNotationLine,
-            })}
-            locale={locale}
-            userId={currentUserId}
-            comments={posts}
-            attachments={attachments}
-            sortBy="new"
-          />
-        </CommentTreeLoadMore>
-      )}
+        }
+      />
     </section>
   );
 }

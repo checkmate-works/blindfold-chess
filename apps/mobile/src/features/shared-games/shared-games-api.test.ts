@@ -23,6 +23,7 @@ import {
   asSharedGameDetail,
   asSharedGameSummary,
   engineDisplayName,
+  fetchMemberSharedGames,
   fetchOwnSharedGamesPage,
   fetchSharedGame,
   fetchSharedGamesPage,
@@ -52,6 +53,7 @@ const summary = {
   engineKind: "maia",
   engineElo: 1600,
   moveCount: 41,
+  setupPlies: null,
   cleanRate: 92,
   openingName: "Sicilian Defense",
   likeCount: 3,
@@ -87,6 +89,16 @@ describe("asSharedGameSummary", () => {
       );
     }
     expect(asSharedGameSummary(summary)).not.toHaveProperty("commentCount");
+  });
+
+  it("reads how many moves were set up, and none from a server that does not say", () => {
+    expect(asSharedGameSummary({ ...summary, setupPlies: 20 })).toEqual({
+      ...summary,
+      setupPlies: 20,
+    });
+    for (const setupPlies of [undefined, null, 0, -2, 1.5, "20"]) {
+      expect(asSharedGameSummary({ ...summary, setupPlies })).toEqual(summary);
+    }
   });
 
   it("drops another member's game that names no author", () => {
@@ -180,6 +192,29 @@ describe("fetchOwnSharedGamesPage", () => {
       fetchOwnSharedGamesPage({ page: 1, locale: "ja" }),
     ).resolves.toEqual({ games: [], page: 1, hasMore: false });
     expect(api).toHaveBeenCalledWith("/games/shared/mine?page=1&locale=ja");
+  });
+});
+
+describe("fetchMemberSharedGames", () => {
+  it("reads one member's list, their name escaped in the path", async () => {
+    api.mockResolvedValue(json({ games: [summary], page: 2, hasMore: false }));
+    await expect(
+      fetchMemberSharedGames("a b", { page: 2, locale: "ja" }),
+    ).resolves.toEqual({ games: [summary], page: 2, hasMore: false });
+    expect(api).toHaveBeenCalledWith("/members/a%20b/games?page=2&locale=ja");
+  });
+
+  it("tells a member the viewer may not be shown from a server without the route", async () => {
+    const params = { page: 1, locale: "en" };
+    api.mockResolvedValue(json({ error: "notFound" }, 404));
+    await expect(fetchMemberSharedGames("knight", params)).resolves.toBe(
+      "notFound",
+    );
+
+    api.mockResolvedValue(new Response("<html></html>", { status: 404 }));
+    await expect(fetchMemberSharedGames("knight", params)).resolves.toBe(
+      "failed",
+    );
   });
 });
 

@@ -5,22 +5,14 @@ import 'server-only';
 
 import { guardApiMutation } from '@/lib/api-mutation-guard';
 import { db, postImageAttachments } from '@/lib/db';
-import { validateImageBinarySignature } from '@/lib/images/binary-signature';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { processImageUpload, refuseOversizedImageRequest } from '@/lib/post-images/process-upload';
 import {
-  AnimatedImageNotSupportedError,
   POST_IMAGE_OUTPUT_MIME,
   isWithinMegapixelCap,
-  normalizePostImageBuffer,
   probeImageDimensions,
 } from '@/lib/post-images/sharp-helpers';
-import {
-  POST_IMAGES_ALLOWED_MIME_TYPES,
-  POST_IMAGES_BUCKET,
-  POST_IMAGES_MAX_FILE_SIZE,
-  buildPostImageStoragePath,
-  isAllowedPostImageMimeType,
-} from '@/lib/post-images/validation';
+import { POST_IMAGES_BUCKET, buildPostImageStoragePath } from '@/lib/post-images/validation';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -66,18 +58,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const termsError = await requireCurrentTermsAcceptance(user.id);
   if (termsError) return NextResponse.json(termsError, { status: 403 });
 
-  // Pre-parse Content-Length ceiling — reject before formData() reads.
-  const contentLength = request.headers.get('content-length');
-  if (contentLength !== null) {
-    const lengthNumber = Number.parseInt(contentLength, 10);
-    if (Number.isFinite(lengthNumber) && lengthNumber > POST_IMAGES_MAX_FILE_SIZE * 2) {
-      // Multipart envelope adds ~few KB of overhead to the raw file size.
-      // Doubling the cap as the request-level ceiling leaves comfortable
-      // headroom while still blocking obviously oversized uploads from
-      // ever being parsed.
-      return NextResponse.json({ error: 'file_too_large' }, { status: 413 });
-    }
-  }
+  const oversized = refuseOversizedImageRequest(request);
+  if (oversized) return oversized;
 
   const { id: postId } = await params;
 
@@ -93,75 +75,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'post_not_found' }, { status: 404 });
   }
 
-  // FormData parse is bounded by the Content-Length ceiling above.
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
-    return NextResponse.json({ error: 'invalid_form_data' }, { status: 400 });
-  }
-
-  const file = formData.get('file');
-  if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'file_required' }, { status: 400 });
-  }
-
-  if (!isAllowedPostImageMimeType(file.type)) {
-    return NextResponse.json(
-      {
-        error: 'invalid_file_type',
-        accepted: POST_IMAGES_ALLOWED_MIME_TYPES,
-      },
-      { status: 400 }
-    );
-  }
-
-  if (file.size <= 0 || file.size > POST_IMAGES_MAX_FILE_SIZE) {
-    return NextResponse.json({ error: 'file_too_large' }, { status: 413 });
-  }
-
-  const arrayBuffer = await file.arrayBuffer();
-
-  if (!validateImageBinarySignature(arrayBuffer, file.type)) {
-    return NextResponse.json({ error: 'invalid_file_type' }, { status: 400 });
-  }
-
-  // Sharp probe (dimensions + 50 MP cap + animated reject).
-  let probe;
-  try {
-    probe = await probeImageDimensions(arrayBuffer);
-  } catch (err) {
-    if (err instanceof AnimatedImageNotSupportedError) {
-      return NextResponse.json({ error: 'animated_image_not_supported' }, { status: 400 });
-    }
-    // Sharp could not decode the uploaded bytes. Capture the real exception so
-    // a client-converted image that the server can't read is diagnosable.
-    captureError(err, '[post-images] image_probe_failed', {
-      tags: { feature: 'post-image-upload', phase: 'probe' },
-      extra: { postId, contentType: file.type, fileSize: file.size },
-    });
-    return NextResponse.json({ error: 'invalid_image' }, { status: 400 });
-  }
-  if (!isWithinMegapixelCap(probe)) {
-    return NextResponse.json({ error: 'image_too_large' }, { status: 400 });
-  }
-
-  // Orient → resize → strip in one Sharp pass. Persisted bytes carry no
-  // GPS / EXIF, and the long-edge cap eliminates Vercel Image Optimization
-  // transformations: the output buffer is what every viewer downloads.
-  let processedBuffer: Buffer;
-  try {
-    processedBuffer = await normalizePostImageBuffer({
-      buffer: arrayBuffer,
-      contentType: file.type,
-    });
-  } catch (err) {
-    captureError(err, '[post-images] image_processing_failed', {
-      tags: { feature: 'post-image-upload', phase: 'process' },
-      extra: { postId, contentType: file.type, fileSize: file.size },
-    });
-    return NextResponse.json({ error: 'image_processing_failed' }, { status: 500 });
-  }
+  const upload = await processImageUpload(request, {
+    label: 'post-images',
+    feature: 'post-image-upload',
+    extra: { postId },
+  });
+  if (upload.error) return upload.error;
+  const { formData, probe, processedBuffer } = upload;
 
   // Re-probe the processed buffer because rotation can swap dimensions
   // (portrait orientation) and the resize step caps the long edge to

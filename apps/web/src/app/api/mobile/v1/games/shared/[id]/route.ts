@@ -2,9 +2,9 @@ import { after } from 'next/server';
 
 import type { MobileUpdateSharedGameRequest } from '@blindfold-chess/features/mobile-api';
 
-import { userHasProfile } from '@/lib/auth';
 import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
+import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
   mobileJson,
@@ -35,9 +35,8 @@ type Params = { params: Promise<{ id: string }> };
  */
 export async function GET(request: Request, { params }: Params) {
   return withMobileErrors('games/shared/[id]', async () => {
-    const auth = await authorizeMobileRequest(request);
+    const auth = await authorizeMobileMember(request);
     if (!auth.ok) return auth.response;
-    if (!(await userHasProfile(auth.user.id))) return mobileError('profileRequired', 403);
 
     const { id } = await params;
     const locale = mobileSharedGamesLocale(new URL(request.url).searchParams.get('locale'));

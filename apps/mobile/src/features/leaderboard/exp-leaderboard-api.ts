@@ -1,9 +1,7 @@
-import type {
-  MobileExpLeaderboardEntry,
-  MobileLeaderboardPlayer,
-} from "@blindfold-chess/features/mobile-api";
+import type { MobileExpLeaderboardEntry } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, failureCodeOf } from "../../auth/api-client";
+import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import type { RankPeriod } from "../records/records-api";
 import type { LeaderboardFailure } from "./leaderboard-api";
 
@@ -25,37 +23,11 @@ export type ExpLeaderboardPage = {
   viewerHidden: boolean;
 };
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-/**
- * The member a row names, rebuilt from the fields the app draws (the id,
- * the two names and the avatar), as a challenge board's rows are
- * (`leaderboard-api.ts`): nothing else of another member reaches a
- * component, and an avatar that is not a string reads as none.
- */
-function asPlayer(value: unknown): MobileLeaderboardPlayer | null | undefined {
-  if (value === null) return null;
-  if (!isObject(value)) return undefined;
-  const { userId, username, displayName } = value;
-  if (
-    typeof userId !== "string" ||
-    typeof username !== "string" ||
-    (displayName !== null && typeof displayName !== "string")
-  ) {
-    return undefined;
-  }
-  const avatarUrl =
-    typeof value.avatarUrl === "string" ? value.avatarUrl : null;
-  return { userId, username, displayName, avatarUrl };
-}
-
 /** A row, or `undefined` when any of its fields is missing or mistyped. */
 function asEntry(value: unknown): ExpLeaderboardEntry | undefined {
-  if (!isObject(value)) return undefined;
+  if (!isRecord(value)) return undefined;
   const { rank, totalExp, level, self } = value;
-  const player = asPlayer(value.player);
+  const player = value.player === null ? null : parseMobilePlayer(value.player);
   if (
     typeof rank !== "number" ||
     typeof totalExp !== "number" ||
@@ -76,7 +48,7 @@ function asEntry(value: unknown): ExpLeaderboardEntry | undefined {
 export function parseExpLeaderboardPage(
   body: unknown,
 ): ExpLeaderboardPage | undefined {
-  if (!isObject(body) || !Array.isArray(body.entries)) return undefined;
+  if (!isRecord(body) || !Array.isArray(body.entries)) return undefined;
   const { page, pageSize, totalCount, viewerHidden } = body;
   if (
     typeof page !== "number" ||
