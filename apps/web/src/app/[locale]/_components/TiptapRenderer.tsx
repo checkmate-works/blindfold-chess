@@ -6,6 +6,7 @@ import { extractYouTubeVideoId } from '@/app/admin/articles/_lib/youtube';
 import { Tweet } from 'react-tweet';
 
 import { classifyLinkTarget } from '@/lib/content/link-target';
+import { youtubeEmbedUrl } from '@/lib/games/youtube-validator';
 import { IS_LOCAL_SUPABASE } from '@/lib/image-optimization';
 
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -235,7 +236,7 @@ function YouTubeNode({ node }: { node: TiptapNode }) {
   const videoId = extractYouTubeVideoId(src);
   if (!videoId) return null;
 
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+  const embedUrl = youtubeEmbedUrl(videoId);
 
   return (
     <div className="tiptap-render-youtube">

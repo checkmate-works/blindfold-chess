@@ -5,6 +5,8 @@ import Youtube from '@tiptap/extension-youtube';
 import { ReactNodeViewRenderer } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 
+import { youtubeEmbedUrl } from '@/lib/games/youtube-validator';
+
 import { IMAGE_CLASS } from '../_lib/constants';
 import { extractYouTubeVideoId, normalizeYouTubeSrc } from '../_lib/youtube';
 import { ResizableImage } from './ResizableImage';
@@ -107,7 +109,7 @@ export function createTiptapExtensions({ placeholder }: CreateExtensionsOptions)
           [
             'iframe',
             {
-              src: `https://www.youtube-nocookie.com/embed/${videoId}`,
+              src: youtubeEmbedUrl(videoId),
               width: '640',
               height: '480',
               allowfullscreen: 'true',
