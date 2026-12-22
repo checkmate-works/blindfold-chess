@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { MODERATION_BLOCKED_ERROR, assertNotBlocked } from '@/lib/moderation/block';
+import { createNotification } from '@/lib/notifications/notification';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
@@ -10,6 +11,8 @@ import { toggleFollow } from './toggleFollow';
 const mockSelectFromWhere = vi.fn();
 const mockSelectProfile = vi.fn();
 const mockInsertValues = vi.fn();
+/** The rows the follow insert returns: one when it is new, none on a conflict. */
+const mockInsertReturning = vi.fn();
 const mockDeleteWhere = vi.fn();
 
 vi.mock('@/lib/moderation/block');
@@ -40,10 +43,16 @@ vi.mock('@/lib/db', () => ({
       }),
     }),
     insert: () => ({
-      values: mockInsertValues,
+      values: (...args: unknown[]) => {
+        mockInsertValues(...args);
+        return { onConflictDoNothing: () => ({ returning: mockInsertReturning }) };
+      },
     }),
     delete: () => ({
-      where: mockDeleteWhere,
+      where: (...args: unknown[]) => {
+        mockDeleteWhere(...args);
+        return { returning: async () => [{ id: 'follow-1' }] };
+      },
     }),
   },
   isPresentableProfile: () => 'presentable',
@@ -53,6 +62,7 @@ vi.mock('@/lib/db', () => ({
     deletedAt: 'deleted_at',
   },
   userFollows: {
+    id: 'id',
     followerId: 'follower_id',
     followingId: 'following_id',
   },
@@ -89,7 +99,7 @@ describe('toggleFollow', () => {
       mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
       mockIsUserBanned.mockResolvedValue(false);
       mockSelectFromWhere.mockResolvedValue([{ id: targetProfileId }]);
-      mockInsertValues.mockResolvedValue(undefined);
+      mockInsertReturning.mockResolvedValue([{ id: 'follow-1' }]);
 
       const result = await toggleFollow('validuser', 'en');
       expect(result).toEqual({ following: true });
@@ -139,7 +149,7 @@ describe('toggleFollow', () => {
     });
 
     it('should insert follow and return following=true when not previously following', async () => {
-      mockInsertValues.mockResolvedValue(undefined);
+      mockInsertReturning.mockResolvedValue([{ id: 'follow-1' }]);
 
       const result = await toggleFollow('validuser', 'en');
       expect(result).toEqual({ following: true });
@@ -147,35 +157,22 @@ describe('toggleFollow', () => {
         followerId: testUserId,
         followingId: targetProfileId,
       });
+      expect(mockDeleteWhere).not.toHaveBeenCalled();
     });
 
-    it('should delete follow and return following=false on unique violation (code on error)', async () => {
-      const pgError = new Error('duplicate key value violates unique constraint "uq_follow"');
-      (pgError as unknown as Record<string, string>).code = '23505';
-      pgError.name = 'PostgresError';
-      mockInsertValues.mockRejectedValue(pgError);
-      mockDeleteWhere.mockResolvedValue(undefined);
+    it('should delete follow and return following=false when already following', async () => {
+      mockInsertReturning.mockResolvedValue([]);
 
       const result = await toggleFollow('validuser', 'en');
       expect(result).toEqual({ following: false });
+      expect(mockDeleteWhere).toHaveBeenCalledTimes(1);
     });
 
-    it('should delete follow and return following=false on unique violation (code on cause)', async () => {
-      const cause = new Error('duplicate key value violates unique constraint "uq_follow"');
-      (cause as unknown as Record<string, string>).code = '23505';
-      cause.name = 'PostgresError';
-      const wrappedError = new Error('Failed query: insert into "follows"...', { cause });
-      mockInsertValues.mockRejectedValue(wrappedError);
-      mockDeleteWhere.mockResolvedValue(undefined);
-
-      const result = await toggleFollow('validuser', 'en');
-      expect(result).toEqual({ following: false });
-    });
-
-    it('should rethrow non-unique-violation errors', async () => {
-      mockInsertValues.mockRejectedValue(new Error('Connection failed'));
+    it('should rethrow a failed insert without unfollowing', async () => {
+      mockInsertReturning.mockRejectedValue(new Error('Connection failed'));
 
       await expect(toggleFollow('validuser', 'en')).rejects.toThrow('Connection failed');
+      expect(mockDeleteWhere).not.toHaveBeenCalled();
     });
   });
 
@@ -207,15 +204,15 @@ describe('toggleFollow', () => {
     });
   });
 
-  describe('activity logging', () => {
+  describe('activity logging and notification', () => {
     beforeEach(() => {
       mockGetUser.mockResolvedValue({ data: { user: { id: testUserId } } });
       mockIsUserBanned.mockResolvedValue(false);
       mockSelectFromWhere.mockResolvedValue([{ id: targetProfileId }]);
     });
 
-    it('should log "follow" activity event when following', async () => {
-      mockInsertValues.mockResolvedValue(undefined);
+    it('should log "follow" activity event and notify the member when following', async () => {
+      mockInsertReturning.mockResolvedValue([{ id: 'follow-1' }]);
 
       await toggleFollow('validuser', 'en');
       expect(logActivityEvent).toHaveBeenCalledWith({
@@ -224,14 +221,17 @@ describe('toggleFollow', () => {
         targetType: 'user',
         targetId: targetProfileId,
       });
+      expect(createNotification).toHaveBeenCalledWith({
+        userId: targetProfileId,
+        actorId: testUserId,
+        type: 'follow',
+        targetType: 'user',
+        targetId: targetProfileId,
+      });
     });
 
-    it('should log "unfollow" activity event when unfollowing', async () => {
-      const pgError = new Error('duplicate key value violates unique constraint "uq_follow"');
-      (pgError as unknown as Record<string, string>).code = '23505';
-      pgError.name = 'PostgresError';
-      mockInsertValues.mockRejectedValue(pgError);
-      mockDeleteWhere.mockResolvedValue(undefined);
+    it('should log "unfollow" activity event and notify nobody when unfollowing', async () => {
+      mockInsertReturning.mockResolvedValue([]);
 
       await toggleFollow('validuser', 'en');
       expect(logActivityEvent).toHaveBeenCalledWith({
@@ -240,6 +240,7 @@ describe('toggleFollow', () => {
         targetType: 'user',
         targetId: targetProfileId,
       });
+      expect(createNotification).not.toHaveBeenCalled();
     });
   });
 });

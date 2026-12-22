@@ -19,7 +19,8 @@ export const dynamic = 'force-dynamic';
  * suspended 403 `banned`, unregistered 403 `profileRequired`. The answer
  * names another member, and only a registered member can report or block
  * one. 404 `notFound` for every member the viewer may not be shown
- * (`loadMobileMemberProfile`).
+ * (`loadMobileMemberProfile`). The answer also says whether the viewer
+ * follows the member (`following`), which the profile's Follow button shows.
  */
 export function GET(
   request: Request,
