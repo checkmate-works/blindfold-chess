@@ -63,20 +63,22 @@ import type {
   MobileGameComment,
   MobileGameCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, asc, eq, isNull, not, or, sql } from 'drizzle-orm';
+import { type SQL, and, asc, eq, isNull, not, or } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
 import { GAME_COMMENT_LIKE_TARGET } from '@/lib/db/game-comments';
 import { type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
-import { contentReports, gameCommentTextPassedSql, gameComments, profiles } from '@/lib/db/schema';
+import { gameCommentTextPassedSql, gameComments, profiles } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { UUID_RE } from '@/lib/validations/uuid';
 
+import { shownThreadsInOrder } from './comment-threads';
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { isMobileSharedGameShown } from './shared-games';
+import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
  * How many comments one read takes, oldest first. Comments on one game are
@@ -127,12 +129,6 @@ function isShowableOnItsOwn(
   return row.textPassed && isNameableMember({ ...row, userId: row.authorId }, blocked);
 }
 
-function byCreatedAtThenId(a: GameCommentRow, b: GameCommentRow): number {
-  const diff = a.createdAt.getTime() - b.createdAt.getTime();
-  if (diff !== 0) return diff;
-  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-}
-
 /**
  * The comments of `rows` that `viewerId` may be shown (the module TSDoc's
  * rules (a)–(e); (f) is the caller's), in reading order: top-level comments
@@ -140,9 +136,6 @@ function byCreatedAtThenId(a: GameCommentRow, b: GameCommentRow): number {
  * A reply is kept only when every comment above it, up to the top of its
  * thread, is among `rows` and kept too. `blockedIds` is everyone in a block
  * relationship with the viewer.
- *
- * `game_comments` stores no thread root, so it is found by walking up the
- * parents among `rows`; a kept reply's whole chain is among them.
  */
 export function shownGameCommentsInOrder(
   rows: readonly GameCommentRow[],
@@ -150,47 +143,7 @@ export function shownGameCommentsInOrder(
   blockedIds: readonly string[]
 ): ShownGameComment[] {
   const blocked = new Set(blockedIds);
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  const decided = new Map<string, boolean>();
-  const roots = new Map<string, string>();
-
-  const isShown = (row: GameCommentRow, visiting: Set<string>): boolean => {
-    const known = decided.get(row.id);
-    if (known !== undefined) return known;
-    const parentChainLoopsBack = visiting.has(row.id);
-    if (parentChainLoopsBack) return false;
-    visiting.add(row.id);
-    let shown = isShowableOnItsOwn(row, viewerId, blocked);
-    if (shown && row.parentId === null) {
-      roots.set(row.id, row.id);
-    } else if (shown && row.parentId !== null) {
-      const parent = byId.get(row.parentId);
-      shown = parent !== undefined && isShown(parent, visiting);
-      const root = shown && parent ? roots.get(parent.id) : undefined;
-      if (root !== undefined) roots.set(row.id, root);
-    }
-    decided.set(row.id, shown);
-    return shown;
-  };
-
-  const shown = rows.filter((row) => isShown(row, new Set()));
-  const topLevel = shown.filter((row) => row.parentId === null).sort(byCreatedAtThenId);
-  const repliesByThread = new Map<string, GameCommentRow[]>();
-  for (const row of shown) {
-    if (row.parentId === null) continue;
-    const threadId = roots.get(row.id);
-    if (threadId === undefined) continue;
-    const replies = repliesByThread.get(threadId);
-    if (replies) replies.push(row);
-    else repliesByThread.set(threadId, [row]);
-  }
-
-  return topLevel.flatMap((top) => [
-    { row: top, threadId: null },
-    ...(repliesByThread.get(top.id) ?? [])
-      .sort(byCreatedAtThenId)
-      .map((reply) => ({ row: reply, threadId: top.id })),
-  ]);
+  return shownThreadsInOrder(rows, (row) => isShowableOnItsOwn(row, viewerId, blocked));
 }
 
 /**
@@ -221,20 +174,6 @@ export function toMobileGameComment(
 }
 
 /**
- * SQL: the viewer has an open report on the comment. Resolved
- * reports do not count: once a moderator dismisses one, the comment comes
- * back for the reporter as for everyone else.
- */
-function viewerOpenReportSql(viewerId: string): SQL<boolean> {
-  return sql<boolean>`exists (select 1 from ${contentReports} where ${and(
-    eq(contentReports.reporterId, viewerId),
-    eq(contentReports.status, 'open'),
-    eq(contentReports.targetType, 'game_comment'),
-    eq(contentReports.targetId, gameComments.id)
-  )})`;
-}
-
-/**
  * SQL: a live comment `viewerId` may be shown on its own merits, rules
  * (a)–(d) of the module TSDoc (the parent and the game are not looked at).
  * Needs `profiles` left-joined on `presentableProfileJoinOn(gameComments.authorId)`,
@@ -244,7 +183,7 @@ function viewerOpenReportSql(viewerId: string): SQL<boolean> {
 export function gameCommentShownOnItsOwnSql(viewerId: string, blockedIds: readonly string[]): SQL {
   return and(
     isNull(gameComments.deletedAt),
-    not(viewerOpenReportSql(viewerId)),
+    not(viewerOpenReportSql(viewerId, 'game_comment', gameComments.id)),
     or(
       eq(gameComments.authorId, viewerId),
       and(gameCommentTextPassedSql(), nameableMemberSql(gameComments.authorId, blockedIds))
@@ -278,7 +217,7 @@ export async function readShownGameComments(
         checkedAvatarUrl: checkedAvatarUrlOrNull(),
         bannedAt: profiles.bannedAt,
         textPassed: gameCommentTextPassedSql(),
-        reportedByViewer: viewerOpenReportSql(viewerId),
+        reportedByViewer: viewerOpenReportSql(viewerId, 'game_comment', gameComments.id),
       })
       .from(gameComments)
       .leftJoin(profiles, presentableProfileJoinOn(gameComments.authorId))

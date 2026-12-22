@@ -71,7 +71,7 @@ import type {
   MobileSharedGamesSort,
 } from '@blindfold-chess/features/mobile-api';
 import type { Side } from '@blindfold-chess/types';
-import { type SQL, and, count, desc, eq, inArray, isNull, not, or, sql } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq, inArray, isNull, not, or } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -82,7 +82,6 @@ import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { GAME_LIKE_TARGET, getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
-  contentReports,
   gameCommentTextPassedSql,
   gameComments,
   gameTextPassedSql,
@@ -97,6 +96,7 @@ import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_
 
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
+import { viewerOpenReportSql } from './viewer-open-report';
 
 /** Games per page of the list and of `mine`. */
 export const MOBILE_SHARED_GAMES_PER_PAGE = 20;
@@ -240,20 +240,6 @@ export function toMobileSharedGameDetail(
 }
 
 /**
- * SQL: the viewer has an open report on the game. Resolved
- * reports do not count: once a moderator dismisses one, the game comes back
- * for the reporter as for everyone else.
- */
-function viewerOpenReportSql(viewerId: string): SQL<boolean> {
-  return sql<boolean>`exists (select 1 from ${contentReports} where ${and(
-    eq(contentReports.reporterId, viewerId),
-    eq(contentReports.status, 'open'),
-    eq(contentReports.targetType, 'game'),
-    eq(contentReports.targetId, games.id)
-  )})`;
-}
-
-/**
  * The `WHERE` of every read here: a live public game that `viewerId` may be
  * shown by the module TSDoc's rules. Needs `profiles` left-joined on
  * {@link presentableProfileJoinOn}, so that a private or deleted profile
@@ -271,7 +257,7 @@ export function shownToViewerSql(
     ownGames === 'any'
       ? or(own, and(gameTextPassedSql(), namedOtherAuthor))
       : and(gameTextPassedSql(), or(own, namedOtherAuthor));
-  return and(publiclyVisible(), not(viewerOpenReportSql(viewerId)), shown) as SQL;
+  return and(publiclyVisible(), not(viewerOpenReportSql(viewerId, 'game', games.id)), shown) as SQL;
 }
 
 /** The columns of a {@link SharedGameSummaryRow}, plus what the opening is derived from. */
@@ -294,7 +280,7 @@ function summaryColumns(viewerId: string) {
     checkedAvatarUrl: checkedAvatarUrlOrNull(),
     bannedAt: profiles.bannedAt,
     textPassed: gameTextPassedSql(),
-    reportedByViewer: viewerOpenReportSql(viewerId),
+    reportedByViewer: viewerOpenReportSql(viewerId, 'game', games.id),
     moves: games.moves,
     startingFen: games.startingFen,
   };
