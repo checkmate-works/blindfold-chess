@@ -105,7 +105,8 @@ export function countInProgress(games: readonly SavedGame[]): number {
  * dropping the oldest: a game in progress may be the oldest, and losing it
  * without a word is worse than asking for a deletion. Games already over it
  * (written while the cap was 50 and dropped the oldest) are all kept; only
- * a new one waits for the count to fall below it.
+ * a new one waits for the count to fall below it. A deleted game that Undo
+ * brings back is not a new one, and may take the count over it again.
  */
 export const MAX_SAVED_GAMES = 10;
 
@@ -321,17 +322,19 @@ export function withGameUnpublished(
  * Puts a deleted `game` back where it stood. The list is newest first by
  * its last save (`finishedAt`), so the game goes before the first one saved
  * earlier than it rather than to the top, where `withGameAdded` would put
- * it. Needs room as a new game does: a game started meanwhile may have
- * taken the place it left.
+ * it.
+ *
+ * It comes back whatever the count, past {@link MAX_SAVED_GAMES} too: the
+ * limit is there so that no game is lost without a word, and refusing here
+ * would lose the one the player asks to have back. It would refuse on a
+ * device still over the limit, where a deletion leaves no room, and
+ * whenever a game started meanwhile took the place.
  */
 export function withGameRestored(
   games: SavedGame[],
   game: SavedGame,
 ): SavedGame[] {
   const others = games.filter((g) => g.id !== game.id);
-  if (others.length === games.length && !hasRoomForNewGame(games)) {
-    throw new GameLimitReachedError();
-  }
   const at = others.findIndex((g) => g.finishedAt < game.finishedAt);
   return at === -1
     ? [...others, game]
@@ -350,10 +353,7 @@ export function withGamesDeleted(
 /**
  * Puts several deleted `games` back, each by the rules of
  * {@link withGameRestored}: at its place by last save, replacing a copy
- * still kept, and only while there is room. All or none: when games started
- * meanwhile leave no room for every one of them it throws
- * {@link GameLimitReachedError}, rather than bringing back an arbitrary few
- * under a notice that speaks of them all.
+ * still kept, and past the limit where it takes that.
  */
 export function withGamesRestored(
   games: SavedGame[],
@@ -457,7 +457,7 @@ export function restoreSavedGame(game: SavedGame): Promise<void> {
 
 /**
  * Undoes `deleteSavedGames`, in one write as well: every game comes back,
- * or none does and the promise rejects. See {@link withGamesRestored}.
+ * or, when the write fails, none does and the promise rejects. See {@link withGamesRestored}.
  */
 export function restoreSavedGames(games: readonly SavedGame[]): Promise<void> {
   return enqueueWrite((kept) => withGamesRestored(kept, games));
