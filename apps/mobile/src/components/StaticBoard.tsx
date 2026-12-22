@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { isLightSquare } from "@blindfold-chess/features/common";
+import { boardAxes, isLightSquare } from "@blindfold-chess/features/common";
 import type { Square } from "@blindfold-chess/types";
-import { boardAxes } from "@blindfold-chess/features/common";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
 import { useBoardSizeLimit, useContentWidth } from "../layout";

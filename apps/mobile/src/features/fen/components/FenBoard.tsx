@@ -4,8 +4,7 @@ import {
   fenToBoardFlat,
   squareToBoardIndex,
 } from "@blindfold-chess/features/chess-core/fen";
-import { isLightSquare } from "@blindfold-chess/features/common";
-import { boardAxes } from "@blindfold-chess/features/common";
+import { boardAxes, isLightSquare } from "@blindfold-chess/features/common";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 import { boardThemeColors } from "@blindfold-chess/ui";
