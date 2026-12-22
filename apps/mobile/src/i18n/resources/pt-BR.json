@@ -157,7 +157,17 @@
     "bio": "Biografia",
     "games": "Partidas publicadas",
     "gamesSeeAll": "Ver todas",
-    "openProfile": "Abre o perfil de {{name}}"
+    "openProfile": "Abre o perfil de {{name}}",
+    "follow": "Seguir",
+    "following": "Seguindo",
+    "followLabel": "Seguir {{name}}",
+    "unfollowLabel": "Deixar de seguir {{name}}",
+    "followErrors": {
+      "rateLimited": "Você atingiu o limite de hoje para seguir. Tente novamente amanhã.",
+      "offline": "Você está offline. Verifique sua conexão e tente novamente.",
+      "notFound": "Este perfil não está disponível.",
+      "generic": "Não foi possível atualizar o seguimento. Tente novamente."
+    }
   },
   "mypage": {
     "title": "Minha página",
