@@ -56,6 +56,9 @@ const ADMIN_ERROR_MESSAGES = {
   resolvedButBanFailed:
     'The reports were closed, but the author could not be banned. Ban them from their user page.',
 
+  // Flagged content (/admin/flagged-content).
+  flaggedContentChanged: 'The content changed or was already handled. Reload the page.',
+
   // Member articles (/admin/member-articles).
   articleNotFound: 'That article does not exist or has already been removed.',
 

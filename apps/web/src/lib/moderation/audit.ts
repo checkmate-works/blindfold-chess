@@ -76,6 +76,16 @@ export type ModerationActionType =
   | 'dismiss_report'
   | 'redact_report'
   /**
+   * Content the automated checks had flagged, allowed by an admin: its
+   * verdict was rewritten from `flagged` to `passed`, a person's decision
+   * outranking the classifier's. That rewrite erases the reasons it was
+   * flagged for, so `metadata` (the kind, the reasons, the author and the
+   * text or avatar URL) is what is left of the wrong verdict. The allowance
+   * covers only that content: an edit is judged again. For an avatar or a
+   * bio the target is the `user`. Always carries a reason.
+   */
+  | 'allow_flagged_content'
+  /**
    * A member article taken down by an admin: its status set to `'removed'`,
    * the row kept. `metadata` holds the slug, the title and the author as they
    * were. Always carries a reason.

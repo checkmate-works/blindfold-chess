@@ -1,0 +1,397 @@
+import {
+  getAvatarCheckStatus,
+  getBioTextCheckStatus,
+  getPostTextCheckStatus,
+} from '@/app/admin/content-checks/_lib/queries';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { createHash, randomUUID } from 'node:crypto';
+import postgres from 'postgres';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
+
+import { markFlaggedContentPassed } from './allow';
+import { FLAGGED_CONTENT_KINDS, type FlaggedContentKind } from './kinds';
+import { countFlaggedContent, listFlaggedContent } from './queries';
+
+// Runs only through `pnpm --filter web test:db`, against the local Supabase,
+// in a schema of its own whose tables copy the real ones (columns, defaults
+// and CHECK constraints; `LIKE` copies no foreign key): the queue then holds
+// only the rows this file writes, and the shared tables are never touched.
+const state = vi.hoisted(() => ({ db: undefined as unknown }));
+vi.mock('@/lib/db', async () => ({
+  ...(await vi.importActual('@/lib/db/schema')),
+  get db() {
+    return state.db;
+  },
+}));
+// Imported through the check jobs for their constants; never called here.
+vi.mock('@/lib/content/text-check', () => ({
+  checkText: vi.fn(),
+  TextCheckBudgetExhaustedError: class TextCheckBudgetExhaustedError extends Error {},
+}));
+vi.mock('@sentry/nextjs');
+vi.mock('@/lib/sentry/capture-error');
+
+const schemaName = `flagged_content_test_${randomUUID().replaceAll('-', '')}`;
+const client = postgres(LOCAL_DATABASE_URL, {
+  max: 5,
+  connection: { search_path: schemaName },
+  connect_timeout: 3,
+});
+
+const WRITTEN_AT = '2030-01-01T00:00:00Z';
+const sha256Hex = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
+
+type Verdict = 'passed' | 'flagged';
+type Row = {
+  id?: string;
+  verdict?: Verdict;
+  reasons?: string[] | null;
+  createdAt?: string;
+  authorId?: string;
+};
+
+async function insertProfile(
+  fields: Row & { avatarUrl?: string; bio?: string; username?: string } = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  const verdict = fields.verdict ?? 'flagged';
+  const reasons = fields.reasons === undefined ? null : fields.reasons;
+  const { avatarUrl = null, bio = null } = fields;
+  await client`
+    INSERT INTO profiles (id, username, avatar_url, avatar_check_url, avatar_check_verdict,
+                          avatar_check_labels, bio, bio_check_hash, bio_check_verdict,
+                          bio_check_categories, created_at)
+    VALUES (${id}, ${fields.username ?? `u_${id.slice(0, 8)}`},
+            ${avatarUrl}, ${avatarUrl}, ${avatarUrl === null ? null : verdict},
+            ${avatarUrl === null ? null : reasons},
+            ${bio}, ${bio === null ? null : sha256Hex(bio)}, ${bio === null ? null : verdict},
+            ${bio === null ? null : reasons}, ${fields.createdAt ?? WRITTEN_AT})
+  `;
+  return id;
+}
+
+async function insertPost(content: string, fields: Row = {}): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO topic_posts (id, user_id, topic_type, topic_key, content, content_check_hash,
+                             content_check_verdict, content_check_categories, created_at, updated_at)
+    VALUES (${id}, ${fields.authorId ?? null}, 'position_puzzle', 'flagged-test', ${content},
+            ${sha256Hex(content)}, ${fields.verdict ?? 'flagged'}, ${fields.reasons ?? null},
+            ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  return id;
+}
+
+async function insertGame(
+  title: string,
+  description: string | null,
+  fields: Row = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO games (id, author_id, title, description, moves, player_color, engine_config,
+                       result, engine_kind, engine_elo, move_count, content_check_hash,
+                       content_check_verdict, content_check_categories, created_at)
+    VALUES (${id}, ${fields.authorId ?? randomUUID()}, ${title}, ${description}, '[]'::jsonb,
+            'white', '{}'::jsonb, 'win', 'stockfish', 1500, 0,
+            ${sha256Hex(`${title}\n${description ?? ''}`)}, ${fields.verdict ?? 'flagged'},
+            ${fields.reasons ?? null}, ${fields.createdAt ?? WRITTEN_AT})
+  `;
+  return id;
+}
+
+async function insertComment(gameId: string, body: string, fields: Row = {}): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO game_comments (id, game_id, author_id, body, content_check_hash,
+                               content_check_verdict, content_check_categories,
+                               created_at, updated_at)
+    VALUES (${id}, ${gameId}, ${fields.authorId ?? randomUUID()}, ${body}, ${sha256Hex(body)},
+            ${fields.verdict ?? 'flagged'}, ${fields.reasons ?? null},
+            ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  return id;
+}
+
+const list = (kind: FlaggedContentKind, page = 1, pageSize = 20) =>
+  listFlaggedContent({ kind, page, pageSize });
+
+const allow = (kind: FlaggedContentKind, id: string, version: string) =>
+  (state.db as ReturnType<typeof drizzle>).transaction((tx) =>
+    markFlaggedContentPassed(tx as unknown as Parameters<typeof markFlaggedContentPassed>[0], {
+      kind,
+      id,
+      version,
+    })
+  );
+
+/** Writes one flagged item of `kind` and returns its id, with its author's. */
+const INSERT_FLAGGED: Record<
+  FlaggedContentKind,
+  (reasons: string[] | null) => Promise<{ id: string; authorId: string }>
+> = {
+  avatar: async (reasons) => {
+    const id = await insertProfile({ avatarUrl: 'https://example.test/a.webp?t=1', reasons });
+    return { id, authorId: id };
+  },
+  bio: async (reasons) => {
+    const id = await insertProfile({ bio: 'a rude bio', reasons });
+    return { id, authorId: id };
+  },
+  post: async (reasons) => {
+    const authorId = await insertProfile();
+    return { id: await insertPost('a rude post', { authorId, reasons }), authorId };
+  },
+  game: async (reasons) => {
+    const authorId = await insertProfile();
+    return { id: await insertGame('rude title', 'rude words', { authorId, reasons }), authorId };
+  },
+  game_comment: async (reasons) => {
+    const authorId = await insertProfile();
+    const gameId = await insertGame('a game', null, { verdict: 'passed' });
+    return { id: await insertComment(gameId, 'a rude comment', { authorId, reasons }), authorId };
+  },
+};
+
+const EXPECTED_CONTENT: Record<
+  FlaggedContentKind,
+  { text: string | null; imageUrl: string | null }
+> = {
+  avatar: { text: null, imageUrl: 'https://example.test/a.webp?t=1' },
+  bio: { text: 'a rude bio', imageUrl: null },
+  post: { text: 'a rude post', imageUrl: null },
+  game: { text: 'rude title\nrude words', imageUrl: null },
+  game_comment: { text: 'a rude comment', imageUrl: null },
+};
+
+const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
+  avatar: 'https://example.test/a.webp?t=1',
+  bio: sha256Hex('a rude bio'),
+  post: sha256Hex('a rude post'),
+  game: sha256Hex('rude title\nrude words'),
+  game_comment: sha256Hex('a rude comment'),
+};
+
+/** Changes the content of the row, as a member's edit does: the verdict columns stay. */
+const EDIT: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
+  avatar: (id) =>
+    client`UPDATE profiles SET avatar_url = 'https://example.test/a.webp?t=2' WHERE id = ${id}`,
+  bio: (id) => client`UPDATE profiles SET bio = 'a new bio' WHERE id = ${id}`,
+  post: (id) => client`UPDATE topic_posts SET content = 'a new post' WHERE id = ${id}`,
+  game: (id) => client`UPDATE games SET description = 'new words' WHERE id = ${id}`,
+  game_comment: (id) => client`UPDATE game_comments SET body = 'a new comment' WHERE id = ${id}`,
+};
+
+const TABLES: Record<FlaggedContentKind, string> = {
+  avatar: 'profiles',
+  bio: 'profiles',
+  post: 'topic_posts',
+  game: 'games',
+  game_comment: 'game_comments',
+};
+
+describe('flagged content in PostgreSQL', () => {
+  beforeAll(async () => {
+    await client`CREATE SCHEMA ${client(schemaName)}`;
+    for (const table of [
+      'profiles',
+      'topic_posts',
+      'games',
+      'game_comments',
+      'text_check_usage',
+      'rate_limit_events',
+    ]) {
+      await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
+    }
+    state.db = drizzle(client);
+  });
+  beforeEach(async () => {
+    await client`TRUNCATE profiles, topic_posts, games, game_comments`;
+  });
+  afterAll(async () => {
+    await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
+    await client.end();
+  });
+
+  describe.each(FLAGGED_CONTENT_KINDS)('%s', (kind) => {
+    it('lists a flagged item with its author, content, reasons and what the verdict is bound to', async () => {
+      const { id, authorId } = await INSERT_FLAGGED[kind](['ONE', 'TWO']);
+
+      expect(await list(kind)).toEqual({
+        rows: [
+          {
+            kind,
+            id,
+            authorId,
+            authorUsername: `u_${authorId.slice(0, 8)}`,
+            authorBanned: false,
+            ...EXPECTED_CONTENT[kind],
+            reasons: ['ONE', 'TWO'],
+            version: EXPECTED_VERSION[kind],
+            createdAt: new Date(WRITTEN_AT),
+          },
+        ],
+        totalCount: 1,
+      });
+      expect((await countFlaggedContent())[kind]).toBe(1);
+    });
+
+    it('reports no reasons for a verdict older than the storing of reasons', async () => {
+      await INSERT_FLAGGED[kind](null);
+      expect((await list(kind)).rows.map((row) => row.reasons)).toEqual([null]);
+    });
+
+    it('drops an item once it is edited, deleted or judged passed', async () => {
+      const { id: edited } = await INSERT_FLAGGED[kind](['ONE']);
+      await EDIT[kind](edited);
+      const { id: deleted } = await INSERT_FLAGGED[kind](['ONE']);
+      await client`UPDATE ${client(TABLES[kind])} SET deleted_at = now() WHERE id = ${deleted}`;
+      const { id: passed, authorId } = await INSERT_FLAGGED[kind](['ONE']);
+      expect((await list(kind)).rows.map((row) => row.id)).toEqual([passed]);
+
+      expect(await allow(kind, passed, EXPECTED_VERSION[kind])).toEqual({
+        authorId,
+        ...EXPECTED_CONTENT[kind],
+        reasons: ['ONE'],
+      });
+      expect(await list(kind)).toEqual({ rows: [], totalCount: 0 });
+      expect((await countFlaggedContent())[kind]).toBe(0);
+    });
+
+    it('allows nothing when the item changed since it was read, or was already allowed', async () => {
+      const { id: edited } = await INSERT_FLAGGED[kind](['ONE']);
+      await EDIT[kind](edited);
+      expect(await allow(kind, edited, EXPECTED_VERSION[kind])).toBeNull();
+
+      const { id } = await INSERT_FLAGGED[kind](['ONE']);
+      expect(await allow(kind, id, 'another version')).toBeNull();
+      expect((await list(kind)).rows).toMatchObject([{ id, reasons: ['ONE'] }]);
+
+      expect(await allow(kind, id, EXPECTED_VERSION[kind])).not.toBeNull();
+      expect(await allow(kind, id, EXPECTED_VERSION[kind])).toBeNull();
+    });
+  });
+
+  it('rewrites the verdict, erases the reasons and leaves the hash and "edited" state of a post and a comment alone', async () => {
+    for (const kind of ['post', 'game_comment'] as const) {
+      const { id } = await INSERT_FLAGGED[kind](['INSULTS']);
+      await allow(kind, id, EXPECTED_VERSION[kind]);
+
+      const [row] = await client`
+        SELECT content_check_verdict, content_check_categories, content_check_hash,
+               updated_at = ${WRITTEN_AT}::timestamptz AS updated_at_unmoved
+        FROM ${client(TABLES[kind])} WHERE id = ${id}
+      `;
+      expect(row).toEqual({
+        content_check_verdict: 'passed',
+        content_check_categories: null,
+        content_check_hash: EXPECTED_VERSION[kind],
+        updated_at_unmoved: true,
+      });
+    }
+  });
+
+  it('allows only the avatar or only the bio of a member who has both flagged', async () => {
+    const id = await insertProfile({ avatarUrl: 'https://example.test/a.webp?t=1', bio: 'rude' });
+    await allow('avatar', id, 'https://example.test/a.webp?t=1');
+    expect(await countFlaggedContent()).toMatchObject({ avatar: 0, bio: 1 });
+  });
+
+  it.each([
+    ['refuses when it changed the content', { content: 'a new post' }, null],
+    ['allows when it left the content alone', { topic_key: 'moved' }, { reasons: ['INSULTS'] }],
+  ])('waits for an edit in progress and %s', async (_name, change, expected) => {
+    const { id } = await INSERT_FLAGGED.post(['INSULTS']);
+    const { allowing } = await client.begin(async (tx) => {
+      await tx`UPDATE topic_posts SET ${tx(change)} WHERE id = ${id}`;
+      const [{ pid }] = await tx`SELECT pg_backend_pid() AS pid`;
+      const pending = allow('post', id, EXPECTED_VERSION.post);
+      // Commit only once the other transaction is waiting for this one.
+      await vi.waitFor(async () => {
+        const blocked = await client`
+          SELECT 1 FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))
+        `;
+        expect(blocked).toHaveLength(1);
+      });
+      // Wrapped, so that the edit commits without awaiting it.
+      return { allowing: pending };
+    });
+
+    const allowed = await allowing;
+    if (expected) expect(allowed).toMatchObject(expected);
+    else expect(allowed).toBeNull();
+  });
+
+  it('lists the newest first, breaking ties by id, a page at a time', async () => {
+    const [idA, idB] = [randomUUID(), randomUUID()].sort();
+    await insertPost('tied b', { id: idB, createdAt: '2030-01-02T00:00:00Z' });
+    await insertPost('oldest', { createdAt: '2030-01-01T00:00:00Z' });
+    await insertPost('tied a', { id: idA, createdAt: '2030-01-02T00:00:00Z' });
+    await insertPost('newest', { createdAt: '2030-01-03T00:00:00Z' });
+
+    const first = await list('post', 1, 3);
+    expect(first.rows.map((row) => row.text)).toEqual(['newest', 'tied a', 'tied b']);
+    expect(first.totalCount).toBe(4);
+    expect((await list('post', 2, 3)).rows.map((row) => row.text)).toEqual(['oldest']);
+  });
+
+  it('marks a banned author, whose bio is no longer checked but whose avatar and posts are', async () => {
+    const id = await insertProfile({ avatarUrl: 'https://example.test/a.webp?t=1', bio: 'rude' });
+    await insertPost('rude post', { authorId: id });
+    await client`UPDATE profiles SET banned_at = now() WHERE id = ${id}`;
+
+    expect((await list('avatar')).rows).toMatchObject([{ authorBanned: true }]);
+    expect((await list('post')).rows).toMatchObject([{ authorBanned: true }]);
+    expect((await list('bio')).rows).toEqual([]);
+  });
+
+  it('lists a post whose author is gone, without an author', async () => {
+    await insertPost('rude post');
+    expect((await list('post')).rows).toMatchObject([
+      { authorId: null, authorUsername: null, authorBanned: false },
+    ]);
+  });
+
+  it("shows a game without a description by its title alone, and leaves out games and comments the checks don't cover", async () => {
+    await insertGame('only a title', null);
+    const hidden = await insertGame('hidden', null);
+    await insertComment(hidden, 'on a hidden game');
+    await client`UPDATE games SET status = 'private' WHERE id = ${hidden}`;
+    const unowned = await insertGame('unowned', null);
+    await client`UPDATE games SET author_id = NULL WHERE id = ${unowned}`;
+
+    expect((await list('game')).rows.map((row) => row.text)).toEqual(['only a title']);
+    expect((await list('game_comment')).rows).toEqual([]);
+  });
+
+  it('counts what the content check status page counts as flagged', async () => {
+    const both = { avatarUrl: 'https://example.test/a.webp?t=1', bio: 'rude' };
+    await insertProfile(both);
+    await insertProfile({ ...both, verdict: 'passed' });
+    const banned = await insertProfile(both);
+    await client`UPDATE profiles SET banned_at = now() WHERE id = ${banned}`;
+    const deleted = await insertProfile(both);
+    await client`UPDATE profiles SET deleted_at = now() WHERE id = ${deleted}`;
+    const edited = await insertProfile(both);
+    await EDIT.avatar(edited);
+    await EDIT.bio(edited);
+    await insertPost('rude');
+    await insertPost('fine', { verdict: 'passed' });
+    await EDIT.post(await insertPost('rude, then edited'));
+
+    const [counts, avatar, bio, post] = await Promise.all([
+      countFlaggedContent(),
+      getAvatarCheckStatus(),
+      getBioTextCheckStatus(),
+      getPostTextCheckStatus(),
+    ]);
+    expect(counts).toMatchObject({ avatar: 2, bio: 1, post: 1 });
+    expect(counts).toMatchObject({
+      avatar: avatar.flagged,
+      bio: bio.flagged,
+      post: post.flagged,
+    });
+  });
+});
