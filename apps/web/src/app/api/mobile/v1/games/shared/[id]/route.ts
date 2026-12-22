@@ -9,7 +9,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import {
@@ -57,13 +57,9 @@ export async function PATCH(request: Request, { params }: Params) {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
 
-    const body = await readJsonBody(request);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return mobileError('invalid_input', 400);
-    }
-    const { title, description } = body as Partial<
-      Record<keyof MobileUpdateSharedGameRequest, unknown>
-    >;
+    const body = await readJsonObject<keyof MobileUpdateSharedGameRequest>(request);
+    if (!body) return mobileError('invalid_input', 400);
+    const { title, description } = body;
     const { id } = await params;
     const result = await updateSharedGameForOwner(auth.user.id, id, { title, description });
     if ('success' in result) after(() => checkGameTextNow(id));
