@@ -20,6 +20,8 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
+import type { SignupPlatform } from '@/lib/users/signup-platform';
+
 import { createdAtOnly, softDeleteTimestamp, timestamps } from './columns';
 
 /**
@@ -362,7 +364,7 @@ export type AppleRefreshToken = typeof appleRefreshTokens.$inferSelect;
  */
 export const signupPlatforms = pgTable('signup_platforms', {
   userId: uuid('user_id').primaryKey(), // references auth.users — FK defined in custom SQL
-  platform: varchar('platform', { length: 10 }).$type<'web' | 'ios' | 'android'>().notNull(),
+  platform: varchar('platform', { length: 10 }).$type<SignupPlatform>().notNull(),
   ...createdAtOnly,
 });
 
@@ -412,7 +414,7 @@ export const termsAcceptances = pgTable(
     userId: uuid('user_id').notNull(), // references auth.users ON DELETE CASCADE — FK defined in custom SQL
     /** The `CURRENT_TERMS_VERSION` the member was shown, `YYYY-MM-DD`. */
     termsVersion: varchar('terms_version', { length: 20 }).notNull(),
-    platform: varchar('platform', { length: 10 }).$type<'web' | 'ios' | 'android'>(),
+    platform: varchar('platform', { length: 10 }).$type<SignupPlatform>(),
     method: varchar('method', { length: 10 }).$type<TermsAcceptanceMethod>().notNull(),
     ...createdAtOnly,
   },

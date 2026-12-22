@@ -4,6 +4,8 @@
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
+import type { PushPlatform } from '@/lib/push/tokens';
+
 import { createdAtOnly, localeColumn } from './columns';
 
 /**
@@ -65,7 +67,7 @@ export const pushTokens = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     userId: uuid('user_id').notNull(), // references auth.users — FK defined in custom SQL
-    platform: varchar('platform', { length: 10 }).$type<'ios' | 'android'>().notNull(),
+    platform: varchar('platform', { length: 10 }).$type<PushPlatform>().notNull(),
     expoPushToken: varchar('expo_push_token', { length: 255 }).notNull().unique(),
     locale: localeColumn(), // BCP 47, the app's language when it registered
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).defaultNow().notNull(),

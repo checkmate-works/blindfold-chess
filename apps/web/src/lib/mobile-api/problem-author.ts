@@ -11,12 +11,13 @@ import { db } from '@/lib/db';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
 import { featuredMemoryPositions, featuredPuzzles, positions, profiles } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
+import type { PositionKind } from '@/lib/positions/kind';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { toMobilePlayer } from './player';
 
 /** Which featured set a problem belongs to. */
-export type MobileProblemKind = 'puzzle' | 'memory';
+export type MobileProblemKind = PositionKind;
 
 /** The author's row as the query hands it back, before the viewer is known. */
 export type ProblemAuthorRow = {
