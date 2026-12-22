@@ -1,4 +1,9 @@
-import type { ResolvedBoardOrientation, Square } from "@blindfold-chess/types";
+import {
+  DISPLAY_RANKS,
+  FILES,
+  type ResolvedBoardOrientation,
+  type Square,
+} from "@blindfold-chess/types";
 
 import {
   type RandomSource,
@@ -36,6 +41,20 @@ export function getVisualQuadrant(
 export function visualQuadrantToId(quadrant: VisualQuadrant): QuadrantId {
   return QUADRANT_ID_BY_VISUAL_QUADRANT[quadrant];
 }
+
+/**
+ * The files (left to right) and ranks (top to bottom) of each quarter of the
+ * board as White sees it, for drawing one quarter as a small board.
+ */
+export const VISUAL_QUADRANT_AXES: Record<
+  VisualQuadrant,
+  { readonly files: readonly string[]; readonly ranks: readonly string[] }
+> = {
+  "top-left": { files: FILES.slice(0, 4), ranks: DISPLAY_RANKS.slice(0, 4) },
+  "top-right": { files: FILES.slice(4), ranks: DISPLAY_RANKS.slice(0, 4) },
+  "bottom-left": { files: FILES.slice(0, 4), ranks: DISPLAY_RANKS.slice(4) },
+  "bottom-right": { files: FILES.slice(4), ranks: DISPLAY_RANKS.slice(4) },
+};
 
 const OPPOSITE_VISUAL_QUADRANT: Record<VisualQuadrant, VisualQuadrant> = {
   "top-left": "bottom-right",
