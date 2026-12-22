@@ -61,6 +61,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { DEFAULT_LOCALE } from '@/config';
+import type { PlayerResult } from '@blindfold-chess/features/ai-game';
 import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileLikeState,
@@ -69,6 +70,7 @@ import type {
   MobileSharedGamesPage,
   MobileSharedGamesSort,
 } from '@blindfold-chess/features/mobile-api';
+import type { Side } from '@blindfold-chess/types';
 import { type SQL, and, count, desc, eq, inArray, isNull, not, or, sql } from 'drizzle-orm';
 import 'server-only';
 
@@ -117,8 +119,8 @@ export type SharedGameSummaryRow = {
   title: string;
   description: string | null;
   createdAt: Date;
-  playerColor: 'white' | 'black';
-  result: 'win' | 'loss' | 'draw';
+  playerColor: Side;
+  result: PlayerResult;
   engineKind: string;
   engineElo: number;
   moveCount: number;
@@ -303,8 +305,8 @@ type SummaryQueryRow = {
   title: string;
   description: string | null;
   createdAt: Date;
-  playerColor: 'white' | 'black';
-  result: 'win' | 'loss' | 'draw';
+  playerColor: Side;
+  result: PlayerResult;
   engineKind: string;
   engineElo: number;
   moveCount: number;

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import type { Side } from "@blindfold-chess/types";
 
 import { useTheme } from "../../theme";
 
@@ -15,7 +16,7 @@ import { useTheme } from "../../theme";
  * black one on the dark theme. The mark says nothing to a screen reader;
  * the row it sits in names the side in its label.
  */
-export function SideMark({ side }: { side: "white" | "black" }) {
+export function SideMark({ side }: { side: Side }) {
   const { colors } = useTheme();
   return (
     <View

@@ -1,3 +1,5 @@
+import type { PlayerResult } from '@blindfold-chess/features/ai-game';
+import type { Side } from '@blindfold-chess/types';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
@@ -13,9 +15,9 @@ type SeedGame = {
   description: string | null;
   /** SAN from the standard starting position, as a played game stores them. */
   moves: string[];
-  playerColor: 'white' | 'black';
+  playerColor: Side;
   /** From the seed player's side, like every published game. */
-  result: 'win' | 'loss' | 'draw';
+  result: PlayerResult;
   engineConfig: { kind: 'stockfish'; skillLevel: number } | { kind: 'maia'; rating: number };
 };
 

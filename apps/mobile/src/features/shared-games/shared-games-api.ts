@@ -1,4 +1,9 @@
 import {
+  PLAYER_RESULTS,
+  type PlayerResult,
+} from "@blindfold-chess/features/ai-game";
+import { SIDES, type Side } from "@blindfold-chess/types";
+import {
   MOBILE_SHARED_GAMES_SORTS,
   type MobileSharedGameDetail,
   type MobileSharedGameSummary,
@@ -54,10 +59,9 @@ export type SharedGamesPage = {
  */
 export type SharedGamesFailure = "signUp" | "notFound" | "failed";
 
-const isSide = (v: unknown): v is "white" | "black" =>
-  v === "white" || v === "black";
-const isResult = (v: unknown): v is "win" | "loss" | "draw" =>
-  v === "win" || v === "loss" || v === "draw";
+const isSide = (v: unknown): v is Side => SIDES.some((side) => side === v);
+const isResult = (v: unknown): v is PlayerResult =>
+  PLAYER_RESULTS.some((result) => result === v);
 
 /**
  * One game of an answer, or `null` when it is not of the expected shape.
