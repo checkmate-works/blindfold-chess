@@ -18,6 +18,8 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/db/profile-select', () => ({ checkedAvatarUrlOrNull: () => undefined }));
 vi.mock('@/lib/dojo/rank-queries', () => ({ getAchievedSlugsForUser: async () => new Set() }));
 vi.mock('@/lib/moderation/block', () => ({ getBlockedUserIds: async () => state.blockedIds }));
+const isFollowing = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/social/follows', () => ({ isFollowing }));
 vi.mock('@/lib/users/flair-allow-list', () => ({ isAllowedFlair: () => true }));
 
 const ROW: MemberProfileRow = {
@@ -122,22 +124,57 @@ describe('toMobileMemberProfile', () => {
   });
 });
 
-describe('findMobileMemberId', () => {
-  const STORED = {
-    userId: 'm1',
-    username: 'member',
-    displayName: null,
-    avatarUrl: null,
-    checkedAvatarUrl: null,
-    bio: null,
-    bioPassed: null,
-    flair: null,
-    country: null,
-    deletedAt: null,
-    profileVisibility: 'public',
-    bannedAt: null,
-  };
+const STORED = {
+  userId: 'm1',
+  username: 'member',
+  displayName: null,
+  avatarUrl: null,
+  checkedAvatarUrl: null,
+  bio: null,
+  bioPassed: null,
+  flair: null,
+  country: null,
+  deletedAt: null,
+  profileVisibility: 'public',
+  bannedAt: null,
+};
 
+describe('loadMobileMemberProfile', () => {
+  beforeEach(() => {
+    state.rows = [STORED];
+    state.blockedIds = [];
+    isFollowing.mockReset().mockResolvedValue(false);
+  });
+
+  it.each([true, false])(
+    'says whether the viewer follows the member (%s), beside the member and not in it',
+    async (follows) => {
+      isFollowing.mockResolvedValue(follows);
+
+      const profile = await loadMobileMemberProfile('viewer', 'member');
+
+      expect(profile).toMatchObject({ self: false, following: follows });
+      expect(profile?.member).not.toHaveProperty('following');
+      expect(isFollowing).toHaveBeenCalledExactlyOnceWith('viewer', 'm1');
+    }
+  );
+
+  it("sends following false on the viewer's own profile", async () => {
+    expect(await loadMobileMemberProfile('m1', 'member')).toMatchObject({
+      self: true,
+      following: false,
+    });
+  });
+
+  it('does not read the follow for a member the viewer may not be shown', async () => {
+    state.blockedIds = ['m1'];
+
+    expect(await loadMobileMemberProfile('viewer', 'member')).toBeUndefined();
+    expect(isFollowing).not.toHaveBeenCalled();
+  });
+});
+
+describe('findMobileMemberId', () => {
   beforeEach(() => {
     state.rows = [STORED];
     state.blockedIds = [];
