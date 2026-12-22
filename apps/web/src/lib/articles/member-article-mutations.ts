@@ -21,6 +21,7 @@ import {
   MEMBER_ARTICLE_TITLE_MAX,
 } from './constants';
 import { countCharacters, validateMemberArticleContent } from './content-validation';
+import { ownMemberArticles } from './member-article-queries';
 import { revalidateMemberArticlePages } from './revalidate';
 import { generateMemberArticleSlug } from './slug';
 
@@ -139,8 +140,7 @@ async function loadOwnedArticle(
 function ownedEditableArticle(id: string, userId: string) {
   return and(
     eq(articles.id, id),
-    eq(articles.authorId, userId),
-    eq(articles.origin, 'member'),
+    ownMemberArticles(userId),
     ne(articles.status, ARTICLE_STATUS_REMOVED)
   );
 }
@@ -466,7 +466,7 @@ export async function deleteMemberArticlesOfUser(
   userId: string,
   scope: 'drafts' | 'all'
 ): Promise<void> {
-  const conditions = [eq(articles.authorId, userId), eq(articles.origin, 'member')];
+  const conditions = [ownMemberArticles(userId)];
   if (scope === 'drafts') conditions.push(eq(articles.status, ARTICLE_STATUS_DRAFT));
 
   const rows = await db

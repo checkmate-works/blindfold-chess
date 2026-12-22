@@ -62,7 +62,12 @@ function toSummary<T extends { status: string | null }>(row: T): T & { status: s
   return { ...row, status: row.status ?? 'draft' };
 }
 
-function ownMemberArticles(userId: string) {
+/**
+ * Predicate: the articles `userId` wrote as a member. An editorial article
+ * credited to them (`origin` is not `member`) is not theirs to read as a
+ * draft, edit or delete.
+ */
+export function ownMemberArticles(userId: string) {
   return and(eq(articles.authorId, userId), eq(articles.origin, 'member'));
 }
 

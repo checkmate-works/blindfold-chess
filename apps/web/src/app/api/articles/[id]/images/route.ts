@@ -8,6 +8,7 @@ import 'server-only';
 import { guardApiMutation } from '@/lib/api-mutation-guard';
 import { canWriteMemberArticles } from '@/lib/articles/access';
 import { ARTICLE_STATUS_REMOVED, MAX_IMAGES_PER_MEMBER_ARTICLE } from '@/lib/articles/constants';
+import { ownMemberArticles } from '@/lib/articles/member-article-queries';
 import { articleImages, articles, db } from '@/lib/db';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { processImageUpload, refuseOversizedImageRequest } from '@/lib/post-images/process-upload';
@@ -94,9 +95,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const [article] = await db
     .select({ status: articles.status })
     .from(articles)
-    .where(
-      and(eq(articles.id, articleId), eq(articles.origin, 'member'), eq(articles.authorId, user.id))
-    )
+    .where(and(eq(articles.id, articleId), ownMemberArticles(user.id)))
     .limit(1);
   if (!article) {
     return NextResponse.json({ error: 'article_not_found' }, { status: 404 });
