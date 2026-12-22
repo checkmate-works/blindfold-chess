@@ -14,6 +14,7 @@ import {
   ListSection,
 } from "../../components";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "../game-history/game-history";
 import { SideMark } from "../game-history/SideMark";
 import { useSavedGames } from "../game-history/useSavedGames";
@@ -141,11 +142,14 @@ export function SharedGamesRows({
   emptyTitle,
   selfAvatarUrl,
   onActions,
+  showAuthor = true,
 }: {
   list: UseSharedGames;
   emptyTitle: string;
-  selfAvatarUrl: string | null | undefined;
+  selfAvatarUrl?: string | null;
   onActions: (player: ModeratedPlayer) => void;
+  /** `false` on a list of one member's games (`SharedGameRow`). */
+  showAuthor?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -154,7 +158,7 @@ export function SharedGamesRows({
   let rows: ReactNode;
   if (state.status === "loading") {
     rows = Array.from({ length: SKELETON_ROWS }, (_, i) => (
-      <SharedGameRowSkeleton key={i} index={i} />
+      <SharedGameRowSkeleton key={i} index={i} showAuthor={showAuthor} />
     ));
   } else if (state.status !== "loaded") {
     rows = (
@@ -172,6 +176,7 @@ export function SharedGamesRows({
         game={game}
         selfAvatarUrl={selfAvatarUrl}
         onActions={onActions}
+        showAuthor={showAuthor}
       />
     ));
     if (items.length === 0) {
@@ -288,7 +293,10 @@ function PublishableGameRow({
   const sideText = t(`gameHistory.side.${game.playerColor}`);
   const subtitle = t("gameHistory.rowDetail", {
     level: game.skillLevel,
-    moves: Math.ceil(game.moves.length / 2),
+    moves: playedMoveCount({
+      total: game.moves.length,
+      setupPlies: game.setupPlies,
+    }),
     date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
   });
   return (

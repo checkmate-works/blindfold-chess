@@ -155,6 +155,8 @@
     "rank": "Rank",
     "country": "Country",
     "bio": "Bio",
+    "games": "Published games",
+    "gamesSeeAll": "See all",
     "openProfile": "Opens {{name}}'s profile"
   },
   "mypage": {
@@ -1241,6 +1243,7 @@
     "engine": "Stockfish (level {{level}})",
     "inProgress": "In progress",
     "resume": "Resume game",
+    "newGameFromPosition": "New game from this position",
     "savedNotice": "Game saved",
     "resumeShort": "Resume",
     "saveFailedNotice": "Couldn't save the game",
@@ -1251,6 +1254,14 @@
     "manageGames": "Open saved games",
     "undo": "Undo",
     "restoreFailedNotice": "Couldn't restore the game",
+    "select": "Select",
+    "selectDone": "Done",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "notSelected": "Not selected",
+    "deleteSelected": "Delete ({{count}})",
+    "deletedManyNotice_one": "{{count}} game deleted",
+    "deletedManyNotice_other": "{{count}} games deleted",
     "review": {
       "movesTitle": "Moves",
       "gameTitle": "Game",
