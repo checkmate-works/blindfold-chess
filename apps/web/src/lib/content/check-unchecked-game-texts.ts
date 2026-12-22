@@ -136,13 +136,14 @@ function judgeGames(
         .set({ contentCheckFailedAt: sql`now()` })
         .where(and(eq(games.id, row.id), sql`${gameTextSql()} = ${row.text}`));
     },
-    writeVerdict: (row, verdict) =>
+    writeVerdict: (row, result) =>
       db.transaction(async (tx) => {
         const written = await tx
           .update(games)
           .set({
             contentCheckHash: gameTextHashSql(),
-            contentCheckVerdict: verdict,
+            contentCheckVerdict: result.verdict,
+            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
             contentCheckFailedAt: null,
           })
           .where(and(eq(games.id, row.id), sql`${gameTextSql()} = ${row.text}`))
@@ -150,7 +151,7 @@ function judgeGames(
         if (written.length === 0) return false;
         // The verdict and the notification asking a moderator to read the
         // game are written together.
-        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'game_text_flagged' });
+        if (result.verdict === 'flagged') await notifyAdmins(tx, { kind: 'game_text_flagged' });
         return true;
       }),
   });

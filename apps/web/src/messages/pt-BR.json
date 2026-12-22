@@ -4424,7 +4424,8 @@
         "noPositions": "Nenhuma posição de exemplo foi carregada para este termo. Adicione uma no arquivo de dados do código e execute <code>pnpm db:seed</code> novamente."
       }
     },
-    "dashboard": "Painel",
+    "moderationOverview": "Overview",
+    "kpiOverview": "Overview",
     "users": "Usuários",
     "userStats": "Estatísticas de Usuários",
     "deletedUser": "(usuário excluído)",
@@ -4459,10 +4460,6 @@
       },
       "fullBreakdown": "Detalhamento completo de KPI",
       "breakdownTitle": "Detalhamento de KPI",
-      "needsAttention": "Requer atenção",
-      "openReports": "Denúncias abertas",
-      "flaggedAvatars": "Avatares sinalizados",
-      "flaggedPosts": "Publicações sinalizadas",
       "allTime": "Total geral",
       "totalUsers": "Usuários",
       "totalUgcPosts": "Publicações UGC",
@@ -4884,6 +4881,9 @@
     },
     "notifications": {
       "title": "Notifications"
+    },
+    "flaggedContent": {
+      "navLabel": "Flagged content"
     },
     "contentChecks": {
       "navLabel": "Content checks"

@@ -8,6 +8,11 @@
  * Guardrails). Everything is read from the environment's variable names and
  * from the database; the page never calls AWS (see `./_lib/queries.ts`).
  *
+ * This page answers only "are the checks working": configuration, backlog
+ * and usage. What to do about something they flagged is a separate question
+ * with a screen of its own, `/admin/flagged-content`, which each "Flagged"
+ * number links to.
+ *
  * @flow
  * 1. "Not configured": a variable listed as missing must be set for
  *    Production and redeployed (`infra/README.md`). Until then nothing is
@@ -21,14 +26,16 @@
 import type { ReactNode } from 'react';
 
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { formatDateTime } from '@/app/admin/_lib/format';
 
 import { TEXT_CHECK_DAILY_BUDGET_UNITS } from '@/lib/content/text-check-budget';
+import { flaggedContentHref } from '@/lib/moderation/flagged-content/kinds';
 import { AVATAR_CHECK_DAILY_BUDGET } from '@/lib/users/avatar-check';
 
-import { AdminBadge, type AdminBadgeVariant } from '../_components/AdminBadge';
+import { AdminBadge } from '../_components/AdminBadge';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
 import {
   type CheckConfiguration,
@@ -38,6 +45,7 @@ import {
 import {
   AVATAR_WAITING_THRESHOLDS,
   POST_TEXT_WAITING_THRESHOLDS,
+  STATUS_BADGES,
   type WaitingAgeThresholds,
   usageLevel,
   waitingAge,
@@ -70,7 +78,12 @@ export default async function AdminContentChecksPage() {
     >
       <p className="text-sm text-muted-foreground">
         Read from this deployment&apos;s environment and the database; AWS is not called from this
-        page. Counts cover live members and posts only (bios: live, unbanned members).
+        page. Counts cover live members and posts only (bios: live, unbanned members). What the
+        checks flagged is reviewed on{' '}
+        <Link href={flaggedContentHref()} className="text-primary underline">
+          Flagged content
+        </Link>
+        .
       </p>
 
       <CheckSection
@@ -82,7 +95,7 @@ export default async function AdminContentChecksPage() {
       >
         <StatGrid>
           <Stat label="Passed" value={avatar.passed} />
-          <Stat label="Flagged" value={avatar.flagged} />
+          <Stat label="Flagged" value={avatar.flagged} href={flaggedContentHref('avatar')} />
           <Stat label="Waiting" value={avatar.waiting} help="Never checked, or replaced since" />
           <OldestWaiting
             label="Oldest waiting"
@@ -111,7 +124,7 @@ export default async function AdminContentChecksPage() {
       >
         <StatGrid>
           <Stat label="Passed" value={postText.passed} />
-          <Stat label="Flagged" value={postText.flagged} />
+          <Stat label="Flagged" value={postText.flagged} href={flaggedContentHref('post')} />
           <Stat label="Waiting" value={postText.waiting} help="Never checked, or edited since" />
           <Stat
             label="Backing off"
@@ -132,7 +145,7 @@ export default async function AdminContentChecksPage() {
           </h3>
           <StatGrid>
             <Stat label="Passed" value={bioText.passed} />
-            <Stat label="Flagged" value={bioText.flagged} />
+            <Stat label="Flagged" value={bioText.flagged} href={flaggedContentHref('bio')} />
             <Stat label="Waiting" value={bioText.waiting} help="Never checked, or edited since" />
             <Stat
               label="Backing off"
@@ -153,15 +166,6 @@ export default async function AdminContentChecksPage() {
     </AdminPageLayout>
   );
 }
-
-const STATUS_BADGES: Record<
-  CheckConfiguration['status'],
-  { variant: AdminBadgeVariant; label: string }
-> = {
-  configured: { variant: 'success', label: 'Configured' },
-  unconfigured: { variant: 'danger', label: 'Not configured' },
-  stub: { variant: 'info', label: 'Stub (not production)' },
-};
 
 function CheckSection({
   id,
@@ -243,10 +247,32 @@ function StatTile({
   );
 }
 
-function Stat({ label, value, help }: { label: string; value: number; help?: string }) {
+function Stat({
+  label,
+  value,
+  help,
+  href,
+}: {
+  label: string;
+  value: number;
+  help?: string;
+  /** Where the counted items are listed; the number then links there. */
+  href?: string;
+}) {
+  const number = value.toLocaleString('en-US');
   return (
     <StatTile label={label} help={help}>
-      {value.toLocaleString('en-US')}
+      {href ? (
+        <Link
+          href={href}
+          aria-label={`${number} flagged: review`}
+          className="text-primary underline"
+        >
+          {number}
+        </Link>
+      ) : (
+        number
+      )}
     </StatTile>
   );
 }

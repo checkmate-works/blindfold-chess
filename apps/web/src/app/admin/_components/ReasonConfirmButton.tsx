@@ -11,8 +11,10 @@ import { MODERATION_REASON_MAX_LENGTH } from '@/lib/moderation/validate-reason';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 
 /**
- * A red admin button for a destructive action that needs a written reason:
- * click, read the danger modal, type the reason, confirm.
+ * An admin button for an action that needs a written reason: click, read the
+ * modal, type the reason, confirm. Red by default, because nearly every such
+ * action is destructive; `tone="primary"` is for one that is not, so that it
+ * cannot be taken for the destructive button it stands beside.
  *
  * Banning a user, deleting a topic post, and removing a challenge result each
  * carried the same ~45 lines — the reason ref, the empty-reason check, the
@@ -33,6 +35,7 @@ export function ReasonConfirmButton({
   reasonId,
   labels,
   action,
+  tone = 'danger',
   children,
 }: {
   /** The reason textarea's `id`, also its label's `htmlFor`. Must be unique on the page. */
@@ -49,8 +52,10 @@ export function ReasonConfirmButton({
     /** Shown when the admin confirms without a reason. */
     reasonRequired: string;
   };
-  /** Runs the destructive action with the trimmed, non-empty reason. */
+  /** Runs the action with the trimmed, non-empty reason. */
   action: (reason: string) => Promise<ActionResult>;
+  /** The colour of the button and of the modal's confirm button. */
+  tone?: 'danger' | 'primary';
   /** Explanation rendered in the modal above the reason label. */
   children?: ReactNode;
 }) {
@@ -72,7 +77,11 @@ export function ReasonConfirmButton({
       <button
         type="button"
         onClick={open}
-        className="px-3 py-1 text-xs font-medium rounded bg-destructive text-destructive-foreground hover:opacity-80 transition-opacity"
+        className={`px-3 py-1 text-xs font-medium rounded hover:opacity-80 transition-opacity ${
+          tone === 'danger'
+            ? 'bg-destructive text-destructive-foreground'
+            : 'bg-primary text-primary-foreground'
+        }`}
       >
         {labels.button}
       </button>
@@ -82,7 +91,7 @@ export function ReasonConfirmButton({
         title={labels.title}
         confirmText={isPending && labels.confirming ? labels.confirming : labels.confirm}
         cancelText={labels.cancel}
-        confirmVariant="danger"
+        confirmVariant={tone}
         isLoading={isPending}
         error={error}
         onConfirm={handleConfirm}

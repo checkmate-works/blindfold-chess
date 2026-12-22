@@ -4396,7 +4396,8 @@
   },
   "Admin": {
     "title": "Admin",
-    "dashboard": "Panel",
+    "moderationOverview": "Overview",
+    "kpiOverview": "Overview",
     "users": "Usuarios",
     "userStats": "Estadísticas de usuarios",
     "deletedUser": "(usuario eliminado)",
@@ -4431,10 +4432,6 @@
       },
       "fullBreakdown": "Desglose completo de KPI",
       "breakdownTitle": "Desglose de KPI",
-      "needsAttention": "Requiere atención",
-      "openReports": "Reportes abiertos",
-      "flaggedAvatars": "Avatares marcados",
-      "flaggedPosts": "Publicaciones marcadas",
       "allTime": "Histórico",
       "totalUsers": "Usuarios",
       "totalUgcPosts": "Publicaciones UGC",
@@ -4884,6 +4881,9 @@
     },
     "notifications": {
       "title": "Notifications"
+    },
+    "flaggedContent": {
+      "navLabel": "Flagged content"
     },
     "contentChecks": {
       "navLabel": "Content checks"

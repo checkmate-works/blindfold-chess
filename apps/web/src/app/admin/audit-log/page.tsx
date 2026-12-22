@@ -49,6 +49,7 @@ const FILTERABLE_ACTIONS = [
   'create_grant',
   'revoke_grant',
   'create_point_grant',
+  'allow_flagged_content',
 ] as const satisfies readonly ModerationActionType[];
 
 const searchParamsCache = createSearchParamsCache({

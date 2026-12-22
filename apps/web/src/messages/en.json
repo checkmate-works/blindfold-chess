@@ -4396,7 +4396,8 @@
   },
   "Admin": {
     "title": "Admin",
-    "dashboard": "Dashboard",
+    "moderationOverview": "Overview",
+    "kpiOverview": "Overview",
     "users": "Users",
     "userStats": "User Stats",
     "deletedUser": "(deleted user)",
@@ -4431,10 +4432,6 @@
       },
       "fullBreakdown": "Full KPI breakdown",
       "breakdownTitle": "KPI Breakdown",
-      "needsAttention": "Needs Attention",
-      "openReports": "Open reports",
-      "flaggedAvatars": "Flagged avatars",
-      "flaggedPosts": "Flagged posts",
       "allTime": "All Time",
       "totalUsers": "Users",
       "totalUgcPosts": "UGC posts",
@@ -4884,6 +4881,9 @@
     },
     "notifications": {
       "title": "Notifications"
+    },
+    "flaggedContent": {
+      "navLabel": "Flagged content"
     },
     "contentChecks": {
       "navLabel": "Content checks"

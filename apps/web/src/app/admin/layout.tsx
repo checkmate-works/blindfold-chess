@@ -62,22 +62,36 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // here on the server); group headings are plain English by the admin
   // English-only convention. Active-state highlighting is handled client-side
   // in AdminSidebarNav via usePathname.
+  //
+  // The first two groups are the two things the panel is opened for: deciding
+  // about members and what they post, which is urgent, and checking whether
+  // the service grows, which is not. Each starts with its own overview. The
+  // statistics pages are in the KPI group although their paths are below
+  // /admin/users and /admin/challenge-results: they are read to follow
+  // figures, not to act on a member.
   const navGroups: AdminNavGroup[] = [
-    { links: [{ href: '/admin', label: t('dashboard') }] },
     {
-      heading: 'Users & Moderation',
+      heading: 'Moderation',
       links: [
-        // First in the group: reports are to be looked at within 24 hours.
+        { href: '/admin', label: t('moderationOverview') },
+        // First of the queues: reports are to be looked at within 24 hours.
         { href: '/admin/reports', label: t('reports.navLabel') },
-        // Whether the automated avatar and post text checks are configured
-        // and keeping up.
+        // What the automated checks flagged, waiting for a decision.
+        { href: '/admin/flagged-content', label: t('flaggedContent.navLabel') },
+        // Whether those checks are configured and keeping up.
         { href: '/admin/content-checks', label: t('contentChecks.navLabel') },
         { href: '/admin/users', label: t('users') },
-        { href: '/admin/users/stats', label: t('userStats') },
         { href: '/admin/challenge-results', label: t('challengeResults.navLabel') },
-        { href: '/admin/challenge-results/stats', label: t('challengePlatformStats.navLabel') },
         { href: '/admin/audit-log', label: t('auditLog') },
         { href: '/admin/activity-log', label: t('activityLog') },
+      ],
+    },
+    {
+      heading: 'KPI',
+      links: [
+        { href: '/admin/kpi', label: t('kpiOverview') },
+        { href: '/admin/users/stats', label: t('userStats') },
+        { href: '/admin/challenge-results/stats', label: t('challengePlatformStats.navLabel') },
       ],
     },
     {

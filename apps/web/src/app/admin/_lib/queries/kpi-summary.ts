@@ -123,7 +123,7 @@ async function countLikesInPeriod(start: Date, end: Date): Promise<number> {
 /**
  * Aggregate KPI-summary metrics that are NOT already computed by the caller.
  *
- * The caller (the admin dashboard page) already computes `newUsers` and
+ * The caller (the admin KPI page) already computes `newUsers` and
  * `postsPerDay` via `getNewUsersPerDay` / `getPostsPerDay` for the chart and
  * summary cards. Those totals are passed in to avoid re-running the expensive
  * Supabase Auth paging and duplicate Drizzle day-bucket queries.

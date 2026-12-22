@@ -1,5 +1,5 @@
 /**
- * Barrel for the admin dashboard queries. Preserves the pre-split public API
+ * Barrel for the admin KPI queries. Preserves the pre-split public API
  * exactly so external imports (page, components, tests) do not need to change.
  */
 export { aggregateByDay, fillDateRange, type DailyCount } from './aggregate-by-day';

@@ -12,9 +12,7 @@ import type { PostWithReplyMeta } from '../shared';
  * this and add `children`.
  *
  * The defaults describe an ordinary live post: not deleted, no replies, no
- * likes, open to everyone, no author profile attached, and not yet through
- * the text check (both content-check columns `null`, as for a row the check
- * has not judged).
+ * likes, open to everyone, and no author profile attached.
  */
 export function makePost(overrides: Partial<PostWithReplyMeta> = {}): PostWithReplyMeta {
   return {
@@ -31,9 +29,6 @@ export function makePost(overrides: Partial<PostWithReplyMeta> = {}): PostWithRe
     createdAt: new Date('2025-01-01T00:00:00Z'),
     updatedAt: new Date('2025-01-01T00:00:00Z'),
     deletedAt: null,
-    contentCheckHash: null,
-    contentCheckVerdict: null,
-    contentCheckFailedAt: null,
     author: null,
     replyMeta: { replyCount: 0, latestReplyAt: null, repliers: [], uniqueReplierCount: 0 },
     likeMeta: { likeCount: 0, likedByMe: false },

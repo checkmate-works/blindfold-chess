@@ -161,13 +161,14 @@ function judgeComments(
         })
         .where(and(eq(gameComments.id, row.id), eq(gameComments.body, row.text)));
     },
-    writeVerdict: (row, verdict) =>
+    writeVerdict: (row, result) =>
       db.transaction(async (tx) => {
         const written = await tx
           .update(gameComments)
           .set({
             contentCheckHash: gameCommentTextHashSql(),
-            contentCheckVerdict: verdict,
+            contentCheckVerdict: result.verdict,
+            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
             contentCheckFailedAt: null,
             updatedAt: sql`${gameComments.updatedAt}`,
           })
@@ -176,7 +177,8 @@ function judgeComments(
         if (written.length === 0) return false;
         // The verdict and the notification asking a moderator to read the
         // comment are written together.
-        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'game_comment_text_flagged' });
+        if (result.verdict === 'flagged')
+          await notifyAdmins(tx, { kind: 'game_comment_text_flagged' });
         return true;
       }),
   });

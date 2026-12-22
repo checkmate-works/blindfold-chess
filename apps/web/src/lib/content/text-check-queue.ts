@@ -122,15 +122,25 @@ export type TextCheckQueueReport = {
 
 export type TextCheckQueueRow = { id: string; text: string };
 
+/**
+ * A check's result that is recorded on the row: every {@link TextCheckResult}
+ * but `unconfigured`, which judged nothing. A flagged one carries the
+ * categories, so that a job stores the reason in the UPDATE that stores the
+ * verdict and the two can never describe different texts.
+ */
+export type RecordedTextVerdict = Exclude<TextCheckResult, { verdict: 'unconfigured' }>;
+
 export type JudgeTextQueueOptions<Row extends TextCheckQueueRow> = {
   /** The queue's head, oldest first, at most {@link TEXT_CHECK_BATCH_SIZE}. */
   rows: readonly Row[];
   /**
-   * Record `verdict` for `row`, only if its text is still `row.text`.
-   * Resolves `false` when the text changed while it was judged (nothing is
-   * written then).
+   * Record `result` for `row`, only if its text is still `row.text`: the
+   * verdict, and with it the categories of a flagged text or `null` for a
+   * passed one, so that no earlier reason outlives its verdict. Resolves
+   * `false` when the text changed while it was judged (nothing is written
+   * then).
    */
-  writeVerdict: (row: Row, verdict: 'passed' | 'flagged') => Promise<boolean>;
+  writeVerdict: (row: Row, result: RecordedTextVerdict) => Promise<boolean>;
   /** Take `row` out of the queue for a while, only if its text is still `row.text`. */
   writeFailure: (row: Row) => Promise<void>;
   /** Prefix of the error reported once a run when the service throws. */
@@ -187,7 +197,7 @@ export async function judgeTextQueue<Row extends TextCheckQueueRow>(
     report.checked++;
     consecutiveFailures = 0;
 
-    if (!(await writeOrFail(row, () => writeVerdict(row, result.verdict)))) continue;
+    if (!(await writeOrFail(row, () => writeVerdict(row, result)))) continue;
     if (result.verdict === 'passed') report.passed++;
     else report.flagged++;
   }

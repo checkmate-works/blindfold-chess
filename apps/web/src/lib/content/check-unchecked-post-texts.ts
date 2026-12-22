@@ -153,13 +153,14 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
         })
         .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)));
     },
-    writeVerdict: (row, verdict) =>
+    writeVerdict: (row, result) =>
       db.transaction(async (tx) => {
         const written = await tx
           .update(topicPosts)
           .set({
             contentCheckHash: topicPostContentHashSql(),
-            contentCheckVerdict: verdict,
+            contentCheckVerdict: result.verdict,
+            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
             contentCheckFailedAt: null,
             // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
             // column is set explicitly; set it to itself so the post does not
@@ -171,7 +172,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
         if (written.length === 0) return false;
         // A flagged post stays on the web until a person reads it, so the
         // verdict and the notification asking for that are written together.
-        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'post_text_flagged' });
+        if (result.verdict === 'flagged') await notifyAdmins(tx, { kind: 'post_text_flagged' });
         return true;
       }),
   });

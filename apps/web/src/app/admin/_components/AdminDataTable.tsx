@@ -11,7 +11,17 @@ type AdminDataTableProps<T> = {
    * view — for a list that can grow long under other content on the page.
    */
   scrollable?: boolean;
+  /**
+   * Keep the last column in view while the table scrolls sideways — for a
+   * list whose last column holds the buttons, which a window too narrow for
+   * every column would otherwise hide.
+   */
+  pinLastColumn?: boolean;
 };
+
+/** Opaque backgrounds, since the other columns slide underneath. */
+const PINNED_LAST_COLUMN =
+  '[&_tr>:last-child]:sticky [&_tr>:last-child]:right-0 [&_thead_tr>:last-child]:bg-accent [&_tbody_tr>:last-child]:bg-card';
 
 export function AdminDataTable<T>({
   headers,
@@ -20,6 +30,7 @@ export function AdminDataTable<T>({
   emptyMessage,
   emptyColSpan,
   scrollable = false,
+  pinLastColumn = false,
 }: AdminDataTableProps<T>) {
   const colSpan = emptyColSpan ?? headers.length;
 
@@ -27,7 +38,7 @@ export function AdminDataTable<T>({
     <div
       className={`rounded-lg border border-border ${scrollable ? 'max-h-96 overflow-auto' : 'overflow-x-auto'}`}
     >
-      <table className="w-full text-sm">
+      <table className={`w-full text-sm ${pinLastColumn ? PINNED_LAST_COLUMN : ''}`}>
         <thead className="bg-accent">
           <tr>
             {headers.map((header, i) => (

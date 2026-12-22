@@ -37,6 +37,7 @@ type CommentRow = {
   game: { status: string; deletedAt: Date | null };
   contentCheckHash: string | null;
   contentCheckVerdict: string | null;
+  contentCheckCategories: string[] | null;
   contentCheckFailedAt: Date | null;
 };
 
@@ -128,6 +129,7 @@ vi.mock('@/lib/db', async () => {
             if ('contentCheckVerdict' in values) {
               c.contentCheckHash = sha256(c.body);
               c.contentCheckVerdict = values.contentCheckVerdict as string;
+              c.contentCheckCategories = values.contentCheckCategories as string[] | null;
             }
             if ('contentCheckFailedAt' in values) {
               c.contentCheckFailedAt = values.contentCheckFailedAt === null ? null : new Date();
@@ -160,6 +162,7 @@ function addComment(id: string, overrides: Partial<CommentRow> = {}): CommentRow
     game: { status: 'public', deletedAt: null },
     contentCheckHash: null,
     contentCheckVerdict: null,
+    contentCheckCategories: null,
     contentCheckFailedAt: null,
     ...overrides,
   };
@@ -222,6 +225,7 @@ describe('checkUncheckedGameCommentTexts', () => {
     // The check columns, and `updated_at` set to itself: a moved
     // `updated_at` would label the comment "(edited)".
     expect(Object.keys(set).sort()).toEqual([
+      'contentCheckCategories',
       'contentCheckFailedAt',
       'contentCheckHash',
       'contentCheckVerdict',
@@ -273,6 +277,21 @@ describe('checkUncheckedGameCommentTexts', () => {
     });
     expect(row.contentCheckHash).toBeNull();
     expect(row.contentCheckVerdict).toBeNull();
+  });
+
+  it('stores the categories with a flagged verdict, and clears them when the edited text passes', async () => {
+    const row = addComment('c1', { body: 'old body' });
+    check.mockResolvedValueOnce({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
+    await checkUncheckedGameCommentTexts();
+    expect(row).toMatchObject({
+      contentCheckVerdict: 'flagged',
+      contentCheckCategories: ['INSULTS', 'HATE'],
+    });
+
+    row.body = 'edited body';
+    check.mockResolvedValueOnce({ verdict: 'passed' });
+    await checkUncheckedGameCommentTexts();
+    expect(row).toMatchObject({ contentCheckVerdict: 'passed', contentCheckCategories: null });
   });
 
   it('re-checks a comment whose verdict was recorded for an earlier body', async () => {
@@ -397,7 +416,10 @@ describe('checkGameCommentTextNow', () => {
 
     await checkGameCommentTextNow('c1');
 
-    expect(state.comments[0]!.contentCheckVerdict).toBe('flagged');
+    expect(state.comments[0]).toMatchObject({
+      contentCheckVerdict: 'flagged',
+      contentCheckCategories: ['INSULTS'],
+    });
     expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([
       { kind: 'game_comment_text_flagged' },
     ]);

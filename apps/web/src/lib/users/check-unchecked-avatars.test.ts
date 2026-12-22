@@ -24,6 +24,7 @@ type ProfileRow = {
   avatarUrl: string | null;
   avatarCheckUrl: string | null;
   avatarCheckVerdict: string | null;
+  avatarCheckLabels: string[] | null;
   deletedAt: Date | null;
 };
 
@@ -82,7 +83,9 @@ vi.mock('@/lib/db', async () => {
       }),
     }),
     update: () => ({
-      set: (values: Pick<ProfileRow, 'avatarCheckUrl' | 'avatarCheckVerdict'>) => ({
+      set: (
+        values: Pick<ProfileRow, 'avatarCheckUrl' | 'avatarCheckVerdict' | 'avatarCheckLabels'>
+      ) => ({
         where: (predicate: SQL) => ({
           returning: () => {
             const { params } = dialect.sqlToQuery(predicate);
@@ -144,6 +147,7 @@ function addAvatar(id: string, overrides: Partial<ProfileRow> = {}, stored = tru
     avatarUrl: `https://storage.test/avatars/${id}/avatar.webp?t=1`,
     avatarCheckUrl: null,
     avatarCheckVerdict: null,
+    avatarCheckLabels: null,
     deletedAt: null,
     ...overrides,
   };
@@ -212,6 +216,7 @@ describe('checkUncheckedAvatars', () => {
       avatarUrl: url,
       avatarCheckUrl: url,
       avatarCheckVerdict: 'flagged',
+      avatarCheckLabels: ['Explicit'],
     });
     expect(state.removals).toBe(0);
     expect(expireLeaderboards).not.toHaveBeenCalled();
@@ -223,7 +228,7 @@ describe('checkUncheckedAvatars', () => {
       extra: { flagged: 1, checked: 1 },
     });
     expect(JSON.stringify(vi.mocked(Sentry.captureMessage).mock.calls)).not.toMatch(
-      /u1|storage\.test/
+      /u1|storage\.test|Explicit/
     );
   });
 
@@ -240,16 +245,21 @@ describe('checkUncheckedAvatars', () => {
     expect(row).toMatchObject({ avatarCheckUrl: null, avatarCheckVerdict: null });
   });
 
-  it('re-checks an avatar whose verdict was recorded for an earlier URL', async () => {
+  it('re-checks an avatar flagged under an earlier URL, and clears its labels when the new one passes', async () => {
     const row = addAvatar('u1', {
       avatarCheckUrl: 'https://storage.test/avatars/u1/avatar.webp?t=0',
       avatarCheckVerdict: 'flagged',
+      avatarCheckLabels: ['Explicit'],
     });
     check.mockResolvedValue({ verdict: 'passed' });
 
     await checkUncheckedAvatars();
 
-    expect(row).toMatchObject({ avatarCheckUrl: row.avatarUrl, avatarCheckVerdict: 'passed' });
+    expect(row).toMatchObject({
+      avatarCheckUrl: row.avatarUrl,
+      avatarCheckVerdict: 'passed',
+      avatarCheckLabels: null,
+    });
   });
 
   it('stops without writing anything when production is missing the check configuration (unconfigured)', async () => {

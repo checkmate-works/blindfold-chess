@@ -14,6 +14,7 @@ vi.mock('@/app/[locale]/_components/ConfirmationModal', () => ({
     title,
     confirmText,
     cancelText,
+    confirmVariant,
     error,
     children,
     onConfirm,
@@ -23,6 +24,7 @@ vi.mock('@/app/[locale]/_components/ConfirmationModal', () => ({
     title: string;
     confirmText: string;
     cancelText: string;
+    confirmVariant?: string;
     error?: string | null;
     children?: ReactNode;
     onConfirm: () => void;
@@ -32,7 +34,7 @@ vi.mock('@/app/[locale]/_components/ConfirmationModal', () => ({
       <div role="dialog" aria-label={title}>
         {children}
         {error && <p role="alert">{error}</p>}
-        <button type="button" onClick={onConfirm}>
+        <button type="button" data-variant={confirmVariant} onClick={onConfirm}>
           {confirmText}
         </button>
         <button type="button" onClick={onCancel}>
@@ -91,5 +93,28 @@ describe('ReasonConfirmButton', () => {
 
     await waitFor(() => expect(action).toHaveBeenCalledWith('spam'));
     expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it('is red unless told otherwise, on the page and in the modal', () => {
+    renderButton();
+
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('bg-destructive');
+    expect(screen.getByRole('button', { name: 'Confirm removal' })).toHaveAttribute(
+      'data-variant',
+      'danger'
+    );
+  });
+
+  it('drops the red in both places for the primary tone', () => {
+    render(
+      <ReasonConfirmButton reasonId="reason-1" labels={labels} action={vi.fn()} tone="primary" />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    expect(screen.getByRole('button', { name: 'Remove' })).not.toHaveClass('bg-destructive');
+    expect(screen.getByRole('button', { name: 'Confirm removal' })).toHaveAttribute(
+      'data-variant',
+      'primary'
+    );
   });
 });
