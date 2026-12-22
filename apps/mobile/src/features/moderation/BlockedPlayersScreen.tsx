@@ -20,6 +20,7 @@ import { unblockWithUndo } from "./block-actions";
 import { fetchBlockedPlayers, type BlockedPlayer } from "./moderation-api";
 import { ModerationSnackbar } from "./ModerationSnackbar";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
+import { memberName } from "../../lib/member-name";
 
 /** Rows of placeholder while the list loads. */
 const SKELETON_ROWS = 3;
@@ -66,9 +67,7 @@ export function BlockedPlayersScreen() {
   );
 
   const nameOf = (player: BlockedPlayer) =>
-    player.displayName ??
-    player.username ??
-    t("moderation.blockedPlayers.unavailable");
+    memberName(player) ?? t("moderation.blockedPlayers.unavailable");
 
   const unblock = (player: BlockedPlayer) => {
     // The row goes at once; a failed call puts it back in its place.

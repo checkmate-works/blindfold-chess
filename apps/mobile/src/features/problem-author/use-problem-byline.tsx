@@ -8,6 +8,7 @@ import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
+import { memberName } from "../../lib/member-name";
 import {
   fontSize,
   fontWeight,
@@ -118,7 +119,7 @@ export function useProblemByline(
   const player =
     author?.player && author.player.userId !== blockedId ? author.player : null;
   const name = player
-    ? player.displayName || player.username
+    ? memberName(player)
     : author?.self
       ? t("leaderboard.you")
       : null;

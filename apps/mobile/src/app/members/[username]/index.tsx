@@ -32,6 +32,7 @@ import {
   type SharedGamesState,
 } from "../../../features/shared-games/use-shared-games";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
+import { memberName } from "../../../lib/member-name";
 import {
   borderRadius,
   fontSize,
@@ -116,7 +117,7 @@ export default function MemberProfileScreen() {
         ? t("memberProfile.loadFailed")
         : profile && !unblocked
           ? t("memberProfile.blocked", {
-              name: profile.displayName || profile.username,
+              name: memberName(profile),
             })
           : state === "notFound" || gone
             ? t("memberProfile.notFound")
@@ -172,7 +173,7 @@ function ProfileBody({
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const name = profile.displayName || profile.username;
+  const name = memberName(profile);
   const flag = profile.country ? countryFlag(profile.country) : null;
 
   return (

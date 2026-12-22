@@ -9,6 +9,7 @@ import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { MemberLink } from "../members/MemberLink";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
+import { memberName } from "../../lib/member-name";
 import {
   borderRadius,
   fontSize,
@@ -192,7 +193,7 @@ function CommentRow({
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const author = comment.author;
-  const name = author ? author.displayName || author.username : selfName;
+  const name = author ? memberName(author) : selfName;
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
   const date = formatAnnouncementDate(comment.createdAt, i18n.language);
   const meta = comment.edited

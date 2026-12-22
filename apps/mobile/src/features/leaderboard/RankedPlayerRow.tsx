@@ -6,6 +6,7 @@ import { isMedalRank } from "@blindfold-chess/icons";
 import { MedalMark, SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
+import { memberName } from "../../lib/member-name";
 import { fontSize, fontWeight, touchTarget, useTheme } from "../../theme";
 import { MemberLink } from "../members/MemberLink";
 
@@ -43,7 +44,7 @@ export function useEntryName(): (entry: RankedRowEntry) => string {
     entry.self
       ? t("leaderboard.you")
       : entry.player
-        ? entry.player.displayName || entry.player.username
+        ? memberName(entry.player)
         : t("leaderboard.anonymous");
 }
 

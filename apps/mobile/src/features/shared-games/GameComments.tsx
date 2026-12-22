@@ -25,6 +25,7 @@ import { Button, ListRow, ListSection } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
+import { memberName } from "../../lib/member-name";
 import {
   borderRadius,
   fontSize,
@@ -583,9 +584,7 @@ function ThreadLines({
 
 /** The name a comment's line shows: the author's, or "You" for the viewer's own. */
 function authorName(t: TFunction, comment: GameComment): string {
-  return comment.author
-    ? comment.author.displayName || comment.author.username
-    : t("leaderboard.you");
+  return comment.author ? memberName(comment.author) : t("leaderboard.you");
 }
 
 function CommentLine({
