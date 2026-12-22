@@ -46,6 +46,27 @@ describe('ADMIN_NOTIFICATION_KINDS', () => {
   });
 });
 
+describe('links of the content check kinds', () => {
+  it.each([
+    ['avatar_flagged', 'avatar'],
+    ['bio_flagged', 'bio'],
+    ['post_text_flagged', 'post'],
+    ['game_text_flagged', 'game'],
+    ['game_comment_text_flagged', 'game_comment'],
+  ] as const)('%s opens the %s tab of the review queue, naming no target', (kind, tab) => {
+    const definition = adminNotificationKind(kind);
+    expect(definition.href(TARGET)).toBe(`/admin/flagged-content?kind=${tab}`);
+    expect(definition.listHref).toBe(`/admin/flagged-content?kind=${tab}`);
+  });
+
+  it.each(['text_check_budget_half', 'text_check_budget_exhausted'] as const)(
+    '%s, about the check itself, opens its status page',
+    (kind) => {
+      expect(adminNotificationKind(kind).listHref).toBe('/admin/content-checks');
+    }
+  );
+});
+
 describe('adminNotificationKind', () => {
   it('returns the definition of a known kind', () => {
     expect(adminNotificationKind('member_block')).toBe(ADMIN_NOTIFICATION_KINDS.member_block);

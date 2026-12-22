@@ -21,6 +21,7 @@
  * This module has no server-only import, so client components may read
  * labels and links from it.
  */
+import { flaggedContentHref } from '@/lib/moderation/flagged-content/kinds';
 
 /**
  * How soon a kind has to reach the moderator.
@@ -98,60 +99,74 @@ export const ADMIN_NOTIFICATION_KINDS = {
     listHref: '/admin/activity-log?action=block',
     emailNote: 'A block is already in effect and needs no decision.',
   },
-  /** The periodic avatar check flagged an avatar that is already public. */
+  /**
+   * The periodic avatar check flagged an avatar that is already public.
+   *
+   * Like the four flagged-text kinds below, it links to its kind's tab of the
+   * review queue, where the moderator sees whose content it is and decides.
+   * The row itself still carries no id and names no member, because it is
+   * copied into the inbox and the emails: it says only that something waits.
+   */
   avatar_flagged: {
     label: 'Avatar flagged by the image check',
     emailNoun: ['flagged avatar', 'flagged avatars'],
     urgency: 'action',
     resolution: 'none',
-    href: () => '/admin/content-checks',
-    listHref: '/admin/content-checks',
+    href: () => flaggedContentHref('avatar'),
+    listHref: flaggedContentHref('avatar'),
   },
-  /** The periodic text check flagged a post, reply or comment. */
+  /**
+   * The periodic text check flagged a post, reply or comment. Links to the
+   * posts in the review queue; the row names neither the post nor its author.
+   */
   post_text_flagged: {
     label: 'Post flagged by the text check',
     emailNoun: ['flagged post', 'flagged posts'],
     urgency: 'action',
     resolution: 'none',
-    href: () => '/admin/content-checks',
-    listHref: '/admin/content-checks',
+    href: () => flaggedContentHref('post'),
+    listHref: flaggedContentHref('post'),
   },
   /**
    * The text check flagged the title and description of a published game.
    * The row carries no game id: like every flagged-text kind it says only
-   * that something waits, and the moderator lists the flagged games behind
-   * the admin gate (the query in `docs/moderation-runbook.md`). Its own kind,
-   * not the post kind, because a game is found and taken down another way
-   * than a post (through a report on the game).
+   * that something waits, and the moderator finds the flagged games behind
+   * the admin gate, on the games tab of the review queue it links to. Its own
+   * kind, not the post kind, because the two are different tabs there and are
+   * taken down by different actions.
    */
   game_text_flagged: {
     label: 'Published game flagged by the text check',
     emailNoun: ['flagged published game', 'flagged published games'],
     urgency: 'action',
     resolution: 'none',
-    href: () => '/admin/content-checks',
-    listHref: '/admin/content-checks',
+    href: () => flaggedContentHref('game'),
+    listHref: flaggedContentHref('game'),
   },
   /**
    * The text check flagged a comment on a published game. As for a game, the
-   * row is a count's worth of "something waits", with no comment id or text.
+   * row is a count's worth of "something waits", with no comment id or text;
+   * the comments are on their own tab of the review queue.
    */
   game_comment_text_flagged: {
     label: 'Game comment flagged by the text check',
     emailNoun: ['flagged game comment', 'flagged game comments'],
     urgency: 'action',
     resolution: 'none',
-    href: () => '/admin/content-checks',
-    listHref: '/admin/content-checks',
+    href: () => flaggedContentHref('game_comment'),
+    listHref: flaggedContentHref('game_comment'),
   },
-  /** The periodic text check flagged a profile bio. */
+  /**
+   * The periodic text check flagged a profile bio. Links to the bios in the
+   * review queue; the row does not name the member.
+   */
   bio_flagged: {
     label: 'Bio flagged by the text check',
     emailNoun: ['flagged bio', 'flagged bios'],
     urgency: 'action',
     resolution: 'none',
-    href: () => '/admin/content-checks',
-    listHref: '/admin/content-checks',
+    href: () => flaggedContentHref('bio'),
+    listHref: flaggedContentHref('bio'),
   },
   /**
    * The text check has spent half of the day's budget. Usually nothing to
