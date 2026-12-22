@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Square } from "@blindfold-chess/types";
 import { fenToPlacements } from "@blindfold-chess/features/chess-core/fen";
 import {
+  type DisplayPieceType,
   BOARD_LAST_INDEX,
   computeSquareColor,
   squareToFileIndex,
@@ -100,7 +101,7 @@ function ArrowsBoard({ pairs }: { pairs: readonly DiagonalPair[] }) {
   return <GuideBoard arrows={pairs.map((p) => tableArrow(p.start, p.end))} />;
 }
 
-function MovementBoard({ piece }: { piece: "k" | "n" | "b" | "r" | "q" }) {
+function MovementBoard({ piece }: { piece: DisplayPieceType }) {
   return (
     <GuideBoard
       pieces={[{ square: "d4", type: piece, color: "w" }]}
