@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Square } from "@blindfold-chess/types";
 
+import { advancePastCountdown } from "../__test-support__/advance-past-countdown";
 import type {
   ChallengeAnswerResponse,
   RemoteChallengePort,
@@ -11,14 +12,6 @@ import type {
 import { FEEDBACK_FLASH_MS } from "../common/flash-policy";
 import { getDiagonals } from "./logic";
 import { useDiagonalQuizSession } from "./use-diagonal-quiz-session";
-
-// One act() per countdown tick so React flushes between 3→2→1→0→null.
-function advancePastCountdown() {
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(500));
-}
 
 describe("useDiagonalQuizSession questionResults", () => {
   beforeEach(() => {

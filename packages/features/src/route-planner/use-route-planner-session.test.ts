@@ -2,6 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { advancePastCountdown } from "../__test-support__/advance-past-countdown";
 import type {
   ChallengeAnswerResponse,
   RemoteChallengePort,
@@ -9,14 +10,6 @@ import type {
 import { FEEDBACK_FLASH_MS } from "../common/flash-policy";
 import type { RoutePlannerProblem } from "./types";
 import { useRoutePlannerSession } from "./use-route-planner-session";
-
-// One act() per countdown tick so React flushes between 3→2→1→0→null.
-function advancePastCountdown() {
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(1000));
-  act(() => vi.advanceTimersByTime(500));
-}
 
 const first: RoutePlannerProblem = { piece: "n", start: "b1", end: "d5" };
 const second: RoutePlannerProblem = { piece: "n", start: "g1", end: "e4" };
