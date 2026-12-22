@@ -1,12 +1,18 @@
 import { countryCodeToFlag } from "@blindfold-chess/types";
-import type { MobileMemberProfileResponse } from "@blindfold-chess/features/mobile-api";
+import type {
+  MobileFollowResult,
+  MobileMemberProfileResponse,
+} from "@blindfold-chess/features/mobile-api";
 import {
   isRankSlug,
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
 
 import { isRecord } from "../../auth/json-guards";
-import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
+import {
+  readMobileRecordOrNotFound,
+  writeMobileRecord,
+} from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 /**
@@ -25,10 +31,22 @@ export type MemberProfile = {
   rankSlug: RankSlug | null;
   /** The viewer opened their own profile. */
   self: boolean;
+  /**
+   * The viewer follows this member (always `false` for `self`). `null` when
+   * the server did not say, as one older than the follow routes does not:
+   * the screen then draws no Follow button, since without the state it could
+   * not tell which way a press should go, and that server has no route to
+   * send it to.
+   */
+  following: boolean | null;
 };
 
 export function memberProfilePath(username: string): string {
   return `/members/${encodeURIComponent(username)}`;
+}
+
+export function memberFollowPath(username: string): string {
+  return `${memberProfilePath(username)}/follow`;
 }
 
 const stringOrNull = (value: unknown): string | null =>
@@ -38,7 +56,9 @@ const stringOrNull = (value: unknown): string | null =>
  * The profile in `body`, or `undefined` when it is not of the expected
  * shape. The id and the username must be strings; every other field that is
  * not a string reads as absent (an unknown rank too), so a server that sends
- * less draws a smaller profile rather than none.
+ * less draws a smaller profile rather than none. A `following` that is not a
+ * boolean is `null`, not `false`: "unknown" must not be drawn as "not
+ * followed".
  */
 export function parseMemberProfile(body: unknown): MemberProfile | undefined {
   if (!isRecord(body) || typeof body.self !== "boolean") return undefined;
@@ -58,6 +78,7 @@ export function parseMemberProfile(body: unknown): MemberProfile | undefined {
     country: stringOrNull(member.country),
     rankSlug: isRankSlug(member.rankSlug) ? member.rankSlug : null,
     self: body.self,
+    following: typeof body.following === "boolean" ? body.following : null,
   };
 }
 
@@ -75,6 +96,57 @@ export async function fetchMemberProfile(
     parseMemberProfile,
     memberProfilePath(username),
   );
+}
+
+/**
+ * Follows `username`, or stops following them; answers the state the server
+ * now holds, or the code of what went wrong. Never rejects.
+ *
+ * Following and unfollowing are two idempotent requests (`POST` and `DELETE`
+ * on the same path) rather than one toggle, because the request then says
+ * which way it goes: sent twice (a retry after a lost answer), or sent when
+ * the follow was already changed on another device, it still ends in the
+ * state the player asked for, where a toggle would undo it. A 2xx answer
+ * that does not confirm that state is a `serverError`.
+ */
+export async function setMemberFollow(
+  username: string,
+  follow: boolean,
+): Promise<MobileFollowResult | { error: string }> {
+  const result = await writeMobileRecord(memberFollowPath(username), {
+    method: follow ? "POST" : "DELETE",
+  });
+  if ("error" in result) return result;
+  return result.body.following === follow
+    ? { following: follow }
+    : { error: "serverError" };
+}
+
+const FOLLOW_ERRORS_WITH_WORDS = [
+  "rateLimited",
+  "offline",
+  "notFound",
+] as const;
+
+export type MemberFollowErrorKey =
+  `memberProfile.followErrors.${(typeof FOLLOW_ERRORS_WITH_WORDS)[number] | "generic"}`;
+
+/**
+ * The dictionary key of the words for a follow or unfollow that failed.
+ *
+ * Produces one of memberProfile.followErrors.rateLimited,
+ * memberProfile.followErrors.offline, memberProfile.followErrors.notFound,
+ * memberProfile.followErrors.generic.
+ *
+ * Words of its own rather than `moderation.errors.*`, whose `rateLimited`
+ * speaks of the limit on reports. Every code without words (`banned`,
+ * `profileRequired`, `cannotFollowSelf`, `signedOut`, `serverError`, …)
+ * reads as `generic`: the screen opens only for a signed-in member with a
+ * username and draws no button on their own profile.
+ */
+export function memberFollowErrorKey(code: string): MemberFollowErrorKey {
+  const known = FOLLOW_ERRORS_WITH_WORDS.find((c) => c === code);
+  return `memberProfile.followErrors.${known ?? "generic"}`;
 }
 
 /**

@@ -157,7 +157,17 @@
     "bio": "Bio",
     "games": "Published games",
     "gamesSeeAll": "See all",
-    "openProfile": "Opens {{name}}'s profile"
+    "openProfile": "Opens {{name}}'s profile",
+    "follow": "Follow",
+    "following": "Following",
+    "followLabel": "Follow {{name}}",
+    "unfollowLabel": "Unfollow {{name}}",
+    "followErrors": {
+      "rateLimited": "You've reached today's limit for following. Please try again tomorrow.",
+      "offline": "You're offline. Check your connection and try again.",
+      "notFound": "This profile isn't available.",
+      "generic": "Couldn't update the follow. Please try again."
+    }
   },
   "mypage": {
     "title": "My Page",

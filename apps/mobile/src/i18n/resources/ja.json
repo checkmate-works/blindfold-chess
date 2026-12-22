@@ -157,7 +157,17 @@
     "bio": "自己紹介",
     "games": "公開した対局",
     "gamesSeeAll": "すべて見る",
-    "openProfile": "{{name}}さんのプロフィールを開きます"
+    "openProfile": "{{name}}さんのプロフィールを開きます",
+    "follow": "フォローする",
+    "following": "フォロー中",
+    "followLabel": "{{name}}さんをフォローします",
+    "unfollowLabel": "{{name}}さんのフォローを解除します",
+    "followErrors": {
+      "rateLimited": "本日のフォロー操作の上限に達しました。明日もう一度お試しください。",
+      "offline": "オフラインです。接続を確認して、もう一度お試しください。",
+      "notFound": "このプロフィールは表示できません。",
+      "generic": "フォローを更新できませんでした。もう一度お試しください。"
+    }
   },
   "mypage": {
     "title": "マイページ",
