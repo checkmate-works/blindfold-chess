@@ -25,15 +25,21 @@
  * a member blocked them, or that a private member exists.
  *
  * @design What the web profile has and the app does not
- * The timeline, the posts and problems tabs, followers, achievements and
- * following stay on the web: they hold content no check covers (titles,
- * descriptions) or screens the app does not have. The published games are in
- * the app too, from a route of their own (`…/members/[username]/games`), but
- * not as the web's tab lists them: only those whose title and description
- * passed the text check, by the rules of the app's list of published games
- * (`listMobileSharedGamesByAuthor`). Linked account
- * names have no check. The supporter badge is checked by construction but
- * the app has no way to draw it yet.
+ * The timeline, the posts and problems tabs and the achievements stay on the
+ * web: they hold content no check covers (titles, descriptions) or screens
+ * the app does not have. Following and unfollowing the member is in the app
+ * too (`…/members/[username]/follow`), but the lists of whom a member follows
+ * and who follows them, and the follower count, stay on the web: a list would
+ * be one more place that shows other members, each of which needs its own way
+ * to report and block them. Nor does the profile say that the member follows
+ * the viewer: that is the member's doing, not the viewer's own state.
+ *
+ * The published games are in the app too, from a route of their own
+ * (`…/members/[username]/games`), but not as the web's tab lists them: only
+ * those whose title and description passed the text check, by the rules of the
+ * app's list of published games (`listMobileSharedGamesByAuthor`). Linked
+ * account names have no check. The supporter badge is checked by construction
+ * but the app has no way to draw it yet.
  */
 import type { MobileMemberProfileResponse } from '@blindfold-chess/features/mobile-api';
 import { eq } from 'drizzle-orm';
@@ -45,6 +51,7 @@ import { checkedAvatarUrlOrNull } from '@/lib/db/profile-select';
 import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
 import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
 import { getBlockedUserIds } from '@/lib/moderation/block';
+import { isFollowing } from '@/lib/social/follows';
 import { isAllowedFlair } from '@/lib/users/flair-allow-list';
 
 /** The member's row as the query hands it back, before the viewer is known. */
@@ -177,6 +184,12 @@ async function loadShownMember(
 /**
  * The profile of `username` for the signed-in `viewerId`, or `undefined`
  * when there is no member the viewer may be shown under that name.
+ *
+ * `following` (the viewer follows this member) sits beside `self`, not in
+ * `member`: `member` is what may be shown of the other member, and this is
+ * the viewer's own state. It is always sent, false for the viewer's own
+ * profile; the contract makes it optional only because older servers did not
+ * send it.
  */
 export async function loadMobileMemberProfile(
   viewerId: string,
@@ -186,9 +199,13 @@ export async function loadMobileMemberProfile(
   if (!shown) return undefined;
 
   // Read only for a member the viewer may see, so a hidden member costs no
-  // rank queries.
-  const rankSlug = resolveHighestAchievedSlug(await getAchievedSlugsForUser(shown.member.userId));
-  return { ...shown, member: { ...shown.member, rankSlug } };
+  // rank or follow queries.
+  const [achievedSlugs, following] = await Promise.all([
+    getAchievedSlugsForUser(shown.member.userId),
+    shown.self ? false : isFollowing(viewerId, shown.member.userId),
+  ]);
+  const rankSlug = resolveHighestAchievedSlug(achievedSlugs);
+  return { ...shown, member: { ...shown.member, rankSlug }, following };
 }
 
 /**
