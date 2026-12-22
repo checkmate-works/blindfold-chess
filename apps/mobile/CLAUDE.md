@@ -221,8 +221,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - A member's profile: `app/members/[username]/index.tsx`, opened through
   `features/members/MemberLink.tsx`; their published games:
   `features/members/MemberGamesSection.tsx` (the newest three) and
-  `app/members/[username]/games.tsx` (all); the server side
-  `apps/web/src/lib/mobile-api/member-profile.ts` and `shared-games.ts`
+  `app/members/[username]/games.tsx` (all); the Follow button:
+  `features/members/MemberFollowButton.tsx` and `use-member-follow.ts`; the
+  server side `apps/web/src/lib/mobile-api/member-profile.ts` and
+  `shared-games.ts`, and for the follow `apps/web/src/lib/social/follow-write.ts`
 - Notifications, and which kinds reach the app: `app/notifications.tsx`,
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`

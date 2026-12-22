@@ -21,7 +21,9 @@ import {
   fetchMemberProfile,
   type MemberProfile,
 } from "../../../features/members/member-profile-api";
+import { MemberFollowButton } from "../../../features/members/MemberFollowButton";
 import { MemberGamesSection } from "../../../features/members/MemberGamesSection";
+import { useMemberFollow } from "../../../features/members/use-member-follow";
 import {
   ModerationSnackbar,
   PlayerActionsSheet,
@@ -56,9 +58,24 @@ import {
  * passed, the bio the text check passed, a flair of the allow-list, the
  * country, and the belt the dojo granted. The bio is plain text: no
  * Markdown and no link detection, so an address a member wrote cannot be
- * tapped. The timeline, the other archives, followers and linked accounts
- * stay on the web, and the screen offers no way there: the app shows of a
- * member only what is filtered.
+ * tapped. The timeline, the other archives and linked accounts stay on the
+ * web, and the screen offers no way there: the app shows of a member only
+ * what is filtered. Following and unfollowing the member are here, but the
+ * lists of who follows whom and their counts stay on the web too: each list
+ * would be one more place that shows other members, with its own way to
+ * Report and Block to keep. Nor does the screen say that the member follows
+ * the viewer.
+ *
+ * The Follow button is in the name card, under the name
+ * (`MemberFollowButton`). The viewer's own profile has none. Nor is it drawn
+ * when the server is too old to say whether the viewer follows the member: a
+ * press could not know which way to go. A press shows at once and
+ * goes back, with the reason, if the server refuses it (`useMemberFollow`).
+ * A block cuts the follows between the two in both directions and its Undo
+ * lifts only the block, so the profile Undo brings back says "Follow". This
+ * component holds that state, not the profile's body, which is unmounted
+ * while the member is blocked and would come back with the state first
+ * fetched.
  *
  * The member's published games are in the app too, under the bio: the
  * newest three, and "See all" only when there are more, which opens
@@ -100,10 +117,11 @@ export default function MemberProfileScreen() {
         ? fetchMemberProfile(username)
         : Promise.resolve("notFound" as const),
   );
+  const profile = state !== null && typeof state !== "string" ? state : null;
+  const follow = useMemberFollow(profile);
   const [blockedId, setBlockedId] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
 
-  const profile = state !== null && typeof state !== "string" ? state : null;
   const unblocked = profile && profile.userId !== blockedId ? profile : null;
   const gamesSource = useMemo<SharedGamesSource>(
     () => ({ kind: "member", username: username ?? "" }),
@@ -132,6 +150,8 @@ export default function MemberProfileScreen() {
         <ProfileBody
           profile={shown}
           games={games.state}
+          following={follow.following}
+          onToggleFollow={follow.press}
           onActions={setActionsFor}
         />
       ) : (
@@ -151,7 +171,10 @@ export default function MemberProfileScreen() {
       <PlayerActionsSheet
         player={actionsFor}
         onClose={() => setActionsFor(null)}
-        onBlocked={setBlockedId}
+        onBlocked={(id) => {
+          setBlockedId(id);
+          follow.clear();
+        }}
         onUnblocked={() => setBlockedId(null)}
       />
       <ModerationSnackbar />
@@ -162,10 +185,15 @@ export default function MemberProfileScreen() {
 function ProfileBody({
   profile,
   games,
+  following,
+  onToggleFollow,
   onActions,
 }: {
   profile: MemberProfile;
   games: SharedGamesState;
+  /** `null` when the server did not say: no Follow button then. */
+  following: boolean | null;
+  onToggleFollow: () => void;
   onActions: (player: ModeratedPlayer) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -181,33 +209,42 @@ function ProfileBody({
           { backgroundColor: colors.card, borderColor: colors.panelBorder },
         ]}
       >
-        <MemberAvatar
-          key={profile.avatarUrl ?? ""}
-          url={profile.avatarUrl}
-          size={AVATAR_SIZE}
-          testID="member-profile-avatar"
-        />
-        <View style={styles.names}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.name, { color: colors.foreground }]}
-            testID="member-profile-name"
-          >
-            {profile.flair ? `${name} ${profile.flair}` : name}
-          </Text>
-          <Text style={[styles.username, { color: colors.mutedForeground }]}>
-            {`@${profile.username}`}
-          </Text>
-        </View>
-        {profile.self ? (
-          <View style={styles.actionsSpace} />
-        ) : (
-          <MoreButton
-            onPress={() => onActions({ userId: profile.userId, name })}
-            accessibilityLabel={t("leaderboard.actionsFor", { name })}
-            testID="member-profile-actions"
+        <View style={styles.identityRow}>
+          <MemberAvatar
+            key={profile.avatarUrl ?? ""}
+            url={profile.avatarUrl}
+            size={AVATAR_SIZE}
+            testID="member-profile-avatar"
           />
-        )}
+          <View style={styles.names}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.name, { color: colors.foreground }]}
+              testID="member-profile-name"
+            >
+              {profile.flair ? `${name} ${profile.flair}` : name}
+            </Text>
+            <Text style={[styles.username, { color: colors.mutedForeground }]}>
+              {`@${profile.username}`}
+            </Text>
+          </View>
+          {profile.self ? (
+            <View style={styles.actionsSpace} />
+          ) : (
+            <MoreButton
+              onPress={() => onActions({ userId: profile.userId, name })}
+              accessibilityLabel={t("leaderboard.actionsFor", { name })}
+              testID="member-profile-actions"
+            />
+          )}
+        </View>
+        {!profile.self && following !== null ? (
+          <MemberFollowButton
+            name={name}
+            following={following}
+            onPress={onToggleFollow}
+          />
+        ) : null}
       </View>
 
       {profile.rankSlug || flag ? (
@@ -282,13 +319,21 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
   },
   identity: {
+    gap: spacing.md,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderRadius: borderRadius.lg,
+  },
+  /**
+   * Reaches into the card's right padding, so that the "⋯", whose glyph sits
+   * in the middle of a wider touch target, ends `spacing.xs` from the edge
+   * while the button below keeps the card's padding on both sides.
+   */
+  identityRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    padding: spacing.md,
-    paddingRight: spacing.xs,
-    borderWidth: 1,
-    borderRadius: borderRadius.lg,
+    marginRight: spacing.xs - spacing.md,
   },
   names: {
     flex: 1,
