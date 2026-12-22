@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { REPERTOIRE_ANNOTATION_MAX, validateRepertoireImport } from './validation';
+import {
+  REPERTOIRE_ANNOTATION_MAX,
+  REPERTOIRE_DESCRIPTION_MAX,
+  validateRepertoireImport,
+} from './validation';
 
 const BASE = {
   name: 'Test kata',
@@ -59,5 +63,16 @@ describe('validateRepertoireImport — annotations', () => {
       expect(entry.text).toBe('Grabs the center.');
       expect(entry.shapes?.circles).toHaveLength(1);
     }
+  });
+});
+
+describe('validateRepertoireImport description', () => {
+  it('accepts a description at the limit and refuses a longer one, as the edit form does', () => {
+    const atLimit = 'a'.repeat(REPERTOIRE_DESCRIPTION_MAX);
+    expect(validateRepertoireImport({ ...BASE, description: atLimit }).ok).toBe(true);
+    expect(validateRepertoireImport({ ...BASE, description: `${atLimit}a` })).toEqual({
+      ok: false,
+      error: 'descriptionTooLong',
+    });
   });
 });

@@ -12,8 +12,7 @@ export type RepertoireFormField = 'name' | 'description' | 'moves' | 'chapter';
  * (`unauthorized`, `notFound`, `invalidChapter`, …), and those are exactly the
  * ones no single control owns.
  */
-type RepertoireFormError =
-  RepertoireValidationError | RepertoireLineEditError | 'descriptionTooLong' | 'invalidChapter';
+type RepertoireFormError = RepertoireValidationError | RepertoireLineEditError | 'invalidChapter';
 
 /**
  * Which control is at fault for each rejection. Anything absent here — an

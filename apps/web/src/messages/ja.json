@@ -287,6 +287,7 @@
     "errors": {
       "nameRequired": "名前を入力してください。",
       "nameTooLong": "名前が長すぎます。",
+      "descriptionTooLong": "説明が長すぎます。",
       "invalidSide": "手番を選んでください。",
       "invalidPhase": "局面を選んでください。",
       "pgnRequired": "PGN を貼り付けてください。",
