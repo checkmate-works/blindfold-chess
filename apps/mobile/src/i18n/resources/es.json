@@ -1605,6 +1605,7 @@
   "challenge": {
     "startFailed": "No se pudo iniciar un desafío registrado. Revisa tu conexión e inténtalo de nuevo.",
     "startRateLimited": "Demasiados desafíos iniciados. Espera un poco e inténtalo de nuevo.",
+    "startSessionExpired": "No se pudo confirmar tu sesión, así que este desafío no se registraría. Inténtalo de nuevo o, si sigue ocurriendo, vuelve a iniciar sesión.",
     "retry": "Reintentar",
     "signInBenefit": "Registra tus puntuaciones en la clasificación.",
     "record": {

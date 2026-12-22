@@ -35,6 +35,21 @@ describe("beginChallenge", () => {
     });
   });
 
+  it("does not drop to an unrecorded run when the session cannot be confirmed", async () => {
+    api.mockResolvedValue("signedOut");
+    await expect(beginChallenge("square_colors", {})).resolves.toEqual({
+      kind: "error",
+      reason: "sessionExpired",
+    });
+  });
+
+  it("plays unrecorded in a build without a backend", async () => {
+    api.mockResolvedValue("unavailable");
+    await expect(beginChallenge("square_colors", {})).resolves.toEqual({
+      kind: "unrecorded",
+    });
+  });
+
   it("resolves to a failed error, not a rejection, when a 2xx body is not JSON", async () => {
     api.mockResolvedValue(portalPage());
     await expect(beginChallenge("square_colors", {})).resolves.toEqual({
