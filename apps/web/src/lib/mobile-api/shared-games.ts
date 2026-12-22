@@ -69,20 +69,7 @@ import type {
   MobileSharedGamesPage,
   MobileSharedGamesSort,
 } from '@blindfold-chess/features/mobile-api';
-import {
-  type SQL,
-  and,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  not,
-  notInArray,
-  or,
-  sql,
-} from 'drizzle-orm';
+import { type SQL, and, count, desc, eq, inArray, isNull, not, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -106,6 +93,7 @@ import { UUID_RE } from '@/lib/validations/uuid';
 
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 
+import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 
 /** Games per page of the list and of `mine`. */
@@ -182,13 +170,7 @@ export function isSharedGameShownTo(
 ): boolean {
   if (row.reportedByViewer) return false;
   if (row.authorId === viewerId) return ownGames === 'any' || row.textPassed;
-  return (
-    row.textPassed &&
-    row.authorId !== null &&
-    row.username !== null &&
-    !row.banned &&
-    !blockedIds.includes(row.authorId)
-  );
+  return row.textPassed && isNameableMember({ ...row, userId: row.authorId }, new Set(blockedIds));
 }
 
 /**
@@ -282,12 +264,7 @@ export function shownToViewerSql(
   ownGames: OwnGames
 ): SQL {
   const own = eq(games.authorId, viewerId);
-  const namedOtherAuthor = and(
-    isNotNull(games.authorId),
-    isNotNull(profiles.username),
-    isNull(profiles.bannedAt),
-    blockedIds.length > 0 ? notInArray(games.authorId, [...blockedIds]) : undefined
-  );
+  const namedOtherAuthor = nameableMemberSql(games.authorId, blockedIds);
   const shown =
     ownGames === 'any'
       ? or(own, and(gameTextPassedSql(), namedOtherAuthor))

@@ -49,6 +49,7 @@ import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profi
 import { contentReports, profiles, topicPostContentPassedSql, topicPosts } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 
+import { isNameableMember } from './nameable-member';
 import { toMobilePlayer } from './player';
 
 /**
@@ -93,7 +94,7 @@ function isShowableOnItsOwn(
 ): boolean {
   if (reported.has(row.id)) return false;
   if (row.userId === viewerId) return true;
-  return row.userId !== null && row.username !== null && !row.banned && !blocked.has(row.userId);
+  return isNameableMember(row, blocked);
 }
 
 function byCreatedAtThenId(a: AnnouncementCommentRow, b: AnnouncementCommentRow): number {

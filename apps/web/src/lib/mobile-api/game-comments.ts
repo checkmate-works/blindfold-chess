@@ -63,7 +63,7 @@ import type {
   MobileGameComment,
   MobileGameCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, asc, eq, isNotNull, isNull, not, notInArray, or, sql } from 'drizzle-orm';
+import { type SQL, and, asc, eq, isNull, not, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -74,6 +74,7 @@ import { contentReports, gameCommentTextPassedSql, gameComments, profiles } from
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { UUID_RE } from '@/lib/validations/uuid';
 
+import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { isMobileSharedGameShown } from './shared-games';
 
@@ -123,13 +124,7 @@ function isShowableOnItsOwn(
 ): boolean {
   if (row.reportedByViewer) return false;
   if (row.authorId === viewerId) return true;
-  return (
-    row.textPassed &&
-    row.authorId !== null &&
-    row.username !== null &&
-    !row.banned &&
-    !blocked.has(row.authorId)
-  );
+  return row.textPassed && isNameableMember({ ...row, userId: row.authorId }, blocked);
 }
 
 function byCreatedAtThenId(a: GameCommentRow, b: GameCommentRow): number {
@@ -252,13 +247,7 @@ export function gameCommentShownOnItsOwnSql(viewerId: string, blockedIds: readon
     not(viewerOpenReportSql(viewerId)),
     or(
       eq(gameComments.authorId, viewerId),
-      and(
-        gameCommentTextPassedSql(),
-        isNotNull(gameComments.authorId),
-        isNotNull(profiles.username),
-        isNull(profiles.bannedAt),
-        blockedIds.length > 0 ? notInArray(gameComments.authorId, [...blockedIds]) : undefined
-      )
+      and(gameCommentTextPassedSql(), nameableMemberSql(gameComments.authorId, blockedIds))
     )
   ) as SQL;
 }
