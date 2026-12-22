@@ -12,6 +12,7 @@
  * in for "is the cron getting through": it grows while nothing is judged and
  * drops when the queue drains.
  */
+import { utcDateKey } from '@blindfold-chess/features/exp';
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 
@@ -144,7 +145,7 @@ export async function getPostTextCheckStatus(now: Date = new Date()): Promise<Po
   const waiting = sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${hash}`;
   const backingOff = textCheckBackingOffSql(topicPosts.contentCheckFailedAt);
   const queued = textCheckRetryDueSql(topicPosts.contentCheckFailedAt);
-  const day = now.toISOString().slice(0, 10);
+  const day = utcDateKey(now);
 
   const [[row], [usage]] = await Promise.all([
     db

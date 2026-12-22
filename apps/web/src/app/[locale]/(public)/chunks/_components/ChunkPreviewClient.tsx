@@ -13,6 +13,7 @@ import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { flushSync } from 'react-dom';
 
+import { sharedGameMovePath } from '@/lib/games/shared-game-path';
 import { localizeActionError } from '@/lib/i18n/localize-action-error';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 
@@ -192,10 +193,7 @@ export function ChunkPreviewClient(props: Props) {
       // through to the chunk page, which is still a correct landing spot.
       if (result.linkedToGame && draft.linkTarget) {
         const { gameId, ply } = draft.linkTarget;
-        // The replay's deep-link fragment counts half-moves from 1
-        // (`parseHashPly`), while `ply` — like `game_chunks.ply` — is a
-        // 0-based index into `games.moves[]`.
-        router.push(`/games/shared/${gameId}#${ply + 1}` as '/games/shared/[id]');
+        router.push(sharedGameMovePath(gameId, ply) as '/games/shared/[id]');
         return;
       }
 

@@ -1,3 +1,4 @@
+import { countryCodeToFlag } from "@blindfold-chess/types";
 import type { MobileMemberProfileResponse } from "@blindfold-chess/features/mobile-api";
 import {
   isRankSlug,
@@ -82,9 +83,7 @@ export async function fetchMemberProfile(
  */
 export function countryFlag(code: string): string | null {
   if (!/^[A-Z]{2}$/.test(code)) return null;
-  return String.fromCodePoint(
-    ...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65),
-  );
+  return countryCodeToFlag(code);
 }
 
 /**
