@@ -32,6 +32,7 @@ const ACTION_BADGE_VARIANTS: Record<ModerationActionType, AdminBadgeVariant> = {
   resolve_report: 'caution',
   dismiss_report: 'neutral',
   redact_report: 'caution',
+  allow_flagged_content: 'success',
   grant_rank: 'neutral',
   delete_chunk: 'neutral',
   // A member article taken down by an admin. Editorial articles are never
