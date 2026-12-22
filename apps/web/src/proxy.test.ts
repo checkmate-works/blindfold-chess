@@ -1,6 +1,8 @@
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { NextRequest, NextResponse } from 'next/server';
 
+import fg from 'fast-glob';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -141,6 +143,64 @@ describe('proxy', () => {
 
     expect(response.status).toBe(404);
     expect(capturedRequestHeaders).toBeUndefined();
+  });
+
+  describe('access guards', () => {
+    /**
+     * The URL of each page under `(protected)/`, read from the route tree so
+     * a new page is covered without being added here: route groups dropped,
+     * dynamic segments filled in.
+     */
+    const protectedPaths = fg
+      .sync('**/page.tsx', { cwd: join(__dirname, 'app/[locale]/(protected)') })
+      .map((page) =>
+        page
+          .split('/')
+          .slice(0, -1)
+          .filter((segment) => !segment.startsWith('('))
+          .map((segment) => (segment.startsWith('[') ? 'x' : segment))
+          .join('/')
+      )
+      .sort();
+
+    it('finds the protected pages', () => {
+      expect(protectedPaths.length).toBeGreaterThanOrEqual(20);
+    });
+
+    it.each(protectedPaths)('sends a guest at /en/%s to sign-in', async (path) => {
+      const response = await proxy(makeRequest(`/en/${path}`));
+
+      expect(response.status).toBe(307);
+      expect(new URL(response.headers.get('location') as string).pathname).toBe('/en/sign-in');
+    });
+
+    it.each(protectedPaths)('lets a signed-in visitor through to /en/%s', async (path) => {
+      mockAuthenticated = true;
+
+      const response = await proxy(makeRequest(`/en/${path}`));
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('location')).toBeNull();
+    });
+
+    // 404, not a redirect to sign-in: a guest is not told the panel exists.
+    // Whether a signed-in visitor is an admin is decided by the pages
+    // (`requireAdminPage`), since the proxy only knows the session verifies.
+    it.each(['/admin', '/admin/users', '/admin/users/x', '/Admin/reports'])(
+      'answers 404 to a guest at %s',
+      async (path) => {
+        const response = await proxy(makeRequest(path));
+
+        expect(response.status).toBe(404);
+        expect(response.headers.get('location')).toBeNull();
+      }
+    );
+
+    it('does not mistake a public path that starts like the admin one for it', async () => {
+      const response = await proxy(makeRequest('/administrators'));
+
+      expect(response.status).not.toBe(404);
+    });
   });
 
   describe('embed surface', () => {
