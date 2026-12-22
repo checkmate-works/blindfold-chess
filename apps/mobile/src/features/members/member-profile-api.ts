@@ -5,7 +5,7 @@ import {
 } from "@blindfold-chess/features/dojo-ranks";
 
 import { isRecord } from "../../auth/json-guards";
-import { readMobileJson } from "../../auth/read-mobile-json";
+import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 
 /**
@@ -70,11 +70,10 @@ export function parseMemberProfile(body: unknown): MemberProfile | undefined {
 export async function fetchMemberProfile(
   username: string,
 ): Promise<LoadResult<MemberProfile>> {
-  const result = await readMobileJson(memberProfilePath(username));
-  if ("error" in result) {
-    return result.status === 404 ? "notFound" : "failed";
-  }
-  return parseMemberProfile(result.body) ?? "failed";
+  return readMobileRecordOrNotFound(
+    parseMemberProfile,
+    memberProfilePath(username),
+  );
 }
 
 /**

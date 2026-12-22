@@ -43,6 +43,21 @@ export async function readMobileJson(
 }
 
 /**
+ * Reads one record for a detail screen: what `parse` makes of a 2xx body,
+ * `"notFound"` for a 404 (the record does not exist or is not one the viewer
+ * may see), and `"failed"` for anything else, a body `parse` rejects with
+ * `null` or `undefined` included. Never rejects.
+ */
+export async function readMobileRecordOrNotFound<T>(
+  parse: (body: unknown) => T | null | undefined,
+  ...args: [path: string, init?: MobileApiInit]
+): Promise<T | "notFound" | "failed"> {
+  const result = await readMobileJson(...args);
+  if ("error" in result) return result.status === 404 ? "notFound" : "failed";
+  return parse(result.body) ?? "failed";
+}
+
+/**
  * Sends a write and reads its 2xx JSON body (`undefined` when it has none);
  * the error code otherwise. The write routes answer a refusal with a code in
  * a non-2xx body, which `failureCodeOf` reads and {@link readMobileJson}

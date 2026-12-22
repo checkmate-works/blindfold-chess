@@ -7,6 +7,7 @@ import {
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
+import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
 import { WEB_ORIGIN } from "../../lib/web-pages";
 
 /**
@@ -254,14 +255,10 @@ export async function fetchSharedGame(
   id: string,
   locale: string,
 ): Promise<SharedGameDetail | "notFound" | "failed"> {
-  const response = await callMobileApi(
+  return readMobileRecordOrNotFound(
+    asSharedGameDetail,
     `/games/shared/${encodeURIComponent(id)}?locale=${encodeURIComponent(locale)}`,
   );
-  if (typeof response === "string") return "failed";
-  if (response.status === 404) return "notFound";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
-  return asSharedGameDetail(body) ?? "failed";
 }
 
 /**

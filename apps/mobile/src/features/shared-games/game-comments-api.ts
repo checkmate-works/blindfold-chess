@@ -4,9 +4,11 @@ import type {
   MobileGameCommentEditRequest,
 } from "@blindfold-chess/features/mobile-api";
 
-import { callMobileApi } from "../../auth/api-client";
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
-import { writeMobileJson } from "../../auth/read-mobile-json";
+import {
+  writeMobileJson,
+  readMobileRecordOrNotFound,
+} from "../../auth/read-mobile-json";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 import { TERMS_REQUIRED_ERROR } from "./publish-api";
 
@@ -121,13 +123,13 @@ function commentPath(gameId: string, commentId: string): string {
 export async function fetchGameComments(
   gameId: string,
 ): Promise<GameComment[] | "notFound" | "failed"> {
-  const response = await callMobileApi(commentsPath(gameId));
-  if (typeof response === "string") return "failed";
-  if (response.status === 404) return "notFound";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
-  if (!isRecord(body) || !Array.isArray(body.comments)) return "failed";
-  return body.comments.flatMap((c) => asGameComment(c) ?? []);
+  return readMobileRecordOrNotFound(
+    (body) =>
+      isRecord(body) && Array.isArray(body.comments)
+        ? body.comments.flatMap((c) => asGameComment(c) ?? [])
+        : null,
+    commentsPath(gameId),
+  );
 }
 
 /** What a new comment is about: a move or the whole game, or a comment it answers. */
