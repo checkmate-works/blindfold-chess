@@ -7,10 +7,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
 import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
-import {
-  findDisambiguations,
-  generatePgn,
-} from "@blindfold-chess/features/chess-core";
+import { generatePgn } from "@blindfold-chess/features/chess-core";
 import { STARTING_FEN } from "@blindfold-chess/features/chess-core/fen";
 import {
   type GamePreferences,
@@ -33,7 +30,10 @@ import {
   resolveLosingColor,
   resolveTerminationMark,
 } from "@blindfold-chess/features/board-display";
-import { useAiReplyChip } from "@blindfold-chess/features/game-play/client";
+import {
+  useAmbiguousMoveHint,
+  useAiReplyChip,
+} from "@blindfold-chess/features/game-play/client";
 import {
   SIDES,
   type AlgebraicNotation,
@@ -420,18 +420,6 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     typed: boolean;
   } | null>(null);
   const ply = game.moves.length;
-  // Moves refused for naming a square two pieces of the kind can reach
-  // (`Nd2` with knights on b1 and f3), counted over the game. From the
-  // `AMBIGUOUS_HINT_AFTER`th, the latest one's light bulb stays under the
-  // keypad until it is read or a move goes through, and only in the
-  // position it names (`ply`, as the snackbar's); a later one brings it
-  // back, since the player is evidently still caught by it.
-  const ambiguousCount = useRef(0);
-  const [ambiguous, setAmbiguous] = useState<{
-    move: string;
-    candidates: string[];
-    ply: number;
-  } | null>(null);
   // Typed moves refused in a row in this position, for the web's "Show
   // legal moves": from the `LEGAL_MOVES_AFTER`th the offer stays under the
   // keypad until a move goes through. Only typed moves count, as on the
@@ -454,6 +442,11 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     setLegalMovesPly(ply);
   }, [legalMovesPly, ply, recordMovePeek]);
   const { currentFen } = game;
+  const {
+    hint: ambiguous,
+    noteRefusedMove,
+    dismiss: dismissAmbiguous,
+  } = useAmbiguousMoveHint({ currentFen, ply });
   // Returns whether the game took the move. A spoken move played the
   // moment it was heard (`"voice"`) left nothing in the field, so its
   // snackbar has no "Edit".
@@ -462,7 +455,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
       if (submitGameMove(move)) {
         setRevealed(false);
         setRejected(null);
-        setAmbiguous(null);
+        dismissAmbiguous();
         setRefused(null);
         return true;
       }
@@ -476,15 +469,10 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
         ply,
         count: (prev?.ply === ply ? prev.count : 0) + 1,
       }));
-      const candidates = findDisambiguations(currentFen, move);
-      if (candidates.length === 0) return false;
-      ambiguousCount.current += 1;
-      if (ambiguousCount.current >= AMBIGUOUS_HINT_AFTER) {
-        setAmbiguous({ move, candidates, ply });
-      }
+      noteRefusedMove(move);
       return false;
     },
-    [submitGameMove, ply, currentFen],
+    [submitGameMove, ply, noteRefusedMove, dismissAmbiguous],
   );
   // A key that changes the typed move, or a heard move put in the field,
   // takes away the snackbar about the previous one.
@@ -561,8 +549,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
     [recordIllegalBoardMove, ply],
   );
   const inProgress = game.gameStatus === "in_progress";
-  const shownAmbiguous =
-    ambiguous?.ply === ply && inProgress ? ambiguous : null;
+  const shownAmbiguous = inProgress ? ambiguous : null;
   const legalMovesOffered =
     inProgress &&
     (legalMovesPly === ply ||
@@ -1174,7 +1161,7 @@ function AiGameBoard({ setup }: { setup: GameSetup }) {
             <AmbiguousMoveHint
               move={shownAmbiguous.move}
               candidates={shownAmbiguous.candidates}
-              onRead={() => setAmbiguous(null)}
+              onRead={dismissAmbiguous}
               onOpenChange={setHintSheetOpen}
             />
           ) : legalMovesOffered ? (
@@ -1398,13 +1385,6 @@ function useOneSheetAtATime<T extends string>(wanted: T | null): T | null {
   }, [wanted, shown]);
   return shown;
 }
-
-/**
- * How many moves refused for an unnamed origin (`Nd2` that two knights
- * reach) bring the light bulb that explains it. The first is left to the
- * snackbar: one is as likely a slip as not knowing the rule.
- */
-const AMBIGUOUS_HINT_AFTER = 2;
 
 /**
  * How many typed moves refused in a row bring the offer of the legal-move
