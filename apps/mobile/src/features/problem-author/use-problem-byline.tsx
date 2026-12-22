@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { hasUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
@@ -78,8 +79,7 @@ export function useProblemByline(
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const mayMeetMembers =
-    auth.status === "signedIn" && typeof auth.account?.username === "string";
+  const mayMeetMembers = hasUsername(auth);
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Screen } from "../../../components";
 import {
@@ -27,8 +28,7 @@ export default function OwnSharedGamesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const isMember =
-    auth.status === "signedIn" && auth.account?.username !== null;
+  const isMember = mayHaveUsername(auth);
   const source = useMemo(() => ({ kind: "mine" }) as const, []);
   const list = useSharedGames(source, isMember);
   const selfAvatarUrl =

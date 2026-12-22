@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import {
   BottomSheet,
@@ -61,8 +62,7 @@ const SKELETON_ROWS = 4;
 export function SharedGamesList() {
   const { t } = useTranslation();
   const auth = useAuth();
-  const isMember =
-    auth.status === "signedIn" && auth.account?.username !== null;
+  const isMember = mayHaveUsername(auth);
   const [sort, setSort] = useState<SharedGamesSort>("new");
   const source = useMemo<SharedGamesSource>(
     () => ({ kind: "all", sort }),

@@ -46,6 +46,11 @@ export type PaginationParams = {
   offset: number;
 };
 
+/** How many pages `totalCount` rows fill: at least one, so an empty list still has a page. */
+export function countPages(totalCount: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(totalCount / pageSize));
+}
+
 /**
  * Compute limit/offset pagination parameters from a known total count.
  *
@@ -57,7 +62,7 @@ export function getPaginationParams(
   pageSize: number = DEFAULT_PAGE_SIZE
 ): PaginationParams {
   const currentPage = Math.max(1, requestedPage);
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const totalPages = countPages(totalCount, pageSize);
   const limit = pageSize;
   const offset = (currentPage - 1) * pageSize;
 

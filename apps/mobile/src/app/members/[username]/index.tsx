@@ -9,6 +9,7 @@ import {
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
@@ -89,8 +90,7 @@ export default function MemberProfileScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const mayMeetMembers =
-    auth.status === "signedIn" && typeof auth.account?.username === "string";
+  const mayMeetMembers = hasUsername(auth);
   const { state } = useFetchedRecord(
     `${username ?? ""}\n${mayMeetMembers ? "member" : "guest"}`,
     () =>

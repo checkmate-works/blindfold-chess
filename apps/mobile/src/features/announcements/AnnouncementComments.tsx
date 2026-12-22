@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { hasUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { ListIcon, ListRow, ListSection } from "../../components";
 import {
@@ -100,8 +101,7 @@ export function AnnouncementComments({
 }: Props) {
   const { t, i18n } = useTranslation();
   const auth = useAuth();
-  const mayMeetMembers =
-    auth.status === "signedIn" && typeof auth.account?.username === "string";
+  const mayMeetMembers = hasUsername(auth);
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;

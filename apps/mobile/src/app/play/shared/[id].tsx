@@ -8,6 +8,7 @@ import {
 } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
@@ -98,8 +99,7 @@ export default function SharedGameScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
-  const isMember =
-    auth.status === "signedIn" && auth.account?.username !== null;
+  const isMember = mayHaveUsername(auth);
   const locale = i18n.language;
   const request = isMember && id ? `${id}|${locale}` : null;
 
