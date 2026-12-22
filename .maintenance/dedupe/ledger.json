@@ -154,13 +154,13 @@
       "plan": "Decide one field name; move the type and defaults into @blindfold-chess/features/position-memory, keep storage keys per platform",
       "impact": "about 6 files; persisted settings need a migration or a read-side mapping",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-22",
       "attempts": 0,
       "branch": null,
       "commit": null,
       "pr": null,
       "issue": 202,
-      "reason": "Unifying means renaming a persisted field (timeLimit vs memorizeSeconds) or adding a mapping layer; stored settings on each platform would change"
+      "reason": "見送りを推奨: 初期値・範囲・表示方法の型は共有済みで、残るのは2項目の型だけ。揃えるには保存済み設定の移行か読み替えが要り、減る重複に見合わない。issue #202 を not planned で閉じると却下として確定する"
     },
     {
       "id": "D-0008",
