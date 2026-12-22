@@ -1,6 +1,6 @@
 import type { PlayerResult } from '@blindfold-chess/features/ai-game';
 import type { Side } from '@blindfold-chess/types';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, inArray } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 import { feedItems, games } from '../../src/lib/db/schema';
@@ -9,6 +9,7 @@ import {
   toGameInsertValues,
   validatePublishSnapshot,
 } from '../../src/lib/games/publish-game';
+import { deleteSeedRows } from './delete-seed-rows';
 
 type SeedGame = {
   title: string;
@@ -263,13 +264,7 @@ export async function reseedSharedGames(
         inArray(games.authorId, authorIds)
       )
     );
-  if (stale.length > 0) {
-    const staleIds = stale.map((row) => row.id);
-    await db
-      .delete(feedItems)
-      .where(and(eq(feedItems.entityType, 'game'), inArray(feedItems.entityId, staleIds)));
-    await db.delete(games).where(inArray(games.id, staleIds));
-  }
+  await deleteSeedRows(db, games, stale);
 
   // Spaced backwards from now so the gallery's newest-first order is stable
   // rather than an eight-way tie.

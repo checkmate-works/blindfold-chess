@@ -7,6 +7,7 @@ import {
   normalizePuzzleMoves,
   validatePuzzleMutationData,
 } from '../../src/lib/positions/validation';
+import { deleteSeedRows } from './delete-seed-rows';
 
 type SeedPuzzle = {
   title: string;
@@ -119,9 +120,6 @@ export async function reseedPuzzles(
 ): Promise<{ title: string; moveCount: number }[]> {
   const titles = SEED_PUZZLES.map((p) => p.title);
 
-  // `puzzle_solutions` and `featured_puzzles` cascade off `positions.id`;
-  // `feed_items.entity_id` is a plain uuid column with no FK, so its rows
-  // have to go first or they outlive the puzzle they point at.
   const stale = await db
     .select({ id: positions.id })
     .from(positions)
@@ -133,11 +131,7 @@ export async function reseedPuzzles(
       )
     );
 
-  if (stale.length > 0) {
-    const staleIds = stale.map((row) => row.id);
-    await db.delete(feedItems).where(inArray(feedItems.entityId, staleIds));
-    await db.delete(positions).where(inArray(positions.id, staleIds));
-  }
+  await deleteSeedRows(db, positions, stale);
 
   const seeded: { title: string; moveCount: number }[] = [];
 

@@ -2,6 +2,7 @@ import { and, inArray } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 import { chessOpenings, feedItems, topicPosts } from '../../src/lib/db/schema';
+import { deleteSeedRows } from './delete-seed-rows';
 
 type SeedThread = {
   topicType: 'square' | 'opening';
@@ -159,11 +160,7 @@ export async function reseedTopics(
     .from(topicPosts)
     .where(and(inArray(topicPosts.userId, authorIds), inArray(topicPosts.content, SEED_CONTENTS)));
 
-  if (stale.length > 0) {
-    const staleIds = stale.map((row) => row.id);
-    await db.delete(feedItems).where(inArray(feedItems.entityId, staleIds));
-    await db.delete(topicPosts).where(inArray(topicPosts.id, staleIds));
-  }
+  await deleteSeedRows(db, topicPosts, stale);
 
   const openingSlugs = new Set(
     (await db.select({ slug: chessOpenings.slug }).from(chessOpenings)).map((row) => row.slug)
