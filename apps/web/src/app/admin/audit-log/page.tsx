@@ -17,7 +17,6 @@ import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/ser
 import { truncateContent } from '@/lib/content/truncate-content';
 import { db, moderationActions, profiles } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
-import type { ModerationActionType } from '@/lib/moderation/audit';
 import { getPaginationParams } from '@/lib/pagination';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -28,29 +27,13 @@ import { AdminPageLayout } from '../_components/AdminPageLayout';
 import { AdminPaginationNav } from '../_components/AdminPaginationNav';
 import { AdminUserLink } from '../_components/AdminUserLink';
 import { actionBadgeVariant } from './_lib/action-badge';
+import { FILTERABLE_ACTIONS } from './_lib/filterable-actions';
 
 /** Characters of the raw id shown for a target that is not a person. */
 const ID_PREFIX_LENGTH = 8;
 
 /** Reason budget for the table cell; the full text stays in the `title`. */
 const REASON_CELL_LENGTH = 50;
-
-/** The moderation actions the filter offers, in display order. */
-const FILTERABLE_ACTIONS = [
-  'ban',
-  'unban',
-  'delete_post',
-  'delete_position',
-  'delete_challenge_result',
-  'feature_puzzle',
-  'unfeature_puzzle',
-  'feature_memory_position',
-  'unfeature_memory_position',
-  'create_grant',
-  'revoke_grant',
-  'create_point_grant',
-  'allow_flagged_content',
-] as const satisfies readonly ModerationActionType[];
 
 const searchParamsCache = createSearchParamsCache({
   page: parseAsInteger.withDefault(1),
