@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 
 import { SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MoreButton } from "../../components/MoreButton";
 import {
   borderRadius,
   fontSize,
@@ -256,7 +257,7 @@ export function SharedGameRow({
           </View>
         ) : null}
         {author ? (
-          <Pressable
+          <MoreButton
             onPress={() =>
               onActions({
                 userId: author.userId,
@@ -264,20 +265,9 @@ export function SharedGameRow({
                 reportTarget: { targetType: "game", targetId: game.id },
               })
             }
-            accessibilityRole="button"
             accessibilityLabel={t("leaderboard.actionsFor", { name })}
             testID={`shared-game-${game.id}-actions`}
-            style={({ pressed }) => [
-              styles.actions,
-              { backgroundColor: pressed ? colors.muted : "transparent" },
-            ]}
-          >
-            <Ionicons
-              name="ellipsis-horizontal"
-              size={20}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
+          />
         ) : null}
       </View>
     </View>
@@ -412,12 +402,5 @@ const styles = StyleSheet.create({
   likeCount: {
     fontSize: fontSize.sm,
     fontVariant: ["tabular-nums"],
-  },
-  actions: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

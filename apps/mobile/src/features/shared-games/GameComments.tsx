@@ -23,6 +23,7 @@ import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
 import { useAuth } from "../../auth/use-auth";
 import { Button, ListRow, ListSection } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import {
   borderRadius,
@@ -674,7 +675,7 @@ function CommentLine({
             </Text>
           </View>
         </MemberLink>
-        <Pressable
+        <MoreButton
           onPress={() =>
             author
               ? lines.onActions({
@@ -689,24 +690,13 @@ function CommentLine({
                 })
               : lines.onOwnActions(comment)
           }
-          accessibilityRole="button"
           accessibilityLabel={
             author
               ? t("leaderboard.actionsFor", { name })
               : t("sharedGames.comments.ownActions")
           }
           testID={`${testID}-actions`}
-          style={({ pressed }) => [
-            styles.iconButton,
-            { backgroundColor: pressed ? colors.muted : "transparent" },
-          ]}
-        >
-          <Ionicons
-            name="ellipsis-horizontal"
-            size={20}
-            color={colors.mutedForeground}
-          />
-        </Pressable>
+        />
       </View>
       {replyTo ? (
         <Text style={[styles.replyTo, { color: colors.mutedForeground }]}>
@@ -860,13 +850,6 @@ const styles = StyleSheet.create({
   body: {
     fontSize: fontSize.md,
     lineHeight: BODY_LINE,
-  },
-  iconButton: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
   actions: {
     flexDirection: "row",

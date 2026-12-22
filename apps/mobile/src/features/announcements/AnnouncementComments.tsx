@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -7,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/use-auth";
 import { ListIcon, ListRow, ListSection } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MoreButton } from "../../components/MoreButton";
 import { MemberLink } from "../members/MemberLink";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import {
@@ -231,7 +231,7 @@ function CommentRow({
           </View>
         </MemberLink>
         {author ? (
-          <Pressable
+          <MoreButton
             onPress={() =>
               onActions({
                 userId: author.userId,
@@ -242,20 +242,9 @@ function CommentRow({
                 },
               })
             }
-            accessibilityRole="button"
             accessibilityLabel={t("leaderboard.actionsFor", { name })}
             testID={`announcement-comment-${comment.id}-actions`}
-            style={({ pressed }) => [
-              styles.actions,
-              { backgroundColor: pressed ? colors.muted : "transparent" },
-            ]}
-          >
-            <Ionicons
-              name="ellipsis-horizontal"
-              size={20}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
+          />
         ) : null}
       </View>
       {/* Plain text on purpose: no Markdown, no link detection. */}
@@ -392,12 +381,5 @@ const styles = StyleSheet.create({
   replyLabel: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
-  },
-  actions: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

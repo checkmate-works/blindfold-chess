@@ -1,13 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { ActivityIndicator, Share, StyleSheet, Text, View } from "react-native";
 import {
   Stack,
   useFocusEffect,
@@ -19,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
+import { MoreButton } from "../../../components/MoreButton";
 import { GameReview } from "../../../features/game-history/GameReview";
 import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
 import {
@@ -378,7 +371,7 @@ function SharedGameReview({
                   </View>
                 </MemberLink>
                 {author ? (
-                  <Pressable
+                  <MoreButton
                     onPress={() =>
                       setActionsFor({
                         userId: author.userId,
@@ -386,24 +379,11 @@ function SharedGameReview({
                         reportTarget: { targetType: "game", targetId: game.id },
                       })
                     }
-                    accessibilityRole="button"
                     accessibilityLabel={t("leaderboard.actionsFor", {
                       name: authorName,
                     })}
                     testID="shared-game-actions"
-                    style={({ pressed }) => [
-                      styles.actions,
-                      {
-                        backgroundColor: pressed ? colors.muted : "transparent",
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="ellipsis-horizontal"
-                      size={20}
-                      color={colors.mutedForeground}
-                    />
-                  </Pressable>
+                  />
                 ) : null}
               </View>
               <LikeToggle
@@ -550,12 +530,5 @@ const styles = StyleSheet.create({
   date: {
     fontSize: fontSize.sm,
     lineHeight: 18,
-  },
-  actions: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

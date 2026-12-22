@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
+import { MoreButton } from "../../../components/MoreButton";
 import { BeltBadge } from "../../../features/dojo/BeltBadge";
 import {
   countryFlag,
@@ -203,24 +202,13 @@ function ProfileBody({
           </Text>
         </View>
         {profile.self ? (
-          <View style={styles.actions} />
+          <View style={styles.actionsSpace} />
         ) : (
-          <Pressable
+          <MoreButton
             onPress={() => onActions({ userId: profile.userId, name })}
-            accessibilityRole="button"
             accessibilityLabel={t("leaderboard.actionsFor", { name })}
             testID="member-profile-actions"
-            style={({ pressed }) => [
-              styles.actions,
-              { backgroundColor: pressed ? colors.muted : "transparent" },
-            ]}
-          >
-            <Ionicons
-              name="ellipsis-horizontal"
-              size={20}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
+          />
         )}
       </View>
 
@@ -316,12 +304,10 @@ const styles = StyleSheet.create({
   username: {
     fontSize: fontSize.sm,
   },
-  actions: {
+  /** The room the "⋯" takes, kept on a row that has none. */
+  actionsSpace: {
     width: touchTarget.actionSize,
     height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
   section: {
     marginTop: spacing.lg,

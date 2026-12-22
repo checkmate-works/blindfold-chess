@@ -1,18 +1,12 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
 import { isMedalRank } from "@blindfold-chess/icons";
 
 import { MedalMark, SkeletonBlock, SkeletonText } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
-import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  touchTarget,
-  useTheme,
-} from "../../theme";
+import { MoreButton } from "../../components/MoreButton";
+import { fontSize, fontWeight, touchTarget, useTheme } from "../../theme";
 import { MemberLink } from "../members/MemberLink";
 
 /** What every ranking's row has: a rank, whose row it is, and who is on it. */
@@ -171,24 +165,13 @@ export function RankedPlayerRow({
         </Text>
       </MemberLink>
       {player ? (
-        <Pressable
+        <MoreButton
           onPress={() => onActions({ userId: player.userId, name })}
-          accessibilityRole="button"
           accessibilityLabel={t("leaderboard.actionsFor", { name })}
           testID={`leaderboard-actions-${player.userId}`}
-          style={({ pressed }) => [
-            styles.actions,
-            { backgroundColor: pressed ? colors.muted : "transparent" },
-          ]}
-        >
-          <Ionicons
-            name="ellipsis-horizontal"
-            size={20}
-            color={colors.mutedForeground}
-          />
-        </Pressable>
+        />
       ) : (
-        <View style={styles.actions} />
+        <View style={styles.actionsSpace} />
       )}
     </View>
   );
@@ -216,7 +199,7 @@ export function RankedPlayerRowSkeleton({ index = 0 }: { index?: number }) {
         </View>
         <SkeletonBlock width={28} height={12} />
       </View>
-      <View style={styles.actions} />
+      <View style={styles.actionsSpace} />
     </View>
   );
 }
@@ -281,11 +264,9 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     fontVariant: ["tabular-nums"],
   },
-  actions: {
+  /** The room the "⋯" takes, kept on a row that has none. */
+  actionsSpace: {
     width: touchTarget.actionSize,
     height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

@@ -1,15 +1,14 @@
 import { useCallback, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import {
-  borderRadius,
   fontSize,
   fontWeight,
   spacing,
@@ -161,22 +160,11 @@ export function useProblemByline(
             </Text>
           </MemberLink>
           {player ? (
-            <Pressable
+            <MoreButton
               onPress={() => setActionsFor({ userId: player.userId, name })}
-              accessibilityRole="button"
               accessibilityLabel={t("leaderboard.actionsFor", { name })}
               testID="problem-author-actions"
-              style={({ pressed }) => [
-                styles.actions,
-                { backgroundColor: pressed ? colors.muted : "transparent" },
-              ]}
-            >
-              <Ionicons
-                name="ellipsis-horizontal"
-                size={20}
-                color={colors.mutedForeground}
-              />
-            </Pressable>
+            />
           ) : null}
         </>
       ) : null}
@@ -229,13 +217,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     lineHeight: NAME_LINE,
     fontWeight: fontWeight.medium,
-  },
-  actions: {
-    width: touchTarget.actionSize,
-    height: touchTarget.actionSize,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
   },
   // Takes the room the author leaves and keeps the heart at the right end.
   like: {
