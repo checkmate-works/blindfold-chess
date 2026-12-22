@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Stack, useFocusEffect, useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { challengeSetupParams } from "@blindfold-chess/features/challenge-records";
 
@@ -23,46 +23,18 @@ import {
 } from "../moderation";
 import { practiceModuleOf } from "../records/menu-name";
 import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
-import {
-  fetchLeaderboardPage,
-  hasNextPage,
-  type LeaderboardEntry,
-  type LeaderboardPage,
-} from "./leaderboard-api";
-import {
-  appendPage,
-  keyedRows,
-  withoutPlayer,
-  type LeaderboardListRow,
-} from "./leaderboard-list";
+import { fetchLeaderboardPage, type LeaderboardEntry } from "./leaderboard-api";
+import { hasNextPage } from "./leaderboard-page";
 import { boardTitle, type LeaderboardRoute } from "./leaderboard-route";
 import { LeaderboardRow, LeaderboardRowSkeleton } from "./LeaderboardRow";
+import {
+  useLeaderboardPages,
+  type LeaderboardListState,
+} from "./use-leaderboard-pages";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads. */
 const SKELETON_ROWS = 8;
-
-type Loaded = {
-  status: "loaded";
-  rows: LeaderboardListRow[];
-  /** The last page read, whose counts say whether there is another. */
-  last: LeaderboardPage;
-  /**
-   * The viewer's own row, from page 1 or sent apart when it is on a later
-   * page, and whether they are hidden.
-   */
-  viewerEntry: LeaderboardEntry | null;
-  viewerHidden: boolean;
-  /** The "Show more" request: none, in flight, or failed. */
-  more: "idle" | "loading" | "failed";
-};
-
-type ListState =
-  | { status: "loading" }
-  | { status: "failed" }
-  /** Signed out, or signed in without a username: offer what is missing. */
-  | { status: "signUp" }
-  | Loaded;
 
 /**
  * Leaderboard (ランキング): one challenge leaderboard with every member's
@@ -101,7 +73,7 @@ type ListState =
  * Pages: "Show more" asks for the next page while `page * pageSize <
  * totalCount`, not while a page comes back full, as rows of blocked members
  * are left out of a page. A change of period reads page 1 again; an answer
- * for a period or a page no longer asked for is dropped (`generation`). The
+ * for a period or a page no longer asked for is dropped (`useLeaderboardPages`). The
  * first page loads behind row-shaped skeletons; a further page only
  * disables the button, and if it fails the rows already drawn stay, with
  * the failure under them and the button to try again.
@@ -119,101 +91,20 @@ export function LeaderboardScreen({
   // the server sends that row without a player (`LeaderboardRow`).
   const selfAvatarUrl =
     auth.status === "signedIn" ? auth.account?.avatarUrl : null;
-  const [period, setPeriod] = useState<RankPeriod>(route?.period ?? "all-time");
-  const [state, setState] = useState<ListState>(
-    route ? { status: "loading" } : { status: "failed" },
-  );
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  /**
-   * Bumped by every read of page 1 and when the screen loses the focus. A request remembers the
-   * value it started under and drops its answer when it has moved on: a
-   * slow "all time" answer would otherwise land under "This week", and a
-   * "Show more" answer for the old period would append to the new list.
-   */
-  const generation = useRef(0);
-
   const module = route?.module;
   const key = route?.key;
-
-  const loadFirst = useCallback(async () => {
-    if (!module || !key) return;
-    generation.current += 1;
-    const started = generation.current;
-    const result = await fetchLeaderboardPage({ module, key, period, page: 1 });
-    if (started !== generation.current) return;
-    if ("error" in result) {
-      setState(
-        result.error === "signedOut" || result.error === "profileRequired"
-          ? { status: "signUp" }
-          : { status: "failed" },
-      );
-      return;
-    }
-    setState({
-      status: "loaded",
-      rows: keyedRows(result),
-      last: result,
-      // The server sends the viewer's row apart only when it falls on
-      // another page; on page 1 it is one of the entries. "Your rank"
-      // shows it either way, as the web does.
-      viewerEntry:
-        result.viewerEntry ??
-        result.entries.find((entry) => entry.self) ??
-        null,
-      viewerHidden: result.viewerHidden,
-      more: "idle",
-    });
-  }, [module, key, period]);
-
-  const pullToRefresh = usePullToRefresh(loadFirst);
-
-  // Read on focus, not only on mount: a player who signs up or picks a
-  // username from the account offer comes back to this screen, which then
-  // has the board to show. Losing the focus drops any answer in flight.
-  useFocusEffect(
-    useCallback(() => {
-      void loadFirst();
-      return () => {
-        generation.current += 1;
-      };
-    }, [loadFirst]),
+  const fetchPage = useMemo(
+    () =>
+      module && key
+        ? (period: RankPeriod, page: number) =>
+            fetchLeaderboardPage({ module, key, period, page })
+        : null,
+    [module, key],
   );
-
-  const changePeriod = (next: RankPeriod) => {
-    if (next === period) return;
-    setState({ status: "loading" });
-    setPeriod(next);
-  };
-
-  const loadMore = async () => {
-    if (!module || !key) return;
-    if (state.status !== "loaded" || state.more === "loading") return;
-    const started = generation.current;
-    const page = state.last.page + 1;
-    setState((current) =>
-      current.status === "loaded" ? { ...current, more: "loading" } : current,
-    );
-    const result = await fetchLeaderboardPage({ module, key, period, page });
-    if (started !== generation.current) return;
-    setState((current) => {
-      if (current.status !== "loaded") return current;
-      return "error" in result
-        ? { ...current, more: "failed" }
-        : {
-            ...current,
-            rows: appendPage(current.rows, result),
-            last: result,
-            more: "idle",
-          };
-    });
-  };
-
-  const onBlocked = (userId: string) =>
-    setState((current) =>
-      current.status === "loaded"
-        ? { ...current, rows: withoutPlayer(current.rows, userId) }
-        : current,
-    );
+  const { period, changePeriod, state, loadFirst, loadMore, onBlocked } =
+    useLeaderboardPages(fetchPage, route?.period ?? "all-time");
+  const pullToRefresh = usePullToRefresh(loadFirst);
 
   const title = route ? boardTitle(t, route.module, route.key) : "";
   // The practice whose challenge the board ranks, when the app has it.
@@ -319,7 +210,7 @@ export function LeaderboardScreen({
     </View>
   );
 
-  function listRows(current: ListState) {
+  function listRows(current: LeaderboardListState<LeaderboardEntry>) {
     if (current.status === "loading") {
       return Array.from({ length: SKELETON_ROWS }, (_, i) => (
         <LeaderboardRowSkeleton key={i} index={i} />

@@ -3,44 +3,19 @@ import type {
   MobileLeaderboardPlayer,
 } from "@blindfold-chess/features/mobile-api";
 
-import { callMobileApi, failureCodeOf } from "../../auth/api-client";
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import type { RankPeriod } from "../records/records-api";
+import {
+  fetchRankedPage,
+  type LeaderboardFailure,
+  type RankedPage,
+} from "./leaderboard-page";
 
 export type LeaderboardEntry = MobileLeaderboardEntry;
 export type LeaderboardPlayer = MobileLeaderboardPlayer;
 
-/** One page of a challenge leaderboard, as the screen draws it. */
-export type LeaderboardPage = {
-  page: number;
-  pageSize: number;
-  /**
-   * Everyone on the board, blocked members included: the next page is
-   * asked for while `page * pageSize < totalCount`, never by how many rows
-   * came back, since rows of blocked members are left out of a page.
-   */
-  totalCount: number;
-  entries: LeaderboardEntry[];
-  /** The viewer's own row when it is not among `entries`. */
-  viewerEntry: LeaderboardEntry | null;
-  /** The viewer opted out of the leaderboards, so they have no row. */
-  viewerHidden: boolean;
-};
-
-/**
- * Why there is no page.
- *
- * - `signedOut` / `profileRequired` — the board is open only to a member
- *   with a username, who can report and block what it shows; the screen
- *   offers sign-up or the username instead.
- * - `offline` / `unavailable` — the call produced no response.
- * - `serverError` — any other refusal (a suspended account, a board the
- *   server does not know) or an answer of the wrong shape.
- */
-export type LeaderboardFailure = {
-  error:
-    "signedOut" | "profileRequired" | "offline" | "unavailable" | "serverError";
-};
+/** One page of a challenge leaderboard. */
+export type LeaderboardPage = RankedPage<LeaderboardEntry>;
 
 /** A row, or `undefined` when any of its fields is missing or mistyped. */
 function asEntry(value: unknown): LeaderboardEntry | undefined {
@@ -61,45 +36,6 @@ function asEntry(value: unknown): LeaderboardEntry | undefined {
 }
 
 /**
- * The page in `body`, or `undefined` when anything in it is not of the
- * expected shape. One malformed row fails the whole page instead of being
- * dropped: a page with a row silently missing would draw other members'
- * ranks with a gap no one could explain, and a half-read row could put one
- * member's name beside another's score.
- */
-export function parseLeaderboardPage(
-  body: unknown,
-): LeaderboardPage | undefined {
-  if (!isRecord(body) || !Array.isArray(body.entries)) return undefined;
-  const { page, pageSize, totalCount, viewerHidden } = body;
-  if (
-    typeof page !== "number" ||
-    typeof pageSize !== "number" ||
-    typeof totalCount !== "number" ||
-    typeof viewerHidden !== "boolean"
-  ) {
-    return undefined;
-  }
-  const entries: LeaderboardEntry[] = [];
-  for (const value of body.entries) {
-    const entry = asEntry(value);
-    if (!entry) return undefined;
-    entries.push(entry);
-  }
-  const viewerEntry =
-    body.viewerEntry === null ? null : asEntry(body.viewerEntry);
-  if (viewerEntry === undefined) return undefined;
-  return { page, pageSize, totalCount, entries, viewerEntry, viewerHidden };
-}
-
-/** Whether a page after `page` exists, on a challenge board or the Exp ranking. */
-export function hasNextPage(
-  page: Pick<LeaderboardPage, "page" | "pageSize" | "totalCount">,
-): boolean {
-  return page.page * page.pageSize < page.totalCount;
-}
-
-/**
  * One page of a challenge leaderboard (`GET /leaderboard/entries`), as the
  * signed-in member sees it: without the members either side has blocked.
  * Resolves, never rejects.
@@ -116,21 +52,5 @@ export async function fetchLeaderboardPage(params: {
     period: params.period,
     page: String(params.page),
   });
-  const response = await callMobileApi(
-    `/leaderboard/entries?${query.toString()}`,
-  );
-  const code = await failureCodeOf(response);
-  if (code !== null || typeof response === "string") {
-    switch (code) {
-      case "signedOut":
-      case "profileRequired":
-      case "offline":
-      case "unavailable":
-        return { error: code };
-      default:
-        return { error: "serverError" };
-    }
-  }
-  const body: unknown = await response.json().catch(() => undefined);
-  return parseLeaderboardPage(body) ?? { error: "serverError" };
+  return fetchRankedPage(`/leaderboard/entries?${query.toString()}`, asEntry);
 }
