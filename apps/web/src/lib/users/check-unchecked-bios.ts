@@ -77,13 +77,14 @@ export async function checkUncheckedBios(): Promise<TextCheckQueueReport> {
         .set({ bioCheckFailedAt: sql`now()` })
         .where(and(eq(profiles.id, row.id), eq(profiles.bio, row.text)));
     },
-    writeVerdict: (row, verdict) =>
+    writeVerdict: (row, result) =>
       db.transaction(async (tx) => {
         const written = await tx
           .update(profiles)
           .set({
             bioCheckHash: profileBioHashSql(),
-            bioCheckVerdict: verdict,
+            bioCheckVerdict: result.verdict,
+            bioCheckCategories: result.verdict === 'flagged' ? result.categories : null,
             bioCheckFailedAt: null,
           })
           .where(and(eq(profiles.id, row.id), eq(profiles.bio, row.text)))
@@ -91,7 +92,7 @@ export async function checkUncheckedBios(): Promise<TextCheckQueueReport> {
         if (written.length === 0) return false;
         // As for a flagged post: the verdict and the notification asking a
         // moderator to read the bio are written together.
-        if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'bio_flagged' });
+        if (result.verdict === 'flagged') await notifyAdmins(tx, { kind: 'bio_flagged' });
         return true;
       }),
   });

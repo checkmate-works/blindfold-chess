@@ -126,6 +126,7 @@ describe('replaceAvatar', () => {
           avatarUrl: AVATAR_URL,
           avatarCheckUrl: AVATAR_URL,
           avatarCheckVerdict: 'passed',
+          avatarCheckLabels: null,
         })
       );
       expect(expireProfileCache).toHaveBeenCalledWith('tester');
@@ -193,7 +194,7 @@ describe('replaceAvatar', () => {
   });
 
   describe('when production is missing the check configuration (unconfigured)', () => {
-    it('stores the avatar unchecked, with both check columns null', async () => {
+    it('stores the avatar unchecked, with every check column null', async () => {
       vi.mocked(checkAvatarImage).mockResolvedValue({ verdict: 'unconfigured' });
 
       await expect(replaceAvatar(USER_ID, INPUT)).resolves.toEqual({ avatarUrl: AVATAR_URL });
@@ -203,6 +204,7 @@ describe('replaceAvatar', () => {
           avatarUrl: AVATAR_URL,
           avatarCheckUrl: null,
           avatarCheckVerdict: null,
+          avatarCheckLabels: null,
         })
       );
     });
@@ -225,11 +227,16 @@ describe('replaceAvatar', () => {
 });
 
 describe('clearAvatar', () => {
-  it('clears the URL and both check columns together', async () => {
+  it('clears the URL and every check column together', async () => {
     await clearAvatar(USER_ID);
 
     expect(mockSet).toHaveBeenCalledWith(
-      expect.objectContaining({ avatarUrl: null, avatarCheckUrl: null, avatarCheckVerdict: null })
+      expect.objectContaining({
+        avatarUrl: null,
+        avatarCheckUrl: null,
+        avatarCheckVerdict: null,
+        avatarCheckLabels: null,
+      })
     );
   });
 

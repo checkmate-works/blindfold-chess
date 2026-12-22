@@ -150,6 +150,7 @@ export async function replaceAvatar(
       avatarUrl,
       avatarCheckUrl: passed ? avatarUrl : null,
       avatarCheckVerdict: passed ? 'passed' : null,
+      avatarCheckLabels: null,
       updatedAt: new Date(),
     })
     .where(eq(profiles.id, userId))
@@ -230,7 +231,13 @@ export async function clearAvatar(userId: string): Promise<void> {
   // about an image that no longer exists is noise.
   const [updated] = await db
     .update(profiles)
-    .set({ avatarUrl: null, avatarCheckUrl: null, avatarCheckVerdict: null, updatedAt: new Date() })
+    .set({
+      avatarUrl: null,
+      avatarCheckUrl: null,
+      avatarCheckVerdict: null,
+      avatarCheckLabels: null,
+      updatedAt: new Date(),
+    })
     .where(eq(profiles.id, userId))
     .returning({ username: profiles.username });
 

@@ -65,7 +65,8 @@ async function insertComment(gameId: string, body: string, createdAt: string): P
 
 async function readComment(id: string) {
   const [row] = await client`
-    SELECT content_check_hash, content_check_verdict, content_check_failed_at, deleted_at,
+    SELECT content_check_hash, content_check_verdict, content_check_categories,
+           content_check_failed_at, deleted_at,
            updated_at = ${WRITTEN_AT}::timestamptz AS updated_at_unmoved,
            encode(sha256(convert_to(body, 'UTF8')), 'hex') AS current_hash
     FROM game_comments WHERE id = ${id}
@@ -131,6 +132,7 @@ describe('game comment text check in PostgreSQL', () => {
     expect(olderRow.updated_at_unmoved).toBe(true);
     expect(await readComment(newer)).toMatchObject({
       content_check_verdict: 'flagged',
+      content_check_categories: ['INSULTS'],
       deleted_at: null,
       updated_at_unmoved: true,
     });
@@ -142,6 +144,21 @@ describe('game comment text check in PostgreSQL', () => {
     }
     expect(await passed(older)).toBe(true);
     expect(await passed(newer)).toBe(false);
+  });
+
+  it('stores the categories a comment was flagged for, and clears them when its edited body passes', async () => {
+    const id = await insertComment(await insertGame(), 'rude', WRITTEN_AT);
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
+    await checkUncheckedGameCommentTexts();
+    expect((await readComment(id)).content_check_categories).toEqual(['INSULTS', 'HATE']);
+
+    await client`UPDATE game_comments SET body = 'polite' WHERE id = ${id}`;
+    check.mockResolvedValue({ verdict: 'passed' });
+    await checkUncheckedGameCommentTexts();
+    expect(await readComment(id)).toMatchObject({
+      content_check_verdict: 'passed',
+      content_check_categories: null,
+    });
   });
 
   it('puts an edited comment back in the queue, and its earlier pass no longer counts', async () => {

@@ -37,6 +37,7 @@ type GameRow = {
   deletedAt: Date | null;
   contentCheckHash: string | null;
   contentCheckVerdict: string | null;
+  contentCheckCategories: string[] | null;
   contentCheckFailedAt: Date | null;
 };
 
@@ -122,6 +123,7 @@ vi.mock('@/lib/db', async () => {
             if ('contentCheckVerdict' in values) {
               g.contentCheckHash = sha256(judgedText(g));
               g.contentCheckVerdict = values.contentCheckVerdict as string;
+              g.contentCheckCategories = values.contentCheckCategories as string[] | null;
             }
             if ('contentCheckFailedAt' in values) {
               g.contentCheckFailedAt = values.contentCheckFailedAt === null ? null : new Date();
@@ -156,6 +158,7 @@ function addGame(id: string, overrides: Partial<GameRow> = {}): GameRow {
     deletedAt: null,
     contentCheckHash: null,
     contentCheckVerdict: null,
+    contentCheckCategories: null,
     contentCheckFailedAt: null,
     ...overrides,
   };
@@ -213,6 +216,7 @@ describe('checkUncheckedGameTexts', () => {
     const set = state.updateSets[0]!;
     // Only the check columns: recording a verdict changes nothing else on the game.
     expect(Object.keys(set).sort()).toEqual([
+      'contentCheckCategories',
       'contentCheckFailedAt',
       'contentCheckHash',
       'contentCheckVerdict',
@@ -273,6 +277,21 @@ describe('checkUncheckedGameTexts', () => {
     });
     expect(row.contentCheckHash).toBeNull();
     expect(row.contentCheckVerdict).toBeNull();
+  });
+
+  it('stores the categories with a flagged verdict, and clears them when the edited text passes', async () => {
+    const row = addGame('g1', { title: 'old title' });
+    check.mockResolvedValueOnce({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
+    await checkUncheckedGameTexts();
+    expect(row).toMatchObject({
+      contentCheckVerdict: 'flagged',
+      contentCheckCategories: ['INSULTS', 'HATE'],
+    });
+
+    row.title = 'new title';
+    check.mockResolvedValueOnce({ verdict: 'passed' });
+    await checkUncheckedGameTexts();
+    expect(row).toMatchObject({ contentCheckVerdict: 'passed', contentCheckCategories: null });
   });
 
   it('re-checks a game whose verdict was recorded for an earlier title', async () => {
@@ -392,7 +411,10 @@ describe('checkGameTextNow', () => {
 
     await checkGameTextNow('g1');
 
-    expect(state.games[0]!.contentCheckVerdict).toBe('flagged');
+    expect(state.games[0]).toMatchObject({
+      contentCheckVerdict: 'flagged',
+      contentCheckCategories: ['INSULTS'],
+    });
     expect(notifyAdmins.mock.calls.map((call) => call[1])).toEqual([{ kind: 'game_text_flagged' }]);
   });
 

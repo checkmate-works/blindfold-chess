@@ -49,7 +49,7 @@ async function insertProfile(bio: string | null, createdAt: string): Promise<str
 
 async function readProfile(id: string) {
   const [row] = await client`
-    SELECT bio_check_hash, bio_check_verdict, bio_check_failed_at,
+    SELECT bio_check_hash, bio_check_verdict, bio_check_categories, bio_check_failed_at,
            encode(sha256(convert_to(bio, 'UTF8')), 'hex') AS current_hash
     FROM profiles WHERE id = ${id}
   `;
@@ -112,6 +112,21 @@ describe('bio text check cron in PostgreSQL', () => {
     expect(await passed(newer)).toBe(false);
     // No bio: the predicate is SQL NULL, which a WHERE clause excludes.
     expect(await passed(noBio)).toBeNull();
+  });
+
+  it('stores the categories a bio was flagged for, and clears them when the edited bio passes', async () => {
+    const id = await insertProfile('rude', '2030-01-01T00:00:00Z');
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS', 'HATE'] });
+    await checkUncheckedBios();
+    expect((await readProfile(id)).bio_check_categories).toEqual(['INSULTS', 'HATE']);
+
+    await client`UPDATE profiles SET bio = 'polite' WHERE id = ${id}`;
+    check.mockResolvedValue({ verdict: 'passed' });
+    await checkUncheckedBios();
+    expect(await readProfile(id)).toMatchObject({
+      bio_check_verdict: 'passed',
+      bio_check_categories: null,
+    });
   });
 
   it('puts an edited bio back in the queue, and its earlier pass no longer counts', async () => {

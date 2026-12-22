@@ -233,6 +233,19 @@ describe('checkUncheckedPostTexts', () => {
     );
   });
 
+  it("does not store a flagged post's categories, which the public pages would send to visitors", async () => {
+    addPost('p1');
+    check.mockResolvedValue({ verdict: 'flagged', categories: ['INSULTS'] });
+
+    await checkUncheckedPostTexts();
+
+    expect(state.updateSets).toHaveLength(1);
+    expect(state.updateSets[0]).toMatchObject({
+      contentCheckVerdict: 'flagged',
+      contentCheckCategories: null,
+    });
+  });
+
   it('does not write the verdict when the post was edited while it was being judged', async () => {
     const row = addPost('p1', { content: 'before' });
     check.mockImplementation(async () => {

@@ -51,7 +51,8 @@ async function insertPost(content: string, createdAt: string): Promise<string> {
 
 async function readPost(id: string) {
   const [row] = await client`
-    SELECT content_check_hash, content_check_verdict, content_check_failed_at, updated_at,
+    SELECT content_check_hash, content_check_verdict, content_check_categories,
+           content_check_failed_at, updated_at,
            encode(sha256(convert_to(content, 'UTF8')), 'hex') AS current_hash
     FROM topic_posts WHERE id = ${id}
   `;
@@ -115,7 +116,11 @@ describe('post text check cron in PostgreSQL', () => {
     expect(olderRow.content_check_verdict).toBe('passed');
     expect(olderRow.content_check_hash).toBe(olderRow.current_hash);
     expect(new Date(olderRow.updated_at).toISOString()).toBe(UPDATED_AT);
-    expect((await readPost(newer)).content_check_verdict).toBe('flagged');
+    // The categories are withheld: the public topic pages send whole rows to visitors.
+    expect(await readPost(newer)).toMatchObject({
+      content_check_verdict: 'flagged',
+      content_check_categories: null,
+    });
     // The flagged verdict brought one notification for the admin inbox, with
     // nothing on it that points at the post or its author.
     expect(
