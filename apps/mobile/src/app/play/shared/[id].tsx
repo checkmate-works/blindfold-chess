@@ -20,6 +20,7 @@ import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { GameReview } from "../../../features/game-history/GameReview";
+import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
 import {
   reviewedGameOfShared,
   reviewedGamePgn,
@@ -246,7 +247,8 @@ function SharedGameReview({
 
   // Once the game is reported or its author blocked, it is not this
   // viewer's to look at any more. Only once, as a report's "Block this
-  // member too" does both.
+  // member too" does both. The page's snackbars read `left`, to leave the
+  // notice of what was done here to the screen underneath.
   const leave = () => {
     if (left.current) return;
     left.current = true;
@@ -287,7 +289,12 @@ function SharedGameReview({
         pgn={pgn}
         player={game.self ? "self" : "other"}
         initialPly={initialPly}
-        belowBoard={comments.belowBoard}
+        belowBoard={(view) => (
+          <>
+            <NewGameFromPosition game={reviewed} ply={view.ply} />
+            {comments.belowBoard(view)}
+          </>
+        )}
         belowMoves={comments.belowMoves}
         commentedMoveIndexes={comments.commentedMoveIndexes}
         facts={[
@@ -467,8 +474,8 @@ function SharedGameReview({
               }}
             />
             {comments.sheet}
-            <ScreenNoticeSnackbar />
-            <ModerationSnackbar />
+            <ScreenNoticeSnackbar leaving={left} />
+            <ModerationSnackbar leaving={left} />
           </>
         }
       />

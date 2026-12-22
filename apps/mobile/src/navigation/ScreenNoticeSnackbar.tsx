@@ -1,9 +1,18 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Snackbar } from "../components/Snackbar";
-import { restoreSavedGame } from "../features/game-history/game-history";
+import {
+  restoreSavedGame,
+  restoreSavedGames,
+} from "../features/game-history/game-history";
 import {
   getScreenNotice,
   postScreenNotice,
@@ -15,22 +24,33 @@ import {
 /**
  * Shows the notice another screen (or a row on this one) posted to
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
- * ended", a saved game deleted (with Undo) or not, signed out, the account
+ * ended", a saved game or several deleted (with Undo) or not, signed out, the account
  * deleted, a game published, its published text saved or withdrawn.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the play tab, the saved games and
- * a saved game's page, and settings (where signing out stays and deleting the account lands).
+ * a saved game's page, a published game's page and the screens it closes onto
+ * (the play tab, the player's published games, the notifications), and settings
+ * (where signing out stays and deleting the account lands).
  *
  * Only the focused screen takes the notice, so while the session modal is
  * still up nothing below it does, and of two screens mounted under one
  * another (the play tab under the setup screen) only the top one shows it.
  * Leaving the screen takes the snackbar away with it.
  *
+ * A screen that draws this and also posts a notice as it goes away passes
+ * `leaving`, a ref it sets to true before it navigates: expo-router only
+ * queues `router.back()`, so the screen still has the focus when the notice
+ * is posted, and would take it and be unmounted with it.
+ *
  * Render it as the last child of the screen's outermost view, or of the
  * area above a `BottomBar` (see `Snackbar`).
  */
-export function ScreenNoticeSnackbar() {
+export function ScreenNoticeSnackbar({
+  leaving,
+}: {
+  readonly leaving?: RefObject<boolean>;
+} = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const [focused, setFocused] = useState(false);
@@ -49,10 +69,10 @@ export function ScreenNoticeSnackbar() {
       setShown(null);
       return;
     }
-    if (!pending) return;
+    if (!pending || leaving?.current) return;
     const notice = takeScreenNotice();
     if (notice) setShown(notice);
-  }, [focused, pending]);
+  }, [focused, pending, leaving]);
 
   if (!shown) return null;
   const key = `${shown.kind}:${shown.postedAt}`;
@@ -95,13 +115,33 @@ export function ScreenNoticeSnackbar() {
     );
   }
 
+  if (shown.kind === "gamesDeleted") {
+    const { games } = shown;
+    return (
+      <Snackbar
+        key={key}
+        message={t("gameHistory.deletedManyNotice", { count: games.length })}
+        actionLabel={t("gameHistory.undo")}
+        onAction={() => {
+          void restoreSavedGames(games).catch(() =>
+            postScreenNotice({ kind: "gameRestoreFailed" }),
+          );
+        }}
+        onDismiss={onDismiss}
+      />
+    );
+  }
+
   return (
     <Snackbar key={key} message={messageFor(shown, t)} onDismiss={onDismiss} />
   );
 }
 
 function messageFor(
-  notice: Exclude<ScreenNotice, { kind: "gameSaved" | "gameDeleted" }>,
+  notice: Exclude<
+    ScreenNotice,
+    { kind: "gameSaved" | "gameDeleted" | "gamesDeleted" }
+  >,
   t: (key: string) => string,
 ): string {
   switch (notice.kind) {

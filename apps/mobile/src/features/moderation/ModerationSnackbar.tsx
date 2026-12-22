@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -20,8 +26,20 @@ import {
  * is up, and it closes as the block is done. Only the focused screen takes a
  * notice, so of two screens mounted under one another only the top one shows
  * it, and leaving the screen takes the snackbar away with it.
+ *
+ * A screen that goes away as the block lands passes `leaving`, a ref it sets
+ * to true before it navigates. expo-router only queues `router.back()`, so
+ * the screen still has the focus when the notice is posted right after it;
+ * without the ref it would take the notice and be unmounted with it, and
+ * the screen underneath would show nothing. The notice then waits for that
+ * screen, which has to render this too. A ref rather than state, so that it
+ * already holds when the post renders this.
  */
-export function ModerationSnackbar() {
+export function ModerationSnackbar({
+  leaving,
+}: {
+  readonly leaving?: RefObject<boolean>;
+} = {}) {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   useFocusEffect(
@@ -42,10 +60,10 @@ export function ModerationSnackbar() {
       setShown(null);
       return;
     }
-    if (!pending) return;
+    if (!pending || leaving?.current) return;
     const notice = takeModerationNotice();
     if (notice) setShown(notice);
-  }, [focused, pending]);
+  }, [focused, pending, leaving]);
 
   if (!shown) return null;
   const key = `${shown.kind}:${shown.postedAt}`;
