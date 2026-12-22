@@ -167,7 +167,7 @@
       "title": "Challenge attempt state types are declared separately in the web and mobile hooks",
       "lens": 4,
       "priority": "medium",
-      "status": "needs-decision",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(public)/practice/(challenge)/_hooks/use-challenge-attempt.ts:24",
         "apps/mobile/src/features/challenge/useChallengeAttempt.ts:10"
@@ -175,13 +175,15 @@
       "plan": "Move ChallengeAttempt / ChallengeAttemptState / start-failure union into @blindfold-chess/features/challenge-attempt",
       "impact": "about 4 files; both hooks have tests",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-22",
+      "commit": "93b0d63c2",
       "pr": null,
       "issue": 203,
-      "reason": "The copies have diverged: web has a sessionExpired start failure, mobile does not. Sharing the type forces deciding whether mobile should handle it (a behaviour change)"
+      "reason": "人が対応を一任: アプリにも sessionExpired を足し、記録なしで黙って始めない側へ寄せる",
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0009",
@@ -213,7 +215,7 @@
       "title": "FEN field splitting is reimplemented with two different whitespace rules",
       "lens": 2,
       "priority": "medium",
-      "status": "needs-decision",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/chess-core/fen-pure.ts:204",
         "packages/features/src/chess-core/fen-pure.ts:232",
@@ -223,13 +225,15 @@
       "plan": "Introduce one splitFenFields(fen) and decide the whitespace rule",
       "impact": "about 4 files in chess-core; fen tests exist",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-04",
+      "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-22",
+      "commit": "08f35e86d",
       "pr": null,
       "issue": null,
-      "reason": "Sibling FEN helpers split on a single space while parseFenFields / withSideToMove split on any whitespace; one shared splitter changes toPositionKey output for irregular FENs, which may be persisted as keys"
+      "reason": "人が対応を一任: 前後の空白を除き、連続する空白を1つの区切りとみなす。保存キーは chess.js が整形した FEN から作られるので変わらない",
+      "sitesBefore": 18,
+      "sitesAfter": 1
     },
     {
       "id": "D-0011",
@@ -2428,7 +2432,7 @@
       "title": "Mypage dashboard counts liked posts that nothing on the page reads",
       "location": "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/_lib/getMypageDashboardData.ts:19",
       "note": "likesCount is queried on every load but the page never reads it. It also counts likes on every topic type, while the likes page counts only square and opening posts.",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-22"
     },
@@ -2437,7 +2441,7 @@
       "title": "Score comparison failure on the result page is not reported to Sentry",
       "location": "apps/web/src/app/[locale]/(public)/practice/_lib/createPracticeResultPage.tsx:106",
       "note": "The catch only logs with console.error and falls back to an empty comparison, so a database failure there is not reported.",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-22"
     }
