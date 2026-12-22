@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type RefObject,
-} from "react";
-import { useFocusEffect } from "expo-router";
+import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Snackbar } from "../../components/Snackbar";
@@ -13,8 +6,14 @@ import {
   getModerationNotice,
   subscribeModerationNotice,
   takeModerationNotice,
-  type ModerationNotice,
 } from "./moderation-notice";
+import { useFocusedNotice } from "../../lib/use-focused-notice";
+
+const NOTICES = {
+  subscribe: subscribeModerationNotice,
+  get: getModerationNotice,
+  take: takeModerationNotice,
+};
 
 /**
  * The snackbar of a block or an unblock: "Blocked <name>." / "Unblocked
@@ -41,33 +40,10 @@ export function ModerationSnackbar({
   readonly leaving?: RefObject<boolean>;
 } = {}) {
   const { t } = useTranslation();
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
-  const pending = useSyncExternalStore(
-    subscribeModerationNotice,
-    getModerationNotice,
-  );
-  const [shown, setShown] = useState<ModerationNotice | null>(null);
-
-  useEffect(() => {
-    if (!focused) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the focus comes from a navigation callback, not from render; the same shape as ScreenNoticeSnackbar
-      setShown(null);
-      return;
-    }
-    if (!pending || leaving?.current) return;
-    const notice = takeModerationNotice();
-    if (notice) setShown(notice);
-  }, [focused, pending, leaving]);
+  const { shown, onDismiss } = useFocusedNotice(NOTICES, leaving);
 
   if (!shown) return null;
   const key = `${shown.kind}:${shown.postedAt}`;
-  const onDismiss = () => setShown(null);
 
   if (shown.kind === "failed") {
     return (
