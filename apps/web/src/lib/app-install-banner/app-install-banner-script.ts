@@ -80,6 +80,8 @@
  */
 import { ANDROID_BETA_PATH } from '@/config';
 
+import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
+
 /** Attribute on `<html>` that names the variant to show. */
 export const APP_INSTALL_ATTRIBUTE = 'data-app-install';
 
@@ -134,10 +136,7 @@ export const APP_INSTALL_BANNER_CSS = [
  * page at hand.
  */
 export function dismissAppInstallBanner(variant: AppInstallVariant): void {
-  try {
-    window.localStorage.setItem(APP_INSTALL_DISMISSED_KEY, variant);
-  } catch {
-    // Storage blocked: the banner still closes, it just is not remembered.
-  }
+  // A refused write is ignored: the banner still closes, it just is not remembered.
+  localStorageAdapter.set(APP_INSTALL_DISMISSED_KEY, variant);
   document.documentElement.removeAttribute(APP_INSTALL_ATTRIBUTE);
 }

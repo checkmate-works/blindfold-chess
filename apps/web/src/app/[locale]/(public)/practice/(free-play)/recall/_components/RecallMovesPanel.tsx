@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
+import { useCopyToClipboard } from '@/_hooks/useCopyToClipboard';
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { FormattedPgnMove } from '@blindfold-chess/features/chess-core';
@@ -52,8 +53,8 @@ export function RecallMovesPanel({
   onNavigateToEnd,
 }: Props) {
   const t = useTranslations('recall');
-  const [isCopied, setIsCopied] = useState(false);
-  const [isFenCopied, setIsFenCopied] = useState(false);
+  const pgnCopy = useCopyToClipboard(UI_TIMEOUTS.PGN_COPY_DURATION);
+  const fenCopy = useCopyToClipboard(UI_TIMEOUTS.FEN_COPY_DURATION);
   // Memoized: building the game URL walks and encodes every entered move.
   const lichessAnalysisUrls = useMemo(
     () =>
@@ -106,44 +107,30 @@ export function RecallMovesPanel({
                 <Button
                   variant="secondary"
                   icon={
-                    isCopied ? (
+                    pgnCopy.copied ? (
                       <FaCheck className="w-3 h-3 text-success" />
                     ) : (
                       <FaCopy className="w-3 h-3" />
                     )
                   }
-                  onClick={() => {
-                    const pgnText = getPgnText();
-
-                    navigator.clipboard.writeText(pgnText).then(() => {
-                      setIsCopied(true);
-                      setTimeout(() => setIsCopied(false), UI_TIMEOUTS.PGN_COPY_DURATION);
-                    });
-                  }}
+                  onClick={() => pgnCopy.copy(getPgnText())}
                 >
-                  {isCopied ? t('copied') || 'Copied!' : t('copyPgn')}
+                  {pgnCopy.copied ? t('copied') || 'Copied!' : t('copyPgn')}
                 </Button>
 
                 {/* Copy FEN Button */}
                 <Button
                   variant="secondary"
                   icon={
-                    isFenCopied ? (
+                    fenCopy.copied ? (
                       <FaCheck className="w-3 h-3 text-success" />
                     ) : (
                       <FaCopy className="w-3 h-3" />
                     )
                   }
-                  onClick={() => {
-                    const fenToCopy = displayFen || currentFen;
-
-                    navigator.clipboard.writeText(fenToCopy).then(() => {
-                      setIsFenCopied(true);
-                      setTimeout(() => setIsFenCopied(false), UI_TIMEOUTS.FEN_COPY_DURATION);
-                    });
-                  }}
+                  onClick={() => fenCopy.copy(displayFen || currentFen)}
                 >
-                  {isFenCopied ? t('copied') || 'Copied!' : t('copyFen')}
+                  {fenCopy.copied ? t('copied') || 'Copied!' : t('copyFen')}
                 </Button>
               </div>
             </>
