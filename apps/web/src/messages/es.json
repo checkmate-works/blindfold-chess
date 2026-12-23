@@ -4398,7 +4398,7 @@
   "Admin": {
     "title": "Admin",
     "moderationOverview": "Overview",
-    "kpiOverview": "Overview",
+    "dashboard": "Dashboard",
     "users": "Usuarios",
     "userStats": "Estadísticas de usuarios",
     "deletedUser": "(usuario eliminado)",
@@ -4423,6 +4423,23 @@
       "previousPeriod": "Periodo anterior",
       "noComparison": "Sin datos en el periodo anterior",
       "ugcBySource": "Publicaciones UGC por origen",
+      "newUsersByPlatform": "Nuevos usuarios por plataforma de registro",
+      "newUsersByMethod": "Nuevos usuarios por método de registro",
+      "likesByTarget": "Me gusta por tipo de contenido",
+      "postersBySource": "Autores activos por origen",
+      "postersBySourceNote": "Un miembro que publicó en varios orígenes se cuenta en cada uno.",
+      "relatedPages": "Páginas de administración relacionadas",
+      "likeTargetNames": {
+        "topic_post": "Publicaciones de temas",
+        "position": "Posiciones",
+        "chunk": "Chunks",
+        "repertoire": "Repertorios",
+        "game": "Partidas",
+        "game_comment": "Comentarios de partidas",
+        "announcement": "Anuncios",
+        "member_joined": "Tarjetas de nuevos miembros",
+        "challenge_rank_update": "Tarjetas de cambios de clasificación"
+      },
       "sourceNames": {
         "topic_posts": "Publicaciones de temas",
         "positions": "Posiciones",

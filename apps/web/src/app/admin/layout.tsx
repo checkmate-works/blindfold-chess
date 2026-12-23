@@ -63,17 +63,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // English-only convention. Active-state highlighting is handled client-side
   // in AdminSidebarNav via usePathname.
   //
-  // The first two groups are the two things the panel is opened for: checking
+  // The dashboard, which the panel opens on, stands alone at the top. The
+  // first two groups are the two things the panel is opened for: checking
   // whether the service grows, and deciding about what members post and
-  // report. Each starts with its own overview. The statistics pages are in
-  // the KPI group although their paths are below /admin/users and
-  // /admin/challenge-results: they are read to follow figures, not to act on
-  // a member.
+  // report. The statistics pages are in the KPI group although their paths are
+  // below /admin/users and /admin/challenge-results: they are read to follow
+  // figures, not to act on a member.
   const navGroups: AdminNavGroup[] = [
+    { links: [{ href: '/admin', label: t('dashboard') }] },
     {
       heading: 'KPI',
       links: [
-        { href: '/admin/kpi', label: t('kpiOverview') },
         { href: '/admin/users/stats', label: t('userStats') },
         { href: '/admin/challenge-results/stats', label: t('challengePlatformStats.navLabel') },
       ],
@@ -81,7 +81,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     {
       heading: 'Moderation',
       links: [
-        { href: '/admin', label: t('moderationOverview') },
+        { href: '/admin/moderation', label: t('moderationOverview') },
         // First of the queues: reports are to be looked at within 24 hours.
         { href: '/admin/reports', label: t('reports.navLabel') },
         // What the automated checks flagged, waiting for a decision.

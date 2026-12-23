@@ -3,9 +3,9 @@ import type { CheckConfiguration } from './configuration';
 
 /**
  * Labels and thresholds for the content check status panel, and for the
- * summary of it on the moderation overview (`/admin`), so that both say the
- * same of a check. The admin surface is English-only, so these are written
- * here rather than in the message files.
+ * summary of it on the moderation overview (`/admin/moderation`), so that both
+ * say the same of a check. The admin surface is English-only, so these are
+ * written here rather than in the message files.
  */
 
 /** How each {@link CheckConfiguration} status is shown. */
