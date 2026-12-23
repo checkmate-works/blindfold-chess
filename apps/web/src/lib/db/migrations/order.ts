@@ -72,7 +72,7 @@
  * Depends on nothing but `./journal` so that `tsx` scripts and the unit tests
  * can both import it.
  */
-import { isExactLoopbackHostname } from '../../loopback-host';
+import { isLoopbackHostname } from '../../loopback-host';
 import type { JournalEntry } from './journal';
 
 /**
@@ -190,7 +190,8 @@ export type MigrationTarget = 'production' | 'preview' | 'local' | 'other';
  *   `production` and `preview` (`vercel env pull` writes `development` into
  *   `.env.local`): a process that carries Vercel's environment is not
  *   plainly the local stack.
- * - The host must be a loopback name spelled exactly, and the port must be
+ * - The host must be a loopback name (`localhost`, a name under
+ *   `.localhost`, `127.0.0.1` or `[::1]`), and the port must be
  *   one of `localPorts` (the local stack's Postgres and pooler ports). The
  *   host alone is not enough: an SSH tunnel or a database proxy also listens
  *   on a loopback address and forwards to a remote database, but not on
@@ -208,7 +209,7 @@ export function migrationTarget(
   if (vercelEnv) return 'other';
   try {
     const url = new URL(connectionString);
-    return isExactLoopbackHostname(url.hostname) && localPorts.includes(Number(url.port))
+    return isLoopbackHostname(url.hostname) && localPorts.includes(Number(url.port))
       ? 'local'
       : 'other';
   } catch {
