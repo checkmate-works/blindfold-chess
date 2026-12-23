@@ -237,6 +237,23 @@ export const ADMIN_NOTIFICATION_KINDS = {
     href: ({ targetId }) => (targetId ? `/admin/users/${targetId}` : '/admin/supporters'),
     listHref: '/admin/notifications',
   },
+  /**
+   * Someone sent the contact form. The message is not stored in the app: it
+   * was already emailed in full, at once, to `CONTACT_TO_EMAIL`, and is
+   * answered from that mailbox. Hence `info` although it may need an answer
+   * (the hourly email would only repeat that one), and no page to link to
+   * but the inbox.
+   */
+  contact_message: {
+    label: 'Contact form message (sent to the contact mailbox)',
+    emailNoun: ['contact form message', 'contact form messages'],
+    urgency: 'info',
+    resolution: 'none',
+    href: () => '/admin/notifications',
+    listHref: '/admin/notifications',
+    emailNote:
+      'Contact form messages were already emailed to the contact mailbox; reply from there.',
+  },
 } as const satisfies Record<string, AdminNotificationKindDefinition>;
 
 export type AdminNotificationKind = keyof typeof ADMIN_NOTIFICATION_KINDS;

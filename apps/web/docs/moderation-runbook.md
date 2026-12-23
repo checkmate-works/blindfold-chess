@@ -14,13 +14,17 @@ Everything a moderator should hear about arrives in one place: the
 notifications of the admin panel (`/admin/notifications`, the bell at the top
 of the sidebar with the number of unread ones). A reported target, a block
 between members, an avatar, post, bio, published game or game comment
-flagged by an automated check, the text check's budget notices and a ban whose Stripe cancellation failed each
-put a row there. Email is sent from that inbox and from nowhere else:
+flagged by an automated check, the text check's budget notices, a ban whose
+Stripe cancellation failed, a member's first support and a contact form
+message each put a row there. Email about them is sent from that inbox and
+from nowhere else, except that a contact form message is also emailed in full
+to `CONTACT_TO_EMAIL` the moment it is sent; reply to it from there, as the app
+does not store it:
 
-| Kind                                                                      | In the inbox | Email                                          |
-| ------------------------------------------------------------------------- | ------------ | ---------------------------------------------- |
-| Needs a decision (reports, flagged content, budget spent, Stripe failure) | At once      | The hourly email, when there is something new  |
-| For information (blocks, half of the text check's budget spent)           | At once      | One summary a day, when there is something new |
+| Kind                                                                                                   | In the inbox | Email                                          |
+| ------------------------------------------------------------------------------------------------------ | ------------ | ---------------------------------------------- |
+| Needs a decision (reports, flagged content, budget spent, Stripe failure)                              | At once      | The hourly email, when there is something new  |
+| For information (blocks, half of the text check's budget spent, new supporters, contact form messages) | At once      | One summary a day, when there is something new |
 
 - **A notification says what kind of thing happened and links to the admin
   page for it. It holds no reported content, no reporter, no username, and
@@ -91,7 +95,8 @@ expects that blocking also notifies the developer.
    another member") in the same database transaction as the block, whether
    it was made in the app or on the web. It appears on the bell at once.
 2. Once a day, in the run at 00:00 UTC (09:00 in Japan), the blocks not yet
-   emailed are counted in one summary email, subject
+   emailed are counted in one summary email; when there is nothing else in it,
+   the subject is
    `[Blindfold Chess] Daily summary: N new blocks between members`. If that
    run fails, the runs at 01:00 and 02:00 UTC send it instead. A block made
    after the day's summary waits for the next day's. No summary is sent on a

@@ -46,6 +46,14 @@ describe('ADMIN_NOTIFICATION_KINDS', () => {
   });
 });
 
+describe('new_supporter', () => {
+  it('opens the member, since a one-time supporter is not on the supporters page', () => {
+    expect(adminNotificationKind('new_supporter').href({ ...TARGET, targetType: 'user' })).toBe(
+      `/admin/users/${TARGET.targetId}`
+    );
+  });
+});
+
 describe('links of the content check kinds', () => {
   it.each([
     ['avatar_flagged', 'avatar'],
