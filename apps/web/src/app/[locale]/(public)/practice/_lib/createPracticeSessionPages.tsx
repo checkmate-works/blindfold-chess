@@ -60,7 +60,23 @@ type BreadcrumbSegment = {
   href?: string;
 };
 
-function resolveBreadcrumbs(segments: BreadcrumbSegment[], t: ServerTranslator) {
+/**
+ * The trail of one page: Practice, the module's own page, then the segments
+ * the page adds. The module's page is the first two parts of the canonical
+ * path (`practice/<module>`), so a link to it cannot name another module.
+ */
+function resolveBreadcrumbs(
+  config: Pick<MetadataConfig, 'i18nKey' | 'canonicalPath'> & {
+    breadcrumbSegments: BreadcrumbSegment[];
+  },
+  t: ServerTranslator
+) {
+  const modulePath = config.canonicalPath.split('/').slice(0, 2).join('/');
+  const segments: BreadcrumbSegment[] = [
+    { labelKey: 'practice', namespace: 'navigation', href: '/practice' },
+    { labelKey: `${config.i18nKey}.title`, href: `/${modulePath}` },
+    ...config.breadcrumbSegments,
+  ];
   return segments.map((seg) => {
     const ns = seg.namespace ?? 'practice';
     // navigation.practice; practice.<labelKey> from breadcrumbSegments: practice.modeTimed, practice.modeTraining, practice.<i18nKey>.title (practice.coordinateQuiz.title, practice.fen.title, …), practice.<i18nKey>.session (practice.boardSymmetry.session, …), practice.<i18nKey>.tutorial.title (practice.routePlanner.tutorial.title, …)
@@ -76,6 +92,7 @@ function resolveBreadcrumbs(segments: BreadcrumbSegment[], t: ServerTranslator) 
 
 type SessionPageBodyConfig = {
   i18nKey: string;
+  canonicalPath: string;
   breadcrumbSegments: BreadcrumbSegment[];
   showDivider?: boolean;
   renderContent: (context: {
@@ -91,13 +108,7 @@ async function renderSessionPage(props: LocaleSearchPageProps, config: SessionPa
   const searchParams = await props.searchParams;
   const t = await getTranslations({ locale });
 
-  const breadcrumbItems = resolveBreadcrumbs(
-    [
-      { labelKey: 'practice', namespace: 'navigation', href: '/practice' },
-      ...config.breadcrumbSegments,
-    ],
-    t
-  );
+  const breadcrumbItems = resolveBreadcrumbs(config, t);
 
   return (
     <PracticeSessionPage
@@ -139,7 +150,7 @@ type SessionModePageConfig = {
   i18nKey: string;
   /** Canonical path, e.g. "practice/coordinate-quiz/challenge" */
   canonicalPath: string;
-  /** Breadcrumb segments (excluding "Practice" which is always first) */
+  /** The breadcrumb after "Practice" and the module's page, which the factory puts first. */
   breadcrumbSegments: BreadcrumbSegment[];
   /** Whether to export generateStaticParams. Defaults to true. */
   staticParams?: boolean;
@@ -244,7 +255,7 @@ type TutorialPageConfig = {
   i18nKey: string;
   /** Canonical path without leading slash, e.g. "practice/diagonal-quiz/tutorial" */
   canonicalPath: string;
-  /** Breadcrumb segments (excluding "Practice" which is always first) */
+  /** The breadcrumb after "Practice" and the module's page, which the factory puts first. */
   breadcrumbSegments: BreadcrumbSegment[];
   /**
    * i18n key for the description in metadata.
@@ -287,13 +298,7 @@ export function createPracticeTutorialPage(config: TutorialPageConfig) {
     setRequestLocale(locale);
     const t = await getTranslations({ locale });
 
-    const breadcrumbItems = resolveBreadcrumbs(
-      [
-        { labelKey: 'practice', namespace: 'navigation', href: '/practice' },
-        ...config.breadcrumbSegments,
-      ],
-      t
-    );
+    const breadcrumbItems = resolveBreadcrumbs(config, t);
 
     const sectionTitle = config.renderSectionTitle ? config.renderSectionTitle(t) : null;
 

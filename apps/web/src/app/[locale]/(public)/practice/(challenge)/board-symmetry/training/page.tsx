@@ -20,10 +20,7 @@ const BoardSymmetryTrainingSession = dynamic(
 const { generateMetadata, generateStaticParams, Page } = createPracticeTrainingPage({
   i18nKey: 'boardSymmetry',
   canonicalPath: 'practice/board-symmetry/training',
-  breadcrumbSegments: [
-    { labelKey: 'boardSymmetry.title', href: '/practice/board-symmetry' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale }) => <BoardSymmetryTrainingSession locale={locale} />,
 });
 

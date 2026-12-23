@@ -6,10 +6,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'boardSymmetry',
   canonicalPath: 'practice/board-symmetry/challenge',
   practiceId: 'board-symmetry',
-  breadcrumbSegments: [
-    { labelKey: 'boardSymmetry.title', href: '/practice/board-symmetry' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale }) => <BoardSymmetryChallengeSetup locale={locale} />,
 });
 

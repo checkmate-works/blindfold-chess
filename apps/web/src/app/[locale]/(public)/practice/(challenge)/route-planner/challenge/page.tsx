@@ -7,10 +7,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'routePlanner',
   canonicalPath: 'practice/route-planner/challenge',
   practiceId: 'route-planner',
-  breadcrumbSegments: [
-    { labelKey: 'routePlanner.title', href: '/practice/route-planner' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale, searchParams }) => (
     <RoutePlannerChallengeSetup
       locale={locale}

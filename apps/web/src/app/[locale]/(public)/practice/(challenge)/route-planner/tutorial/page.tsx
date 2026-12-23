@@ -9,10 +9,7 @@ const RoutePlannerTutorial = dynamic(() =>
 const { generateMetadata, generateStaticParams, Page } = createPracticeTutorialPage({
   i18nKey: 'routePlanner',
   canonicalPath: 'practice/route-planner/tutorial',
-  breadcrumbSegments: [
-    { labelKey: 'routePlanner.title', href: '/practice/route-planner' },
-    { labelKey: 'routePlanner.tutorial.title' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'routePlanner.tutorial.title' }],
   renderTutorial: (locale) => <RoutePlannerTutorial locale={locale} />,
 });
 

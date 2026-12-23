@@ -9,7 +9,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   canonicalPath: 'practice/square-colors/challenge/session',
   sessionLabelKey: 'session',
   breadcrumbSegments: [
-    { labelKey: 'squareColors.title', href: '/practice/square-colors' },
     { labelKey: 'modeTimed', href: '/practice/square-colors/challenge' },
     { labelKey: 'squareColors.session' },
   ],

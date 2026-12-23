@@ -6,10 +6,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'squareColors',
   canonicalPath: 'practice/square-colors/challenge',
   practiceId: 'square-colors',
-  breadcrumbSegments: [
-    { labelKey: 'squareColors.title', href: '/practice/square-colors' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale }) => <SquareColorsChallengeSetup locale={locale} />,
 });
 

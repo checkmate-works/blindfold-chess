@@ -6,10 +6,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'quadrantAnchors',
   canonicalPath: 'practice/quadrants/challenge',
   practiceId: 'quadrants',
-  breadcrumbSegments: [
-    { labelKey: 'quadrantAnchors.title', href: '/practice/quadrants' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale }) => <QuadrantsChallengeSetup locale={locale} />,
 });
 

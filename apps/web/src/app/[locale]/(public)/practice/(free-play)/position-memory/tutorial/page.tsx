@@ -10,10 +10,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeTutorialP
   i18nKey: 'positionMemory',
   canonicalPath: 'practice/position-memory/tutorial',
   descriptionKey: 'tutorial.description',
-  breadcrumbSegments: [
-    { labelKey: 'positionMemory.title', href: '/practice/position-memory' },
-    { labelKey: 'positionMemory.tutorial.title' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'positionMemory.tutorial.title' }],
   renderTutorial: (locale) => <PositionMemoryTutorial locale={locale} />,
 });
 

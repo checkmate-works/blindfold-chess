@@ -6,10 +6,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'diagonalQuiz',
   canonicalPath: 'practice/diagonal-quiz/challenge',
   practiceId: 'diagonal-quiz',
-  breadcrumbSegments: [
-    { labelKey: 'diagonalQuiz.title', href: '/practice/diagonal-quiz' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale }) => <DiagonalQuizChallengeSetup locale={locale} />,
 });
 
