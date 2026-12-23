@@ -7,6 +7,7 @@ import {
   MOBILE_SHARED_GAMES_SORTS,
   type MobileSharedGameDetail,
   type MobileSharedGameSummary,
+  type MobileSharedGamesPage,
   type MobileSharedGamesSort,
 } from "@blindfold-chess/features/mobile-api";
 
@@ -39,12 +40,7 @@ export type SharedGamesSort = MobileSharedGamesSort;
 export const SHARED_GAMES_SORTS = MOBILE_SHARED_GAMES_SORTS;
 
 /** One page of a list, as the app keeps it. */
-export type SharedGamesPage = {
-  games: SharedGameSummary[];
-  /** 1-based. */
-  page: number;
-  hasMore: boolean;
-};
+export type SharedGamesPage = MobileSharedGamesPage;
 
 /**
  * Why a list has no page to show:

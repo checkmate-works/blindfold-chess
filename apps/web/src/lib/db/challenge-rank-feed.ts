@@ -9,8 +9,9 @@ export type ChallengeRankFeedMetadata = {
   incorrectAnswers: number;
   timeTaken: number;
   rank: number;
+  /** true = first submission for this leaderboard key; false = improved existing best */
   isNewEntry: boolean;
-  /** Present only for improvements to an existing best score. */
+  /** Previous rank before the improvement. Only present when isNewEntry is false. */
   previousRank?: number;
 };
 

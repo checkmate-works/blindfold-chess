@@ -1,22 +1,17 @@
 'use server';
 
-import type { ExpInfo, GameExpEngine, GameExpOutcome } from '@blindfold-chess/features/exp';
+import type { ExpInfo } from '@blindfold-chess/features/exp';
 
 import { authenticateAndGuard } from '@/lib/auth';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import { saveAiGameResult } from '@/lib/db/save-game-result';
-import { parseAiGameResultReport } from '@/lib/games/ai-game-result-input';
+import { type AiGameResultReport, parseAiGameResultReport } from '@/lib/games/ai-game-result-input';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 
-export type SaveGameResultInput = {
-  /** The game's localStorage UUID — the grant's idempotency key. */
-  gameId: string;
-  result: GameExpOutcome;
-  engine: GameExpEngine;
-  playerMoveCount: number;
-  aidedMoveCount: number;
+/** A finished AI game as the result page reports it, before it is checked. */
+export type SaveGameResultInput = Omit<AiGameResultReport, 'rankEvidence'> & {
   /**
    * A won game's evidence for the 1kyu / 1dan game requirements (the shape
    * `parseGameWinEvidence` checks, plus `moveCount`). Optional: without it

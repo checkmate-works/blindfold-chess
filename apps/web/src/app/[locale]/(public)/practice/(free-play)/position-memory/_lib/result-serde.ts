@@ -24,6 +24,7 @@ import {
   isString,
   parseEncodedJson,
 } from '@blindfold-chess/features/common';
+import type { FenProblemResultEntry } from '@blindfold-chess/features/fen-practice';
 
 export interface SerializedResultItem {
   f: string;
@@ -60,19 +61,8 @@ export type SessionCompletePayload = {
   totalAccuracy: number;
 };
 
-export interface ParsedResultItem {
-  fen: string;
-  recreatedFen: string;
-  isBlackToMove: boolean;
-  accuracy: number;
-  correctPieces: number;
-  totalPieces: number;
-  incorrectPieces: number;
-  missingPieces: number;
-  extraPieces: number;
-  originalIndex: number;
-  skipped: boolean;
-}
+/** One problem of the session as the result page lists it. */
+export type ParsedResultItem = FenProblemResultEntry;
 
 export interface ParsedStats {
   correctPieces: number;

@@ -38,6 +38,7 @@ import type { FinalGameOutcome } from '@blindfold-chess/types';
 import type { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import type { ChunkLifecycleKind } from '@/lib/chunks/types';
+import type { ChallengeRankFeedMetadata } from '@/lib/db/challenge-rank-feed';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
 import type { PositionType } from '@/lib/positions/types';
@@ -74,17 +75,8 @@ export type TopicPostFeedItem = FeedItemBase & {
   data: ProfilePostWithReplyMeta;
 };
 
-export type ChallengeRankUpdateData = {
-  menuType: string;
-  leaderboardKey: string;
-  score: number;
-  incorrectAnswers: number;
-  timeTaken: number;
-  rank: number;
-  /** true = first submission for this leaderboard key; false = improved existing best */
-  isNewEntry: boolean;
-  /** Previous rank before the improvement. Only present when isNewEntry is false. */
-  previousRank?: number;
+/** The stored metadata of a rank-update feed row, joined with who and its likes. */
+export type ChallengeRankUpdateData = ChallengeRankFeedMetadata & {
   actor: SocialAuthorProfile;
   /** Likes on the card, keyed by its feed row id (`RANK_UPDATE_LIKE_TARGET`). */
   likeMeta: LikeMeta;

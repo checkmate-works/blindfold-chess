@@ -2,16 +2,12 @@
 
 import { useCallback, useMemo } from "react";
 
+import type { DescriptionBuilders } from "../common/accuracy";
 import { PALETTE_PIECES } from "./board-edit";
 
 type ScoreDescriptionType = "correct" | "wrongPiece" | "missing" | "extra";
 
-export type AccuracyDescriptions = {
-  correct: (piece: string, square: string) => string;
-  wrongPiece: (square: string, expected: string, actual: string) => string;
-  missing: (piece: string, square: string) => string;
-  extra: (piece: string, square: string) => string;
-};
+export type AccuracyDescriptions = DescriptionBuilders;
 
 const PIECE_KEYS = PALETTE_PIECES;
 

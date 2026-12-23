@@ -4,7 +4,10 @@ import { useRouter } from 'next/navigation';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isValidSquare } from '@blindfold-chess/features/common';
-import type { RoutePlannerProblemResult } from '@blindfold-chess/features/route-planner';
+import type {
+  RoutePlannerProblem,
+  RoutePlannerProblemResult,
+} from '@blindfold-chess/features/route-planner';
 import type { Square } from '@blindfold-chess/types';
 
 import {
@@ -45,11 +48,7 @@ export function useRoutePlannerGame({ locale, allowedPieces, mode, stagedCoordin
   const [gameState, setGameState] = useState<GameState>('playing');
   const [results, setResults] = useState<RoutePlannerProblemResult[]>([]);
 
-  const [problem, setProblem] = useState<{
-    piece: PieceType;
-    start: Square;
-    end: Square;
-  } | null>(null);
+  const [problem, setProblem] = useState<RoutePlannerProblem | null>(null);
   const [moves, setMoves] = useState<Square[]>([]);
   const [result, setResult] = useState<ResultState | null>(null);
 
