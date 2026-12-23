@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { type ActivityDay, activeMemberSeries, locateActiveMembers } from './active-members';
+import {
+  type ActivityDay,
+  activeMemberSeries,
+  locateActiveMembers,
+  mergeActivityDays,
+} from './active-members';
 
 const period = { startDate: '2026-12-08', endDate: '2026-12-10' };
 const previous = { startDate: '2026-12-05', endDate: '2026-12-07' };
-const day = (date: string, userId: string, timeZone = 'Asia/Tokyo'): ActivityDay => ({
+const day = (
+  date: string,
+  userId: string,
+  timeZone: string | null = 'Asia/Tokyo'
+): ActivityDay => ({
   date,
   userId,
   timeZone,
@@ -39,7 +48,30 @@ describe('activeMemberSeries', () => {
   });
 });
 
+describe('mergeActivityDays', () => {
+  it('keeps one row per member and day, the practice day before the contribution', () => {
+    const practised = day('2026-12-08', 'a', 'Europe/Paris');
+    const contributed = [
+      day('2026-12-08', 'a', 'Asia/Tokyo'),
+      day('2026-12-09', 'a', 'Asia/Tokyo'),
+      day('2026-12-09', 'a', 'Asia/Tokyo'),
+      day('2026-12-08', 'b', null),
+    ];
+    expect(mergeActivityDays([practised], contributed)).toEqual([
+      practised,
+      day('2026-12-09', 'a', 'Asia/Tokyo'),
+      day('2026-12-08', 'b', null),
+    ]);
+  });
+});
+
 describe('locateActiveMembers', () => {
+  it('counts a member with no known time zone as without a country', () => {
+    const located = locateActiveMembers([day('2026-12-08', 'a', null)], period);
+    expect(located.withoutCountry).toBe(1);
+    expect(located.countries).toEqual([]);
+  });
+
   it('counts each member once, in the country of most of their days', () => {
     const { countries } = locateActiveMembers(
       [

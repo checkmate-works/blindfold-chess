@@ -1,23 +1,28 @@
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 
 import { countryCodeToFlag } from '@/lib/countries';
 
+import { type ActiveRegion, NO_COUNTRY, activeMembersHref } from '../_lib/active-region';
 import { countryName } from '../_lib/country-name';
+import type { PeriodRange } from '../_lib/kpi-math';
 import type { ActiveMembersOverview } from '../_lib/queries';
 import { ActiveMemberMap } from './ActiveMemberMap';
 import { MetricHelpButton } from './MetricHelpButton';
 import { RankedCountList } from './RankedCountList';
 
-type Props = Pick<ActiveMembersOverview, 'locations' | 'recordsSince'>;
+type Props = Pick<ActiveMembersOverview, 'locations' | 'recordsSince'> & { period: PeriodRange };
 
 /**
  * Where the period's active members are: on a world map, by continent and by
  * country. The country is that of the time zone of a member's device, not the
- * one on their profile, which is optional.
+ * one on their profile, which is optional. Every place with a member links to
+ * the users list showing the members counted there.
  */
-export async function ActiveMembersByLocation({ locations, recordsSince }: Props) {
+export async function ActiveMembersByLocation({ locations, recordsSince, period }: Props) {
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   const { countries, continents, withoutCountry } = locations;
+  const hrefOf = (region: ActiveRegion) => activeMembersHref({ period, region });
 
   return (
     <section
@@ -39,7 +44,7 @@ export async function ActiveMembersByLocation({ locations, recordsSince }: Props
         {recordsSince && ` · ${t('dashboardKpi.recordedSince', { date: recordsSince })}`}
       </p>
       <ActiveMemberMap
-        countries={countries}
+        countries={countries.map((entry) => ({ ...entry, href: hrefOf(entry.country) }))}
         label={t('dashboardKpi.mapLabel')}
         membersLabel={t('dashboardKpi.mapMembers')}
       />
@@ -51,6 +56,7 @@ export async function ActiveMembersByLocation({ locations, recordsSince }: Props
               key: continent,
               label: t(`dashboardKpi.continents.${continent}`),
               count,
+              href: count > 0 ? hrefOf(continent) : undefined,
             }))}
           />
         </div>
@@ -70,13 +76,16 @@ export async function ActiveMembersByLocation({ locations, recordsSince }: Props
                   key: country,
                   label: `${countryCodeToFlag(country)} ${countryName(country)}`,
                   count,
+                  href: hrefOf(country),
                 }))}
               />
             </div>
           )}
           {withoutCountry > 0 && (
             <p className="mt-3 text-xs text-muted-foreground">
-              {t('dashboardKpi.withoutCountry', { count: withoutCountry })}
+              <Link href={hrefOf(NO_COUNTRY)} className="underline underline-offset-4">
+                {t('dashboardKpi.withoutCountry', { count: withoutCountry })}
+              </Link>
             </p>
           )}
         </div>

@@ -14,7 +14,9 @@
  *    method, signup platform (web / iOS / Android / not recorded), or search by username / email.
  * 3. Country, rank, level and streak filters are set by clicking a bar on the
  *    statistics page (or a country flag in the list).
- * 4. Active filters are displayed as dismissible badges above the user list.
+ * 4. A region on the dashboard's map of active members links here with the
+ *    members it counted (`?active=`).
+ * 5. Active filters are displayed as dismissible badges above the user list.
  *    Each badge can be individually removed, or all filters cleared at once.
  */
 import { getTranslations } from 'next-intl/server';
@@ -32,6 +34,7 @@ import {
 import { createAdminClient } from '@/lib/supabase/admin';
 
 import { AdminPageLayout } from '../_components/AdminPageLayout';
+import { parseActiveMembersFilter } from '../_lib/active-region';
 import { UserFilterBar } from './_components/UserFilterBar';
 import { UsernameFilter } from './_components/UsernameFilter';
 import { UsersListTab } from './_components/UsersListTab';
@@ -51,6 +54,7 @@ const searchParamsCache = createSearchParamsCache({
   streak: parseAsString.withDefault(''),
   provider: parseAsStringLiteral(PROVIDER_FILTER_VALUES).withDefault(''),
   platform: parseAsStringLiteral(PLATFORM_FILTER_VALUES).withDefault(''),
+  active: parseAsString.withDefault(''),
   username: parseAsString.withDefault(''),
 });
 
@@ -71,6 +75,7 @@ export default async function AdminUsersPage({
     streak: streakFilter,
     provider: providerFilter,
     platform: platformFilter,
+    active,
     username: usernameFilter,
   } = await searchParamsCache.parse(searchParams);
 
@@ -90,6 +95,8 @@ export default async function AdminUsersPage({
     streakFilter,
     providerFilter,
     platformFilter,
+    // An unreadable value is no filter, rather than one nobody passes.
+    activeFilter: parseActiveMembersFilter(active) ? active : '',
     usernameFilter,
   };
   const adminClient = createAdminClient();

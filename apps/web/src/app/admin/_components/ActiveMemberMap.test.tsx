@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { ActiveMemberMap } from './ActiveMemberMap';
 
 const COUNTRIES = [
-  { country: 'US', count: 400 },
-  { country: 'JP', count: 100 },
-  { country: 'TO', count: 1 },
+  { country: 'US', count: 400, href: '/us' },
+  { country: 'JP', count: 100, href: '/jp' },
+  { country: 'TO', count: 1, href: '/to' },
 ] as const;
 
 function renderMap() {
@@ -29,5 +29,10 @@ describe('ActiveMemberMap', () => {
     fireEvent.pointerEnter(container.querySelector('[data-country="TO"]')!);
     expect(screen.getByText(/Tonga/)).toBeInTheDocument();
     expect(screen.getByText('1 active')).toBeInTheDocument();
+  });
+
+  it('links each circle to the members behind it', () => {
+    const link = renderMap().querySelector('[data-country="TO"]');
+    expect(link).toHaveAttribute('href', '/to');
   });
 });

@@ -4439,14 +4439,14 @@
       "averageDau": "DAU médio",
       "activeMembersByLocation": "Membros ativos por localização",
       "activeMembersHelpLabel": "Como os membros ativos são contados",
-      "activeMembersHelp": "Membros que concluíram uma prática que rendeu Exp no período selecionado, na web ou no app. Visitantes que só leem e jogadores sem login não são contados.\n\nO país vem do fuso horário do dispositivo, não do perfil. Cada membro conta uma única vez, no país em que praticou na maioria dos seus dias do período.\n\nUm dia é o dia do calendário do próprio membro, então quem está à frente do UTC pode já estar na data de amanhã e é contado nela.",
+      "activeMembersHelp": "Membros que fizeram ao menos uma destas coisas no período selecionado, na web ou no app: concluir uma prática que rendeu Exp, criar conteúdo ou comentar, ou curtir, seguir ou editar algo. Visitantes que só leem e jogadores sem login não são contados.\n\nO país vem do fuso horário do dispositivo, não do perfil. Cada membro conta uma única vez, no país da maioria dos seus dias ativos do período. Publicações, curtidas e afins não têm fuso horário, então esses dias usam o da última prática do membro; quem nunca praticou conta como sem país.\n\nUm dia é o dia do calendário do próprio membro (UTC para quem nunca praticou), então quem está à frente do UTC pode já estar na data de amanhã e é contado nela.",
       "countriesReached": "{count, plural, one {# país} other {# países}}",
       "recordedSince": "Registrado desde {date}",
       "mapLabel": "Mapa-múndi de membros ativos por país; as listas abaixo mostram os números",
       "mapMembers": "ativos neste período",
       "byContinent": "Por continente",
       "byCountry": "Por país",
-      "withoutCountry": "{count, plural, one {Mais # membro praticou} other {Mais # membros praticaram}} em um fuso horário sem país.",
+      "withoutCountry": "{count, plural, one {Mais # membro} other {Mais # membros}} sem país: nunca praticaram, ou só em um fuso horário sem país.",
       "continents": {
         "africa": "África",
         "asia": "Ásia",
@@ -4723,7 +4723,9 @@
       "country": "País",
       "rank": "Graduação",
       "level": "Nível",
-      "streak": "Sequência atual"
+      "streak": "Sequência atual",
+      "activeMembers": "Membros ativos",
+      "noCountry": "Sem país"
     },
     "supporters": "Apoiadores mensais",
     "supportersTable": {

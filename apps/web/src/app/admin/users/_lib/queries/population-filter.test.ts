@@ -180,4 +180,12 @@ describe('createPopulationFilter', () => {
       expect(matches(makeAuthUser({ email: 'anon@example.com' }), undefined, undefined)).toBe(true);
     });
   });
+
+  it('keeps only members active in the region when an active members filter is set', () => {
+    const matches = filterWith({ activeFilter: '2026-11-26..2026-12-23.JP' });
+    const isKept = (isActive: boolean) =>
+      matches(makeAuthUser(), makeProfile(), undefined, undefined, undefined, undefined, isActive);
+    expect(isKept(true)).toBe(true);
+    expect(isKept(false)).toBe(false);
+  });
 });

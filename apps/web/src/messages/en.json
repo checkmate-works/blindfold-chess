@@ -4411,14 +4411,14 @@
       "averageDau": "avg. DAU",
       "activeMembersByLocation": "Active Members by Location",
       "activeMembersHelpLabel": "How active members are counted",
-      "activeMembersHelp": "Members who finished a practice that earned Exp in the selected period, on the web or in the app. Visitors who only read and players who are not signed in are not counted.\n\nThe country comes from the time zone of the member's device, not from their profile. Each member counts once, in the country of most of their practice days in the period.\n\nA day is the member's own calendar day, so members ahead of UTC may already be on tomorrow's date and are counted there.",
+      "activeMembersHelp": "Members who did at least one of these in the selected period, on the web or in the app: finished a practice that earned Exp, created content or commented, or liked, followed or edited something. Visitors who only read and players who are not signed in are not counted.\n\nThe country comes from the time zone of the member's device, not from their profile. Each member counts once, in the country of most of their active days in the period. Posts, likes and the like carry no time zone, so those days use the one from the member's latest practice; members who never practised count as having no country.\n\nA day is the member's own calendar day (UTC for those who never practised), so members ahead of UTC may already be on tomorrow's date and are counted there.",
       "countriesReached": "{count, plural, one {# country} other {# countries}}",
       "recordedSince": "Recorded since {date}",
       "mapLabel": "World map of active members by country; the lists below give the numbers",
       "mapMembers": "active in this period",
       "byContinent": "By continent",
       "byCountry": "By country",
-      "withoutCountry": "{count, plural, one {# more member} other {# more members}} practised in a time zone with no country.",
+      "withoutCountry": "{count, plural, one {# more member} other {# more members}} with no country: never practised, or only in a time zone without one.",
       "continents": {
         "africa": "Africa",
         "asia": "Asia",
@@ -4695,7 +4695,9 @@
       "country": "Country",
       "rank": "Rank",
       "level": "Level",
-      "streak": "Current streak"
+      "streak": "Current streak",
+      "activeMembers": "Active members",
+      "noCountry": "No country"
     },
     "supporters": "Monthly supporters",
     "supportersTable": {
