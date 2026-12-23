@@ -1,4 +1,4 @@
-import { isExactLoopbackHostname } from '../loopback-host';
+import { isLoopbackHostname } from '../loopback-host';
 
 /**
  * How the app's connection string reaches Postgres. Derived from the URL so
@@ -26,7 +26,7 @@ export function derivePoolerMode(connectionString: string): PoolerMode {
   } catch {
     return 'unknown';
   }
-  if (isExactLoopbackHostname(url.hostname)) return 'local';
+  if (isLoopbackHostname(url.hostname)) return 'local';
   if (url.port === '6543') return 'transaction';
   if (url.hostname.includes('pooler.')) return 'session';
   return 'direct';

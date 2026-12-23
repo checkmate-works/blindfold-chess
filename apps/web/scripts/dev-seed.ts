@@ -29,7 +29,7 @@ import postgres from 'postgres';
 
 import { ARTICLES_CACHE_TAG, DAILY_PUZZLE_CACHE_TAG } from '../src/lib/cache-tags';
 import { LOCAL_DATABASE_URL, LOCAL_SUPABASE_URL } from '../src/lib/local-supabase';
-import { isExactLoopbackHostname } from '../src/lib/loopback-host';
+import { isLoopbackHostname } from '../src/lib/loopback-host';
 import { migrationDatabaseUrl } from '../src/lib/migration-database-url';
 import { reseedArticles } from './dev-seed/articles';
 import { reseedChallenges } from './dev-seed/challenges';
@@ -68,7 +68,7 @@ function tryHost(url: string): string {
 }
 
 function isLocalUrl(url: string): boolean {
-  return isExactLoopbackHostname(tryHost(url));
+  return isLoopbackHostname(tryHost(url));
 }
 
 if (!isLocalUrl(dbUrl) || !isLocalUrl(supabaseUrl)) {
