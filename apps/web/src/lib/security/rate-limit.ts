@@ -148,6 +148,8 @@ export const RATE_LIMITS = {
   unlinkLoginIdentity: { action: 'unlink_login_identity', maxAttempts: 10, windowMs: 600_000 },
   /** The app reports its Apple sign-in once per sign-in; each report costs a call to Apple. */
   rememberAppleToken: { action: 'remember_apple_token', maxAttempts: 10, windowMs: 600_000 },
+  /** The app reports each sign-in and sign-out for the activity log. */
+  reportSessionEvent: { action: 'report_session_event', maxAttempts: 20, windowMs: 600_000 },
   requestEmailChange: { action: 'request_email_change', maxAttempts: 5, windowMs: 600_000 },
   requestPasswordSetup: { action: 'request_password_setup', maxAttempts: 3, windowMs: 300_000 },
   deleteAccount: { action: 'delete_account', maxAttempts: 3, windowMs: 3_600_000 },

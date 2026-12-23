@@ -36,6 +36,13 @@ function renderRow(
           userLabels={{ deleted: '(deleted user)', provisional: '(registration incomplete)' }}
           purgedUserIds={purgedUserIds}
           targetLinks={targetLinks}
+          platformNames={{
+            web: 'Web',
+            ios: 'iOS',
+            android: 'Android',
+            app_unknown: 'App (OS unknown)',
+            none: 'Not recorded',
+          }}
         />
       </tbody>
     </table>
@@ -100,5 +107,26 @@ describe('ActivityLogRow target column', () => {
     for (const link of links) {
       expect(link).toHaveAttribute('href', `/admin/users/${ACTOR_ID}`);
     }
+  });
+});
+
+describe('ActivityLogRow platform column', () => {
+  it('names the platform there and leaves it out of the metadata', () => {
+    renderRow(makeLog({ metadata: { platform: 'ios' } }));
+
+    expect(screen.getByText('iOS')).toBeInTheDocument();
+    expect(screen.queryByText(/"platform"/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the rest of the metadata', () => {
+    renderRow(makeLog({ metadata: { platform: 'web', provider: 'google' } }));
+
+    expect(screen.getByText('{"provider":"google"}')).toBeInTheDocument();
+  });
+
+  it('says so when an entry predates the platform', () => {
+    renderRow(makeLog());
+
+    expect(screen.getByText('Not recorded')).toBeInTheDocument();
   });
 });

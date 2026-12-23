@@ -64,11 +64,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // in AdminSidebarNav via usePathname.
   //
   // The dashboard, which the panel opens on, stands alone at the top. The
-  // statistics pages have a group of their own although their paths are below
-  // /admin/users and /admin/challenge-results: they are read to follow
+  // first two groups are the two things the panel is opened for: checking
+  // whether the service grows, and deciding about what members post and
+  // report. The statistics pages are in the KPI group although their paths are
+  // below /admin/users and /admin/challenge-results: they are read to follow
   // figures, not to act on a member.
   const navGroups: AdminNavGroup[] = [
     { links: [{ href: '/admin', label: t('dashboard') }] },
+    {
+      heading: 'KPI',
+      links: [
+        { href: '/admin/users/stats', label: t('userStats') },
+        { href: '/admin/challenge-results/stats', label: t('challengePlatformStats.navLabel') },
+      ],
+    },
     {
       heading: 'Moderation',
       links: [
@@ -79,32 +88,30 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: '/admin/flagged-content', label: t('flaggedContent.navLabel') },
         // Whether those checks are configured and keeping up.
         { href: '/admin/content-checks', label: t('contentChecks.navLabel') },
-        { href: '/admin/users', label: t('users') },
         { href: '/admin/challenge-results', label: t('challengeResults.navLabel') },
         { href: '/admin/audit-log', label: t('auditLog') },
         { href: '/admin/activity-log', label: t('activityLog') },
       ],
     },
     {
-      heading: 'Statistics',
-      links: [
-        { href: '/admin/users/stats', label: t('userStats') },
-        { href: '/admin/challenge-results/stats', label: t('challengePlatformStats.navLabel') },
-      ],
+      // What the team sends out to members in running the service.
+      heading: 'Operations',
+      links: [{ href: '/admin/announcements', label: t('announcements') }],
     },
     {
       // Developer-curated reference data (defined/edited by the team).
       heading: 'Master Data',
       links: [
         { href: '/admin/articles', label: t('articles') },
-        { href: '/admin/announcements', label: t('announcements') },
         { href: '/admin/glossary', label: t('glossary.navLabel') },
       ],
     },
     {
-      // User-generated content.
+      // Members and the content they generate.
       heading: 'UGC',
       links: [
+        // The members themselves, ahead of what they post.
+        { href: '/admin/users', label: t('users') },
         { href: '/admin/topic_posts', label: t('topicPosts.navLabel') },
         { href: '/admin/positions/memory', label: t('positionMemory') },
         { href: '/admin/positions/puzzle', label: t('puzzle') },

@@ -1,13 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
 
 import { db, profiles, userActivityLog } from '@/lib/db';
 import { combineConditions, countRows } from '@/lib/db/list-query';
 import type { Profile, UserActivityLog } from '@/lib/db/schema';
 import { getPaginationParams } from '@/lib/pagination';
+import { ACTIVITY_PLATFORM_KEY } from '@/lib/users/activity-platform';
 
 import { findPurgedUserIds } from '../../_lib/find-purged-user-ids';
 import { resolveUserFilter } from '../../_lib/resolve-user-filter';
+import { type ActivityPlatformBucket, PLATFORM_NOT_RECORDED } from './platform-label';
 import { type ActivityTargetLinkMap, resolveActivityTargetLinks } from './target-links';
 
 const PAGE_SIZE = 20;
@@ -27,12 +29,22 @@ export async function fetchActivityLogPageData(
   adminClient: SupabaseClient,
   page: number,
   actionFilter: string,
-  userFilter: string
+  userFilter: string,
+  platformFilter: ActivityPlatformBucket | ''
 ): Promise<ActivityLogPageData> {
   // Build where conditions
   const conditions = [];
   if (actionFilter) {
     conditions.push(eq(userActivityLog.action, actionFilter));
+  }
+
+  if (platformFilter) {
+    const platform = sql`${userActivityLog.metadata}->>${ACTIVITY_PLATFORM_KEY}`;
+    conditions.push(
+      platformFilter === PLATFORM_NOT_RECORDED
+        ? sql`${platform} IS NULL`
+        : sql`${platform} = ${platformFilter}`
+    );
   }
 
   // If user filter is set, find matching user IDs from profiles
