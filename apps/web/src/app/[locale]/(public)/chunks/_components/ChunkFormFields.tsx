@@ -1,16 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   FieldError,
-  FlipBoardButton,
   GenerateSlugButton,
   fieldBorderClass,
   fieldErrorProps,
 } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
 
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import {
@@ -20,14 +16,11 @@ import {
 } from '@/lib/chunks/validation';
 import type { FormMode } from '@/lib/form-mode';
 
-import { BoardFenTabs } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenTabs';
+import { BoardFenEditor } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardFenEditor';
 import { EditableBoardSkeleton } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableBoardSkeleton';
-import { EditableChessBoard } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableChessBoard';
 import { SideToMoveToggle } from '@/app/[locale]/(public)/practice/(free-play)/_components/SideToMoveToggle';
 import { useEditableBoardLabels } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-editable-board-labels';
 import type { useFenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
-import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
-import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 import type { ChunkFormField } from '../_lib/chunk-form-validation';
 
@@ -75,10 +68,9 @@ type Props = {
 
 /**
  * Shared body of `ChunkForm` — title, description, board / FEN editor,
- * and the slug field. Mirrors the structure of `PuzzleFormFields` so the
- * two UGC flows look the same: tab switcher between piece-placement
- * board (`EditableChessBoard`) and raw FEN textarea, side-to-move
- * radio, flip + clear board controls. Annotations are intentionally
+ * and the slug field. The position is entered through the same
+ * `BoardFenEditor` as a puzzle's, with the side-to-move toggle in its
+ * toolbar. Annotations are intentionally
  * not editable from the user-facing form (defaulting to the empty
  * shape) — chunk annotations remain admin-only for now.
  */
@@ -102,9 +94,6 @@ export function ChunkFormFields({
 }: Props) {
   const t = useTranslations('chunks.form');
   const editableBoardLabels = useEditableBoardLabels('chunks.form');
-  const { preferences, isLoaded } = useGamePreferences();
-
-  const [clearBoardOpen, setClearBoardOpen] = useState(false);
 
   const titleError = messageFor('title');
   const descriptionError = messageFor('description');
@@ -152,110 +141,44 @@ export function ChunkFormFields({
         <FieldError id="chunk-description-error" message={descriptionError} />
       </div>
 
-      {/*
-       * `id` + `tabIndex` make the whole position block a focus target:
-       * the FEN rule can fail while the board tab is active, where there
-       * is no text input to focus. See `reportError` in `ChunkForm`.
-       */}
-      <div
-        id="chunk-position"
-        tabIndex={-1}
-        role="group"
-        aria-label={t('positionLabel')}
-        aria-describedby={
-          fenError && board.activeTab === 'board' ? 'chunk-position-error' : undefined
-        }
-        className="space-y-6"
-      >
-        <div>
-          <span className="block text-sm font-medium mb-1">{t('positionLabel')}</span>
-          <BoardFenTabs
-            activeTab={board.activeTab}
-            onTabChange={board.setActiveTab}
-            boardLabel={t('tabBoard')}
-            fenLabel={t('tabFen')}
+      <BoardFenEditor
+        board={board}
+        ids={{
+          editor: 'chunk-position',
+          positionError: 'chunk-position-error',
+          fen: 'chunk-fen',
+          fenError: 'chunk-fen-error',
+        }}
+        labels={{
+          group: t('positionLabel'),
+          tabBoard: t('tabBoard'),
+          tabFen: t('tabFen'),
+          flipBoard: t('flipBoard'),
+          positionInvalid: t('errors.invalidFen'),
+          fen: t('fields.fen'),
+          fenInvalid: t('errors.invalidFen'),
+          clearBoard: t('clearBoard'),
+          clearConfirmTitle: t('clearBoardConfirmTitle'),
+          clearConfirmMessage: t('clearBoardConfirmMessage'),
+          clearConfirm: t('clearBoardConfirm'),
+          clearCancel: t('clearBoardCancel'),
+        }}
+        fenError={fenError}
+        boardLabels={editableBoardLabels}
+        onFlip={board.handleFlip}
+        boardSkeleton={<EditableBoardSkeleton />}
+        heading={<span className="block text-sm font-medium mb-1">{t('positionLabel')}</span>}
+        toolbarStart={
+          <SideToMoveToggle
+            value={board.sideToMove}
+            onChange={board.handleSideToMoveChange}
+            labels={{ group: t('sideToMove'), white: t('sideWhite'), black: t('sideBlack') }}
           />
-        </div>
-
-        {board.activeTab === 'board' && (
-          <>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <SideToMoveToggle
-                value={board.sideToMove}
-                onChange={board.handleSideToMoveChange}
-                labels={{ group: t('sideToMove'), white: t('sideWhite'), black: t('sideBlack') }}
-              />
-              <FlipBoardButton onClick={board.handleFlip} title={t('flipBoard')} />
-            </div>
-            {!isLoaded ? (
-              <EditableBoardSkeleton />
-            ) : (
-              <EditableChessBoard
-                fen={board.boardFen}
-                onFenChange={board.handleBoardChange}
-                labels={editableBoardLabels}
-                editable={true}
-                flipped={board.flipped}
-                showCoordinates={true}
-                boardTheme={preferences.boardTheme}
-                annotations={annotations}
-                onAnnotationsChange={onAnnotationsChange}
-              />
-            )}
-
-            {/*
-             * `fenError` is the submit gate's verdict (covers "no
-             * position placed at all"); `positionError` is the board
-             * editor's own live complaint. Either renders here, right
-             * under the board the author has to fix.
-             */}
-            {(fenError || board.positionError) && (
-              <p
-                id="chunk-position-error"
-                role="alert"
-                className="text-sm text-destructive text-center"
-              >
-                {fenError ?? t('errors.invalidFen')}
-              </p>
-            )}
-
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setClearBoardOpen(true)}
-                className="px-3 py-1 text-sm rounded border border-border text-muted-foreground hover:bg-muted transition-colors"
-              >
-                {t('clearBoard')}
-              </button>
-            </div>
-          </>
-        )}
-
-        {board.activeTab === 'fen' && (
-          <div>
-            <label htmlFor="chunk-fen" className="block text-sm font-medium mb-1">
-              {t('fields.fen')}
-            </label>
-            <textarea
-              id="chunk-fen"
-              value={board.fenInput}
-              onChange={board.handleFenInputChange}
-              placeholder={STARTING_FEN}
-              rows={2}
-              className={`w-full px-3 py-2 rounded border bg-card text-foreground text-sm font-mono ${fieldBorderClass(fenError)}`}
-              {...fieldErrorProps('chunk-fen-error', fenError)}
-            />
-            <p className="text-xs text-muted-foreground mt-1">{t('hints.fen')}</p>
-            <FieldError
-              id="chunk-fen-error"
-              message={
-                fenError ??
-                (board.fenInput.trim() !== '' && !board.isFenValid ? t('errors.invalidFen') : null)
-              }
-            />
-          </div>
-        )}
-      </div>
+        }
+        fenHint={t('hints.fen')}
+        annotations={annotations}
+        onAnnotationsChange={onAnnotationsChange}
+      />
 
       <div>
         <label htmlFor="chunk-slug" className="block text-sm font-medium mb-1">
@@ -341,20 +264,6 @@ export function ChunkFormFields({
           </div>
         </fieldset>
       )}
-
-      <ConfirmationModal
-        isOpen={clearBoardOpen}
-        title={t('clearBoardConfirmTitle')}
-        message={t('clearBoardConfirmMessage')}
-        confirmText={t('clearBoardConfirm')}
-        cancelText={t('clearBoardCancel')}
-        confirmVariant="danger"
-        onConfirm={() => {
-          setClearBoardOpen(false);
-          board.handleClearBoard();
-        }}
-        onCancel={() => setClearBoardOpen(false)}
-      />
     </>
   );
 }
