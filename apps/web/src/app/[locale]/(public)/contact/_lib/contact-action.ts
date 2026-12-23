@@ -3,7 +3,10 @@
 import { escapeHtml } from '@blindfold-chess/features/utils';
 import { Resend } from 'resend';
 
+import { notifyAdmins } from '@/lib/admin-notifications/notify';
+import { db } from '@/lib/db';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
+import { captureError } from '@/lib/sentry/capture-error';
 import { handleServerActionError } from '@/lib/server-action-error';
 
 import type { ContactFormData } from './contact-schema';
@@ -50,6 +53,15 @@ export async function submitContactForm(data: ContactFormData): Promise<ContactF
         new Error(result.error.message || 'Failed to send email'),
         '[submitContactForm] Resend API'
       );
+    }
+
+    // The message has been delivered, so a failure here must not be shown to
+    // the sender: they would send it again. The row carries nothing of the
+    // message or its sender.
+    try {
+      await notifyAdmins(db, { kind: 'contact_message' });
+    } catch (notifyError) {
+      captureError(notifyError, '[submitContactForm] admin notification');
     }
 
     return { success: true };

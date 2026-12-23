@@ -20,7 +20,7 @@ import { createdAtOnly } from './columns';
 /**
  * Admin Notifications (管理者通知) — the inbox of the admin panel: one row
  * per thing a moderator should hear about (a reported target, a block, a
- * flagged avatar, a budget notice).
+ * flagged avatar, a budget notice, a new supporter).
  *
  * @design One inbox, and email as one delivery on top of it
  *

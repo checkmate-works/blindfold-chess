@@ -425,7 +425,7 @@ function buildActionEmail(
 function buildInfoEmail(rows: readonly KindRow[]): { subject: string; html: string } {
   const counts = byKind(rows);
   const [firstKind, firstCount] = [...counts.entries()][0];
-  // With one kind (in practice: blocks) the subject says what it is.
+  // With one kind the subject says what it is.
   const headline =
     counts.size === 1
       ? plural(firstCount, adminNotificationKind(firstKind).emailNoun)

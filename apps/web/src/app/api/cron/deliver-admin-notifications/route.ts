@@ -18,7 +18,7 @@ import { captureError } from '@/lib/sentry/capture-error';
  *    email step then fails.
  * 2. Email the inbox (`deliverAdminDigests`): every hour the notifications
  *    that need a decision, and in the first hours of the UTC day the day's
- *    summary of the rest (blocks). Nothing is sent when there is nothing
+ *    summary of the rest (blocks, new supporters, contact form messages). Nothing is sent when there is nothing
  *    new.
  * 3. Delete notifications and deliveries that were dealt with more than 90
  *    days ago (`pruneAdminNotifications`).

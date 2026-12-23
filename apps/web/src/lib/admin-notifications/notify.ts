@@ -48,9 +48,10 @@ export function adminNotificationDedupeKey(scope: string, type: string, id: stri
  * nothing would show that it is missing; written in the same transaction it
  * exists exactly when the event does. That is why notifications are never
  * derived from `user_activity_log`, which is written fire-and-forget and
- * loses rows by design. The base `db` is accepted for the one kind of caller
- * that has no transaction to join: an event that is itself the failure of
- * something outside the database (a Stripe call), reported after the fact.
+ * loses rows by design. The base `db` is accepted for callers that have no
+ * transaction to join, because the event happened outside the database and
+ * is reported after the fact: a Stripe call that failed, a contact form
+ * message handed to the email provider.
  *
  * Nothing here sends anything. The email is built later from the rows, by
  * `deliverAdminDigests`, so no caller waits on an email provider and a burst
