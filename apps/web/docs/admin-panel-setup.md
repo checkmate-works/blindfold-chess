@@ -95,11 +95,11 @@ The JWT is updated on the next token issuance. Sign out and sign back in to pick
 
 ### 7. Verify
 
-Navigate to `/admin`. You should see the moderation overview.
+Navigate to `/admin`. You should see the KPI dashboard.
 
 **Verification checklist:**
 
-- Admin account: `/admin` shows the moderation overview, and `/admin/kpi` the KPIs
+- Admin account: `/admin` shows the KPI dashboard, and `/admin/moderation` the moderation overview
 - Non-admin account: `/admin` returns 404
 - Not signed in: `/admin` returns 404
 

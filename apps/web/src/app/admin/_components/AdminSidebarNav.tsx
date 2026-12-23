@@ -23,11 +23,11 @@ export function AdminSidebarNav({ groups }: { groups: AdminNavGroup[] }) {
   // stays active on /admin/users/[id]). When a descendant has a link of its
   // own (/admin/users/stats under /admin/users), only the most specific match
   // lights up, so exactly one entry ever reads as "you are here". The
-  // dashboard root matches exactly so it isn't highlighted for every /admin/*
-  // route.
+  // dashboard root isn't highlighted for every /admin/* route: besides itself
+  // it covers only /admin/kpi/*, the pages reached from it.
   const covers = (href: string) =>
     href === '/admin'
-      ? pathname === '/admin'
+      ? pathname === '/admin' || pathname.startsWith('/admin/kpi/')
       : pathname === href || pathname.startsWith(`${href}/`);
   const activeHref = groups
     .flatMap((group) => group.links)

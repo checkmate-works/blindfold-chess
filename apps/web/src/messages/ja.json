@@ -4398,7 +4398,7 @@
   "Admin": {
     "title": "Admin",
     "moderationOverview": "Overview",
-    "kpiOverview": "Overview",
+    "dashboard": "Dashboard",
     "users": "Users",
     "userStats": "ユーザー統計",
     "deletedUser": "(削除済みユーザー)",

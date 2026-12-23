@@ -76,7 +76,7 @@ const FLAGGED_LABELS: Record<FlaggedContentKind, string> = {
   game_comment: 'Flagged game comments',
 };
 
-/** Everything `/admin` shows, read in parallel, with ages as of `now`. */
+/** Everything `/admin/moderation` shows, read in parallel, with ages as of `now`. */
 export async function getModerationOverview(now: Date): Promise<ModerationOverview> {
   const [openReports, { rows }, flagged, avatarCheck, textCheck] = await Promise.all([
     countOpenReportedTargets(),

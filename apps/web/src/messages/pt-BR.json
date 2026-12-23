@@ -4426,7 +4426,7 @@
       }
     },
     "moderationOverview": "Overview",
-    "kpiOverview": "Overview",
+    "dashboard": "Dashboard",
     "users": "Usuários",
     "userStats": "Estatísticas de Usuários",
     "deletedUser": "(usuário excluído)",

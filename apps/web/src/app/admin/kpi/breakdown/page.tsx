@@ -4,8 +4,8 @@
  * @description
  * The KPI dashboard's figures for one period in full: every UGC source split
  * by its kind or status, and posts per active poster. Reached from the KPI
- * dashboard (`/admin/kpi`), which shows only the headline numbers; `from` /
- * `to` carry its period over.
+ * dashboard (`/admin`), which shows only the headline numbers; `from` / `to`
+ * carry its period over.
  */
 import { getTranslations } from 'next-intl/server';
 
@@ -50,7 +50,7 @@ export default async function AdminKpiBreakdownPage({
   return (
     <AdminPageLayout
       breadcrumbs={[
-        { label: 'KPI', href: '/admin/kpi' },
+        { label: t('dashboard'), href: '/admin' },
         { label: t('dashboardKpi.breakdownTitle') },
       ]}
       contentClassName="space-y-6"
