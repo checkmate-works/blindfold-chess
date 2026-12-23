@@ -22,14 +22,14 @@ import type { ExpHeatmapData } from '../_lib/getExpHeatmapData';
  * CSS classes for each intensity level (0–4).
  *
  * Level 0 uses a muted background for "no activity" days.
- * Levels 1–4 use the theme primary color with increasing opacity.
+ * Levels 1–4 use the chart color with increasing opacity.
  */
 const LEVEL_CLASSES: Record<number, string> = {
   0: 'bg-muted',
-  1: 'bg-primary/25',
-  2: 'bg-primary/50',
-  3: 'bg-primary/75',
-  4: 'bg-primary',
+  1: 'bg-chart-1/25',
+  2: 'bg-chart-1/50',
+  3: 'bg-chart-1/75',
+  4: 'bg-chart-1',
 };
 
 const BAR_CHART_DAYS = 7;
@@ -168,7 +168,7 @@ export function ExpActivityHeatmap({ data, legendLess, legendMore }: Props) {
               <span className="text-xs text-muted-foreground">{amount}</span>
               <button
                 type="button"
-                className={`w-full rounded-t bg-primary cursor-pointer ${isSelected ? 'ring-2 ring-foreground' : ''}`}
+                className={`w-full rounded-t bg-chart-1 cursor-pointer ${isSelected ? 'ring-2 ring-foreground' : ''}`}
                 style={{ height: `${barHeight}px` }}
                 title={`${dateStr}: ${amount} Exp`}
                 onClick={() => handleCellClick(dateStr)}

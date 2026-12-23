@@ -103,6 +103,13 @@ export const lightColors = {
   // The exclamation mark in `WarningIcon`'s `warning` triangle: white on
   // light mode's deeper amber, near-black on dark mode's brighter one.
   warningMark: "#ffffff",
+  // The data marks of a chart (a score line, an Exp bar, a heatmap cell).
+  // Its own token rather than `primary`: dark mode's primary is a warm
+  // white, which drew every chart in black and white. What a series is
+  // compared with (the previous period) stays `mutedForeground`, dashed, as
+  // it is context and not a second category. The admin overrides this
+  // variable with its own blue.
+  chart1: "#3893E8",
   border: "#cccccc",
   input: "#ffffff",
   ring: "#3893E8",
@@ -205,6 +212,10 @@ export const darkColors = {
   sideWhite: "#e3e0db",
   sideBlack: "#161512",
   warningMark: "#161512",
+  // The brand's hue one step brighter (6.1:1 on a card). Not
+  // `linkPrimary`'s paler #8ec5f5: a heatmap lays this colour thin for its
+  // lower levels, where the pale blue turns grey on the warm card.
+  chart1: "#5ba8f0",
   border: "#7f7f7f",
   input: "#2b2926",
   ring: "#3893E8",
