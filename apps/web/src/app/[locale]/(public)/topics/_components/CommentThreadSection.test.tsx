@@ -5,9 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CommentThreadSection } from './CommentThreadSection';
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}));
+vi.mock('next-intl/server');
 vi.mock('./JoinConversationToggle', () => ({
   JoinConversationToggle: ({ children }: { children: ReactNode }) => (
     <div data-testid="toggle">{children}</div>

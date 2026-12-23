@@ -8,9 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { Announcement } from '@/lib/db';
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}));
+vi.mock('next-intl/server');
 
 vi.mock('@/i18n/routing', () => ({
   Link: () => null,
