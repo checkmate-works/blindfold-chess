@@ -143,7 +143,7 @@ export function useCachedResource<T>(
         active = false;
       };
       // `key` re-runs the request when the content it names changes.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react/exhaustive-deps
     }, [load, key]),
   );
 

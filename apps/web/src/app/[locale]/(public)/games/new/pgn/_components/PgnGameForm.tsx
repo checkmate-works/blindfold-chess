@@ -45,7 +45,7 @@ export function PgnGameForm({ locale, maiaAccess }: Props) {
     () => deriveInitialPgnState(new URLSearchParams(searchParams.toString())),
     // URL is the source of truth on first render only, matching the
     // previous single-shot useEffect semantics.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
     []
   );
 
@@ -79,7 +79,7 @@ export function PgnGameForm({ locale, maiaAccess }: Props) {
     // current selection rather than guessing a colour.
     const derivedColor = deriveSideFromPgn(pgn);
     if (derivedColor) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setColor(derivedColor);
     }
   }, [pgn, colorManuallySet]);

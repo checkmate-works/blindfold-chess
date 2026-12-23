@@ -17,8 +17,8 @@ is the model: web passes a localStorage adapter, mobile an AsyncStorage one).
 `chess.js` is imported only in `src/chess-core/`. Everything else, in this
 package and in the apps, uses the typed API that `chess-core` exports
 (`@blindfold-chess/features/chess-core` and its deep paths), so that upgrading
-or replacing the library is a change to one module. ESLint enforces it
-(`ban/chess-js`, from `chessJsBan` in `packages/eslint-config`; it
+or replacing the library is a change to one module. Oxlint enforces it
+(`ban/chess-js`, from `chessJsBan` in `packages/lint-config`; it
 covers test files too — only `src/chess-core/` is exempt).
 
 ## Server / Client boundary: every barrel is single-kind

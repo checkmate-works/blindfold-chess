@@ -40,7 +40,7 @@ export function useFocusedNotice<N>(
 
   useEffect(() => {
     if (!focused) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the focus comes from a navigation callback, not from render
+      // oxlint-disable-next-line react/set-state-in-effect -- the focus comes from a navigation callback, not from render
       setShown(null);
       return;
     }

@@ -13,7 +13,7 @@ export async function register() {
 // Capture errors from nested React Server Components
 export async function onRequestError(
   error: Error & { digest?: string },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   request: any,
   context: { routerKind: string; routePath: string; routeType: string }
 ) {

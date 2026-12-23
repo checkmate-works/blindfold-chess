@@ -194,7 +194,7 @@ function FlaggedContent({ item }: { item: FlaggedContentItem }) {
           Plain <img>, as on the report detail page: Supabase Storage is not
           an optimizer remote pattern, and avatars are already size-capped.
         */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* oxlint-disable-next-line nextjs/no-img-element */}
         <img
           src={item.imageUrl}
           alt="Flagged avatar"

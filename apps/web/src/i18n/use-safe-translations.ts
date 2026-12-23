@@ -64,6 +64,6 @@ export function useSafeTranslations(namespace?: string): TranslationFn {
     return fallbackRef.current;
   }
 
-  // eslint-disable-next-line react-hooks/rules-of-hooks
+  // oxlint-disable-next-line react/rules-of-hooks
   return useTranslations(namespace);
 }

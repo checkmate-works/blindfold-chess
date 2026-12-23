@@ -86,7 +86,7 @@ export function AttachmentEditor({
           >
             {attachment.data.map((image, index) => (
               <li key={image.id} className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* oxlint-disable-next-line nextjs/no-img-element */}
                 <img
                   src={image.publicUrl}
                   alt={image.altText ?? ''}

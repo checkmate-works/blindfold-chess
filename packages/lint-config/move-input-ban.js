@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 const MESSAGE =
   "A screen takes the player's moves through `useMoveInput` and `MoveInputDock`, both imported from `features/move-input` (its index), not by wiring `ButtonInput`, the voice hooks or the dock's internals itself. The input methods are fixed in that one place for every screen; a screen that wires its own keypad and voice drifts from the others in how voice starts, stops and falls back to the keys.";
 
@@ -35,18 +33,15 @@ const MESSAGE =
  * any depth (`../../../../features/move-input/MoveInputDock`) is caught.
  *
  * The rule is `ban/move-input` (see `ban-plugin.js` for why each ban has its
- * own rule name). It must be active in both configs that lint the app:
- * `apps/mobile/eslint.config.mjs` (editor / `pnpm lint`, cwd = the package)
- * and the repo-root `eslint.config.mjs` (lint-staged pre-commit, cwd = root).
+ * own rule name).
  *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above the package (pass `'apps/mobile/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/mobile/'`.
  */
-export function moveInputBan(prefix = "") {
+export function moveInputBan(prefix) {
   return [
     {
       files: [`${prefix}src/app/**/*.{ts,tsx}`],
-      plugins: banPlugins,
       rules: {
         "ban/move-input": [
           "error",

@@ -45,7 +45,7 @@ function useGameRankGoal(): { goal: GameRankGoal | undefined; signedIn: boolean 
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setAchieved([]);
       return;
     }

@@ -95,7 +95,7 @@ export function ImageAttachmentInput({ onChange, onModeChange, onValidationStatu
     const picked = e.target.files ? Array.from(e.target.files) : [];
     // Reset so re-picking a just-removed file fires `change` again. Read the
     // list first (above) — clearing the input discards `e.target.files`.
-    // eslint-disable-next-line no-param-reassign -- standard DOM idiom: clearing the file input so re-selecting the same file re-fires change
+    // oxlint-disable-next-line no-param-reassign -- standard DOM idiom: clearing the file input so re-selecting the same file re-fires change
     e.target.value = '';
     if (picked.length === 0) return;
 
@@ -200,7 +200,7 @@ export function ImageAttachmentInput({ onChange, onModeChange, onValidationStatu
         <ul className="grid grid-cols-3 gap-2">
           {previews.map((preview, index) => (
             <li key={preview.url || `${preview.file.name}-${index}`} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {/* oxlint-disable-next-line nextjs/no-img-element */}
               <img
                 src={preview.url}
                 alt={preview.file.name}

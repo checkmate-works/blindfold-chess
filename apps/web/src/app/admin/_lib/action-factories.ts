@@ -1,4 +1,4 @@
-// eslint-disable-next-line ban/revalidate-path -- AdminDeleteButton deliberately has no router.refresh(); the factory's revalidatePath is the sole re-render path that removes the deleted row from every admin list built on it
+// oxlint-disable-next-line ban/revalidate-path -- AdminDeleteButton deliberately has no router.refresh(); the factory's revalidatePath is the sole re-render path that removes the deleted row from every admin list built on it
 import { revalidatePath } from 'next/cache';
 
 import { eq } from 'drizzle-orm';
@@ -38,7 +38,7 @@ export type AdminMutationError = { error: string; field?: string };
 
 type DeleteConfig = {
   /** Drizzle table reference */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   table: PgTableWithColumns<any>;
   /** Path to revalidate after deletion */
   revalidationPath: string;
@@ -98,7 +98,7 @@ export function createAdminDeleteAction(config: DeleteConfig) {
  * actions only need a single line for the existence check.
  */
 export async function adminFindOrFail(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   table: PgTableWithColumns<any>,
   id: string
 ): Promise<{ error: string } | null> {

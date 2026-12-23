@@ -41,7 +41,7 @@ export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProp
   // Also show toggle when node is selected via keyboard
   useEffect(() => {
     if (selected && !isPlaceholder) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setShowToggle(true);
     } else if (!selected) {
       setShowToggle(false);
@@ -58,7 +58,7 @@ export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProp
       data-size={size}
       data-align={align}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* oxlint-disable-next-line nextjs/no-img-element */}
       <img
         src={node.attrs.src}
         alt={node.attrs.alt ?? ''}

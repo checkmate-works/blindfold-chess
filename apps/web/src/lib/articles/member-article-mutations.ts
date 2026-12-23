@@ -76,7 +76,7 @@ export type MemberArticleError =
   | 'removedByModeration';
 
 /** The success payload of the writes that return nothing but success. */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the same empty payload ActionResult defaults to
+// oxlint-disable-next-line typescript/no-empty-object-type -- the same empty payload ActionResult defaults to
 type NoPayload = {};
 
 /** First characters of the plain text kept as the excerpt shown on lists. */

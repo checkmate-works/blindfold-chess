@@ -136,7 +136,7 @@ export default function KnightTour({
       const square = initialStartingSquare || 'a1';
       const blindfolded = initialBlindfoldMode ?? false;
       start(square);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setIsBlindfolded(blindfolded);
       setGameState('playing');
     }

@@ -213,7 +213,7 @@ export function useGameComments({
         active = false;
       };
       // `attempt` reads it again after a failure's retry.
-    }, [gameId, request, attempt]), // eslint-disable-line react-hooks/exhaustive-deps
+    }, [gameId, request, attempt]), // oxlint-disable-line react/exhaustive-deps
   );
 
   const all = answer?.request === request ? answer.comments : null;

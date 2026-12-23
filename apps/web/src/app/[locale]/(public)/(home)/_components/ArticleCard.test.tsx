@@ -32,7 +32,7 @@ vi.mock('@/i18n/routing', () => ({
 
 vi.mock('next/image', () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (
-    // eslint-disable-next-line @next/next/no-img-element
+    // oxlint-disable-next-line nextjs/no-img-element
     <img src={src} alt={alt} />
   ),
 }));

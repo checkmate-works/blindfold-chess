@@ -1,0 +1,19 @@
+{
+  "name": "@blindfold-chess/lint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "exports": "./index.js",
+  "dependencies": {
+    "eslint": "^9.39.4",
+    "eslint-plugin-turbo": "^2.10.6",
+    "typescript-eslint": "^8.65.0"
+  },
+  "devDependencies": {
+    "oxlint": "^1.99.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}

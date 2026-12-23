@@ -343,6 +343,7 @@ export const ChessBoard = memo(function ChessBoard({
   // it. The in-flight drag is reset by `useBoardDragDrop`, which is also keyed
   // on `fen`.
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSelectedSquare(null);
     setPromotionPending(null);
   }, [fen]);

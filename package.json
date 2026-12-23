@@ -42,15 +42,15 @@
     }
   },
   "devDependencies": {
-    "eslint": "^9.39.4",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
+    "oxlint": "^1.99.0",
     "prettier": "^3.9.6",
     "turbo": "^2.10.6"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
+      "oxlint --fix --no-error-on-unmatched-pattern",
       "prettier --write"
     ],
     "**/*.{json,md}": [

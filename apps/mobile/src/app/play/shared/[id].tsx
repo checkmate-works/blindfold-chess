@@ -129,7 +129,7 @@ export default function SharedGameScreen() {
         active = false;
       };
       // `attempt` reads it again after a failure's retry.
-    }, [request, id, locale, attempt]), // eslint-disable-line react-hooks/exhaustive-deps
+    }, [request, id, locale, attempt]), // oxlint-disable-line react/exhaustive-deps
   );
 
   if (auth.status === "loading")

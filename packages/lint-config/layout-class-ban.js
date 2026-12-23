@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 const MESSAGE =
   "A feature's screen does not read the window's layout class. Hand what the screen holds to the shared part that arranges it for the class: `CollectionGrid` or `ListSection`'s `collection` for a list of items, `SessionPanes` for a board and its controls. A screen that reads the class grows its own `if (regular)`, and screens of one kind stop changing together.";
 
@@ -20,22 +18,20 @@ const MESSAGE =
  * Tests are exempt: they exercise the functions directly.
  *
  * The rule is `ban/layout-class` (see `ban-plugin.js` for why each ban has
- * its own rule name). It must be active in both configs that lint the app:
- * `apps/mobile/eslint.config.mjs` and the repo-root `eslint.config.mjs`.
+ * its own rule name).
  *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above the package (pass `'apps/mobile/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/mobile/'`.
  */
-export function layoutClassBan(prefix = "") {
+export function layoutClassBan(prefix) {
   return [
     {
       files: [`${prefix}src/**/*.{ts,tsx}`],
-      ignores: [
+      excludeFiles: [
         `${prefix}src/layout/**`,
         `${prefix}src/components/**`,
         `${prefix}src/**/*.test.{ts,tsx}`,
       ],
-      plugins: banPlugins,
       rules: {
         "ban/layout-class": [
           "error",

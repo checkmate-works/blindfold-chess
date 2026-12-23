@@ -60,7 +60,7 @@ export default function BoardSymmetryTraining() {
 
   // Clear the pickers when the next question arrives.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSelectedFile(null);
     setSelectedRank(null);
   }, [currentQuestion]);

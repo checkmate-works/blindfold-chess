@@ -5,7 +5,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "lint": "eslint",
+    "lint": "oxlint -c ../../oxlint.config.mts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -13,8 +13,8 @@
     "@blindfold-chess/types": "workspace:*"
   },
   "devDependencies": {
-    "@blindfold-chess/eslint-config": "workspace:*",
-    "eslint": "^9.39.4",
+    "@blindfold-chess/lint-config": "workspace:*",
+    "oxlint": "^1.99.0",
     "typescript": "^7.0.2",
     "vite": "^7.3.6",
     "vitest": "^5.1.1"

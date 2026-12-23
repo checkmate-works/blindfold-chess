@@ -137,7 +137,7 @@ export function ReplyStatus({
       clearTimeout(tap);
     };
     // Only a new reply announces itself; the strings follow from it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [replyCount]);
 
   const backgroundColor = highlight.interpolate({

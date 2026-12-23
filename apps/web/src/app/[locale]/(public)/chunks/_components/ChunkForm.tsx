@@ -121,7 +121,7 @@ export function ChunkForm(props: Props) {
     const base =
       mode === 'edit' ? `/chunks/${(props as EditProps).initial.slug}/edit` : '/chunks/new';
     router.replace(base as '/chunks/[slug]');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   // A position injected via `?fen=` (create mode only) seeds the board and

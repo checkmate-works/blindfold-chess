@@ -70,7 +70,7 @@ export function isSafeStoragePath(storagePath: string): boolean {
   // \s catches space, tab, newline, CR; the explicit char-code loop
   // below catches the rest of the C0 control range (NULL, BEL, etc.).
   // The loop is preferred over a regex character class containing
-  // control bytes to keep ESLint's `no-control-regex` happy.
+  // control bytes to keep the linter's `no-control-regex` happy.
   if (/\s/.test(storagePath)) return false;
   for (let i = 0; i < storagePath.length; i++) {
     const code = storagePath.charCodeAt(i);

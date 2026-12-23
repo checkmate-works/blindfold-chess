@@ -33,7 +33,7 @@ export function InterviewQuestionGrid({ locale }: Props) {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setAnsweredKeys(new Set());
       return;
     }

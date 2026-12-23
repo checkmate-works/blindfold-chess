@@ -32,6 +32,6 @@ export function useSettingParam<T extends string>(
     router.setParams({ [name]: undefined });
     // `apply` and `allowed` are fresh each render; only a new value or the
     // settings arriving should apply it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [isLoaded, value]);
 }

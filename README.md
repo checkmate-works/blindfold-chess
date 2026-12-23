@@ -11,12 +11,12 @@ This repository is a Monorepo managed by [Turborepo](https://turbo.build/).
 
 ### Shared Packages
 
-| Package                  | Description                                                            |
-| ------------------------ | ---------------------------------------------------------------------- |
-| `packages/types`         | Shared TypeScript type definitions                                     |
-| `packages/features`      | Cross-platform business logic (coordinate-quiz, etc.)                  |
-| `packages/ui`            | Shared color/theme constants (single source of truth for web & mobile) |
-| `packages/eslint-config` | Shared ESLint configuration                                            |
+| Package                | Description                                                            |
+| ---------------------- | ---------------------------------------------------------------------- |
+| `packages/types`       | Shared TypeScript type definitions                                     |
+| `packages/features`    | Cross-platform business logic (coordinate-quiz, etc.)                  |
+| `packages/ui`          | Shared color/theme constants (single source of truth for web & mobile) |
+| `packages/lint-config` | Shared Oxlint configuration and the project's own lint rules           |
 
 ## Quick Start
 

@@ -30,12 +30,12 @@ type StockfishWebViewProps = {
   onError?: (error: string) => void;
 };
 
-/* eslint-disable @typescript-eslint/no-require-imports */
+/* oxlint-disable typescript/no-require-imports */
 // Renamed from .js to .js.bin so Metro treats it as a binary asset,
 // not a JS source module (it contains require("fs") which breaks Metro)
 const stockfishJsAsset = require("../../../../assets/stockfish/stockfish.js.bin");
 const stockfishWasmAsset = require("../../../../assets/stockfish/stockfish.wasm");
-/* eslint-enable @typescript-eslint/no-require-imports */
+/* oxlint-enable typescript/no-require-imports */
 
 type WebViewSource = {
   html: string;

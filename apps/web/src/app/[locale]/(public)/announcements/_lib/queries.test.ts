@@ -38,7 +38,7 @@ const mockDb = vi.mocked(db);
  * Uses `as any` because the full `ResultQueryMeta` shape is complex and
  * irrelevant to the behavior under test.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 function mockExecuteResult(rows: Record<string, unknown>[]): any {
   return Object.assign(rows, {
     columns: [],

@@ -58,7 +58,7 @@ vi.mock('drizzle-orm', () => ({
 vi.mock('@/lib/db', async () => {
   const makeChain = () => {
     const dequeue = () => dbResultQueue.shift() ?? [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const chain: any = {};
     chain.from = vi.fn((tbl: unknown) => {
       lastFrom.value = tbl;

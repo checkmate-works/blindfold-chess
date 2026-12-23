@@ -1,32 +1,29 @@
 /**
- * Regression test for the lint bans: lints fixtures through the REAL config
- * files, from each package's cwd and from the repo root, and asserts which
- * `ban/*` rules fire.
+ * Regression test for the lint bans: runs Oxlint over fixtures through the
+ * REAL config and asserts which `ban/*` rules fire.
  *
- * What it guards against is a ban that silently stops applying. In flat
- * config a later config object that sets the same rule name replaces the
- * earlier one's options, and nothing reports it — the only trace is that the
- * reason-annotated `eslint-disable` comments for the lost ban turn into
- * "unused directive" warnings. The cases below therefore check, for every
- * config that lints a given file:
+ * It guards against a ban that silently stops applying, in either of two
+ * ways. An override that sets the same rule name as an earlier one replaces
+ * its options, and nothing reports it. And the bans run through Oxlint's
+ * compatibility layer for ESLint plugins, which is alpha and may change in
+ * any release. The cases below check that:
  *
  * - each ban fires where it applies and stays silent at its exceptions;
  * - a file that trips several bans reports every one of them (the collision
  *   itself);
- * - a disable for one ban is consumed, not reported as unused;
- * - every real disable in the repo is still consumed, from both cwds.
+ * - a disable for one ban is consumed, not reported as unused.
  *
- * The root cwd matters because lint-staged runs `eslint --fix` from there,
- * against `eslint.config.mjs` at the root rather than the package's own
- * config; a ban missing from the root config strips the disables on commit.
+ * The real disables in the repo need no test: an unused one is an error in
+ * every `lint` run.
  */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-
-import { ESLint } from "eslint";
 
 import { chessJsBan } from "../chess-js-ban.js";
 import { clientIntlHooksBan } from "../client-intl-hooks-ban.js";
@@ -40,57 +37,13 @@ import { moveInputBan } from "../move-input-ban.js";
 import { onePlatformPropsBan } from "../one-platform-props-ban.js";
 import { windowSizeBan } from "../window-size-ban.js";
 
-const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-
-const UNUSED_DIRECTIVE = /^Unused eslint-disable directive/;
-
-const eslintByCwd = new Map();
-function eslintFor(cwd) {
-  if (!eslintByCwd.has(cwd)) {
-    eslintByCwd.set(
-      cwd,
-      new ESLint({
-        cwd,
-        overrideConfig: {
-          linterOptions: { reportUnusedDisableDirectives: "error" },
-        },
-      }),
-    );
-  }
-  return eslintByCwd.get(cwd);
-}
-
-/** Every config that lints files of `pkg`: its own, and the root's. */
-function configsFor(pkg) {
-  return [
-    { label: `cwd ${pkg}`, cwd: path.join(REPO_ROOT, pkg), prefix: "" },
-    { label: "cwd <root>", cwd: REPO_ROOT, prefix: `${pkg}/` },
-  ];
-}
-
-/**
- * @returns {{ bans: string[], unused: string[] }} the `ban/*` rule ids
- *   reported (sorted, deduplicated) and the unused-directive messages.
- */
-async function lint(cwd, filePath, code) {
-  const [result] = await eslintFor(cwd).lintText(code, {
-    filePath: path.join(cwd, filePath),
-  });
-  const fatal = result.messages.filter((m) => m.fatal);
-  assert.deepEqual(fatal, [], `parse error in fixture for ${filePath}`);
-  return {
-    bans: [
-      ...new Set(
-        result.messages
-          .map((m) => m.ruleId)
-          .filter((id) => id?.startsWith("ban/")),
-      ),
-    ].sort(),
-    unused: result.messages
-      .filter((m) => UNUSED_DIRECTIVE.test(m.message))
-      .map((m) => `${m.line}: ${m.message}`),
-  };
-}
+const ROOT_CONFIG = fileURLToPath(
+  new URL("../../../oxlint.config.mts", import.meta.url),
+);
+const OXLINT = path.join(
+  path.dirname(createRequire(import.meta.url).resolve("oxlint/package.json")),
+  "bin/oxlint",
+);
 
 // Each fixture trips exactly one ban and is a complete, parseable module.
 const REVALIDATE_PATH = `import { revalidatePath } from "next/cache";
@@ -223,7 +176,7 @@ const ALL = [REVALIDATE_PATH, CHESS_JS, INTL_HOOKS, HOVER_UNDERLINE];
 
 /** Prefix the fixture's first line with a disable for `rule`. */
 function disabled(fixture, rule) {
-  return `// eslint-disable-next-line ${rule} -- fixture: deliberate use\n${fixture}`;
+  return `// oxlint-disable-next-line ${rule} -- fixture: deliberate use\n${fixture}`;
 }
 
 /** Concatenate fixtures, hoisting the imports so the module stays valid. */
@@ -261,9 +214,21 @@ const CASES = {
     ["src/components/a.tsx", HOVER_UNDERLINE, []],
     // Paid coupling: the streak modules only, tests included.
     ["src/lib/streak/a.ts", BILLING_IMPORT, ["ban/streak-paid-coupling"]],
-    ["src/lib/streak/a.test.ts", GRANT_TYPES_IMPORT, ["ban/streak-paid-coupling"]],
-    ["src/app/[locale]/x/_components/StreakNote.tsx", BILLING_IMPORT, ["ban/streak-paid-coupling"]],
-    ["src/app/api/mobile/v1/streak/route.ts", GRANT_TYPES_IMPORT, ["ban/streak-paid-coupling"]],
+    [
+      "src/lib/streak/a.test.ts",
+      GRANT_TYPES_IMPORT,
+      ["ban/streak-paid-coupling"],
+    ],
+    [
+      "src/app/[locale]/x/_components/StreakNote.tsx",
+      BILLING_IMPORT,
+      ["ban/streak-paid-coupling"],
+    ],
+    [
+      "src/app/api/mobile/v1/streak/route.ts",
+      GRANT_TYPES_IMPORT,
+      ["ban/streak-paid-coupling"],
+    ],
     ["src/lib/a.ts", BILLING_IMPORT, []],
     // The mobile-only one-platform-props ban does not reach web.
     ["src/components/a.tsx", LIVE_REGION_PROP, []],
@@ -328,7 +293,11 @@ const CASES = {
     ["src/features/a.test.tsx", RN_WINDOW_DIMENSIONS, []],
     ["src/features/__tests__/a.test.ts", RN_DIMENSIONS, []],
     // Only those files: a neighbour of the spotlight provider is not exempt.
-    ["src/features/help/spotlight/a.tsx", RN_WINDOW_DIMENSIONS, ["ban/window-size"]],
+    [
+      "src/features/help/spotlight/a.tsx",
+      RN_WINDOW_DIMENSIONS,
+      ["ban/window-size"],
+    ],
     // The layout class: only src/layout/, the shared parts of
     // src/components/ and tests read it (see layout-class-ban.js).
     ["src/features/x/a.tsx", LAYOUT_CLASS, ["ban/layout-class"]],
@@ -390,7 +359,11 @@ const CASES = {
     ["src/features/a.tsx", HIDDEN_IOS_ONLY, ["ban/one-platform-props"]],
     ["src/features/a.tsx", HIDDEN_ANDROID_ONLY, ["ban/one-platform-props"]],
     ["src/features/a.tsx", HIDDEN_BOTH, []],
-    ["src/features/a.tsx", HIDDEN_PAIR_ON_PARENT_ONLY, ["ban/one-platform-props"]],
+    [
+      "src/features/a.tsx",
+      HIDDEN_PAIR_ON_PARENT_ONLY,
+      ["ban/one-platform-props"],
+    ],
     ["src/features/a.tsx", IMPORTANT_NO_ALONE, []],
     ["src/features/a.test.tsx", LIVE_REGION_PROP, []],
     ["src/features/__tests__/a.tsx", HIDDEN_IOS_ONLY, []],
@@ -432,66 +405,112 @@ const DISABLE_CASES = {
   "packages/features": [["src/route-planner/a.ts", CHESS_JS, "ban/chess-js"]],
 };
 
-for (const [pkg, cases] of Object.entries(CASES)) {
-  for (const { label, cwd, prefix } of configsFor(pkg)) {
-    describe(`${pkg} bans (${label})`, () => {
-      for (const [file, code, expected] of cases) {
-        const name = expected.length ? expected.join(" + ") : "nothing";
-        it(`${file}: reports ${name}`, async () => {
-          const { bans } = await lint(cwd, `${prefix}${file}`, code);
-          assert.deepEqual(bans, expected);
-        });
-      }
+/** @type {{ file: string, code: string, expected: string[], title: string }[]} */
+const ALL_CASES = [
+  ...Object.entries(CASES).flatMap(([pkg, cases]) =>
+    cases.map(([file, code, expected]) => ({
+      file: `${pkg}/${file}`,
+      code,
+      expected,
+      title: `reports ${expected.join(" + ") || "nothing"}`,
+    })),
+  ),
+  ...Object.entries(DISABLE_CASES).flatMap(([pkg, cases]) =>
+    cases.map(([file, code, rule]) => ({
+      file: `${pkg}/${file}`,
+      code: disabled(code, rule),
+      expected: [],
+      title: `a ${rule} disable is consumed`,
+    })),
+  ),
+];
 
-      for (const [file, code, rule] of DISABLE_CASES[pkg]) {
-        it(`${file}: a ${rule} disable is consumed`, async () => {
-          const result = await lint(
-            cwd,
-            `${prefix}${file}`,
-            disabled(code, rule),
-          );
-          assert.deepEqual(result, { bans: [], unused: [] });
-        });
-      }
-    });
+/**
+ * Splits the cases into trees in which no two share a path, so that one
+ * Oxlint process checks a whole tree instead of a single fixture.
+ */
+function intoTrees(cases) {
+  const trees = [];
+  for (const testCase of cases) {
+    let tree = trees.find((t) => !t.has(testCase.file));
+    if (!tree) trees.push((tree = new Map()));
+    tree.set(testCase.file, testCase);
   }
+  return trees;
 }
 
-describe("the repo's own ban disables", () => {
-  const files = execFileSync(
-    "git",
-    ["grep", "-l", "eslint-disable-next-line ban/", "--", "apps", "packages"],
-    { cwd: REPO_ROOT, encoding: "utf8" },
-  )
-    .split("\n")
-    .filter((f) => /\.(ts|tsx)$/.test(f));
-
-  it("exist (the grep found the annotated sites)", () => {
-    assert.ok(files.length > 0);
-  });
-
-  const byPkg = Object.groupBy(files, (f) =>
-    f.split("/").slice(0, 2).join("/"),
+/**
+ * Writes the tree under `dir`, laid out like the repository, and lints it
+ * with the root config. A config's globs are relative to its own directory,
+ * so the tree gets a config file that re-exports the real one.
+ *
+ * @returns {Promise<Map<string, string[]>>} per file, the `ban/*` rules
+ *   reported (sorted, deduplicated), and the message of anything that is not
+ *   a rule: a parse error or an unused directive.
+ */
+async function lintTree(dir, tree) {
+  for (const { file, code } of tree.values()) {
+    await mkdir(path.join(dir, path.dirname(file)), { recursive: true });
+    await writeFile(path.join(dir, file), code);
+  }
+  await writeFile(
+    path.join(dir, "oxlint.config.mts"),
+    `export { default } from ${JSON.stringify(ROOT_CONFIG)};\n`,
   );
-  for (const [pkg, pkgFiles] of Object.entries(byPkg)) {
-    for (const { label, cwd } of configsFor(pkg)) {
-      it(`${pkg}: none is unused (${label})`, async () => {
-        const results = await eslintFor(cwd).lintFiles(
-          pkgFiles.map((f) => path.join(REPO_ROOT, f)),
-        );
-        const unused = results.flatMap((r) =>
-          r.messages
-            .filter((m) => UNUSED_DIRECTIVE.test(m.message))
-            .map((m) => `${path.relative(REPO_ROOT, r.filePath)}:${m.line}`),
-        );
-        assert.deepEqual(unused, []);
-      });
-    }
+  const stdout = await new Promise((done) => {
+    // Exits with 1 when it reports anything, which most trees do.
+    execFile(
+      process.execPath,
+      [OXLINT, "-c", "oxlint.config.mts", "-f", "json"],
+      { cwd: dir, maxBuffer: 16 * 1024 * 1024 },
+      (_error, out, stderr) => done(out || stderr),
+    );
+  });
+  let report;
+  try {
+    report = JSON.parse(stdout);
+  } catch {
+    throw new Error(`Oxlint printed no JSON report:\n${stdout}`);
+  }
+  assert.equal(
+    report.number_of_files,
+    tree.size + 1,
+    "every fixture is linted",
+  );
+  const found = new Map([...tree.keys()].map((file) => [file, new Set()]));
+  for (const { filename, code, message } of report.diagnostics) {
+    const ban = /^ban\((.+)\)$/.exec(code ?? "");
+    if (ban) found.get(filename)?.add(`ban/${ban[1]}`);
+    else if (!code) found.get(filename)?.add(message);
+  }
+  return new Map([...found].map(([file, set]) => [file, [...set].sort()]));
+}
+
+describe("bans through the root config", () => {
+  let dir;
+  const results = new Map();
+
+  before(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "bans-"));
+    await Promise.all(
+      intoTrees(ALL_CASES).map(async (tree, i) => {
+        const found = await lintTree(path.join(dir, String(i)), tree);
+        for (const [file, testCase] of tree)
+          results.set(testCase, found.get(file));
+      }),
+    );
+  });
+  after(() => rm(dir, { recursive: true, force: true }));
+
+  for (const testCase of ALL_CASES) {
+    it(`${testCase.file}: ${testCase.title}`, () => {
+      assert.deepEqual(results.get(testCase), testCase.expected);
+    });
   }
 });
 
 describe("ban modules", () => {
-  // Every ban's config objects may set only its own `ban/*` rule. Setting a
+  // Every ban's overrides may set only its own `ban/*` rule. Setting a
   // shared rule name (`no-restricted-imports`, `no-restricted-syntax`, ...)
   // from a ban is what made bans overwrite each other.
   const BANS = {
@@ -510,7 +529,7 @@ describe("ban modules", () => {
   for (const [rule, ban] of Object.entries(BANS)) {
     it(`${rule}: its configs set only ${rule}`, () => {
       const ruleNames = new Set(
-        ban().flatMap((config) => Object.keys(config.rules ?? {})),
+        ban("").flatMap((config) => Object.keys(config.rules ?? {})),
       );
       assert.deepEqual([...ruleNames], [rule]);
     });

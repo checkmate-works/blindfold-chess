@@ -194,7 +194,7 @@ describe('isAnnouncementMetadata', () => {
   });
 
   it('should return true for an array with slug and title properties', () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const arr: any = [];
     arr.slug = 'x';
     arr.title = 'y';
@@ -208,9 +208,9 @@ describe('isAnnouncementMetadata', () => {
 
   it('should return true for a Date-like object with slug and title', () => {
     const d = new Date();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     (d as any).slug = 'x';
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     (d as any).title = 'y';
     expect(isAnnouncementMetadata(d)).toBe(true);
   });
@@ -306,7 +306,7 @@ describe('getPositionTypeFromMetadata', () => {
     expect(
       getPositionTypeFromMetadata({
         positionId: 'x',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         positionType: 'unknown-type' as any,
       })
     ).toBeNull();

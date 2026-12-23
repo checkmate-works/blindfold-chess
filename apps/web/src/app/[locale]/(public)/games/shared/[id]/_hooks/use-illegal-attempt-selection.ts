@@ -47,7 +47,7 @@ export function useIllegalAttemptSelection({
   const [selectedAttemptIndex, setSelectedAttemptIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setSelectedAttemptIndex(null);
   }, [currentPly]);
 

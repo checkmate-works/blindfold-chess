@@ -166,7 +166,7 @@ export function useAutoSave({
   // while this hook instance stays mounted).
   useEffect(() => {
     if (gameId && gameId !== currentGameId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setCurrentGameId(gameId);
       currentGameIdRef.current = gameId;
     }
@@ -281,7 +281,7 @@ export function useAutoSave({
         isSavingRef.current = false;
       }
     },
-    [gameRepository] // eslint-disable-line react-hooks/exhaustive-deps
+    [gameRepository] // oxlint-disable-line react/exhaustive-deps
   );
 
   // Auto-save when moves or status change (owns the enabled state machine)

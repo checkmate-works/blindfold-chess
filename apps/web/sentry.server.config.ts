@@ -44,7 +44,7 @@ Sentry.init({
   // attaches the request URL / headers / body to server-side exceptions, and
   // password-related Server Actions (changePassword, resetPassword, ...)
   // would otherwise leak plaintext credentials via `event.request.data`.
-  /* eslint-disable no-param-reassign -- Sentry's beforeSend contract is mutate-in-place: the hook edits the event it is handed, and returning a copy would drop the fields Sentry attaches after it runs. */
+  /* oxlint-disable no-param-reassign -- Sentry's beforeSend contract is mutate-in-place: the hook edits the event it is handed, and returning a copy would drop the fields Sentry attaches after it runs. */
   beforeSend(event, hint) {
     // Surface a query deadline's where-did-the-time-go numbers as searchable
     // tags: overshoot in the seconds = this instance's event loop was blocked

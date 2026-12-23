@@ -224,7 +224,7 @@ export function useSharedGames(
       if (!enabled) return;
       void reload();
       // `key` reads the list again when what it names changes.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react/exhaustive-deps
     }, [enabled, reload, key]),
   );
 

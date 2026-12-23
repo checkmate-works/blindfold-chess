@@ -65,7 +65,11 @@
       "dependsOn": ["^transit"]
     },
     "lint": {
-      "dependsOn": ["transit"]
+      "dependsOn": ["transit"],
+      // The root file that hands every package the config in
+      // packages/lint-config, whose own changes reach the key through
+      // "transit".
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/oxlint.config.mts"]
     },
     "typecheck": {
       "dependsOn": ["transit"]

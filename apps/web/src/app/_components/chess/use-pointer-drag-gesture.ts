@@ -106,7 +106,7 @@ export function usePointerDragGesture<TSource>({
     pendingDragRef.current = null;
     didDragRef.current = false;
     dragCleanupRef.current?.();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setDragging(null);
   }, [resetKey]);
 
@@ -187,9 +187,9 @@ export function usePointerDragGesture<TSource>({
   const floatingRef = useCallback((el: HTMLDivElement | null) => {
     dragLayerRef.current = el;
     if (el) {
-      // eslint-disable-next-line no-param-reassign -- imperative DOM positioning is this hook's point: styling the drag layer per frame without re-rendering the board
+      // oxlint-disable-next-line no-param-reassign -- imperative DOM positioning is this hook's point: styling the drag layer per frame without re-rendering the board
       el.style.left = `${dragPosRef.current.x}px`;
-      // eslint-disable-next-line no-param-reassign -- see above
+      // oxlint-disable-next-line no-param-reassign -- see above
       el.style.top = `${dragPosRef.current.y}px`;
     }
   }, []);

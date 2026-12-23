@@ -75,7 +75,7 @@ export function useAutoSaveEvents({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
 
       if (hasSaveableState() && !isCurrentGameFinished()) {
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- reading the ref at cleanup time is the point: the unmount-time (latest) pending flag decides the final save, not a value captured at mount
+        // oxlint-disable-next-line react/exhaustive-deps -- reading the ref at cleanup time is the point: the unmount-time (latest) pending flag decides the final save, not a value captured at mount
         if (hasPendingChanges.current) {
           saveGame(false);
         }
@@ -85,7 +85,7 @@ export function useAutoSaveEvents({
         }
       }
     };
-  }, [saveGame]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [saveGame]); // oxlint-disable-line react/exhaustive-deps
 
   // Auto-save on page unload
   useEffect(() => {
@@ -101,7 +101,7 @@ export function useAutoSaveEvents({
 
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [saveGame]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [saveGame]); // oxlint-disable-line react/exhaustive-deps
 
   // Detect pathname changes (navigation)
   useEffect(() => {
@@ -116,5 +116,5 @@ export function useAutoSaveEvents({
     }
 
     previousPathname.current = pathname;
-  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pathname]); // oxlint-disable-line react/exhaustive-deps
 }

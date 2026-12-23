@@ -109,7 +109,7 @@ describe('validateChunkMutationData — feedback topics', () => {
   it('rejects unknown topic values', () => {
     const result = validateChunkMutationData({
       ...base(),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line typescript/no-explicit-any
       feedbackTopics: ['title', 'fen'] as any,
     });
     expect(result).toMatch(/Invalid feedback topic/);

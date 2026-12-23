@@ -301,7 +301,7 @@ export function useVoicePanel({
   // the player's line instead of cutting it short.
   useEffect(() => {
     if (ply === handledPly && aiMoveSignal === handledSignal) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the game log in the speech queue
+    // oxlint-disable-next-line react/set-state-in-effect -- mirror the game log in the speech queue
     setHandledPly(ply);
     setHandledSignal(aiMoveSignal);
     if (ownDue) {
@@ -378,7 +378,7 @@ export function useVoicePanel({
     if (open) return;
 
     speaker.stop();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the voice is an outside system this mirrors
+    // oxlint-disable-next-line react/set-state-in-effect -- the voice is an outside system this mirrors
     setSpeaking(null);
     nextLine.current = null;
   }, [open, speaker]);

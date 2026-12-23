@@ -51,7 +51,7 @@
 // rationale; this regex must remain byte-for-byte identical to the historical
 // version so existing PGN-header tests keep passing.
 const CONTROL_CHARS_RE = new RegExp(
-  // eslint-disable-next-line no-control-regex
+  // oxlint-disable-next-line no-control-regex
   '[\\x00-\\x1F\\x7F\\u061C\\u180E\\u200B-\\u200D\\u2060\\uFEFF\\u202A-\\u202E\\u2066-\\u2069]|[\\u{1D173}-\\u{1D17A}]|[\\u{E0001}\\u{E0020}-\\u{E007F}]',
   'gu'
 );

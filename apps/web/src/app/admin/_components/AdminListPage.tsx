@@ -16,7 +16,7 @@ import { AdminNewButton } from './AdminNewButton';
 import { AdminPaginationNav } from './AdminPaginationNav';
 
 type AdminListPageConfig<T> = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   table: PgTableWithColumns<any>;
   translationNamespace: string;
   basePath: string;

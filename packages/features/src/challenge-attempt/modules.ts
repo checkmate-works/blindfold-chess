@@ -19,7 +19,7 @@ import type { ChallengeModuleDefinition } from "./types";
  * answer types, and `ChallengeModuleDefinition` is invariant in all three, so
  * no single concrete instantiation accepts all six.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the map only checks that every menu type has a complete definition; each entry keeps its own precise type through `satisfies`
+// oxlint-disable-next-line typescript/no-explicit-any -- the map only checks that every menu type has a complete definition; each entry keeps its own precise type through `satisfies`
 type AnyChallengeModuleDefinition = ChallengeModuleDefinition<any, any, any>;
 
 /**

@@ -57,7 +57,7 @@ export function ClaimGameBanner({ gameId, isAuthorless, locale }: Props) {
   useEffect(() => {
     const found = getSharedGameByPublishedId(gameId);
     if (found?.record.manageToken) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setClaimEntry({ localGameId: found.localGameId, token: found.record.manageToken });
     }
   }, [gameId]);
@@ -98,7 +98,7 @@ export function ClaimGameBanner({ gameId, isAuthorless, locale }: Props) {
     void handleClaim();
     // handleClaim is stable enough for a fire-once effect; listing it would
     // re-arm the guard for no benefit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [autoClaimRequested, canClaim]);
 
   if (!isAuthorless || claimEntry == null || isLoading || dismissed) return null;

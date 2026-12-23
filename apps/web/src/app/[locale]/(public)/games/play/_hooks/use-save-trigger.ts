@@ -98,6 +98,6 @@ export function useSaveTrigger({
 
     // Save immediately so that both player and AI moves are persisted.
     saveGame(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the ref args have stable identity; only the primitive deps matter
+    // oxlint-disable-next-line react/exhaustive-deps -- the ref args have stable identity; only the primitive deps matter
   }, [moves.length, status, saveGame, currentGameId, enabled]);
 }
