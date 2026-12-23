@@ -30,6 +30,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
+import { isSide } from '@blindfold-chess/features/common';
 import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
@@ -74,7 +75,7 @@ export default async function RepertoiresPage({ params, searchParams }: Props) {
   const page = parsePageParam(sp.page);
   // Catalog side filter — only the two valid colours pass; anything else (or
   // absent) is "all".
-  const side = sp.side === 'white' || sp.side === 'black' ? sp.side : undefined;
+  const side = isSide(sp.side) ? sp.side : undefined;
 
   const [t, user, totalCount] = await Promise.all([
     getTranslations({ locale, namespace: 'Repertoires' }),

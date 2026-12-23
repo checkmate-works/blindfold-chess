@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { isSide } from '@blindfold-chess/features/common';
 import { labelMoveAt, labelMoveList } from '@blindfold-chess/features/game-play';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 import { FaExclamationTriangle, FaTrash, FaWrench } from 'react-icons/fa';
@@ -92,7 +93,7 @@ export function PlayErrorClient({ locale }: Props) {
         const gameRepository = new LocalStorageGameRepository();
         const created = await gameRepository.create({
           moves: validMoves,
-          playerColor: color === 'white' || color === 'black' ? color : 'white',
+          playerColor: isSide(color) ? color : 'white',
           engineConfig,
           status: 'in_progress',
           startingFen,

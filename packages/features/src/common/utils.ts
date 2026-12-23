@@ -1,4 +1,9 @@
-import type { BoardOrientation, Square } from "@blindfold-chess/types";
+import {
+  type BoardOrientation,
+  SIDES,
+  type Side,
+  type Square,
+} from "@blindfold-chess/types";
 
 import { FILES, RANKS } from "./constants";
 
@@ -198,6 +203,11 @@ export function isOneOf<T extends string>(
   return (
     typeof value === "string" && (values as readonly string[]).includes(value)
   );
+}
+
+/** Whether an untrusted `value` names a side, `"white"` or `"black"`. */
+export function isSide(value: unknown): value is Side {
+  return isOneOf(SIDES, value);
 }
 
 /** Whether an untrusted `value` is a square name (`a1` to `h8`). */

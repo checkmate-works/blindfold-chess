@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isSide,
   type RandomSource,
   isLightSquare,
   isValidSquare,
@@ -294,5 +295,15 @@ describe("isPlainObject", () => {
 
   it.each([null, [], "x", 1, undefined])("rejects %j", (value) => {
     expect(isPlainObject(value)).toBe(false);
+  });
+});
+
+describe("isSide", () => {
+  it("accepts the two sides and nothing else", () => {
+    expect(isSide("white")).toBe(true);
+    expect(isSide("black")).toBe(true);
+    for (const value of ["w", "White", "", null, undefined, ["white"]]) {
+      expect(isSide(value)).toBe(false);
+    }
   });
 });

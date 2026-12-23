@@ -1,9 +1,8 @@
-import { isNonNegativeInteger } from "@blindfold-chess/features/common";
+import { isNonNegativeInteger, isSide } from "@blindfold-chess/features/common";
 import {
   PLAYER_RESULTS,
   type PlayerResult,
 } from "@blindfold-chess/features/ai-game";
-import { SIDES, type Side } from "@blindfold-chess/types";
 import {
   MOBILE_SHARED_GAMES_SORTS,
   type MobileSharedGameDetail,
@@ -56,7 +55,6 @@ export type SharedGamesPage = MobileSharedGamesPage;
  */
 export type SharedGamesFailure = "signUp" | "notFound" | "failed";
 
-const isSide = (v: unknown): v is Side => SIDES.some((side) => side === v);
 const isResult = (v: unknown): v is PlayerResult =>
   PLAYER_RESULTS.some((result) => result === v);
 

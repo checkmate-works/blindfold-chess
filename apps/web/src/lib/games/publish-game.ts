@@ -3,6 +3,7 @@ import {
   validateFen,
   validateMoveSequence,
 } from '@blindfold-chess/features/chess-core';
+import { isSide } from '@blindfold-chess/features/common';
 import {
   computeGameStats,
   isOperationTotals,
@@ -10,7 +11,6 @@ import {
   normalizePlaySettingsLog,
 } from '@blindfold-chess/features/game-record';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
-import { SIDES } from '@blindfold-chess/types';
 
 import { engineApproxElo, isEngineConfig } from '@/lib/engines';
 import type { EngineConfig, EngineKind } from '@/lib/engines';
@@ -109,7 +109,7 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
     return { ok: false, error: 'invalid_moves' };
   }
 
-  if (!SIDES.includes(v.playerColor as Side)) {
+  if (!isSide(v.playerColor)) {
     return { ok: false, error: 'invalid_player_color' };
   }
   if (!OUTCOMES.includes(v.result as FinalGameOutcome)) {
@@ -169,7 +169,7 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
       moves,
       startingFen,
       setupPlies,
-      playerColor: v.playerColor as Side,
+      playerColor: v.playerColor,
       engineConfig: v.engineConfig,
       result: v.result as FinalGameOutcome,
       // Self-reported aid records. Bounded, never rejected — see
