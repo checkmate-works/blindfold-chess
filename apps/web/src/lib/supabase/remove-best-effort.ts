@@ -12,6 +12,18 @@ export type StorageBucketClient = {
   };
 };
 
+/** {@link StorageBucketClient} that can also list a folder, to empty it. */
+export type StorageFolderClient = {
+  storage: {
+    from: (bucket: string) => ReturnType<StorageBucketClient['storage']['from']> & {
+      list: (folder: string) => Promise<{
+        data: { name: string }[] | null;
+        error: { message: string } | null;
+      }>;
+    };
+  };
+};
+
 /**
  * Remove objects from `bucket`, logging instead of throwing on failure. For
  * callers whose Postgres change is already the source of truth: a failed
@@ -45,4 +57,41 @@ export async function removeStorageObjectsBestEffort(
       error: err instanceof Error ? err.message : String(err),
     });
   }
+}
+
+/**
+ * Remove every object directly under `folder`, for callers that cannot name
+ * the objects in advance. Best-effort in the same way, and for the same
+ * callers, as {@link removeStorageObjectsBestEffort}: a listing that fails,
+ * by returning an error or by throwing, is logged and nothing is removed.
+ */
+export async function removeStorageFolderBestEffort(
+  storageClient: StorageFolderClient | Promise<StorageFolderClient>,
+  bucket: string,
+  folder: string,
+  logPrefix: string,
+  context: Record<string, unknown>
+): Promise<void> {
+  let client: StorageFolderClient;
+  let paths: string[];
+  try {
+    client = await storageClient;
+    const { data: files, error } = await client.storage.from(bucket).list(folder);
+    if (error) {
+      console.warn(`${logPrefix}: storage list returned error`, {
+        ...context,
+        message: error.message,
+      });
+      return;
+    }
+    paths = (files ?? []).map((file) => `${folder}/${file.name}`);
+  } catch (err) {
+    console.warn(`${logPrefix}: storage list threw`, {
+      ...context,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return;
+  }
+  if (paths.length === 0) return;
+  await removeStorageObjectsBestEffort(client, bucket, paths, logPrefix, context);
 }
