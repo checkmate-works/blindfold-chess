@@ -125,6 +125,15 @@ export function getCastlingAvailability(boardFen: string): CastlingRights {
 }
 
 /**
+ * The rank an en-passant target square sits on when `turn` is to move: the
+ * square the other side's pawn just skipped, so rank 6 for white to move and
+ * rank 3 for black.
+ */
+export function enPassantRank(turn: PieceColor): "6" | "3" {
+  return turn === "w" ? "6" : "3";
+}
+
+/**
  * Given a board FEN (piece placement only) and the side to move,
  * returns which en passant target squares are valid based on pawn positions.
  *
@@ -176,10 +185,9 @@ export function clampFenParts(
   }
 
   const enPassantAvailability = getEnPassantAvailability(placement, turn);
-  const expectedRank = turn === "w" ? "6" : "3";
   const enPassantValid =
     enPassant.length === 2 &&
-    enPassant[1] === expectedRank &&
+    enPassant[1] === enPassantRank(turn) &&
     enPassantAvailability[enPassant[0]] === true;
 
   return { castling: clamped, enPassant: enPassantValid ? enPassant : "-" };
