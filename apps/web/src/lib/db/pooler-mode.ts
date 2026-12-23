@@ -1,3 +1,5 @@
+import { isExactLoopbackHostname } from '../loopback-host';
+
 /**
  * How the app's connection string reaches Postgres. Derived from the URL so
  * every Sentry event can carry it as a tag (`db.pooler_mode`): connection-level
@@ -17,8 +19,6 @@
  */
 export type PoolerMode = 'transaction' | 'session' | 'direct' | 'local' | 'unknown';
 
-const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
-
 export function derivePoolerMode(connectionString: string): PoolerMode {
   let url: URL;
   try {
@@ -26,7 +26,7 @@ export function derivePoolerMode(connectionString: string): PoolerMode {
   } catch {
     return 'unknown';
   }
-  if (LOCAL_HOSTS.has(url.hostname)) return 'local';
+  if (isExactLoopbackHostname(url.hostname)) return 'local';
   if (url.port === '6543') return 'transaction';
   if (url.hostname.includes('pooler.')) return 'session';
   return 'direct';

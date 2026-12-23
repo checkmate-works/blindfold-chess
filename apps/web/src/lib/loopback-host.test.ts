@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { isLoopbackHostname, isLoopbackUrl } from './loopback-host';
+import { isExactLoopbackHostname, isLoopbackHostname, isLoopbackUrl } from './loopback-host';
+
+describe('isExactLoopbackHostname', () => {
+  it.each(['localhost', 'LOCALHOST', '127.0.0.1', '[::1]'])('accepts %s', (hostname) => {
+    expect(isExactLoopbackHostname(hostname)).toBe(true);
+  });
+
+  it.each([
+    // The dev server's own name: this machine, but not where a backing service listens.
+    'chess.localhost',
+    // `URL#hostname` never gives an IPv6 literal without its brackets.
+    '::1',
+    'localhost.example.test',
+    '192.168.1.10',
+    '',
+  ])('refuses %s', (hostname) => {
+    expect(isExactLoopbackHostname(hostname)).toBe(false);
+  });
+});
 
 describe('isLoopbackHostname', () => {
   it.each(['localhost', 'chess.localhost', 'a.b.localhost', 'LOCALHOST', '127.0.0.1', '[::1]'])(

@@ -72,6 +72,7 @@
  * Depends on nothing but `./journal` so that `tsx` scripts and the unit tests
  * can both import it.
  */
+import { isExactLoopbackHostname } from '../../loopback-host';
 import type { JournalEntry } from './journal';
 
 /**
@@ -181,8 +182,6 @@ export function planMigrationRun(
  */
 export type MigrationTarget = 'production' | 'preview' | 'local' | 'other';
 
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
-
 /**
  * Classifies the database a connection string points at. Only `local`
  * accepts `--apply-skipped`, so every doubt resolves away from `local`.
@@ -209,9 +208,9 @@ export function migrationTarget(
   if (vercelEnv) return 'other';
   try {
     const url = new URL(connectionString);
-    // WHATWG URL keeps the brackets of an IPv6 literal in `hostname`.
-    const host = url.hostname.replace(/^\[(.*)\]$/, '$1');
-    return LOOPBACK_HOSTS.has(host) && localPorts.includes(Number(url.port)) ? 'local' : 'other';
+    return isExactLoopbackHostname(url.hostname) && localPorts.includes(Number(url.port))
+      ? 'local'
+      : 'other';
   } catch {
     return 'other';
   }

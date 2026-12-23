@@ -14,13 +14,14 @@
  * any image whose `src` is a Supabase Storage URL (avatars, post-attached
  * images, article images, etc.).
  */
+import { isExactLoopbackHostname } from './loopback-host';
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 export const IS_LOCAL_SUPABASE: boolean = (() => {
   if (!supabaseUrl) return false;
   try {
-    const url = new URL(supabaseUrl);
-    return url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+    return isExactLoopbackHostname(new URL(supabaseUrl).hostname);
   } catch {
     return false;
   }
