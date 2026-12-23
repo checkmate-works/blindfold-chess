@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
 import { knightTourStateFromPath } from "@blindfold-chess/features/knight-tour";
 
 import type { HelpVisuals } from "../../help/help-pages";
 import { HELP_TOUR } from "../help-tour";
 import { KnightTourBoard } from "./KnightTourBoard";
+import { DecorativePicture } from "../../help/DecorativePicture";
 
 /**
  * How many squares the overview's replay covers before it starts over:
@@ -54,18 +54,14 @@ function TourReplay({
   }, [length, path.length, moveMs, holdMs]);
 
   return (
-    <View
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <DecorativePicture>
       <KnightTourBoard
         currentSquare={state.currentSquare}
         visitedSquares={state.visitedSquares}
         tappableSquares={NO_SQUARES}
         showMoveNumbers={showMoveNumbers}
       />
-    </View>
+    </DecorativePicture>
   );
 }
 
