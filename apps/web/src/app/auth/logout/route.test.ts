@@ -19,6 +19,8 @@ vi.mock('@/lib/db', async () => ({
 }));
 
 vi.mock('@/lib/supabase/server');
+vi.mock('@/lib/sentry/capture-error');
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 
 // Dynamic import so the `vi.mock` calls above are hoisted ahead of the
 // route module's transitive imports.
@@ -53,7 +55,7 @@ describe('POST /auth/logout', () => {
       action: 'logout',
       targetType: null,
       targetId: null,
-      metadata: {},
+      metadata: { platform: 'web' },
     });
   });
 

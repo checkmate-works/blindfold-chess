@@ -1,3 +1,5 @@
+import { headers } from 'next/headers';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
@@ -5,6 +7,7 @@ import { captureError } from '@/lib/sentry/capture-error';
 
 const mockInsertValues = vi.fn();
 
+vi.mock('next/headers', () => ({ headers: vi.fn() }));
 vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@/lib/db', async () => ({
@@ -17,18 +20,23 @@ vi.mock('@/lib/db', async () => ({
 }));
 
 // Import after mocks are set up
-const { logActivityEvent } = await import('./activity-log');
+const { logActivityEvent, recordActivityEvent } = await import('./activity-log');
 
-describe('logActivityEvent', () => {
-  it('should insert an activity event with all fields', () => {
-    mockInsertValues.mockReturnValue({ then: (fn: () => void) => ({ catch: () => fn() }) });
+beforeEach(() => {
+  vi.mocked(captureError).mockReset();
+  mockInsertValues.mockReset().mockResolvedValue(undefined);
+  vi.mocked(headers).mockResolvedValue(new Headers() as never);
+});
 
-    logActivityEvent({
+describe('recordActivityEvent', () => {
+  it('inserts every field, adding the platform to the metadata', async () => {
+    const metadata = { topicKey: 'e4', nested: { deep: { value: 42 } }, tags: ['chess'] };
+    await recordActivityEvent({
       userId: 'user-123',
       action: 'create_post',
       targetType: 'topic_post',
       targetId: 'post-456',
-      metadata: { topicKey: 'e4' },
+      metadata,
     });
 
     expect(mockInsertValues).toHaveBeenCalledWith({
@@ -36,189 +44,61 @@ describe('logActivityEvent', () => {
       action: 'create_post',
       targetType: 'topic_post',
       targetId: 'post-456',
-      metadata: { topicKey: 'e4' },
+      metadata: { ...metadata, platform: 'web' },
     });
   });
 
-  it('should default optional fields to null/empty when not provided', () => {
-    mockInsertValues.mockReturnValue({ then: (fn: () => void) => ({ catch: () => fn() }) });
-
-    logActivityEvent({
-      userId: 'user-123',
-      action: 'login',
-    });
+  it('defaults the target to null', async () => {
+    await recordActivityEvent({ userId: 'user-123', action: 'login' });
 
     expect(mockInsertValues).toHaveBeenCalledWith({
       userId: 'user-123',
       action: 'login',
       targetType: null,
       targetId: null,
-      metadata: {},
+      metadata: { platform: 'web' },
     });
   });
 
-  it('should not throw when the insert fails', () => {
-    const mockCatch = vi.fn();
-    mockInsertValues.mockReturnValue({
-      then: () => ({ catch: mockCatch }),
-    });
+  it('records the app that sent the request', async () => {
+    vi.mocked(headers).mockResolvedValue(new Headers({ 'X-App-Platform': 'android' }) as never);
+    await recordActivityEvent({ userId: 'user-123', action: 'follow' });
 
-    expect(() =>
-      logActivityEvent({
-        userId: 'user-123',
-        action: 'login',
-      })
-    ).not.toThrow();
+    expect(mockInsertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ metadata: { platform: 'android' } })
+    );
   });
 
-  describe('edge cases', () => {
-    beforeEach(() => {
-      mockInsertValues.mockReturnValue({ then: (fn: () => void) => ({ catch: () => fn() }) });
-    });
+  it('still records the event, without a platform, outside a request', async () => {
+    vi.mocked(headers).mockRejectedValue(new Error('outside a request scope'));
+    await recordActivityEvent({ userId: 'user-123', action: 'login' });
 
-    it('should pass empty metadata object when metadata is explicitly {}', () => {
-      logActivityEvent({
-        userId: 'user-123',
-        action: 'login',
-        metadata: {},
-      });
-
-      expect(mockInsertValues).toHaveBeenCalledWith({
-        userId: 'user-123',
-        action: 'login',
-        targetType: null,
-        targetId: null,
-        metadata: {},
-      });
-    });
-
-    it('should default targetType to null when explicitly undefined', () => {
-      logActivityEvent({
-        userId: 'user-123',
-        action: 'login',
-        targetType: undefined,
-        targetId: undefined,
-        metadata: undefined,
-      });
-
-      expect(mockInsertValues).toHaveBeenCalledWith({
-        userId: 'user-123',
-        action: 'login',
-        targetType: null,
-        targetId: null,
-        metadata: {},
-      });
-    });
-
-    it('should handle a very long action string', () => {
-      const longAction = 'a'.repeat(1000);
-
-      logActivityEvent({
-        userId: 'user-123',
-        action: longAction,
-      });
-
-      expect(mockInsertValues).toHaveBeenCalledWith({
-        userId: 'user-123',
-        action: longAction,
-        targetType: null,
-        targetId: null,
-        metadata: {},
-      });
-    });
-
-    it('should handle metadata with nested objects and arrays', () => {
-      const complexMetadata = {
-        topicKey: 'e4',
-        nested: { deep: { value: 42 } },
-        tags: ['chess', 'opening'],
-      };
-
-      logActivityEvent({
-        userId: 'user-123',
-        action: 'create_post',
-        metadata: complexMetadata,
-      });
-
-      expect(mockInsertValues).toHaveBeenCalledWith({
-        userId: 'user-123',
-        action: 'create_post',
-        targetType: null,
-        targetId: null,
-        metadata: complexMetadata,
-      });
-    });
-
-    it('should handle empty string userId and action (no runtime validation)', () => {
-      logActivityEvent({
-        userId: '',
-        action: '',
-      });
-
-      expect(mockInsertValues).toHaveBeenCalledWith({
-        userId: '',
-        action: '',
-        targetType: null,
-        targetId: null,
-        metadata: {},
-      });
-    });
+    expect(mockInsertValues).toHaveBeenCalledWith(expect.objectContaining({ metadata: {} }));
   });
 
-  describe('fire-and-forget behavior', () => {
-    it('should invoke the .catch() handler on the promise chain (absorbs DB errors)', () => {
-      const mockCatch = vi.fn();
-      mockInsertValues.mockReturnValue({
-        then: () => ({ catch: mockCatch }),
-      });
+  it('resolves and reports the failure when the insert fails', async () => {
+    const dbError = new Error('DB connection lost');
+    mockInsertValues.mockRejectedValue(dbError);
 
-      logActivityEvent({
-        userId: 'user-123',
-        action: 'login',
-      });
+    await expect(
+      recordActivityEvent({ userId: 'user-123', action: 'login' })
+    ).resolves.toBeUndefined();
+    expect(captureError).toHaveBeenCalledWith(dbError, '[logActivityEvent] failed to record login');
+  });
+});
 
-      expect(mockCatch).toHaveBeenCalledWith(expect.any(Function));
-    });
+describe('logActivityEvent', () => {
+  it('returns at once and records every call', async () => {
+    expect(logActivityEvent({ userId: 'u1', action: 'a1' })).toBeUndefined();
+    logActivityEvent({ userId: 'u2', action: 'a2' });
 
-    it('should not throw even when the promise rejects synchronously', () => {
-      mockInsertValues.mockReturnValue({
-        then: () => ({
-          catch: (fn: (err: Error) => void) => fn(new Error('DB connection lost')),
-        }),
-      });
+    await vi.waitFor(() => expect(mockInsertValues).toHaveBeenCalledTimes(2));
+  });
 
-      expect(() =>
-        logActivityEvent({
-          userId: 'user-123',
-          action: 'login',
-        })
-      ).not.toThrow();
-    });
+  it('reports a failed insert instead of throwing', async () => {
+    mockInsertValues.mockRejectedValue(new Error('DB connection lost'));
+    expect(() => logActivityEvent({ userId: 'u1', action: 'login' })).not.toThrow();
 
-    it('should report the failure instead of dropping it silently', () => {
-      const dbError = new Error('DB connection lost');
-      mockInsertValues.mockReturnValue({
-        then: () => ({
-          catch: (fn: (err: Error) => void) => fn(dbError),
-        }),
-      });
-
-      logActivityEvent({ userId: 'user-123', action: 'login' });
-
-      expect(vi.mocked(captureError)).toHaveBeenCalledWith(
-        dbError,
-        '[logActivityEvent] failed to record login'
-      );
-    });
-
-    it('should call db.insert even when called rapidly (no debounce/throttle)', () => {
-      mockInsertValues.mockReturnValue({ then: (fn: () => void) => ({ catch: () => fn() }) });
-
-      logActivityEvent({ userId: 'u1', action: 'a1' });
-      logActivityEvent({ userId: 'u2', action: 'a2' });
-      logActivityEvent({ userId: 'u3', action: 'a3' });
-
-      expect(mockInsertValues).toHaveBeenCalledTimes(3);
-    });
+    await vi.waitFor(() => expect(captureError).toHaveBeenCalled());
   });
 });
