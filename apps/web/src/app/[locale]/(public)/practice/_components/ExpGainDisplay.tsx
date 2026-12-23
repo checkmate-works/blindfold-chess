@@ -34,7 +34,7 @@ export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
           EXP
           <StreakNote />
         </span>
-        <span className="text-lg font-bold text-primary">+{earnedExp} EXP</span>
+        <span className="text-lg font-bold text-chart-1">+{earnedExp} EXP</span>
       </div>
 
       {/* Level and progress */}
@@ -45,7 +45,7 @@ export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
         </div>
         <div className="w-full bg-secondary rounded-full h-2">
           <div
-            className="bg-primary h-2 rounded-full transition-all duration-500"
+            className="bg-chart-1 h-2 rounded-full transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -54,7 +54,7 @@ export function ExpGainDisplay({ expInfo, className = 'mt-4' }: Props) {
       {/* Level up notification */}
       {levelUp && (
         <div className="mt-3 text-center">
-          <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+          <span className="inline-block rounded-full bg-chart-1/10 px-3 py-1 text-sm font-semibold text-chart-1">
             Level Up!
           </span>
         </div>

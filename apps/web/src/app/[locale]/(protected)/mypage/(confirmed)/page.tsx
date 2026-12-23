@@ -149,7 +149,7 @@ export default async function MypagePage({ params }: Props) {
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-chart-1 transition-all"
             style={{ width: `${Math.round(levelBar.ratio * 100)}%` }}
           />
         </div>

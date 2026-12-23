@@ -15,10 +15,12 @@ import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
  * - A panel laid on the page casts no shadow.
  * - While pressed, a control changes only its fill (`primaryPressed` for the
  *   primary button) — never its position or its opacity.
- * - `primary` is kept for the main action (the primary button) and for the
- *   fill of every progress bar; headers and tabs are ink, so the screen's
- *   main action is the one coloured control on it. It is blue in light and
- *   a warm white in dark (why: `darkColors` in `@blindfold-chess/ui`).
+ * - `primary` is kept for the main action (the primary button); headers and
+ *   tabs are ink, so the screen's main action is the one coloured control on
+ *   it. It is blue in light and a warm white in dark (why: `darkColors` in
+ *   `@blindfold-chess/ui`).
+ * - What shows an amount (a chart's marks, the fill of every progress bar,
+ *   a timer's ring) is `chart1`, blue in both schemes.
  * - Text the player taps (a text action, an inline link, an outline or
  *   ghost button's label) is `linkPrimary`, blue in both schemes (a softer
  *   blue in dark), so it still reads as tappable where the dark `primary`

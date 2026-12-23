@@ -16,7 +16,7 @@ export function ProgressBar({ current, total, className = '' }: Props) {
       </div>
       <div className="w-full bg-secondary rounded-full h-2">
         <div
-          className="bg-foreground h-2 rounded-full transition-all duration-300"
+          className="bg-chart-1 h-2 rounded-full transition-all duration-300"
           style={{ width: `${progress}%` }}
         />
       </div>
