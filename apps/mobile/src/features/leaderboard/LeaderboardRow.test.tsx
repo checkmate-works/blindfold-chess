@@ -1,54 +1,13 @@
-import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LeaderboardEntry } from "./leaderboard-api";
 
-vi.mock("react-native", () => ({
-  View: ({
-    children,
-    testID,
-    accessibilityLabel,
-  }: {
-    children?: ReactNode;
-    testID?: string;
-    accessibilityLabel?: string;
-  }) => (
-    <div data-testid={testID} aria-label={accessibilityLabel}>
-      {children}
-    </div>
-  ),
-  Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
-  Pressable: ({
-    children,
-    testID,
-    accessibilityLabel,
-    onPress,
-  }: {
-    children?: ReactNode;
-    testID?: string;
-    accessibilityLabel?: string;
-    onPress?: () => void;
-  }) => (
-    <button
-      data-testid={testID}
-      aria-label={accessibilityLabel}
-      onClick={onPress}
-    >
-      {children}
-    </button>
-  ),
-  Image: ({
-    source,
-    testID,
-    onError,
-  }: {
-    source: { uri: string };
-    testID?: string;
-    onError?: () => void;
-  }) => <img data-testid={testID} src={source.uri} alt="" onError={onError} />,
-  StyleSheet: { create: (styles: unknown) => styles },
-}));
+vi.mock(
+  "react-native",
+  async () =>
+    (await import("../../test-support/react-native-mock")).reactNativeMock,
+);
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>

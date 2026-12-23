@@ -4,33 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SharedGameSummary } from "./shared-games-api";
 
-vi.mock("react-native", () => ({
-  View: ({ children, testID }: { children?: ReactNode; testID?: string }) => (
-    <div data-testid={testID}>{children}</div>
-  ),
-  Text: ({ children, testID }: { children?: ReactNode; testID?: string }) => (
-    <span data-testid={testID}>{children}</span>
-  ),
-  Pressable: ({
-    children,
-    testID,
-    accessibilityLabel,
-    onPress,
-  }: {
-    children?: ReactNode;
-    testID?: string;
-    accessibilityLabel?: string;
-    onPress?: () => void;
-  }) => (
-    <button
-      data-testid={testID}
-      aria-label={accessibilityLabel}
-      onClick={onPress}
-    >
-      {children}
-    </button>
-  ),
-  StyleSheet: { create: (styles: unknown) => styles },
+vi.mock("react-native", async () => ({
+  ...(await import("../../test-support/react-native-mock")).reactNativeMock,
   Platform: { OS: "ios" },
 }));
 // The row names the engine through the API module, whose client would load
