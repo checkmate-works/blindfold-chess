@@ -2923,7 +2923,7 @@
       "title": "Loopback host test is written four times beside isLoopbackHostname, with different sets of names",
       "lens": 2,
       "priority": "medium",
-      "status": "needs-decision",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/loopback-host.ts:15",
         "apps/web/src/lib/db/pooler-mode.ts:20",
@@ -2936,13 +2936,13 @@
       "createdRun": "2026-12-23",
       "updatedRun": "2026-12-23",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-dedupe-refactor",
+      "commit": "351cb56e0",
       "pr": null,
       "issue": null,
-      "reason": "The copies have diverged: the helper accepts *.localhost, 127.0.0.1 and [::1]; pooler-mode and migrations/order list '::1' without brackets (URL#hostname returns '[::1]', so it never matches) and image-optimization and dev-seed accept neither IPv6 nor *.localhost. Moving any of them changes which hosts count as local; migrations/order and dev-seed are safety guards that resolve doubt away from local on purpose",
-      "sitesBefore": null,
-      "sitesAfter": null
+      "reason": "人が表で承認: ローカル判定を localhost・127.0.0.1・[::1] の 3 つに統一する",
+      "sitesBefore": 5,
+      "sitesAfter": 1
     },
     {
       "id": "D-0116",
