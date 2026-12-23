@@ -1,29 +1,10 @@
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { useAuth } from "../../auth/use-auth";
-import { Button, ListRow, ListSection } from "../../components";
-import { openWebPage } from "../../lib/web-pages";
-import { spacing } from "../../theme";
-import { RecordCtaCard } from "../account/RecordCtaCard";
 import { type RankPeriod } from "../records/records-api";
-import {
-  fetchExpLeaderboardPage,
-  type ExpLeaderboardEntry,
-} from "./exp-leaderboard-api";
+import { fetchExpLeaderboardPage } from "./exp-leaderboard-api";
 import { ExpLeaderboardRow } from "./ExpLeaderboardRow";
-import { hasNextPage } from "./leaderboard-page";
-import { RankedPlayerRowSkeleton } from "./RankedPlayerRow";
-import {
-  useLeaderboardPages,
-  type LeaderboardListState,
-} from "./use-leaderboard-pages";
-import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
-import { RankPeriodChips } from "../records/RankPeriodChips";
-
-/** Placeholder rows while the first page loads. */
-const SKELETON_ROWS = 8;
+import { RankedList } from "./RankedList";
+import { useLeaderboardPages } from "./use-leaderboard-pages";
 
 const fetchPage = (period: RankPeriod, page: number) =>
   fetchExpLeaderboardPage({ period, page });
@@ -36,8 +17,8 @@ const fetchPage = (period: RankPeriod, page: number) =>
  * `/leaderboard/exp/[period]` lists the same 50 members.
  *
  * @description
- * Built as a challenge board's screen is (`LeaderboardScreen`), and for the
- * same reasons, which its TSDoc gives: open only to a member with a username
+ * The same list as a challenge board's (`RankedList`), for the reasons the
+ * TSDoc of `LeaderboardScreen` gives: open only to a member with a username
  * who is not suspended (others see the account offer, or the load failure);
  * Report and Block on the profile each other member's row opens, a block made
  * there showing here when the screen regains the focus and reads the ranking
@@ -56,113 +37,17 @@ export function ExpLeaderboardScreen({
   /** The period the screen opens on: the list's, as a board opens on it. */
   initialPeriod: RankPeriod;
 }) {
-  const { t, i18n } = useTranslation();
-  const auth = useAuth();
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
-  const { period, changePeriod, state, loadFirst, loadMore } =
-    useLeaderboardPages(fetchPage, initialPeriod);
-  const pullToRefresh = usePullToRefresh(loadFirst);
-
-  const offersAccount =
-    auth.status === "signedOut" ||
-    (auth.status === "signedIn" && auth.account?.username === null);
+  const { t } = useTranslation();
+  const pages = useLeaderboardPages(fetchPage, initialPeriod);
 
   return (
-    <View style={styles.root}>
-      <Stack.Screen options={{ title: t("expLeaderboard.title") }} />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl {...pullToRefresh} />}
-      >
-        {state.status === "signUp" && offersAccount ? (
-          <RecordCtaCard placement="home" />
-        ) : (
-          <>
-            <View style={styles.chips}>
-              <RankPeriodChips
-                selected={period}
-                onSelect={changePeriod}
-                accessibilityLabel={t("leaderboard.period")}
-                testID="exp-leaderboard-period"
-              />
-            </View>
-            {state.status === "loaded" && state.viewerHidden ? (
-              <ListSection title={t("leaderboard.yourRow")}>
-                <ListRow title={t("leaderboard.hiddenNote")} />
-              </ListSection>
-            ) : state.status === "loaded" && state.viewerEntry ? (
-              <ListSection title={t("leaderboard.yourRow")}>
-                <ExpLeaderboardRow
-                  entry={state.viewerEntry}
-                  selfAvatarUrl={selfAvatarUrl}
-                />
-              </ListSection>
-            ) : null}
-            <ListSection footer={t("expLeaderboard.listNote")}>
-              {listRows(state)}
-            </ListSection>
-            {state.status === "loaded" && hasNextPage(state.last) && (
-              <Button
-                title={t("leaderboard.loadMore")}
-                variant="secondary"
-                disabled={state.more === "loading"}
-                onPress={() => void loadMore()}
-                testID="exp-leaderboard-load-more"
-              />
-            )}
-            <ListSection footer={t("leaderboard.note")}>
-              <ListRow
-                title={t("leaderboard.contact")}
-                accessory="external"
-                onPress={() => openWebPage("/contact", i18n.language)}
-                testID="exp-leaderboard-contact"
-              />
-            </ListSection>
-          </>
-        )}
-      </ScrollView>
-    </View>
+    <RankedList
+      title={t("expLeaderboard.title")}
+      pages={pages}
+      Row={ExpLeaderboardRow}
+      emptyText={t("expLeaderboard.empty")}
+      listNote={t("expLeaderboard.listNote")}
+      testIDPrefix="exp-leaderboard"
+    />
   );
-
-  function listRows(current: LeaderboardListState<ExpLeaderboardEntry>) {
-    if (current.status === "loading") {
-      return Array.from({ length: SKELETON_ROWS }, (_, i) => (
-        <RankedPlayerRowSkeleton key={i} index={i} />
-      ));
-    }
-    if (current.status !== "loaded") {
-      return <ListRow title={t("leaderboard.loadFailed")} />;
-    }
-    const rows = current.rows.map((row) => (
-      <ExpLeaderboardRow
-        key={row.key}
-        entry={row.entry}
-        selfAvatarUrl={selfAvatarUrl}
-      />
-    ));
-    if (rows.length === 0) {
-      rows.push(<ListRow key="empty" title={t("expLeaderboard.empty")} />);
-    }
-    if (current.more === "failed") {
-      rows.push(
-        <ListRow key="more-failed" title={t("leaderboard.loadFailed")} />,
-      );
-    }
-    return rows;
-  }
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.lg,
-  },
-  /** The chip row runs to the screen's edges, past the content's padding. */
-  chips: {
-    marginHorizontal: -spacing.md,
-  },
-});

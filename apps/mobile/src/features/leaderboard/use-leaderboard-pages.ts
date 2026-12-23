@@ -135,5 +135,18 @@ export function useLeaderboardPages<E extends RankedRowEntry>(
     });
   };
 
-  return { period, changePeriod, state, loadFirst, loadMore };
+  return {
+    period,
+    changePeriod,
+    state,
+    loadFirst,
+    loadMore,
+    /** Whether there is a board to read: `false` when `fetchPage` is `null`. */
+    hasBoard: fetchPage !== null,
+  };
 }
+
+/** What {@link useLeaderboardPages} hands to the screen's list. */
+export type LeaderboardPages<E extends RankedRowEntry> = ReturnType<
+  typeof useLeaderboardPages<E>
+>;
