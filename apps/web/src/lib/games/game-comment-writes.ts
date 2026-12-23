@@ -17,6 +17,7 @@
  * Errors are the web's codes; the web returns them as they are and the app's
  * routes map them to HTTP statuses with {@link gameCommentWriteErrorStatus}.
  */
+import { isNonNegativeInteger } from '@blindfold-chess/features/common';
 import { eq } from 'drizzle-orm';
 import 'server-only';
 
@@ -75,8 +76,7 @@ const isUuid = (value: unknown): value is string =>
   typeof value === 'string' && UUID_RE.test(value);
 
 /** A move of the game as a 0-based ply. */
-const isPly = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+const isPly = isNonNegativeInteger;
 
 /**
  * The topic posts' body rule. An empty or oversized body folds into a single

@@ -1,7 +1,7 @@
 import { extractPlainText } from '@/app/admin/articles/_lib/extract-plain-text';
 import type { TiptapJsonContent } from '@/app/admin/articles/_lib/types';
 import { extractYouTubeVideoId } from '@/app/admin/articles/_lib/youtube';
-import { isPlainObject } from '@blindfold-chess/features/common';
+import { isPlainObject, utf8ByteLength } from '@blindfold-chess/features/common';
 
 import { classifyLinkTarget } from '@/lib/content/link-target';
 
@@ -135,10 +135,6 @@ function isValidNode(node: unknown, depth: number, allowedImageUrls: ReadonlySet
     }
   }
   return true;
-}
-
-function utf8ByteLength(text: string): number {
-  return new TextEncoder().encode(text).length;
 }
 
 /** Length in characters (code points), so an emoji counts once, not twice. */

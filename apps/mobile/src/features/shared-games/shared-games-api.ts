@@ -1,3 +1,4 @@
+import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 import {
   PLAYER_RESULTS,
   type PlayerResult,
@@ -106,7 +107,10 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
     // Absent from a server that predates it: null then, as for a game with
     // no moves set up, so the row counts the whole game rather than going
     // missing.
-    setupPlies: isCount(v.setupPlies) && v.setupPlies > 0 ? v.setupPlies : null,
+    setupPlies:
+      isNonNegativeInteger(v.setupPlies) && v.setupPlies > 0
+        ? v.setupPlies
+        : null,
     cleanRate: v.cleanRate,
     openingName: v.openingName,
     likeCount: v.likeCount,
@@ -117,15 +121,13 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
     // Absent from a server that predates comments, and left absent then (and
     // for anything but a count), so the row shows no figure rather than a 0
     // that is not known to be true.
-    ...(isCount(v.commentCount) ? { commentCount: v.commentCount } : {}),
+    ...(isNonNegativeInteger(v.commentCount)
+      ? { commentCount: v.commentCount }
+      : {}),
   };
 }
 
 /** A whole, non-negative number: a count the server sent. */
-function isCount(v: unknown): v is number {
-  return typeof v === "number" && Number.isInteger(v) && v >= 0;
-}
-
 /**
  * A published game with its moves and records, or `null` when the summary's
  * fields or the moves are not of the expected shape. The records stay
