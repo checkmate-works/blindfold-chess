@@ -6,6 +6,7 @@ import { parsePageParam } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
 
 import { authorizeMobileRequest, readBearerToken } from './auth';
+import { listLikedMobileProblems } from './liked';
 import { authorizeMobileMember } from './member-auth';
 import { listOwnMobileProblems } from './own-problems';
 import { mobileError, mobileJson, withMobileErrors } from './response';
@@ -41,17 +42,31 @@ export function problemGet<T extends object>(
 }
 
 /**
- * The `GET` of `puzzles/mine` and `position-memory/mine`
- * (`MobileOwnProblemsPage`, `?page=` 1-based), for a registered member:
- * signed out is 401, suspended 403 `banned`, unregistered 403
- * `profileRequired`.
+ * The `GET` of one of the member's own lists, a page at a time (`?page=`
+ * 1-based), for a registered member: signed out is 401, suspended 403
+ * `banned`, unregistered 403 `profileRequired`.
  */
-export function ownProblemsGet(route: string, kind: PositionKind) {
+function memberProblemsGet(
+  route: string,
+  readPage: (viewerId: string, page: number) => Promise<object>
+) {
   return (request: Request): Promise<NextResponse> =>
     withMobileErrors(route, async () => {
       const auth = await authorizeMobileMember(request);
       if (!auth.ok) return auth.response;
       const page = parsePageParam(new URL(request.url).searchParams.get('page'));
-      return mobileJson(await listOwnMobileProblems(auth.user.id, kind, page));
+      return mobileJson(await readPage(auth.user.id, page));
     });
+}
+
+/** `puzzles/mine` and `position-memory/mine` (`MobileOwnProblemsPage`). */
+export function ownProblemsGet(route: string, kind: PositionKind) {
+  return memberProblemsGet(route, (viewerId, page) => listOwnMobileProblems(viewerId, kind, page));
+}
+
+/** `puzzles/liked` and `position-memory/liked` (`MobileLikedProblemsPage`). */
+export function likedProblemsGet(route: string, kind: PositionKind) {
+  return memberProblemsGet(route, (viewerId, page) =>
+    listLikedMobileProblems(viewerId, kind, page)
+  );
 }

@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useCallback } from "react";
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -12,13 +12,10 @@ import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import {
-  BOARD_THUMB_SIZE,
   BoardThumb,
   Button,
   EXTERNAL_LINK_ICON,
   ListRow,
-  ListSection,
-  SkeletonListSection,
 } from "../../components";
 import { LIST_FOOTNOTE_LINE } from "../../components/Skeleton";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
@@ -26,13 +23,12 @@ import { openWebPage } from "../../lib/web-pages";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import {
   OWN_PROBLEM_ROUTES,
+  fetchOwnProblems,
   type OwnProblem,
   type OwnProblemKind,
 } from "./own-problems-api";
-import { useOwnProblems } from "./use-own-problems";
-
-/** Placeholder rows while the first page loads. */
-const SKELETON_ROWS = 4;
+import { ProblemListSections } from "../problem-list/ProblemListSections";
+import { usePagedProblems } from "../problem-list/use-paged-problems";
 
 /**
  * The problems of one kind the viewer has published (the web's
@@ -53,10 +49,13 @@ export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
   // Keys here: ownProblems.puzzle.{footer,title,empty,emptyMessage,create},
   // ownProblems.memoryPosition.{footer,title,empty,emptyMessage,create}
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const { state, reload, loadMore } = useOwnProblems(kind);
-  const pullToRefresh = usePullToRefresh(reload);
-  const footer = t(`ownProblems.${kind}.footer`);
+  const fetchPage = useCallback(
+    (page: number) => fetchOwnProblems(kind, page),
+    [kind],
+  );
+  const list = usePagedProblems(fetchPage);
+  const { state } = list;
+  const pullToRefresh = usePullToRefresh(list.reload);
   const empty = state.status === "loaded" && state.problems.length === 0;
 
   return (
@@ -64,56 +63,17 @@ export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
       contentContainerStyle={[styles.content, empty && styles.emptyContent]}
       refreshControl={<RefreshControl {...pullToRefresh} />}
     >
-      {state.status === "loading" ? (
-        <SkeletonListSection
-          rows={SKELETON_ROWS}
-          subtitle
-          footnote
-          collection
-          leadingSize={BOARD_THUMB_SIZE}
-          footer={footer}
-        />
-      ) : state.status === "failed" ? (
-        <ListSection>
-          <ListRow
-            title={t("ownProblems.loadFailed")}
-            subtitle={t("ownProblems.tapToRetry")}
-            accessory="none"
-            onPress={() => void reload()}
-            testID="own-problems-failed"
-          />
-        </ListSection>
-      ) : empty ? (
-        <NoProblems kind={kind} />
-      ) : (
-        <>
-          <ListSection footer={state.hasMore ? undefined : footer} collection>
-            {state.problems.map((problem) => (
-              <OwnProblemRow key={problem.id} kind={kind} problem={problem} />
-            ))}
-          </ListSection>
-          {state.hasMore ? (
-            <ListSection footer={footer}>
-              <ListRow
-                title={
-                  state.more === "failed"
-                    ? t("ownProblems.loadMoreFailed")
-                    : t("ownProblems.loadMore")
-                }
-                accessory="none"
-                trailing={
-                  state.more === "loading" ? (
-                    <ActivityIndicator color={colors.mutedForeground} />
-                  ) : undefined
-                }
-                disabled={state.more === "loading"}
-                onPress={() => void loadMore()}
-                testID="own-problems-more"
-              />
-            </ListSection>
-          ) : null}
-        </>
-      )}
+      <ProblemListSections
+        list={list}
+        renderRow={(problem) => (
+          <OwnProblemRow key={problem.id} kind={kind} problem={problem} />
+        )}
+        empty={<NoProblems kind={kind} />}
+        subtitle
+        footnote
+        footer={t(`ownProblems.${kind}.footer`)}
+        testID="own-problems"
+      />
     </ScrollView>
   );
 }

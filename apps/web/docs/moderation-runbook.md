@@ -418,7 +418,9 @@ country and the highest rank reached, and lists the games the member
 published, with the same titles and descriptions as the list of published
 games, under the same rules: only a game whose current title and description
 passed the text check, so the profile adds no kind of content by listing
-them. The profile also has a button with which the viewer follows or
+them. The list of what the player liked, opened from My Page, shows published
+games once more, under the rules of a game's page, and problems only when
+they are featured or the player's own, so it adds no kind of content either. The profile also has a button with which the viewer follows or
 unfollows the member. It shows only the viewer's own choice: the profile
 does not say whom the member follows or who follows them, so the button adds
 no kind of content either. Everything else the app shows is

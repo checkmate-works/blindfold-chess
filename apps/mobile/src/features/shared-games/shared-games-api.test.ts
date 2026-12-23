@@ -24,6 +24,7 @@ import {
   asSharedGameSummary,
   engineDisplayName,
   fetchMemberSharedGames,
+  fetchLikedSharedGamesPage,
   fetchOwnSharedGamesPage,
   fetchSharedGame,
   fetchSharedGamesPage,
@@ -192,6 +193,16 @@ describe("fetchOwnSharedGamesPage", () => {
       fetchOwnSharedGamesPage({ page: 1, locale: "ja" }),
     ).resolves.toEqual({ games: [], page: 1, hasMore: false });
     expect(api).toHaveBeenCalledWith("/games/shared/mine?page=1&locale=ja");
+  });
+});
+
+describe("fetchLikedSharedGamesPage", () => {
+  it("reads the games the viewer liked", async () => {
+    api.mockResolvedValue(json({ games: [summary], page: 1, hasMore: false }));
+    await expect(
+      fetchLikedSharedGamesPage({ page: 1, locale: "ja" }),
+    ).resolves.toEqual({ games: [summary], page: 1, hasMore: false });
+    expect(api).toHaveBeenCalledWith("/games/shared/liked?page=1&locale=ja");
   });
 });
 

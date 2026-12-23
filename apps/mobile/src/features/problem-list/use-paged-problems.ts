@@ -1,18 +1,24 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
-import {
-  fetchOwnProblems,
-  type OwnProblem,
-  type OwnProblemKind,
-} from "./own-problems-api";
+/** One page of a list of problems, 1-based. */
+type ProblemsPage<T> = {
+  readonly problems: readonly T[];
+  readonly page: number;
+  readonly hasMore: boolean;
+};
 
-export type OwnProblemsState =
+/** Reads one page; keep its identity stable, as a new one reads the list again. */
+export type FetchProblemsPage<T> = (
+  page: number,
+) => Promise<ProblemsPage<T> | "failed">;
+
+export type PagedProblemsState<T> =
   | { readonly status: "loading" }
   | { readonly status: "failed" }
   | {
       readonly status: "loaded";
-      readonly problems: readonly OwnProblem[];
+      readonly problems: readonly T[];
       /** The last page read. */
       readonly page: number;
       readonly hasMore: boolean;
@@ -20,17 +26,25 @@ export type OwnProblemsState =
       readonly more: "idle" | "loading" | "failed";
     };
 
-type Loaded = Extract<OwnProblemsState, { status: "loaded" }>;
+type Loaded<T> = Extract<PagedProblemsState<T>, { status: "loaded" }>;
+
+export type PagedProblems<T> = {
+  state: PagedProblemsState<T>;
+  /** Reads the list again, as many pages as it shows. */
+  reload: () => Promise<void>;
+  /** Reads the next page under the list; nothing while one is under way. */
+  loadMore: () => Promise<void>;
+};
 
 /**
  * Reads the page after `loaded` under it. A problem published between two
  * reads moves the later ones a place down, so one already listed is skipped.
  */
-async function readNext(
-  kind: OwnProblemKind,
-  loaded: Loaded | null,
-): Promise<Loaded | "failed"> {
-  const next = await fetchOwnProblems(kind, (loaded?.page ?? 0) + 1);
+async function readNext<T extends { readonly id: string }>(
+  fetchPage: FetchProblemsPage<T>,
+  loaded: Loaded<T> | null,
+): Promise<Loaded<T> | "failed"> {
+  const next = await fetchPage((loaded?.page ?? 0) + 1);
   if (next === "failed") return "failed";
   const before = loaded?.problems ?? [];
   const seen = new Set(before.map((p) => p.id));
@@ -44,26 +58,30 @@ async function readNext(
 }
 
 /**
- * The viewer's own published problems of `kind`: read whenever the screen
- * comes into focus, since they are edited and deleted on the web, and then a
- * page more at a time. A refresh reads as many pages as are shown, so coming
+ * A list of problems of the viewer's: read whenever the screen comes into
+ * focus, since what is in it changes elsewhere (on the web, on a problem's
+ * page), and then a page more at a time. A refresh reads as many pages as are shown, so coming
  * back from a problem deep in the list does not cut it short, and a failed
  * one keeps what is shown.
  *
  * Each read takes a number and only the latest one's answer is used: a
  * "Load more" under way when a refresh starts would otherwise put its page
  * under a list that no longer ends where it began.
+ *
+ * `enabled` false (a list that is not the one shown) asks for nothing and
+ * keeps what was read; turning true reads the list again.
  */
-export function useOwnProblems(kind: OwnProblemKind): {
-  state: OwnProblemsState;
-  reload: () => Promise<void>;
-  loadMore: () => Promise<void>;
-} {
-  const [state, setState] = useState<OwnProblemsState>({ status: "loading" });
+export function usePagedProblems<T extends { readonly id: string }>(
+  fetchPage: FetchProblemsPage<T>,
+  enabled = true,
+): PagedProblems<T> {
+  const [state, setState] = useState<PagedProblemsState<T>>({
+    status: "loading",
+  });
   const latest = useRef(state);
   const reads = useRef(0);
 
-  const show = useCallback((next: OwnProblemsState) => {
+  const show = useCallback((next: PagedProblemsState<T>) => {
     latest.current = next;
     setState(next);
   }, []);
@@ -72,9 +90,9 @@ export function useOwnProblems(kind: OwnProblemKind): {
     const read = ++reads.current;
     const shown = latest.current;
     const pages = shown.status === "loaded" ? shown.page : 1;
-    let fresh: Loaded | null = null;
+    let fresh: Loaded<T> | null = null;
     do {
-      const next: Loaded | "failed" = await readNext(kind, fresh);
+      const next: Loaded<T> | "failed" = await readNext(fetchPage, fresh);
       if (read !== reads.current) return;
       if (next === "failed") {
         show(
@@ -87,7 +105,7 @@ export function useOwnProblems(kind: OwnProblemKind): {
       fresh = next;
     } while (fresh.hasMore && fresh.page < pages);
     show(fresh);
-  }, [kind, show]);
+  }, [fetchPage, show]);
 
   const loadMore = useCallback(async () => {
     const shown = latest.current;
@@ -95,15 +113,15 @@ export function useOwnProblems(kind: OwnProblemKind): {
       return;
     const read = ++reads.current;
     show({ ...shown, more: "loading" });
-    const next = await readNext(kind, shown);
+    const next = await readNext(fetchPage, shown);
     if (read !== reads.current) return;
     show(next === "failed" ? { ...shown, more: "failed" } : next);
-  }, [kind, show]);
+  }, [fetchPage, show]);
 
   useFocusEffect(
     useCallback(() => {
-      void reload();
-    }, [reload]),
+      if (enabled) void reload();
+    }, [enabled, reload]),
   );
 
   return { state, reload, loadMore };

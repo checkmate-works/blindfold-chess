@@ -236,6 +236,7 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="members/[username]/games"
           options={{ title: t("memberProfile.games") }}
         />
+        <Stack.Screen name="liked" options={{ title: t("liked.title") }} />
         <Stack.Screen
           name="blocked-players"
           options={{ title: t("moderation.blockedPlayers.title") }}

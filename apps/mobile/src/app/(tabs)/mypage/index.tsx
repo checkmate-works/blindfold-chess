@@ -61,7 +61,7 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   the dojo tab, as the web mypage leaves it out too) — then the EXP
  *   earned over the last week (`ExpActivitySection`, the web mypage's
  *   "Activity"), what they have published (`PublishedSection`), and rows into
- *   My Records (the web mypage's link of that name), the leaderboards
+ *   what they have liked, My Records (the web mypage's link of that name), the leaderboards
  *   with their own ranks (the web home's "Your Rankings"), and the members
  *   they have blocked.
  * - A guest, or a player who has not chosen a username yet, sees the page
@@ -224,6 +224,14 @@ function MypageBody() {
           <ExpActivitySection />
           <PublishedSection />
           <ListSection>
+            {/* No count: a like made on the web can be on something the app
+                may not show, so a total would not match the list. */}
+            <ListRow
+              leading={<ListIcon ionicon="heart-outline" />}
+              title={t("liked.title")}
+              onPress={() => router.push("/liked")}
+              testID="mypage-liked"
+            />
             <ListRow
               leading={<ListIcon ionicon="trophy-outline" />}
               title={t("records.title")}
@@ -254,7 +262,7 @@ function MypageBody() {
 
 /**
  * What a suspended account sees in place of the activity chart, the
- * published section and the records, ranks and blocked members rows.
+ * published section and the liked, records, ranks and blocked members rows.
  *
  * @description
  * The server refuses a suspended account on every mobile endpoint but
@@ -355,7 +363,7 @@ function GuestPreview() {
 /**
  * The signed-in page's placeholder: the heading card (the avatar's circle,
  * the name, the level bar, the web profile row), the activity panel, the
- * published section, and the records, ranks and blocked members rows.
+ * published section, and the liked, records, ranks and blocked members rows.
  */
 function MypageSkeleton() {
   return (
@@ -363,7 +371,7 @@ function MypageSkeleton() {
       <ProfileHeadingSkeleton />
       <ExpActivitySectionSkeleton />
       <PublishedSectionSkeleton />
-      <SkeletonListSection rows={3} leadingSize={PROFILE_LIST_ICON_SIZE} />
+      <SkeletonListSection rows={4} leadingSize={PROFILE_LIST_ICON_SIZE} />
     </>
   );
 }
