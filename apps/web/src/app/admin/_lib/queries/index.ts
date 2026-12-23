@@ -12,3 +12,4 @@ export {
   type DashboardOverview,
   type BucketTotals,
 } from './dashboard-overview';
+export { getActiveMembers, type ActiveMembersOverview } from './active-members';

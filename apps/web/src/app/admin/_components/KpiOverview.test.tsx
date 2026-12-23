@@ -36,6 +36,7 @@ const metrics: KpiMetric[] = [
     series,
     links: [{ href: '/admin/activity-log?action=like', label: 'Activity Log' }],
     breakdowns: [{ key: 'target', title: 'By target', rows: [] }],
+    detail: <p>Likes on a map</p>,
   },
 ];
 
@@ -84,6 +85,13 @@ describe('KpiOverview', () => {
     expect(screen.queryByRole('link', { name: 'Users' })).toBeNull();
     await vi.waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('kpi')).toBe('likes');
+  });
+
+  it("shows a metric's own section only while the metric is selected", () => {
+    renderOverview();
+    expect(screen.queryByText('Likes on a map')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Likes/ }));
+    expect(screen.getByText('Likes on a map')).toBeInTheDocument();
   });
 
   it('restores the metric the URL names', () => {

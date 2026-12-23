@@ -3,10 +3,12 @@
  *
  * @description
  * What the admin panel opens on, and the daily check on whether the service
- * is growing: one card per KPI (new users, UGC posts, likes, active posters)
- * with its change from the previous period of the same length, the selected
- * KPI day by day against that period with what it is made of, and the all-time
- * totals.
+ * is growing: one card per KPI (daily active members, new users, UGC posts,
+ * likes, active posters) with its change from the previous period of the same
+ * length, the selected KPI day by day against that period with what it is made
+ * of, and the all-time totals. For active members, who finished a practice
+ * while signed in (`getActiveMembers`), that is where they are, on a world map
+ * and by continent and country.
  *
  * Open moderation work is `/admin/moderation`; the notification bell, which is
  * on every admin page, says when there is something new there.
@@ -30,11 +32,17 @@ import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
 
+import { ActiveMembersByLocation } from './_components/ActiveMembersByLocation';
 import { DateRangePicker } from './_components/DateRangePicker';
 import type { KpiBreakdownRow } from './_components/KpiBreakdownList';
 import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
 import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
-import { type BucketTotals, type DashboardMetricKey, getDashboardOverview } from './_lib/queries';
+import {
+  type BucketTotals,
+  type DashboardMetricKey,
+  getActiveMembers,
+  getDashboardOverview,
+} from './_lib/queries';
 import { buildProviderNames } from './users/_lib/provider-filter';
 import { buildPlatformNames } from './users/_lib/signup-platform-label';
 
@@ -43,7 +51,7 @@ const searchParamsCache = createSearchParamsCache({
   to: parseAsString.withDefault(today()),
 });
 
-/** Card order, left to right; the first is the one the chart opens on. */
+/** Card order, left to right, after active members, which the page opens on. */
 const METRIC_ORDER: readonly DashboardMetricKey[] = [
   'newUsers',
   'ugcPosts',
@@ -97,7 +105,10 @@ export default async function AdminDashboardPage({
   const period = { startDate, endDate };
   const previous = previousPeriod(startDate, endDate);
 
-  const overview = await getDashboardOverview(period, previous);
+  const [overview, activeMembers] = await Promise.all([
+    getDashboardOverview(period, previous),
+    getActiveMembers(period, previous),
+  ]);
 
   const { breakdowns } = overview;
   const providerNames = buildProviderNames(t);
@@ -123,11 +134,12 @@ export default async function AdminDashboardPage({
   };
 
   const users = { href: '/admin/users', label: t('users') };
+  const userStats = { href: '/admin/users/stats', label: t('userStats') };
   const activityLog = { href: '/admin/activity-log', label: t('activityLog') };
 
   const details: Record<DashboardMetricKey, Pick<KpiMetric, 'breakdowns' | 'links'>> = {
     newUsers: {
-      links: [users, { href: '/admin/users/stats', label: t('userStats') }],
+      links: [users, userStats],
       breakdowns: [
         {
           key: 'signup-platform',
@@ -195,7 +207,7 @@ export default async function AdminDashboardPage({
     },
   };
 
-  const metrics: KpiMetric[] = METRIC_ORDER.map((key) => {
+  const contentMetrics: KpiMetric[] = METRIC_ORDER.map((key) => {
     const label = t(`dashboardKpi.${key}`);
     return {
       key,
@@ -205,6 +217,25 @@ export default async function AdminDashboardPage({
       ...details[key],
     };
   });
+
+  const metrics: KpiMetric[] = [
+    {
+      key: 'activeMembers',
+      label: t('dashboardKpi.activeMembers'),
+      chartTitle: t('dashboardKpi.dauTitle'),
+      averageSuffix: t('dashboardKpi.averageDau'),
+      series: activeMembers.series,
+      links: [users, userStats],
+      breakdowns: [],
+      detail: (
+        <ActiveMembersByLocation
+          locations={activeMembers.locations}
+          recordsSince={activeMembers.recordsSince}
+        />
+      ),
+    },
+    ...contentMetrics,
+  ];
 
   const allTime = [
     { label: t('dashboardKpi.totalUsers'), value: overview.allTime.users, href: '/admin/users' },
