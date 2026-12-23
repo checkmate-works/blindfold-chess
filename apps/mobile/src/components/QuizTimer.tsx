@@ -42,7 +42,7 @@ export function QuizTimer({
       case "warning":
         return feedbackColors.warning;
       case "normal":
-        return colors.primary;
+        return colors.chart1;
     }
   };
 

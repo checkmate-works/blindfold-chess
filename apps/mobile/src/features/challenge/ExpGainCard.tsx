@@ -82,7 +82,7 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
           <View
             style={[
               styles.fill,
-              { backgroundColor: colors.primary, width: `${percent}%` },
+              { backgroundColor: colors.chart1, width: `${percent}%` },
             ]}
           />
         </View>
@@ -94,10 +94,10 @@ export function ExpGainCard({ exp }: { exp: Exp }) {
         <View
           style={[
             styles.levelUp,
-            { backgroundColor: withAlpha(colors.primary, 0.1) },
+            { backgroundColor: withAlpha(colors.chart1, 0.1) },
           ]}
         >
-          <Text style={[styles.levelUpText, { color: colors.primary }]}>
+          <Text style={[styles.levelUpText, { color: colors.chart1 }]}>
             {t("practiceResult.levelUp")}
           </Text>
         </View>

@@ -18,7 +18,7 @@ import { ExpHelpSheet } from "./ExpHelpSheet";
  * The web mypage's level progress under the avatar and name: "Level 5" and
  * "120 / 300 Exp" on one line, the bar, then the Exp left to the next level.
  *
- * The fill is `primary` on the secondary track, as the web's is and as every
+ * The fill is `chart1` on the secondary track, as the web's is and as every
  * progress bar in the app is (`ProgressBar`, `ExpGainCard`). The digits are tabular so the line keeps its width as the Exp grows.
  *
  * A "?" at the caption's right end opens `ExpHelpSheet`, how Exp is
@@ -56,7 +56,7 @@ export function LevelProgress({ totalExp }: { totalExp: number }) {
             style={[
               styles.fill,
               {
-                backgroundColor: colors.primary,
+                backgroundColor: colors.chart1,
                 width: `${bar.ratio * 100}%`,
               },
             ]}
