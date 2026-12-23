@@ -343,6 +343,8 @@ export const positionEditRequests = pgTable(
       table.proposerId,
       table.createdAt.desc()
     ),
+    // The admin dashboard's active members scan a date range over all proposers.
+    index('idx_position_edit_requests_created_at').on(table.createdAt),
     // One pending suggestion per (position, proposer). The partial
     // predicate lets resolved rows accumulate freely while the single-
     // pending invariant the UI assumes is enforced by the DB; the

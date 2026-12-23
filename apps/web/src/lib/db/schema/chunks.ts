@@ -341,6 +341,8 @@ export const chunkEditRequests = pgTable(
     ),
     // "My submitted requests" view for the proposer.
     index('idx_chunk_edit_requests_proposer_created').on(table.proposerId, table.createdAt.desc()),
+    // The admin dashboard's active members scan a date range over all proposers.
+    index('idx_chunk_edit_requests_created_at').on(table.createdAt),
     // One pending suggestion per (chunk, proposer). The partial
     // predicate `WHERE status = 'pending'` lets resolved rows
     // (accepted / rejected / withdrawn) accumulate freely while the

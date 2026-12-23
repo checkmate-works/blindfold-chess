@@ -428,6 +428,10 @@ export const gameComments = pgTable(
   (table) => [
     index('idx_game_comments_game_ply').on(table.gameId, table.ply),
     index('idx_game_comments_parent').on(table.parentId),
+    // The admin dashboard's active members scan a date range over all games.
+    index('idx_game_comments_created_at')
+      .on(table.createdAt)
+      .where(sql`deleted_at IS NULL`),
     check(
       'game_comments_chk_content_check_verdict',
       sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
