@@ -6,7 +6,8 @@ import { authenticateAndGuard } from '@/lib/auth';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import { saveAiGameResult } from '@/lib/db/save-game-result';
-import { type AiGameResultReport, parseAiGameResultReport } from '@/lib/games/ai-game-result-input';
+import type { AiGameResultReport } from '@/lib/games/ai-game-result-input';
+import { parseAiGameResultReport } from '@/lib/games/ai-game-result-input';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 
