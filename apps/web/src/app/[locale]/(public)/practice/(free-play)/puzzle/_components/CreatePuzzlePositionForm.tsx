@@ -20,6 +20,7 @@ import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal'
 import { DraftRestoredBanner } from '@/app/[locale]/_components/DraftRestoredBanner';
 
 import {
+  ContinueBlockedNotice,
   PendingDraftBanner,
   PositionDraftConflictDialog,
   PositionDraftNotices,
@@ -426,17 +427,7 @@ export function CreatePuzzlePositionForm({
                   {tDrafts('forkSourceUnavailable')}
                 </p>
               )}
-              {/*
-               * Said next to the button that seemed to do nothing. Not while
-               * the conflict dialog is open (it explains itself and holds
-               * focus) and gone once a later save succeeds, when Continue
-               * will work.
-               */}
-              {continueBlockedBySave && sync.conflict === null && sync.status !== 'saved' && (
-                <p role="alert" className="text-sm text-destructive">
-                  {tDrafts('statusError')}
-                </p>
-              )}
+              <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
             </>
           }
         />

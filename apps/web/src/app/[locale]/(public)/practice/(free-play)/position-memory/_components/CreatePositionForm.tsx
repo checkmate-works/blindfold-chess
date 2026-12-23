@@ -16,6 +16,7 @@ import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import {
+  ContinueBlockedNotice,
   PendingDraftBanner,
   PositionDraftConflictDialog,
   PositionDraftNotices,
@@ -336,16 +337,7 @@ export function CreatePositionForm({
             {tDrafts('forkSourceUnavailable')}
           </p>
         )}
-        {/*
-         * Said next to the button that seemed to do nothing. Not while the
-         * conflict dialog is open (it explains itself and holds focus) and
-         * gone once a later save succeeds, when "Continue" will work.
-         */}
-        {continueBlockedBySave && sync.conflict === null && sync.status !== 'saved' && (
-          <p role="alert" className="text-sm text-destructive">
-            {tDrafts('statusError')}
-          </p>
-        )}
+        <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
       </div>
 
       <PositionDraftConflictDialog conflict={sync.conflict} />

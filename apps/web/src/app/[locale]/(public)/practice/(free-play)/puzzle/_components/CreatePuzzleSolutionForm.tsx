@@ -17,6 +17,7 @@ import { flushSync } from 'react-dom';
 import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 
 import {
+  ContinueBlockedNotice,
   PositionDraftConflictDialog,
   PositionDraftSaveBar,
 } from '../../_components/position-draft';
@@ -92,7 +93,6 @@ function positionStepKey(payload: PositionDraftPayload): string {
 export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props = {}) {
   const router = useRouter();
   const t = useTranslations('practice.puzzle.create');
-  const tDrafts = useTranslations('practice.positionDrafts');
   const draftsEnabled = !disableUnsavedGuard;
 
   // The draft id the URL names, read with the slot after mount.
@@ -312,17 +312,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
       draftBar={
         draftsEnabled && (
           <>
-            {/*
-             * Said next to the buttons that seemed to do nothing. Not while
-             * the conflict dialog is open (it explains itself and holds
-             * focus) and gone once a later save succeeds, when Continue
-             * will work.
-             */}
-            {continueBlockedBySave && sync.conflict === null && sync.status !== 'saved' && (
-              <p role="alert" className="text-sm text-destructive">
-                {tDrafts('statusError')}
-              </p>
-            )}
+            <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
             <PositionDraftSaveBar sync={saveBarSync} canSave listHref={DRAFTS_LIST_HREF} />
             <PositionDraftConflictDialog conflict={sync.conflict} />
           </>
