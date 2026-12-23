@@ -33,6 +33,11 @@ describe("generateThemeCSS", () => {
     );
   });
 
+  it("separates a trailing number (chart1 → chart-1)", () => {
+    expect(css).toContain(`--color-chart-1: ${lightColors.chart1};`);
+    expect(css).toContain(`--color-chart-1: ${darkColors.chart1};`);
+  });
+
   describe("board theme variables (--color-board-<theme>-<role>)", () => {
     it("emits lichess theme variables with correct hex values", () => {
       expect(css).toContain(
