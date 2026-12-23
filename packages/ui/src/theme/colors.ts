@@ -103,9 +103,11 @@ export const lightColors = {
   // The exclamation mark in `WarningIcon`'s `warning` triangle: white on
   // light mode's deeper amber, near-black on dark mode's brighter one.
   warningMark: "#ffffff",
-  // The data marks of a chart (a score line, an Exp bar, a heatmap cell).
-  // Its own token rather than `primary`: dark mode's primary is a warm
-  // white, which drew every chart in black and white. What a series is
+  // What shows an amount: a chart's data marks (a score line, an Exp bar, a
+  // heatmap cell), the fill of a progress bar, the ring of a timer. Its own
+  // token rather than `primary`: dark mode's primary is a warm white, which
+  // drew all of them in black and white. Marks of a position or a choice (a
+  // page dot, a selected chip) stay `primary`, with the controls. What a series is
   // compared with (the previous period) stays `mutedForeground`, dashed, as
   // it is context and not a second category. The admin overrides this
   // variable with its own blue.

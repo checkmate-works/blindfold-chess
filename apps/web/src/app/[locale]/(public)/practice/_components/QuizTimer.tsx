@@ -21,13 +21,12 @@ export function QuizTimer({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - (1 - progress));
 
-  // Color based on remaining time (matching mobile theme)
+  // Color based on remaining time
   const getTimerColor = () => {
-    // These hex codes match the mobile app's theme colors
-    // error: #ef4444, warning: #f59e0b, primary: #2563eb
+    // The first two match the mobile app's `feedbackColors` (error, warning)
     if (progress > 0.8) return '#ef4444';
     if (progress > 0.6) return '#f59e0b';
-    return '#2563eb';
+    return 'var(--color-chart-1)';
   };
 
   const color = getTimerColor();
