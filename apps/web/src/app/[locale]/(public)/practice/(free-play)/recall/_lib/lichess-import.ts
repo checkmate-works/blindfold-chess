@@ -7,17 +7,14 @@
  * guards it).
  */
 import type { ActionResult } from '@/lib/action-types';
+import type { LichessFetchError } from '@/lib/games/lichess';
 
 export type ImportLichessGameResult = ActionResult<
   { pgn: string },
   | 'not_lichess_url'
   | 'lichess_unsupported'
-  // Re-asserted by `fetchLichessGamePgn` itself; unreachable here in
-  // practice since `detectAttachmentInput` already validated the ID
-  // shape, but kept in the union so its result type assigns cleanly.
-  | 'invalid_id'
-  | 'not_found'
-  | 'rate_limited'
-  | 'too_large'
-  | 'fetch_failed'
+  // Every error of the fetch, so its result assigns cleanly. `invalid_id` is
+  // among them but unreachable here in practice: `detectAttachmentInput` has
+  // already validated the ID's shape before the fetch re-asserts it.
+  | LichessFetchError
 >;

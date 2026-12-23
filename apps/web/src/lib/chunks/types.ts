@@ -50,3 +50,11 @@ export type ChunkLinkCardItem = {
   suggestedById: string | null;
   suggester: AuthorProfile | null;
 };
+
+/**
+ * Which moment of a chunk's life an announcement is about: `created` when a
+ * draft is submitted (a call for edit requests), `published` when the chunk
+ * reaches its canonical state. The feed row, the followers' notification and
+ * the notification's stored metadata all carry it.
+ */
+export type ChunkLifecycleKind = 'created' | 'published';

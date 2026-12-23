@@ -1,3 +1,4 @@
+import type { ChunkLifecycleKind } from '@/lib/chunks/types';
 import { parsePositionType } from '@/lib/positions/types';
 import type { PositionType } from '@/lib/positions/types';
 
@@ -31,7 +32,7 @@ export function isChunkEditRequestMetadata(m: unknown): m is ChunkEditRequestMet
 export type ChunkLifecycleMetadata = {
   chunkId: string;
   slug: string;
-  kind: 'created' | 'published';
+  kind: ChunkLifecycleKind;
 };
 
 export function isChunkLifecycleMetadata(m: unknown): m is ChunkLifecycleMetadata {

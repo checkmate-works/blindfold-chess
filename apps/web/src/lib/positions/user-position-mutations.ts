@@ -24,7 +24,7 @@ import { insertPositionTags, replacePositionTags } from '@/lib/positions/tag-wri
 import type { PositionType } from '@/lib/positions/types';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
-import type { PositionKind } from './kind';
+import type { PositionKind, PositionKindSlug } from './kind';
 
 /**
  * Shared core for the user-facing `positions` CRUD Server Actions. The
@@ -46,7 +46,7 @@ type PositionKindConfig = {
   /** The `positions.type` discriminator value. */
   type: PositionKind;
   /** URL segment under `/practice` used for revalidation. */
-  urlSegment: 'position-memory' | 'puzzle';
+  urlSegment: PositionKindSlug;
   /**
    * `positions.type` values a `forkedFromId` source may have — mirrors
    * `PUZZLE_FORK_SOURCE_TYPES` / `POSITION_FORK_SOURCE_TYPES` in

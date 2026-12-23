@@ -37,6 +37,7 @@ import type { FinalGameOutcome } from '@blindfold-chess/types';
 
 import type { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
+import type { ChunkLifecycleKind } from '@/lib/chunks/types';
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
 import type { PositionType } from '@/lib/positions/types';
@@ -120,7 +121,7 @@ export type ChunkFeedData = {
    */
   annotations: BoardAnnotations;
   /** Snapshot of the lifecycle event that produced this feed item. */
-  kind: 'created' | 'published';
+  kind: ChunkLifecycleKind;
   createdAt: string; // ISO 8601
   author: SocialAuthorProfile | null;
   likeMeta: LikeMeta;

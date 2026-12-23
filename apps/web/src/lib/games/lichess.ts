@@ -49,12 +49,12 @@ const LICHESS_THROTTLE_TOKENS_PER_MINUTE = 30;
 const LICHESS_THROTTLE_CAPACITY = 30;
 const LICHESS_THROTTLE_COOLDOWN_MS = 60_000;
 
+/** Why a Lichess game's PGN could not be fetched. */
+export type LichessFetchError =
+  'invalid_id' | 'not_found' | 'rate_limited' | 'too_large' | 'fetch_failed';
+
 export type LichessFetchResult =
-  | { ok: true; pgn: string; canonicalUrl: string }
-  | {
-      ok: false;
-      error: 'invalid_id' | 'not_found' | 'rate_limited' | 'too_large' | 'fetch_failed';
-    };
+  { ok: true; pgn: string; canonicalUrl: string } | { ok: false; error: LichessFetchError };
 
 type ThrottleState = {
   tokens: number;

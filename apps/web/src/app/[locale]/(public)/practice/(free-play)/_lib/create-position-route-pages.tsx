@@ -15,7 +15,7 @@ import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref } from '@/lib/pagination';
 import { type PositionDraftSeed, loadPositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import { loadPositionCreateContext } from '@/lib/positions/create-page-context';
-import type { PositionKind } from '@/lib/positions/kind';
+import type { PositionKind, PositionKindSlug } from '@/lib/positions/kind';
 import { getPositionById, getPositionWithProfileById } from '@/lib/positions/queries';
 import { loadAvailableTags, loadPositionTags } from '@/lib/positions/tag-loader';
 import type { PositionTagBundle } from '@/lib/positions/tag-loader';
@@ -61,7 +61,7 @@ import { loadForksPageData } from './load-forks-page-data';
 export interface PositionRouteKind {
   /** URL segment under `/practice`, e.g. `'puzzle'`. Drives canonical paths,
    * breadcrumb hrefs, and the create page's fork-redirect target. */
-  slug: 'puzzle' | 'position-memory';
+  slug: PositionKindSlug;
   /** `next-intl` namespace exposing `list.*`, `forksList.*`, `edit.*`, `create.*`. */
   namespace: string;
   /** `positions` table discriminator passed to the position queries. */
