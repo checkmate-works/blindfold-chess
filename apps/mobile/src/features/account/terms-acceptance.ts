@@ -1,5 +1,6 @@
 import type { MobileTermsAcceptance } from "@blindfold-chess/features/mobile-api";
-import { callMobileApi, failureCodeOf } from "../../auth/api-client";
+import { isRecord } from "../../auth/json-guards";
+import { requestMobileJson } from "../../auth/read-mobile-json";
 
 /**
  * The terms version in force (`GET /terms-acceptance`), which the
@@ -12,13 +13,12 @@ import { callMobileApi, failureCodeOf } from "../../auth/api-client";
 export async function readTermsAcceptance(): Promise<
   MobileTermsAcceptance | { error: string }
 > {
-  const response = await callMobileApi("/terms-acceptance");
-  const error = await failureCodeOf(response);
-  if (error || typeof response === "string")
-    return { error: error ?? "serverError" };
-  const body = await response.json();
-  return typeof body.currentVersion === "string" &&
+  const result = await requestMobileJson("/terms-acceptance");
+  if ("error" in result) return result;
+  const { body } = result;
+  return isRecord(body) &&
+    typeof body.currentVersion === "string" &&
     typeof body.accepted === "boolean"
-    ? body
+    ? { currentVersion: body.currentVersion, accepted: body.accepted }
     : { error: "serverError" };
 }

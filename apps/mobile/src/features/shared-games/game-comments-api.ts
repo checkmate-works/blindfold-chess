@@ -7,7 +7,7 @@ import type {
 
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import {
-  writeMobileJson,
+  requestMobileJson,
   readMobileRecordOrNotFound,
 } from "../../auth/read-mobile-json";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
@@ -152,7 +152,7 @@ export async function createGameComment(
     target.parentId !== undefined
       ? { body: body.trim(), parentId: target.parentId }
       : { body: body.trim(), ply: target.ply };
-  const result = await writeMobileJson(commentsPath(gameId), {
+  const result = await requestMobileJson(commentsPath(gameId), {
     method: "POST",
     body: request,
   });
@@ -177,7 +177,7 @@ export async function editGameComment(
   body: string,
 ): Promise<{ readonly comment: GameComment } | GameCommentFailure> {
   const request: MobileGameCommentEditRequest = { body: body.trim() };
-  const result = await writeMobileJson(commentPath(gameId, comment.id), {
+  const result = await requestMobileJson(commentPath(gameId, comment.id), {
     method: "PATCH",
     body: request,
   });
@@ -205,7 +205,7 @@ export async function deleteGameComment(
   gameId: string,
   commentId: string,
 ): Promise<{ readonly ok: true } | GameCommentFailure> {
-  const result = await writeMobileJson(commentPath(gameId, commentId), {
+  const result = await requestMobileJson(commentPath(gameId, commentId), {
     method: "DELETE",
   });
   return "error" in result ? result : { ok: true };
