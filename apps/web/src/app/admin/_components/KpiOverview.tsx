@@ -1,8 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import type { ReactNode } from 'react';
+
+import Link from 'next/link';
 
 import { CHART_TOOLTIP_ITEM_STYLE, CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
+import { parseAsString, useQueryState } from 'nuqs';
 import {
   CartesianGrid,
   Legend,
@@ -17,6 +20,16 @@ import {
 import type { MetricSeries } from '../_lib/kpi-math';
 import type { DailyCount } from '../_lib/queries';
 import { DeltaBadge } from './DeltaBadge';
+import { KpiBreakdownList, type KpiBreakdownRow } from './KpiBreakdownList';
+
+export type KpiBreakdown = {
+  /** Unique within its metric. */
+  key: string;
+  title: string;
+  /** What the rows do not say themselves, e.g. that they overlap. */
+  note?: string;
+  rows: KpiBreakdownRow[];
+};
 
 export type KpiMetric = {
   key: string;
@@ -27,6 +40,12 @@ export type KpiMetric = {
   /** Follows the daily average instead of the shared suffix, e.g. "avg. DAU". */
   averageSuffix?: string;
   series: MetricSeries;
+  /** What the metric's figure is made of, drawn below its chart. */
+  breakdowns: KpiBreakdown[];
+  /** A section of the metric's own, for what a breakdown's rows cannot show. */
+  detail?: ReactNode;
+  /** Admin pages where what the metric counts is managed. */
+  links: { href: string; label: string }[];
 };
 
 type Props = {
@@ -38,6 +57,8 @@ type Props = {
     previousPeriod: string;
     noComparison: string;
     noData: string;
+    /** Names the selected metric's list of admin pages. */
+    relatedPages: string;
   };
 };
 
@@ -97,15 +118,20 @@ type ChartPoint = {
 
 /**
  * The dashboard's centrepiece: one card per KPI with its change from the
- * previous period, and below them the selected KPI day by day against the
- * previous period.
+ * previous period, and below them the selected KPI: day by day against the
+ * previous period, what it is made of, and links to the admin pages where it
+ * is managed.
  *
- * The cards are the chart's metric switch. One metric at a time is drawn
+ * The cards switch everything below them. The selection is in the URL
+ * (`kpi`), so that coming back from one of those pages finds it unchanged; an
+ * unknown value selects the first metric.
+ *
+ * One metric at a time is drawn
  * because the metrics differ by an order of magnitude (a handful of sign-ups
  * against hundreds of likes): on a shared axis the small one is a flat line.
  */
 export function KpiOverview({ metrics, labels }: Props) {
-  const [selectedKey, setSelectedKey] = useState(metrics[0]?.key);
+  const [selectedKey, setSelectedKey] = useQueryState('kpi', parseAsString);
   const selected = metrics.find((m) => m.key === selectedKey) ?? metrics[0];
   if (!selected) return null;
 
@@ -167,7 +193,22 @@ export function KpiOverview({ metrics, labels }: Props) {
       </div>
 
       <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
-        <h2 className="mb-4 text-base font-semibold">{selected.chartTitle}</h2>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 className="text-base font-semibold">{selected.chartTitle}</h2>
+          {selected.links.length > 0 && (
+            <nav aria-label={labels.relatedPages}>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+                {selected.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="underline underline-offset-4">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
         {data.length === 0 ? (
           <div className="flex h-48 items-center justify-center text-sm text-muted-foreground">
             {labels.noData}
@@ -238,6 +279,33 @@ export function KpiOverview({ metrics, labels }: Props) {
             </LineChart>
           </ResponsiveContainer>
         )}
+      </div>
+
+      {selected.detail}
+
+      <div className="grid grid-cols-1 items-start gap-4 xl:auto-cols-fr xl:grid-flow-col">
+        {selected.breakdowns.map((breakdown) => {
+          const titleId = `kpi-breakdown-${breakdown.key}`;
+          return (
+            <section
+              key={breakdown.key}
+              aria-labelledby={titleId}
+              className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5"
+            >
+              <h2 id={titleId} className="mb-4 text-base font-semibold">
+                {breakdown.title}
+              </h2>
+              <KpiBreakdownList
+                rows={breakdown.rows}
+                noComparisonLabel={labels.noComparison}
+                noDataLabel={labels.noData}
+              />
+              {breakdown.note && (
+                <p className="mt-4 text-xs text-muted-foreground">{breakdown.note}</p>
+              )}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

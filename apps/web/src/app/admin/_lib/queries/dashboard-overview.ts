@@ -1,12 +1,24 @@
+import { utcDateKey } from '@blindfold-chess/features/exp';
 import { and, count, eq, gte, lte, sql } from 'drizzle-orm';
 
 import { db, likes, subscriptions } from '@/lib/db';
 import { listAllAuthUsers } from '@/lib/supabase/list-all-auth-users';
 
+import { fetchSignupPlatformByUser } from '../../users/_lib/queries/population';
+import { getSignupMethod } from '../../users/_lib/queries/signup-methods';
+import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../../users/_lib/signup-method';
 import {
+  SIGNUP_PLATFORM_BUCKETS,
+  type SignupPlatformBucket,
+  signupPlatformBucketOf,
+} from '../../users/_lib/signup-platform-label';
+import {
+  type BucketDay,
   type MetricSeries,
   type PeriodRange,
+  type PeriodTotals,
   type PosterDay,
+  bucketTotals,
   posterSeries,
   seriesFromCounts,
 } from '../kpi-math';
@@ -21,11 +33,8 @@ import {
 
 export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes' | 'activePosters';
 
-export type UgcSourceTotals = {
-  source: UgcSource['name'];
-  total: number;
-  previousTotal: number;
-};
+/** One bucket of a breakdown with its figure for both periods. */
+export type BucketTotals<K extends string = string> = PeriodTotals & { bucket: K };
 
 /**
  * Everything the dashboard's cards, chart and side panels show for one
@@ -35,7 +44,24 @@ export type DashboardOverview = {
   period: PeriodRange;
   previous: PeriodRange;
   metrics: Record<DashboardMetricKey, MetricSeries>;
-  ugcBySource: UgcSourceTotals[];
+  /** What each metric's figure is made of. */
+  breakdowns: {
+    /** New users by where they registered. */
+    signupPlatform: BucketTotals<SignupPlatformBucket>[];
+    /** New users by how they sign in. */
+    signupMethod: BucketTotals<SignupMethod>[];
+    ugcSource: BucketTotals<UgcSource['name']>[];
+    /**
+     * Likes by what was liked, as `likes.target_type` spells it. Only the
+     * kinds liked in either period.
+     */
+    likeTarget: BucketTotals[];
+    /**
+     * Distinct posters of each UGC source. They add up to more than the
+     * active posters: a member who posted to two sources is in both.
+     */
+    posterSource: BucketTotals<UgcSource['name']>[];
+  };
   allTime: {
     users: number;
     ugcPosts: number;
@@ -43,15 +69,17 @@ export type DashboardOverview = {
   };
 };
 
-/** Likes per UTC day. `likes` has no soft delete: a removed like is a deleted row. */
-async function getLikeCountsByDate(start: Date, end: Date): Promise<Map<string, number>> {
+/**
+ * Likes per UTC day and kind of target. `likes` has no soft delete: a removed
+ * like is a deleted row.
+ */
+async function getLikeTargetDays(start: Date, end: Date): Promise<BucketDay<string>[]> {
   const dateExpr = sql<string>`DATE(${likes.createdAt} AT TIME ZONE 'UTC')`;
-  const rows = await db
-    .select({ date: dateExpr.as('date'), count: count() })
+  return db
+    .select({ bucket: likes.targetType, date: dateExpr.as('date'), count: count() })
     .from(likes)
     .where(and(gte(likes.createdAt, start), lte(likes.createdAt, end)))
-    .groupBy(dateExpr);
-  return new Map(rows.map((r) => [r.date, r.count]));
+    .groupBy(likes.targetType, dateExpr);
 }
 
 /**
@@ -94,6 +122,11 @@ async function countActiveSupporters(): Promise<number> {
   return row?.total ?? 0;
 }
 
+/** Total the per-day counts of several buckets into one count per day. */
+function countsByDate(rows: readonly BucketDay<string>[]): Map<string, number> {
+  return sumMaps(rows.map((r) => new Map([[r.date, r.count]])));
+}
+
 function sumMaps(maps: readonly Map<string, number>[]): Map<string, number> {
   const combined = new Map<string, number>();
   for (const map of maps) {
@@ -124,14 +157,14 @@ export async function getDashboardOverview(
   const [
     allUsers,
     postCountsBySource,
-    likeCounts,
+    likeTargetDays,
     posterDaysBySource,
     liveRowsBySource,
     supporters,
   ] = await Promise.all([
     listAllAuthUsers(),
     Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
-    getLikeCountsByDate(start, end),
+    getLikeTargetDays(start, end),
     Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
     Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
     countActiveSupporters(),
@@ -140,10 +173,18 @@ export async function getDashboardOverview(
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
   const previousNewUsers = aggregateByDay(allUsers, (u) => u.created_at, previous);
 
-  const ugcBySource = UGC_SOURCES.map((source, i) => {
-    const series = seriesFromCounts(postCountsBySource[i], period, previous);
-    return { source: source.name, total: series.total, previousTotal: series.previousTotal };
-  });
+  // One entry per user who registered in either period: both signup
+  // breakdowns bucket the same people the New Users card counts.
+  const signups = allUsers
+    .map((user) => ({ user, date: utcDateKey(new Date(user.created_at)) }))
+    .filter(({ date }) => date >= previous.startDate && date <= period.endDate);
+  const platformByUser = await fetchSignupPlatformByUser(signups.map(({ user }) => user.id));
+
+  const totalsBySource = (seriesOf: (sourceIndex: number) => MetricSeries) =>
+    UGC_SOURCES.map((source, i) => {
+      const { total, previousTotal } = seriesOf(i);
+      return { bucket: source.name, total, previousTotal };
+    });
 
   return {
     period,
@@ -157,10 +198,30 @@ export async function getDashboardOverview(
         previousDaily: previousNewUsers.daily,
       },
       ugcPosts: seriesFromCounts(sumMaps(postCountsBySource), period, previous),
-      likes: seriesFromCounts(likeCounts, period, previous),
+      likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
       activePosters: posterSeries(posterDaysBySource.flat(), period, previous),
     },
-    ugcBySource,
+    breakdowns: {
+      signupPlatform: bucketTotals(
+        signups.map(({ user, date }) => ({
+          bucket: signupPlatformBucketOf(platformByUser.get(user.id)),
+          date,
+          count: 1,
+        })),
+        period,
+        previous,
+        SIGNUP_PLATFORM_BUCKETS
+      ),
+      signupMethod: bucketTotals(
+        signups.map(({ user, date }) => ({ bucket: getSignupMethod(user), date, count: 1 })),
+        period,
+        previous,
+        SIGNUP_METHOD_ORDER
+      ),
+      ugcSource: totalsBySource((i) => seriesFromCounts(postCountsBySource[i], period, previous)),
+      likeTarget: bucketTotals(likeTargetDays, period, previous),
+      posterSource: totalsBySource((i) => posterSeries(posterDaysBySource[i], period, previous)),
+    },
     allTime: {
       users: allUsers.length,
       ugcPosts: liveRowsBySource.reduce((total, n) => total + n, 0),

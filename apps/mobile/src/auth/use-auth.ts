@@ -6,6 +6,7 @@ import {
   readAccountSnapshot,
   saveAccountSnapshot,
 } from "./account-snapshot";
+import { reportSessionEvent } from "./session-events";
 import { supabase } from "./supabase-client";
 import { clearServerDojoSnapshot } from "../features/dojo/progress-sync";
 import {
@@ -135,10 +136,29 @@ export function patchAccount(patch: Partial<MobileAccount>): void {
   void saveAccountSnapshot(account);
 }
 
-export async function signOut(): Promise<void> {
+/**
+ * How long a sign-out waits for its report to the activity log. Long enough
+ * for an ordinary round trip; on a dead connection the request itself would
+ * hold the player on the screen for its 15-second timeout.
+ */
+const LOGOUT_REPORT_WAIT_MS = 3_000;
+
+/**
+ * Drops this device's session. `accountGone`: the account has just been
+ * deleted, so there is no session to report a logout with and no member to
+ * record it for.
+ */
+export async function signOut({ accountGone = false } = {}): Promise<void> {
   // First, while the session still authorises the request: this device
   // should stop getting the member's reminders once they have signed out.
   await forgetPushRegistration();
+  if (!accountGone) {
+    // Also while the session is valid: the report is refused without it.
+    await Promise.race([
+      reportSessionEvent("logout"),
+      new Promise((resolve) => setTimeout(resolve, LOGOUT_REPORT_WAIT_MS)),
+    ]);
+  }
   await supabase?.auth.signOut({ scope: "local" });
 }
 

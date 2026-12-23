@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { isValidOrigin } from '@/lib/csrf';
-import { db, userActivityLog } from '@/lib/db';
 import { createClient } from '@/lib/supabase/server';
+import { recordActivityEvent } from '@/lib/users/activity-log';
 
 /**
  * POST /auth/logout
@@ -15,10 +15,10 @@ import { createClient } from '@/lib/supabase/server';
  * Fire-and-forget from the client perspective — a failure here must
  * never prevent the user from signing out.
  *
- * Unlike other activity log call sites that use `logActivityEvent()`
- * (fire-and-forget), this route awaits the DB insert directly.
- * In a Route Handler, returning a Response ends the request lifecycle
- * and any pending Promises may be discarded by the runtime.
+ * The insert is awaited (`recordActivityEvent`, not `logActivityEvent`):
+ * returning a Response ends the request lifecycle and any pending Promises
+ * may be discarded by the runtime. The app's counterpart is
+ * `POST /api/mobile/v1/session-events`.
  */
 export async function POST(request: Request) {
   if (!isValidOrigin(request)) {
@@ -34,17 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
-  try {
-    await db.insert(userActivityLog).values({
-      userId: user.id,
-      action: 'logout',
-      targetType: null,
-      targetId: null,
-      metadata: {},
-    });
-  } catch {
-    // Logging failure must never prevent the logout response.
-  }
+  await recordActivityEvent({ userId: user.id, action: 'logout' });
 
   return NextResponse.json({ ok: true });
 }

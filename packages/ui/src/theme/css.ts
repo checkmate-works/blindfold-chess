@@ -1,7 +1,8 @@
 import { boardThemeColors, darkColors, lightColors } from "./colors";
 
+/** `cardForeground` → `card-foreground`, `chart1` → `chart-1`. */
 function camelToKebab(str: string): string {
-  return str.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  return str.replace(/[A-Z]|\d+/g, (part) => `-${part.toLowerCase()}`);
 }
 
 /**

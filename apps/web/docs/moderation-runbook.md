@@ -32,7 +32,7 @@ put a row there. Email is sent from that inbox and from nowhere else:
   a notification marks it read, except one about a reported target, which
   stays unread until the target is resolved.
 - **The bell counts what is new; the overview counts what is left.** The
-  "Needs a decision" numbers on `/admin`, the page the admin panel opens on
+  "Needs a decision" numbers on `/admin/moderation`
   (open reports, and flagged avatars, bios, posts, games and game comments),
   are the work still outstanding, whether or not anyone has read the
   notification about it.
@@ -596,7 +596,7 @@ avatars and posts passed, were flagged or wait for a verdict, the posts
 backing off after a failure, how long the oldest waiting item has waited,
 and today's usage against each daily cap. An oldest-waiting age that keeps
 growing while usage is under its cap means the cron is not getting through:
-the Sentry warnings below say why. The overview (`/admin`) repeats the
+the Sentry warnings below say why. The overview (`/admin/moderation`) repeats the
 configuration and the oldest-waiting age of both checks. What to do about
 what they flagged is a separate page, the next section.
 
@@ -605,7 +605,7 @@ what they flagged is a separate page, the next section.
 `/admin/flagged-content` (Flagged content in the admin sidebar) lists what is
 flagged now, one tab per kind: avatars, bios, posts, games and game comments.
 Each row shows the content itself, what it was flagged for, its author and
-its public page. The "Flagged ..." rows on `/admin`, the flagged numbers on
+its public page. The "Flagged ..." rows on `/admin/moderation`, the flagged numbers on
 `/admin/content-checks` and the notifications about flagged content all lead
 to its tabs. None of this is a report: it has no deadline, and flagged
 content stays on the web and out of the app until someone decides.

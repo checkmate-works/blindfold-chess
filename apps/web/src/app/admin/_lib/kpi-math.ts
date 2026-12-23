@@ -6,10 +6,11 @@ import { type DailyCount, fillDateRange } from './queries/aggregate-by-day';
 
 export type PeriodRange = { startDate: string; endDate: string };
 
+/** A figure for the selected period and for the period before it. */
+export type PeriodTotals = { total: number; previousTotal: number };
+
 /** One metric over the selected period and over the period before it. */
-export type MetricSeries = {
-  total: number;
-  previousTotal: number;
+export type MetricSeries = PeriodTotals & {
   /** Mean of the selected period's daily values. */
   avgPerDay: number;
   daily: DailyCount[];
@@ -68,6 +69,41 @@ export function seriesFromCounts(
     daily,
     previousDaily,
   };
+}
+
+/** `count` occurrences of one bucket on one UTC day (`YYYY-MM-DD`). */
+export type BucketDay<K extends string> = { bucket: K; date: string; count: number };
+
+/**
+ * Per-bucket totals of both periods, for a metric's breakdown. `buckets`
+ * lists the ones to report even when nothing fell into them; other buckets
+ * follow when they have a row in either period.
+ */
+export function bucketTotals<K extends string>(
+  rows: readonly BucketDay<K>[],
+  period: PeriodRange,
+  previous: PeriodRange,
+  buckets: readonly K[] = []
+): (PeriodTotals & { bucket: K })[] {
+  const totals = new Map<K, PeriodTotals>(
+    buckets.map((bucket) => [bucket, { total: 0, previousTotal: 0 }])
+  );
+  // `YYYY-MM-DD` keys order the same as the dates they name.
+  const within = (date: string, range: PeriodRange) =>
+    date >= range.startDate && date <= range.endDate;
+
+  for (const { bucket, date, count } of rows) {
+    const inPeriod = within(date, period);
+    if (!inPeriod && !within(date, previous)) continue;
+    const entry = totals.get(bucket) ?? { total: 0, previousTotal: 0 };
+    totals.set(
+      bucket,
+      inPeriod
+        ? { ...entry, total: entry.total + count }
+        : { ...entry, previousTotal: entry.previousTotal + count }
+    );
+  }
+  return [...totals].map(([bucket, entry]) => ({ bucket, ...entry }));
 }
 
 /** A member who posted on a day; one row per (day, member), in any order. */

@@ -394,7 +394,7 @@ function Bar({
     day.exp > 0 && max > 0
       ? Math.max(BAR_FLOOR, Math.round((day.exp / max) * CHART_HEIGHT))
       : BAR_FLOOR;
-  const fill = day.exp === 0 || dimmed ? colors.muted : colors.primary;
+  const fill = day.exp === 0 || dimmed ? colors.muted : colors.chart1;
 
   return (
     <Pressable
