@@ -24,6 +24,8 @@ export type KpiMetric = {
   label: string;
   /** Chart heading for this metric, e.g. "New Users per day". */
   chartTitle: string;
+  /** Follows the daily average instead of the shared suffix, e.g. "avg. DAU". */
+  averageSuffix?: string;
   series: MetricSeries;
 };
 
@@ -121,7 +123,7 @@ export function KpiOverview({ metrics, labels }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
         {metrics.map((metric) => {
           const isSelected = metric.key === selected.key;
           // The selected card is outlined in the chart's blue rather than the
@@ -155,7 +157,7 @@ export function KpiOverview({ metrics, labels }: Props) {
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
                   })}{' '}
-                  {labels.perDaySuffix}
+                  {metric.averageSuffix ?? labels.perDaySuffix}
                 </span>
               </div>
               <Sparkline daily={metric.series.daily} />
