@@ -43,8 +43,9 @@ async function send(
       headers: {
         Accept: "application/json",
         // Which app this is, for what the server records per platform: where
-        // a member registered (signup_platforms) and where a challenge was
-        // started (challenge_attempts.platform). Other routes ignore it.
+        // a member registered (signup_platforms), where a challenge was
+        // started (challenge_attempts.platform) and where an activity log
+        // entry came from (user_activity_log.metadata).
         "X-App-Platform": Platform.OS,
         // The day a result save counts as a practice day, and the "today"
         // the streak is counted to, are read on the server in this zone.
