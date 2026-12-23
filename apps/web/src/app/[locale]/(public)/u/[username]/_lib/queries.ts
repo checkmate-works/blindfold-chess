@@ -7,6 +7,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { getOptionalUser } from '@/lib/auth';
 import { profileCacheTag } from '@/lib/cache-tags';
 import { AUTHOR_PROFILE_COLUMNS, db, isPresentableProfile, profiles } from '@/lib/db';
+import { isLiveProfile } from '@/lib/db/profile-select';
 
 /**
  * The public profile row, behind the Data Cache under a per-username tag.
@@ -73,13 +74,7 @@ const loadProfileByUsername = (username: string) =>
           profileVisibility: profiles.profileVisibility,
         })
         .from(profiles)
-        .where(
-          and(
-            eq(profiles.username, username),
-            isNull(profiles.deletedAt),
-            isNull(profiles.bannedAt)
-          )
-        )
+        .where(and(eq(profiles.username, username), isLiveProfile()))
         .limit(1);
 
       return profile ?? null;
@@ -125,9 +120,7 @@ export async function findLiveProfileIdByUsername(username: string): Promise<str
   const [target] = await db
     .select({ id: profiles.id })
     .from(profiles)
-    .where(
-      and(eq(profiles.username, username), isNull(profiles.deletedAt), isNull(profiles.bannedAt))
-    )
+    .where(and(eq(profiles.username, username), isLiveProfile()))
     .limit(1);
   return target?.id ?? null;
 }

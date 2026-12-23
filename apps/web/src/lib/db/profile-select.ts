@@ -36,6 +36,18 @@ export const SOCIAL_AUTHOR_COLUMNS = {
 } as const;
 
 /**
+ * The account is in use: neither soft-deleted nor banned. These are the
+ * members whose profile page exists, who can be followed or blocked by name
+ * and who are sent an announcement.
+ *
+ * It says nothing about the member's own visibility setting; a query that
+ * shows people to others also needs {@link isPresentableProfile}.
+ */
+export function isLiveProfile(): SQL {
+  return and(isNull(profiles.deletedAt), isNull(profiles.bannedAt)) as SQL;
+}
+
+/**
  * The profile is one whose identity may be shown to others: not soft-deleted
  * and set to `public` (`ProfileVisibility` in `@/lib/users/profile-visibility`
  * says what the other values hide and why the test ignores the viewer).
