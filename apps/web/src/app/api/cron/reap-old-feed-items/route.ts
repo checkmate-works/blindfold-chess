@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 import {
   reapOldMemberJoinedFeedItems,
   reapOldRankUpdateFeedItems,
@@ -19,7 +19,7 @@ import {
  *
  * @design Auth via `CRON_SECRET` (timing-safe compare)
  *
- * `requireCronAuth` does a `crypto.timingSafeEqual` compare so a remote
+ * `runCronJob` does a `crypto.timingSafeEqual` compare so a remote
  * attacker cannot use timing sidechannels to brute-force the secret one
  * byte at a time, and returns 500 (not 401) when `CRON_SECRET` is unset
  * so a misconfig is loud rather than silently authenticating a request
@@ -34,10 +34,7 @@ import {
  * read time, but the reaper itself does not branch on timezone.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Feed-item reaper', async () => {
+  return runCronJob(request, 'Feed-item reaper', async () => {
     // Sequential, with budgets that sum under the 60s Hobby timeout. Arrival
     // announcements are one per sign-up, so their share is small.
     const report = await reapOldRankUpdateFeedItems({ budgetMs: 35_000 });
