@@ -14,6 +14,7 @@ import {
   type AnnouncementPage,
 } from "../../features/announcements/announcements-api";
 import { spacing } from "../../theme";
+import { appendUnlisted } from "../../lib/append-unlisted";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads: about a screenful. */
@@ -47,12 +48,8 @@ export default function AnnouncementList() {
     setLoadingMore(false);
     // A failed page leaves the list as it is; the row stays to try again.
     if (next === "failed") return;
-    const seen = new Set(current.items.map((item) => item.slug));
     setList({
-      items: [
-        ...current.items,
-        ...next.items.filter((item) => !seen.has(item.slug)),
-      ],
+      items: appendUnlisted(current.items, next.items, (item) => item.slug),
       page: next.page,
       totalPages: next.totalPages,
     });

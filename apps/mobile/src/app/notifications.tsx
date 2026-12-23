@@ -25,6 +25,7 @@ import {
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../theme";
+import { appendUnlisted } from "../lib/append-unlisted";
 import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads: about a screenful. */
@@ -94,13 +95,9 @@ export default function NotificationsScreen() {
     setLoadingMore(false);
     // A failed page leaves the list as it is; the row stays to try again.
     if (next === "failed") return;
-    const seen = new Set(current.items.map((item) => item.id));
     setList({
       ...next,
-      items: [
-        ...current.items,
-        ...next.items.filter((item) => !seen.has(item.id)),
-      ],
+      items: appendUnlisted(current.items, next.items, (item) => item.id),
     });
   };
 

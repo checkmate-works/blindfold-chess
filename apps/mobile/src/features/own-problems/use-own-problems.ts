@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
+import { appendUnlisted } from "../../lib/append-unlisted";
 import {
   fetchOwnProblems,
   type OwnProblem,
@@ -32,11 +33,13 @@ async function readNext(
 ): Promise<Loaded | "failed"> {
   const next = await fetchOwnProblems(kind, (loaded?.page ?? 0) + 1);
   if (next === "failed") return "failed";
-  const before = loaded?.problems ?? [];
-  const seen = new Set(before.map((p) => p.id));
   return {
     status: "loaded",
-    problems: [...before, ...next.problems.filter((p) => !seen.has(p.id))],
+    problems: appendUnlisted(
+      loaded?.problems ?? [],
+      next.problems,
+      (p) => p.id,
+    ),
     page: next.page,
     hasMore: next.hasMore,
     more: "idle",
