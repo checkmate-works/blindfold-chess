@@ -69,8 +69,13 @@ export function useAiMoveOrchestration({
       const maxRetries = 10;
       const retryDelay = 200; // ms
 
-      let aiMove: AlgebraicNotation | null = null;
-      let lastError: AiMoveError | null = null;
+      // The last attempt's Result is kept whole instead of being unpacked into
+      // a `let aiMove: AlgebraicNotation | null`. AlgebraicNotation expands to
+      // a union of over 100,000 string literals, and narrowing a variable of
+      // that type across this loop took the type checker about 150 seconds,
+      // nearly all of web's typecheck. Narrowing the Result only has to tell
+      // its two variants and null apart.
+      let outcome: Result<AlgebraicNotation, AiMoveError> | null = null;
 
       for (let attempt = 0; attempt < maxRetries; attempt++) {
         if (isCancelled) {
@@ -87,13 +92,8 @@ export function useAiMoveOrchestration({
           result = err({ kind: 'move-generation-failed', cause });
         }
 
-        if (result.ok) {
-          aiMove = result.value;
-          lastError = null;
-          break;
-        }
-
-        lastError = result.error;
+        outcome = result;
+        if (result.ok) break;
         // A busy engine (StrictMode double-invocation, previous request
         // still in flight) is the one transient kind worth waiting out;
         // every other failure is final for this round.
@@ -109,10 +109,10 @@ export function useAiMoveOrchestration({
         return;
       }
 
-      if (aiMove) {
-        onAiMoveSuccess(aiMove);
-      } else if (lastError) {
-        console.error('Failed to get AI move:', lastError);
+      if (outcome?.ok) {
+        onAiMoveSuccess(outcome.value);
+      } else if (outcome) {
+        console.error('Failed to get AI move:', outcome.error);
         onAiMoveError();
       }
 
