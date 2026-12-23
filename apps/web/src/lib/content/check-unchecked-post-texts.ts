@@ -62,10 +62,11 @@
  * Sentry warning `text-check-cron-failed` (counts only), so a queue that has
  * stopped draining is noticed.
  */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
+import { postCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
   TEXT_CHECK_MAX_CONSECUTIVE_FAILURES,
@@ -131,7 +132,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
     .from(topicPosts)
     .where(
       and(
-        isNull(topicPosts.deletedAt),
+        postCheckPopulation(),
         sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${topicPostContentHashSql()}`,
         textCheckRetryDueSql(topicPosts.contentCheckFailedAt)
       )

@@ -34,10 +34,11 @@
  * profile's `updated_at` as an edit; the avatar check's cron moves it the
  * same way.
  */
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
+import { bioCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
@@ -57,9 +58,7 @@ export async function checkUncheckedBios(): Promise<TextCheckQueueReport> {
     .from(profiles)
     .where(
       and(
-        isNotNull(profiles.bio),
-        isNull(profiles.deletedAt),
-        isNull(profiles.bannedAt),
+        bioCheckPopulation(),
         sql`${profiles.bioCheckHash} IS DISTINCT FROM ${profileBioHashSql()}`,
         textCheckRetryDueSql(profiles.bioCheckFailedAt)
       )

@@ -31,12 +31,13 @@
  * draining is noticed.
  */
 import * as Sentry from '@sentry/nextjs';
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 import sharp from 'sharp';
 
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { expireLeaderboards } from '@/lib/cache-expire';
+import { avatarCheckPopulation } from '@/lib/content/check-population';
 import { db, profiles } from '@/lib/db';
 import { SHARP_DECODE_OPTIONS } from '@/lib/images/sharp-options';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -91,8 +92,7 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
     .from(profiles)
     .where(
       and(
-        isNotNull(profiles.avatarUrl),
-        isNull(profiles.deletedAt),
+        avatarCheckPopulation(),
         sql`${profiles.avatarCheckUrl} IS DISTINCT FROM ${profiles.avatarUrl}`
       )
     )

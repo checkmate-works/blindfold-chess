@@ -52,10 +52,11 @@
  * attached to a text that replaced the one judged. Neither UPDATE touches
  * any other column of `games`.
  */
-import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
+import { type SQL, and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { notifyAdmins } from '@/lib/admin-notifications/notify';
+import { gameCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
@@ -64,7 +65,6 @@ import {
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
-import { publiclyVisible } from '@/lib/db/games-visibility';
 import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedGameTextsReport = TextCheckQueueReport;
@@ -107,8 +107,7 @@ function uncheckedGames(only?: SQL) {
     .from(games)
     .where(
       and(
-        publiclyVisible(),
-        isNotNull(games.authorId),
+        gameCheckPopulation(),
         sql`${games.contentCheckHash} IS DISTINCT FROM ${gameTextHashSql()}`,
         textCheckRetryDueSql(games.contentCheckFailedAt),
         only

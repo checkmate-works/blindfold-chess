@@ -13,9 +13,14 @@
  * drops when the queue drains.
  */
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import 'server-only';
 
+import {
+  avatarCheckPopulation,
+  bioCheckPopulation,
+  postCheckPopulation,
+} from '@/lib/content/check-population';
 import { textCheckBackingOffSql, textCheckRetryDueSql } from '@/lib/content/text-check-queue';
 import {
   db,
@@ -119,7 +124,7 @@ export async function getAvatarCheckStatus(): Promise<AvatarCheckStatus> {
           ),
       })
       .from(profiles)
-      .where(and(isNotNull(profiles.avatarUrl), isNull(profiles.deletedAt))),
+      .where(avatarCheckPopulation()),
     countActionEventsInWindow(RATE_LIMITS.checkAvatar),
   ]);
 
@@ -168,7 +173,7 @@ export async function getPostTextCheckStatus(now: Date = new Date()): Promise<Po
           ),
       })
       .from(topicPosts)
-      .where(isNull(topicPosts.deletedAt)),
+      .where(postCheckPopulation()),
     db.select().from(textCheckUsage).where(eq(textCheckUsage.day, day)),
   ]);
 
@@ -213,7 +218,7 @@ export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
       backingOff: sql<number>`count(*) filter (where ${waiting} and ${backingOff})`.mapWith(Number),
     })
     .from(profiles)
-    .where(and(isNotNull(profiles.bio), isNull(profiles.deletedAt), isNull(profiles.bannedAt)));
+    .where(bioCheckPopulation());
 
   return {
     passed: row?.passed ?? 0,
