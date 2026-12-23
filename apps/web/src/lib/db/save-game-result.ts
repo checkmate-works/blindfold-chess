@@ -27,9 +27,10 @@ import type { GameWinEvidence } from '@blindfold-chess/features/dojo-journey';
 import { gameWinStepKeys } from '@blindfold-chess/features/dojo-journey';
 import type { ExpInfo, GameExpEngine, GameExpOutcome } from '@blindfold-chess/features/exp';
 
+import { insertStepCompletions } from '@/lib/dojo/step-completions';
+
 import { db } from './index';
 import { grantGameExp } from './save-exp';
-import { dojoStepCompletions } from './schema';
 
 export type AiGameResultInput = {
   userId: string;
@@ -90,12 +91,7 @@ export async function saveAiGameResult(input: AiGameResultInput): Promise<AiGame
       activityTimeZone,
     });
 
-    if (stepKeys.length > 0) {
-      await tx
-        .insert(dojoStepCompletions)
-        .values(stepKeys.map((stepKey) => ({ userId, stepKey })))
-        .onConflictDoNothing({ target: [dojoStepCompletions.userId, dojoStepCompletions.stepKey] });
-    }
+    await insertStepCompletions(userId, stepKeys, tx);
 
     return { exp, recordedGameWin: stepKeys.length > 0 };
   });
