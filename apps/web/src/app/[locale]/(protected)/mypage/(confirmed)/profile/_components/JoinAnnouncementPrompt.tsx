@@ -1,18 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-
-import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import { MEMBER_JOINED_RETENTION_DAYS } from '@/lib/feed-items/member-joined';
 import type { SocialAuthorProfile } from '@/lib/users/author-profile';
 
 import { MemberJoinedCardPreview } from '@/app/[locale]/(public)/(home)/_components/MemberJoinedCard';
 import { Modal } from '@/app/[locale]/_components/Modal';
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
-import { decideJoinAnnouncement } from '../../onboarding/_actions/decideJoinAnnouncement';
+import {
+  JoinAnnouncementButtons,
+  JoinAnnouncementNotes,
+  useJoinAnnouncementDecision,
+} from '../../onboarding/_components/JoinAnnouncementChoice';
 
 type Props = {
   isOpen: boolean;
@@ -45,26 +45,10 @@ export function JoinAnnouncementPrompt({ isOpen, onClose, onAnswered, locale, me
   const t = useTranslations('onboardingWizard.joinAnnouncement');
   const tSquares = useTranslations('topics.squares');
   const { showToast } = useToast();
-  const [pending, setPending] = useState<boolean | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const decide = async (announce: boolean) => {
-    setPending(announce);
-    setError(null);
-    const result = await decideJoinAnnouncement({ announce });
-    setPending(null);
-    if ('error' in result) {
-      setError(t('error'));
-      return;
-    }
-    // What is on record, not the button pressed: another tab may have
-    // answered first.
-    const announced = result.outcome === 'announced';
+  const { pending, isBusy, error, decide } = useJoinAnnouncementDecision((announced) => {
     showToast(announced ? t('postedMessage') : t('declinedMessage'), 'success');
     onAnswered(announced);
-  };
-
-  const isBusy = pending !== null;
+  });
 
   return (
     <Modal
@@ -81,37 +65,9 @@ export function JoinAnnouncementPrompt({ isOpen, onClose, onAnswered, locale, me
           justNowLabel={tSquares('justNow')}
         />
 
-        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-          <li>{t('retentionNote', { days: MEMBER_JOINED_RETENTION_DAYS })}</li>
-          <li>{t('deleteNote')}</li>
-        </ul>
+        <JoinAnnouncementNotes error={error} />
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
-
-        <div className="space-y-3">
-          <Button
-            type="button"
-            variant="primary"
-            size="lg"
-            fullWidth
-            onClick={() => decide(true)}
-            loading={pending === true}
-            disabled={isBusy}
-          >
-            {t('post')}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="lg"
-            fullWidth
-            onClick={() => decide(false)}
-            loading={pending === false}
-            disabled={isBusy}
-          >
-            {t('decline')}
-          </Button>
-        </div>
+        <JoinAnnouncementButtons pending={pending} isBusy={isBusy} decide={decide} />
       </div>
     </Modal>
   );
