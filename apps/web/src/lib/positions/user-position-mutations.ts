@@ -149,9 +149,41 @@ export type CreatePositionEntryData = {
   fen: string;
   title: string;
   description?: string | null;
+  /**
+   * Theme tags to attach: ids of glossary terms with `is_theme = true`.
+   * Checked against the database before the insert transaction begins, so a
+   * bad id rejects the whole create up front and not partway in.
+   */
   themeIds?: string[];
+  /** Chunk tags to attach: ids of chunks that are not soft-deleted. */
   chunkIds?: string[];
+  /**
+   * When forking, the id of the source row. Checked against the database
+   * before the insert begins: it must exist, be of a type this kind may fork
+   * from, not be soft-deleted, not be owned by the current user, and not
+   * have `forks_disabled_at` set.
+   */
   forkedFromId?: string | null;
+};
+
+/** The fields of an existing `positions` row an edit supplies. */
+export type UpdatePositionEntryData = {
+  id: string;
+  fen: string;
+  title: string;
+  description?: string | null;
+  /**
+   * When provided (even as `[]`), replaces the position's theme tags; the
+   * ids must be glossary terms with `is_theme = true`. Omit to leave the
+   * existing tags untouched.
+   */
+  themeIds?: string[];
+  /**
+   * When provided (even as `[]`), replaces the position's chunk tags; the
+   * ids must be chunks that are not soft-deleted. Omit to leave the existing
+   * tags untouched.
+   */
+  chunkIds?: string[];
 };
 
 /**
@@ -350,14 +382,7 @@ export type ExtraRevisionChanges = Record<string, { from: unknown; to: unknown }
 export async function updatePositionEntry(params: {
   kind: PositionKind;
   rateLimit: RateLimitRule;
-  data: {
-    id: string;
-    fen: string;
-    title: string;
-    description?: string | null;
-    themeIds?: string[];
-    chunkIds?: string[];
-  };
+  data: UpdatePositionEntryData;
   /** Returns an error key, or `null` when the input is valid. */
   validate: (userId: string) => string | null;
   /**
