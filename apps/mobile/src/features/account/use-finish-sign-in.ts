@@ -1,10 +1,12 @@
 import { useCallback } from "react";
 import { useNavigation } from "expo-router";
 
+import { reportSessionEvent } from "../../auth/session-events";
 import { refreshAccount } from "../../auth/use-auth";
 
 /**
- * What every way of signing in does once Supabase has a session: reload the
+ * What every way of signing in does once Supabase has a session: report
+ * the login for the activity log (without waiting for it), reload the
  * account, then send an account that has no username yet (a first sign-in,
  * the web's 仮登録) on to choose one — the web's 本登録 — and otherwise close
  * the `(account)` modal. Called from a screen inside that modal.
@@ -12,6 +14,7 @@ import { refreshAccount } from "../../auth/use-auth";
 export function useFinishSignIn(): () => Promise<void> {
   const navigation = useNavigation();
   return useCallback(async () => {
+    void reportSessionEvent("login");
     const account = await refreshAccount();
     if (account && account.username === null) {
       // Username setup becomes the modal's only screen, so it gets the ×

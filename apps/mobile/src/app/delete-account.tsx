@@ -95,7 +95,7 @@ export default function DeleteAccountScreen() {
       // stored session is dropped as on success, and the notice says the
       // account is probably gone.
       await clearPushRegistration();
-      await signOut();
+      await signOut({ accountGone: true });
       postScreenNotice({ kind: "accountSignedOut" });
       leave();
       return;
@@ -108,7 +108,7 @@ export default function DeleteAccountScreen() {
     }
     // The server has removed this account and its push registrations.
     await clearPushRegistration();
-    await signOut();
+    await signOut({ accountGone: true });
     postScreenNotice({ kind: "accountDeleted" });
     leave();
   };

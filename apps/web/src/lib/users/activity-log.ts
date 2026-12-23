@@ -2,6 +2,7 @@ import 'server-only';
 
 import { db, userActivityLog } from '../db';
 import { captureError } from '../sentry/capture-error';
+import { ACTIVITY_PLATFORM_KEY, currentActivityPlatform } from './activity-platform';
 
 type ActivityEvent = {
   userId: string;
@@ -12,23 +13,39 @@ type ActivityEvent = {
 };
 
 /**
- * Record a user activity event. Fire-and-forget — a failed insert never
- * breaks the main action, but it is still reported via {@link captureError}.
+ * Record a user activity event, with the platform the current request came
+ * from (`activity-platform.ts`), and resolve once it is written. Never
+ * rejects: a failed insert is reported via {@link captureError} instead.
  * This table is the only source of the admin Activity Log, so a failure that
  * is dropped silently (a schema drift or an RLS change on
  * `user_activity_log`) would empty that page with nothing alerting anyone.
+ *
+ * For a route whose whole purpose is the entry: returning a Response ends
+ * the request, and the runtime may discard an insert still pending then.
+ * Everything else uses {@link logActivityEvent}.
  */
-export function logActivityEvent(event: ActivityEvent): void {
-  db.insert(userActivityLog)
-    .values({
+export async function recordActivityEvent(event: ActivityEvent): Promise<void> {
+  try {
+    const platform = await currentActivityPlatform();
+    await db.insert(userActivityLog).values({
       userId: event.userId,
       action: event.action,
       targetType: event.targetType ?? null,
       targetId: event.targetId ?? null,
-      metadata: event.metadata ?? {},
-    })
-    .then(() => {})
-    .catch((error: unknown) => {
-      captureError(error, `[logActivityEvent] failed to record ${event.action}`);
+      metadata: {
+        ...event.metadata,
+        ...(platform ? { [ACTIVITY_PLATFORM_KEY]: platform } : {}),
+      },
     });
+  } catch (error) {
+    captureError(error, `[logActivityEvent] failed to record ${event.action}`);
+  }
+}
+
+/**
+ * {@link recordActivityEvent} without waiting for it: fire-and-forget, so
+ * the log neither delays nor breaks the main action.
+ */
+export function logActivityEvent(event: ActivityEvent): void {
+  void recordActivityEvent(event);
 }

@@ -28,12 +28,16 @@ vi.mock("../../auth/use-auth", () => ({
   refreshAccount: () => Promise.resolve(account),
 }));
 
+const reportSessionEvent = vi.hoisted(() => vi.fn());
+vi.mock("../../auth/session-events", () => ({ reportSessionEvent }));
+
 import { useFinishSignIn } from "./use-finish-sign-in";
 
 describe("useFinishSignIn", () => {
   beforeEach(() => {
     reset.mockClear();
     goBack.mockClear();
+    reportSessionEvent.mockReset();
   });
 
   // Expo Router ignores a RESET whose payload is not a complete state, which
@@ -58,5 +62,15 @@ describe("useFinishSignIn", () => {
 
     expect(goBack).toHaveBeenCalled();
     expect(reset).not.toHaveBeenCalled();
+  });
+
+  it("reports one login, and does not wait for the report", async () => {
+    account = { username: "knight" };
+    reportSessionEvent.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(() => useFinishSignIn());
+    await result.current();
+
+    expect(reportSessionEvent.mock.calls).toEqual([["login"]]);
+    expect(goBack).toHaveBeenCalled();
   });
 });

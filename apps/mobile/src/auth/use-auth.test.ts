@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   fetchAccount: vi.fn(),
   unregisterPushToken: vi.fn(),
   signOut: vi.fn(),
+  reportSessionEvent: vi.fn(),
   listener: undefined as Listener | undefined,
 }));
 
@@ -27,6 +28,10 @@ vi.mock("./supabase-client", () => ({
       signOut: mocks.signOut,
     },
   },
+}));
+
+vi.mock("./session-events", () => ({
+  reportSessionEvent: mocks.reportSessionEvent,
 }));
 
 vi.mock("../features/streak/streak-api", () => ({
@@ -306,5 +311,48 @@ describe("signOut notification cleanup", () => {
     await signOut();
     expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(await readPushRegistration()).toBeUndefined();
+  });
+});
+
+describe("signOut logout report", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mocks.signOut.mockReset();
+    mocks.reportSessionEvent.mockReset();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reports the logout before dropping the session it needs", async () => {
+    const { signOut } = await loadModule();
+    const report = deferred<void>();
+    mocks.reportSessionEvent.mockReturnValue(report.promise);
+
+    const done = signOut();
+    await vi.waitFor(() =>
+      expect(mocks.reportSessionEvent).toHaveBeenCalledWith("logout"),
+    );
+    expect(mocks.signOut).not.toHaveBeenCalled();
+    report.resolve();
+    await done;
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("signs out anyway when the report gets no answer", async () => {
+    const { signOut } = await loadModule();
+    mocks.reportSessionEvent.mockReturnValue(new Promise(() => undefined));
+
+    const done = signOut();
+    await vi.advanceTimersByTimeAsync(3_000);
+    await done;
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports nothing for an account that was just deleted", async () => {
+    const { signOut } = await loadModule();
+    await signOut({ accountGone: true });
+    expect(mocks.reportSessionEvent).not.toHaveBeenCalled();
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
   });
 });
