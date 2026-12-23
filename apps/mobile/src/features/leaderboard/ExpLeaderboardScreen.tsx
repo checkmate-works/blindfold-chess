@@ -3,11 +3,11 @@ import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
-import { Button, FilterChips, ListRow, ListSection } from "../../components";
+import { Button, ListRow, ListSection } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
 import { spacing } from "../../theme";
 import { RecordCtaCard } from "../account/RecordCtaCard";
-import { RANK_PERIODS, type RankPeriod } from "../records/records-api";
+import { type RankPeriod } from "../records/records-api";
 import {
   fetchExpLeaderboardPage,
   type ExpLeaderboardEntry,
@@ -20,6 +20,7 @@ import {
   type LeaderboardListState,
 } from "./use-leaderboard-pages";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
+import { RankPeriodChips } from "../records/RankPeriodChips";
 
 /** Placeholder rows while the first page loads. */
 const SKELETON_ROWS = 8;
@@ -79,17 +80,9 @@ export function ExpLeaderboardScreen({
         ) : (
           <>
             <View style={styles.chips}>
-              <FilterChips
-                options={RANK_PERIODS.map((p) => ({
-                  value: p,
-                  // ownRanks.periods.{all-time,weekly,monthly}
-                  label: t(`ownRanks.periods.${p}`),
-                }))}
+              <RankPeriodChips
                 selected={period}
-                onSelect={(value) => {
-                  const next = RANK_PERIODS.find((p) => p === value);
-                  if (next) changePeriod(next);
-                }}
+                onSelect={changePeriod}
                 accessibilityLabel={t("leaderboard.period")}
                 testID="exp-leaderboard-period"
               />

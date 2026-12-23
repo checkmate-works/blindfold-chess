@@ -15,13 +15,13 @@ import {
 } from "../components";
 import { boardTitle } from "../features/leaderboard/leaderboard-route";
 import {
-  RANK_PERIODS,
   fetchOwnRanks,
   type OwnRanks,
   type RankPeriod,
 } from "../features/records/records-api";
 import { spacing } from "../theme";
 import { usePullToRefresh } from "../lib/use-pull-to-refresh";
+import { RankPeriodChips } from "../features/records/RankPeriodChips";
 
 /** The practice chip that lists every board. */
 const ALL = "all";
@@ -122,17 +122,9 @@ export default function RanksScreen() {
         refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         <View style={styles.chips}>
-          <FilterChips
-            options={RANK_PERIODS.map((p) => ({
-              value: p,
-              // ownRanks.periods.{all-time,weekly,monthly}
-              label: t(`ownRanks.periods.${p}`),
-            }))}
+          <RankPeriodChips
             selected={period}
-            onSelect={(value) => {
-              const next = RANK_PERIODS.find((p) => p === value);
-              if (next) setPeriod(next);
-            }}
+            onSelect={setPeriod}
             accessibilityLabel={t("ownRanks.period")}
             testID="ranks-period"
           />
