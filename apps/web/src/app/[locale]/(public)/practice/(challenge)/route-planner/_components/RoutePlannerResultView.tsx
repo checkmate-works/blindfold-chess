@@ -2,16 +2,16 @@
 
 import { BoardSkeleton, Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type { RoutePlannerProblem } from '@blindfold-chess/features/route-planner';
 import type { Square } from '@blindfold-chess/types';
 import { FaRedo } from 'react-icons/fa';
 
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
-import type { PieceType } from '../_lib/pieces';
 import { RoutePlannerProblemFeedback } from './RoutePlannerProblemFeedback';
 
 type Props = {
-  problem: { piece: PieceType; start: Square; end: Square };
+  problem: RoutePlannerProblem;
   result: { success: boolean; shortestPath: Square[]; message?: string; skipped?: boolean };
   moves: Square[];
   onNextProblem: () => void;

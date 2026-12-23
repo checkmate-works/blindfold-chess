@@ -9,12 +9,12 @@ import {
   MOCK_VISITOR_HASH,
   ensureVisitorHash as mockEnsureVisitorHash,
 } from '@/lib/likes/__mocks__/visitor';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 import { toggleAnnouncementLikeAction } from './toggleAnnouncementLike';
 
 const mockGetPublished = vi.fn();
 const mockToggle = vi.fn();
-const mockLogActivity = vi.fn();
 const mockGuardByIpRateLimit = vi.fn();
 
 vi.mock('@/lib/auth');
@@ -33,9 +33,7 @@ vi.mock('@/lib/db/announcement-likes', () => ({
   toggleAnnouncementLike: (...args: unknown[]) => mockToggle(...args),
 }));
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivity(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
 const USER_ID = 'user-00000000-0000-0000-0000-000000000001';
 const JA_VARIANT_ID = '11111111-2222-3333-4444-555555555555';
@@ -63,7 +61,7 @@ describe('toggleAnnouncementLikeAction', () => {
       slug: 'coin-retirement',
       displayedVariantId: JA_VARIANT_ID,
     });
-    expect(mockLogActivity).toHaveBeenCalledWith(
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'like', targetType: 'announcement' })
     );
   });
@@ -79,7 +77,7 @@ describe('toggleAnnouncementLikeAction', () => {
       slug: 'coin-retirement',
       displayedVariantId: JA_VARIANT_ID,
     });
-    expect(mockLogActivity).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('asks a visitor to sign in to like a members-only notice they cannot read', async () => {
@@ -92,7 +90,7 @@ describe('toggleAnnouncementLikeAction', () => {
       error: 'signInRequired',
     });
     expect(mockToggle).not.toHaveBeenCalled();
-    expect(mockLogActivity).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('answers signInRequired while the Auth server is unreachable, without touching likes', async () => {
@@ -143,7 +141,7 @@ describe('toggleAnnouncementLikeAction', () => {
   it('does not log a like when the variant disappeared after the public lookup', async () => {
     mockToggle.mockResolvedValue({ error: 'notFound' });
     expect(await toggleAnnouncementLikeAction('notice', 'en')).toEqual({ error: 'notFound' });
-    expect(mockLogActivity).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it.each(['', 'a'.repeat(256)])('rejects an invalid slug without querying', async (slug) => {
@@ -166,6 +164,6 @@ describe('toggleAnnouncementLikeAction', () => {
       liked: true,
       likeCount: 4,
     });
-    expect(mockLogActivity).toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalled();
   });
 });

@@ -3,8 +3,7 @@
 import { escapeHtml } from '@blindfold-chess/features/utils';
 import { Resend } from 'resend';
 
-import { getClientIp } from '@/lib/security/client-ip';
-import { IP_RATE_LIMITS, checkIpRateLimitGuard } from '@/lib/security/rate-limit-ip';
+import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
 import { handleServerActionError } from '@/lib/server-action-error';
 
 import type { ContactFormData } from './contact-schema';
@@ -19,11 +18,7 @@ export type ContactFormState = {
 
 export async function submitContactForm(data: ContactFormData): Promise<ContactFormState> {
   try {
-    const ipRateLimited = await checkIpRateLimitGuard(
-      await getClientIp(),
-      'contact',
-      IP_RATE_LIMITS.contact
-    );
+    const ipRateLimited = await guardByIpRateLimit('contact');
     if (ipRateLimited) {
       return {
         success: false,

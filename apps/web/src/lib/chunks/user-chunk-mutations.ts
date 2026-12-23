@@ -15,6 +15,7 @@ import { dispatchChunkEvent } from './chunk-event-handlers';
 import { autoRejectPendingEditRequests, loadOwnedChunk } from './chunk-mutation-guards';
 import { buildChunkCreateValues, buildChunkUpdateValues } from './mutation-helpers';
 import { findChunkBySlug } from './queries';
+import type { ChunkLifecycleKind } from './types';
 import type { ChunkFeedbackTopic, ChunkMutationData } from './validation';
 import { validateChunkMutationData } from './validation';
 
@@ -197,7 +198,7 @@ export async function createChunkEntry(
   // `'published'` for a publish-on-creation. A draft created here that is
   // later promoted via `publishChunkEntry` emits a second feed_items row
   // with kind `'published'` — that two-step trail is intentional.
-  const initialFeedKind: 'created' | 'published' =
+  const initialFeedKind: ChunkLifecycleKind =
     dataWithAuthor.status === 'published' ? 'published' : 'created';
 
   try {

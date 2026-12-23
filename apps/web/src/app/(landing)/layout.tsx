@@ -22,6 +22,7 @@ import { ThemeScript } from '@/lib/theme';
 
 import { getLatestBannerAnnouncement } from '@/app/[locale]/(public)/announcements/_lib/queries';
 import { AnnouncementBanner } from '@/app/[locale]/_components/AnnouncementBanner';
+import { ANNOUNCEMENT_DISMISS_COOKIE } from '@/app/[locale]/_components/announcement-dismiss-script';
 import { pickScopedMessages } from '@/app/[locale]/_lib/i18n-scopes';
 
 import '../globals.css';
@@ -73,7 +74,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
   }
   const messages = pickScopedMessages(allMessages as Record<string, unknown>, 'landing');
 
-  const dismissedId = cookieStore.get('dismissed-announcement')?.value;
+  const dismissedId = cookieStore.get(ANNOUNCEMENT_DISMISS_COOKIE)?.value;
   const showBanner = bannerAnnouncement && bannerAnnouncement.id !== dismissedId;
 
   return (

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makePuzzleEditDraft } from '../__test-support__/puzzle-drafts';
 import { editDraftStorageKey } from '../_lib/edit-draft-storage';
 import type { PuzzleEditDraftV1 } from '../_lib/edit-draft-storage';
 import { EditPuzzleSolutionForm } from './EditPuzzleSolutionForm';
@@ -66,20 +67,13 @@ const POSITION_ID = '11111111-1111-1111-1111-111111111111';
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 function makeEditDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
+  return makePuzzleEditDraft({
     title: 'Mate in 1',
     description: 'Fork the king',
-    moves: [],
-    notes: [],
     activeTab: 'fen',
-    sideToMove: 'w',
-    flipped: false,
     themeIds: ['theme-1'],
-    chunkIds: [],
     ...overrides,
-  };
+  });
 }
 
 function seedMoveValue(value: string) {

@@ -12,6 +12,7 @@ import {
   type SignupPlatformBucket,
   signupPlatformBucketOf,
 } from '../../users/_lib/signup-platform-label';
+import { utcRangeBounds } from '../date-utils';
 import {
   type BucketDay,
   type MetricSeries,
@@ -151,8 +152,10 @@ export async function getDashboardOverview(
   period: PeriodRange,
   previous: PeriodRange
 ): Promise<DashboardOverview> {
-  const start = new Date(`${previous.startDate}T00:00:00Z`);
-  const end = new Date(`${period.endDate}T23:59:59.999Z`);
+  const { start, end } = utcRangeBounds({
+    startDate: previous.startDate,
+    endDate: period.endDate,
+  });
 
   const [
     allUsers,

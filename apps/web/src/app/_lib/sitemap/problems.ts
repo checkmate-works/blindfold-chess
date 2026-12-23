@@ -1,13 +1,12 @@
 import type { MetadataRoute } from 'next';
 
-import { SUPPORTED_LOCALES } from '@/config';
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { db, positions, profiles } from '@/lib/db';
 import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import type { PositionKind } from '@/lib/positions/kind';
 
-import { BASE_URL, buildSitemapSection, generateAlternates } from './shared';
+import { buildSitemapSection, localizedEntries } from './shared';
 
 /**
  * `/u/[username]/problems/{puzzles,position-memory}` is gated to authors who
@@ -44,13 +43,7 @@ async function buildProblemAuthorEntries(
 
     for (const { username } of authors) {
       const path = `/u/${username}/problems/${routeSegment}`;
-      for (const locale of SUPPORTED_LOCALES) {
-        entries.push({
-          url: `${BASE_URL}/${locale}${path}`,
-          lastModified: now,
-          alternates: generateAlternates(path),
-        });
-      }
+      entries.push(...localizedEntries(path, now));
     }
     return entries;
   });

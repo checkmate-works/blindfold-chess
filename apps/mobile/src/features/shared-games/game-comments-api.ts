@@ -1,3 +1,4 @@
+import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 import type {
   MobileGameComment,
   MobileGameCommentCreateRequest,
@@ -32,10 +33,7 @@ export type GameComment = MobileGameComment;
 export type GameCommentFailure = { readonly error: string };
 
 function isPly(value: unknown): value is number | null {
-  return (
-    value === null ||
-    (typeof value === "number" && Number.isInteger(value) && value >= 0)
-  );
+  return value === null || isNonNegativeInteger(value);
 }
 
 /**

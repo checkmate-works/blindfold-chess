@@ -1,5 +1,7 @@
 import { utcDateKey } from '@blindfold-chess/features/exp';
 
+import { utcRangeBounds } from '../date-utils';
+
 export type DailyCount = {
   date: string; // YYYY-MM-DD
   count: number;
@@ -17,8 +19,7 @@ export function aggregateByDay<T>(
   getDate: (item: T) => string | Date,
   range: { startDate: string; endDate: string }
 ): { daily: DailyCount[]; total: number } {
-  const start = new Date(`${range.startDate}T00:00:00Z`);
-  const end = new Date(`${range.endDate}T23:59:59.999Z`);
+  const { start, end } = utcRangeBounds(range);
 
   const countsByDate = new Map<string, number>();
 

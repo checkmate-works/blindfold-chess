@@ -115,6 +115,7 @@ export {
   NO_CASTLING_RIGHTS,
   buildFenFromParts,
   clampFenParts,
+  enPassantRank,
   getCastlingAvailability,
   getEnPassantAvailability,
   parseCastlingField,

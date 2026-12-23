@@ -8,6 +8,8 @@ import {
 } from '@/lib/__mocks__/auth';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { notifyFollowersOfNewChunk } from '@/lib/notifications/notification';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 const mockSelectLimit = vi.fn();
 const mockInsertReturning = vi.fn();
@@ -19,10 +21,8 @@ const mockTxTopicPostsUpdateWhere = vi.fn();
 const mockTxDeleteWhere = vi.fn();
 const mockTxFeedbackInsertValues = vi.fn();
 const mockTxFeedInsertValues = vi.fn();
-const mockNotifyFollowersOfNewChunk = vi.fn();
 const mockNotifyGameOwnerOfChunkLink = vi.fn();
 const mockFindChunkBySlug = vi.fn();
-const mockLogActivityEvent = vi.fn();
 const mockIsUniqueViolation = vi.fn();
 const mockLinkNewChunkToGameMove = vi.fn();
 
@@ -30,13 +30,9 @@ vi.mock('@/lib/auth');
 
 vi.mock('@/lib/legal/terms-acceptance');
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
-vi.mock('@/lib/notifications/notification', () => ({
-  notifyFollowersOfNewChunk: (...args: unknown[]) => mockNotifyFollowersOfNewChunk(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/notifications/game-chunk-link-notification', () => ({
   notifyGameOwnerOfChunkLink: (...args: unknown[]) => mockNotifyGameOwnerOfChunkLink(...args),
@@ -291,7 +287,7 @@ describe('createChunkEntry', () => {
     // The chunks row itself is the durable record of a creation, so it is not
     // duplicated into the activity log. Revalidation is deliberately absent —
     // see the @design note on `dispatchChunkEvent`.
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
@@ -350,8 +346,8 @@ describe('createChunkEntry', () => {
 
     await createChunkEntry({ ...baseCreateInput, status: 'draft' });
 
-    expect(mockNotifyFollowersOfNewChunk).toHaveBeenCalledTimes(1);
-    expect(mockNotifyFollowersOfNewChunk).toHaveBeenCalledWith({
+    expect(vi.mocked(notifyFollowersOfNewChunk)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(notifyFollowersOfNewChunk)).toHaveBeenCalledWith({
       actorId: TEST_USER_ID,
       chunkId: TEST_CHUNK_ID,
       slug: TEST_SLUG,
@@ -643,7 +639,7 @@ describe('updateChunkEntry', () => {
     };
     expect(topicPostsUpdate.values).toEqual({ topicKey: 'kingside-fianchetto' });
     // Activity-log metadata records the overwritten slug (old → new) for audit.
-    expect(mockLogActivityEvent).toHaveBeenCalledWith(
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'update_chunk',
         metadata: expect.objectContaining({
@@ -717,7 +713,7 @@ describe('updateChunkEntry', () => {
       userId: '',
     });
 
-    expect(mockLogActivityEvent).toHaveBeenCalledWith({
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith({
       userId: TEST_USER_ID,
       action: 'update_chunk',
       targetType: 'chunk',
@@ -912,7 +908,7 @@ describe('deleteChunkEntry', () => {
 
     // delete_chunk is a soft-delete (deletedAt), so the chunks row survives as
     // the durable record; it is not duplicated into the activity log.
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('auto-rejects any still-pending edit requests on delete', async () => {
@@ -1080,7 +1076,7 @@ describe('publishChunkEntry', () => {
     });
     // No activity-log row for publishing: it is derivable from the chunks row
     // itself (`status='published'` + `publishedAt`).
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     // Publish emits a kind=published feed row alongside the draft's
     // earlier kind=created row, giving the home timeline two distinct
     // surface points for the same chunk.
@@ -1094,8 +1090,8 @@ describe('publishChunkEntry', () => {
     // Publish also notifies followers — they get a second notification
     // for the same chunk, framed as a publish event rather than a
     // draft submission.
-    expect(mockNotifyFollowersOfNewChunk).toHaveBeenCalledTimes(1);
-    expect(mockNotifyFollowersOfNewChunk).toHaveBeenCalledWith({
+    expect(vi.mocked(notifyFollowersOfNewChunk)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(notifyFollowersOfNewChunk)).toHaveBeenCalledWith({
       actorId: TEST_USER_ID,
       chunkId: TEST_CHUNK_ID,
       slug: TEST_SLUG,
@@ -1119,7 +1115,7 @@ describe('publishChunkEntry', () => {
 
     expect(result).toEqual({ success: true });
     expect(mockUpdateWhere).not.toHaveBeenCalled();
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('returns descriptionRequired when the draft has no description', async () => {

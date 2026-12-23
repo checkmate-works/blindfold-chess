@@ -3,7 +3,7 @@ import 'server-only';
 
 import { db, postGamePgnAttachments } from '@/lib/db';
 
-import { fetchLichessGamePgn } from './lichess';
+import { type LichessFetchError, fetchLichessGamePgn } from './lichess';
 
 /**
  * Reuse window for Lichess PGN fetches. If a row exists in
@@ -17,10 +17,7 @@ const REUSE_WINDOW_DAYS = 30;
 
 export type ResolvedLichessPgn =
   | { ok: true; pgn: string; canonicalUrl: string; reused: boolean }
-  | {
-      ok: false;
-      error: 'invalid_id' | 'not_found' | 'rate_limited' | 'too_large' | 'fetch_failed';
-    };
+  | { ok: false; error: LichessFetchError };
 
 /**
  * Resolve the PGN for a Lichess game by ID, preferring a recent DB-cached

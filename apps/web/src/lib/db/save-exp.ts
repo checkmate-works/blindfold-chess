@@ -300,6 +300,16 @@ export async function reverseChallengeExp(
   return grant.amount;
 }
 
+/** A free-play practice run that earns Exp, as its writer receives it. */
+export type PracticeExpGrantParams = {
+  userId: string;
+  menuType: string;
+  correctCount: number;
+  mistakes: number;
+  /** The member's device time zone, for the streak's practice day. */
+  activityTimeZone: string | null;
+};
+
 /**
  * Calculates and grants Exp for a completed free-play practice run within a
  * transaction.
@@ -318,14 +328,7 @@ export async function reverseChallengeExp(
  */
 export async function grantPracticeExp(
   tx: DbTx,
-  params: {
-    userId: string;
-    menuType: string;
-    correctCount: number;
-    mistakes: number;
-    /** The member's device time zone, for the streak's practice day. */
-    activityTimeZone: string | null;
-  }
+  params: PracticeExpGrantParams
 ): Promise<{ expEventId: string; grantedExp: number; expInfo: ExpInfo }> {
   const { userId, menuType, correctCount, mistakes, activityTimeZone } = params;
 

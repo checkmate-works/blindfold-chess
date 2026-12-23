@@ -1,5 +1,6 @@
 import { enumerateLines, parsePgnTree } from '@blindfold-chess/features/chess-core';
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
+import { utf8ByteLength } from '@blindfold-chess/features/common';
 import type { Side } from '@blindfold-chess/types';
 
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
@@ -105,10 +106,6 @@ export type RepertoireValidationError =
 export type ValidateRepertoireResult =
   { ok: true; data: ValidatedRepertoireImport } | { ok: false; error: RepertoireValidationError };
 
-function byteLength(text: string): number {
-  return new TextEncoder().encode(text).length;
-}
-
 export type RepertoireLineEditInput = {
   /** Trimmed to null when blank — a line may be unnamed (falls back to "Line N"). */
   name: string | null;
@@ -138,7 +135,7 @@ export function validateRepertoireLineEdit(input: RepertoireLineEditInput): Vali
 
   const pgn = input.pgn?.trim() ?? '';
   if (!pgn) return { ok: false, error: 'pgnRequired' };
-  if (byteLength(pgn) > REPERTOIRE_PGN_MAX_BYTES) return { ok: false, error: 'pgnTooLarge' };
+  if (utf8ByteLength(pgn) > REPERTOIRE_PGN_MAX_BYTES) return { ok: false, error: 'pgnTooLarge' };
 
   // Non-standard-start lines store their PGN with a [FEN] header (see
   // generatePgn), and that text prefills the editor — so only prepend the root
@@ -218,7 +215,7 @@ export function validateRepertoireImport(input: RepertoireImportInput): Validate
 
   const pgn = input.pgn?.trim() ?? '';
   if (!pgn) return { ok: false, error: 'pgnRequired' };
-  if (byteLength(pgn) > REPERTOIRE_PGN_MAX_BYTES) {
+  if (utf8ByteLength(pgn) > REPERTOIRE_PGN_MAX_BYTES) {
     return { ok: false, error: 'pgnTooLarge' };
   }
 

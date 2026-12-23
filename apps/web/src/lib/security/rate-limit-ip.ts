@@ -29,7 +29,7 @@
  * (`rate_limit_key_events`) avoids widening the existing schema and keeps
  * the user-keyed limiter untouched.
  */
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import 'server-only';
 
@@ -37,6 +37,7 @@ import { countRows } from '@/lib/db/list-query';
 
 import { db, rateLimitKeyEvents } from '../db';
 import { getClientIp } from './client-ip';
+import { windowStartSql } from './rate-limit-window';
 
 export type IpRateLimitConfig = { maxRequests: number; windowMs: number };
 
@@ -93,10 +94,6 @@ export const EMAIL_RATE_LIMITS = {
    */
   signUp: { maxRequests: 5, windowMs: 3_600_000 },
 } as const;
-
-function windowStartSql(windowMs: number) {
-  return sql`now() - ${windowMs / 1000.0}::double precision * interval '1 second'`;
-}
 
 async function countEventsInWindow(
   subjectKey: string,

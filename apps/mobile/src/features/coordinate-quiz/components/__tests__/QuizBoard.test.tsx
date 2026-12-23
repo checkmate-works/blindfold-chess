@@ -7,7 +7,9 @@ import { QuizBoard } from "../QuizBoard";
 
 vi.mock(
   "react-native",
-  async () => (await import("./react-native-mock")).reactNativeMock,
+  async () =>
+    (await import("../../../../test-support/react-native-mock"))
+      .reactNativeMock,
 );
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),

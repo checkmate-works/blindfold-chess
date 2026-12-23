@@ -31,12 +31,13 @@
  * draining is noticed.
  */
 import * as Sentry from '@sentry/nextjs';
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 import sharp from 'sharp';
 
-import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { expireLeaderboards } from '@/lib/cache-expire';
+import { avatarCheckPopulation } from '@/lib/content/check-population';
+import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, profiles } from '@/lib/db';
 import { SHARP_DECODE_OPTIONS } from '@/lib/images/sharp-options';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -91,8 +92,7 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
     .from(profiles)
     .where(
       and(
-        isNotNull(profiles.avatarUrl),
-        isNull(profiles.deletedAt),
+        avatarCheckPopulation(),
         sql`${profiles.avatarCheckUrl} IS DISTINCT FROM ${profiles.avatarUrl}`
       )
     )
@@ -148,8 +148,8 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
     // decides, so the verdict and the notification that asks for that
     // decision are written together. The notification names no member: the
     // moderator finds the flagged avatars from the page it links to.
-    const wasWritten = await db.transaction(async (tx) => {
-      const written = await tx
+    const wasWritten = await writeCheckVerdict(verdict, 'avatar_flagged', (tx) =>
+      tx
         .update(profiles)
         .set({
           avatarCheckUrl: avatarUrl,
@@ -157,11 +157,8 @@ export async function checkUncheckedAvatars(): Promise<CheckUncheckedAvatarsRepo
           avatarCheckLabels: labels,
         })
         .where(and(eq(profiles.id, row.id), eq(profiles.avatarUrl, avatarUrl)))
-        .returning({ id: profiles.id });
-      if (written.length === 0) return false;
-      if (verdict === 'flagged') await notifyAdmins(tx, { kind: 'avatar_flagged' });
-      return true;
-    });
+        .returning({ id: profiles.id })
+    );
     if (!wasWritten) continue;
 
     if (result.verdict === 'passed') report.passed++;

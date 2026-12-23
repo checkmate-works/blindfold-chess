@@ -5,7 +5,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import {
@@ -60,7 +60,7 @@ export async function PUT(request: Request, { params }: Params) {
     });
     if (!auth.ok) return auth.response;
     const { id } = await params;
-    const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
+    const body = await readJsonObject<'baseRevision' | 'payload'>(request);
     const result = await savePositionDraftForUser(auth.user.id, id, {
       baseRevision: body?.baseRevision,
       payload: body?.payload,

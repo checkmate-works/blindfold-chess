@@ -62,10 +62,10 @@
  * Sentry warning `text-check-cron-failed` (counts only), so a queue that has
  * stopped draining is noticed.
  */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
-import { notifyAdmins } from '@/lib/admin-notifications/notify';
+import { postCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
   TEXT_CHECK_MAX_CONSECUTIVE_FAILURES,
@@ -74,6 +74,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
+import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, topicPostContentHashSql, topicPosts } from '@/lib/db';
 
 /**
@@ -131,7 +132,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
     .from(topicPosts)
     .where(
       and(
-        isNull(topicPosts.deletedAt),
+        postCheckPopulation(),
         sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${topicPostContentHashSql()}`,
         textCheckRetryDueSql(topicPosts.contentCheckFailedAt)
       )
@@ -154,8 +155,8 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
         .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)));
     },
     writeVerdict: (row, result) =>
-      db.transaction(async (tx) => {
-        const written = await tx
+      writeCheckVerdict(result.verdict, 'post_text_flagged', (tx) =>
+        tx
           .update(topicPosts)
           .set({
             contentCheckHash: topicPostContentHashSql(),
@@ -168,12 +169,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
             updatedAt: sql`${topicPosts.updatedAt}`,
           })
           .where(and(eq(topicPosts.id, row.id), eq(topicPosts.content, row.text)))
-          .returning({ id: topicPosts.id });
-        if (written.length === 0) return false;
-        // A flagged post stays on the web until a person reads it, so the
-        // verdict and the notification asking for that are written together.
-        if (result.verdict === 'flagged') await notifyAdmins(tx, { kind: 'post_text_flagged' });
-        return true;
-      }),
+          .returning({ id: topicPosts.id })
+      ),
   });
 }

@@ -4,7 +4,9 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  numberField,
+  readJsonObject,
+  stringField,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { savePositionMemoryResultForUser } from '@/lib/positions/position-memory-result';
@@ -25,13 +27,15 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.savePracticeResult,
     });
     if (!auth.ok) return auth.response;
-    const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
-    const positionId = typeof body?.positionId === 'string' ? body.positionId : '';
+    const body = await readJsonObject<'positionId' | 'correctCount' | 'mistakes'>(request);
+    const positionId = stringField(body, 'positionId') ?? '';
     if (!(await isMobileMemoryPosition(positionId))) return mobileError('notFound', 404);
-    const num = (key: string) => (typeof body?.[key] === 'number' ? (body[key] as number) : 0);
     await savePositionMemoryResultForUser(
       auth.user.id,
-      { correctCount: num('correctCount'), mistakes: num('mistakes') },
+      {
+        correctCount: numberField(body, 'correctCount') ?? 0,
+        mistakes: numberField(body, 'mistakes') ?? 0,
+      },
       timeZoneFromRequest(request)
     );
     return mobileJson({ success: true });

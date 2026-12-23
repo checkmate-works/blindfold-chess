@@ -1,7 +1,13 @@
-import { type SQL, and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { type SQL, and, eq, isNull, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import 'server-only';
 
+import {
+  avatarCheckPopulation,
+  bioCheckPopulation,
+  gameCheckPopulation,
+  postCheckPopulation,
+} from '@/lib/content/check-population';
 import {
   gameCommentTextHashSql,
   gameComments,
@@ -61,8 +67,7 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
         version: sql<string>`${profiles.avatarCheckUrl}`,
         createdAt: sql<Date>`${profiles.createdAt}`.mapWith(profiles.createdAt),
         isFlagged: all(
-          isNotNull(profiles.avatarUrl),
-          isNull(profiles.deletedAt),
+          avatarCheckPopulation(),
           eq(profiles.avatarCheckVerdict, 'flagged'),
           eq(profiles.avatarCheckUrl, profiles.avatarUrl)
         ),
@@ -80,9 +85,7 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
         version: sql<string>`${profiles.bioCheckHash}`,
         createdAt: sql<Date>`${profiles.createdAt}`.mapWith(profiles.createdAt),
         isFlagged: all(
-          isNotNull(profiles.bio),
-          isNull(profiles.deletedAt),
-          isNull(profiles.bannedAt),
+          bioCheckPopulation(),
           eq(profiles.bioCheckVerdict, 'flagged'),
           eq(profiles.bioCheckHash, profileBioHashSql())
         ),
@@ -100,7 +103,7 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
         version: sql<string>`${topicPosts.contentCheckHash}`,
         createdAt: sql<Date>`${topicPosts.createdAt}`.mapWith(topicPosts.createdAt),
         isFlagged: all(
-          isNull(topicPosts.deletedAt),
+          postCheckPopulation(),
           eq(topicPosts.contentCheckVerdict, 'flagged'),
           eq(topicPosts.contentCheckHash, topicPostContentHashSql())
         ),
@@ -122,8 +125,7 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
         version: sql<string>`${games.contentCheckHash}`,
         createdAt: sql<Date>`${games.createdAt}`.mapWith(games.createdAt),
         isFlagged: all(
-          publiclyVisible(),
-          isNotNull(games.authorId),
+          gameCheckPopulation(),
           eq(games.contentCheckVerdict, 'flagged'),
           eq(games.contentCheckHash, gameTextHashSql())
         ),

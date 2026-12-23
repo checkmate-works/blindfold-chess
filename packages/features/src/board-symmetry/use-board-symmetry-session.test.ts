@@ -235,14 +235,6 @@ describe("useTimedSession - onAdvance callback", () => {
     vi.useRealTimers();
   });
 
-  // Same countdown-advance helper, scoped per file for clarity.
-  function advancePastCountdownLocal() {
-    act(() => vi.advanceTimersByTime(1000));
-    act(() => vi.advanceTimersByTime(1000));
-    act(() => vi.advanceTimersByTime(1000));
-    act(() => vi.advanceTimersByTime(500));
-  }
-
   it("(6) onAdvance is invoked exactly once per real answer cycle", () => {
     const onAdvance = vi.fn();
     const generateQuestion = vi.fn(() => "question");
@@ -256,7 +248,7 @@ describe("useTimedSession - onAdvance callback", () => {
       }),
     );
 
-    advancePastCountdownLocal();
+    advancePastCountdown();
 
     // Single full cycle: handleAnswer -> setTimeout body -> onAdvance fires
     // BEFORE showFeedback flips back to false.
@@ -288,7 +280,7 @@ describe("useTimedSession - onAdvance callback", () => {
       }),
     );
 
-    advancePastCountdownLocal();
+    advancePastCountdown();
 
     act(() => {
       result.current.handleAnswer(true);
@@ -323,7 +315,7 @@ describe("useTimedSession - onAdvance callback", () => {
       }),
     );
 
-    advancePastCountdownLocal();
+    advancePastCountdown();
 
     act(() => {
       result.current.handleAnswer(false);
@@ -350,7 +342,7 @@ describe("useTimedSession - onAdvance callback", () => {
       }),
     );
 
-    advancePastCountdownLocal();
+    advancePastCountdown();
 
     expect(() => {
       act(() => {
@@ -387,7 +379,7 @@ describe("useTimedSession - onAdvance callback", () => {
       }),
     );
 
-    advancePastCountdownLocal();
+    advancePastCountdown();
     const firstQuestion = result.current.currentQuestion;
     expect(firstQuestion).toBe("question-1");
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { StatusQueryFilter } from '@/app/admin/_components/StatusQueryFilter';
+import { QuerySelectFilter } from '@/app/admin/_components/QuerySelectFilter';
 
 type StatusFilterProps = {
   labels: {
@@ -15,9 +15,11 @@ type StatusFilterProps = {
 
 export function StatusFilter({ labels }: StatusFilterProps) {
   return (
-    <StatusQueryFilter
+    <QuerySelectFilter
+      param="status"
       id="status-filter"
-      labels={labels}
+      label={labels.filterByStatus}
+      allLabel={labels.allStatuses}
       options={[
         { value: 'active', label: labels.active },
         { value: 'banned', label: labels.banned },

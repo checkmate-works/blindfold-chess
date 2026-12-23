@@ -1,7 +1,5 @@
 import type { MetadataRoute } from 'next';
 
-import { SUPPORTED_LOCALES } from '@/config';
-
 import {
   MODULES,
   MODULE_KEYS,
@@ -9,7 +7,7 @@ import {
   VALID_PERIODS,
 } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 
-import { BASE_URL, generateAlternates } from './shared';
+import { localizedEntries } from './shared';
 
 /**
  * Dynamic pages - Leaderboard (category-first canonical URLs).
@@ -56,13 +54,7 @@ export function buildLeaderboardEntries(now: Date): MetadataRoute.Sitemap {
   }
 
   for (const routePath of leaderboardPaths) {
-    for (const locale of SUPPORTED_LOCALES) {
-      entries.push({
-        url: `${BASE_URL}/${locale}${routePath}`,
-        lastModified: now,
-        alternates: generateAlternates(routePath),
-      });
-    }
+    entries.push(...localizedEntries(routePath, now));
   }
 
   return entries;

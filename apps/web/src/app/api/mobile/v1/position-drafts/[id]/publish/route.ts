@@ -6,7 +6,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { publishPositionDraftForUser } from '@/lib/position-drafts/publish';
@@ -41,7 +41,7 @@ type Params = { params: Promise<{ id: string }> };
  */
 export async function POST(request: Request, { params }: Params) {
   return withMobileErrors('position-drafts/[id]/publish', async () => {
-    const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
+    const body = await readJsonObject<'kind' | 'baseRevision'>(request);
     const kind = body?.kind;
     if (!isPositionDraftKind(kind)) return mobileError('draftInvalid', 400);
     const auth = await authorizeMobileRequest(request, {
@@ -55,9 +55,12 @@ export async function POST(request: Request, { params }: Params) {
     });
     if ('current' in result) return draftConflictResponse(auth.user.id, result.current);
     if ('error' in result) return draftErrorResponse(result.error);
-    return mobileJson({ positionId: result.id, kind } satisfies MobilePositionDraftPublishResponse, {
-      status: 201,
-    });
+    return mobileJson(
+      { positionId: result.id, kind } satisfies MobilePositionDraftPublishResponse,
+      {
+        status: 201,
+      }
+    );
   });
 }
 

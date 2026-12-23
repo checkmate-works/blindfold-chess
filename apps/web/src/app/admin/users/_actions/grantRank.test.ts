@@ -3,6 +3,7 @@ import { revalidatePath as mockRevalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import { createNotification } from '@/lib/notifications/notification';
 
 const mockRequireAdmin = vi.fn();
 const mockSelectFromWhereLimit = vi.fn();
@@ -10,7 +11,6 @@ const mockUserRanksInsert = vi.fn();
 const mockUserRanksReturning = vi.fn();
 const mockModerationInsert = vi.fn();
 const mockGetClientIp = vi.fn();
-const mockCreateNotification = vi.fn();
 
 vi.mock('../../_lib/auth', () => ({
   requireAdmin: () => mockRequireAdmin(),
@@ -64,9 +64,7 @@ vi.mock('@/lib/security/client-ip', () => ({
   getClientIp: () => mockGetClientIp(),
 }));
 
-vi.mock('@/lib/notifications/notification', () => ({
-  createNotification: (...args: unknown[]) => mockCreateNotification(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 const { grantRank } = await import('./grantRank');
 
@@ -135,7 +133,7 @@ describe('grantRank', () => {
     const result = await grantRank(targetUserId, '1dan', 'reason');
     expect(result).toEqual({ error: 'alreadyGranted' });
     expect(mockModerationInsert).not.toHaveBeenCalled();
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 
   it('should insert into user_ranks and succeed on a valid grant', async () => {
@@ -187,7 +185,7 @@ describe('grantRank', () => {
     mockRequireAdmin.mockResolvedValue({ userId: 'admin-id' });
 
     await grantRank(targetUserId, '1dan', 'Met the requirement pre-launch');
-    expect(mockCreateNotification).toHaveBeenCalledWith({
+    expect(vi.mocked(createNotification)).toHaveBeenCalledWith({
       userId: targetUserId,
       actorId: 'admin-id',
       type: 'rank_grant',

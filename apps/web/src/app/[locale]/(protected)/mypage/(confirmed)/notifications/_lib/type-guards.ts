@@ -1,3 +1,5 @@
+import type { GrantedBadgeInfo } from '@/lib/achievements/monthly-leaderboard-grants';
+import type { ChunkLifecycleKind } from '@/lib/chunks/types';
 import { parsePositionType } from '@/lib/positions/types';
 import type { PositionType } from '@/lib/positions/types';
 
@@ -31,7 +33,7 @@ export function isChunkEditRequestMetadata(m: unknown): m is ChunkEditRequestMet
 export type ChunkLifecycleMetadata = {
   chunkId: string;
   slug: string;
-  kind: 'created' | 'published';
+  kind: ChunkLifecycleKind;
 };
 
 export function isChunkLifecycleMetadata(m: unknown): m is ChunkLifecycleMetadata {
@@ -159,15 +161,8 @@ export function isAnnouncementMetadata(m: unknown): m is AnnouncementMetadata {
   return typeof r.slug === 'string' && typeof r.title === 'string';
 }
 
-type AchievementBadge = {
-  slug: string;
-  menuType: string;
-  leaderboardKey: string;
-  placement: number;
-};
-
 export type AchievementGrantedMetadata = {
-  badges: AchievementBadge[];
+  badges: GrantedBadgeInfo[];
   year: number;
   month: number;
 };

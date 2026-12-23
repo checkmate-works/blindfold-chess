@@ -10,9 +10,7 @@ const mockGetMemberArticleListPage = vi.fn();
 
 vi.mock('@/app/admin/_lib/auth', () => ({ requireAdminPage: vi.fn() }));
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}));
+vi.mock('next-intl/server');
 
 vi.mock('@/lib/page-search-params', () => ({
   pageSearchParamsCache: { parse: async () => ({ page: 1 }) },

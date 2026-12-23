@@ -6,8 +6,10 @@ import type { NodeViewProps } from '@tiptap/react';
 import { NodeViewWrapper } from '@tiptap/react';
 import { LuAlignCenter, LuAlignLeft, LuAlignRight } from 'react-icons/lu';
 
-type ImageSize = 'large' | 'small';
-type ImageAlign = 'left' | 'center' | 'right';
+import type {
+  ArticleImageAlign as ImageAlign,
+  ArticleImageSize as ImageSize,
+} from '@/lib/articles/constants';
 
 export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProps) {
   const [showToggle, setShowToggle] = useState(false);

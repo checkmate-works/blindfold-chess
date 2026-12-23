@@ -3,7 +3,7 @@ import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 
@@ -21,8 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
     const { id } = await params;
-    const body = (await readJsonBody(request)) as
-      { sequence?: unknown; answer?: unknown } | undefined;
+    const body = await readJsonObject<'sequence' | 'answer'>(request);
     const response = await answerChallengeAttempt({
       userId: auth.user.id,
       attemptId: id,

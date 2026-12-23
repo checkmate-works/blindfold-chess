@@ -5,7 +5,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -28,8 +28,7 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.beginChallengeAttempt,
     });
     if (!auth.ok) return auth.response;
-    const body = (await readJsonBody(request)) as
-      { menuType?: unknown; settings?: unknown } | undefined;
+    const body = await readJsonObject<'menuType' | 'settings'>(request);
     const result = await beginChallengeAttempt({
       userId: auth.user.id,
       menuType: body?.menuType,

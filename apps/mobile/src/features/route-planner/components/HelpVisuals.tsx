@@ -9,6 +9,7 @@ import { MovesStrip } from "./MovesStrip";
 import { ProblemHeader } from "./ProblemHeader";
 import { RouteBoard } from "./RouteBoard";
 import { SquareInput } from "./SquareInput";
+import { DecorativePicture } from "../../help/DecorativePicture";
 
 /**
  * The problem the help texts name: a knight from e4 to h5, two moves by
@@ -78,12 +79,7 @@ function RouteEntryDemo() {
   }, [frame]);
 
   return (
-    <View
-      style={styles.stack}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <DecorativePicture style={styles.stack}>
       <MovesStrip
         start={EXAMPLE.start}
         end={EXAMPLE.end}
@@ -107,7 +103,7 @@ function RouteEntryDemo() {
           disabled={frame.moves.length === 0 || frame.verdict !== null}
         />
       </SquareInput>
-    </View>
+    </DecorativePicture>
   );
 }
 

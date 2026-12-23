@@ -26,6 +26,7 @@ import type {
 } from "../game-record/types";
 import { qualifiesAsHiddenBoardWin } from "../game-record/hidden-board-win";
 import { isOperationTotals } from "../game-record/operation-totals";
+import { POSITION_FEN_MAX_LENGTH } from "../position-draft/limits";
 import { isConstrainedPlaySettings } from "../game-record/play-settings-constraint";
 import {
   normalizePlaySettings,
@@ -181,7 +182,10 @@ export function parseGameWinEvidence(
 
   let startingFen: string | null = null;
   if (v.startingFen != null) {
-    if (typeof v.startingFen !== "string" || v.startingFen.length > 100) {
+    if (
+      typeof v.startingFen !== "string" ||
+      v.startingFen.length > POSITION_FEN_MAX_LENGTH
+    ) {
       return null;
     }
     startingFen = v.startingFen;

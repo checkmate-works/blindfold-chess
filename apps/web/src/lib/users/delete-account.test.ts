@@ -17,6 +17,7 @@ import {
   topicPosts,
 } from '@/lib/db/schema';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 import {
   PROFILE_PII_COLUMNS,
@@ -28,7 +29,6 @@ import {
 const mockDeleteUser = vi.fn();
 const mockList = vi.fn();
 const mockRemove = vi.fn();
-const mockLogActivityEvent = vi.fn();
 const mockCancelAllActiveSubscriptions = vi.fn();
 const mockRevokeAppleTokens = vi.fn();
 const mockDeletePushTokensForUser = vi.fn();
@@ -123,9 +123,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 // delete-account.ts must NOT log to the activity log; mocking lets us assert it.
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
 const testUserId = 'user-id-00000000-0000-0000-0000-000000000001';
 
@@ -347,7 +345,7 @@ describe('deleteAccount', () => {
     it('does not record a delete_account activity event', async () => {
       await deleteAccount(testUserId);
 
-      expect(mockLogActivityEvent).not.toHaveBeenCalled();
+      expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     });
   });
 

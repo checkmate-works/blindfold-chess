@@ -6,6 +6,7 @@ import type { SheetPage } from "../help/PagedSheet";
 import { useFrameLoop } from "../help/use-frame-loop";
 import { LineProgress, ReplyStatus } from "./components/ReplyStatus";
 import { PuzzleBoard } from "./components/PuzzleBoard";
+import { DecorativePicture } from "../help/DecorativePicture";
 
 /**
  * The example the pictures solve, a back-rank mate in two: 1.Re8+ Rxe8
@@ -27,31 +28,10 @@ const OPEN_MS = 2600;
 
 const noop = () => {};
 
-/** A picture the page's text says in words: no taps, no screen reader stop. */
-function Picture({
-  children,
-  centred = true,
-}: {
-  children: ReactNode;
-  /** Centre a board; a keypad spans the sheet instead. */
-  centred?: boolean;
-}) {
-  return (
-    <View
-      style={centred ? styles.centred : undefined}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      {children}
-    </View>
-  );
-}
-
 /** The session's covered board: the side to move and the pieces as text. */
 function CoveredBoard() {
   return (
-    <Picture>
+    <DecorativePicture style={styles.centred}>
       <PuzzleBoard
         fen={EXAMPLE_FEN}
         piecesFen={EXAMPLE_FEN}
@@ -61,7 +41,7 @@ function CoveredBoard() {
         onReveal={noop}
         maxSize={BOARD_MAX_SIZE}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -71,13 +51,13 @@ function TypingKeypad() {
     TYPED.map((_, i) => (i === TYPED.length - 1 ? HOLD_MS : KEY_MS)),
   );
   return (
-    <Picture centred={false}>
+    <DecorativePicture>
       <ButtonInput
         fen={EXAMPLE_FEN}
         onSubmit={noop}
         demo={{ input: TYPED[frame], submittable: frame === TYPED.length - 1 }}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -87,7 +67,7 @@ function TypingKeypad() {
  */
 function ReplyInTopRow() {
   return (
-    <Picture>
+    <DecorativePicture style={styles.centred}>
       <View style={styles.status}>
         <ReplyStatus
           opponentColor="b"
@@ -96,7 +76,7 @@ function ReplyInTopRow() {
           progress={<LineProgress done={1} total={2} />}
         />
       </View>
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -104,7 +84,7 @@ function ReplyInTopRow() {
 function PeekLoop() {
   const open = useFrameLoop([COVER_MS, OPEN_MS]) === 1;
   return (
-    <Picture>
+    <DecorativePicture style={styles.centred}>
       <PuzzleBoard
         fen={EXAMPLE_FEN}
         piecesFen={EXAMPLE_FEN}
@@ -115,7 +95,7 @@ function PeekLoop() {
         onHide={noop}
         maxSize={BOARD_MAX_SIZE}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 

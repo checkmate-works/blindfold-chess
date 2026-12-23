@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import { makePuzzleEditDraft } from '../__test-support__/puzzle-drafts';
 import { editDraftStorageKey } from '../_lib/edit-draft-storage';
 import type { PuzzleEditDraftV1 } from '../_lib/edit-draft-storage';
 import { EditPuzzlePreviewClient } from './EditPuzzlePreviewClient';
@@ -57,20 +58,15 @@ const POSITION_ID = '11111111-1111-1111-1111-111111111111';
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 function makeDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
+  return makePuzzleEditDraft({
     title: 'Preview Title',
     description: 'Preview description',
     moves: ['Nf3', 'Nc6'],
     notes: ['develop', ''],
-    activeTab: 'board',
-    sideToMove: 'w',
-    flipped: false,
     themeIds: ['theme-1'],
     chunkIds: ['chunk-1'],
     ...overrides,
-  };
+  });
 }
 
 function seedDraft(overrides: Partial<PuzzleEditDraftV1> = {}) {

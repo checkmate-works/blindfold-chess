@@ -10,6 +10,12 @@
  * substring, so `localhost.example.test` and `notlocalhost` are external.
  *
  * Takes a hostname as `URL#hostname` returns it: no port, IPv6 in brackets.
+ *
+ * This is also the test for where a backing service runs (the local database,
+ * the local Supabase API) and for the guards that let a destructive script
+ * run only against the local stack. Accepting `*.localhost` there does not
+ * loosen them: no name under `.localhost` can be registered, so none of them
+ * can be made to point at a remote machine.
  */
 export function isLoopbackHostname(hostname: string): boolean {
   const name = hostname.toLowerCase();

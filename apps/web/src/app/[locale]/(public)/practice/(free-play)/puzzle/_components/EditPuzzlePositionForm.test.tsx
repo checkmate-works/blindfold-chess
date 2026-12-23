@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import { makePuzzleEditDraft } from '../__test-support__/puzzle-drafts';
 import { editDraftStorageKey } from '../_lib/edit-draft-storage';
 import type { PuzzleEditDraftV1 } from '../_lib/edit-draft-storage';
 import { EditPuzzlePositionForm } from './EditPuzzlePositionForm';
@@ -70,20 +71,16 @@ function baseProps() {
 }
 
 function makeEditDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
+  return makePuzzleEditDraft({
     title: 'Mate in 1',
     description: 'Fork the king',
     moves: ['Nf3'],
     notes: [''],
     activeTab: 'fen',
-    sideToMove: 'w',
-    flipped: false,
     themeIds: ['theme-1'],
     chunkIds: ['chunk-1'],
     ...overrides,
-  };
+  });
 }
 
 beforeEach(() => {

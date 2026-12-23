@@ -37,6 +37,7 @@ import {
   fenToBoardFlat,
   squareToBoardIndex,
 } from "./fen-pure";
+import { enPassantRank } from "./fen-fields";
 import { splitFenFields } from "./split-fen-fields";
 import { validateFenStructure } from "./validate-fen-structure";
 
@@ -237,7 +238,7 @@ function checkEnPassant(
   if (enPassant === "-") return null;
 
   const epRank = enPassant[1];
-  const expectedRank = sideToMove === "w" ? "6" : "3";
+  const expectedRank = enPassantRank(sideToMove === "w" ? "w" : "b");
   if (epRank !== expectedRank) {
     return {
       ok: false,

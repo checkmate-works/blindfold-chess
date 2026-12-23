@@ -17,6 +17,8 @@ describe('isLoopbackHostname', () => {
     'chess.localhost.example.test',
     'www.blindfold-chess.online',
     '192.168.1.10',
+    // `URL#hostname` never gives an IPv6 literal without its brackets.
+    '::1',
     '',
   ])('treats %s as external', (hostname) => {
     expect(isLoopbackHostname(hostname)).toBe(false);

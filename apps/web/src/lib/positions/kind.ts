@@ -12,9 +12,12 @@ import type { PositionType } from './types';
  */
 export type PositionKind = Exclude<PositionType, 'sequence'>;
 
+/** The URL segment under `/practice` of each {@link PositionKind}. */
+export type PositionKindSlug = 'position-memory' | 'puzzle';
+
 export type PositionKindConfig = {
   /** URL segment under `/practice`. */
-  slug: 'position-memory' | 'puzzle';
+  slug: PositionKindSlug;
   /** `next-intl` namespace holding this kind's `list.*` / `edit.*` messages. */
   namespace: string;
   /** The `topic_posts.topic_type` this kind's comment threads are stored under. */

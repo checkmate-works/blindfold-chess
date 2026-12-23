@@ -29,7 +29,11 @@ export {
   isOperationTotals,
   sumOperationLogs,
 } from "./operation-totals";
-export { MAX_UNDONE_LOGS, isUndoneMoveLog } from "./undone-logs";
+export {
+  MAX_INVALID_ATTEMPTS,
+  MAX_UNDONE_LOGS,
+  isUndoneMoveLog,
+} from "./undone-logs";
 export type { BlindfoldDisplayAxes } from "./play-settings-log";
 export {
   foldBoardVisibility,

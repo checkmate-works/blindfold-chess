@@ -7,16 +7,13 @@ import { COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
 import {
   BottomSheet,
   Button,
-  FieldHeader,
   FormError,
   ListIcon,
   ListRow,
   ListSection,
-  SwitchRow,
   TextField,
 } from "../../components";
-import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
-import { openWebPage } from "../../lib/web-pages";
+import { TermsAgreementField } from "../account/TermsAgreementField";
 import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
 import type { CommentPly } from "./game-comment-thread";
 import {
@@ -100,7 +97,7 @@ export function CommentComposer({
   onSaved,
   onDelete,
 }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   // What the sheet shows stays while it slides away after `intent` turns
@@ -285,33 +282,13 @@ export function CommentComposer({
             testID="comment-composer-body"
           />
           {terms.status === "required" ? (
-            <View style={styles.form}>
-              <FieldHeader
-                label={t("account.setupUsername.termsLabel")}
-                requirement={{
-                  kind: "required",
-                  text: t("account.setupUsername.required"),
-                }}
-                description={t(
-                  "sharedGames.comments.composer.termsDescription",
-                )}
-              />
-              <Button
-                title={t("account.setupUsername.termsLink")}
-                onPress={() => openWebPage("/terms", i18n.language)}
-                variant="ghost"
-                size="sm"
-                icon={EXTERNAL_LINK_ICON}
-                style={styles.termsLink}
-                testID="comment-read-terms"
-              />
-              <SwitchRow
-                label={t("account.setupUsername.termsAgree")}
-                value={terms.agreed}
-                onChange={terms.setAgreed}
-                testID="comment-agree-to-terms"
-              />
-            </View>
+            <TermsAgreementField
+              description={t("sharedGames.comments.composer.termsDescription")}
+              agreed={terms.agreed}
+              onChange={terms.setAgreed}
+              style={styles.form}
+              testIDPrefix="comment-"
+            />
           ) : null}
           <Text style={[styles.note, { color: colors.mutedForeground }]}>
             {t("sharedGames.comments.composer.checkNote")}
@@ -334,9 +311,6 @@ const styles = StyleSheet.create({
   },
   body: {
     minHeight: BODY_MIN_HEIGHT,
-  },
-  termsLink: {
-    alignSelf: "flex-start",
   },
   note: {
     fontSize: fontSize.sm,

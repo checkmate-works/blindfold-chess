@@ -55,7 +55,7 @@ describe('submitExamProblem', () => {
 
     expect(result).toEqual({ status: 'graded', passed: true, accuracy: null, recorded: true });
     expect(insertValues).toHaveBeenCalledTimes(1);
-    expect(insertValues).toHaveBeenCalledWith({ userId, stepKey: 'exam:2kyu:puzzle' });
+    expect(insertValues).toHaveBeenCalledWith([{ userId, stepKey: 'exam:2kyu:puzzle' }]);
     expect(onConflictDoNothing).toHaveBeenCalledTimes(1);
   });
 
@@ -64,7 +64,7 @@ describe('submitExamProblem', () => {
 
     expect(result).toMatchObject({ status: 'graded', passed: true, recorded: true });
     expect(result.status === 'graded' && result.accuracy).toBe(100);
-    expect(insertValues).toHaveBeenCalledWith({ userId, stepKey: 'exam:2kyu:position_memory' });
+    expect(insertValues).toHaveBeenCalledWith([{ userId, stepKey: 'exam:2kyu:position_memory' }]);
   });
 
   it('records nothing for a failed answer', async () => {

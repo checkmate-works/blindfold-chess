@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { userHasProfile as mockUserHasProfile } from '@/lib/__mocks__/auth';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
+import {
+  notifyFollowersOfNewPosition,
+  notifyPositionForked,
+} from '@/lib/notifications/notification';
 
 import { publishPositionDraftForUser } from './publish';
 
@@ -22,8 +26,6 @@ const mockPositionInsert = vi.fn();
 const mockSolutionInsert = vi.fn();
 const mockFeedInsert = vi.fn();
 const mockDraftDelete = vi.fn();
-const mockNotifyFollowersOfNewPosition = vi.fn();
-const mockNotifyPositionForked = vi.fn();
 const mockEvaluateRanksAfterCreate = vi.fn();
 
 vi.mock('@/lib/auth');
@@ -49,16 +51,13 @@ vi.mock('@/lib/positions/tag-writes', () => ({
   replacePositionTags: vi.fn(),
 }));
 
-vi.mock('@/lib/notifications/notification', () => ({
-  notifyFollowersOfNewPosition: (...args: unknown[]) => mockNotifyFollowersOfNewPosition(...args),
-  notifyPositionForked: (...args: unknown[]) => mockNotifyPositionForked(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/db/rank-evaluation', () => ({
   evaluateRanksAfterCreate: (...args: unknown[]) => mockEvaluateRanksAfterCreate(...args),
 }));
 
-vi.mock('@/lib/users/activity-log', () => ({ logActivityEvent: vi.fn() }));
+vi.mock('@/lib/users/activity-log');
 
 vi.mock('@/lib/db', async () => {
   const schema = await actualDbSchema();
@@ -217,7 +216,7 @@ describe('publishPositionDraftForUser', () => {
     expect(sql).toContain('"position_drafts"."revision" = $3');
     expect(params).toEqual([DRAFT_ID, USER_ID, 4]);
     expect(mockFeedInsert).toHaveBeenCalled();
-    expect(mockNotifyFollowersOfNewPosition).toHaveBeenCalled();
+    expect(vi.mocked(notifyFollowersOfNewPosition)).toHaveBeenCalled();
   });
 
   it('writes no puzzle solution for a position-memory draft', async () => {
@@ -242,8 +241,8 @@ describe('publishPositionDraftForUser', () => {
       current,
     });
     expect(mockFeedInsert).not.toHaveBeenCalled();
-    expect(mockNotifyFollowersOfNewPosition).not.toHaveBeenCalled();
-    expect(mockNotifyPositionForked).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyFollowersOfNewPosition)).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyPositionForked)).not.toHaveBeenCalled();
     expect(mockEvaluateRanksAfterCreate).not.toHaveBeenCalled();
   });
 
@@ -252,6 +251,6 @@ describe('publishPositionDraftForUser', () => {
     mockGetPositionDraftForUser.mockResolvedValueOnce(row()).mockResolvedValueOnce(null);
 
     expect(await publish({ kind: 'puzzle', baseRevision: 4 })).toEqual({ error: 'notFound' });
-    expect(mockNotifyFollowersOfNewPosition).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyFollowersOfNewPosition)).not.toHaveBeenCalled();
   });
 });

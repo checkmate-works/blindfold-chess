@@ -32,23 +32,25 @@ export {
   type DeriveResultStatsLabels,
 } from "./practice-result";
 export {
-  type RandomSource,
   ALL_SQUARES,
-  squareToFileIndex,
-  squareToRankIndex,
-  fileRankToSquare,
-  isLightSquare,
-  isValidSquare,
   computeSquareColor,
+  fileRankToSquare,
   formatTime,
-  resolveOrientation,
   generateRandomSquare,
   generateSquareSequence,
-  shuffleArray,
+  isLightSquare,
+  isNonNegativeInteger,
   isOneOf,
   isPlainObject,
   isSquare,
   isStringArray,
+  isValidSquare,
+  type RandomSource,
+  resolveOrientation,
+  shuffleArray,
+  squareToFileIndex,
+  squareToRankIndex,
+  utf8ByteLength,
 } from "./utils";
 export type { DisplayPieceType } from "./piece-glyphs";
 export {

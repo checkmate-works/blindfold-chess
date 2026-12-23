@@ -23,24 +23,18 @@
  * @see {@link ./save-exp.ts} — `grantGameExp` (the underlying Exp writer + daily cap)
  * @see {@link ./save-free-play-result.ts} — the free-play analog this mirrors
  */
-import type { GameWinEvidence } from '@blindfold-chess/features/dojo-journey';
 import { gameWinStepKeys } from '@blindfold-chess/features/dojo-journey';
-import type { ExpInfo, GameExpEngine, GameExpOutcome } from '@blindfold-chess/features/exp';
+import type { ExpInfo } from '@blindfold-chess/features/exp';
+
+import { insertStepCompletions } from '@/lib/dojo/step-completions';
+import type { AiGameResultReport } from '@/lib/games/ai-game-result-input';
 
 import { db } from './index';
 import { grantGameExp } from './save-exp';
-import { dojoStepCompletions } from './schema';
 
-export type AiGameResultInput = {
+/** A checked report of a finished AI game, and whose game it was. */
+export type AiGameResultInput = AiGameResultReport & {
   userId: string;
-  /** The game's client-side UUID — used as the grant's idempotency key. */
-  gameId: string;
-  result: GameExpOutcome;
-  engine: GameExpEngine;
-  playerMoveCount: number;
-  aidedMoveCount: number;
-  /** A won game's evidence for the game requirements; null otherwise. */
-  rankEvidence: GameWinEvidence | null;
   /** The member's device time zone, for the streak's practice day. */
   activityTimeZone: string | null;
 };
@@ -90,12 +84,7 @@ export async function saveAiGameResult(input: AiGameResultInput): Promise<AiGame
       activityTimeZone,
     });
 
-    if (stepKeys.length > 0) {
-      await tx
-        .insert(dojoStepCompletions)
-        .values(stepKeys.map((stepKey) => ({ userId, stepKey })))
-        .onConflictDoNothing({ target: [dojoStepCompletions.userId, dojoStepCompletions.stepKey] });
-    }
+    await insertStepCompletions(userId, stepKeys, tx);
 
     return { exp, recordedGameWin: stepKeys.length > 0 };
   });

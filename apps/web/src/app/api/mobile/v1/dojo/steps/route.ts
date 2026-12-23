@@ -7,7 +7,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -33,8 +33,7 @@ export async function POST(request: Request) {
   return withMobileErrors('dojo/steps', async () => {
     const auth = await authorizeMobileRequest(request, { rateLimit: RATE_LIMITS.dojoStep });
     if (!auth.ok) return auth.response;
-    const body = (await readJsonBody(request)) as { steps?: unknown } | null | undefined;
-    const steps = body?.steps;
+    const steps = (await readJsonObject<'steps'>(request))?.steps;
     if (!Array.isArray(steps) || steps.length === 0 || steps.length > DOJO_STEPS_MAX) {
       return mobileError('invalidRequest', 400);
     }

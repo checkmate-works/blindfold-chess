@@ -1,25 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makePuzzleDraft as makeDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY, clearDraft, readDraft, writeDraft } from './draft-storage';
 import type { PuzzleDraftV1 } from './draft-storage';
-
-const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-
-function makeDraft(overrides: Partial<PuzzleDraftV1> = {}): PuzzleDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
-    title: 'Test puzzle',
-    description: '',
-    moves: [],
-    notes: [],
-    activeTab: 'board',
-    sideToMove: 'w',
-    flipped: false,
-    userFlipped: false,
-    ...overrides,
-  };
-}
 
 describe('draft-storage', () => {
   beforeEach(() => {

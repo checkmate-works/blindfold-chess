@@ -1,28 +1,14 @@
 'use server';
 
 import type { ActionResult } from '@/lib/action-types';
+import type { UpdatePositionEntryData } from '@/lib/positions/user-position-mutations';
 import { updatePositionEntry } from '@/lib/positions/user-position-mutations';
 import { validatePositionMutationData } from '@/lib/positions/validation';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export type UpdatePositionResult = ActionResult;
 
-export async function updatePosition(data: {
-  id: string;
-  fen: string;
-  title: string;
-  description?: string | null;
-  /**
-   * When provided (even as []) replaces the position's theme tags.
-   * Omit to leave existing tags untouched.
-   */
-  themeIds?: string[];
-  /**
-   * When provided (even as []) replaces the position's chunk tags.
-   * Omit to leave existing tags untouched.
-   */
-  chunkIds?: string[];
-}): Promise<UpdatePositionResult> {
+export async function updatePosition(data: UpdatePositionEntryData): Promise<UpdatePositionResult> {
   return updatePositionEntry({
     kind: 'memory',
     rateLimit: RATE_LIMITS.updatePosition,

@@ -6,6 +6,8 @@ import Link from 'next/link';
 
 import { FaBullhorn } from 'react-icons/fa';
 
+import { ANNOUNCEMENT_DISMISS_COOKIE } from './announcement-dismiss-script';
+
 type Props = {
   id: string;
   title: string;
@@ -21,7 +23,7 @@ export function AnnouncementBanner({ id, title, href }: Props) {
 
   function handleDismiss() {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `dismissed-announcement=${id}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax${secure}`;
+    document.cookie = `${ANNOUNCEMENT_DISMISS_COOKIE}=${id}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax${secure}`;
     setDismissed(true);
   }
 

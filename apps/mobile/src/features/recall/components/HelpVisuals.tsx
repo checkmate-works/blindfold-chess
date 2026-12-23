@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +15,7 @@ import { ReplyStatus } from "../../puzzle/components/ReplyStatus";
 import { useFrameLoop } from "../../help/use-frame-loop";
 import { ColorSelector } from "./ColorSelector";
 import { RecallMoveStrip } from "./RecallMoveStrip";
+import { DecorativePicture } from "../../help/DecorativePicture";
 
 /** The game the pictures recall: an Italian-style opening, five plies. */
 const GAME = ["e4", "e5", "Nf3", "Nc6", "Bb5"] as const;
@@ -36,20 +36,6 @@ function plyOf(index: number) {
 
 function entry(index: number, status: MoveLogEntry["status"]): MoveLogEntry {
   return { ...plyOf(index), status };
-}
-
-/** A picture the page's text says in words: no taps, no screen reader stop. */
-function Picture({ children }: { children: ReactNode }) {
-  return (
-    <View
-      style={styles.stack}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      {children}
-    </View>
-  );
 }
 
 /**
@@ -100,12 +86,12 @@ const INPUT_FRAMES = [1100, 1100, 1100, 1100, 2400];
 function MoveByMove() {
   const plies = useFrameLoop(INPUT_FRAMES) + 1;
   return (
-    <Picture>
+    <DecorativePicture style={styles.stack}>
       <RecallFrame
         plies={plies}
         log={GAME.slice(0, plies).map((_, i) => entry(i, "correct"))}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -124,7 +110,7 @@ function RevealAnswer() {
   const recalled = Array.from({ length: last }, (_, i) => entry(i, "correct"));
 
   return (
-    <Picture>
+    <DecorativePicture style={styles.stack}>
       <RecallFrame
         plies={revealed ? GAME.length : last}
         log={revealed ? [...recalled, entry(last, "skipped")] : recalled}
@@ -137,7 +123,7 @@ function RevealAnswer() {
         onPress={noop}
         fullWidth
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -156,10 +142,10 @@ function SideToRecall() {
   );
 
   return (
-    <Picture>
+    <DecorativePicture style={styles.stack}>
       <ColorSelector value={side} onChange={noop} />
       <RecallMoveStrip log={log} onEntryPress={noop} />
-    </Picture>
+    </DecorativePicture>
   );
 }
 

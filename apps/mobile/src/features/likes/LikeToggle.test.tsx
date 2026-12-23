@@ -1,40 +1,14 @@
-import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LikeToggle } from "./LikeButton";
 import type { UseLike } from "./use-like";
 
-vi.mock("react-native", () => ({
-  View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
-  Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
-  Pressable: ({
-    children,
-    testID,
-    accessibilityLabel,
-    accessibilityElementsHidden,
-    disabled,
-    onPress,
-  }: {
-    children?: ReactNode;
-    testID?: string;
-    accessibilityLabel?: string;
-    accessibilityElementsHidden?: boolean;
-    disabled?: boolean;
-    onPress?: () => void;
-  }) => (
-    <button
-      data-testid={testID}
-      aria-label={accessibilityLabel}
-      aria-hidden={accessibilityElementsHidden || undefined}
-      disabled={disabled}
-      onClick={onPress}
-    >
-      {children}
-    </button>
-  ),
-  StyleSheet: { create: (styles: unknown) => styles, absoluteFill: {} },
-}));
+vi.mock(
+  "react-native",
+  async () =>
+    (await import("../../test-support/react-native-mock")).reactNativeMock,
+);
 vi.mock("@expo/vector-icons/Ionicons", () => ({
   default: ({ name }: { name: string }) => <i data-icon={name} />,
 }));

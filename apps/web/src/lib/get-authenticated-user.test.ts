@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/server');
 vi.mock('next/navigation');
 // `auth.ts` imports these for its other guards; none is reached below.
 vi.mock('@/lib/db', () => ({ db: {}, profiles: {} }));
-vi.mock('@/lib/moderation/ban', () => ({ isUserBanned: vi.fn() }));
+vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/security/rate-limit', () => ({ checkRateLimit: vi.fn() }));
 vi.mock('@/lib/current-return-target', () => ({ getCurrentReturnTarget: vi.fn() }));
 vi.mock('next-intl/server', () => ({ getLocale: vi.fn() }));

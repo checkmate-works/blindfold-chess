@@ -1,38 +1,12 @@
-import type { ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AlgebraicNotation } from "@blindfold-chess/types";
 
-vi.mock("react-native", () => ({
-  View: ({
-    children,
-    testID,
-    accessibilityLabel,
-    accessibilityElementsHidden,
-  }: {
-    children?: ReactNode;
-    testID?: string;
-    accessibilityLabel?: string;
-    accessibilityElementsHidden?: boolean;
-  }) => (
-    <div
-      data-testid={testID}
-      aria-label={accessibilityLabel}
-      aria-hidden={accessibilityElementsHidden}
-    >
-      {children}
-    </div>
-  ),
-  Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
-  Pressable: ({
-    children,
-    accessibilityLabel,
-  }: {
-    children?: ReactNode;
-    accessibilityLabel?: string;
-  }) => <button aria-label={accessibilityLabel}>{children}</button>,
-  StyleSheet: { create: (styles: unknown) => styles, hairlineWidth: 1 },
-}));
+vi.mock(
+  "react-native",
+  async () =>
+    (await import("../../../test-support/react-native-mock")).reactNativeMock,
+);
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

@@ -1,11 +1,9 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
-
 import { getOptionalUser } from '@/lib/auth';
-import { db, profiles } from '@/lib/db';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { handleServerActionError } from '@/lib/server-action-error';
+import { readLeaderboardHidden } from '@/lib/users/leaderboard-visibility';
 
 import { getPublicLeaderboard } from '../_lib/get-public-leaderboard';
 import { getQueriesForPeriod } from '../_lib/period-queries';
@@ -77,12 +75,7 @@ export async function getLeaderboard(
       // A hidden viewer's ranked-row lookup would return null anyway (the
       // score source filters them out); reading the flag lets the UI say
       // "hidden by your settings" instead of silently showing nothing.
-      const [profile] = await db
-        .select({ hiddenFromLeaderboard: profiles.hiddenFromLeaderboard })
-        .from(profiles)
-        .where(eq(profiles.id, currentUserId))
-        .limit(1);
-      viewerHidden = profile?.hiddenFromLeaderboard ?? false;
+      viewerHidden = await readLeaderboardHidden(currentUserId);
 
       if (!viewerHidden && !rows.some((r) => r.userId === currentUserId)) {
         const { getUserRankedRow } = getQueriesForPeriod(period);
