@@ -1,5 +1,5 @@
 import { isMaiaRating, type MaiaRating } from "./maia/ratings";
-import type { SkillLevel } from "./types";
+import { DEFAULT_SKILL_LEVEL, type SkillLevel } from "./types";
 import { isValidSkillLevel } from "./validators";
 
 /**
@@ -52,7 +52,7 @@ export type EngineConfig =
 
 export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   kind: "stockfish",
-  skillLevel: 5 as SkillLevel,
+  skillLevel: DEFAULT_SKILL_LEVEL,
 };
 
 /**

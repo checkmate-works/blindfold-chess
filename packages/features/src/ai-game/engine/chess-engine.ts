@@ -8,7 +8,7 @@ import type { AlgebraicNotation, Fen, UciMove } from "@blindfold-chess/types";
 
 import { buildGoCommand, buildPositionCommand } from "../uci-protocol";
 import { buildSkillLevelCommands } from "../skill-level";
-import type { SkillLevel } from "../types";
+import { DEFAULT_SKILL_LEVEL, type SkillLevel } from "../types";
 
 import { createEvaluationAccumulator } from "./evaluation-accumulator";
 import type { UciMessageChannel } from "./message-channel";
@@ -162,7 +162,7 @@ export class ChessEngine {
   private transport: UciTransport | null = null;
   private isInitialized = false;
   private initializationPromise: Promise<void> | null = null;
-  private skillLevel: SkillLevel = 5;
+  private skillLevel: SkillLevel = DEFAULT_SKILL_LEVEL;
   private isProcessing = false;
   private bestMoveTimeoutMs: ((searchTimeMs: number) => number) | undefined;
 

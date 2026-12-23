@@ -52,7 +52,7 @@ export function engineConfigFromUrlParams(params: URLSearchParams): EngineConfig
     return { kind: 'maia', rating: DEFAULT_MAIA_RATING };
   }
 
-  const parsedLevel = parseInt(params.get('skillLevel') ?? '5');
+  const parsedLevel = parseInt(params.get('skillLevel') ?? '');
   if (isValidSkillLevel(parsedLevel)) {
     return { kind: 'stockfish', skillLevel: parsedLevel };
   }
