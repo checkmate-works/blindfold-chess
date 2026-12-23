@@ -1,4 +1,12 @@
-type Row = { key: string; label: string; count: number };
+import Link from 'next/link';
+
+type Row = {
+  key: string;
+  label: string;
+  count: number;
+  /** The admin page listing what this row counts; omit when there is none. */
+  href?: string;
+};
 
 /**
  * Counts as rows of label, bar and number, in the order given. Bars are
@@ -14,9 +22,19 @@ export function RankedCountList({ rows }: { rows: Row[] }) {
           key={row.key}
           className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3rem] items-center gap-3 text-sm"
         >
-          <span className="truncate" title={row.label}>
-            {row.label}
-          </span>
+          {row.href ? (
+            <Link
+              href={row.href}
+              className="truncate underline underline-offset-4"
+              title={row.label}
+            >
+              {row.label}
+            </Link>
+          ) : (
+            <span className="truncate" title={row.label}>
+              {row.label}
+            </span>
+          )}
           <span className="h-2 rounded-sm bg-secondary" aria-hidden="true">
             <span
               className="block h-2 rounded-sm"

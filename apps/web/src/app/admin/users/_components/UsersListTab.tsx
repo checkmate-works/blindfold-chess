@@ -5,6 +5,7 @@ import type { createAdminClient } from '@/lib/supabase/admin';
 
 import { AdminDataTable } from '../../_components/AdminDataTable';
 import { AdminPaginationNav } from '../../_components/AdminPaginationNav';
+import { buildActiveMembersFilterName } from '../_lib/active-members-name';
 import { type AdminUserFilters, buildAdminUsersHref } from '../_lib/filters';
 import { buildLevelBucketNames } from '../_lib/level-names';
 import type { ProviderNames } from '../_lib/provider-filter';
@@ -47,6 +48,7 @@ export async function UsersListTab({
     streakFilter,
     providerFilter,
     platformFilter,
+    activeFilter,
     usernameFilter,
   } = filters;
   const {
@@ -94,12 +96,14 @@ export async function UsersListTab({
         streakFilter={streakFilter}
         providerFilter={providerFilter}
         platformFilter={platformFilter}
+        activeFilter={activeFilter}
         usernameFilter={usernameFilter}
         rankNames={rankNames}
         levelNames={levelNames}
         streakNames={streakNames}
         providerNames={providerNames}
         platformNames={platformNames}
+        activeName={buildActiveMembersFilterName(activeFilter, t)}
         labels={{
           clearAll: t('filters.clearAll'),
           active: t('usersTable.active'),
@@ -109,6 +113,7 @@ export async function UsersListTab({
           usernameOrEmailLabel: t('usersTable.usernameOrEmailLabel'),
           levelLabel: t('filters.level'),
           streakLabel: t('filters.streak'),
+          activeMembersLabel: t('filters.activeMembers'),
           platformLabel: t('usersTable.signupPlatform'),
         }}
       />

@@ -12,12 +12,15 @@ type Props = {
   streakFilter: string;
   providerFilter: string;
   platformFilter: string;
+  activeFilter: string;
   usernameFilter: string;
   rankNames: Record<string, string>;
   levelNames: Record<string, string>;
   streakNames: Record<string, string>;
   providerNames: Record<string, string>;
   platformNames: Record<string, string>;
+  /** What `activeFilter` stands for: its region and period. */
+  activeName: string;
   labels: {
     clearAll: string;
     active: string;
@@ -28,6 +31,7 @@ type Props = {
     levelLabel: string;
     streakLabel: string;
     platformLabel: string;
+    activeMembersLabel: string;
   };
 };
 
@@ -46,12 +50,14 @@ export function ActiveFilters({
   streakFilter,
   providerFilter,
   platformFilter,
+  activeFilter,
   usernameFilter,
   rankNames,
   levelNames,
   streakNames,
   providerNames,
   platformNames,
+  activeName,
   labels,
 }: Props) {
   const [, setParams] = useQueryStates({
@@ -62,6 +68,7 @@ export function ActiveFilters({
     streak: parseAsString.withDefault(''),
     provider: parseAsString.withDefault(''),
     platform: parseAsString.withDefault(''),
+    active: parseAsString.withDefault(''),
     username: parseAsString.withDefault(''),
     page: parseAsInteger.withDefault(1),
   });
@@ -74,11 +81,21 @@ export function ActiveFilters({
     streakFilter ||
     providerFilter ||
     platformFilter ||
+    activeFilter ||
     usernameFilter;
   if (!hasAnyFilter) return null;
 
   const clearOne = (
-    key: 'status' | 'country' | 'rank' | 'level' | 'streak' | 'provider' | 'platform' | 'username'
+    key:
+      | 'status'
+      | 'country'
+      | 'rank'
+      | 'level'
+      | 'streak'
+      | 'provider'
+      | 'platform'
+      | 'active'
+      | 'username'
   ) => {
     setParams({ [key]: null, page: null }, { history: 'push', shallow: false });
   };
@@ -93,6 +110,7 @@ export function ActiveFilters({
         streak: null,
         provider: null,
         platform: null,
+        active: null,
         username: null,
         page: null,
       },
@@ -141,6 +159,13 @@ export function ActiveFilters({
         <FilterBadge
           label={`${labels.platformLabel}: ${platformNames[platformFilter] ?? platformFilter}`}
           onRemove={() => clearOne('platform')}
+        />
+      )}
+
+      {activeFilter && (
+        <FilterBadge
+          label={`${labels.activeMembersLabel}: ${activeName}`}
+          onRemove={() => clearOne('active')}
         />
       )}
 

@@ -39,7 +39,7 @@ export function groupRankSlugsByUser(
  * none) only when a level filter is set, and `currentStreak` (`undefined`
  * when they never practised) only when a streak filter is set, and
  * `signupPlatform` (`undefined` when not recorded) only when a platform
- * filter is set.
+ * filter is set, and `isActiveInRegion` only when an active members filter is.
  */
 export function createPopulationFilter(
   filters: AdminUserFilters
@@ -49,7 +49,8 @@ export function createPopulationFilter(
   heldSlugs: ReadonlySet<string> | undefined,
   totalExp?: number,
   currentStreak?: number,
-  signupPlatform?: SignupPlatform
+  signupPlatform?: SignupPlatform,
+  isActiveInRegion?: boolean
 ) => boolean {
   const {
     statusFilter,
@@ -59,11 +60,12 @@ export function createPopulationFilter(
     streakFilter,
     providerFilter,
     platformFilter,
+    activeFilter,
     usernameFilter,
   } = filters;
   const normalizedSearchQuery = usernameFilter.trim().toLowerCase();
 
-  return (user, profile, held, totalExp, currentStreak, signupPlatform) => {
+  return (user, profile, held, totalExp, currentStreak, signupPlatform, isActiveInRegion) => {
     // Status filter
     switch (statusFilter) {
       case 'active':
@@ -125,6 +127,10 @@ export function createPopulationFilter(
     if (platformFilter) {
       if (signupPlatformBucketOf(signupPlatform) !== platformFilter) return false;
     }
+
+    // Active members filter — decided by the dashboard's own query, so a
+    // click on its map lands on exactly the members it counted.
+    if (activeFilter && !isActiveInRegion) return false;
 
     // Search filter — case-insensitive partial match on either
     // `profiles.username` or `auth.users.email`. Anonymous users (no

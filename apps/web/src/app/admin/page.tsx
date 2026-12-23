@@ -22,7 +22,9 @@
  * 3. A link beside the chart's title, or a breakdown row's name, opens the
  *    admin page where what is counted is managed. For new users the row opens
  *    the user list filtered to that row.
- * 4. "Full KPI breakdown", under UGC posts, opens the same period split by
+ * 4. A circle, continent or country under active members opens the user list
+ *    showing the members counted there.
+ * 5. "Full KPI breakdown", under UGC posts, opens the same period split by
  *    kind and status.
  */
 import { getTranslations } from 'next-intl/server';
@@ -231,6 +233,7 @@ export default async function AdminDashboardPage({
         <ActiveMembersByLocation
           locations={activeMembers.locations}
           recordsSince={activeMembers.recordsSince}
+          period={period}
         />
       ),
     },

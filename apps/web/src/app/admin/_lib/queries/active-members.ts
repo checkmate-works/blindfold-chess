@@ -16,7 +16,9 @@ import {
   activeMemberSeries,
   locateActiveMembers,
   mergeActivityDays,
+  placeActiveMembers,
 } from '../active-members';
+import { type ActiveMembersFilter, isInRegion } from '../active-region';
 import type { MetricSeries, PeriodRange } from '../kpi-math';
 import { UGC_SOURCES, type UgcSource, liveInPeriodConditions } from './ugc-aggregation';
 
@@ -133,6 +135,34 @@ async function getContributionDays(range: PeriodRange, executor: DbTxOrDb): Prom
 }
 
 /**
+ * Every (member, day) in `range` on which a member was active, once each,
+ * from the first practice day on record; see {@link getActiveMembers}.
+ */
+async function getActivityDays(
+  range: PeriodRange,
+  executor: DbTxOrDb
+): Promise<{ rows: ActivityDay[]; recordsSince: string | null }> {
+  const d = userActivityDays;
+  const [practiceDays, contributionDays, [first]] = await Promise.all([
+    executor
+      .select({
+        date: sql<string>`to_char(${d.localDate}, 'YYYY-MM-DD')`,
+        userId: d.userId,
+        timeZone: d.timeZone,
+      })
+      .from(d)
+      .where(and(gte(d.localDate, range.startDate), lte(d.localDate, range.endDate))),
+    getContributionDays(range, executor),
+    executor.select({ date: min(d.localDate) }).from(d),
+  ]);
+  const recordsSince = first?.date ?? null;
+  const rows = mergeActivityDays(practiceDays, contributionDays).filter(
+    ({ date }) => recordsSince !== null && date >= recordsSince
+  );
+  return { rows, recordsSince };
+}
+
+/**
  * Daily active members in `period`, compared with `previous` (which must end
  * before `period` starts), and where they are.
  *
@@ -162,27 +192,29 @@ export async function getActiveMembers(
   previous: PeriodRange,
   executor: DbTxOrDb = db
 ): Promise<ActiveMembersOverview> {
-  const d = userActivityDays;
-  const [practiceDays, contributionDays, [first]] = await Promise.all([
+  const { rows, recordsSince } = await getActivityDays(
+    { startDate: previous.startDate, endDate: period.endDate },
     executor
-      .select({
-        date: sql<string>`to_char(${d.localDate}, 'YYYY-MM-DD')`,
-        userId: d.userId,
-        timeZone: d.timeZone,
-      })
-      .from(d)
-      .where(and(gte(d.localDate, previous.startDate), lte(d.localDate, period.endDate))),
-    getContributionDays({ startDate: previous.startDate, endDate: period.endDate }, executor),
-    executor.select({ date: min(d.localDate) }).from(d),
-  ]);
-  const recordsSince = first?.date ?? null;
-  const rows = mergeActivityDays(practiceDays, contributionDays).filter(
-    ({ date }) => recordsSince !== null && date >= recordsSince
   );
-
   return {
     series: activeMemberSeries(rows, period, previous, recordsSince),
     locations: locateActiveMembers(rows, period),
     recordsSince,
   };
+}
+
+/**
+ * The members {@link getActiveMembers} counts in `region` for `period`, so
+ * that the list a count links to holds the members it counted.
+ */
+export async function getActiveMemberIds(
+  { period, region }: ActiveMembersFilter,
+  executor: DbTxOrDb = db
+): Promise<Set<string>> {
+  const { rows } = await getActivityDays(period, executor);
+  return new Set(
+    [...placeActiveMembers(rows, period)]
+      .filter(([, country]) => isInRegion(country, region))
+      .map(([userId]) => userId)
+  );
 }

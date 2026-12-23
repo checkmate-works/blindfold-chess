@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import { countryName } from '@/app/admin/_lib/country-name';
 
 import { countryCodeToFlag } from '@/lib/countries';
@@ -15,9 +17,12 @@ import {
   WORLD_MAP_WIDTH,
 } from '../_lib/world-map.data';
 
+/** A country's members, and the admin page that lists them. */
+type CountryLink = CountryMembers & { href: string };
+
 type Props = {
   /** Countries with at least one member, most members first. */
-  countries: readonly CountryMembers[];
+  countries: readonly CountryLink[];
   /** Describes the map to assistive technology. */
   label: string;
   /** Follows the count in the hover card, e.g. "active in this period". */
@@ -40,8 +45,9 @@ const HIT_RADIUS = 12;
  * smallest is held at {@link MIN_RADIUS} so that a single member stays
  * visible beside a country with hundreds.
  *
- * The country list below the map gives every number in text, so the circles
- * need no keyboard access of their own.
+ * The country list below the map gives every number in text with the same
+ * links, so the circles are for the pointer only and stay out of the tab
+ * order.
  */
 export function ActiveMemberMap({ countries, label, membersLabel }: Props) {
   const [hovered, setHovered] = useState<CountryMembers | null>(null);
@@ -69,8 +75,11 @@ export function ActiveMemberMap({ countries, label, membersLabel }: Props) {
           const [cx, cy] = COUNTRY_POINTS[entry.country];
           const r = radiusOf(entry);
           return (
-            <g
+            <Link
               key={entry.country}
+              href={entry.href}
+              prefetch={false}
+              tabIndex={-1}
               data-country={entry.country}
               onPointerEnter={() => setHovered(entry)}
               onPointerLeave={() => setHovered(null)}
@@ -85,7 +94,7 @@ export function ActiveMemberMap({ countries, label, membersLabel }: Props) {
                 stroke="var(--color-card)"
                 strokeWidth={1.5}
               />
-            </g>
+            </Link>
           );
         })}
       </svg>

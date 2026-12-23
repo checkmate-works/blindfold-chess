@@ -4723,7 +4723,9 @@
       "country": "País",
       "rank": "Graduação",
       "level": "Nível",
-      "streak": "Sequência atual"
+      "streak": "Sequência atual",
+      "activeMembers": "Membros ativos",
+      "noCountry": "Sem país"
     },
     "supporters": "Apoiadores mensais",
     "supportersTable": {

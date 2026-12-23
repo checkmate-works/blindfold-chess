@@ -11,6 +11,7 @@ function makeFilters(overrides: Partial<AdminUserFilters> = {}): AdminUserFilter
     streakFilter: '',
     providerFilter: '',
     platformFilter: '',
+    activeFilter: '',
     usernameFilter: '',
     ...overrides,
   };
@@ -42,6 +43,12 @@ describe('buildAdminUsersHref', () => {
   it('includes non-empty platform filter', () => {
     const href = buildAdminUsersHref(makeFilters({ platformFilter: 'ios' }), 1);
     expect(href).toBe('/admin/users?page=1&platform=ios');
+  });
+
+  it('includes non-empty active members filter', () => {
+    const activeFilter = '2026-11-26..2026-12-23.JP';
+    const href = buildAdminUsersHref(makeFilters({ activeFilter }), 1);
+    expect(href).toBe(`/admin/users?page=1&active=${activeFilter}`);
   });
 
   it('includes non-empty status filter', () => {

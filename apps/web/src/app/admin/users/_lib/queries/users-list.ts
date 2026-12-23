@@ -49,6 +49,7 @@ export async function fetchUsersPageData(
     streakFilter,
     providerFilter,
     platformFilter,
+    activeFilter,
     usernameFilter,
   } = filters;
   let users: User[];
@@ -65,6 +66,7 @@ export async function fetchUsersPageData(
     streakFilter ||
     providerFilter ||
     platformFilter ||
+    activeFilter ||
     usernameFilter;
 
   if (hasFilter) {

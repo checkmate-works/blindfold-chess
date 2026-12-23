@@ -79,15 +79,14 @@ export type ActiveMemberLocations = {
 };
 
 /**
- * Where the members active in `period` are. Each member counts once, in the
- * country of most of their active days in the period (the more recent one
- * on a tie), so the countries and the members without one add up to the
- * period's active members even when somebody travels.
+ * The country each member active in `period` is counted in: that of most of
+ * their active days in the period (the more recent one on a tie), or null
+ * when none of those days has a country.
  */
-export function locateActiveMembers(
+export function placeActiveMembers(
   rows: readonly ActivityDay[],
   period: PeriodRange
-): ActiveMemberLocations {
+): Map<string, CountryCode | null> {
   const zonesByUser = new Map<string, Map<string, TimeZoneDays>>();
   for (const { date, userId, timeZone } of rows) {
     if (date < period.startDate || date > period.endDate) continue;
@@ -103,18 +102,33 @@ export function locateActiveMembers(
       lastDate: zone && zone.lastDate > date ? zone.lastDate : date,
     });
   }
+  return new Map(
+    [...zonesByUser].map(([userId, zones]) => [
+      userId,
+      summarizeTimeZoneCountries([...zones.values()]).primary,
+    ])
+  );
+}
 
+/**
+ * Where the members active in `period` are. Each member counts once
+ * ({@link placeActiveMembers}), so the countries and the members without one
+ * add up to the period's active members even when somebody travels.
+ */
+export function locateActiveMembers(
+  rows: readonly ActivityDay[],
+  period: PeriodRange
+): ActiveMemberLocations {
   const byCountry = new Map<CountryCode, number>();
   const byContinent = new Map<Continent, number>(CONTINENTS.map((c) => [c, 0]));
   let withoutCountry = 0;
-  for (const zones of zonesByUser.values()) {
-    const { primary } = summarizeTimeZoneCountries([...zones.values()]);
-    if (primary === null) {
+  for (const country of placeActiveMembers(rows, period).values()) {
+    if (country === null) {
       withoutCountry += 1;
       continue;
     }
-    const continent = continentOf(primary);
-    byCountry.set(primary, (byCountry.get(primary) ?? 0) + 1);
+    const continent = continentOf(country);
+    byCountry.set(country, (byCountry.get(country) ?? 0) + 1);
     byContinent.set(continent, (byContinent.get(continent) ?? 0) + 1);
   }
 

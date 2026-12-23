@@ -4695,7 +4695,9 @@
       "country": "国",
       "rank": "ランク",
       "level": "レベル",
-      "streak": "現在のストリーク"
+      "streak": "現在のストリーク",
+      "activeMembers": "アクティブ会員",
+      "noCountry": "国なし"
     },
     "supporters": "Monthly supporters",
     "supportersTable": {

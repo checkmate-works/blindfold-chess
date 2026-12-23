@@ -7,7 +7,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import * as schema from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
-import { getActiveMembers } from './active-members';
+import type { ActiveRegion } from '../active-region';
+import { getActiveMemberIds, getActiveMembers } from './active-members';
 
 // Never load app credentials. Only isolated tables on local Supabase are used.
 vi.mock('@/lib/db', async () => ({
@@ -155,5 +156,22 @@ describe('getActiveMembers', () => {
     await act(randomUUID(), 'like', '2026-12-09T12:00:00Z');
     const { series } = await getActiveMembers(period, previous, database);
     expect(series.total).toBe(1);
+  });
+
+  it('lists the same members it counts for a country, a continent and no country', async () => {
+    const [jp, ke, none] = [randomUUID(), randomUUID(), randomUUID()];
+    await practise(jp, '2026-12-08', 'Asia/Tokyo');
+    await practise(ke, '2026-12-08', 'Africa/Nairobi');
+    await practise(ke, '2026-12-07', 'Asia/Tokyo');
+    await act(none, 'like', '2026-12-09T12:00:00Z');
+
+    const { locations } = await getActiveMembers(period, previous, database);
+    expect(locations.countries.map((c) => c.country)).toEqual(['JP', 'KE']);
+    expect(locations.withoutCountry).toBe(1);
+    const idsIn = (region: ActiveRegion) => getActiveMemberIds({ period, region }, database);
+    expect(await idsIn('JP')).toEqual(new Set([jp]));
+    expect(await idsIn('africa')).toEqual(new Set([ke]));
+    expect(await idsIn('none')).toEqual(new Set([none]));
+    expect(await idsIn('FR')).toEqual(new Set());
   });
 });

@@ -16,6 +16,8 @@ export type AdminUserFilters = {
   providerFilter: string;
   /** A signup platform bucket (`SIGNUP_PLATFORM_BUCKETS`), or '' for no filter. */
   platformFilter: string;
+  /** Members active in a period and region (`formatActiveMembersFilter`), or '' for no filter. */
+  activeFilter: string;
   usernameFilter: string;
 };
 
@@ -31,6 +33,7 @@ export const EMPTY_ADMIN_USER_FILTERS: AdminUserFilters = {
   streakFilter: '',
   providerFilter: '',
   platformFilter: '',
+  activeFilter: '',
   usernameFilter: '',
 };
 
@@ -49,6 +52,7 @@ export function buildAdminUsersHref(filters: AdminUserFilters, page: number): st
   if (filters.streakFilter) params.set('streak', filters.streakFilter);
   if (filters.providerFilter) params.set('provider', filters.providerFilter);
   if (filters.platformFilter) params.set('platform', filters.platformFilter);
+  if (filters.activeFilter) params.set('active', filters.activeFilter);
   if (filters.usernameFilter) params.set('username', filters.usernameFilter);
   return `/admin/users?${params.toString()}`;
 }

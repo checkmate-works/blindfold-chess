@@ -4695,7 +4695,9 @@
       "country": "Country",
       "rank": "Rank",
       "level": "Level",
-      "streak": "Current streak"
+      "streak": "Current streak",
+      "activeMembers": "Active members",
+      "noCountry": "No country"
     },
     "supporters": "Monthly supporters",
     "supportersTable": {

@@ -4695,7 +4695,9 @@
       "country": "País",
       "rank": "Rango",
       "level": "Nivel",
-      "streak": "Racha actual"
+      "streak": "Racha actual",
+      "activeMembers": "Miembros activos",
+      "noCountry": "Sin país"
     },
     "supporters": "Donantes mensuales",
     "supportersTable": {
