@@ -17,6 +17,15 @@ export const ENGINE_KINDS = ["stockfish", "maia"] as const;
  */
 export type EngineKind = (typeof ENGINE_KINDS)[number];
 
+/**
+ * Each engine's product name, the same in every language. How the difficulty
+ * is written beside it is each screen's own.
+ */
+export const ENGINE_NAMES: Record<EngineKind, string> = {
+  stockfish: "Stockfish",
+  maia: "Maia",
+};
+
 export const DEFAULT_ENGINE: EngineKind = "stockfish";
 
 export function isEngineKind(value: unknown): value is EngineKind {

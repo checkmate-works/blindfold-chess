@@ -7,6 +7,7 @@
 export {
   DEFAULT_ENGINE,
   ENGINE_KINDS,
+  ENGINE_NAMES,
   type EngineKind,
   isEngineKind,
 } from '@blindfold-chess/features/ai-game';

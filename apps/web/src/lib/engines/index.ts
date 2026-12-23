@@ -1,5 +1,5 @@
 export type { EngineKind } from './types';
-export { DEFAULT_ENGINE, ENGINE_KINDS, isEngineKind } from './types';
+export { DEFAULT_ENGINE, ENGINE_KINDS, ENGINE_NAMES, isEngineKind } from './types';
 
 export type { EngineConfig } from './config';
 export {

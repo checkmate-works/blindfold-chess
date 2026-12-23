@@ -1,5 +1,7 @@
 import { isNonNegativeInteger, isSide } from "@blindfold-chess/features/common";
 import {
+  ENGINE_NAMES,
+  isEngineKind,
   PLAYER_RESULTS,
   type PlayerResult,
 } from "@blindfold-chess/features/ai-game";
@@ -278,12 +280,5 @@ export function sharedGameWebUrl(id: string, locale: string): string {
  * does not have. A kind this list does not know is shown as sent.
  */
 export function engineDisplayName(kind: string): string {
-  switch (kind) {
-    case "stockfish":
-      return "Stockfish";
-    case "maia":
-      return "Maia";
-    default:
-      return kind;
-  }
+  return isEngineKind(kind) ? ENGINE_NAMES[kind] : kind;
 }
