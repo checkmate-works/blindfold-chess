@@ -55,7 +55,6 @@
 import { type SQL, and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
-import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { gameCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
@@ -64,6 +63,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
+import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -136,8 +136,8 @@ function judgeGames(
         .where(and(eq(games.id, row.id), sql`${gameTextSql()} = ${row.text}`));
     },
     writeVerdict: (row, result) =>
-      db.transaction(async (tx) => {
-        const written = await tx
+      writeCheckVerdict(result.verdict, 'game_text_flagged', (tx) =>
+        tx
           .update(games)
           .set({
             contentCheckHash: gameTextHashSql(),
@@ -146,12 +146,7 @@ function judgeGames(
             contentCheckFailedAt: null,
           })
           .where(and(eq(games.id, row.id), sql`${gameTextSql()} = ${row.text}`))
-          .returning({ id: games.id });
-        if (written.length === 0) return false;
-        // The verdict and the notification asking a moderator to read the
-        // game are written together.
-        if (result.verdict === 'flagged') await notifyAdmins(tx, { kind: 'game_text_flagged' });
-        return true;
-      }),
+          .returning({ id: games.id })
+      ),
   });
 }

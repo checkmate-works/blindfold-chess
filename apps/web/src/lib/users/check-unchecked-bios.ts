@@ -37,7 +37,6 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import 'server-only';
 
-import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { bioCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
@@ -45,6 +44,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
+import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, profileBioHashSql, profiles } from '@/lib/db';
 
 /**
@@ -77,8 +77,8 @@ export async function checkUncheckedBios(): Promise<TextCheckQueueReport> {
         .where(and(eq(profiles.id, row.id), eq(profiles.bio, row.text)));
     },
     writeVerdict: (row, result) =>
-      db.transaction(async (tx) => {
-        const written = await tx
+      writeCheckVerdict(result.verdict, 'bio_flagged', (tx) =>
+        tx
           .update(profiles)
           .set({
             bioCheckHash: profileBioHashSql(),
@@ -87,12 +87,7 @@ export async function checkUncheckedBios(): Promise<TextCheckQueueReport> {
             bioCheckFailedAt: null,
           })
           .where(and(eq(profiles.id, row.id), eq(profiles.bio, row.text)))
-          .returning({ id: profiles.id });
-        if (written.length === 0) return false;
-        // As for a flagged post: the verdict and the notification asking a
-        // moderator to read the bio are written together.
-        if (result.verdict === 'flagged') await notifyAdmins(tx, { kind: 'bio_flagged' });
-        return true;
-      }),
+          .returning({ id: profiles.id })
+      ),
   });
 }
