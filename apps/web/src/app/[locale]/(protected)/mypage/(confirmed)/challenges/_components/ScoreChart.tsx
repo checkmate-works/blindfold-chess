@@ -1,6 +1,6 @@
 'use client';
 
-import { CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
+import { CHART_TOOLTIP_ITEM_STYLE, CHART_TOOLTIP_STYLE } from '@/app/_components/chartStyles';
 import {
   CartesianGrid,
   Legend,
@@ -49,7 +49,9 @@ export function ScoreChart({
   return (
     <ResponsiveContainer width="100%" height={250} minHeight={200}>
       <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+        {/* Fainter than the axes: dark mode's border is the same grey as the
+            previous period's line, which got lost among grid lines of it. */}
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-muted)" />
         <XAxis
           dataKey="date"
           tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
@@ -68,14 +70,15 @@ export function ScoreChart({
         />
         <Tooltip
           contentStyle={CHART_TOOLTIP_STYLE}
+          itemStyle={CHART_TOOLTIP_ITEM_STYLE}
           formatter={(
             value: number | string | readonly (string | number)[] | undefined,
             name?: string | number
           ) => {
             if (value === undefined || value === null) return ['-', String(name ?? '')];
             const num = typeof value === 'number' ? value : Number(value);
-            const label = name === 'previousScore' ? previousLabel : currentLabel;
-            return [num.toFixed(1), label];
+            // `name` is the line's own `name`, already the period's label.
+            return [num.toFixed(1), String(name ?? '')];
           }}
         />
         {hasPreviousData && (
@@ -124,10 +127,10 @@ export function ScoreChart({
           type="monotone"
           dataKey="score"
           name={currentLabel}
-          stroke="var(--color-primary)"
+          stroke="var(--color-chart-1)"
           strokeWidth={2}
-          dot={{ fill: 'var(--color-primary)', r: 3 }}
-          activeDot={{ fill: 'var(--color-primary)', r: 5 }}
+          dot={{ fill: 'var(--color-chart-1)', r: 3 }}
+          activeDot={{ fill: 'var(--color-chart-1)', r: 5 }}
           connectNulls
         />
         {hasPreviousData && (
