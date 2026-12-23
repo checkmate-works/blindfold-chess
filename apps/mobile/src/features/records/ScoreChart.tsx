@@ -193,7 +193,7 @@ export function ScoreChart({
               <Polyline
                 points={asPolyline(current)}
                 fill="none"
-                stroke={colors.primary}
+                stroke={colors.chart1}
                 strokeWidth={2}
               />
             ) : null}
@@ -203,7 +203,7 @@ export function ScoreChart({
                 cx={p.x}
                 cy={p.y}
                 r={selected === p.i ? 5 : 3}
-                fill={colors.primary}
+                fill={colors.chart1}
               />
             ))}
           </Svg>
@@ -249,7 +249,7 @@ export function ScoreChart({
         <View style={styles.legend}>
           <View style={styles.legendItem}>
             <View
-              style={[styles.legendSwatch, { backgroundColor: colors.primary }]}
+              style={[styles.legendSwatch, { backgroundColor: colors.chart1 }]}
             />
             <Text style={[styles.legendText, { color: colors.foreground }]}>
               {currentLabel}
