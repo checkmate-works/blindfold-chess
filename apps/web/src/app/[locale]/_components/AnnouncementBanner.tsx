@@ -34,7 +34,7 @@ export function AnnouncementBanner({ id, title, href }: Props) {
       className="bg-primary text-primary-foreground"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-2 text-sm">
-        {/* eslint-disable-next-line ban/hover-underline -- the coloured bar is the affordance, and the link colour would break contrast on it; hover is a pointer nicety */}
+        {/* oxlint-disable-next-line ban/hover-underline -- the coloured bar is the affordance, and the link colour would break contrast on it; hover is a pointer nicety */}
         <Link href={href} className="truncate hover:underline">
           <FaBullhorn
             className="mr-2 inline-block h-3.5 w-3.5 align-[-0.125em]"

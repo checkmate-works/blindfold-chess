@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 const MESSAGE =
   "Feature code does not read the window's size. Use the width a screen's content actually gets: useContentWidth / useContentSize / useFontScale from src/layout, useMeasuredWidth for a view's own laid-out width, and useSheetWidth inside a BottomSheet. On a tablet, in split screen or in an iPad window the window's width is not the width of the screen's content, and a screen that branches on it (`if (width >= ...)`) lays out for the wrong size; without the window's size there is nothing to branch on.";
 
@@ -44,24 +42,21 @@ const MESSAGE =
  * tablet are both exercised.
  *
  * The rule is `ban/window-size` (see `ban-plugin.js` for why each ban has its
- * own rule name). It must be active in both configs that lint the app:
- * `apps/mobile/eslint.config.mjs` (editor / `pnpm lint`, cwd = the package)
- * and the repo-root `eslint.config.mjs` (lint-staged pre-commit, cwd = root).
+ * own rule name).
  *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above the package (pass `'apps/mobile/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/mobile/'`.
  */
-export function windowSizeBan(prefix = "") {
+export function windowSizeBan(prefix) {
   return [
     {
       files: [`${prefix}src/**/*.{ts,tsx}`],
-      ignores: [
+      excludeFiles: [
         `${prefix}src/layout/**`,
         `${prefix}src/components/BottomSheet.tsx`,
         `${prefix}src/features/help/spotlight/SpotlightProvider.tsx`,
         `${prefix}src/**/*.test.{ts,tsx}`,
       ],
-      plugins: banPlugins,
       rules: {
         "ban/window-size": [
           "error",

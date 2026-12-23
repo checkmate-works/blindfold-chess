@@ -98,7 +98,7 @@ export function ClaimGameBanner({ gameId, isAuthorless, locale }: Props) {
     void handleClaim();
     // handleClaim is stable enough for a fire-once effect; listing it would
     // re-arm the guard for no benefit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [autoClaimRequested, canClaim]);
 
   if (!isAuthorless || claimEntry == null || isLoading || dismissed) return null;

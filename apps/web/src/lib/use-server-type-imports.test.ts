@@ -32,11 +32,11 @@
  *    not produce the same runtime error — only brace re-export syntax does.
  *    If a future regression proves otherwise, tighten this regex.
  *
- * The ESLint rule `@typescript-eslint/consistent-type-imports` with
+ * The lint rule `typescript/consistent-type-imports` with
  * `prefer: 'type-imports'` is NOT sufficient on its own:
  *   - Inline `import { type X, y }` already satisfies "prefer type-imports"
  *     and the rule will not flag it.
- *   - ESLint has no rule at all against `export type` in `"use server"`
+ *   - Oxlint has no rule at all against `export type` in `"use server"`
  *     files; it is a Next.js-runtime-specific constraint.
  * This static test fills both gaps.
  */

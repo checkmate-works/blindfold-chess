@@ -21,7 +21,7 @@
     }
   },
   "scripts": {
-    "lint": "eslint",
+    "lint": "oxlint -c ../../oxlint.config.mts",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -37,8 +37,9 @@
     "@blindfold-chess/types": "workspace:*"
   },
   "devDependencies": {
+    "@blindfold-chess/lint-config": "workspace:*",
     "@types/react": "^19.3.0",
-    "eslint": "^9.39.4",
+    "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-native": "~0.81.5",
     "react-native-svg": "^15.15.4",

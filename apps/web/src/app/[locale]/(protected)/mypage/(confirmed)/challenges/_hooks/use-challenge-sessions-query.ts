@@ -92,7 +92,7 @@ export function useChallengeSessionsQuery(
     // onSessionsLoaded is intentionally omitted from deps: callers pass an
     // inline callback and re-invoking on every render would cause refetch
     // loops. The caller must ensure the callback closes over the right state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [selectedMenu, selectedPeriod]);
 
   return {

@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 /**
  * Lint-ban on next-intl's client hooks in apps/web.
  *
@@ -33,21 +31,13 @@ import { banPlugins } from "./ban-plugin.js";
  * `ban-plugin.js`) is what keeps it from colliding with the other import bans
  * over the same files.
  *
- * Defined once here because, like `revalidate-path-ban`, the rule must be
- * active in BOTH configs that lint apps/web files: `apps/web/eslint.config.mjs`
- * (editor / `pnpm lint`, cwd apps/web) and the repo-root `eslint.config.mjs`
- * (lint-staged pre-commit, cwd root). Without it in the root config,
- * `eslint --fix` on commit would strip a reason-annotated disable as an
- * unused directive.
- *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above apps/web (pass `'apps/web/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/web/'`.
  */
-export function clientIntlHooksBan(prefix = "") {
+export function clientIntlHooksBan(prefix) {
   return [
     {
       files: [`${prefix}src/**/*.{ts,tsx}`],
-      plugins: banPlugins,
       rules: {
         "ban/client-intl-hooks": [
           "error",
@@ -72,7 +62,6 @@ export function clientIntlHooksBan(prefix = "") {
         `${prefix}src/i18n/use-safe-translations.ts`,
         `${prefix}src/i18n/use-safe-locale.ts`,
       ],
-      plugins: banPlugins,
       rules: {
         "ban/client-intl-hooks": "off",
       },

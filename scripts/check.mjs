@@ -307,7 +307,7 @@ function report(ok, notes) {
 /**
  * Files outside `apps/` and `packages/` whose change cannot alter a lint,
  * typecheck or test result. Any other root-level change (the lockfile,
- * `turbo.json`, the shared ESLint config, `patches/`, a file nobody has
+ * `turbo.json`, the root Oxlint config, `patches/`, a file nobody has
  * classified yet) makes `changed` check everything: guessing "harmless"
  * for an unknown file is the one mistake this mode must not make.
  * `scripts/` is here because the only script a test reads is declared as a

@@ -66,8 +66,10 @@
     },
     "lint": {
       "dependsOn": ["transit"],
-      // Oxlint's config, which the apps' lint scripts read from the root.
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
+      // The root file that hands every package the config in
+      // packages/lint-config, whose own changes reach the key through
+      // "transit".
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/oxlint.config.mts"]
     },
     "typecheck": {
       "dependsOn": ["transit"]

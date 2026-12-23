@@ -70,7 +70,7 @@ export function useRoutePlannerGame({ locale, allowedPieces, mode, stagedCoordin
       // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       startNewProblem();
     }
-  }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode]); // oxlint-disable-line react/exhaustive-deps
 
   useScrollToElement(SESSION_ELEMENT_ID, true);
 

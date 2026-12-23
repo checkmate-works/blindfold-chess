@@ -11,7 +11,7 @@
  * a rule applied here to every member alike (for example a fixed number of
  * rest days per week), never a record that a purchase or a grant writes. A
  * change that needs a new parameter here to know what someone paid for is the
- * change this module exists to refuse; the web app's ESLint config also bars
+ * change this module exists to refuse; the web app's lint config also bars
  * the streak modules from importing billing, grants and ad-free code.
  *
  * @design Days are calendar dates in the member's own time zone

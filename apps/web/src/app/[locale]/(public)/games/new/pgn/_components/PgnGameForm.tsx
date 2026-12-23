@@ -45,7 +45,7 @@ export function PgnGameForm({ locale, maiaAccess }: Props) {
     () => deriveInitialPgnState(new URLSearchParams(searchParams.toString())),
     // URL is the source of truth on first render only, matching the
     // previous single-shot useEffect semantics.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
     []
   );
 

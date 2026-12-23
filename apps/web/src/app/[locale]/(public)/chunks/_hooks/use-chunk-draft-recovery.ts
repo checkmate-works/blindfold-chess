@@ -78,7 +78,7 @@ export function useChunkDraftRecovery({
     // The board/form hooks are stable for the lifetime of this component —
     // omit them from deps so a setter identity change doesn't re-hydrate
     // and clobber subsequent user edits.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [mode]);
 
   return { hydratedFromDraft, setHydratedFromDraft };

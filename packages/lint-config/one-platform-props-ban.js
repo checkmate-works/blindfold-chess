@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 const LIVE_REGION_MESSAGE =
   "accessibilityLiveRegion is Android-only: iOS has no live regions and VoiceOver ignores it, so the region is silent there. Spread the props returned by useLiveRegion(message) from apps/mobile/src/lib/live-region.ts instead; it marks the region for Android and announces the message to VoiceOver on iOS.";
 
@@ -46,25 +44,21 @@ const HIDDEN_ON_ANDROID_ONLY_MESSAGE =
  *
  * The rule is core `no-restricted-syntax` registered as
  * `ban/one-platform-props` (see `ban-plugin.js` for why each ban has its
- * own rule name). It must be active in both configs that lint the app:
- * `apps/mobile/eslint.config.mjs` (editor / `pnpm lint`, cwd = the package)
- * and the repo-root `eslint.config.mjs` (lint-staged pre-commit, cwd =
- * root). Tests are exempt: their stand-ins for React Native components may
+ * own rule name). Tests are exempt: their stand-ins for React Native components may
  * pass any prop through.
  *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above the package (pass `'apps/mobile/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/mobile/'`.
  */
-export function onePlatformPropsBan(prefix = "") {
+export function onePlatformPropsBan(prefix) {
   return [
     {
       files: [`${prefix}src/**/*.{ts,tsx}`],
-      ignores: [
+      excludeFiles: [
         `${prefix}src/**/*.test.{ts,tsx}`,
         `${prefix}src/**/__tests__/**`,
         `${prefix}src/components/SearchField.tsx`,
       ],
-      plugins: banPlugins,
       rules: {
         "ban/one-platform-props": [
           "error",

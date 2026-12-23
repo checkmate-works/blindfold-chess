@@ -84,7 +84,7 @@ export function AttachedImageCard({ attachments }: Props) {
                   thumbnail; object-cover crops to the square box. The full,
                   uncropped image is one click away in the lightbox.
                 */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* oxlint-disable-next-line nextjs/no-img-element */}
                 <img
                   src={image.publicUrl}
                   alt={image.altText ?? ''}

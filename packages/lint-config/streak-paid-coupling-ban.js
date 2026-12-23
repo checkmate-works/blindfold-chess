@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 /**
  * Lint-ban on the streak modules importing anything that knows what a member
  * paid for or was granted: billing, user grants and their benefit types, and
@@ -20,10 +18,10 @@ import { banPlugins } from "./ban-plugin.js";
  * subscription to exercise the streak is testing a coupling that must not
  * exist.
  *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above the package (pass `'apps/web/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/web/'`.
  */
-export function streakPaidCouplingBan(prefix = "") {
+export function streakPaidCouplingBan(prefix) {
   return [
     {
       // The lib, the screens and actions named for the streak, and the routes
@@ -33,7 +31,6 @@ export function streakPaidCouplingBan(prefix = "") {
         `${prefix}src/app/**/*Streak*.{ts,tsx}`,
         `${prefix}src/app/**/streak*/**/*.{ts,tsx}`,
       ],
-      plugins: banPlugins,
       rules: {
         "ban/streak-paid-coupling": [
           "error",

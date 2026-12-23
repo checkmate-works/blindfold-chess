@@ -86,7 +86,7 @@ export function useInitialSave({
 
       performInitialSave();
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // oxlint-disable-line react/exhaustive-deps
 
   return { hasInitialSaveExecuted };
 }

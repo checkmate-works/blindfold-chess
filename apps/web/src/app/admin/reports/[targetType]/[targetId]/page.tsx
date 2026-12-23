@@ -110,7 +110,7 @@ export default async function AdminReportDetailPage({
                   not an optimizer remote pattern, and these are already
                   size-capped uploads.
                 */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* oxlint-disable-next-line nextjs/no-img-element */}
                 <img
                   src={url}
                   alt="Current attachment of the reported post"

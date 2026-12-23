@@ -24,9 +24,9 @@ vi.mock('@/i18n/use-safe-locale', () => ({
 }));
 
 vi.mock('next/image', () => ({
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   default: (props: any) => {
-    // eslint-disable-next-line @next/next/no-img-element
+    // oxlint-disable-next-line nextjs/no-img-element
     return <img {...props} />;
   },
 }));

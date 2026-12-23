@@ -1,4 +1,4 @@
-/* eslint-disable no-param-reassign -- Sentry's beforeSend contract is mutate-in-place: the hook edits the event it is handed, and returning a copy would drop the fields Sentry attaches after it runs. Matches `./scrub`. */
+/* oxlint-disable no-param-reassign -- Sentry's beforeSend contract is mutate-in-place: the hook edits the event it is handed, and returning a copy would drop the fields Sentry attaches after it runs. Matches `./scrub`. */
 /**
  * Stamps the Vercel deployment id onto Sentry events as a searchable tag,
  * shared by the `beforeSend` hooks on all three runtimes (browser, node,

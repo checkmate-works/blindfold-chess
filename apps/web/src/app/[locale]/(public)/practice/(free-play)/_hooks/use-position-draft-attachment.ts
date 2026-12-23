@@ -206,7 +206,7 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
       cancelled = true;
     };
     // Once per mount: the opened seed is fixed and the setters are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   const handleLinkChange = useCallback(

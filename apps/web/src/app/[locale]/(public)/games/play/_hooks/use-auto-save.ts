@@ -281,7 +281,7 @@ export function useAutoSave({
         isSavingRef.current = false;
       }
     },
-    [gameRepository] // eslint-disable-line react-hooks/exhaustive-deps
+    [gameRepository] // oxlint-disable-line react/exhaustive-deps
   );
 
   // Auto-save when moves or status change (owns the enabled state machine)

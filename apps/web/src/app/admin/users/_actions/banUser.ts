@@ -1,6 +1,6 @@
 'use server';
 
-// eslint-disable-next-line ban/revalidate-path -- BanButton has no router.refresh(); this revalidate is what re-renders the admin users surface with the new banned state
+// oxlint-disable-next-line ban/revalidate-path -- BanButton has no router.refresh(); this revalidate is what re-renders the admin users surface with the new banned state
 import { revalidatePath } from 'next/cache';
 
 import { eq } from 'drizzle-orm';

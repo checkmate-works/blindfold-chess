@@ -1,6 +1,6 @@
 'use server';
 
-// eslint-disable-next-line ban/revalidate-path -- the challenge result delete button has no router.refresh(); revalidating /admin/challenge-results is what drops the removed row from the admin list
+// oxlint-disable-next-line ban/revalidate-path -- the challenge result delete button has no router.refresh(); revalidating /admin/challenge-results is what drops the removed row from the admin list
 import { revalidatePath } from 'next/cache';
 
 import { expireLeaderboards } from '@/lib/cache-expire';

@@ -116,7 +116,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
     initialMovesRef.current = d.moves;
     initialNotesRef.current = d.notes;
     setHydrated(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [router]);
 
   const solutionChanged =

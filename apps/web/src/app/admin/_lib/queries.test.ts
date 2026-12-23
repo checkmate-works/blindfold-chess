@@ -103,7 +103,7 @@ vi.mock('@/lib/db', async () => {
   const makeChain = () => {
     const dequeue = () => dbResultsQueue.shift() ?? [];
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const chain: any = {
       from: vi.fn(),
       innerJoin: vi.fn(),

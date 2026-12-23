@@ -1,5 +1,3 @@
-import { banPlugins } from "./ban-plugin.js";
-
 /**
  * Lint-ban on importing `chess.js` anywhere but `packages/features/src/chess-core/`.
  *
@@ -11,12 +9,7 @@ import { banPlugins } from "./ban-plugin.js";
  * bundles that already ship the wrapper.
  *
  * The rule is `ban/chess-js` (see `ban-plugin.js` for why each ban has its own
- * rule name). Defined once here because the rule must be active in every
- * config that lints the three consumers: `apps/web/eslint.config.mjs`,
- * `apps/mobile/eslint.config.mjs`, `packages/features/eslint.config.mjs`
- * (editor / `pnpm lint`, cwd = the package) and the repo-root
- * `eslint.config.mjs` (lint-staged pre-commit, cwd = root — ESLint 9 resolves
- * the config from the cwd).
+ * rule name).
  *
  * Test files are covered too, in every consumer including apps/web, whose
  * `revalidatePath` ban exempts tests. A test that imports chess.js couples to
@@ -26,16 +19,15 @@ import { banPlugins } from "./ban-plugin.js";
  * exempt directory is chess-core itself, whose own tests may exercise the
  * library they wrap.
  *
- * @param {string} prefix - file-glob prefix to scope the entries when linting
- *   from a cwd above the package (pass `'apps/web/'`, `'apps/mobile/'` or
- *   `'packages/features/'` in the root config).
+ * @param {string} prefix - the package the ban covers, as the start of its
+ *   globs, which Oxlint resolves from the repo root: `'apps/web/'`, `'apps/mobile/'` or
+ *   `'packages/features/'`.
  */
-export function chessJsBan(prefix = "") {
+export function chessJsBan(prefix) {
   return [
     {
       files: [`${prefix}src/**/*.{ts,tsx}`],
-      ignores: [`${prefix}src/chess-core/**`],
-      plugins: banPlugins,
+      excludeFiles: [`${prefix}src/chess-core/**`],
       rules: {
         "ban/chess-js": [
           "error",

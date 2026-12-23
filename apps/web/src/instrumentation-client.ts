@@ -39,7 +39,7 @@ if (process.env.NODE_ENV === 'development') {
 
   try {
     // Dynamic import so this never ends up in production bundles
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // oxlint-disable-next-line typescript/no-require-imports
     const ReactDOM = require('react-dom/client');
     const originalHydrateRoot = ReactDOM.hydrateRoot;
 

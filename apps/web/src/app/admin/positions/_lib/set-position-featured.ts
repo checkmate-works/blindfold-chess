@@ -1,4 +1,4 @@
-// eslint-disable-next-line ban/revalidate-path -- FeaturePositionToggle relies on this revalidate for its re-render (see its TSDoc); there is no router.refresh() in that flow
+// oxlint-disable-next-line ban/revalidate-path -- FeaturePositionToggle relies on this revalidate for its re-render (see its TSDoc); there is no router.refresh() in that flow
 import { revalidatePath } from 'next/cache';
 
 import { requireAdmin } from '@/app/admin/_lib/auth';

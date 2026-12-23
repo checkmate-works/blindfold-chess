@@ -13,14 +13,14 @@ import { vi } from 'vitest';
 // Vitest's declaration exactly or the interfaces do not merge. Delete this
 // block once jest-dom ships Vitest 5 typings.
 declare module 'vitest' {
-  /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-object-type --
+  /* oxlint-disable typescript/no-empty-object-type --
      an augmentation adds members through `extends`, so the body is empty, and
      T is unused but must be declared for the merge with Vitest's Matchers<R, T> */
   interface Matchers<
     R extends void | Promise<void> = void | Promise<void>,
     T = unknown,
   > extends TestingLibraryMatchers<unknown, R> {}
-  /* eslint-enable @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-object-type */
+  /* oxlint-enable typescript/no-empty-object-type */
 }
 
 // `next/cache` has no runtime outside a Next server, so every test that

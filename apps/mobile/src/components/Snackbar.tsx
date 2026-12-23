@@ -104,7 +104,7 @@ export function Snackbar({ message, actionLabel, onAction, onDismiss }: Props) {
       if (timer) clearTimeout(timer);
     };
     // Shown once per mount: a new message is a new snackbar (give it a key).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   const handleAction = () => {

@@ -12,11 +12,11 @@ import { recordReportResolution } from './resolve';
 import { submitContentReport } from './submit';
 
 const harness = vi.hoisted(() => ({ client: undefined as Sql | undefined, send: vi.fn() }));
-// eslint-disable-next-line turbo/no-undeclared-env-vars -- Dedicated disposable database only; no application credentials.
+// oxlint-disable-next-line turbo/no-undeclared-env-vars -- Dedicated disposable database only; no application credentials.
 const testUrl = process.env.UGC_MODERATION_TEST_DATABASE_URL;
 vi.mock('@/lib/db', async () => {
   const schema = await import('@/lib/db/schema');
-  // eslint-disable-next-line turbo/no-undeclared-env-vars -- Explicit opt-in, never fall back to the shared database.
+  // oxlint-disable-next-line turbo/no-undeclared-env-vars -- Explicit opt-in, never fall back to the shared database.
   const url = process.env.UGC_MODERATION_TEST_DATABASE_URL;
   if (!url) return { ...schema, db: undefined };
   const parsed = new URL(url);

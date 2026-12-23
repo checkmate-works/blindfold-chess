@@ -21,6 +21,6 @@
  * @template T Additional fields to include on success (e.g., `{ id: string }`)
  * @template E The error codes this action can return; defaults to any string
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+// oxlint-disable-next-line typescript/no-empty-object-type
 export type ActionResult<T extends Record<string, unknown> = {}, E extends string = string> =
   ({ success: true } & T) | { error: E };

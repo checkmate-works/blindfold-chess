@@ -41,7 +41,7 @@ vi.mock('next/image', () => ({
   }) => (
     // Render as a stub so we can assert on src/alt/width/height without
     // pulling in next/image's runtime requirements.
-    // eslint-disable-next-line @next/next/no-img-element
+    // oxlint-disable-next-line nextjs/no-img-element
     <img src={src} alt={alt} width={width} height={height} data-testid="avatar-image" />
   ),
 }));

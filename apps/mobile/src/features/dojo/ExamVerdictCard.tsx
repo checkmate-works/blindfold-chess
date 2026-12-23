@@ -129,7 +129,7 @@ export function ExamVerdictCard({
     };
     // `answer` and `problem` are fixed for the result screen's lifetime;
     // `sendCount` is the resend.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [mode, sendCount]);
 
   const outcomePassed =

@@ -166,7 +166,7 @@ export function useMoveNavigation({
   // Calculate latest FEN
   // We use useMemo to avoid recalculating on every render, only when moves change
   // This is efficient and safe
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // oxlint-disable-next-line react/exhaustive-deps
   const latestFen = useMemo(() => getFenAtPosition(-1), [moves, startingFen]);
 
   return {

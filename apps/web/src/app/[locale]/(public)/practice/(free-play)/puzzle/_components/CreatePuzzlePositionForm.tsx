@@ -190,7 +190,7 @@ export function CreatePuzzlePositionForm({
         draftParam === null ? FIRST_STEP_PATH : withDraftParam(FIRST_STEP_PATH, draftParam)
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [resumed]);
 
   const {

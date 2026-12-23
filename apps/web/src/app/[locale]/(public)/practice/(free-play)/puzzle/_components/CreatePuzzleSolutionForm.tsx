@@ -207,7 +207,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
         setLinkSettled(true);
       });
     // Once, when the slot has been read; the setters are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [step.ready]);
 
   /** Replace the URL without the unsaved-changes guard taking it for leaving. */
