@@ -228,6 +228,21 @@ export function fetchOwnSharedGamesPage(params: {
 }
 
 /**
+ * One page of the games the viewer liked, the latest like first
+ * (`GET /games/shared/liked`), less those they may no longer be shown.
+ */
+export function fetchLikedSharedGamesPage(params: {
+  page: number;
+  locale: string;
+}): Promise<SharedGamesPage | SharedGamesFailure> {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    locale: params.locale,
+  });
+  return readPage(`/games/shared/liked?${query.toString()}`);
+}
+
+/**
  * One page of the games `username` published, newest first
  * (`GET /members/[username]/games`), as the viewer may see them: on their own
  * name, those whose text is not checked yet too. `notFound` when the viewer

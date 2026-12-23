@@ -6,40 +6,49 @@ vi.mock("expo-router", () => ({
   useFocusEffect: (effect: () => void | (() => void)) =>
     useEffect(effect, [effect]),
 }));
-vi.mock("./own-problems-api", () => ({ fetchOwnProblems: vi.fn() }));
 
-import { fetchOwnProblems, type OwnProblemsPage } from "./own-problems-api";
-import { useOwnProblems, type OwnProblemsState } from "./use-own-problems";
+import {
+  usePagedProblems,
+  type FetchProblemsPage,
+  type PagedProblemsState,
+} from "./use-paged-problems";
 
-const fetchPage = vi.mocked(fetchOwnProblems);
+type Problem = { id: string };
+type Page = Exclude<Awaited<ReturnType<FetchProblemsPage<Problem>>>, "failed">;
 
-const pageOf = (
-  page: number,
-  ids: string[],
-  hasMore: boolean,
-): OwnProblemsPage => ({
+const fetchPage = vi.fn<FetchProblemsPage<Problem>>();
+
+const pageOf = (page: number, ids: string[], hasMore: boolean): Page => ({
   page,
   hasMore,
-  problems: ids.map((id) => ({
-    id,
-    title: id,
-    fen: "",
-    createdAt: "",
-    likeCount: 0,
-    commentCount: 0,
-  })),
+  problems: ids.map((id) => ({ id })),
 });
-const idsOf = (state: OwnProblemsState) =>
+const idsOf = (state: PagedProblemsState<Problem>) =>
   state.status === "loaded" ? state.problems.map((p) => p.id) : state.status;
 
 beforeEach(() => {
   fetchPage.mockReset();
 });
 
-describe("useOwnProblems", () => {
+describe("usePagedProblems", () => {
+  it("asks for nothing while disabled, and keeps what it read", async () => {
+    fetchPage.mockResolvedValue(pageOf(1, ["a"], false));
+    const { result, rerender } = renderHook(
+      ({ enabled }) => usePagedProblems(fetchPage, enabled),
+      { initialProps: { enabled: false } },
+    );
+    expect(fetchPage).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+    await waitFor(() => expect(idsOf(result.current.state)).toEqual(["a"]));
+    rerender({ enabled: false });
+    expect(idsOf(result.current.state)).toEqual(["a"]);
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+  });
+
   it("adds the next page, listing a problem that moved onto it once", async () => {
     fetchPage.mockResolvedValueOnce(pageOf(1, ["a", "b"], true));
-    const { result } = renderHook(() => useOwnProblems("puzzle"));
+    const { result } = renderHook(() => usePagedProblems(fetchPage));
     await waitFor(() =>
       expect(idsOf(result.current.state)).toEqual(["a", "b"]),
     );
@@ -50,10 +59,10 @@ describe("useOwnProblems", () => {
   });
 
   it("reads again as many pages as it shows", async () => {
-    fetchPage.mockImplementation(async (_kind, page) =>
+    fetchPage.mockImplementation(async (page) =>
       page === 1 ? pageOf(1, ["a"], true) : pageOf(2, ["b"], true),
     );
-    const { result } = renderHook(() => useOwnProblems("puzzle"));
+    const { result } = renderHook(() => usePagedProblems(fetchPage));
     await waitFor(() => expect(idsOf(result.current.state)).toEqual(["a"]));
     await act(() => result.current.loadMore());
     await act(() => result.current.reload());
@@ -62,7 +71,7 @@ describe("useOwnProblems", () => {
 
   it("keeps the list when a refresh fails, and fails only with nothing to show", async () => {
     fetchPage.mockResolvedValueOnce("failed");
-    const { result } = renderHook(() => useOwnProblems("puzzle"));
+    const { result } = renderHook(() => usePagedProblems(fetchPage));
     await waitFor(() => expect(result.current.state.status).toBe("failed"));
 
     fetchPage.mockResolvedValueOnce(pageOf(1, ["a"], false));
@@ -74,10 +83,10 @@ describe("useOwnProblems", () => {
 
   it("drops a Load more that a refresh overtook", async () => {
     fetchPage.mockResolvedValueOnce(pageOf(1, ["a"], true));
-    const { result } = renderHook(() => useOwnProblems("puzzle"));
+    const { result } = renderHook(() => usePagedProblems(fetchPage));
     await waitFor(() => expect(idsOf(result.current.state)).toEqual(["a"]));
 
-    let answer: (page: OwnProblemsPage) => void = () => undefined;
+    let answer: (page: Page) => void = () => undefined;
     fetchPage.mockReturnValueOnce(
       new Promise((resolve) => {
         answer = resolve;

@@ -2379,13 +2379,30 @@
       "create": "Create a problem on the website",
       "footer": "Create and edit problems on the website."
     },
-    "loadFailed": "Couldn't load the list.",
-    "tapToRetry": "Tap to try again",
-    "loadMore": "Load more",
-    "loadMoreFailed": "Couldn't load more. Tap to try again.",
     "likes": "{{count}} likes",
     "comments": "{{count}} comments",
     "openOnWeb": "Open on the website",
     "openOnWebDescription": "Edit, delete and read comments"
+  },
+  "problemList": {
+    "loadFailed": "Couldn't load the list.",
+    "tapToRetry": "Tap to try again",
+    "loadMore": "Load more",
+    "loadMoreFailed": "Couldn't load more. Tap to try again."
+  },
+  "liked": {
+    "title": "Liked",
+    "kindLabel": "Show",
+    "kinds": {
+      "puzzle": "Puzzles",
+      "memoryPosition": "Position Memory",
+      "sharedGame": "Games"
+    },
+    "empty": {
+      "puzzle": "No liked puzzles yet",
+      "memoryPosition": "No liked positions yet",
+      "sharedGame": "No liked games yet"
+    },
+    "note": "The latest like comes first. Only what the app can show is listed."
   }
 }
