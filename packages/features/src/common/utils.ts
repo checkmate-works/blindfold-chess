@@ -223,7 +223,8 @@ export function isNonNegativeInteger(value: unknown): value is number {
 /**
  * The length of `value` in bytes once encoded as UTF-8, which is what a
  * size limit on stored or transmitted text has to count: a character outside
- * ASCII takes two to four bytes.
+ * ASCII takes two to four bytes. A lone surrogate counts as three, the size
+ * of the replacement character an encoder writes for it.
  */
 export function utf8ByteLength(value: string): number {
   // Server runtimes (Node) have Buffer; Edge / browsers may not. Prefer

@@ -1,9 +1,10 @@
+import { PLAYER_RESULTS } from '@blindfold-chess/features/ai-game';
 import {
   getStartingFen,
   validateFen,
   validateMoveSequence,
 } from '@blindfold-chess/features/chess-core';
-import { isSide } from '@blindfold-chess/features/common';
+import { isOneOf, isSide } from '@blindfold-chess/features/common';
 import {
   computeGameStats,
   isOperationTotals,
@@ -78,8 +79,6 @@ export type GameColumns = {
 export type ValidatePublishResult =
   { ok: true; game: ValidatedGame } | { ok: false; error: string };
 
-const OUTCOMES: readonly FinalGameOutcome[] = ['win', 'loss', 'draw'];
-
 /**
  * Validate an untrusted publish payload. Returns a normalized snapshot or a
  * stable error code (suitable for mapping to i18n at the call site).
@@ -112,7 +111,7 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
   if (!isSide(v.playerColor)) {
     return { ok: false, error: 'invalid_player_color' };
   }
-  if (!OUTCOMES.includes(v.result as FinalGameOutcome)) {
+  if (!isOneOf(PLAYER_RESULTS, v.result)) {
     return { ok: false, error: 'invalid_result' };
   }
   if (!isEngineConfig(v.engineConfig)) {
@@ -171,7 +170,7 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
       setupPlies,
       playerColor: v.playerColor,
       engineConfig: v.engineConfig,
-      result: v.result as FinalGameOutcome,
+      result: v.result,
       // Self-reported aid records. Bounded, never rejected — see
       // `sanitize-published-logs` for why these carry the opposite failure
       // policy from everything validated above.

@@ -1,4 +1,4 @@
-import { isPlainObject } from "../common/utils";
+import { isPlainObject, utf8ByteLength } from "../common/utils";
 import { MAX_SOLUTION_MOVES } from "../puzzle/limits";
 
 import {
@@ -207,23 +207,6 @@ export function readPositionDraftPayload(
     raw,
     DEFAULT_MIGRATION_CONFIG,
   );
-}
-
-/**
- * Bytes of `text` in UTF-8, counted from its code points. `TextEncoder` is a
- * platform API this package does not use. A lone surrogate counts as three
- * bytes, the size of the replacement character an encoder writes for it.
- */
-export function utf8ByteLength(text: string): number {
-  let bytes = 0;
-  for (const ch of text) {
-    const cp = ch.codePointAt(0) ?? 0;
-    if (cp <= 0x7f) bytes += 1;
-    else if (cp <= 0x7ff) bytes += 2;
-    else if (cp <= 0xffff) bytes += 3;
-    else bytes += 4;
-  }
-  return bytes;
 }
 
 /**

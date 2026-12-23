@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { utf8ByteLength } from "../common/utils";
 import { MAX_SOLUTION_MOVES } from "../puzzle/limits";
 
 import {
@@ -16,7 +17,6 @@ import {
   positionDraftPayloadKey,
   readPositionDraftPayload,
   readPositionDraftPayloadWithConfig,
-  utf8ByteLength,
   validatePositionDraftPayloadForWrite,
   validatePositionDraftPayloadForWriteWithConfig,
   type PositionDraftMigrationConfig,
@@ -375,21 +375,6 @@ describe("validatePositionDraftPayloadForWrite", () => {
       ok: false,
       error: "draftTooLarge",
     });
-  });
-});
-
-describe("utf8ByteLength", () => {
-  it("counts 1, 2, 3 and 4 byte code points", () => {
-    expect(utf8ByteLength("a")).toBe(1);
-    expect(utf8ByteLength("é")).toBe(2);
-    expect(utf8ByteLength("あ")).toBe(3);
-    expect(utf8ByteLength("♔")).toBe(3);
-    expect(utf8ByteLength("😀")).toBe(4);
-    expect(utf8ByteLength("\u007f\u0080߿ࠀ￿")).toBe(1 + 2 + 2 + 3 + 3);
-  });
-
-  it("counts a lone surrogate as the three-byte replacement character", () => {
-    expect(utf8ByteLength("\ud800")).toBe(3);
   });
 });
 

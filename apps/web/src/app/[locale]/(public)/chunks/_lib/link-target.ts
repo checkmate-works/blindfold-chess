@@ -1,3 +1,5 @@
+import { isNonNegativeInteger } from '@blindfold-chess/features/common';
+
 import { UUID_RE } from '@/lib/validations/uuid';
 
 /**
@@ -50,5 +52,5 @@ export function isChunkLinkTarget(value: unknown): value is ChunkLinkTarget {
   if (value === null || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
   if (typeof v.gameId !== 'string' || !UUID_RE.test(v.gameId)) return false;
-  return typeof v.ply === 'number' && Number.isInteger(v.ply) && v.ply >= 0;
+  return isNonNegativeInteger(v.ply);
 }
