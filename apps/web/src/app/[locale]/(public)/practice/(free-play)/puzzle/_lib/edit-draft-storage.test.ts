@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makePuzzleEditDraft as makeDraft } from '../__test-support__/puzzle-drafts';
 import {
   clearEditDraft,
   editDraftStorageKey,
@@ -8,26 +9,8 @@ import {
 } from './edit-draft-storage';
 import type { PuzzleEditDraftV1 } from './edit-draft-storage';
 
-const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const POSITION_ID = '11111111-1111-1111-1111-111111111111';
 const OTHER_POSITION_ID = '22222222-2222-2222-2222-222222222222';
-
-function makeDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
-    title: 'Test puzzle',
-    description: '',
-    moves: [],
-    notes: [],
-    activeTab: 'board',
-    sideToMove: 'w',
-    flipped: false,
-    themeIds: [],
-    chunkIds: [],
-    ...overrides,
-  };
-}
 
 describe('edit-draft-storage', () => {
   beforeEach(() => {

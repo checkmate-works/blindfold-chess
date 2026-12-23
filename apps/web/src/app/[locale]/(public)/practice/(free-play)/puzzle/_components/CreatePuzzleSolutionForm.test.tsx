@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
 
+import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
 import { CreatePuzzleSolutionForm } from './CreatePuzzleSolutionForm';
@@ -83,19 +84,11 @@ vi.mock('@/app/_components', async () => ({
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 function makeDraft(overrides: Partial<PuzzleDraftV1> = {}): PuzzleDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
+  return makePuzzleDraft({
     title: 'Mate in 1',
-    description: '',
-    moves: [],
-    notes: [],
     activeTab: 'fen',
-    sideToMove: 'w',
-    flipped: false,
-    userFlipped: false,
     ...overrides,
-  };
+  });
 }
 
 function seedMoveValue(value: string) {

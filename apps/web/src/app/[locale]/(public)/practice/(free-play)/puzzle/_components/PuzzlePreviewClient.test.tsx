@@ -7,6 +7,7 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { takeGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
 
+import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
 import { PuzzlePreviewClient } from './PuzzlePreviewClient';
@@ -74,19 +75,13 @@ vi.mock('@/app/[locale]/_components', () => ({
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 function makeDraft(overrides: Partial<PuzzleDraftV1> = {}): PuzzleDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
+  return makePuzzleDraft({
     title: 'Preview Title',
     description: 'Preview description',
     moves: ['Nf3', 'Nc6'],
     notes: ['develop', ''],
-    activeTab: 'board',
-    sideToMove: 'w',
-    flipped: false,
-    userFlipped: false,
     ...overrides,
-  };
+  });
 }
 
 function seedDraft(overrides: Partial<PuzzleDraftV1> = {}) {
