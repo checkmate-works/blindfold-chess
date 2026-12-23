@@ -221,6 +221,22 @@ export const ADMIN_NOTIFICATION_KINDS = {
     emailNote:
       'Cancel the subscription of a banned member in the Stripe dashboard; unbanning does not restore it.',
   },
+  /**
+   * A member supported the site for the first time, monthly or one-time.
+   * Good news with nothing to decide, so it waits for the daily email.
+   *
+   * Links to the member's admin page, not to `/admin/supporters`: that table
+   * lists Stripe subscriptions, so a one-time supporter is not on it. For the
+   * same reason the email links to the inbox.
+   */
+  new_supporter: {
+    label: 'New supporter',
+    emailNoun: ['new supporter', 'new supporters'],
+    urgency: 'info',
+    resolution: 'none',
+    href: ({ targetId }) => (targetId ? `/admin/users/${targetId}` : '/admin/supporters'),
+    listHref: '/admin/notifications',
+  },
 } as const satisfies Record<string, AdminNotificationKindDefinition>;
 
 export type AdminNotificationKind = keyof typeof ADMIN_NOTIFICATION_KINDS;
