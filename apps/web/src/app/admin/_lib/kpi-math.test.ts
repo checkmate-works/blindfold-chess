@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatPercentChange, percentChange, posterSeries, seriesFromCounts } from './kpi-math';
+import {
+  bucketTotals,
+  formatPercentChange,
+  percentChange,
+  posterSeries,
+  seriesFromCounts,
+} from './kpi-math';
 
 const period = { startDate: '2026-03-04', endDate: '2026-03-06' };
 const previous = { startDate: '2026-03-01', endDate: '2026-03-03' };
@@ -142,5 +148,35 @@ describe('posterSeries', () => {
 
     expect(series.total).toBe(1);
     expect(series.avgPerDay).toBe(1);
+  });
+});
+
+describe('bucketTotals', () => {
+  it('sums each bucket over both periods and ignores other days', () => {
+    const totals = bucketTotals(
+      [
+        { bucket: 'web', date: '2026-02-28', count: 9 },
+        { bucket: 'web', date: '2026-03-01', count: 1 },
+        { bucket: 'web', date: '2026-03-04', count: 2 },
+        { bucket: 'web', date: '2026-03-06', count: 3 },
+        { bucket: 'ios', date: '2026-03-03', count: 4 },
+        { bucket: 'ios', date: '2026-03-07', count: 9 },
+      ],
+      period,
+      previous
+    );
+
+    expect(totals).toEqual([
+      { bucket: 'web', total: 5, previousTotal: 1 },
+      { bucket: 'ios', total: 0, previousTotal: 4 },
+    ]);
+  });
+
+  it('reports a listed bucket that is empty, and no other', () => {
+    const rows = [{ bucket: 'ios', date: '2026-02-01', count: 1 }];
+
+    expect(bucketTotals(rows, period, previous, ['web'])).toEqual([
+      { bucket: 'web', total: 0, previousTotal: 0 },
+    ]);
   });
 });

@@ -10,5 +10,5 @@ export {
   getDashboardOverview,
   type DashboardMetricKey,
   type DashboardOverview,
-  type UgcSourceTotals,
+  type BucketTotals,
 } from './dashboard-overview';

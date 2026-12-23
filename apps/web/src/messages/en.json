@@ -4423,6 +4423,23 @@
       "previousPeriod": "Previous period",
       "noComparison": "No data in the previous period",
       "ugcBySource": "UGC Posts by Source",
+      "newUsersByPlatform": "New Users by Signup Platform",
+      "newUsersByMethod": "New Users by Signup Method",
+      "likesByTarget": "Likes by Target",
+      "postersBySource": "Active Posters by Source",
+      "postersBySourceNote": "A member who posted to several sources is counted in each.",
+      "relatedPages": "Related admin pages",
+      "likeTargetNames": {
+        "topic_post": "Topic posts",
+        "position": "Positions",
+        "chunk": "Chunks",
+        "repertoire": "Repertoires",
+        "game": "Games",
+        "game_comment": "Game comments",
+        "announcement": "Announcements",
+        "member_joined": "New member cards",
+        "challenge_rank_update": "Rank update cards"
+      },
       "sourceNames": {
         "topic_posts": "Topic posts",
         "positions": "Positions",

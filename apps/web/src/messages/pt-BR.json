@@ -4451,6 +4451,23 @@
       "previousPeriod": "Período anterior",
       "noComparison": "Sem dados no período anterior",
       "ugcBySource": "Publicações UGC por origem",
+      "newUsersByPlatform": "Novos usuários por plataforma de cadastro",
+      "newUsersByMethod": "Novos usuários por método de cadastro",
+      "likesByTarget": "Curtidas por tipo de conteúdo",
+      "postersBySource": "Autores ativos por origem",
+      "postersBySourceNote": "Um membro que publicou em várias origens é contado em cada uma.",
+      "relatedPages": "Páginas de administração relacionadas",
+      "likeTargetNames": {
+        "topic_post": "Publicações de tópicos",
+        "position": "Posições",
+        "chunk": "Chunks",
+        "repertoire": "Repertórios",
+        "game": "Partidas",
+        "game_comment": "Comentários de partidas",
+        "announcement": "Anúncios",
+        "member_joined": "Cartões de novos membros",
+        "challenge_rank_update": "Cartões de mudança de classificação"
+      },
       "sourceNames": {
         "topic_posts": "Publicações de tópicos",
         "positions": "Posições",

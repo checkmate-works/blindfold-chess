@@ -1,19 +1,31 @@
-import type { UgcSourceTotals } from '../_lib/queries';
+import Link from 'next/link';
+
+import type { PeriodTotals } from '../_lib/kpi-math';
 import { DeltaBadge } from './DeltaBadge';
 
+export type KpiBreakdownRow = PeriodTotals & {
+  key: string;
+  label: string;
+  /** The admin page listing what this row counts; omit when there is none. */
+  href?: string;
+};
+
 type Props = {
-  rows: UgcSourceTotals[];
-  /** Map of UGC source identifier → human-readable name. Falls back to the identifier. */
-  sourceLabels: Record<string, string>;
+  rows: KpiBreakdownRow[];
   noComparisonLabel: string;
+  noDataLabel: string;
 };
 
 /**
- * Which kinds of content the period's UGC posts were, largest first, each
- * with its change from the previous period. Bars are scaled to the largest
- * source, so they compare the sources with each other, not with the total.
+ * What a KPI's figure for the period is made of, largest first, each row with
+ * its change from the previous period. Bars are scaled to the largest row, so
+ * they compare the rows with each other, not with the total.
  */
-export function UgcBySourceList({ rows, sourceLabels, noComparisonLabel }: Props) {
+export function KpiBreakdownList({ rows, noComparisonLabel, noDataLabel }: Props) {
+  if (rows.length === 0) {
+    return <p className="text-sm text-muted-foreground">{noDataLabel}</p>;
+  }
+
   const sorted = [...rows].sort((a, b) => b.total - a.total);
   const max = Math.max(...sorted.map((r) => r.total), 1);
 
@@ -21,12 +33,16 @@ export function UgcBySourceList({ rows, sourceLabels, noComparisonLabel }: Props
     <ul className="space-y-3">
       {sorted.map((row) => (
         <li
-          key={row.source}
+          key={row.key}
           className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_4.5rem] items-center gap-3 text-sm"
         >
-          <span className="truncate text-muted-foreground">
-            {sourceLabels[row.source] ?? row.source}
-          </span>
+          {row.href ? (
+            <Link href={row.href} className="truncate underline underline-offset-4">
+              {row.label}
+            </Link>
+          ) : (
+            <span className="truncate text-muted-foreground">{row.label}</span>
+          )}
           <span className="h-2 rounded-sm bg-secondary" aria-hidden="true">
             <span
               className="block h-2 rounded-sm"

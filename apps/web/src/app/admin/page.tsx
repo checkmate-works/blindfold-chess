@@ -5,7 +5,8 @@
  * What the admin panel opens on, and the daily check on whether the service
  * is growing: one card per KPI (new users, UGC posts, likes, active posters)
  * with its change from the previous period of the same length, the selected
- * KPI day by day against that period, and the all-time totals.
+ * KPI day by day against that period with what it is made of, and the all-time
+ * totals.
  *
  * Open moderation work is `/admin/moderation`; the notification bell, which is
  * on every admin page, says when there is something new there.
@@ -14,8 +15,13 @@
  *
  * @flow
  * 1. Pick a period; every figure but the all-time totals follows it.
- * 2. Select a KPI card to see it day by day.
- * 3. "Full KPI breakdown" opens the same period split by kind and status.
+ * 2. Select a KPI card: the chart, the breakdown and the links below it switch
+ *    to that KPI.
+ * 3. A link beside the chart's title, or a breakdown row's name, opens the
+ *    admin page where what is counted is managed. For new users the row opens
+ *    the user list filtered to that row.
+ * 4. "Full KPI breakdown", under UGC posts, opens the same period split by
+ *    kind and status.
  */
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -25,10 +31,12 @@ import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
 
 import { DateRangePicker } from './_components/DateRangePicker';
+import type { KpiBreakdownRow } from './_components/KpiBreakdownList';
 import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
-import { UgcBySourceList } from './_components/UgcBySourceList';
 import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
-import { type DashboardMetricKey, getDashboardOverview } from './_lib/queries';
+import { type BucketTotals, type DashboardMetricKey, getDashboardOverview } from './_lib/queries';
+import { buildProviderNames } from './users/_lib/provider-filter';
+import { buildPlatformNames } from './users/_lib/signup-platform-label';
 
 const searchParamsCache = createSearchParamsCache({
   from: parseAsString.withDefault(daysAgo(28)),
@@ -42,6 +50,37 @@ const METRIC_ORDER: readonly DashboardMetricKey[] = [
   'likes',
   'activePosters',
 ];
+
+/**
+ * The admin list of each UGC source. Positions have two, one per type, so
+ * their row links to neither; games and repertoires have none.
+ */
+const UGC_SOURCE_PAGES: Partial<Record<string, string>> = {
+  topic_posts: '/admin/topic_posts',
+  chunks: '/admin/chunks',
+};
+
+/** The admin list of each likeable kind that has one, by `likes.target_type`. */
+const LIKE_TARGET_PAGES: Partial<Record<string, string>> = {
+  topic_post: '/admin/topic_posts',
+  chunk: '/admin/chunks',
+  announcement: '/admin/announcements',
+};
+
+/** A kind without a name yet shows its identifier rather than nothing. */
+function toRows<K extends string>(
+  totals: readonly BucketTotals<K>[],
+  names: Partial<Record<K, string>>,
+  hrefOf: (bucket: K) => string | undefined
+): KpiBreakdownRow[] {
+  return totals.map(({ bucket, total, previousTotal }) => ({
+    key: bucket,
+    label: names[bucket] ?? bucket,
+    href: hrefOf(bucket),
+    total,
+    previousTotal,
+  }));
+}
 
 export default async function AdminDashboardPage({
   searchParams,
@@ -60,6 +99,102 @@ export default async function AdminDashboardPage({
 
   const overview = await getDashboardOverview(period, previous);
 
+  const { breakdowns } = overview;
+  const providerNames = buildProviderNames(t);
+  const platformNames = buildPlatformNames(t);
+  const sourceNames: Record<(typeof breakdowns.ugcSource)[number]['bucket'], string> = {
+    topic_posts: t('dashboardKpi.sourceNames.topic_posts'),
+    positions: t('dashboardKpi.sourceNames.positions'),
+    chunks: t('dashboardKpi.sourceNames.chunks'),
+    games: t('dashboardKpi.sourceNames.games'),
+    repertoires: t('dashboardKpi.sourceNames.repertoires'),
+    repertoire_lines: t('dashboardKpi.sourceNames.repertoire_lines'),
+  };
+  const likeTargetNames: Record<string, string> = {
+    topic_post: t('dashboardKpi.likeTargetNames.topic_post'),
+    position: t('dashboardKpi.likeTargetNames.position'),
+    chunk: t('dashboardKpi.likeTargetNames.chunk'),
+    repertoire: t('dashboardKpi.likeTargetNames.repertoire'),
+    game: t('dashboardKpi.likeTargetNames.game'),
+    game_comment: t('dashboardKpi.likeTargetNames.game_comment'),
+    announcement: t('dashboardKpi.likeTargetNames.announcement'),
+    member_joined: t('dashboardKpi.likeTargetNames.member_joined'),
+    challenge_rank_update: t('dashboardKpi.likeTargetNames.challenge_rank_update'),
+  };
+
+  const users = { href: '/admin/users', label: t('users') };
+  const activityLog = { href: '/admin/activity-log', label: t('activityLog') };
+
+  const details: Record<DashboardMetricKey, Pick<KpiMetric, 'breakdowns' | 'links'>> = {
+    newUsers: {
+      links: [users, { href: '/admin/users/stats', label: t('userStats') }],
+      breakdowns: [
+        {
+          key: 'signup-platform',
+          title: t('dashboardKpi.newUsersByPlatform'),
+          rows: toRows(
+            breakdowns.signupPlatform,
+            platformNames,
+            (platform) => `/admin/users?platform=${platform}`
+          ),
+        },
+        {
+          key: 'signup-method',
+          title: t('dashboardKpi.newUsersByMethod'),
+          rows: toRows(
+            breakdowns.signupMethod,
+            providerNames,
+            (method) => `/admin/users?provider=${method}`
+          ),
+        },
+      ],
+    },
+    ugcPosts: {
+      links: [
+        { href: '/admin/topic_posts', label: t('topicPosts.navLabel') },
+        { href: '/admin/positions/memory', label: t('positionMemory') },
+        { href: '/admin/positions/puzzle', label: t('puzzle') },
+        { href: '/admin/chunks', label: t('chunks') },
+        {
+          href: `/admin/kpi/breakdown?${new URLSearchParams({ from: startDate, to: endDate })}`,
+          label: t('dashboardKpi.fullBreakdown'),
+        },
+      ],
+      breakdowns: [
+        {
+          key: 'ugc-source',
+          title: t('dashboardKpi.ugcBySource'),
+          rows: toRows(breakdowns.ugcSource, sourceNames, (source) => UGC_SOURCE_PAGES[source]),
+        },
+      ],
+    },
+    likes: {
+      links: [{ ...activityLog, href: `${activityLog.href}?action=like` }],
+      breakdowns: [
+        {
+          key: 'like-target',
+          title: t('dashboardKpi.likesByTarget'),
+          rows: toRows(
+            breakdowns.likeTarget,
+            likeTargetNames,
+            (target) => LIKE_TARGET_PAGES[target]
+          ),
+        },
+      ],
+    },
+    activePosters: {
+      links: [users, activityLog],
+      breakdowns: [
+        {
+          key: 'poster-source',
+          title: t('dashboardKpi.postersBySource'),
+          note: t('dashboardKpi.postersBySourceNote'),
+          rows: toRows(breakdowns.posterSource, sourceNames, (source) => UGC_SOURCE_PAGES[source]),
+        },
+      ],
+    },
+  };
+
   const metrics: KpiMetric[] = METRIC_ORDER.map((key) => {
     const label = t(`dashboardKpi.${key}`);
     return {
@@ -67,13 +202,18 @@ export default async function AdminDashboardPage({
       label,
       chartTitle: t('dashboardKpi.perDayTitle', { metric: label }),
       series: overview.metrics[key],
+      ...details[key],
     };
   });
 
   const allTime = [
-    { label: t('dashboardKpi.totalUsers'), value: overview.allTime.users },
+    { label: t('dashboardKpi.totalUsers'), value: overview.allTime.users, href: '/admin/users' },
     { label: t('dashboardKpi.totalUgcPosts'), value: overview.allTime.ugcPosts },
-    { label: t('dashboardKpi.activeSupporters'), value: overview.allTime.activeSupporters },
+    {
+      label: t('dashboardKpi.activeSupporters'),
+      value: overview.allTime.activeSupporters,
+      href: '/admin/supporters',
+    },
   ];
 
   const noComparison = t('dashboardKpi.noComparison');
@@ -105,35 +245,9 @@ export default async function AdminDashboardPage({
           previousPeriod: t('dashboardKpi.previousPeriod'),
           noComparison,
           noData: t('dashboardKpi.noData'),
+          relatedPages: t('dashboardKpi.relatedPages'),
         }}
       />
-
-      <section
-        aria-labelledby="ugc-by-source-title"
-        className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5"
-      >
-        <h2 id="ugc-by-source-title" className="mb-4 text-base font-semibold">
-          {t('dashboardKpi.ugcBySource')}
-        </h2>
-        <UgcBySourceList
-          rows={overview.ugcBySource}
-          noComparisonLabel={noComparison}
-          sourceLabels={{
-            topic_posts: t('dashboardKpi.sourceNames.topic_posts'),
-            positions: t('dashboardKpi.sourceNames.positions'),
-            chunks: t('dashboardKpi.sourceNames.chunks'),
-            games: t('dashboardKpi.sourceNames.games'),
-            repertoires: t('dashboardKpi.sourceNames.repertoires'),
-            repertoire_lines: t('dashboardKpi.sourceNames.repertoire_lines'),
-          }}
-        />
-        <Link
-          href={{ pathname: '/admin/kpi/breakdown', query: { from: startDate, to: endDate } }}
-          className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
-        >
-          {t('dashboardKpi.fullBreakdown')}
-        </Link>
-      </section>
 
       <section
         aria-labelledby="all-time-title"
@@ -145,7 +259,15 @@ export default async function AdminDashboardPage({
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
           {allTime.map((item) => (
             <div key={item.label}>
-              <dt className="text-muted-foreground">{item.label}</dt>
+              <dt className="text-muted-foreground">
+                {item.href ? (
+                  <Link href={item.href} className="underline underline-offset-4">
+                    {item.label}
+                  </Link>
+                ) : (
+                  item.label
+                )}
+              </dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums">
                 {item.value.toLocaleString('en')}
               </dd>

@@ -4423,6 +4423,23 @@
       "previousPeriod": "前期間",
       "noComparison": "前期間のデータがありません",
       "ugcBySource": "UGC投稿（ソース別）",
+      "newUsersByPlatform": "新規ユーザー（登録プラットフォーム別）",
+      "newUsersByMethod": "新規ユーザー（登録方法別）",
+      "likesByTarget": "いいね（対象別）",
+      "postersBySource": "アクティブ投稿者（ソース別）",
+      "postersBySourceNote": "複数のソースに投稿したメンバーは、それぞれのソースで数えます。",
+      "relatedPages": "関連する管理ページ",
+      "likeTargetNames": {
+        "topic_post": "トピック投稿",
+        "position": "局面",
+        "chunk": "チャンク",
+        "repertoire": "レパートリー",
+        "game": "対局",
+        "game_comment": "対局コメント",
+        "announcement": "お知らせ",
+        "member_joined": "新規メンバーのカード",
+        "challenge_rank_update": "ランキング更新のカード"
+      },
       "sourceNames": {
         "topic_posts": "トピック投稿",
         "positions": "局面",
