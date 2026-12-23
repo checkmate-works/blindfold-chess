@@ -143,6 +143,12 @@ type ListRowProps = {
    * (`StreakFlame`) before "5-day streak". Drawn only with a subtitle.
    */
   subtitleLeading?: ReactNode;
+  /**
+   * A last line of marks and figures under the subtitle (a problem's likes
+   * and comments). It is not read out on its own: name it in
+   * `accessibilityLabel`. `LIST_FOOTNOTE_LINE` tall in the placeholder.
+   */
+  footnote?: ReactNode;
   /** Leading element: usually a `ListIcon`. */
   leading?: ReactNode;
   /** A value shown at the trailing edge, before the chevron. */
@@ -191,6 +197,7 @@ export function ListRow({
   title,
   subtitle,
   subtitleLeading,
+  footnote,
   leading,
   value,
   trailing,
@@ -260,6 +267,7 @@ export function ListRow({
             {subtitle}
           </Text>
         ) : null}
+        {footnote}
         {value && stackedValue ? (
           <Text style={[styles.value, { color: colors.mutedForeground }]}>
             {value}

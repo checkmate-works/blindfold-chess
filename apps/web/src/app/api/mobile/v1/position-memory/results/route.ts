@@ -14,7 +14,8 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 
 /**
- * Records a finished run on a featured position-memory problem
+ * Records a finished run on a position-memory problem, featured or the
+ * caller's own,
  * (`{ positionId, correctCount, mistakes }`) for the signed-in user — the
  * web's `savePositionMemoryResult` for a saved position. The position must
  * be one the app offers: as on the web, a run on the built-in presets or a
@@ -29,7 +30,8 @@ export async function POST(request: Request) {
     if (!auth.ok) return auth.response;
     const body = await readJsonObject<'positionId' | 'correctCount' | 'mistakes'>(request);
     const positionId = stringField(body, 'positionId') ?? '';
-    if (!(await isMobileMemoryPosition(positionId))) return mobileError('notFound', 404);
+    if (!(await isMobileMemoryPosition(positionId, auth.user.id)))
+      return mobileError('notFound', 404);
     await savePositionMemoryResultForUser(
       auth.user.id,
       {

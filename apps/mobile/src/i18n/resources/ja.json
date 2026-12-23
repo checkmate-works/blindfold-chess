@@ -224,6 +224,12 @@
       "loadFailed": "アクティビティを読み込めませんでした。",
       "other": "その他",
       "openRecordsHint": "マイレコードを開きます"
+    },
+    "published": {
+      "title": "公開したもの",
+      "puzzles": "パズル",
+      "memoryPositions": "ポジションの記憶",
+      "games": "対局"
     }
   },
   "practice": {
@@ -2357,5 +2363,29 @@
         "generic": "うまくいきませんでした。やり直してください。"
       }
     }
+  },
+  "ownProblems": {
+    "puzzle": {
+      "title": "公開したパズル",
+      "empty": "公開したパズルはまだありません",
+      "emptyMessage": "Webサイトで作成して公開すると、ここに並びます。",
+      "create": "Webサイトでパズルを作る",
+      "footer": "パズルの作成と編集はWebサイトで行えます。"
+    },
+    "memoryPosition": {
+      "title": "公開したポジション",
+      "empty": "公開したポジションはまだありません",
+      "emptyMessage": "Webサイトで作成して公開すると、ここに並びます。",
+      "create": "Webサイトで問題を作る",
+      "footer": "問題の作成と編集はWebサイトで行えます。"
+    },
+    "loadFailed": "一覧を読み込めませんでした。",
+    "tapToRetry": "タップして再試行",
+    "loadMore": "さらに読み込む",
+    "loadMoreFailed": "読み込めませんでした。タップして再試行",
+    "likes": "いいね {{count}}件",
+    "comments": "コメント {{count}}件",
+    "openOnWeb": "Webサイトで開く",
+    "openOnWebDescription": "編集、削除、コメントの確認"
   }
 }

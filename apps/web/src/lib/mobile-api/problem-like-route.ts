@@ -17,15 +17,15 @@ type Handler = (request: Request, context: Context) => Promise<NextResponse>;
  * `GET` answers `{ liked, likeCount }`; signed out, `liked` is false. `POST`
  * toggles the signed-in user's like, as the web's like button does.
  *
- * `isFeatured` says whether `id` is a problem of the set the app offers. Any
- * other id is 404 `notFound` on both, so the route cannot be used to read or
+ * `isOffered` says whether `id` is a problem the app offers the viewer: one of
+ * the featured set, or their own. Any other id is 404 `notFound` on both, so the route cannot be used to read or
  * write likes on the user-submitted pool. The caller is identified before
  * that lookup, so a request that may not like at all gets its own error
  * whatever id it names.
  */
 export function problemLikeHandlers(
   route: string,
-  isFeatured: (id: string) => Promise<boolean>
+  isOffered: (id: string, viewerId?: string) => Promise<boolean>
 ): { GET: Handler; POST: Handler } {
   return {
     GET: (request, { params }) =>
@@ -33,7 +33,7 @@ export function problemLikeHandlers(
         const { id } = await params;
         const viewer = await readLikeViewer(request);
         if (!viewer.ok) return viewer.response;
-        if (!(await isFeatured(id))) return mobileError('notFound', 404);
+        if (!(await isOffered(id, viewer.userId))) return mobileError('notFound', 404);
         const meta = await getLikeMeta(POSITION_LIKE_TARGET, id, viewer.userId);
         return mobileJson({ liked: meta.likedByMe, likeCount: meta.likeCount });
       }),
@@ -42,7 +42,7 @@ export function problemLikeHandlers(
         const { id } = await params;
         const liker = await authorizeLiker(request);
         if (!liker.ok) return liker.response;
-        if (!(await isFeatured(id))) return mobileError('notFound', 404);
+        if (!(await isOffered(id, liker.userId))) return mobileError('notFound', 404);
         return likeToggleResponse(await togglePositionLikeForUser(liker.userId, id));
       }),
   };

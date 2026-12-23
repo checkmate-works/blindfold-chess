@@ -10,13 +10,16 @@ import { getLikeCount } from '@/lib/db/like-queries';
 import { featuredPuzzles, positions } from '@/lib/db/schema';
 import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { getDailyPuzzle } from '@/lib/positions/queries';
-import { isValidUUID } from '@/lib/validations/uuid';
+
+import { readOfferedProblem } from './offered-problem';
 
 /**
  * The puzzles the app offers: the Daily Puzzle and the rest of the featured
  * set — the ones the operators picked (`featured_puzzles`). The app does not
  * browse the whole user-submitted pool: everything it shows is curated, so
- * it carries no unmoderated user content (apps/mobile/CLAUDE.md). Comments
+ * it carries no unmoderated user content (apps/mobile/CLAUDE.md). The one
+ * addition is a member's own puzzles, which are read for them alone
+ * (`own-problems.ts`, and `viewerId` below). Comments
  * are left out for the same reason. A puzzle's page carries its like count,
  * which is the same for everyone; the like's own route (`puzzles/[id]/like`)
  * answers the viewer's like, and only that and the total. The
@@ -47,35 +50,17 @@ export async function listMobilePuzzles(): Promise<{
   };
 }
 
-/** Whether `id` is a puzzle the app offers (a live featured one). */
-export async function isMobilePuzzle(id: string): Promise<boolean> {
-  if (!isValidUUID(id)) return false;
-  const [row] = await db
-    .select({ id: positions.id })
-    .from(featuredPuzzles)
-    .innerJoin(positions, eq(positions.id, featuredPuzzles.positionId))
-    .where(and(eq(featuredPuzzles.positionId, id), LIVE_FEATURED))
-    .limit(1);
-  return row !== undefined;
+/** Whether `id` is a puzzle the app offers `viewerId`: a featured one, or their own. */
+export async function isMobilePuzzle(id: string, viewerId?: string): Promise<boolean> {
+  return (await readOfferedProblem('puzzle', id, viewerId)) !== null;
 }
 
 /**
- * A featured puzzle with its solution lines and its like count, or null if
- * it is not one.
+ * A puzzle the app offers `viewerId` with its solution lines and its like
+ * count, or null if it is not one (`offeredProblemSql`).
  */
-export async function getMobilePuzzle(id: string): Promise<MobilePuzzle | null> {
-  if (!isValidUUID(id)) return null;
-  const [row] = await db
-    .select({
-      id: positions.id,
-      title: positions.title,
-      fen: positions.fen,
-      description: positions.description,
-    })
-    .from(featuredPuzzles)
-    .innerJoin(positions, eq(positions.id, featuredPuzzles.positionId))
-    .where(and(eq(featuredPuzzles.positionId, id), LIVE_FEATURED))
-    .limit(1);
+export async function getMobilePuzzle(id: string, viewerId?: string): Promise<MobilePuzzle | null> {
+  const row = await readOfferedProblem('puzzle', id, viewerId);
   if (!row) return null;
   const [solutions, likeCount] = await Promise.all([
     db

@@ -55,6 +55,9 @@ import {
  * The viewer's own problem says "You" beside the account's own avatar, which
  * is the viewer's own content and shown to them checked or not.
  *
+ * `isOwn` is for the page's way to the problem on the web, which only its
+ * author is offered (`OwnProblemWebSection`).
+ *
  * The line is at least a touch target tall from the first frame, with or
  * without an author, and the heart is pinned to its right end, so the
  * author arriving (a skeleton of its shape until then) moves nothing. The
@@ -70,6 +73,8 @@ export function useProblemByline(
   likeCount?: number,
 ): {
   row: ReactNode;
+  /** The viewer wrote the problem; false until the author has loaded. */
+  isOwn: boolean;
 } {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -164,7 +169,7 @@ export function useProblemByline(
     </View>
   );
 
-  return { row };
+  return { row, isOwn: author?.self ?? false };
 }
 
 /** A leaderboard row's avatar and name sizes: the same member, drawn alike. */

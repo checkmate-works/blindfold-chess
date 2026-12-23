@@ -130,6 +130,14 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {moduleSetupScreens(t, ALL_MODULE_ROUTES)}
+        <Stack.Screen
+          name="practice/puzzle/mine"
+          options={{ title: t("ownProblems.puzzle.title") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/mine"
+          options={{ title: t("ownProblems.memoryPosition.title") }}
+        />
         {/* The play tab's other ways to start, each opening the AI-game
           setup with the start it chose. */}
         <Stack.Screen

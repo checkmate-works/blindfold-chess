@@ -4,16 +4,16 @@
  * shows another member.
  */
 import type { MobileProblemAuthorResponse } from '@blindfold-chess/features/mobile-api';
-import { and, eq, isNull } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
-import { featuredMemoryPositions, featuredPuzzles, positions, profiles } from '@/lib/db/schema';
+import { positions, profiles } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import type { PositionKind } from '@/lib/positions/kind';
 import { isValidUUID } from '@/lib/validations/uuid';
 
+import { offeredProblemSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 
 /** Which featured set a problem belongs to. */
@@ -70,9 +70,10 @@ export function toMobileProblemAuthor(
 }
 
 /**
- * The author of the featured problem `id` for a signed-in viewer
+ * The author of the problem `id` for a signed-in viewer
  * (`GET /puzzles/[id]/author`, `GET /position-memory/[id]/author`), or
- * `undefined` when `id` is not a live problem of the featured set `kind`.
+ * `undefined` when `id` is neither a live featured problem of `kind` nor the
+ * viewer's own (which answers `self`).
  *
  * A failed read of the viewer's blocks is thrown, not degraded, as on the
  * leaderboard: an answer that could not apply them would show the viewer a
@@ -84,7 +85,6 @@ export async function loadMobileProblemAuthor(
   id: string
 ): Promise<MobileProblemAuthorResponse | undefined> {
   if (!isValidUUID(id)) return undefined;
-  const featured = kind === 'puzzle' ? featuredPuzzles : featuredMemoryPositions;
   const [rows, blockedIds] = await Promise.all([
     db
       .select({
@@ -94,14 +94,11 @@ export async function loadMobileProblemAuthor(
         checkedAvatarUrl: checkedAvatarUrlOrNull(),
         bannedAt: profiles.bannedAt,
       })
-      .from(featured)
-      .innerJoin(positions, eq(positions.id, featured.positionId))
+      .from(positions)
       // A private or deleted profile joins as no profile at all, so its
       // names never leave the query.
       .leftJoin(profiles, presentableProfileJoinOn(positions.userId))
-      .where(
-        and(eq(featured.positionId, id), eq(positions.type, kind), isNull(positions.deletedAt))
-      )
+      .where(offeredProblemSql(kind, id, viewerId))
       .limit(1),
     getBlockedUserIds(viewerId),
   ]);

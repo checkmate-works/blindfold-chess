@@ -84,7 +84,8 @@ export function isPuzzleList(v: unknown): v is PuzzleList {
 }
 
 /**
- * One featured puzzle with its solution lines; "notFound" if it is not one.
+ * One puzzle with its solution lines: a featured one, or the viewer's own;
+ * "notFound" for any other.
  *
  * Never rejects. "failed" covers a request that did not reach the server, a
  * non-2xx other than 404, and a 2xx whose body is not JSON or lacks a field
@@ -95,9 +96,7 @@ export async function fetchPuzzle(id: string): Promise<LoadResult<Puzzle>> {
   return readMobileRecordOrNotFound(
     (body) => (isPuzzle(body) ? body : null),
     `/puzzles/${encodeURIComponent(id)}`,
-    {
-      anonymous: true,
-    },
+    { tokenOptional: true },
   );
 }
 

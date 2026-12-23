@@ -224,6 +224,12 @@
       "loadFailed": "Não foi possível carregar sua atividade.",
       "other": "Outros",
       "openRecordsHint": "Abre Meus Registros"
+    },
+    "published": {
+      "title": "Publicados",
+      "puzzles": "Problemas",
+      "memoryPositions": "Memória de posições",
+      "games": "Partidas"
     }
   },
   "practice": {
@@ -2357,5 +2363,29 @@
         "generic": "Algo deu errado. Tente de novo."
       }
     }
+  },
+  "ownProblems": {
+    "puzzle": {
+      "title": "Seus problemas publicados",
+      "empty": "Você ainda não publicou problemas",
+      "emptyMessage": "Os problemas que você criar e publicar no site aparecem aqui.",
+      "create": "Criar um problema no site",
+      "footer": "Os problemas são criados e editados no site."
+    },
+    "memoryPosition": {
+      "title": "Suas posições publicadas",
+      "empty": "Você ainda não publicou posições",
+      "emptyMessage": "As posições que você criar e publicar no site aparecem aqui.",
+      "create": "Criar uma posição no site",
+      "footer": "As posições são criadas e editadas no site."
+    },
+    "loadFailed": "Não foi possível carregar a lista.",
+    "tapToRetry": "Toque para tentar novamente",
+    "loadMore": "Carregar mais",
+    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
+    "likes": "{{count}} curtidas",
+    "comments": "{{count}} comentários",
+    "openOnWeb": "Abrir no site",
+    "openOnWebDescription": "Editar, excluir e ler os comentários"
   }
 }

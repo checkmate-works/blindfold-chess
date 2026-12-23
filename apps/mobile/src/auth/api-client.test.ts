@@ -7,13 +7,14 @@ vi.mock("@blindfold-chess/features/streak", async (importActual) => ({
   ...(await importActual<typeof import("@blindfold-chess/features/streak")>()),
   currentTimeZone: () => "Asia/Tokyo",
 }));
+const auth = vi.hoisted(() => ({
+  session: { access_token: "token" } as { access_token: string } | null,
+}));
 vi.mock("./supabase-client", () => ({
   backendConfig: { apiOrigin: "https://example.test" },
   supabase: {
     auth: {
-      getSession: async () => ({
-        data: { session: { access_token: "token" } },
-      }),
+      getSession: async () => ({ data: { session: auth.session } }),
     },
   },
 }));
@@ -28,6 +29,25 @@ describe("callMobileApi", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    auth.session = { access_token: "token" };
+  });
+
+  it("sends an optional token when signed in, and asks without one when not", async () => {
+    await callMobileApi("/puzzles/p1", { tokenOptional: true });
+    auth.session = null;
+    await callMobileApi("/puzzles/p1", { tokenOptional: true });
+
+    const headers = fetchMock.mock.calls.map(
+      ([, request]) => (request as RequestInit).headers,
+    );
+    expect(headers[0]).toMatchObject({ Authorization: "Bearer token" });
+    expect(headers[1]).not.toHaveProperty("Authorization");
+  });
+
+  it("sends nothing when signed out to an endpoint that needs the token", async () => {
+    auth.session = null;
+    await expect(callMobileApi("/puzzles/mine")).resolves.toBe("signedOut");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it.each([

@@ -141,18 +141,24 @@ const ROW_WIDTHS: readonly (readonly [DimensionValue, DimensionValue])[] = [
 const ROW_TITLE_LINE = 20;
 const ROW_SUBTITLE_LINE = 18;
 
+/** The line height of a `ListRow`'s `footnote`, and of its placeholder. */
+export const LIST_FOOTNOTE_LINE = 18;
+
 /**
  * One placeholder row for a `ListSection`: `ListRow`'s padding and minimum
- * height, a title bar, and optionally a subtitle bar and a leading square.
+ * height, a title bar, and optionally a subtitle bar, a footnote bar and a
+ * leading square.
  * `index` varies the bars' widths from row to row.
  */
 export function SkeletonListRow({
   index = 0,
   subtitle = false,
+  footnote = false,
   leadingSize,
 }: {
   index?: number;
   subtitle?: boolean;
+  footnote?: boolean;
   leadingSize?: number;
 }) {
   const [titleWidth, subtitleWidth] = ROW_WIDTHS[index % ROW_WIDTHS.length];
@@ -169,6 +175,9 @@ export function SkeletonListRow({
         <SkeletonText width={titleWidth} lineHeight={ROW_TITLE_LINE} />
         {subtitle && (
           <SkeletonText width={subtitleWidth} lineHeight={ROW_SUBTITLE_LINE} />
+        )}
+        {footnote && (
+          <SkeletonText width={72} lineHeight={LIST_FOOTNOTE_LINE} />
         )}
       </View>
     </View>
@@ -189,6 +198,7 @@ export function SkeletonListSection({
   eyebrow,
   rows,
   subtitle = false,
+  footnote = false,
   leadingSize,
   footer,
   collection,
@@ -201,6 +211,8 @@ export function SkeletonListSection({
   eyebrow?: string;
   rows: number;
   subtitle?: boolean;
+  /** The rows have a `footnote` line. */
+  footnote?: boolean;
   leadingSize?: number;
   /** The section's real footer, when it does not depend on the rows. */
   footer?: string;
@@ -222,6 +234,7 @@ export function SkeletonListSection({
           key={i}
           index={i}
           subtitle={subtitle}
+          footnote={footnote}
           leadingSize={leadingSize}
         />
       ))}
