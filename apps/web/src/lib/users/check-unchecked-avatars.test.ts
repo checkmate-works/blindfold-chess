@@ -127,7 +127,7 @@ vi.mock('@/lib/users/avatar-check', () => ({
   AvatarCheckBudgetExhaustedError: class AvatarCheckBudgetExhaustedError extends Error {},
 }));
 vi.mock('@/lib/cache-expire', () => ({ expireLeaderboards: vi.fn() }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
 
 const check = vi.mocked(checkAvatarImage);

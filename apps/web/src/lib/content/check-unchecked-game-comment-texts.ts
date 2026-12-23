@@ -68,7 +68,6 @@
 import { type SQL, and, asc, eq, isNull, sql } from 'drizzle-orm';
 import 'server-only';
 
-import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
@@ -77,6 +76,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
+import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, gameCommentTextHashSql, gameComments, games } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
 import { captureError } from '@/lib/sentry/capture-error';
@@ -162,8 +162,8 @@ function judgeComments(
         .where(and(eq(gameComments.id, row.id), eq(gameComments.body, row.text)));
     },
     writeVerdict: (row, result) =>
-      db.transaction(async (tx) => {
-        const written = await tx
+      writeCheckVerdict(result.verdict, 'game_comment_text_flagged', (tx) =>
+        tx
           .update(gameComments)
           .set({
             contentCheckHash: gameCommentTextHashSql(),
@@ -173,13 +173,7 @@ function judgeComments(
             updatedAt: sql`${gameComments.updatedAt}`,
           })
           .where(and(eq(gameComments.id, row.id), eq(gameComments.body, row.text)))
-          .returning({ id: gameComments.id });
-        if (written.length === 0) return false;
-        // The verdict and the notification asking a moderator to read the
-        // comment are written together.
-        if (result.verdict === 'flagged')
-          await notifyAdmins(tx, { kind: 'game_comment_text_flagged' });
-        return true;
-      }),
+          .returning({ id: gameComments.id })
+      ),
   });
 }

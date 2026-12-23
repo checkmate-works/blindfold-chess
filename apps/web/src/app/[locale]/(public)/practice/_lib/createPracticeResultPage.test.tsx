@@ -12,7 +12,7 @@ vi.mock('next-intl/server', () => ({ getTranslations: vi.fn(), setRequestLocale:
 vi.mock('@/lib/auth', () => ({ getOptionalUser: vi.fn() }));
 vi.mock('@/lib/db/get-exp-info-by-source', () => ({ getExpInfoBySource: vi.fn() }));
 vi.mock('@/lib/db/score-comparison', () => ({ getScoreComparison: vi.fn() }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@/app/[locale]/_lib/metadata', () => ({
   generateCanonicalMetadata: vi.fn(),
   resolveTitle: vi.fn(),

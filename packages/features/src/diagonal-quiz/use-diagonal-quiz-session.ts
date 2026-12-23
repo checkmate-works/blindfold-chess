@@ -27,15 +27,18 @@ export type UseDiagonalQuizSessionConfig = TimedQuizSessionConfig<
   Square
 >;
 
+/** How the last answer was graded, for the feedback shown before the next square. */
+export type DiagonalLastAnswer = {
+  correct: boolean;
+  isDiagonalCorrect: boolean;
+  isAntiDiagonalCorrect: boolean;
+  correctDiagonal: string;
+  correctAntiDiagonal: string;
+};
+
 export type UseDiagonalQuizSessionReturn = TimedSessionFacade & {
   currentSquare: Square | null;
-  lastAnswer: {
-    correct: boolean;
-    isDiagonalCorrect: boolean;
-    isAntiDiagonalCorrect: boolean;
-    correctDiagonal: string;
-    correctAntiDiagonal: string;
-  } | null;
+  lastAnswer: DiagonalLastAnswer | null;
   /**
    * One entry per answered question, plus — once the time limit has ended the
    * run — a trailing `timedOut` entry for the question left unanswered.

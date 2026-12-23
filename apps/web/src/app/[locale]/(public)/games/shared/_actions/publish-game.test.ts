@@ -7,11 +7,11 @@ import {
   TERMS_ACCEPTANCE_REQUIRED_ERROR,
   TERMS_VERSION_MISMATCH_ERROR,
 } from '@/lib/legal/terms';
+import { notifyFollowersOfNewGame } from '@/lib/notifications/notification';
 
 const mockValidate = vi.fn();
 const mockDeriveColumns = vi.fn();
 const mockPublishGame = vi.fn();
-const mockNotifyFollowers = vi.fn();
 const mockEvaluateRanks = vi.fn();
 
 vi.mock('@/lib/auth');
@@ -46,9 +46,7 @@ vi.mock('@/lib/db/games-write', () => ({
   publishGame: (...args: unknown[]) => mockPublishGame(...args),
 }));
 
-vi.mock('@/lib/notifications/notification', () => ({
-  notifyFollowersOfNewGame: (...args: unknown[]) => mockNotifyFollowers(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/db/rank-grant-flow', () => ({
   evaluateRanksAndRefreshEntitlements: (...args: unknown[]) => mockEvaluateRanks(...args),
@@ -85,7 +83,7 @@ describe('publishGameAction terms acceptance', () => {
     expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(AUTHOR);
     expect(mockPublishGame).not.toHaveBeenCalled();
     expect(afterCallbacks).toHaveLength(0);
-    expect(mockNotifyFollowers).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyFollowersOfNewGame)).not.toHaveBeenCalled();
     expect(mockEvaluateRanks).not.toHaveBeenCalled();
   });
 

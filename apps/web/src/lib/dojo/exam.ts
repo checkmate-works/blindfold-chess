@@ -44,9 +44,9 @@ import {
 } from '@blindfold-chess/features/dojo-journey';
 import 'server-only';
 
-import { db, dojoStepCompletions } from '@/lib/db';
 import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
 import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { insertStepCompletions } from '@/lib/dojo/step-completions';
 
 /**
  * - `unknownExam`: `(exam, problem)` names no problem (unknown rank, a rank
@@ -85,9 +85,6 @@ export async function submitExamProblem(
     return { status: 'graded', passed, accuracy, recorded: false };
   }
 
-  await db
-    .insert(dojoStepCompletions)
-    .values({ userId, stepKey: examStepKey(examRank, examProblem.kind) })
-    .onConflictDoNothing({ target: [dojoStepCompletions.userId, dojoStepCompletions.stepKey] });
+  await insertStepCompletions(userId, [examStepKey(examRank, examProblem.kind)]);
   return { status: 'graded', passed, accuracy, recorded: true };
 }

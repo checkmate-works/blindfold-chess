@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { useTheme, withAlpha } from "../../../theme";
 import type { HelpVisuals } from "../../help/help-pages";
 import { useFrameLoop } from "../../help/use-frame-loop";
 import { FenBoard } from "./FenBoard";
 import { FenDisplay } from "./SessionParts";
+import { DecorativePicture } from "../../help/DecorativePicture";
 
 /**
  * The overview's example: the Italian-style opening after 1.e4 e5 2.Nf3
@@ -50,20 +50,6 @@ function stepsThenHold(count: number): number[] {
 const RANK_FRAMES = stepsThenHold(9);
 const REBUILD_FRAMES = stepsThenHold(TUTORIAL_FRAMES.length);
 
-/** A picture the page's text says in words: no taps, no screen reader stop. */
-function Picture({ children }: { children: ReactNode }) {
-  return (
-    <View
-      style={styles.stack}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      {children}
-    </View>
-  );
-}
-
 /**
  * The overview page: the FEN read out one rank at a time, each part marked
  * in the string and its rank tinted on the board, from the eighth rank down
@@ -77,14 +63,14 @@ function RankByRank() {
   const tint = withAlpha(chessColors.boardFocus, 0.3);
 
   return (
-    <Picture>
+    <DecorativePicture style={styles.stack}>
       <FenDisplay fen={OVERVIEW_FEN} highlightRow={row} />
       <FenBoard
         fen={OVERVIEW_FEN}
         showCoordinates
         squareTint={(square) => (square[1] === rank ? tint : undefined)}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -99,14 +85,14 @@ function Rebuild() {
   const tint = withAlpha(chessColors.boardFocus, 0.3);
 
   return (
-    <Picture>
+    <DecorativePicture style={styles.stack}>
       <FenDisplay fen={TUTORIAL_FEN} highlightRow={frame.row} />
       <FenBoard
         fen={frame.board}
         showCoordinates
         squareTint={(square) => (square === frame.square ? tint : undefined)}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 

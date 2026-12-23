@@ -143,7 +143,7 @@ vi.mock('@/lib/content/text-check', () => ({
   checkText: vi.fn(),
   TextCheckBudgetExhaustedError: class TextCheckBudgetExhaustedError extends Error {},
 }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
 
 const check = vi.mocked(checkText);

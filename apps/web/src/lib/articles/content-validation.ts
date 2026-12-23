@@ -1,11 +1,16 @@
 import { extractPlainText } from '@/app/admin/articles/_lib/extract-plain-text';
 import type { TiptapJsonContent } from '@/app/admin/articles/_lib/types';
 import { extractYouTubeVideoId } from '@/app/admin/articles/_lib/youtube';
-import { isPlainObject } from '@blindfold-chess/features/common';
+import { isPlainObject, utf8ByteLength } from '@blindfold-chess/features/common';
 
 import { classifyLinkTarget } from '@/lib/content/link-target';
 
-import { MEMBER_ARTICLE_JSON_MAX_BYTES, MEMBER_ARTICLE_TEXT_MAX } from './constants';
+import {
+  ARTICLE_IMAGE_ALIGNS,
+  ARTICLE_IMAGE_SIZES,
+  MEMBER_ARTICLE_JSON_MAX_BYTES,
+  MEMBER_ARTICLE_TEXT_MAX,
+} from './constants';
 
 /**
  * Deepest nesting a member article body may have, counting the `doc` root as
@@ -42,8 +47,8 @@ const ALLOWED_MARK_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 const ALLOWED_HEADING_LEVELS: ReadonlySet<unknown> = new Set([2, 3]);
-const ALLOWED_IMAGE_SIZES: ReadonlySet<unknown> = new Set(['large', 'small']);
-const ALLOWED_IMAGE_ALIGNS: ReadonlySet<unknown> = new Set(['left', 'center', 'right']);
+const ALLOWED_IMAGE_SIZES: ReadonlySet<unknown> = new Set(ARTICLE_IMAGE_SIZES);
+const ALLOWED_IMAGE_ALIGNS: ReadonlySet<unknown> = new Set(ARTICLE_IMAGE_ALIGNS);
 const TWEET_ID_PATTERN = /^\d{1,25}$/;
 
 export type MemberArticleContentValidation =
@@ -130,10 +135,6 @@ function isValidNode(node: unknown, depth: number, allowedImageUrls: ReadonlySet
     }
   }
   return true;
-}
-
-function utf8ByteLength(text: string): number {
-  return new TextEncoder().encode(text).length;
 }
 
 /** Length in characters (code points), so an emoji counts once, not twice. */

@@ -23,7 +23,7 @@ vi.mock('@/lib/auth', () => ({
   getAuthenticatedUser: vi.fn(),
   userHasProfile: vi.fn(),
 }));
-vi.mock('@/lib/moderation/ban', () => ({ isUserBanned: vi.fn() }));
+vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/moderation/block', () => ({ hasBlocked: vi.fn() }));
 vi.mock('@/lib/moderation/reports/targets', () => ({
   loadReportTarget: vi.fn(),

@@ -1,6 +1,6 @@
 'use client';
 
-import { StatusQueryFilter } from '@/app/admin/_components/StatusQueryFilter';
+import { QuerySelectFilter } from '@/app/admin/_components/QuerySelectFilter';
 
 type SubscriptionStatusFilterProps = {
   labels: {
@@ -16,9 +16,11 @@ type SubscriptionStatusFilterProps = {
 
 export function SubscriptionStatusFilter({ labels }: SubscriptionStatusFilterProps) {
   return (
-    <StatusQueryFilter
+    <QuerySelectFilter
+      param="status"
       id="subscription-status-filter"
-      labels={labels}
+      label={labels.filterByStatus}
+      allLabel={labels.allStatuses}
       options={[
         { value: 'active', label: labels.active },
         { value: 'trialing', label: labels.trialing },

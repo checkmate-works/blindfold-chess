@@ -11,15 +11,12 @@ import {
 
 import {
   Button,
-  FieldHeader,
   FormError,
   SkeletonBlock,
   SkeletonText,
-  SwitchRow,
   TextField,
 } from "../../components";
-import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
-import { openWebPage } from "../../lib/web-pages";
+import { TermsAgreementField } from "../account/TermsAgreementField";
 import { fontSize, spacing, useTheme } from "../../theme";
 import {
   publishErrorKey,
@@ -75,7 +72,7 @@ export function PublishGameForm({
    */
   readonly onSubmit: (text: SharedGameText) => Promise<string | null>;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
@@ -185,31 +182,13 @@ export function PublishGameForm({
         testID="publish-description"
       />
       {terms.status === "required" ? (
-        <View style={styles.field}>
-          <FieldHeader
-            label={t("account.setupUsername.termsLabel")}
-            requirement={{
-              kind: "required",
-              text: t("account.setupUsername.required"),
-            }}
-            description={t("sharedGames.publish.termsDescription")}
-          />
-          <Button
-            title={t("account.setupUsername.termsLink")}
-            onPress={() => openWebPage("/terms", i18n.language)}
-            variant="ghost"
-            size="sm"
-            icon={EXTERNAL_LINK_ICON}
-            style={styles.termsLink}
-            testID="publish-read-terms"
-          />
-          <SwitchRow
-            label={t("account.setupUsername.termsAgree")}
-            value={terms.agreed}
-            onChange={terms.setAgreed}
-            testID="publish-agree-to-terms"
-          />
-        </View>
+        <TermsAgreementField
+          description={t("sharedGames.publish.termsDescription")}
+          agreed={terms.agreed}
+          onChange={terms.setAgreed}
+          style={styles.field}
+          testIDPrefix="publish-"
+        />
       ) : null}
       <Text style={[styles.note, { color: colors.mutedForeground }]}>
         {t("sharedGames.publish.checkNote")}
@@ -286,9 +265,6 @@ const styles = StyleSheet.create({
   },
   description: {
     minHeight: DESCRIPTION_MIN_HEIGHT,
-  },
-  termsLink: {
-    alignSelf: "flex-start",
   },
   note: {
     fontSize: fontSize.sm,

@@ -19,7 +19,7 @@ vi.mock('@/i18n/use-safe-translations', () => ({
     key === 'note' ? `${values?.days}-day streak` : `best ${values?.days} days`,
 }));
 
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 
 describe('StreakSummaryLine', () => {
   it("asks for the streak in the device's time zone and shows both runs", async () => {

@@ -24,7 +24,7 @@ vi.mock('@/i18n/routing', async () => ({
   useRouter: () => ({ replace }),
 }));
 vi.mock('../_actions/savePuzzleResult', () => ({ savePuzzleResult: vi.fn() }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike', () => ({
   toggleLike: vi.fn(),
 }));

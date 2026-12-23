@@ -26,12 +26,13 @@
  * number in flight. That is acceptable for an abuse backstop; nothing here is
  * a hard quota.
  */
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import 'server-only';
 
 import { countRows } from '@/lib/db/list-query';
 
 import { db, rateLimitEvents } from '../db';
+import { windowStartSql } from './rate-limit-window';
 
 export type RateLimitConfig = {
   action: string;
@@ -411,10 +412,6 @@ export function createOpeningPostRateLimit(slug: string): RateLimitConfig {
     ...RATE_LIMITS.createOpeningPost,
     action: `${RATE_LIMITS.createOpeningPost.action}:${slug}`,
   };
-}
-
-function windowStartSql(windowMs: number) {
-  return sql`now() - ${windowMs / 1000.0}::double precision * interval '1 second'`;
 }
 
 async function countEventsInWindow(userId: string, config: RateLimitConfig): Promise<number> {

@@ -3,7 +3,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { isProfileVisibility } from '@/lib/users/profile-visibility';
@@ -25,11 +25,7 @@ export async function POST(request: Request) {
   return withMobileErrors('profile-visibility', async () => {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
-    const body = await readJsonBody(request);
-    const visibility =
-      typeof body === 'object' && body !== null && 'visibility' in body
-        ? (body as { visibility: unknown }).visibility
-        : undefined;
+    const visibility = (await readJsonObject<'visibility'>(request))?.visibility;
     if (!isProfileVisibility(visibility)) return mobileError('invalid_input', 400);
     const written = await writeProfileVisibility(auth.user.id, visibility);
     if (!written) return mobileError('username_required', 409);

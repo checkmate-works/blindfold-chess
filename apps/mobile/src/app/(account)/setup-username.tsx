@@ -18,15 +18,13 @@ import {
   FormError,
   Screen,
   SegmentedControl,
-  SwitchRow,
   TextField,
 } from "../../components";
-import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 import { submitUsername, type ProfileVisibility } from "../../auth/account";
 import { refreshAccount } from "../../auth/use-auth";
 import { CountryField } from "../../features/account/CountryField";
 import { readTermsAcceptance } from "../../features/account/terms-acceptance";
-import { openWebPage } from "../../lib/web-pages";
+import { TermsAgreementField } from "../../features/account/TermsAgreementField";
 import { spacing } from "../../theme";
 
 /** The server's error codes → `account.setupUsername.validation.*`. */
@@ -112,7 +110,7 @@ function fieldOf(code: string): SetupError["field"] {
  * button.
  */
 export default function SetupUsernameScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const displayNameRef = useRef<TextInputInstance>(null);
   const [username, setUsername] = useState("");
@@ -294,31 +292,12 @@ export default function SetupUsernameScreen() {
             testIDPrefix="profile-visibility-"
           />
         </View>
-        <View style={styles.field}>
-          <FieldHeader
-            label={t("account.setupUsername.termsLabel")}
-            requirement={{
-              kind: "required",
-              text: t("account.setupUsername.required"),
-            }}
-            description={t("account.setupUsername.termsDescription")}
-          />
-          <Button
-            title={t("account.setupUsername.termsLink")}
-            onPress={() => openWebPage("/terms", i18n.language)}
-            variant="ghost"
-            size="sm"
-            icon={EXTERNAL_LINK_ICON}
-            style={styles.termsLink}
-            testID="read-terms"
-          />
-          <SwitchRow
-            label={t("account.setupUsername.termsAgree")}
-            value={agreedToTerms}
-            onChange={setAgreedToTerms}
-            testID="agree-to-terms"
-          />
-        </View>
+        <TermsAgreementField
+          description={t("account.setupUsername.termsDescription")}
+          agreed={agreedToTerms}
+          onChange={setAgreedToTerms}
+          style={styles.field}
+        />
         {formError !== null && <FormError message={formError} />}
         <Button
           title={t("account.setupUsername.submit")}
@@ -347,8 +326,5 @@ const styles = StyleSheet.create({
   },
   generate: {
     alignSelf: "flex-end",
-  },
-  termsLink: {
-    alignSelf: "flex-start",
   },
 });

@@ -50,7 +50,7 @@ type Props = {
  * The filter bar of the admin challenge results list.
  *
  * Each select writes its value to the URL on change and resets `?page=`, so
- * the list restarts from its first page (as `StatusQueryFilter` does); the
+ * the list restarts from its first page (as `QuerySelectFilter` does); the
  * player box and the pace bound commit together on submit, so typing does not
  * reload the list per key. A pace that is not a positive number is dropped
  * rather than sent, as the server would ignore it anyway.

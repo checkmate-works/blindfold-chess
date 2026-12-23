@@ -12,6 +12,7 @@ import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play
 import { deletePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
 
+import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
 import { CreatePuzzlePositionForm } from './CreatePuzzlePositionForm';
@@ -102,19 +103,14 @@ function makeForkSeed() {
 }
 
 function makeDraft(overrides: Partial<PuzzleDraftV1> = {}): PuzzleDraftV1 {
-  return {
-    version: 1,
-    fen: VALID_FEN,
+  return makePuzzleDraft({
     title: 'Mate in 1',
     description: 'Fork the king',
     moves: ['Nf3'],
     notes: ['develop'],
     activeTab: 'fen',
-    sideToMove: 'w',
-    flipped: false,
-    userFlipped: false,
     ...overrides,
-  };
+  });
 }
 
 beforeEach(() => {

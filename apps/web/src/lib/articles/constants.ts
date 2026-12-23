@@ -53,3 +53,11 @@ export const MEMBER_ARTICLE_JSON_MAX_BYTES = 200_000;
 
 /** Most images one member article may hold (rows in `article_images`). */
 export const MAX_IMAGES_PER_MEMBER_ARTICLE = 20;
+
+/** The sizes an article image may be shown at; an image without one is `large`. */
+export const ARTICLE_IMAGE_SIZES = ['large', 'small'] as const;
+export type ArticleImageSize = (typeof ARTICLE_IMAGE_SIZES)[number];
+
+/** Where an article image may sit in the column; an image without one is centred. */
+export const ARTICLE_IMAGE_ALIGNS = ['left', 'center', 'right'] as const;
+export type ArticleImageAlign = (typeof ARTICLE_IMAGE_ALIGNS)[number];

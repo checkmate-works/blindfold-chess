@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import type { ActionResult } from '@/lib/action-types';
 import { puzzleSolutions } from '@/lib/db';
 import { diffSolutionMoves } from '@/lib/db/diff-fields';
+import type { UpdatePositionEntryData } from '@/lib/positions/user-position-mutations';
 import { updatePositionEntry } from '@/lib/positions/user-position-mutations';
 import { normalizePuzzleMoves, validatePuzzleMutationData } from '@/lib/positions/validation';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -28,25 +29,11 @@ export type UpdatePuzzleResult = ActionResult;
  * diff compares the full old vs. new row sets rather than assuming a single
  * row.
  */
-export async function updatePuzzle(data: {
-  id: string;
-  fen: string;
-  title: string;
-  description?: string | null;
-  solutionMoves: Array<{ san: string; note?: string | null }>;
-  /**
-   * When provided (even as []) replaces the position's theme tags. Theme
-   * IDs must reference `glossary_terms` rows with `is_theme = true`.
-   * Omit to leave existing tags untouched.
-   */
-  themeIds?: string[];
-  /**
-   * When provided (even as []) replaces the position's chunk tags.
-   * Chunk IDs must reference non-soft-deleted `chunks` rows. Omit to
-   * leave existing tags untouched.
-   */
-  chunkIds?: string[];
-}): Promise<UpdatePuzzleResult> {
+export async function updatePuzzle(
+  data: UpdatePositionEntryData & {
+    solutionMoves: Array<{ san: string; note?: string | null }>;
+  }
+): Promise<UpdatePuzzleResult> {
   const normalizedMoves = normalizePuzzleMoves(data.solutionMoves);
 
   return updatePositionEntry({

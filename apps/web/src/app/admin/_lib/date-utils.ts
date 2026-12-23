@@ -23,6 +23,23 @@ export function today(now: Date = new Date()): string {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * The instants a `YYYY-MM-DD` range covers when its days are UTC days: from
+ * the first millisecond of `startDate` to the last millisecond of `endDate`,
+ * both inclusive. Every admin query that filters a timestamp column by the
+ * selected period reads its bounds here, so they all count the same rows for
+ * the same period.
+ */
+export function utcRangeBounds(range: { startDate: string; endDate: string }): {
+  start: Date;
+  end: Date;
+} {
+  return {
+    start: new Date(`${range.startDate}T00:00:00Z`),
+    end: new Date(`${range.endDate}T23:59:59.999Z`),
+  };
+}
+
+/**
  * The range of the same length that ends the day before `startDate`: what the
  * dashboard compares the selected period with. A 28-day period is compared
  * with the 28 days before it, so both cover the same weekdays.

@@ -2,7 +2,8 @@ import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  numberField,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { savePuzzleResultForUser } from '@/lib/positions/puzzle-result';
@@ -19,14 +20,15 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.savePracticeResult,
     });
     if (!auth.ok) return auth.response;
-    const body = (await readJsonBody(request)) as Record<string, unknown> | undefined;
-    const num = (key: string) => (typeof body?.[key] === 'number' ? (body[key] as number) : 0);
+    const body = await readJsonObject<'playerMoveCount' | 'incorrectAttempts' | 'peekCount'>(
+      request
+    );
     await savePuzzleResultForUser(
       auth.user.id,
       {
-        playerMoveCount: num('playerMoveCount'),
-        incorrectAttempts: num('incorrectAttempts'),
-        peekCount: num('peekCount'),
+        playerMoveCount: numberField(body, 'playerMoveCount') ?? 0,
+        incorrectAttempts: numberField(body, 'incorrectAttempts') ?? 0,
+        peekCount: numberField(body, 'peekCount') ?? 0,
       },
       timeZoneFromRequest(request)
     );

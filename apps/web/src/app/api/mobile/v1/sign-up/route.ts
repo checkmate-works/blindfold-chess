@@ -5,7 +5,8 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
+  stringField,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
@@ -47,10 +48,9 @@ export async function POST(request: Request) {
   return withMobileErrors('sign-up', async () => {
     if (await guardByIpRateLimit('signUp')) return mobileError('rateLimited', 429);
 
-    const body = (await readJsonBody(request)) as
-      { email?: unknown; password?: unknown } | undefined;
-    const email = typeof body?.email === 'string' ? body.email.trim() : '';
-    const password = typeof body?.password === 'string' ? body.password : '';
+    const body = await readJsonObject<'email' | 'password'>(request);
+    const email = stringField(body, 'email')?.trim() ?? '';
+    const password = stringField(body, 'password') ?? '';
     if (!email) return mobileError('signUpFailed', 422);
 
     const passwordError = getPasswordValidationError(password);

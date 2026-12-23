@@ -76,7 +76,7 @@ describe('POST /api/mobile/v1/dojo/exams/[rank]/[problem]', () => {
       highestRank: '3kyu',
     });
     expect(insertValues).toHaveBeenCalledTimes(1);
-    expect(insertValues).toHaveBeenCalledWith({ userId: 'u1', stepKey: 'exam:2kyu:puzzle' });
+    expect(insertValues).toHaveBeenCalledWith([{ userId: 'u1', stepKey: 'exam:2kyu:puzzle' }]);
     expect(evaluateRanksAfterCreate).toHaveBeenCalledWith('u1', expect.any(String));
   });
 

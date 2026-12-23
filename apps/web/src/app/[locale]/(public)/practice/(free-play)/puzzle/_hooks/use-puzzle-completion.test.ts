@@ -17,7 +17,7 @@ import { usePuzzleCompletion } from './use-puzzle-completion';
 const push = vi.fn();
 vi.mock('@/i18n/routing', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/i18n/use-safe-locale', () => ({ useSafeLocale: () => 'en' }));
-vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
+vi.mock('@/lib/sentry/capture-error');
 vi.mock('@blindfold-chess/features/streak', () => ({ currentTimeZone: () => 'Europe/Stockholm' }));
 vi.mock('../_actions/savePuzzleResult', () => ({ savePuzzleResult: vi.fn() }));
 

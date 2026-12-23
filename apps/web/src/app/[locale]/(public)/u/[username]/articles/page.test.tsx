@@ -5,9 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MemberArticleListItem } from '@/lib/articles/member-article-queries';
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}));
+vi.mock('next-intl/server');
 
 vi.mock('@/i18n/routing', () => ({
   Link: ({ children, href }: { children: ReactNode; href: string }) => (

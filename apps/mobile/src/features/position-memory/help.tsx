@@ -8,6 +8,7 @@ import { SQUARE_TINTS } from "../fen/components/RecreationResult";
 import type { SheetPage } from "../help/PagedSheet";
 import { useFrameLoop } from "../help/use-frame-loop";
 import { PiecesInfo } from "../puzzle/components/PiecesInfo";
+import { DecorativePicture } from "../help/DecorativePicture";
 
 /**
  * The example the pictures memorise: five pieces, few enough to place one
@@ -51,42 +52,28 @@ const BLANK_MS = 1000;
 const PLACE_MS = 900;
 const HOLD_MS = 2200;
 
-/** A picture the page's text says in words: no taps, no screen reader stop. */
-function Picture({ children }: { children: ReactNode }) {
-  return (
-    <View
-      style={styles.picture}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      {children}
-    </View>
-  );
-}
-
 /** The run in three beats: the position shown, the board emptied, the position rebuilt. */
 function MemorizeThenRecreate() {
   const frame = useFrameLoop([MEMORIZE_MS, BLANK_MS, HOLD_MS]);
   return (
-    <Picture>
+    <DecorativePicture style={styles.picture}>
       <FenBoard
         fen={frame === 1 ? EMPTY_FEN : EXAMPLE_FEN}
         maxSize={BOARD_MAX_SIZE}
         showCoordinates
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
 /** The "piece list" way of memorising: the same position as text. */
 function PieceList() {
   return (
-    <Picture>
+    <DecorativePicture style={styles.picture}>
       <View style={styles.wide}>
         <PiecesInfo fen={EXAMPLE_FEN} showSideToMove={false} />
       </View>
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -100,28 +87,28 @@ function PlacePieces() {
   const step = frame === 0 ? null : REBUILD[frame - 1];
   const tint = withAlpha(chessColors.boardFocus, 0.3);
   return (
-    <Picture>
+    <DecorativePicture style={styles.picture}>
       <FenBoard
         fen={step?.fen ?? EMPTY_FEN}
         maxSize={BOARD_MAX_SIZE}
         showCoordinates
         squareTint={(square) => (square === step?.square ? tint : undefined)}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
 /** A recreation marked as the result marks it. */
 function MarkedAttempt() {
   return (
-    <Picture>
+    <DecorativePicture style={styles.picture}>
       <FenBoard
         fen={ATTEMPT_FEN}
         maxSize={BOARD_MAX_SIZE}
         showCoordinates
         squareTint={(square) => ATTEMPT_TINTS[square]}
       />
-    </Picture>
+    </DecorativePicture>
   );
 }
 
@@ -140,9 +127,9 @@ function TryTutorial({
 }) {
   return (
     <View style={styles.stack}>
-      <Picture>
+      <DecorativePicture style={styles.picture}>
         <FenBoard fen={fen} maxSize={BOARD_MAX_SIZE} showCoordinates />
-      </Picture>
+      </DecorativePicture>
       <Button
         title={label}
         icon="play-outline"

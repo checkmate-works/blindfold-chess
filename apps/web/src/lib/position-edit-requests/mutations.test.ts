@@ -8,12 +8,12 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { MODERATION_BLOCKED_ERROR, assertNotBlocked } from '@/lib/moderation/block';
+import { createNotification } from '@/lib/notifications/notification';
 
 const mockSelectLimit = vi.fn();
 const mockInsertReturning = vi.fn();
 const mockInsertValues = vi.fn();
 const mockTxUpdate = vi.fn();
-const mockCreateNotification = vi.fn();
 const mockGetRequestById = vi.fn();
 const mockGetViewerPending = vi.fn();
 const mockGetLinkedChunkIds = vi.fn();
@@ -26,9 +26,7 @@ vi.mock('@/lib/auth');
 
 vi.mock('@/lib/legal/terms-acceptance');
 
-vi.mock('@/lib/notifications/notification', () => ({
-  createNotification: (...args: unknown[]) => mockCreateNotification(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/db/extract-pg-error-code', () => ({
   isUniqueViolation: (err: unknown) => mockIsUniqueViolation(err),
@@ -316,7 +314,7 @@ describe('submitPositionEditRequestEntry', () => {
       proposedChunkIds: [CHUNK_A],
       comment: 'add the battery',
     });
-    expect(mockCreateNotification).toHaveBeenCalledWith(
+    expect(vi.mocked(createNotification)).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: OWNER_ID,
         actorId: PROPOSER_ID,
@@ -411,7 +409,7 @@ describe('acceptPositionEditRequestEntry', () => {
       POSITION_ID,
       OWNER_ID
     );
-    expect(mockCreateNotification).toHaveBeenCalledWith(
+    expect(vi.mocked(createNotification)).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: PROPOSER_ID,
         actorId: OWNER_ID,
@@ -441,7 +439,7 @@ describe('rejectPositionEditRequestEntry', () => {
     const reqUpdate = mockTxUpdate.mock.calls[0][0] as { values: Record<string, unknown> };
     expect(reqUpdate.values).toMatchObject({ status: 'rejected' });
     expect(mockApplyAcceptedProposal).not.toHaveBeenCalled();
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 });
 
@@ -479,6 +477,6 @@ describe('withdrawPositionEditRequestEntry', () => {
     const reqUpdate = mockTxUpdate.mock.calls[0][0] as { values: Record<string, unknown> };
     expect(reqUpdate.values).toMatchObject({ status: 'withdrawn', resolverId: PROPOSER_ID });
     expect(mockApplyAcceptedProposal).not.toHaveBeenCalled();
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,9 @@
 import { isValidSquare } from '@blindfold-chess/features/common';
-import { MAX_UNDONE_LOGS, isUndoneMoveLog } from '@blindfold-chess/features/game-record';
+import {
+  MAX_INVALID_ATTEMPTS,
+  MAX_UNDONE_LOGS,
+  isUndoneMoveLog,
+} from '@blindfold-chess/features/game-record';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
 
@@ -27,10 +31,10 @@ import type { MoveOperationLog, UndoneMoveLog } from './saved-game-types';
  * same attempt/square caps apply on both paths.
  */
 
-// Bounds for the self-reported `invalidAttempts` move texts: at most this many
-// per move, each clipped to a SAN-sized length (the longest real SAN, e.g.
-// "exd8=Q+", is well under this).
-export const MAX_INVALID_ATTEMPTS = 20;
+// Bounds for the self-reported `invalidAttempts` move texts: at most
+// `MAX_INVALID_ATTEMPTS` per move (the cap the client records up to), each
+// clipped to a SAN-sized length (the longest real SAN, e.g. "exd8=Q+", is well
+// under this).
 export const MAX_INVALID_ATTEMPT_LEN = 12;
 
 // Bounds for an archived undo's retracted SAN(s): only the player's move and

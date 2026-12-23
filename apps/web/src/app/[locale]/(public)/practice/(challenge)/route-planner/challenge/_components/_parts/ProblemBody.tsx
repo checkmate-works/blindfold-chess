@@ -3,19 +3,21 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { isValidSquare } from '@blindfold-chess/features/common';
-import type { RoutePlannerProblemResult } from '@blindfold-chess/features/route-planner';
+import type {
+  RoutePlannerProblem,
+  RoutePlannerProblemResult,
+} from '@blindfold-chess/features/route-planner';
 import type { Square } from '@blindfold-chess/types';
 
 import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hooks/use-algebraic-keyboard-input';
 
 import { useStagedCoordinate } from '../../../_hooks/use-staged-coordinate';
-import type { PieceType } from '../../../_lib/pieces';
 import { findShortestPath, validateUserPath } from '../../../_lib/route-planner-api';
 import { MovesHistory } from './MovesHistory';
 import { SubmitArea } from './SubmitArea';
 
 type Props = {
-  currentProblem: { piece: PieceType; start: Square; end: Square };
+  currentProblem: RoutePlannerProblem;
   isDisabled: boolean;
   showFeedback: boolean;
   isPaused: boolean;

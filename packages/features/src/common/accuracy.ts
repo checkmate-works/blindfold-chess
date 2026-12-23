@@ -116,7 +116,8 @@ export function classifySquares(
   return result;
 }
 
-type DescriptionBuilders = {
+/** How each kind of square in an accuracy report is put into words. */
+export type DescriptionBuilders = {
   correct: (piece: string, square: string) => string;
   wrongPiece: (square: string, expected: string, actual: string) => string;
   missing: (piece: string, square: string) => string;

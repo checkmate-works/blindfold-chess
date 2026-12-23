@@ -12,16 +12,9 @@
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
 import { db } from './index';
-import { grantPracticeExp } from './save-exp';
+import { type PracticeExpGrantParams, grantPracticeExp } from './save-exp';
 
-export type FreePlayResultInput = {
-  userId: string;
-  menuType: string;
-  correctCount: number;
-  mistakes: number;
-  /** The member's device time zone, for the streak's practice day. */
-  activityTimeZone: string | null;
-};
+export type FreePlayResultInput = PracticeExpGrantParams;
 
 export type FreePlayResultOutput = {
   /** The grant's `exp_events.source_id` — despite the name, not `exp_events.id`. */

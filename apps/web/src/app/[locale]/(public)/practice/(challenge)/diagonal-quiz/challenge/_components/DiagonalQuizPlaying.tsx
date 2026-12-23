@@ -1,6 +1,7 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type { DiagonalLastAnswer } from '@blindfold-chess/features/diagonal-quiz';
 import type { Square } from '@blindfold-chess/types';
 
 import { AwaitingServerInputLock } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
@@ -24,13 +25,7 @@ type Props = {
   timeRemaining: number;
   timeLimit: number;
   showResult: boolean;
-  lastAnswer: {
-    correct: boolean;
-    isDiagonalCorrect: boolean;
-    isAntiDiagonalCorrect: boolean;
-    correctDiagonal: string;
-    correctAntiDiagonal: string;
-  } | null;
+  lastAnswer: DiagonalLastAnswer | null;
   onAnswer: (diagonal: string, antiDiagonal: string) => void;
   countdown: number | null;
   correctCount: number;

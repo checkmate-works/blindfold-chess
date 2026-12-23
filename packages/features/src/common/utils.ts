@@ -204,3 +204,33 @@ export function isOneOf<T extends string>(
 export function isSquare(value: unknown): value is Square {
   return typeof value === "string" && isValidSquare(value);
 }
+
+/** Narrows `value` to a whole number that is zero or more: a count or a 0-based index. */
+export function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+/**
+ * The length of `value` in bytes once encoded as UTF-8, which is what a
+ * size limit on stored or transmitted text has to count: a character outside
+ * ASCII takes two to four bytes.
+ */
+export function utf8ByteLength(value: string): number {
+  // Server runtimes (Node) have Buffer; Edge / browsers may not. Prefer
+  // Buffer when available because it's slightly cheaper for long strings,
+  // but fall back to TextEncoder unconditionally so this stays
+  // platform-pure and works under Edge / Metro.
+  //
+  // The optional property is what keeps this honest: `@types/node` is
+  // deliberately out of this package's `types`, so `globalThis` has no Buffer
+  // to narrow and a cast to a required one would not overlap.
+  const buffer = (
+    globalThis as {
+      Buffer?: { byteLength: (s: string, enc: string) => number };
+    }
+  ).Buffer;
+  if (buffer) {
+    return buffer.byteLength(value, "utf8");
+  }
+  return new TextEncoder().encode(value).byteLength;
+}

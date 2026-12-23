@@ -19,6 +19,7 @@ import {
   placeActiveMembers,
 } from '../active-members';
 import { type ActiveMembersFilter, isInRegion } from '../active-region';
+import { utcRangeBounds } from '../date-utils';
 import type { MetricSeries, PeriodRange } from '../kpi-math';
 import { UGC_SOURCES, type UgcSource, liveInPeriodConditions } from './ugc-aggregation';
 
@@ -89,8 +90,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 async function getContributionDays(range: PeriodRange, executor: DbTxOrDb): Promise<ActivityDay[]> {
   // A local day starts up to 14 hours before the UTC day of the same date and
   // ends up to 12 hours after it, so read a day more on each side.
-  const start = new Date(Date.parse(`${range.startDate}T00:00:00Z`) - DAY_MS);
-  const end = new Date(Date.parse(`${range.endDate}T23:59:59.999Z`) + DAY_MS);
+  const bounds = utcRangeBounds(range);
+  const start = new Date(bounds.start.getTime() - DAY_MS);
+  const end = new Date(bounds.end.getTime() + DAY_MS);
 
   const d = userActivityDays;
   const zones = executor

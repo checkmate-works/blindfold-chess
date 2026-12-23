@@ -3,6 +3,15 @@ import { isMoveOperationLog } from "./move-operation-log";
 import type { UndoneMoveLog } from "./types";
 
 /**
+ * How many refused move texts one move's log keeps
+ * (`MoveOperationLog.invalidAttempts`): the earliest ones, while the count of
+ * refused moves keeps counting past it. The tracker stops recording at this
+ * many, and the server cuts a published log down to it, so a log the client
+ * wrote within the cap is published whole.
+ */
+export const MAX_INVALID_ATTEMPTS = 20;
+
+/**
  * Per-game cap on archived {@link UndoneMoveLog} records. Beyond it new
  * discards stop being archived (earliest kept) while `operationTotals`
  * keeps counting — same earliest-first posture as the per-move

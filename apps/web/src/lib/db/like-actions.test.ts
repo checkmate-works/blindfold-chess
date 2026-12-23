@@ -6,12 +6,12 @@ import {
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
 import { MOCK_VISITOR_HASH } from '@/lib/likes/__mocks__/visitor';
+import { createNotification } from '@/lib/notifications/notification';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 const mockToggleByInsert = vi.fn();
 const mockCountRows = vi.fn();
 const mockAssertNotBlocked = vi.fn();
-const mockCreateNotification = vi.fn();
-const mockLogActivityEvent = vi.fn();
 const mockFetchOwner = vi.fn();
 const mockInsertValues = vi.fn();
 const mockDeleteWhere = vi.fn();
@@ -35,13 +35,9 @@ vi.mock('@/lib/moderation/block', () => ({
   assertNotBlocked: (...args: unknown[]) => mockAssertNotBlocked(...args),
 }));
 
-vi.mock('@/lib/notifications/notification', () => ({
-  createNotification: (...args: unknown[]) => mockCreateNotification(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
 vi.mock('./index', () => ({
   db: {
@@ -116,7 +112,7 @@ describe('performEntityToggleLike', () => {
     // written by a user with no profile row to name them.
     expect(result).toEqual({ error: 'profileRequired' });
     expect(mockToggleByInsert).not.toHaveBeenCalled();
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 
   it('rejects a malformed target id before touching auth', async () => {
@@ -136,7 +132,7 @@ describe('performEntityToggleLike', () => {
     const result = await performEntityToggleLike(baseParams);
 
     expect(result).toEqual({ liked: true, likeCount: 1 });
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 
   it('refuses a missing target with notFound when asked to, after the guard', async () => {
@@ -173,10 +169,10 @@ describe('performEntityToggleLike', () => {
     await performEntityToggleLike(baseParams);
 
     expect(mockAssertNotBlocked).toHaveBeenCalledWith(TEST_USER_ID, TARGET_OWNER_ID);
-    expect(mockCreateNotification).toHaveBeenCalledWith(
+    expect(vi.mocked(createNotification)).toHaveBeenCalledWith(
       expect.objectContaining({ userId: TARGET_OWNER_ID, actorId: TEST_USER_ID, type: 'like' })
     );
-    expect(mockLogActivityEvent).toHaveBeenCalledWith(
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith(
       expect.objectContaining({ userId: TEST_USER_ID, action: 'like' })
     );
   });
@@ -210,9 +206,9 @@ describe('performEntityToggleLike', () => {
       const { performEntityToggleLike } = await import('./like-actions');
       await performEntityToggleLike(baseParams);
 
-      expect(mockCreateNotification).not.toHaveBeenCalled();
+      expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
       expect(mockAssertNotBlocked).not.toHaveBeenCalled();
-      expect(mockLogActivityEvent).not.toHaveBeenCalled();
+      expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     });
 
     it('is refused a missing target with notFound when asked to, like a member', async () => {
@@ -255,8 +251,8 @@ describe('toggleEntityLikeForUser', () => {
       ],
     });
     expect(mockAssertNotBlocked).toHaveBeenCalledWith(TEST_USER_ID, TARGET_OWNER_ID);
-    expect(mockCreateNotification).toHaveBeenCalled();
-    expect(mockLogActivityEvent).toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalled();
     // Bearer-token callers have already authenticated: no cookie guard runs.
     expect(mockAuthenticateAndGuard).not.toHaveBeenCalled();
   });

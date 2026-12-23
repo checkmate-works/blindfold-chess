@@ -1,4 +1,8 @@
-import type { ReportReason, ReportTargetType } from '@/lib/moderation/reports/types';
+import {
+  REPORT_REVIEW_DEADLINE_HOURS,
+  type ReportReason,
+  type ReportTargetType,
+} from '@/lib/moderation/reports/types';
 
 /**
  * English labels and thresholds for the report queue screens. The admin
@@ -34,7 +38,7 @@ const HOUR_MS = 3_600_000;
  * the 24 hours are up.
  */
 export const REPORT_AGE_CAUTION_HOURS = 20;
-export const REPORT_AGE_DANGER_HOURS = 24;
+export const REPORT_AGE_DANGER_HOURS = REPORT_REVIEW_DEADLINE_HOURS;
 
 export type ReportAge = {
   /** Whole hours since the first report. */

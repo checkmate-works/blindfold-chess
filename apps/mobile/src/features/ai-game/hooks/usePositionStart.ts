@@ -10,6 +10,7 @@ import {
   NO_CASTLING_RIGHTS,
   buildFenFromParts,
   clampFenParts,
+  enPassantRank,
   getCastlingAvailability,
   getEnPassantAvailability,
   parseCastlingField,
@@ -87,11 +88,6 @@ function reducer(parts: PositionParts, action: Action): PositionParts {
     case "replace":
       return clamped(action.parts);
   }
-}
-
-/** The rank an en-passant target sits on when `side` is to move. */
-function enPassantRank(side: PieceColor): string {
-  return side === "w" ? "6" : "3";
 }
 
 /**

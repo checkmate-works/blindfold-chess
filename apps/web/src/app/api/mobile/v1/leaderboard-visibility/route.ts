@@ -3,7 +3,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { writeLeaderboardHidden } from '@/lib/users/leaderboard-visibility';
@@ -25,11 +25,7 @@ export async function POST(request: Request) {
   return withMobileErrors('leaderboard-visibility', async () => {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
-    const body = await readJsonBody(request);
-    const hidden =
-      typeof body === 'object' && body !== null && 'hidden' in body
-        ? (body as { hidden: unknown }).hidden
-        : undefined;
+    const hidden = (await readJsonObject<'hidden'>(request))?.hidden;
     if (typeof hidden !== 'boolean') return mobileError('invalid_input', 400);
     const written = await writeLeaderboardHidden(auth.user.id, hidden);
     if (!written) return mobileError('username_required', 409);

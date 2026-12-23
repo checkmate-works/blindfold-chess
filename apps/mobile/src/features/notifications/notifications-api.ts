@@ -1,3 +1,4 @@
+import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 import type {
   MobileNotification,
   MobileNotificationGroup,
@@ -91,7 +92,7 @@ export function readNotification(v: unknown): AppNotification | undefined {
     case "gameCommentLike":
       return typeof v.gameId === "string" &&
         typeof v.commentId === "string" &&
-        (v.ply === null || isMoveIndex(v.ply))
+        (v.ply === null || isNonNegativeInteger(v.ply))
         ? {
             ...base,
             kind: v.kind,
@@ -108,11 +109,6 @@ export function readNotification(v: unknown): AppNotification | undefined {
     default:
       return undefined;
   }
-}
-
-/** A 0-based move index: a comment's `ply` when it is about a move. */
-function isMoveIndex(v: unknown): v is number {
-  return typeof v === "number" && Number.isInteger(v) && v >= 0;
 }
 
 function readUnreadCount(body: unknown): number | "failed" {

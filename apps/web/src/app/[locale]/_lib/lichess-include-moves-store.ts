@@ -32,12 +32,9 @@ let cached: boolean | null = null;
 
 export function readIncludeMoves(): boolean {
   if (cached === null) {
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      cached = stored === null ? DEFAULT_INCLUDE_MOVES : stored === '1';
-    } catch {
-      cached = DEFAULT_INCLUDE_MOVES;
-    }
+    // An unreadable storage reads as nothing stored: the default.
+    const stored = localStorageAdapter.get(STORAGE_KEY);
+    cached = stored === null ? DEFAULT_INCLUDE_MOVES : stored === '1';
   }
   return cached;
 }

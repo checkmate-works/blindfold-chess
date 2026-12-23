@@ -12,6 +12,7 @@
  * barrel export.
  */
 import { Chess, DEFAULT_POSITION } from "chess.js";
+import { utf8ByteLength } from "../common/utils";
 
 /**
  * Result enum for `validateAttachedPgn` error cases. Locked to four
@@ -51,26 +52,6 @@ export type ValidateAttachedPgnResult =
 const DEFAULT_MAX_PGN_BYTES = 102_400;
 const ANONYMOUS_WHITE = "Player 1";
 const ANONYMOUS_BLACK = "Player 2";
-
-function getUtf8ByteLength(value: string): number {
-  // Server runtimes (Node) have Buffer; Edge / browsers may not. Prefer
-  // Buffer when available because it's slightly cheaper for long strings,
-  // but fall back to TextEncoder unconditionally so this stays
-  // platform-pure and works under Edge / Metro.
-  //
-  // The optional property is what keeps this honest: `@types/node` is
-  // deliberately out of this package's `types`, so `globalThis` has no Buffer
-  // to narrow and a cast to a required one would not overlap.
-  const buffer = (
-    globalThis as {
-      Buffer?: { byteLength: (s: string, enc: string) => number };
-    }
-  ).Buffer;
-  if (buffer) {
-    return buffer.byteLength(value, "utf8");
-  }
-  return new TextEncoder().encode(value).byteLength;
-}
 
 function nullableHeader(value: string | undefined | null): string | null {
   if (value === undefined || value === null) return null;
@@ -135,7 +116,7 @@ export function validateAttachedPgn(
   }
 
   const maxBytes = opts?.maxBytes ?? DEFAULT_MAX_PGN_BYTES;
-  const inputByteLength = getUtf8ByteLength(pgn);
+  const inputByteLength = utf8ByteLength(pgn);
   if (inputByteLength > maxBytes) {
     return { ok: false, error: "too_large" };
   }
@@ -170,7 +151,7 @@ export function validateAttachedPgn(
   const isCustomPosition = startingFen && startingFen !== DEFAULT_POSITION;
 
   const normalized = chess.pgn();
-  const normalizedByteLength = getUtf8ByteLength(normalized);
+  const normalizedByteLength = utf8ByteLength(normalized);
 
   // The re-emitted PGN can in pathological cases be larger than the input
   // (e.g. when chess.js inserts result markers or reformats headers). Re-check

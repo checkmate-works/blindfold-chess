@@ -141,3 +141,10 @@ export function reportTargetKey(targetType: string, targetId: string): string {
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type Assert<T extends true> = T;
 type _TargetTypesMatchMobileApi = Assert<Same<ReportTargetType, MobileReportRequest['targetType']>>;
+
+/**
+ * How long the terms give us to review a report, in hours. The Sentry warning
+ * for overdue reports and the admin queue's "danger" age both count from this,
+ * so the queue turns red at the moment the warning would fire.
+ */
+export const REPORT_REVIEW_DEADLINE_HOURS = 24;

@@ -6,7 +6,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { blockTargetExists, blockUser, listBlockedPlayers } from '@/lib/moderation/block-write';
@@ -59,11 +59,7 @@ export async function POST(request: Request) {
     const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.toggleBlock });
     if (!auth.ok) return auth.response;
 
-    const body = await readJsonBody(request);
-    const raw =
-      typeof body === 'object' && body !== null && 'userId' in body
-        ? (body as { userId: unknown }).userId
-        : undefined;
+    const raw = (await readJsonObject<'userId'>(request))?.userId;
     if (typeof raw !== 'string' || !isValidUUID(raw)) return mobileError('invalidInput', 400);
     // Postgres reads a UUID in any case; lower-casing it here keeps the
     // self check below from missing an upper-case spelling of the own id.

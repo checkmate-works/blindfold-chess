@@ -4,13 +4,15 @@ import 'server-only';
 
 import { contentReports, db } from '@/lib/db';
 
+import { REPORT_REVIEW_DEADLINE_HOURS } from './types';
+
 const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * An open report this old has broken the promise in the terms to review every
  * report within 24 hours.
  */
-export const REPORT_OVERDUE_AFTER_MS = 24 * HOUR_MS;
+export const REPORT_OVERDUE_AFTER_MS = REPORT_REVIEW_DEADLINE_HOURS * HOUR_MS;
 
 /**
  * Raises the Sentry warning `content-reports-overdue` while any report has

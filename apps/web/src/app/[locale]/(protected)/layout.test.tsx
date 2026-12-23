@@ -18,7 +18,7 @@ vi.mock('next/navigation');
 vi.mock('next/headers', () => ({
   headers: async () => new Headers({ 'x-pathname': '/en/mypage/challenges' }),
 }));
-vi.mock('@/lib/moderation/ban', () => ({ isUserBanned: vi.fn() }));
+vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/current-return-target', () => ({ getCurrentReturnTarget: vi.fn() }));
 // Neither is rendered below; stubbed so the test does not load every skeleton
 // and the message catalogues.

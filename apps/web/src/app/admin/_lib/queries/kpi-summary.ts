@@ -2,6 +2,7 @@ import { and, count, gte, lte } from 'drizzle-orm';
 
 import { db, likes } from '@/lib/db';
 
+import { utcRangeBounds } from '../date-utils';
 import { UGC_SOURCES, type UgcSource, liveInPeriodConditions } from './ugc-aggregation';
 
 /**
@@ -143,8 +144,7 @@ export async function getKpiSummary({
   usersTotalInPeriod: number;
   ugcTotalInPeriod: number;
 }): Promise<KpiSummary> {
-  const start = new Date(`${startDate}T00:00:00Z`);
-  const end = new Date(`${endDate}T23:59:59.999Z`);
+  const { start, end } = utcRangeBounds({ startDate, endDate });
   const days = daysInRange(startDate, endDate);
 
   const [activePosters, breakdownPerSource, likesTotal] = await Promise.all([

@@ -6,7 +6,7 @@ import type { MoveSquares } from "../board-display/types";
 import type { MoveInputMethod } from "./move-operation-log";
 import { EMPTY_OPERATION_TOTALS } from "./operation-totals";
 import type { MoveOperationLog, OperationTotals, UndoneMoveLog } from "./types";
-import { MAX_UNDONE_LOGS } from "./undone-logs";
+import { MAX_INVALID_ATTEMPTS, MAX_UNDONE_LOGS } from "./undone-logs";
 
 type UseMoveOperationTrackerOptions = {
   initialLogs?: MoveOperationLog[];
@@ -107,8 +107,8 @@ export function useMoveOperationTracker({
   /**
    * Record an invalid-move attempt for the current move. Always bumps the
    * count; when the attempted move text is known, it is also appended to
-   * `invalidAttemptsRef` (capped at 20 texts per move to keep the persisted
-   * entry small). `squares` — the exact origin/destination, when the caller
+   * `invalidAttemptsRef` (capped at {@link MAX_INVALID_ATTEMPTS} texts per
+   * move to keep the persisted entry small). `squares` — the exact origin/destination, when the caller
    * already knows them (board attempts only; see
    * `MoveOperationLog.invalidAttemptSquares`) — is recorded in lockstep so
    * indices stay aligned; omitted (`null`) for a MoveInputPanel attempt.
@@ -117,7 +117,7 @@ export function useMoveOperationTracker({
     (attempt?: string, squares?: MoveSquares) => {
       invalidCountRef.current += 1;
       setTotals((t) => ({ ...t, invalidMoves: t.invalidMoves + 1 }));
-      if (attempt && invalidAttemptsRef.current.length < 20) {
+      if (attempt && invalidAttemptsRef.current.length < MAX_INVALID_ATTEMPTS) {
         invalidAttemptsRef.current.push(attempt);
         invalidAttemptSquaresRef.current.push(squares ?? null);
       }

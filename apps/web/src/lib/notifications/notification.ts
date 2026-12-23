@@ -2,6 +2,7 @@ import type { SQL } from 'drizzle-orm';
 import { and, eq, gte, inArray } from 'drizzle-orm';
 import 'server-only';
 
+import type { ChunkLifecycleKind } from '../chunks/types';
 import { db, notifications, userFollows } from '../db';
 import { profilePresentable } from '../db/profile-not-deleted';
 import { isBlockedBetween } from '../moderation/block';
@@ -374,7 +375,7 @@ export function notifyFollowersOfNewChunk(params: {
   actorId: string;
   chunkId: string;
   slug: string;
-  kind: 'created' | 'published';
+  kind: ChunkLifecycleKind;
 }): void {
   const notificationType = params.kind === 'published' ? 'chunk_published' : 'new_chunk_draft';
 

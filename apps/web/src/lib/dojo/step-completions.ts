@@ -28,6 +28,7 @@ import { asc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { db, dojoStepCompletions } from '@/lib/db';
+import type { DbTxOrDb } from '@/lib/db/types';
 
 export type RecordGuideStepsResult = { completed: string[]; rejected: string[] };
 
@@ -51,14 +52,31 @@ export async function recordGuideSteps(
     else rejected.push(String(step));
   }
 
-  if (completed.size > 0) {
-    await db
-      .insert(dojoStepCompletions)
-      .values([...completed].map((stepKey) => ({ userId, stepKey })))
-      .onConflictDoNothing({ target: [dojoStepCompletions.userId, dojoStepCompletions.stepKey] });
-  }
+  await insertStepCompletions(userId, [...completed]);
 
   return { completed: [...completed], rejected };
+}
+
+/**
+ * Writes `stepKeys` as completed by `userId`, leaving the ones already
+ * recorded as they are; an empty list writes nothing.
+ *
+ * This is the insert behind every writer of the table and checks nothing: the
+ * caller has already decided the keys are earned ({@link recordGuideSteps}
+ * for guide pages, the exam grader and the game-result writer for theirs).
+ * Pass the caller's transaction as `executor` when the rows must commit with
+ * its other writes.
+ */
+export async function insertStepCompletions(
+  userId: string,
+  stepKeys: readonly string[],
+  executor: DbTxOrDb = db
+): Promise<void> {
+  if (stepKeys.length === 0) return;
+  await executor
+    .insert(dojoStepCompletions)
+    .values(stepKeys.map((stepKey) => ({ userId, stepKey })))
+    .onConflictDoNothing({ target: [dojoStepCompletions.userId, dojoStepCompletions.stepKey] });
 }
 
 /** Every step key the user has completed (guide pages and exam passes), sorted. */

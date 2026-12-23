@@ -18,9 +18,7 @@ import { getUserMock } from '@/lib/supabase/__mocks__/server';
 
 vi.mock('next/navigation');
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}));
+vi.mock('next-intl/server');
 
 vi.mock('next-intl');
 

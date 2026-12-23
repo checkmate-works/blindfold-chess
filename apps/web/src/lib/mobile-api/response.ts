@@ -68,6 +68,15 @@ export function stringField<K extends string>(
   return typeof value === 'string' ? value : undefined;
 }
 
+/** A field of `readJsonObject`'s body as a number, or undefined when it is absent or not one. */
+export function numberField<K extends string>(
+  body: Partial<Record<K, unknown>> | undefined,
+  key: K
+): number | undefined {
+  const value = body?.[key];
+  return typeof value === 'number' ? value : undefined;
+}
+
 /**
  * Runs a handler body and turns an unexpected throw (database or network
  * trouble) into 503 `temporarilyUnavailable`, which the app retries. The
