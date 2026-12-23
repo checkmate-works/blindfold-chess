@@ -26,7 +26,7 @@ export function useFrameLoop(durations: readonly number[]): number {
 
   useEffect(() => {
     if (!shown) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setFrame(0);
       return;
     }

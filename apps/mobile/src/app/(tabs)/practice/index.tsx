@@ -88,7 +88,7 @@ export default function PracticeIndex() {
   useEffect(() => {
     if (rankParam === undefined) return;
     if (isRankSlug(rankParam) && FILTER_RANKS.includes(rankParam)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setSelected(rankParam);
       router.setParams({ rank: undefined });
     }

@@ -86,7 +86,7 @@ export function usePreferenceState({
   // overwrite logs with stale data.
   useEffect(() => {
     if (loadedGameData?.gamePreferences) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setInitialPerGamePrefs(loadedGameData.gamePreferences);
     }
     if (loadedGameData?.preferenceChangeLog) {

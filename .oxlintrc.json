@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Oxlint runs beside ESLint, for the one rule that made ESLint slow.
+  // Everything else, the project's own `ban/*` rules included, stays in
+  // ESLint (`packages/eslint-config`). Both run in the apps' `lint` scripts
+  // and in lint-staged. No default rules are enabled here, so that a problem
+  // is reported by one linter only.
+  "plugins": ["react"],
+  "categories": { "correctness": "off" },
+  "options": {
+    // Each linter owns its directives: `eslint-disable` names a rule that
+    // only ESLint runs, and counting it here would report it as unused.
+    "respectEslintDisableDirectives": false,
+    // An error, because it is also what notices the rule no longer running:
+    // every existing `oxlint-disable` would then be reported.
+    "reportUnusedDisableDirectives": "error"
+  },
+  "overrides": [
+    {
+      "files": ["apps/**/*.{js,jsx,ts,tsx}"],
+      "rules": {
+        // An effect that sets state as soon as it runs renders the component
+        // twice and shows one frame of the old state in between; resetting or
+        // deriving state this way has also overwritten a value another code
+        // path had just set. Derive the value while rendering, reset with a
+        // `key`, or set it in the event handler that caused the change.
+        "react/set-state-in-effect": "error"
+      }
+    }
+  ]
+}

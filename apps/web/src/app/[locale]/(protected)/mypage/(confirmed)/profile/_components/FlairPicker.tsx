@@ -44,7 +44,7 @@ export function FlairPicker({ value, onChange, placeholder, clearLabel }: Props)
   const [emojiData, setEmojiData] = useState<EmojiMartData | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setMounted(true);
   }, []);
 

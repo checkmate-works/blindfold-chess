@@ -106,7 +106,7 @@ export function usePointerDragGesture<TSource>({
     pendingDragRef.current = null;
     didDragRef.current = false;
     dragCleanupRef.current?.();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setDragging(null);
   }, [resetKey]);
 

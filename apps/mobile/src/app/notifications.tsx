@@ -84,7 +84,7 @@ export default function NotificationsScreen() {
   const pullToRefresh = usePullToRefresh(loadFirst);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the first read, as the announcement list makes it
+    // oxlint-disable-next-line react/set-state-in-effect -- the first read, as the announcement list makes it
     void loadFirst();
   }, [loadFirst]);
 

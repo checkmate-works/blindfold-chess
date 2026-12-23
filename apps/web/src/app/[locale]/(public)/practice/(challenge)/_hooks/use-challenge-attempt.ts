@@ -111,7 +111,7 @@ export function useChallengeAttempt<TQuestion>(
 
     if (userId === null) {
       settledRef.current = true;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setState(GUEST);
       return;
     }

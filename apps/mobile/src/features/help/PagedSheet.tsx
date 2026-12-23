@@ -153,7 +153,7 @@ export function PagedSheet({
   // last opening is scrolled there; a new one starts there (`startAt`).
   useEffect(() => {
     if (!visible) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setIndex(initialIndex);
     pager.current?.turnTo(initialIndex, { animated: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps

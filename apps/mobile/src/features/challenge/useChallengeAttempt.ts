@@ -74,7 +74,7 @@ export function useChallengeAttempt<Q>(
     if (!signedIn) {
       settled.current = true;
       signedOutRunKey = leaderboardOf(menuType, settingsRef.current);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setState(UNRECORDED);
       return;
     }

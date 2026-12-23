@@ -21,7 +21,7 @@ export function useAutoReplay(lastPly: number, initialPly = lastPly) {
   useEffect(() => {
     if (!playing) return;
     if (ply >= lastPly) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+      // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
       setPlaying(false);
       return;
     }

@@ -31,7 +31,7 @@ export function useOpponentMoveAnnouncement({
     if (entries.length > previousLengthRef.current) {
       const newEntry = entries[entries.length - 1];
       if (newEntry.status === 'auto') {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+        // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
         setNotation(
           `${formatMoveAnchor(newEntry.moveNumber, newEntry.isWhiteMove)} ${newEntry.move}`
         );
