@@ -40,7 +40,7 @@ describe('POST /api/mobile/v1/position-memory/results', () => {
     const response = await POST(request({ positionId: ID, correctCount: 12, mistakes: 2 }));
 
     expect(response.status).toBe(200);
-    expect(isMobileMemoryPosition).toHaveBeenCalledWith(ID);
+    expect(isMobileMemoryPosition).toHaveBeenCalledWith(ID, 'u1');
     expect(savePositionMemoryResultForUser).toHaveBeenCalledWith(
       'u1',
       { correctCount: 12, mistakes: 2 },
@@ -61,7 +61,7 @@ describe('POST /api/mobile/v1/position-memory/results', () => {
     const response = await POST(request({ correctCount: 12, mistakes: 0 }));
 
     expect(response.status).toBe(404);
-    expect(isMobileMemoryPosition).toHaveBeenCalledWith('');
+    expect(isMobileMemoryPosition).toHaveBeenCalledWith('', 'u1');
     expect(savePositionMemoryResultForUser).not.toHaveBeenCalled();
   });
 

@@ -18,7 +18,8 @@ import { mobileError, mobileJson, withMobileErrors } from './response';
  * report or block them. That is also why the author is not a field of the
  * problem itself, which is public and read without a token.
  *
- * 404 `notFound` for an id outside the featured set, so the route cannot be
+ * 404 `notFound` for an id outside the featured set that is not the viewer's
+ * own problem, so the route cannot be
  * used to look up who wrote a problem of the user-submitted pool.
  */
 export function problemAuthorGet(route: string, kind: MobileProblemKind) {

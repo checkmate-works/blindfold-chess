@@ -53,8 +53,8 @@ export async function fetchMemoryPositionList(): Promise<
 }
 
 /**
- * One featured problem; "notFound" if it is not one (no longer featured,
- * deleted). "failed" as for the list.
+ * One featured problem, or one of the viewer's own; "notFound" for any other
+ * (no longer featured, deleted). "failed" as for the list.
  */
 export async function fetchMemoryPosition(
   id: string,
@@ -62,7 +62,7 @@ export async function fetchMemoryPosition(
   return readMobileRecordOrNotFound(
     (body) => (isPosition(body) ? body : null),
     `/position-memory/${encodeURIComponent(id)}`,
-    { anonymous: true },
+    { tokenOptional: true },
   );
 }
 

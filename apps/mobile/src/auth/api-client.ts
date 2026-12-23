@@ -23,6 +23,12 @@ export type MobileApiInit = {
   readonly body?: unknown;
   /** Sends no token: the endpoint is public. */
   readonly anonymous?: boolean;
+  /**
+   * Sends the token when there is a session and goes without one otherwise:
+   * the endpoint is public, but answers a signed-in member more (a problem
+   * of their own that is not featured).
+   */
+  readonly tokenOptional?: boolean;
 };
 
 const TIMEOUT_MS = 15_000;
@@ -84,7 +90,9 @@ export async function callMobileApi(
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  if (!session) return "signedOut";
+  if (!session) {
+    return init.tokenOptional ? send(path, init, undefined) : "signedOut";
+  }
 
   const first = await send(path, init, session.access_token);
   if (first === "offline" || first.status !== 401) return first;

@@ -29,6 +29,10 @@ import {
   ExpActivitySectionPreview,
   ExpActivitySectionSkeleton,
 } from "../../../features/activity/ExpActivitySection";
+import {
+  PublishedSection,
+  PublishedSectionSkeleton,
+} from "../../../features/own-problems/PublishedSection";
 import { openWebPage } from "../../../lib/web-pages";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 
@@ -56,7 +60,7 @@ const PREVIEW_TOTAL_EXP = 2480;
  *   Exp through it and the Exp left to the next; the dojo rank is left to
  *   the dojo tab, as the web mypage leaves it out too) — then the EXP
  *   earned over the last week (`ExpActivitySection`, the web mypage's
- *   "Activity"), and rows into
+ *   "Activity"), what they have published (`PublishedSection`), and rows into
  *   My Records (the web mypage's link of that name), the leaderboards
  *   with their own ranks (the web home's "Your Rankings"), and the members
  *   they have blocked.
@@ -218,6 +222,7 @@ function MypageBody() {
       ) : (
         <>
           <ExpActivitySection />
+          <PublishedSection />
           <ListSection>
             <ListRow
               leading={<ListIcon ionicon="trophy-outline" />}
@@ -248,8 +253,8 @@ function MypageBody() {
 }
 
 /**
- * What a suspended account sees in place of the activity chart and the
- * records, ranks and blocked members rows.
+ * What a suspended account sees in place of the activity chart, the
+ * published section and the records, ranks and blocked members rows.
  *
  * @description
  * The server refuses a suspended account on every mobile endpoint but
@@ -349,14 +354,15 @@ function GuestPreview() {
 
 /**
  * The signed-in page's placeholder: the heading card (the avatar's circle,
- * the name, the level bar, the web profile row), the activity panel, and
- * the records, ranks and blocked members rows.
+ * the name, the level bar, the web profile row), the activity panel, the
+ * published section, and the records, ranks and blocked members rows.
  */
 function MypageSkeleton() {
   return (
     <>
       <ProfileHeadingSkeleton />
       <ExpActivitySectionSkeleton />
+      <PublishedSectionSkeleton />
       <SkeletonListSection rows={3} leadingSize={PROFILE_LIST_ICON_SIZE} />
     </>
   );

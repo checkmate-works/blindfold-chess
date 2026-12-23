@@ -18,6 +18,7 @@ import {
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
 import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
+import { OwnProblemWebSection } from "../../../features/own-problems/OwnProblemWebSection";
 import { useProblemByline } from "../../../features/problem-author/use-problem-byline";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
@@ -42,6 +43,9 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * (`useProblemByline`, which says who is shown an author; Report and Block
  * are on the profile the author's name opens), so a puzzle can be liked
  * before it is solved, as on the web, and not only from the result screen.
+ *
+ * The viewer's own problem opens here too, featured or not (from their list,
+ * `./mine`), and ends with the way to it on the web, where it is edited.
  */
 export default function PuzzleDetail() {
   const { t } = useTranslation();
@@ -97,6 +101,9 @@ export default function PuzzleDetail() {
                   {loaded.description}
                 </Text>
               </View>
+            ) : null}
+            {byline.isOwn ? (
+              <OwnProblemWebSection kind="puzzle" id={loaded.id} />
             ) : null}
           </ScrollView>
           <BottomBar>

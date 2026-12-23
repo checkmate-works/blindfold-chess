@@ -239,6 +239,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/shared-games/shared-games-api.ts`; publishing one:
   `features/shared-games/publish-api.ts`; the server side
   `apps/web/src/lib/mobile-api/shared-games.ts`
+- What the viewer has published (My Page's section, their puzzles and
+  position-memory problems): `features/own-problems/PublishedSection.tsx`,
+  `OwnProblemsList.tsx`; the server side
+  `apps/web/src/lib/mobile-api/own-problems.ts` and `offered-problem.ts`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`

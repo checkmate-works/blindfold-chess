@@ -47,7 +47,7 @@ describe("fetchMemoryPosition", () => {
     api.mockResolvedValue(json(position));
     await expect(fetchMemoryPosition("m 1")).resolves.toEqual(position);
     expect(api).toHaveBeenCalledWith("/position-memory/m%201", {
-      anonymous: true,
+      tokenOptional: true,
     });
   });
 

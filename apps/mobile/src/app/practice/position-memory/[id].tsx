@@ -17,6 +17,7 @@ import { fetchMemoryPosition } from "../../../features/position-memory/memory-po
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
 import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
+import { OwnProblemWebSection } from "../../../features/own-problems/OwnProblemWebSection";
 import { useProblemByline } from "../../../features/problem-author/use-problem-byline";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
@@ -33,6 +34,9 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * author; Report and Block are on the profile the author's name opens). The
  * web's other problems, forks and comments are not ported: none is checked
  * when it is written, and the app shows of another member only what is.
+ *
+ * The viewer's own problem opens here too, featured or not (from their list,
+ * `./mine`), and ends with the way to it on the web, where it is edited.
  */
 export default function MemoryPositionDetail() {
   const { t } = useTranslation();
@@ -94,6 +98,9 @@ export default function MemoryPositionDetail() {
               settings={settings}
               updateSettings={updateSettings}
             />
+            {byline.isOwn ? (
+              <OwnProblemWebSection kind="memoryPosition" id={loaded.id} />
+            ) : null}
           </ScrollView>
           <BottomBar>
             <Button

@@ -51,6 +51,33 @@ export type MobileMemoryPosition = MobileTitledPositionSummary &
     description: string | null;
   };
 
+/** One of the viewer's own published problems as a row of their list draws it. */
+export type MobileOwnProblemSummary = MobileTitledPositionSummary & {
+  /** ISO 8601. */
+  createdAt: string;
+  likeCount: number;
+  /** The comments on its page on the web that are not deleted. */
+  commentCount: number;
+};
+
+/**
+ * `GET /puzzles/mine?page=` and `GET /position-memory/mine?page=`: what the
+ * viewer published of the kind, newest first, featured or not.
+ */
+export type MobileOwnProblemsPage = {
+  problems: MobileOwnProblemSummary[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
+/** `GET /published-counts`: how many of each kind the viewer has published. */
+export type MobilePublishedCounts = {
+  puzzles: number;
+  memoryPositions: number;
+  games: number;
+};
+
 export type MobileAnnouncementSummary = {
   slug: string;
   title: string;

@@ -1,23 +1,13 @@
 import { getMobileMemoryPosition } from '@/lib/mobile-api/memory-positions';
-import {
-  mobileError,
-  mobileJson,
-  mobilePreflight,
-  withMobileErrors,
-} from '@/lib/mobile-api/response';
+import { problemGet } from '@/lib/mobile-api/problem-routes';
+import { mobilePreflight } from '@/lib/mobile-api/response';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * One featured position-memory problem: title, FEN and the author's
- * description. 404 for any position that is not featured.
+ * One position-memory problem (title, FEN and the author's description): a
+ * featured one, or the caller's own. See {@link problemGet}.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  return withMobileErrors('position-memory/[id]', async () => {
-    const { id } = await params;
-    const position = await getMobileMemoryPosition(id);
-    return position ? mobileJson(position) : mobileError('notFound', 404);
-  });
-}
+export const GET = problemGet('position-memory/[id]', getMobileMemoryPosition);
 
 export const OPTIONS = mobilePreflight;

@@ -224,6 +224,12 @@
       "loadFailed": "Couldn’t load your activity.",
       "other": "Other",
       "openRecordsHint": "Opens My Records"
+    },
+    "published": {
+      "title": "Published",
+      "puzzles": "Puzzles",
+      "memoryPositions": "Position Memory",
+      "games": "Games"
     }
   },
   "practice": {
@@ -2357,5 +2363,29 @@
         "generic": "Something went wrong. Try again."
       }
     }
+  },
+  "ownProblems": {
+    "puzzle": {
+      "title": "Your published puzzles",
+      "empty": "No published puzzles yet",
+      "emptyMessage": "Puzzles you create and publish on the website appear here.",
+      "create": "Create a puzzle on the website",
+      "footer": "Create and edit puzzles on the website."
+    },
+    "memoryPosition": {
+      "title": "Your published positions",
+      "empty": "No published positions yet",
+      "emptyMessage": "Problems you create and publish on the website appear here.",
+      "create": "Create a problem on the website",
+      "footer": "Create and edit problems on the website."
+    },
+    "loadFailed": "Couldn't load the list.",
+    "tapToRetry": "Tap to try again",
+    "loadMore": "Load more",
+    "loadMoreFailed": "Couldn't load more. Tap to try again.",
+    "likes": "{{count}} likes",
+    "comments": "{{count}} comments",
+    "openOnWeb": "Open on the website",
+    "openOnWebDescription": "Edit, delete and read comments"
   }
 }
