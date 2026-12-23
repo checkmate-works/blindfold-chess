@@ -3,6 +3,7 @@ import { type PgColumn, type PgTable } from 'drizzle-orm/pg-core';
 
 import { chunks, db, games, positions, repertoireLines, repertoires, topicPosts } from '@/lib/db';
 
+import { utcRangeBounds } from '../date-utils';
 import { type DailyCount, fillDateRange } from './aggregate-by-day';
 
 /**
@@ -239,8 +240,7 @@ export async function getPostsPerDay(
   startDate: string,
   endDate: string
 ): Promise<{ daily: DailyCount[]; total: number }> {
-  const start = new Date(`${startDate}T00:00:00Z`);
-  const end = new Date(`${endDate}T23:59:59.999Z`);
+  const { start, end } = utcRangeBounds({ startDate, endDate });
 
   const perSource = await Promise.all(
     UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))
