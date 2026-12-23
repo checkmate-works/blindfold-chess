@@ -1,4 +1,12 @@
 /**
+ * Name of the cookie holding the id of the announcement banner the visitor
+ * closed. The banner writes it, the no-flash script below reads it in the
+ * browser, and the landing layout reads it on the server; a name spelled
+ * differently at any of them brings a closed banner back.
+ */
+export const ANNOUNCEMENT_DISMISS_COOKIE = 'dismissed-announcement';
+
+/**
  * Source text of the announcement-banner no-flash dismiss script rendered by
  * `Header.tsx`.
  *
@@ -22,4 +30,4 @@
  * are DB-generated uuids (hex + dashes), for which the two coincide; the
  * quoting exists as defense in depth, mirroring the old implementation.
  */
-export const ANNOUNCEMENT_DISMISS_SCRIPT = `(function(){try{var el=document.currentScript;var id=el&&el.getAttribute('data-announcement-id');if(!id)return;var m=document.cookie.match(/(?:^|;\\s*)dismissed-announcement=([^;]*)/);if(m&&decodeURIComponent(m[1])===id){var s=document.createElement('style');s.setAttribute('data-announcement-dismiss','1');s.textContent='[data-announcement-banner-id='+JSON.stringify(id)+']{display:none!important;}';document.head.appendChild(s);}}catch(e){}})();`;
+export const ANNOUNCEMENT_DISMISS_SCRIPT = `(function(){try{var el=document.currentScript;var id=el&&el.getAttribute('data-announcement-id');if(!id)return;var m=document.cookie.match(/(?:^|;\\s*)${ANNOUNCEMENT_DISMISS_COOKIE}=([^;]*)/);if(m&&decodeURIComponent(m[1])===id){var s=document.createElement('style');s.setAttribute('data-announcement-dismiss','1');s.textContent='[data-announcement-banner-id='+JSON.stringify(id)+']{display:none!important;}';document.head.appendChild(s);}}catch(e){}})();`;
