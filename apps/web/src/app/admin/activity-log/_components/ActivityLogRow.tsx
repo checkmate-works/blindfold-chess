@@ -5,7 +5,9 @@ import { formatDateTime } from '@/app/admin/_lib/format';
 
 import { truncateContent } from '@/lib/content/truncate-content';
 import type { UserActivityLog } from '@/lib/db/schema';
+import { ACTIVITY_PLATFORM_KEY, isActivityPlatform } from '@/lib/users/activity-platform';
 
+import { type ActivityPlatformNames, PLATFORM_NOT_RECORDED } from '../_lib/platform-label';
 import { type ActivityTargetLinkMap, activityTargetKey } from '../_lib/target-links';
 
 /** Characters of the raw id shown for a target the row has no name for. */
@@ -130,6 +132,8 @@ type ActivityLogRowProps = {
   purgedUserIds: Set<string>;
   /** Public links for this page's UGC targets, from `resolveActivityTargetLinks`. */
   targetLinks: ActivityTargetLinkMap;
+  /** Labels for the Platform column. */
+  platformNames: ActivityPlatformNames;
 };
 
 export function ActivityLogRow({
@@ -138,9 +142,15 @@ export function ActivityLogRow({
   userLabels,
   purgedUserIds,
   targetLinks,
+  platformNames,
 }: ActivityLogRowProps) {
-  const metadataStr = log.metadata ? JSON.stringify(log.metadata) : '-';
-  const metadata = log.metadata as Record<string, unknown> | null;
+  // The platform is metadata of every entry and has a column of its own;
+  // left in, it would fill the Metadata cell of rows that have nothing to say.
+  const { [ACTIVITY_PLATFORM_KEY]: platform, ...metadata } = (log.metadata ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const metadataStr = JSON.stringify(metadata);
 
   return (
     <tr key={log.id} className="border-t border-border">
@@ -154,6 +164,9 @@ export function ActivityLogRow({
           deletedLabel={userLabels.deleted}
           provisionalLabel={userLabels.provisional}
         />
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+        {platformNames[isActivityPlatform(platform) ? platform : PLATFORM_NOT_RECORDED]}
       </td>
       <td className="px-4 py-3">
         {log.targetType ? (
@@ -172,7 +185,7 @@ export function ActivityLogRow({
         )}
       </td>
       <td className="px-4 py-3 align-top">
-        {metadataStr !== '-' && metadataStr !== '{}' ? (
+        {metadataStr !== '{}' ? (
           <details>
             <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
               {truncateContent(metadataStr, METADATA_SUMMARY_LENGTH)}

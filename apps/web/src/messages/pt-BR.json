@@ -4845,7 +4845,15 @@
       "noLogsFound": "Nenhum registro de atividade encontrado",
       "filterByAction": "Filtrar por ação",
       "filterByUser": "Filtrar por usuário",
-      "allActions": "Todas as Ações"
+      "allActions": "Todas as Ações",
+      "platform": "Plataforma",
+      "filterByPlatform": "Filtrar por plataforma",
+      "allPlatforms": "Todas as Plataformas",
+      "platformWeb": "Web",
+      "platformIos": "iOS",
+      "platformAndroid": "Android",
+      "platformAppUnknown": "App (OS unknown)",
+      "platformNotRecorded": "Não registrado"
     },
     "positionMemory": "Memória de Posições",
     "puzzle": "Puzzle",

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Button, Field, Input, Select } from '@/app/admin/_components/forms';
 
 type Props = {
@@ -13,6 +15,8 @@ type Props = {
   actionFilter: string;
   /** The current `?user=` value. */
   userFilter: string;
+  /** Further fields of the same GET form, for a log that has more to filter by. */
+  children?: ReactNode;
 };
 
 /**
@@ -21,7 +25,13 @@ type Props = {
  * The activity log and the audit log each had this written out; the action
  * list and the label namespace were all that differed.
  */
-export function ActionUserFilterForm({ labels, actionOptions, actionFilter, userFilter }: Props) {
+export function ActionUserFilterForm({
+  labels,
+  actionOptions,
+  actionFilter,
+  userFilter,
+  children,
+}: Props) {
   return (
     <form className="flex gap-4 mb-6 items-end">
       <Field label={labels.filterByAction} htmlFor="action-filter">
@@ -51,6 +61,7 @@ export function ActionUserFilterForm({ labels, actionOptions, actionFilter, user
           placeholder="email or username"
         />
       </Field>
+      {children}
       <Button type="submit" variant="primary">
         Filter
       </Button>

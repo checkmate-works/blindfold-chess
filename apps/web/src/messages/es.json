@@ -4817,7 +4817,15 @@
       "noLogsFound": "No se encontraron registros de actividad",
       "filterByAction": "Filtrar por acción",
       "filterByUser": "Filtrar por usuario",
-      "allActions": "Todas las Acciones"
+      "allActions": "Todas las Acciones",
+      "platform": "Plataforma",
+      "filterByPlatform": "Filtrar por plataforma",
+      "allPlatforms": "Todas las Plataformas",
+      "platformWeb": "Web",
+      "platformIos": "iOS",
+      "platformAndroid": "Android",
+      "platformAppUnknown": "App (OS unknown)",
+      "platformNotRecorded": "Sin registrar"
     },
     "positionMemory": "Position Memory",
     "chunks": "Chunks",
