@@ -11,6 +11,8 @@ import {
   MOBILE_SHARED_GAMES_PER_PAGE,
   getMobileSharedGame,
   isMobileSharedGameShown,
+  latestLikedSharedGameAt,
+  listLikedMobileSharedGames,
   listMobileSharedGames,
   listMobileSharedGamesByAuthor,
   listOwnMobileSharedGames,
@@ -303,6 +305,49 @@ describe('mobile shared games in PostgreSQL', () => {
       games: [expect.objectContaining({ id: ids[0] })],
       page: 2,
       hasMore: false,
+    });
+  });
+
+  describe('the games the viewer liked', () => {
+    /** The viewer's like (or `by`'s) on `gameId`, made at minute `minute`. */
+    const like = (gameId: string, minute: number, by = viewer) => client`
+      INSERT INTO likes (user_id, target_type, target_id, created_at)
+      VALUES (${by}, 'game', ${gameId}, ${new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString()})`;
+    const likedIds = async (page = 1) =>
+      (await listLikedMobileSharedGames(viewer, { page, locale: 'en' })).games.map((g) => g.id);
+
+    it("lists the viewer's likes alone, the latest like first", async () => {
+      const older = await game(author);
+      const newer = await game(author);
+      const notLiked = await game(author);
+      await like(older, 2);
+      await like(newer, 1);
+      await like(notLiked, 3, author);
+
+      expect(await likedIds()).toEqual([older, newer]);
+      expect(await latestLikedSharedGameAt(viewer)).toEqual(new Date(Date.UTC(2026, 0, 1, 0, 2)));
+    });
+
+    it('leaves out a liked game the viewer may not be shown', async () => {
+      const unchecked = await game(author, { checked: false });
+      const withdrawn = await game(author, { deleted: true });
+      const reported = await game(author);
+      await report(reported);
+      for (const id of [unchecked, withdrawn, reported]) await like(id, 1);
+      expect(await likedIds()).toEqual([]);
+      expect(await latestLikedSharedGameAt(viewer)).toBeUndefined();
+
+      const shown = await game(author);
+      await like(shown, 1);
+      expect(await likedIds()).toEqual([shown]);
+      state.blockedIds = [author];
+      expect(await likedIds()).toEqual([]);
+    });
+
+    it('pages twenty at a time', async () => {
+      for (let i = 0; i <= MOBILE_SHARED_GAMES_PER_PAGE; i += 1) await like(await game(author), i);
+      expect(await likedIds(1)).toHaveLength(MOBILE_SHARED_GAMES_PER_PAGE);
+      expect(await likedIds(2)).toHaveLength(1);
     });
   });
 
