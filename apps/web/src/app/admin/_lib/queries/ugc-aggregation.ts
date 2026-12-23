@@ -157,7 +157,7 @@ export const UGC_SOURCES: readonly UgcSource[] = [
  * `deleted_at` and its parent's when one is joined. On its own it selects every
  * live row, which is what the all-time total counts.
  */
-export function liveConditions(source: UgcSource): SQL[] {
+export function liveConditions(source: Pick<UgcSource, 'deletedAtColumn' | 'parentJoin'>): SQL[] {
   const { deletedAtColumn, parentJoin } = source;
 
   const conditions: SQL[] = [];
@@ -179,7 +179,11 @@ export function liveConditions(source: UgcSource): SQL[] {
  * joined source would break, by having one query forget the parent's
  * `deleted_at`.
  */
-export function liveInPeriodConditions(source: UgcSource, start: Date, end: Date): SQL[] {
+export function liveInPeriodConditions(
+  source: Pick<UgcSource, 'createdAtColumn' | 'deletedAtColumn' | 'parentJoin'>,
+  start: Date,
+  end: Date
+): SQL[] {
   const { createdAtColumn } = source;
   return [gte(createdAtColumn, start), lte(createdAtColumn, end), ...liveConditions(source)];
 }

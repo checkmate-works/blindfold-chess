@@ -6,9 +6,9 @@
  * is growing: one card per KPI (daily active members, new users, UGC posts,
  * likes, active posters) with its change from the previous period of the same
  * length, the selected KPI day by day against that period with what it is made
- * of, and the all-time totals. For active members, who finished a practice
- * while signed in (`getActiveMembers`), that is where they are, on a world map
- * and by continent and country.
+ * of, and the all-time totals. For active members, who practised or
+ * contributed while signed in (`getActiveMembers`), that is where they are, on
+ * a world map and by continent and country.
  *
  * Open moderation work is `/admin/moderation`; the notification bell, which is
  * on every admin page, says when there is something new there.
