@@ -10,6 +10,7 @@ import { AdminListSummary } from '@/app/admin/_components/AdminListSummary';
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { AdminPaginationNav } from '@/app/admin/_components/AdminPaginationNav';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
+import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDateTime } from '@/app/admin/_lib/format';
 
 import { countChunks, listChunks } from '@/lib/chunks/queries';
@@ -42,7 +43,7 @@ export default async function AdminChunksPage({
 
   const rows = await listChunks({ limit, offset });
 
-  const buildHref = (p: number) => `/admin/chunks?page=${p}`;
+  const buildHref = buildAdminListHref('/admin/chunks');
 
   return (
     <AdminPageLayout breadcrumbs={[{ label: 'Chunks' }]}>

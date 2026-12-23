@@ -33,7 +33,12 @@ import { Link } from '@/i18n/routing';
 import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
-import { DEFAULT_PAGE_SIZE, getPaginationParams, parsePageParam } from '@/lib/pagination';
+import {
+  DEFAULT_PAGE_SIZE,
+  buildPageHref,
+  getPaginationParams,
+  parsePageParam,
+} from '@/lib/pagination';
 import { getRepertoireCardMeta } from '@/lib/repertoires/card-meta';
 import {
   countPublicRepertoires,
@@ -212,7 +217,7 @@ export default async function RepertoiresPage({ params, searchParams }: Props) {
         <PaginationNav
           currentPage={currentPage}
           totalPages={totalPages}
-          buildHref={(p) => `/${locale}/repertoires?page=${p}${side ? `&side=${side}` : ''}`}
+          buildHref={buildPageHref(`/${locale}/repertoires`, { side })}
           locale={locale}
         />
       )}

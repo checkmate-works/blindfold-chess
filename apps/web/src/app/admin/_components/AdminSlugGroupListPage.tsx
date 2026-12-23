@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { requireAdminPage } from '@/app/admin/_lib/auth';
+import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { utcDateKey } from '@blindfold-chess/features/exp';
 import { type SQL, sql } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
@@ -95,7 +96,7 @@ export function createAdminSlugGroupListPage(config: AdminSlugGroupListPageConfi
       ? await config.loadLikeCounts(groups.map((g) => g.slug))
       : null;
 
-    const buildHref = (p: number) => `${config.basePath}?page=${p}`;
+    const buildHref = buildAdminListHref(config.basePath);
 
     return (
       <AdminPageLayout
