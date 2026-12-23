@@ -1,13 +1,12 @@
 import type { MetadataRoute } from 'next';
 
-import { SUPPORTED_LOCALES } from '@/config';
 import enMessages from '@/messages/en.json';
 import { statSync } from 'node:fs';
 import path from 'node:path';
 
 import { enumerateGuideRoutes, guideRouteToSegments } from '@/lib/guides';
 
-import { BASE_URL, generateAlternates } from './shared';
+import { localizedEntries } from './shared';
 
 /**
  * Dynamic pages - Rank guide pages (hub at /guides is in static pages).
@@ -38,13 +37,7 @@ export function buildGuideEntries(now: Date): MetadataRoute.Sitemap {
   const guideRoutes = enumerateGuideRoutes(enMessages.guides.pages as Record<string, unknown>);
   for (const route of guideRoutes) {
     const routePath = `/dojo/guides/${guideRouteToSegments(route).join('/')}`;
-    for (const locale of SUPPORTED_LOCALES) {
-      entries.push({
-        url: `${BASE_URL}/${locale}${routePath}`,
-        lastModified: guidesLastModified,
-        alternates: generateAlternates(routePath),
-      });
-    }
+    entries.push(...localizedEntries(routePath, guidesLastModified));
   }
 
   return entries;

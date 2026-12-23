@@ -1,12 +1,10 @@
 import type { MetadataRoute } from 'next';
 
-import { SUPPORTED_LOCALES } from '@/config';
-
 import { db, topicPosts } from '@/lib/db';
 
 import { liveTopLevelPosts } from '@/app/[locale]/(public)/topics/_lib/post-filters';
 
-import { BASE_URL, buildSitemapSection, generateAlternates } from './shared';
+import { buildSitemapSection, localizedEntries } from './shared';
 
 export async function buildOpeningTopicEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   return buildSitemapSection('Error fetching opening topics for sitemap', async () => {
@@ -18,13 +16,7 @@ export async function buildOpeningTopicEntries(now: Date): Promise<MetadataRoute
 
     for (const { topicKey } of openingTopics) {
       const path = `/topics/openings/${topicKey}`;
-      for (const locale of SUPPORTED_LOCALES) {
-        entries.push({
-          url: `${BASE_URL}/${locale}${path}`,
-          lastModified: now,
-          alternates: generateAlternates(path),
-        });
-      }
+      entries.push(...localizedEntries(path, now));
     }
     return entries;
   });
@@ -40,13 +32,7 @@ export async function buildSquareTopicEntries(now: Date): Promise<MetadataRoute.
 
     for (const { topicKey } of squareTopics) {
       const path = `/topics/squares/${topicKey}`;
-      for (const locale of SUPPORTED_LOCALES) {
-        entries.push({
-          url: `${BASE_URL}/${locale}${path}`,
-          lastModified: now,
-          alternates: generateAlternates(path),
-        });
-      }
+      entries.push(...localizedEntries(path, now));
     }
     return entries;
   });

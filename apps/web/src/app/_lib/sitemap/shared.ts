@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { SITE_URL } from '@/config';
+import { SITE_URL, SUPPORTED_LOCALES } from '@/config';
 
 import { captureError } from '@/lib/sentry/capture-error';
 import { buildLanguageAlternates } from '@/lib/seo/language-alternates';
@@ -63,4 +63,20 @@ export function generateAlternates(path: string, availableLocales?: readonly str
       availableLocales
     ),
   };
+}
+
+/**
+ * The sitemap rows of a page that exists in every supported locale: one row
+ * per locale, each listing all of them as alternates. `path` is the page's
+ * path without the locale prefix (e.g. `/dojo/ranks/1kyu`).
+ *
+ * A page published in only some locales builds its rows itself and passes
+ * those locales to {@link generateAlternates}.
+ */
+export function localizedEntries(path: string, lastModified: Date): MetadataRoute.Sitemap {
+  return SUPPORTED_LOCALES.map((locale) => ({
+    url: `${BASE_URL}/${locale}${path}`,
+    lastModified,
+    alternates: generateAlternates(path),
+  }));
 }
