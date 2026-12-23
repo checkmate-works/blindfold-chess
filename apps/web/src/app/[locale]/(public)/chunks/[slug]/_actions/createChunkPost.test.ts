@@ -30,12 +30,7 @@ vi.mock('@/lib/moderation/block');
 
 vi.mock('@/lib/users/activity-log');
 
-const mockNotifyFollowersOfNewPost = vi.fn();
-const mockCreateNotification = vi.fn();
-vi.mock('@/lib/notifications/notification', () => ({
-  notifyFollowersOfNewPost: (...args: unknown[]) => mockNotifyFollowersOfNewPost(...args),
-  createNotification: (...args: unknown[]) => mockCreateNotification(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/supabase/server');
 

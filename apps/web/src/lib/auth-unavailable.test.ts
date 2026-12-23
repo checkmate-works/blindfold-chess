@@ -10,7 +10,7 @@ import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 vi.mock('@/lib/supabase/server');
 // `auth.ts` imports these for its guards; none is reached by the calls below.
 vi.mock('@/lib/db', () => ({ db: {}, profiles: {} }));
-vi.mock('@/lib/moderation/ban', () => ({ isUserBanned: vi.fn() }));
+vi.mock('@/lib/moderation/ban');
 vi.mock('@/lib/security/rate-limit', () => ({ checkRateLimit: vi.fn() }));
 vi.mock('@/lib/current-return-target', () => ({ getCurrentReturnTarget: vi.fn() }));
 vi.mock('next-intl/server', () => ({ getLocale: vi.fn() }));

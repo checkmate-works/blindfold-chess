@@ -7,14 +7,14 @@ import {
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { createNotification } from '@/lib/notifications/notification';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 const mockSelectLimit = vi.fn();
 const mockInsertReturning = vi.fn();
 const mockInsertValues = vi.fn();
 const mockTxUpdateChunkEditRequests = vi.fn();
 const mockTxUpdateChunks = vi.fn();
-const mockLogActivityEvent = vi.fn();
-const mockCreateNotification = vi.fn();
 const mockGetEditRequestById = vi.fn();
 const mockGetViewerPendingEditRequestForChunk = vi.fn();
 const mockIsUniqueViolation = vi.fn();
@@ -25,13 +25,9 @@ vi.mock('@/lib/auth');
 
 vi.mock('@/lib/legal/terms-acceptance');
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
-vi.mock('@/lib/notifications/notification', () => ({
-  createNotification: (...args: unknown[]) => mockCreateNotification(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/db/extract-pg-error-code', () => ({
   isUniqueViolation: (err: unknown) => mockIsUniqueViolation(err),
@@ -301,8 +297,8 @@ describe('submitEditRequestEntry', () => {
 
     // The chunk_edit_requests row is itself the durable record of the
     // submission, so it is not duplicated into the activity log.
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
-    expect(mockCreateNotification).toHaveBeenCalledWith(
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: OWNER_ID,
         actorId: PROPOSER_ID,
@@ -319,7 +315,7 @@ describe('submitEditRequestEntry', () => {
       payload: { proposedTitle: 'X' },
     });
 
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 });
 
@@ -457,7 +453,7 @@ describe('acceptEditRequestEntry', () => {
 
     await acceptEditRequestEntry(REQUEST_ID);
 
-    expect(mockCreateNotification).toHaveBeenCalledWith(
+    expect(vi.mocked(createNotification)).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: PROPOSER_ID,
         actorId: OWNER_ID,
@@ -512,7 +508,7 @@ describe('rejectEditRequestEntry', () => {
 
     await rejectEditRequestEntry(REQUEST_ID);
 
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 });
 
@@ -572,6 +568,6 @@ describe('withdrawEditRequestEntry', () => {
 
     await withdrawEditRequestEntry(REQUEST_ID);
 
-    expect(mockCreateNotification).not.toHaveBeenCalled();
+    expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
 });

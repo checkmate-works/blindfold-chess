@@ -3,16 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authenticateGuardAndRequireProfile as mockGuard } from '@/lib/__mocks__/auth';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 const mockAuthorize = vi.fn();
 const mockClaim = vi.fn();
 const mockEvaluateRanks = vi.fn();
 const mockGameLookup = vi.fn();
-const mockLogActivityEvent = vi.fn();
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/legal/terms-acceptance');
@@ -129,7 +127,7 @@ describe('claimSharedGameAction', () => {
 
     expect(result).toEqual({ success: false, error: 'already_claimed' });
     expect(mockEvaluateRanks).not.toHaveBeenCalled();
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('records the claim in the activity log, including any minted ranks (issue #95)', async () => {
@@ -137,7 +135,7 @@ describe('claimSharedGameAction', () => {
 
     await claimSharedGameAction(GAME_ID, TOKEN);
 
-    expect(mockLogActivityEvent).toHaveBeenCalledWith({
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith({
       userId: USER_ID,
       action: 'claim_game',
       targetType: 'game',
@@ -151,7 +149,7 @@ describe('claimSharedGameAction', () => {
 
     await claimSharedGameAction(GAME_ID, TOKEN);
 
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('re-evaluates ranks on success and surfaces the grants', async () => {

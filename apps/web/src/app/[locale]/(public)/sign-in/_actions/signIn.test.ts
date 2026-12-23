@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logActivityEvent } from '@/lib/users/activity-log';
+
 import { signIn } from './signIn';
 
 const mockSignInWithPassword = vi.fn();
-const mockLogActivityEvent = vi.fn();
 const mockGetClientIp = vi.fn();
 const mockGetLocaleFromRequest = vi.fn();
 const mockGetViewerProfile = vi.fn();
@@ -17,9 +18,7 @@ vi.mock('@/lib/supabase/server', () => ({
     }),
 }));
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
 vi.mock('@/lib/security/client-ip', () => ({
   getClientIp: (...args: unknown[]) => mockGetClientIp(...args),
@@ -65,7 +64,7 @@ describe('signIn', () => {
 
     await signIn('test@example.com', 'password123');
 
-    expect(mockLogActivityEvent).toHaveBeenCalledWith({
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith({
       userId: testUserId,
       action: 'login',
     });
@@ -78,7 +77,7 @@ describe('signIn', () => {
     const result = await signIn('test@example.com', 'password123');
 
     expect(result).toEqual({ error: 'rateLimited' });
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     expect(mockSignInWithPassword).not.toHaveBeenCalled();
   });
 
@@ -91,7 +90,7 @@ describe('signIn', () => {
     const result = await signIn('test@example.com', 'wrongpassword');
 
     expect(result).toEqual({ error: 'invalidCredentials' });
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
   });
 
   it('builds the default landing from the request locale', async () => {

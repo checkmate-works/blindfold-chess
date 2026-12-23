@@ -10,6 +10,11 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { feedItems, positionContentRevisions } from '@/lib/db/schema';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import {
+  notifyFollowersOfNewPosition,
+  notifyPositionForked,
+} from '@/lib/notifications/notification';
+import { logActivityEvent } from '@/lib/users/activity-log';
 
 /**
  * Unit tests for the shared position CRUD cores. Mirrors the mock harness of
@@ -30,10 +35,7 @@ const mockValidateForkSource = vi.fn();
 const mockValidateAndDedupeTagIds = vi.fn();
 const mockInsertPositionTags = vi.fn();
 const mockReplacePositionTags = vi.fn();
-const mockNotifyFollowersOfNewPosition = vi.fn();
-const mockNotifyPositionForked = vi.fn();
 const mockEvaluateRanksAfterCreate = vi.fn();
-const mockLogActivityEvent = vi.fn();
 
 vi.mock('@/lib/auth');
 
@@ -43,10 +45,7 @@ vi.mock('@/lib/db/rank-evaluation', () => ({
   evaluateRanksAfterCreate: (...args: unknown[]) => mockEvaluateRanksAfterCreate(...args),
 }));
 
-vi.mock('@/lib/notifications/notification', () => ({
-  notifyFollowersOfNewPosition: (...args: unknown[]) => mockNotifyFollowersOfNewPosition(...args),
-  notifyPositionForked: (...args: unknown[]) => mockNotifyPositionForked(...args),
-}));
+vi.mock('@/lib/notifications/notification');
 
 vi.mock('@/lib/positions/fork', () => ({
   validateForkSource: (...args: unknown[]) => mockValidateForkSource(...args),
@@ -63,9 +62,7 @@ vi.mock('@/lib/positions/tag-writes', () => ({
   replacePositionTags: (...args: unknown[]) => mockReplacePositionTags(...args),
 }));
 
-vi.mock('@/lib/users/activity-log', () => ({
-  logActivityEvent: (...args: unknown[]) => mockLogActivityEvent(...args),
-}));
+vi.mock('@/lib/users/activity-log');
 
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
@@ -249,7 +246,7 @@ describe('createPositionEntry', () => {
         data: { ...baseCreateParams.data, forkedFromId: FORK_SOURCE_ID },
       });
 
-      expect(mockNotifyPositionForked).toHaveBeenCalledWith({
+      expect(vi.mocked(notifyPositionForked)).toHaveBeenCalledWith({
         actorId: TEST_USER_ID,
         ownerId: OTHER_USER_ID,
         newPositionId: TEST_POSITION_ID,
@@ -271,7 +268,7 @@ describe('createPositionEntry', () => {
         data: { ...baseCreateParams.data, forkedFromId: FORK_SOURCE_ID },
       });
 
-      expect(mockNotifyPositionForked).toHaveBeenCalledWith(
+      expect(vi.mocked(notifyPositionForked)).toHaveBeenCalledWith(
         expect.objectContaining({ outputType: 'puzzle', sourceType: 'puzzle' })
       );
     });
@@ -289,7 +286,7 @@ describe('createPositionEntry', () => {
         data: { ...baseCreateParams.data, forkedFromId: FORK_SOURCE_ID },
       });
 
-      expect(mockNotifyPositionForked).toHaveBeenCalledWith({
+      expect(vi.mocked(notifyPositionForked)).toHaveBeenCalledWith({
         actorId: TEST_USER_ID,
         ownerId: OTHER_USER_ID,
         newPositionId: TEST_POSITION_ID,
@@ -316,7 +313,7 @@ describe('createPositionEntry', () => {
         data: { ...baseCreateParams.data, forkedFromId: FORK_SOURCE_ID },
       });
 
-      expect(mockNotifyPositionForked).not.toHaveBeenCalled();
+      expect(vi.mocked(notifyPositionForked)).not.toHaveBeenCalled();
     });
 
     it('does not notify when the fork source owner was anonymised (userId null)', async () => {
@@ -332,14 +329,14 @@ describe('createPositionEntry', () => {
         data: { ...baseCreateParams.data, forkedFromId: FORK_SOURCE_ID },
       });
 
-      expect(mockNotifyPositionForked).not.toHaveBeenCalled();
+      expect(vi.mocked(notifyPositionForked)).not.toHaveBeenCalled();
     });
 
     it('does not notify when the create has no fork source at all', async () => {
       const { createPositionEntry } = await import('./user-position-mutations');
       await createPositionEntry({ ...baseCreateParams, kind: 'puzzle' });
 
-      expect(mockNotifyPositionForked).not.toHaveBeenCalled();
+      expect(vi.mocked(notifyPositionForked)).not.toHaveBeenCalled();
     });
   });
 
@@ -406,7 +403,7 @@ describe('createPositionEntry', () => {
       actorId: TEST_USER_ID,
       metadata: { type: 'memory' },
     });
-    expect(mockNotifyFollowersOfNewPosition).toHaveBeenCalledWith({
+    expect(vi.mocked(notifyFollowersOfNewPosition)).toHaveBeenCalledWith({
       actorId: TEST_USER_ID,
       positionId: TEST_POSITION_ID,
       positionType: 'memory',
@@ -579,7 +576,7 @@ describe('updatePositionEntry', () => {
     const { updatePositionEntry } = await import('./user-position-mutations');
     await updatePositionEntry(baseUpdateParams);
 
-    expect(mockLogActivityEvent).toHaveBeenCalledWith({
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith({
       userId: TEST_USER_ID,
       action: 'update_position',
       targetType: 'position',
@@ -628,7 +625,7 @@ describe('updatePositionEntry', () => {
     const result = await updatePositionEntry(baseUpdateParams);
 
     expect(result).toEqual({ success: true });
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     expect(mockTxRevisionInsertValues).not.toHaveBeenCalled();
   });
 
@@ -638,7 +635,7 @@ describe('updatePositionEntry', () => {
     const { updatePositionEntry } = await import('./user-position-mutations');
     await updatePositionEntry({ ...baseUpdateParams, kind: 'puzzle' });
 
-    expect(mockLogActivityEvent).toHaveBeenCalledWith(
+    expect(vi.mocked(logActivityEvent)).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'update_puzzle' })
     );
   });
@@ -708,7 +705,7 @@ describe('deletePositionEntry', () => {
     const updateCall = mockTxUpdateWhere.mock.calls[0][0] as { values: Record<string, unknown> };
     expect(updateCall.values.deletedAt).toBeInstanceOf(Date);
     // Soft-delete leaves the row as the durable record — no activity log.
-    expect(mockLogActivityEvent).not.toHaveBeenCalled();
+    expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });
@@ -816,8 +813,8 @@ describe('createPositionEntryForUser', () => {
     ).rejects.toThrow('rolled back');
 
     expect(mockTxFeedInsertValues).not.toHaveBeenCalled();
-    expect(mockNotifyFollowersOfNewPosition).not.toHaveBeenCalled();
-    expect(mockNotifyPositionForked).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyFollowersOfNewPosition)).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyPositionForked)).not.toHaveBeenCalled();
     expect(mockEvaluateRanksAfterCreate).not.toHaveBeenCalled();
   });
 });
