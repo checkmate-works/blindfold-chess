@@ -10,6 +10,7 @@ import { MAX_DESCRIPTION_LENGTH, isValidGameTitle } from '@/lib/games/publish-co
 import { findObjectionableGameText } from '@/lib/games/publish-game-for-author';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
+import { isUserBanned } from '@/lib/moderation/ban';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { UUID_RE } from '@/lib/validations/uuid';
 
@@ -66,6 +67,12 @@ export async function deleteSharedGameAction(
  * displayed version, recorded on the private manage-token row. For the same
  * reason they are held to the block list publishing applies, so editing is no
  * way around it.
+ *
+ * A suspended member is refused as publishing refuses them
+ * (`publishGameForAuthor`). The suspension also stops the session at Supabase
+ * Auth, but only when the access token next refreshes, so without this check
+ * the member could keep rewriting public text until then. Deleting stays
+ * open to them: it only takes their own game out of public view.
  */
 export async function updateSharedGameAction(
   input: UpdateSharedGameInput
@@ -96,6 +103,7 @@ export async function updateSharedGameAction(
 
     const userId = await currentUserId();
     if (userId !== null) {
+      if (await isUserBanned(userId)) return { success: false, error: 'forbidden' };
       const termsError = await requireCurrentTermsAcceptance(userId);
       if (termsError) return { success: false, ...termsError };
     } else if (input.acceptedTermsVersion !== CURRENT_TERMS_VERSION) {

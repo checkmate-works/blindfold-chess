@@ -121,6 +121,34 @@ describe('scrubRequestInPlace', () => {
     expect(event.request.data).toEqual({ email: 'user@example.com', newPassword: '[Filtered]' });
   });
 
+  it('scrubs a JSON body captured as text by key and keeps the other fields', () => {
+    const event: { request: { data: unknown } } = {
+      request: { data: JSON.stringify({ email: 'user@example.com', password: 'hunter2' }) },
+    };
+
+    scrubRequestInPlace(event);
+
+    expect(JSON.parse(event.request.data as string)).toEqual({
+      email: 'user@example.com',
+      password: '[Filtered]',
+    });
+  });
+
+  it.each([
+    ['Server Action arguments, which have no field names', '["user@example.com","hunter2","/"]'],
+    ['a named field holding positional strings', '{"args":["user@example.com","hunter2"]}'],
+    ['a form body', 'email=user%40example.com&password=hunter2'],
+    ['a JSON body cut at the size limit', '{"email":"user@example.com","password":"hunter2...'],
+    ['a bare JSON string', '"hunter2"'],
+  ])('replaces a text body whole when it is %s', (_label, body) => {
+    const event: { request: { data: unknown } } = { request: { data: body } };
+
+    scrubRequestInPlace(event);
+
+    expect(event.request.data).not.toContain('hunter2');
+    expect(event.request.data).toBe('[Filtered: unparsed request body]');
+  });
+
   it('is a no-op when the event carries no request', () => {
     expect(() => scrubRequestInPlace({})).not.toThrow();
   });

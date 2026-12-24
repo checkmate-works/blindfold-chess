@@ -86,7 +86,8 @@ type EventWithRequest = {
  * Strips credentials the Sentry Next.js integration attaches to server- and
  * edge-side exceptions: the cookie jar is replaced wholesale, the two header
  * spellings of `Authorization` and `Cookie` are removed, and the request body
- * goes through `scrubInPlace`.
+ * goes through `scrubInPlace` (as text first through `scrubBodyText`, since
+ * the Node SDK hands the body over unparsed).
  *
  * Headers are deleted rather than filtered because a session cookie or bearer
  * token has no redacted form worth keeping — unlike a form field, where
@@ -110,7 +111,55 @@ export function scrubRequestInPlace(event: EventWithRequest): void {
     delete request.headers.cookie;
     delete request.headers.Cookie;
   }
-  if (request.data && typeof request.data === 'object') {
+  if (typeof request.data === 'string') {
+    request.data = scrubBodyText(request.data);
+  } else if (request.data && typeof request.data === 'object') {
     scrubInPlace(request.data);
   }
+}
+
+const UNPARSED_BODY = '[Filtered: unparsed request body]';
+
+/**
+ * Scrubs a request body the SDK captured as text, which is how the Node SDK
+ * stores every incoming body: the raw bytes decoded as UTF-8, cut to its size
+ * limit, never parsed.
+ *
+ * A JSON object or array of objects (the mobile API's `{ email, password }`)
+ * is parsed, scrubbed by key and serialized again, so the non-secret fields
+ * stay readable. Everything else is replaced whole, because nothing in it
+ * says which part is a secret: a Server Action's body is its arguments in
+ * call order with no field names (`signIn(email, password, next)` arrives as
+ * `["a@b.c","hunter2","/"]`), a form body has names this function would have
+ * to decode a second format for, and a body cut at the size limit no longer
+ * parses at all.
+ */
+function scrubBodyText(text: string): string {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return UNPARSED_BODY;
+  }
+  if (!holdsOnlyNamedFields(parsed)) return UNPARSED_BODY;
+  scrubInPlace(parsed);
+  return JSON.stringify(parsed);
+}
+
+/**
+ * Whether every string in `value` sits under an object key, so that key-based
+ * scrubbing has a name to judge it by. A string directly inside an array (or
+ * a bare string) is positional and could be a password.
+ */
+function holdsOnlyNamedFields(value: unknown): boolean {
+  if (typeof value === 'string') return false;
+  if (Array.isArray(value)) {
+    return value.every((item) => holdsOnlyNamedFields(item));
+  }
+  if (isPlainObject(value)) {
+    return Object.values(value).every(
+      (item) => typeof item === 'string' || holdsOnlyNamedFields(item)
+    );
+  }
+  return true;
 }
