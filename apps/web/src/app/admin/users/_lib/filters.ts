@@ -5,6 +5,8 @@
  * they can be passed around as a unit instead of threading separate
  * props through every sub-component.
  */
+import { type EngagementSort, isDefaultEngagementSort } from './engagement-sort';
+
 export type AdminUserFilters = {
   statusFilter: string;
   countryFilter: string;
@@ -41,8 +43,17 @@ export const EMPTY_ADMIN_USER_FILTERS: AdminUserFilters = {
  * Build the `/admin/users?...` URL for a given filter set and page number.
  * Empty filter values are omitted from the resulting query string so the
  * URL stays clean.
+ *
+ * `sort` is a parameter of its own because it narrows nothing: which members
+ * match, and the cached population keyed by the filters, do not depend on it.
+ * It is written only when it changes the list, that is with an active members
+ * filter and when it is not the default sort.
  */
-export function buildAdminUsersHref(filters: AdminUserFilters, page: number): string {
+export function buildAdminUsersHref(
+  filters: AdminUserFilters,
+  page: number,
+  sort?: EngagementSort
+): string {
   const params = new URLSearchParams();
   params.set('page', String(page));
   if (filters.statusFilter) params.set('status', filters.statusFilter);
@@ -54,5 +65,9 @@ export function buildAdminUsersHref(filters: AdminUserFilters, page: number): st
   if (filters.platformFilter) params.set('platform', filters.platformFilter);
   if (filters.activeFilter) params.set('active', filters.activeFilter);
   if (filters.usernameFilter) params.set('username', filters.usernameFilter);
+  if (sort && filters.activeFilter && !isDefaultEngagementSort(sort)) {
+    params.set('sort', sort.key);
+    if (sort.direction === 'asc') params.set('dir', 'asc');
+  }
   return `/admin/users?${params.toString()}`;
 }
