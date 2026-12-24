@@ -4540,7 +4540,28 @@
             "description": "Total de publicaciones UGC en el periodo seleccionado dividido entre el número de usuarios distintos que publicaron al menos un elemento UGC en ese periodo.\n\nUn usuario que contribuyó con varios tipos de UGC (por ejemplo, una publicación de tema y una posición guardada) se cuenta como un único publicador activo, no como dos.\n\nLas publicaciones eliminadas lógicamente se excluyen tanto del numerador como del recuento de publicadores activos."
           }
         }
-      }
+      },
+      "engagementTitle": "Nivel de actividad",
+      "stickiness": "Stickiness",
+      "stickinessHelp": "Media diaria de miembros activos dividida entre los miembros activos del periodo. El 100% significa que todos los miembros activos vinieron todos los días.",
+      "frequencyTitle": "Días activos por miembro",
+      "frequencyBuckets": {
+        "d1": "1 día",
+        "d2_3": "2–3 días",
+        "d4_7": "4–7 días",
+        "d8plus": "8 días o más"
+      },
+      "lifecycleTitle": "Nuevos, retenidos y recuperados",
+      "lifecycle": {
+        "new": "Nuevos",
+        "retained": "Retenidos",
+        "returned": "Recuperados",
+        "churned": "Perdidos"
+      },
+      "lifecycleHelp": "Nuevos: se registraron en el periodo. Retenidos: también activos en el periodo anterior. Recuperados: activos ahora, pero no en el periodo anterior, incluidos los miembros cuya primera actividad es esta. Perdidos: activos en el periodo anterior, pero no en este.",
+      "lifecycleUnavailable": "Requiere un periodo anterior que esté dentro de los días registrados.",
+      "topMembersTitle": "Miembros más activos",
+      "topMembersViewAll": "Todos los miembros activos"
     },
     "usersTable": {
       "email": "Correo",
@@ -4636,7 +4657,13 @@
         "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafío anulado} other {# resultados de desafío anulados}}",
         "removedAt": "Anulado el",
         "viewRemovedChallengeResults": "Abrir en resultados de desafío"
-      }
+      },
+      "activeDays": "Días activos",
+      "practiceDays": "Días de práctica",
+      "contributionDays": "Días de contribución",
+      "expEarned": "Exp ganada",
+      "lastActive": "Última actividad",
+      "sortBy": "Ordenar por {column}"
     },
     "stats": {
       "usersByCountry": "Usuarios por País",
@@ -4699,7 +4726,8 @@
       "level": "Nivel",
       "streak": "Racha actual",
       "activeMembers": "Miembros activos",
-      "noCountry": "Sin país"
+      "noCountry": "Sin país",
+      "allRegions": "Todas las regiones"
     },
     "supporters": "Donantes mensuales",
     "supportersTable": {

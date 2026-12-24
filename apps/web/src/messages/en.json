@@ -4540,7 +4540,28 @@
             "description": "Total UGC posts in the selected period divided by the number of distinct users who posted at least one UGC item in that period.\n\nA user who contributed multiple kinds of UGC (for example, both a topic post and a saved position) is counted as one active poster, not two.\n\nSoft-deleted posts are excluded from both the numerator and the active-poster count."
           }
         }
-      }
+      },
+      "engagementTitle": "Engagement",
+      "stickiness": "Stickiness",
+      "stickinessHelp": "Average daily active members divided by the members active in the period. 100% means every active member came every day.",
+      "frequencyTitle": "Active days per member",
+      "frequencyBuckets": {
+        "d1": "1 day",
+        "d2_3": "2–3 days",
+        "d4_7": "4–7 days",
+        "d8plus": "8+ days"
+      },
+      "lifecycleTitle": "New, retained and returned",
+      "lifecycle": {
+        "new": "New",
+        "retained": "Retained",
+        "returned": "Returned",
+        "churned": "Churned"
+      },
+      "lifecycleHelp": "New: signed up in the period. Retained: also active in the previous period. Returned: active now but not in the previous period, including members whose first activity this is. Churned: active in the previous period, not in this one.",
+      "lifecycleUnavailable": "Needs a previous period that lies within the recorded days.",
+      "topMembersTitle": "Most active members",
+      "topMembersViewAll": "All active members"
     },
     "usersTable": {
       "email": "Email",
@@ -4636,7 +4657,13 @@
         "removedChallengeResultsBadge": "{count, plural, one {# removed challenge result} other {# removed challenge results}}",
         "removedAt": "Removed at",
         "viewRemovedChallengeResults": "Open in challenge results"
-      }
+      },
+      "activeDays": "Active days",
+      "practiceDays": "Practice days",
+      "contributionDays": "Contribution days",
+      "expEarned": "Exp earned",
+      "lastActive": "Last active",
+      "sortBy": "Sort by {column}"
     },
     "stats": {
       "usersByCountry": "Users by Country",
@@ -4699,7 +4726,8 @@
       "level": "Level",
       "streak": "Current streak",
       "activeMembers": "Active members",
-      "noCountry": "No country"
+      "noCountry": "No country",
+      "allRegions": "All regions"
     },
     "supporters": "Monthly supporters",
     "supportersTable": {
