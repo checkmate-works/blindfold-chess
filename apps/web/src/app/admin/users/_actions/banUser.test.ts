@@ -287,6 +287,51 @@ describe('banUser', () => {
     db.transaction = originalTransaction;
   });
 
+  it('does not lift the Auth ban in rollback when the user was already banned', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere
+      .mockReturnValueOnce([{ role: 'admin' }])
+      .mockReturnValueOnce([{ bannedAt: new Date('2024-01-01') }]);
+    mockUpdateUserById.mockResolvedValue({ error: null });
+
+    const { db } = await import('@/lib/db');
+    const originalTransaction = db.transaction;
+    db.transaction = vi.fn().mockRejectedValueOnce(new Error('DB transaction failed'));
+
+    const result = await banUser(targetUserId, 'Spamming');
+
+    expect(result).toEqual({ error: 'failedToBan' });
+    // Only the ban itself reached Auth
+    expect(mockUpdateUserById).toHaveBeenCalledTimes(1);
+    expect(mockUpdateUserById).toHaveBeenCalledWith(targetUserId, {
+      ban_duration: '876000h',
+    });
+
+    db.transaction = originalTransaction;
+  });
+
+  it('reports the rollback failure to Sentry when Supabase Auth returns an error for it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
+    const rollbackError = new Error('Auth rollback failed');
+    mockUpdateUserById
+      .mockResolvedValueOnce({ error: null })
+      .mockResolvedValueOnce({ error: rollbackError });
+
+    const { db } = await import('@/lib/db');
+    const originalTransaction = db.transaction;
+    db.transaction = vi.fn().mockRejectedValueOnce(new Error('DB transaction failed'));
+
+    const result = await banUser(targetUserId, 'Spamming');
+
+    expect(result).toEqual({ error: 'failedToBan' });
+    expect(Sentry.captureException).toHaveBeenCalledWith(rollbackError);
+
+    db.transaction = originalTransaction;
+  });
+
   it('should throw when both DB transaction and Auth rollback fail (double failure)', async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
     mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);

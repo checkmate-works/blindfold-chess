@@ -1,5 +1,6 @@
 import { revalidateTag } from 'next/cache';
 
+import * as Sentry from '@sentry/nextjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EXP_LEADERBOARD_CACHE_TAG, LEADERBOARD_CACHE_TAG } from '@/lib/cache-tags';
@@ -47,6 +48,8 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 vi.mock('@/lib/security/client-ip');
+
+vi.mock('@sentry/nextjs');
 
 const adminUserId = 'admin-00000000-0000-0000-0000-000000000001';
 const targetUserId = 'target-00000000-0000-0000-0000-000000000001';
@@ -219,7 +222,7 @@ describe('unbanUser', () => {
     db.transaction = originalTransaction;
   });
 
-  it('should restore null bannedAt in rollback when user was not previously banned', async () => {
+  it('does not ban at Supabase Auth in rollback when the user was not banned to begin with', async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
     mockSelectFromWhere
       .mockReturnValueOnce([{ role: 'admin' }])
@@ -233,10 +236,38 @@ describe('unbanUser', () => {
     const result = await unbanUser(targetUserId);
 
     expect(result).toEqual({ error: 'failedToUnban' });
-    // Auth rollback should still re-ban
-    expect(mockUpdateUserById).toHaveBeenNthCalledWith(2, targetUserId, {
-      ban_duration: '876000h',
+    // Only the unban itself reached Auth
+    expect(mockUpdateUserById).toHaveBeenCalledTimes(1);
+    expect(mockUpdateUserById).toHaveBeenCalledWith(targetUserId, {
+      ban_duration: 'none',
     });
+
+    db.transaction = originalTransaction;
+  });
+
+  it('reports the rollback failure to Sentry when Supabase Auth returns an error for it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+    mockSelectFromWhere
+      .mockReturnValueOnce([{ role: 'admin' }])
+      .mockReturnValueOnce([{ bannedAt: new Date('2024-01-01') }]);
+    const dbError = new Error('DB transaction failed');
+    const rollbackError = new Error('Auth rollback failed');
+    mockUpdateUserById
+      .mockResolvedValueOnce({ error: null })
+      .mockResolvedValueOnce({ error: rollbackError });
+
+    const { db } = await import('@/lib/db');
+    const originalTransaction = db.transaction;
+    db.transaction = vi.fn().mockRejectedValueOnce(dbError);
+
+    const result = await unbanUser(targetUserId);
+
+    expect(result).toEqual({ error: 'failedToUnban' });
+    expect(Sentry.captureException).toHaveBeenCalledWith(dbError);
+    expect(Sentry.captureException).toHaveBeenCalledWith(rollbackError);
+    // The profile still gets its original bannedAt back
+    expect(mockUpdateSetWhere).toHaveBeenCalledTimes(1);
 
     db.transaction = originalTransaction;
   });
