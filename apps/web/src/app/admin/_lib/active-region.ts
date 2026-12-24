@@ -14,8 +14,16 @@ import type { PeriodRange } from './kpi-math';
 /** Members whose time zone gives no country; see `ActiveMemberLocations.withoutCountry`. */
 export const NO_COUNTRY = 'none';
 
-/** A country, a continent, or {@link NO_COUNTRY}. */
-export type ActiveRegion = CountryCode | Continent | typeof NO_COUNTRY;
+/**
+ * Every active member of the period, wherever they are and also when their
+ * country is unknown. The dashboard's most active members are ranked across
+ * all regions, so the link to the rest of that ranking needs a filter that
+ * leaves nobody out, and the region is a required part of the URL value.
+ */
+export const ALL_REGIONS = 'all';
+
+/** A country, a continent, {@link NO_COUNTRY} or {@link ALL_REGIONS}. */
+export type ActiveRegion = CountryCode | Continent | typeof NO_COUNTRY | typeof ALL_REGIONS;
 
 export type ActiveMembersFilter = { period: PeriodRange; region: ActiveRegion };
 
@@ -28,7 +36,11 @@ export function parseActiveMembersFilter(value: string): ActiveMembersFilter | n
   const match = /^([\d-]+)\.\.([\d-]+)\.(\w+)$/.exec(value);
   if (!match) return null;
   const [, startDate, endDate, region] = match;
-  const isRegion = region === NO_COUNTRY || isContinent(region) || /^[A-Z]{2}$/.test(region);
+  const isRegion =
+    region === ALL_REGIONS ||
+    region === NO_COUNTRY ||
+    isContinent(region) ||
+    /^[A-Z]{2}$/.test(region);
   if (!isRegion || !dateKeyOr(startDate, '') || !dateKeyOr(endDate, '')) return null;
   return { period: { startDate, endDate }, region: region as ActiveRegion };
 }
@@ -39,6 +51,7 @@ export function isContinent(region: string): region is Continent {
 
 /** Whether a member placed in `country` (null: nowhere) is counted in `region`. */
 export function isInRegion(country: CountryCode | null, region: ActiveRegion): boolean {
+  if (region === ALL_REGIONS) return true;
   if (country === null) return region === NO_COUNTRY;
   return country === region || continentOf(country) === region;
 }

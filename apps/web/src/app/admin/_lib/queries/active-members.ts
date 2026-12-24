@@ -1,18 +1,31 @@
-import { type SQL, and, desc, eq, gte, inArray, isNotNull, lte, min, sql } from 'drizzle-orm';
+import type { User } from '@supabase/supabase-js';
+import { type SQL, and, desc, eq, gte, inArray, isNotNull, lte, min, sql, sum } from 'drizzle-orm';
 
 import {
   chunkEditRequests,
   db,
+  expEvents,
   gameComments,
   positionEditRequests,
+  profiles,
   userActivityDays,
   userActivityLog,
 } from '@/lib/db';
 import type { DbTxOrDb } from '@/lib/db/types';
 
 import {
+  type ActiveEngagementOverview,
+  type ActiveMemberEngagement,
+  classifyLifecycle,
+  frequencyDistribution,
+  stickiness,
+  summarizeEngagement,
+  topEngaged,
+} from '../active-engagement';
+import {
   type ActiveMemberLocations,
   type ActivityDay,
+  type MemberActivityDay,
   activeMemberSeries,
   locateActiveMembers,
   mergeActivityDays,
@@ -21,6 +34,7 @@ import {
 import { type ActiveMembersFilter, isInRegion } from '../active-region';
 import { utcRangeBounds } from '../date-utils';
 import type { MetricSeries, PeriodRange } from '../kpi-math';
+import { getAllAuthUsers } from './auth-users';
 import { UGC_SOURCES, type UgcSource, liveInPeriodConditions } from './ugc-aggregation';
 
 export type ActiveMembersOverview = {
@@ -28,7 +42,11 @@ export type ActiveMembersOverview = {
   locations: ActiveMemberLocations;
   /** The first practice day on record, or null when there is none. */
   recordsSince: string | null;
+  engagement: ActiveEngagementOverview;
 };
+
+/** How many of the most active members the dashboard names. */
+const TOP_MEMBERS = 10;
 
 /**
  * Tables whose rows are something a member contributed: the UGC the other
@@ -143,7 +161,7 @@ async function getContributionDays(range: PeriodRange, executor: DbTxOrDb): Prom
 async function getActivityDays(
   range: PeriodRange,
   executor: DbTxOrDb
-): Promise<{ rows: ActivityDay[]; recordsSince: string | null }> {
+): Promise<{ rows: MemberActivityDay[]; recordsSince: string | null }> {
   const d = userActivityDays;
   const [practiceDays, contributionDays, [first]] = await Promise.all([
     executor
@@ -165,8 +183,65 @@ async function getActivityDays(
 }
 
 /**
+ * Net Exp each of `userIds` earned in `period`; a member without any has 0.
+ *
+ * It is the sum of `amount`, not a number of grants: when a challenge result
+ * is removed, its grant stays and a second, negative row cancels it, so only
+ * the sum comes out right.
+ *
+ * The days are UTC days, because these rows hold no time zone, while a
+ * member's active days are days of their own calendar. The two can differ by
+ * up to a day at the ends of the period, which is accepted for a figure that
+ * only supports the active days. The table's index leads on `user_id`, so
+ * always ask for named members, never for the period alone.
+ */
+async function getExpEarned(
+  userIds: readonly string[],
+  period: PeriodRange,
+  executor: DbTxOrDb
+): Promise<Map<string, number>> {
+  const earned = new Map(userIds.map((userId) => [userId, 0]));
+  if (userIds.length === 0) return earned;
+
+  const { start, end } = utcRangeBounds(period);
+  const e = expEvents;
+  const rows = await executor
+    .select({ userId: e.userId, amount: sum(e.amount).mapWith(Number) })
+    .from(e)
+    .where(and(inArray(e.userId, [...userIds]), gte(e.createdAt, start), lte(e.createdAt, end)))
+    .groupBy(e.userId);
+  for (const { userId, amount } of rows) earned.set(userId, amount);
+  return earned;
+}
+
+/** The most active members of `period`, with their Exp and username. */
+async function getTopMembers(
+  rows: readonly MemberActivityDay[],
+  period: PeriodRange,
+  executor: DbTxOrDb
+): Promise<ActiveEngagementOverview['topMembers']> {
+  const top = topEngaged(summarizeEngagement(rows, period).values(), TOP_MEMBERS);
+  if (top.length === 0) return [];
+
+  const userIds = top.map((m) => m.userId);
+  const [expEarned, named] = await Promise.all([
+    getExpEarned(userIds, period, executor),
+    executor
+      .select({ id: profiles.id, username: profiles.username })
+      .from(profiles)
+      .where(inArray(profiles.id, userIds)),
+  ]);
+  const usernames = new Map(named.map((p) => [p.id, p.username]));
+  return top.map((m) => ({
+    ...m,
+    expEarned: expEarned.get(m.userId) ?? 0,
+    username: usernames.get(m.userId) ?? null,
+  }));
+}
+
+/**
  * Daily active members in `period`, compared with `previous` (which must end
- * before `period` starts), and where they are.
+ * before `period` starts), where they are and how engaged.
  *
  * Active means having done one of these while signed in, on the web or in
  * the app:
@@ -192,16 +267,34 @@ async function getActivityDays(
 export async function getActiveMembers(
   period: PeriodRange,
   previous: PeriodRange,
-  executor: DbTxOrDb = db
+  executor: DbTxOrDb = db,
+  listAuthUsers: () => Promise<Pick<User, 'id' | 'created_at'>[]> = getAllAuthUsers
 ): Promise<ActiveMembersOverview> {
-  const { rows, recordsSince } = await getActivityDays(
-    { startDate: previous.startDate, endDate: period.endDate },
-    executor
+  const [{ rows, recordsSince }, authUsers] = await Promise.all([
+    getActivityDays({ startDate: previous.startDate, endDate: period.endDate }, executor),
+    listAuthUsers(),
+  ]);
+  const series = activeMemberSeries(rows, period, previous, recordsSince);
+  const isComparable = recordsSince !== null && previous.startDate >= recordsSince;
+  const { start, end } = utcRangeBounds(period);
+  const signedUpInPeriod = new Set(
+    authUsers
+      .filter(({ created_at }) => {
+        const signedUpAt = new Date(created_at);
+        return signedUpAt >= start && signedUpAt <= end;
+      })
+      .map(({ id }) => id)
   );
   return {
-    series: activeMemberSeries(rows, period, previous, recordsSince),
+    series,
     locations: locateActiveMembers(rows, period),
     recordsSince,
+    engagement: {
+      stickiness: stickiness(series),
+      frequency: frequencyDistribution(rows, period, previous, isComparable),
+      lifecycle: isComparable ? classifyLifecycle(rows, period, previous, signedUpInPeriod) : null,
+      topMembers: await getTopMembers(rows, period, executor),
+    },
   };
 }
 
@@ -219,4 +312,25 @@ export async function getActiveMemberIds(
       .filter(([, country]) => isInRegion(country, region))
       .map(([userId]) => userId)
   );
+}
+
+/**
+ * How engaged each member {@link getActiveMembers} counts in `region` was in
+ * `period`. The keys are the members {@link getActiveMemberIds} returns.
+ */
+export async function getActiveMemberEngagement(
+  { period, region }: ActiveMembersFilter,
+  executor: DbTxOrDb = db
+): Promise<Map<string, ActiveMemberEngagement>> {
+  const { rows } = await getActivityDays(period, executor);
+  const countries = placeActiveMembers(rows, period);
+  const members = [...summarizeEngagement(rows, period).values()].filter(({ userId }) =>
+    isInRegion(countries.get(userId) ?? null, region)
+  );
+  const expEarned = await getExpEarned(
+    members.map((m) => m.userId),
+    period,
+    executor
+  );
+  return new Map(members.map((m) => [m.userId, { ...m, expEarned: expEarned.get(m.userId) ?? 0 }]));
 }

@@ -12,4 +12,18 @@ export {
   type DashboardOverview,
   type BucketTotals,
 } from './dashboard-overview';
-export { getActiveMembers, type ActiveMembersOverview } from './active-members';
+export {
+  getActiveMemberEngagement,
+  getActiveMembers,
+  type ActiveMembersOverview,
+} from './active-members';
+export type {
+  ActiveEngagementOverview,
+  ActiveMemberEngagement,
+  EngagementSortKey,
+  FrequencyBucket,
+  LifecycleCounts,
+  MemberEngagement,
+  TopMember,
+} from '../active-engagement';
+export type { MemberActivityDay } from '../active-members';

@@ -4540,7 +4540,28 @@
             "description": "選択期間内の UGC 投稿の総数を、その期間内に少なくとも 1 件の UGC を投稿した個別ユーザー数で割った値です。\n\n複数種類の UGC（例: トピック投稿と保存ポジションの両方）に貢献したユーザーは、2 人ではなく 1 人のアクティブ投稿者として数えます。\n\n論理削除された投稿は分子からもアクティブ投稿者数からも除外されます。"
           }
         }
-      }
+      },
+      "engagementTitle": "活動度",
+      "stickiness": "スティッキネス",
+      "stickinessHelp": "平均DAUを、期間内のアクティブ会員数で割った値です。100%なら、アクティブ会員の全員が毎日活動しています。",
+      "frequencyTitle": "会員ごとの活動日数",
+      "frequencyBuckets": {
+        "d1": "1日",
+        "d2_3": "2〜3日",
+        "d4_7": "4〜7日",
+        "d8plus": "8日以上"
+      },
+      "lifecycleTitle": "新規・継続・復帰",
+      "lifecycle": {
+        "new": "新規",
+        "retained": "継続",
+        "returned": "復帰",
+        "churned": "離脱"
+      },
+      "lifecycleHelp": "新規：期間内に登録した会員。継続：前期間にも活動していた会員。復帰：前期間には活動がなく、この期間に活動した会員（今回が初めての活動の会員も含みます）。離脱：前期間には活動し、この期間には活動していない会員。",
+      "lifecycleUnavailable": "前期間の全体が記録のある日に収まっている場合にだけ表示できます。",
+      "topMembersTitle": "活動日数の多い会員",
+      "topMembersViewAll": "すべてのアクティブ会員"
     },
     "usersTable": {
       "email": "Email",
@@ -4636,7 +4657,13 @@
         "removedChallengeResultsBadge": "{count, plural, other {チャレンジ記録 # 件を無効化}}",
         "removedAt": "無効化日時",
         "viewRemovedChallengeResults": "チャレンジ記録一覧で開く"
-      }
+      },
+      "activeDays": "活動日数",
+      "practiceDays": "練習日数",
+      "contributionDays": "貢献日数",
+      "expEarned": "獲得Exp",
+      "lastActive": "最終活動日",
+      "sortBy": "{column}で並べ替え"
     },
     "stats": {
       "usersByCountry": "国別ユーザー数",
@@ -4699,7 +4726,8 @@
       "level": "レベル",
       "streak": "現在のストリーク",
       "activeMembers": "アクティブ会員",
-      "noCountry": "国なし"
+      "noCountry": "国なし",
+      "allRegions": "すべての地域"
     },
     "supporters": "Monthly supporters",
     "supportersTable": {
