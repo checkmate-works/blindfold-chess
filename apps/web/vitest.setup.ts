@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
-import { performance as nodePerformance } from 'node:perf_hooks';
+import { type EntryType, performance as nodePerformance } from 'node:perf_hooks';
 import { ReadableStream, TransformStream, WritableStream } from 'node:stream/web';
 import { afterAll, vi } from 'vitest';
 
@@ -79,7 +79,8 @@ for (const [name, value] of Object.entries({ ReadableStream, TransformStream, Wr
 // On the prototype, because fake timers build their own `performance` from it
 // and would drop a method that exists only on the instance.
 if (typeof performance.getEntriesByType !== 'function') {
-  Performance.prototype.getEntriesByType = (type) => nodePerformance.getEntriesByType(type);
+  Performance.prototype.getEntriesByType = (type) =>
+    nodePerformance.getEntriesByType(type as EntryType);
 }
 
 // jsdom implements neither `matchMedia` nor `Element.animate`. Components
