@@ -1,7 +1,7 @@
 /**
  * `YYYY-MM-DD` helpers for the admin date-range picker.
  *
- * Both take the reference instant as a defaulted parameter: the callers (the
+ * They take the reference instant as a defaulted parameter: the callers (the
  * admin page and the picker) read the clock, and leap days, year boundaries
  * and DST edges become checkable without `vi.setSystemTime` — which every
  * case in this module's suite previously needed.
@@ -18,6 +18,11 @@ export function daysAgo(days: number, now: Date = new Date()): string {
 
 export function today(now: Date = new Date()): string {
   return utcDateKey(now);
+}
+
+/** The last UTC day that is over. */
+export function yesterday(now: Date = new Date()): string {
+  return daysAgo(2, now);
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

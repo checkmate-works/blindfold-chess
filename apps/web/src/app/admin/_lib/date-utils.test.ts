@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { dateKeyOr, daysAgo, previousPeriod, today } from './date-utils';
+import { dateKeyOr, daysAgo, previousPeriod, today, yesterday } from './date-utils';
 
 describe('today', () => {
   beforeEach(() => {
@@ -29,6 +29,17 @@ describe('today', () => {
   it('should handle New Year (Jan 1)', () => {
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     expect(today()).toBe('2026-01-01');
+  });
+});
+
+describe('yesterday', () => {
+  it('is the UTC day before, up to the last instant of today', () => {
+    expect(yesterday(new Date('2026-03-16T00:00:00Z'))).toBe('2026-03-15');
+    expect(yesterday(new Date('2026-03-16T23:59:59Z'))).toBe('2026-03-15');
+  });
+
+  it('crosses a year boundary', () => {
+    expect(yesterday(new Date('2026-01-01T12:00:00Z'))).toBe('2025-12-31');
   });
 });
 
