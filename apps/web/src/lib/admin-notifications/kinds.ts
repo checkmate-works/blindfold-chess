@@ -238,6 +238,21 @@ export const ADMIN_NOTIFICATION_KINDS = {
     listHref: '/admin/notifications',
   },
   /**
+   * A member commented, or replied to a comment, under an announcement.
+   * Nothing to decide (a comment that breaks the rules arrives as a report or
+   * a flagged post), so it waits for the daily email. The row names neither
+   * the comment nor its author; it links to the announcement comments in the
+   * posts table, newest first.
+   */
+  announcement_comment: {
+    label: 'New comment on an announcement',
+    emailNoun: ['new comment on an announcement', 'new comments on announcements'],
+    urgency: 'info',
+    resolution: 'none',
+    href: () => '/admin/topic_posts?topicType=announcement',
+    listHref: '/admin/topic_posts?topicType=announcement',
+  },
+  /**
    * Someone sent the contact form. The message is not stored in the app: it
    * was already emailed in full, at once, to `CONTACT_TO_EMAIL`, and is
    * answered from that mailbox. Hence `info` although it may need an answer

@@ -19,8 +19,10 @@
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
 import 'server-only';
 
+import { notifyAdminsOfAnnouncementComment } from '@/lib/admin-notifications/announcement-comment';
 import { expireTopicPostCounts } from '@/lib/cache-expire';
 import { db, feedItems, topicPosts } from '@/lib/db';
+import { ANNOUNCEMENT_COMMENT_TOPIC } from '@/lib/db/announcement-comments';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import {
@@ -149,6 +151,10 @@ export async function insertPost(
       await afterInsert(tx, post.id);
     }
 
+    if (topicType === ANNOUNCEMENT_COMMENT_TOPIC) {
+      await notifyAdminsOfAnnouncementComment(tx, user.id);
+    }
+
     return post;
   });
 
@@ -274,6 +280,10 @@ export async function insertReply(
 
     if (afterInsert) {
       await afterInsert(tx, reply.id);
+    }
+
+    if (topicType === ANNOUNCEMENT_COMMENT_TOPIC) {
+      await notifyAdminsOfAnnouncementComment(tx, user.id);
     }
 
     return reply;
