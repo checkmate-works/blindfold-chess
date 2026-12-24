@@ -7,10 +7,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'legalMoves',
   canonicalPath: 'practice/legal-moves/challenge',
   practiceId: 'legal-moves',
-  breadcrumbSegments: [
-    { labelKey: 'legalMoves.title', href: '/practice/legal-moves' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale, searchParams }) => (
     <LegalMovesChallengeSetup
       locale={locale}

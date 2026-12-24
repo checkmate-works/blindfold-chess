@@ -28,4 +28,8 @@ describe("terms acceptance", () => {
     expect(await readTermsAcceptance()).toEqual({ error: "offline" });
     expect(callMobileApi).toHaveBeenCalledTimes(1);
   });
+  it("answers an error for a 2xx whose body is not JSON", async () => {
+    vi.mocked(callMobileApi).mockResolvedValue(new Response("<html></html>"));
+    expect(await readTermsAcceptance()).toEqual({ error: "serverError" });
+  });
 });

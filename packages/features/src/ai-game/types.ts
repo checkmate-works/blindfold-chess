@@ -48,9 +48,12 @@ export type AiGameSettings = {
   skillLevel: SkillLevel;
 };
 
+/** The Stockfish level a game starts at when the player has chosen none. */
+export const DEFAULT_SKILL_LEVEL: SkillLevel = 5;
+
 export const DEFAULT_AI_GAME_SETTINGS: AiGameSettings = {
   playerColor: "white",
-  skillLevel: 5,
+  skillLevel: DEFAULT_SKILL_LEVEL,
 };
 
 export type AiGameResult = {

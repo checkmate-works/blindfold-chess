@@ -1,4 +1,5 @@
 import { SUPPORTED_LOCALES } from '@/config';
+import { isSide } from '@blindfold-chess/features/common';
 import { BOARD_THEMES } from '@blindfold-chess/types';
 import type { Side } from '@blindfold-chess/types';
 
@@ -72,7 +73,7 @@ export function parseEmbedParams(
 
   return {
     view: view === 'plain' ? 'plain' : 'played',
-    orientation: color === 'white' || color === 'black' ? color : undefined,
+    orientation: isSide(color) ? color : undefined,
     theme: BOARD_THEMES.find((known) => known === theme),
     // Only the lower bound is checked here; the upper one depends on the
     // game's length and is clamped by the caller.

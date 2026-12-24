@@ -13,6 +13,7 @@ import {
   PLAYER_RESULTS,
   type PlayerResult,
 } from "@blindfold-chess/features/ai-game";
+import { isSide } from "@blindfold-chess/features/common";
 import type { Side } from "@blindfold-chess/types";
 import { createListeners } from "../../lib/listeners";
 
@@ -136,7 +137,7 @@ function isSavedGame(value: unknown): value is SavedGame {
   return (
     typeof v.id === "string" &&
     typeof v.finishedAt === "string" &&
-    (v.playerColor === "white" || v.playerColor === "black") &&
+    isSide(v.playerColor) &&
     typeof v.skillLevel === "number" &&
     (v.result === undefined ||
       (PLAYER_RESULTS as readonly unknown[]).includes(v.result)) &&

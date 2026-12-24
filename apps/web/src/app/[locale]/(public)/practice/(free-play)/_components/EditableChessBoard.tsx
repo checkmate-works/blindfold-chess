@@ -6,6 +6,7 @@ import { BoardFrame, ChessPiece, Square } from '@/app/_components';
 import type { Color } from '@blindfold-chess/features/chess-core';
 import { boardFlatToFen, fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
 import { isLightSquare } from '@blindfold-chess/features/common';
+import { PALETTE_PIECES } from '@blindfold-chess/features/fen-practice';
 import type { PieceType } from '@blindfold-chess/types';
 import { createPortal } from 'react-dom';
 
@@ -61,8 +62,8 @@ type Props = {
   expandBoardOnMobile?: boolean;
 };
 
-const WHITE_PIECES: FenPieceChar[] = ['K', 'Q', 'R', 'B', 'N', 'P'];
-const BLACK_PIECES: FenPieceChar[] = ['k', 'q', 'r', 'b', 'n', 'p'];
+const WHITE_PIECES = PALETTE_PIECES.filter((piece) => piece === piece.toUpperCase());
+const BLACK_PIECES = PALETTE_PIECES.filter((piece) => piece === piece.toLowerCase());
 
 // Helper function to convert board array to FEN
 function boardToFen(

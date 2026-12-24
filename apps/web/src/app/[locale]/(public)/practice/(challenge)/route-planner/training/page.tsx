@@ -25,10 +25,7 @@ const { generateMetadata, Page } = createPracticeTrainingPage({
   staticParams: false,
   robots: { index: false, follow: false },
   showDivider: false,
-  breadcrumbSegments: [
-    { labelKey: 'routePlanner.title', href: '/practice/route-planner' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale, searchParams }) => {
     const allowedPieces = parsePieceParam(searchParams.piece as string | undefined);
 

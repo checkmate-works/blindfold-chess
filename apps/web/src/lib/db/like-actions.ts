@@ -11,7 +11,10 @@ import { validateUUID } from '@/lib/validations/uuid';
 import { db, likes } from './index';
 import { toggleByInsert } from './toggle-by-insert';
 
-export type ToggleLikeResult = { liked: boolean; likeCount: number } | { error: string };
+/** The viewer's own like on a target, and how many it has in all. */
+export type LikeState = { liked: boolean; likeCount: number };
+
+export type ToggleLikeResult = LikeState | { error: string };
 
 /**
  * Polymorphic like toggle — generic helper shared by all like Server Actions.
@@ -31,7 +34,7 @@ export async function toggleLikeForTarget(params: {
   actor: LikeActor;
   targetType: string;
   targetId: string;
-}): Promise<{ liked: boolean; likeCount: number }> {
+}): Promise<LikeState> {
   const { actor, targetType, targetId } = params;
 
   const liker =

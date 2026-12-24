@@ -1,10 +1,9 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 
-import { FieldError, FlipBoardButton, fieldBorderClass, fieldErrorProps } from '@/app/_components';
+import { FieldError, fieldBorderClass, fieldErrorProps } from '@/app/_components';
 import type { ClientTranslator } from '@/i18n/translator';
-import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
 import {
   POSITION_DESCRIPTION_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
@@ -13,15 +12,11 @@ import {
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
-import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
-import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
-
 import type { useFenBoardEditor } from '../_hooks/use-fen-board-editor';
 import { useTagPickerLabels } from '../_hooks/use-tag-picker-labels';
 import type { useTagSelection } from '../_hooks/use-tag-selection';
-import { BoardFenTabs } from './BoardFenTabs';
+import { BoardFenEditor } from './BoardFenEditor';
 import type { EditableChessBoardLabels } from './EditableChessBoard';
-import { EditableChessBoard } from './EditableChessBoard';
 import { TagPicker } from './TagPicker';
 
 type Props = {
@@ -69,10 +64,8 @@ type Props = {
  *
  * Both features render the same controls with the same accessibility wiring;
  * what differs is bounded and passed in as slots (`boardToolbarStart`,
- * `afterPositionEditor`, `children`) plus the flip behaviour. Keeping one
- * copy of the wiring is the point: the `id` / `aria-describedby` /
- * `role="group"` relationships below are easy to break in a way no visual
- * check catches, and they used to exist twice.
+ * `afterPositionEditor`, `children`) plus the flip behaviour. The position
+ * itself is entered through `BoardFenEditor`, which the chunk form uses too.
  *
  * The title and description are cut to their stored limits on each change: a
  * draft save refuses the whole payload over one over-long field, so a single
@@ -99,9 +92,6 @@ export function PositionEditorFields({
   children,
 }: Props) {
   const tagPickerLabels = useTagPickerLabels();
-  const { preferences, isLoaded } = useGamePreferences();
-
-  const [clearBoardOpen, setClearBoardOpen] = useState(false);
 
   return (
     <>
@@ -136,94 +126,34 @@ export function PositionEditorFields({
         />
       </div>
 
-      {/*
-       * `id` + `tabIndex` make the whole position block a focus target: a
-       * rejected position has no text input to focus while the board tab
-       * is active. See `useSubmitError`.
-       */}
-      <div
-        id="position-editor"
-        tabIndex={-1}
-        role="group"
-        aria-label={t('tabBoard')}
-        aria-describedby={fenError && board.activeTab === 'board' ? 'position-error' : undefined}
-        className="space-y-6"
-      >
-        <BoardFenTabs
-          activeTab={board.activeTab}
-          onTabChange={board.setActiveTab}
-          boardLabel={t('tabBoard')}
-          fenLabel={t('tabFen')}
-        />
-
-        {board.activeTab === 'board' && (
-          <>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              {/* Keeps the flip button hard right when there is no start slot. */}
-              {boardToolbarStart ?? <span />}
-              <FlipBoardButton onClick={onFlip} title={t('flipBoard')} />
-            </div>
-            {!isLoaded ? (
-              boardSkeleton
-            ) : (
-              <EditableChessBoard
-                fen={board.boardFen}
-                onFenChange={board.handleBoardChange}
-                labels={boardLabels}
-                editable={true}
-                flipped={board.flipped}
-                showCoordinates={true}
-                boardTheme={preferences.boardTheme}
-              />
-            )}
-
-            {/*
-             * `fenError` is the submit gate's verdict; `positionError` is
-             * the board editor's own live complaint. Either renders here,
-             * right under the board that has to change.
-             */}
-            {(fenError || board.positionError) && (
-              <p id="position-error" role="alert" className="text-sm text-destructive text-center">
-                {fenError ?? t('positionInvalid')}
-              </p>
-            )}
-
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setClearBoardOpen(true)}
-                className="px-3 py-1 text-sm rounded border border-border text-muted-foreground hover:bg-muted transition-colors"
-              >
-                {t('clearBoard')}
-              </button>
-            </div>
-          </>
-        )}
-
-        {board.activeTab === 'fen' && (
-          <div>
-            <label htmlFor="fen" className="block text-sm font-medium mb-1">
-              {t('fenLabel')}
-            </label>
-            <textarea
-              id="fen"
-              value={board.fenInput}
-              onChange={board.handleFenInputChange}
-              placeholder={STARTING_FEN}
-              rows={2}
-              className={`w-full px-3 py-2 rounded border bg-card text-foreground text-sm font-mono ${fieldBorderClass(fenError)}`}
-              {...fieldErrorProps('fen-error', fenError)}
-            />
-            <FieldError
-              id="fen-error"
-              message={
-                fenError ??
-                (board.fenInput.trim() !== '' && !board.isFenValid ? t('fenInvalid') : null)
-              }
-            />
-          </div>
-        )}
-      </div>
+      <BoardFenEditor
+        board={board}
+        ids={{
+          editor: 'position-editor',
+          positionError: 'position-error',
+          fen: 'fen',
+          fenError: 'fen-error',
+        }}
+        labels={{
+          group: t('tabBoard'),
+          tabBoard: t('tabBoard'),
+          tabFen: t('tabFen'),
+          flipBoard: t('flipBoard'),
+          positionInvalid: t('positionInvalid'),
+          fen: t('fenLabel'),
+          fenInvalid: t('fenInvalid'),
+          clearBoard: t('clearBoard'),
+          clearConfirmTitle: t('clearBoardConfirmTitle'),
+          clearConfirmMessage: t('clearBoardConfirmMessage'),
+          clearConfirm: t('clearBoardConfirmConfirm'),
+          clearCancel: t('clearBoardConfirmCancel'),
+        }}
+        fenError={fenError}
+        boardLabels={boardLabels}
+        onFlip={onFlip}
+        boardSkeleton={boardSkeleton}
+        toolbarStart={boardToolbarStart}
+      />
 
       {afterPositionEditor}
 
@@ -238,20 +168,6 @@ export function PositionEditorFields({
       />
 
       {children}
-
-      <ConfirmationModal
-        isOpen={clearBoardOpen}
-        title={t('clearBoardConfirmTitle')}
-        message={t('clearBoardConfirmMessage')}
-        confirmText={t('clearBoardConfirmConfirm')}
-        cancelText={t('clearBoardConfirmCancel')}
-        confirmVariant="danger"
-        onConfirm={() => {
-          setClearBoardOpen(false);
-          board.handleClearBoard();
-        }}
-        onCancel={() => setClearBoardOpen(false)}
-      />
     </>
   );
 }

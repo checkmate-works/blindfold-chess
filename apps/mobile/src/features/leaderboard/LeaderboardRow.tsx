@@ -2,11 +2,7 @@ import { useTranslation } from "react-i18next";
 import { formatTime } from "@blindfold-chess/features/common";
 
 import type { LeaderboardEntry } from "./leaderboard-api";
-import {
-  RankedPlayerRow,
-  RankedPlayerRowSkeleton,
-  useEntryName,
-} from "./RankedPlayerRow";
+import { RankedPlayerRow, useEntryName } from "./RankedPlayerRow";
 
 export { useEntryName };
 
@@ -35,6 +31,3 @@ export function LeaderboardRow({ entry, selfAvatarUrl }: Props) {
     />
   );
 }
-
-/** A placeholder of `LeaderboardRow`'s shape and height. */
-export const LeaderboardRowSkeleton = RankedPlayerRowSkeleton;

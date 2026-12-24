@@ -19,6 +19,8 @@ import {
 } from "./fen-pure";
 import { splitFenFields } from "./split-fen-fields";
 
+export { CASTLING_RIGHTS };
+
 /** Which of the four castling rights are set, keyed as a FEN spells them. */
 export type CastlingRights = Record<CastlingRight, boolean>;
 

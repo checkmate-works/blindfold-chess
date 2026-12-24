@@ -21,10 +21,7 @@ const QuadrantsTrainingSession = dynamic(() => import('./_components/QuadrantsTr
 const { generateMetadata, generateStaticParams, Page } = createPracticeTrainingPage({
   i18nKey: 'quadrantAnchors',
   canonicalPath: 'practice/quadrants/training',
-  breadcrumbSegments: [
-    { labelKey: 'quadrantAnchors.title', href: '/practice/quadrants' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale, searchParams }) => {
     const orientationParam = searchParams.orientation;
     const orientation: BoardOrientation = isBoardOrientation(orientationParam)

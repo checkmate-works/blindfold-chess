@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 import { sendStreakReminders } from '@/lib/streak/reminders';
 
 /**
@@ -22,10 +22,7 @@ import { sendStreakReminders } from '@/lib/streak/reminders';
  * stays due for most of an hour after its time.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Streak reminders', async () => {
+  return runCronJob(request, 'Streak reminders', async () => {
     const report = await sendStreakReminders();
     return NextResponse.json({ message: 'Streak reminders sent', ...report });
   });

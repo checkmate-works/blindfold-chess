@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { deliverAdminDigests } from '@/lib/admin-notifications/digest';
 import { pruneAdminNotifications } from '@/lib/admin-notifications/inbox';
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 import { warnOverdueContentReports } from '@/lib/moderation/reports/overdue';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -41,15 +41,12 @@ import { captureError } from '@/lib/sentry/capture-error';
  *
  * @design Auth via `CRON_SECRET`
  *
- * `requireCronAuth` compares timing-safely and answers 500 when
+ * `runCronJob` compares timing-safely and answers 500 when
  * `CRON_SECRET` is unset, so a misconfigured deployment is loud instead of
  * accepting `Bearer undefined`.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Admin notification delivery', async () => {
+  return runCronJob(request, 'Admin notification delivery', async () => {
     const overdueCount = await warnOverdueContentReports();
     const digests = await deliverAdminDigests();
     // Housekeeping must not turn a delivered email into a failed run.

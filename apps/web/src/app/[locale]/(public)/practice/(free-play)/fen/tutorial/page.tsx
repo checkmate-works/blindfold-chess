@@ -10,10 +10,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeTutorialP
   i18nKey: 'fen',
   canonicalPath: 'practice/fen/tutorial',
   descriptionKey: 'tutorial.description',
-  breadcrumbSegments: [
-    { labelKey: 'fen.title', href: '/practice/fen' },
-    { labelKey: 'fen.tutorial.title' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'fen.tutorial.title' }],
   renderTutorial: (locale) => <FenTutorial locale={locale} />,
 });
 

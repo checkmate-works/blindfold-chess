@@ -1,13 +1,11 @@
-import { EMPTY_LIKE_META, type LikeMeta } from '@/lib/db/like-queries';
+import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
 import type { Position } from '@/lib/db/schema';
 import { PORTABLE_ENGAGEMENT_NAMESPACE } from '@/lib/i18n/portable-engagement-namespace';
 import { type PositionKind, getPositionKindDetailPath } from '@/lib/positions/kind';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 
-import { toggleLike } from '@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike';
-import { PositionListCard } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionListCard';
-import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
+import { PositionList } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionList';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 type Props = {
@@ -17,7 +15,6 @@ type Props = {
   authorProfile: AuthorProfile;
   likeMetaMap: Map<string, LikeMeta>;
   replyMetaMap: Map<string, ReplyMeta>;
-  emptyReplyMeta: ReplyMeta;
   currentPage: number;
   totalPages: number;
   locale: Locale;
@@ -28,10 +25,6 @@ type Props = {
     noProblems: string;
   };
 };
-
-function getPositionHref(type: PositionKind, id: string): string {
-  return getPositionKindDetailPath(type, id);
-}
 
 /**
  * Single-type problem list for the `/problems/{puzzles,position-memory}`
@@ -45,7 +38,6 @@ export function ProblemPositionList({
   authorProfile,
   likeMetaMap,
   replyMetaMap,
-  emptyReplyMeta,
   currentPage,
   totalPages,
   locale,
@@ -55,30 +47,16 @@ export function ProblemPositionList({
   labels,
 }: Props) {
   return (
-    <div>
-      <div className="mt-4 space-y-3">
-        {positions.length > 0 ? (
-          positions.map((position) => (
-            <PositionListCard
-              key={position.id}
-              position={position}
-              profile={authorProfile}
-              likeMeta={likeMetaMap.get(position.id) ?? EMPTY_LIKE_META}
-              replyMeta={replyMetaMap.get(position.id) ?? emptyReplyMeta}
-              detailHref={getPositionHref(type, position.id)}
-              i18nNamespace={PORTABLE_ENGAGEMENT_NAMESPACE}
-              toggleLikeAction={toggleLike}
-              justNowLabel={justNowLabel}
-              authorFallbackLabel={authorFallbackLabel}
-              locale={locale}
-            />
-          ))
-        ) : (
-          <p className="py-8 text-center text-muted-foreground">{labels.noProblems}</p>
-        )}
-      </div>
-
-      <PaginationNav
+    <div className="mt-4">
+      <PositionList
+        rows={positions.map((position) => ({ position, profile: authorProfile }))}
+        likeMetaMap={likeMetaMap}
+        replyMetaMap={replyMetaMap}
+        detailHrefOf={(position) => getPositionKindDetailPath(type, position.id)}
+        emptyLabel={labels.noProblems}
+        i18nNamespace={PORTABLE_ENGAGEMENT_NAMESPACE}
+        justNowLabel={justNowLabel}
+        authorFallbackLabel={authorFallbackLabel}
         locale={locale}
         currentPage={currentPage}
         totalPages={totalPages}

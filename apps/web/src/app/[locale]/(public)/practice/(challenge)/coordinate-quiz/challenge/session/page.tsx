@@ -9,7 +9,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   canonicalPath: 'practice/coordinate-quiz/challenge/session',
   sessionLabelKey: 'session',
   breadcrumbSegments: [
-    { labelKey: 'coordinateQuiz.title', href: '/practice/coordinate-quiz' },
     { labelKey: 'modeTimed', href: '/practice/coordinate-quiz/challenge' },
     { labelKey: 'coordinateQuiz.session' },
   ],

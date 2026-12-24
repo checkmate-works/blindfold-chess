@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { removeStorageFolderBestEffort } from '@/lib/supabase/remove-best-effort';
+
 /** The public Storage bucket holding user avatars. */
 export const AVATAR_BUCKET = 'avatars' as const;
 
@@ -65,7 +67,7 @@ export function avatarObjectPathFromUrl(userId: string, avatarUrl: string): stri
  * account deletion) has already committed, or is about to commit, the
  * authoritative change in Postgres. A leftover object nothing references is
  * harmless next to failing the operation the user actually asked for, so
- * Storage errors are swallowed rather than propagated.
+ * Storage errors are logged rather than propagated.
  *
  * Every caller passes the service-role client: client roles hold no policy on
  * the avatars bucket, so neither the listing nor the delete would see
@@ -73,14 +75,7 @@ export function avatarObjectPathFromUrl(userId: string, avatarUrl: string): stri
  * resolved on the server, which is what scopes the removal.
  */
 export async function removeAllAvatarFiles(client: SupabaseClient, userId: string): Promise<void> {
-  try {
-    const { data: existingFiles } = await client.storage.from(AVATAR_BUCKET).list(userId);
-    if (existingFiles?.length) {
-      await client.storage
-        .from(AVATAR_BUCKET)
-        .remove(existingFiles.map((file) => `${userId}/${file.name}`));
-    }
-  } catch (err) {
-    console.warn(`Failed to remove avatar files for user ${userId}:`, err);
-  }
+  await removeStorageFolderBestEffort(client, AVATAR_BUCKET, userId, 'Remove avatar files', {
+    userId,
+  });
 }

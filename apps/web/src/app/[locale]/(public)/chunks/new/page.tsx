@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { validateFenStructure } from '@blindfold-chess/features/chess-core';
 
 import { getOptionalUser } from '@/lib/auth';
+import { parseChunkLinkTarget } from '@/lib/chunks/link-target';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { GuestCreateGate } from '@/app/[locale]/_components/GuestCreateGate';
@@ -11,7 +12,6 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps, LocaleSearchPageProps } from '@/app/[locale]/_lib/types';
 
 import { ChunkForm } from '../_components/ChunkForm';
-import { parseChunkLinkTarget } from '../_lib/link-target';
 
 /**
  * New Chunk (チャンク新規作成)

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
@@ -98,7 +97,6 @@ export async function ProblemsTypePage({
         }}
         likeMetaMap={problemsData.likeMetaMap}
         replyMetaMap={problemsData.replyMetaMap}
-        emptyReplyMeta={EMPTY_REPLY_META}
         currentPage={problemsData.currentPage}
         totalPages={problemsData.totalPages}
         locale={locale}

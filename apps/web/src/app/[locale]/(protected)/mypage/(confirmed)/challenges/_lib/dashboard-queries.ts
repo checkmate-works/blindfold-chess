@@ -1,3 +1,4 @@
+import type { PeriodRange } from '@blindfold-chess/features/utils';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 
 import { db } from '@/lib/db';
@@ -8,18 +9,12 @@ import { challengeResults } from '@/lib/db/schema';
 
 import type { ChallengeResultRow } from '../_actions/get-challenge-sessions';
 
-type Range = { start: Date; end: Date };
-
 /**
  * The player's results in `range`, newest first. Results removed by
  * moderation are left out, so the dashboard's session list and its
  * period-over-period comparison only ever count live runs.
  */
-export function querySessionsByRange(
-  userId: string,
-  menuType: string | null,
-  range: { start: Date; end: Date }
-) {
+export function querySessionsByRange(userId: string, menuType: string | null, range: PeriodRange) {
   const conditions = [eq(challengeResults.userId, userId), liveChallengeResult()];
   if (menuType) {
     conditions.push(eq(challengeResults.menuType, menuType));
@@ -48,7 +43,7 @@ export function querySessionsByRange(
  */
 export async function listAvailableMenuTypes(
   userId: string,
-  range?: { start: Date; end: Date }
+  range?: PeriodRange
 ): Promise<ChallengeMenuType[]> {
   const conditions = [eq(challengeResults.userId, userId), liveChallengeResult()];
   if (range) {
@@ -79,7 +74,7 @@ export async function listAvailableMenuTypes(
 export async function loadChallengeDashboard(
   userId: string,
   preferredMenu: ChallengeMenuType | undefined,
-  ranges: { current: Range; previous: Range }
+  ranges: { current: PeriodRange; previous: PeriodRange }
 ): Promise<{
   availableMenuTypes: ChallengeMenuType[];
   selectedMenu: ChallengeMenuType | null;

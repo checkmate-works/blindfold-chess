@@ -2,6 +2,7 @@ import { validateFenStructure } from '@blindfold-chess/features/chess-core';
 import type { PieceColor } from '@blindfold-chess/types';
 
 import { type BoardAnnotations, EMPTY_BOARD_ANNOTATIONS } from '@/lib/board-annotations/types';
+import { type ChunkLinkTarget, isChunkLinkTarget } from '@/lib/chunks/link-target';
 import {
   type ChunkFeedbackTopic,
   type ChunkStatus,
@@ -11,8 +12,6 @@ import {
 import { clearDraftSlot, readDraftSlot, writeDraftSlot } from '@/lib/storage/session-draft';
 
 import type { EditorTab } from '@/app/[locale]/(public)/practice/(free-play)/_lib/board-editor-constants';
-
-import { type ChunkLinkTarget, isChunkLinkTarget } from './link-target';
 
 /**
  * sessionStorage slot for handing the chunk authoring draft between

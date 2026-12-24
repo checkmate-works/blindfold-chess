@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { getStartingFen, validateMoveSequence } from '@blindfold-chess/features/chess-core';
+import { isSide } from '@blindfold-chess/features/common';
 import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 
 import { type EngineConfig, engineConfigFromUrlParams } from '@/lib/engines';
@@ -116,7 +117,7 @@ export function parseUrlSearchParams(searchParams: URLSearchParams): UrlParams {
   const gamePrefs = parseGamePrefsUrlParam(searchParams.get('gamePrefs'));
 
   const colorParam = searchParams.get('color');
-  const playerSide: Side = colorParam === 'white' || colorParam === 'black' ? colorParam : 'white';
+  const playerSide: Side = isSide(colorParam) ? colorParam : 'white';
 
   return {
     playerSide,

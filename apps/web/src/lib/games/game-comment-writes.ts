@@ -32,6 +32,7 @@ import {
   softDeleteGameComment,
 } from '@/lib/db/game-comments';
 import { getPublicGameAuthorId } from '@/lib/db/games-read';
+import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { type EntityLikeTarget, toggleEntityLikeForUser } from '@/lib/db/like-actions';
 import { getLikeMeta } from '@/lib/db/like-queries';
 import { gameComments } from '@/lib/db/schema';
@@ -287,7 +288,7 @@ export async function setGameCommentLikeForUser(
   gameId: string,
   commentId: string,
   liked: boolean
-): Promise<{ liked: boolean; likeCount: number } | { error: string }> {
+): Promise<ToggleLikeResult> {
   const target = await likeableCommentAuthor(gameId, commentId);
   if (!target) return { error: 'notFound' };
 

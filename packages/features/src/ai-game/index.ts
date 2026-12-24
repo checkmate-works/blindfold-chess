@@ -5,7 +5,11 @@ export type {
   AiGameSettings,
   AiGameResult,
 } from "./types";
-export { DEFAULT_AI_GAME_SETTINGS, PLAYER_RESULTS } from "./types";
+export {
+  DEFAULT_AI_GAME_SETTINGS,
+  DEFAULT_SKILL_LEVEL,
+  PLAYER_RESULTS,
+} from "./types";
 export type { GameState } from "./game-state-service";
 export { computeGameState, validateGameMove } from "./game-state-service";
 export { mapGameStatusToOutcome } from "./map-game-status-to-outcome";
@@ -24,6 +28,7 @@ export {
   DEFAULT_ENGINE,
   DEFAULT_ENGINE_CONFIG,
   ENGINE_KINDS,
+  ENGINE_NAMES,
   isEngineConfig,
   isEngineKind,
 } from "./engine-config";

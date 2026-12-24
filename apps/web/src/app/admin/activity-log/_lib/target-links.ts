@@ -10,6 +10,7 @@ import {
   repertoires,
   topicPosts,
 } from '@/lib/db';
+import { isLiveProfile } from '@/lib/db/profile-select';
 import type { UserActivityLog } from '@/lib/db/schema';
 import { getPositionDetailPathForStoredType } from '@/lib/positions/routes';
 
@@ -150,7 +151,7 @@ const TARGET_RESOLVERS_WITH_USERS: typeof TARGET_RESOLVERS = {
     const rows = await db
       .select({ id: profiles.id, username: profiles.username })
       .from(profiles)
-      .where(and(inArray(profiles.id, ids), isNull(profiles.deletedAt), isNull(profiles.bannedAt)));
+      .where(and(inArray(profiles.id, ids), isLiveProfile()));
     return collectLinks(rows, (row) => ({ path: `/u/${row.username}`, label: row.username }));
   },
 };

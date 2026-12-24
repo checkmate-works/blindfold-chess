@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import { ENGINE_LOGO_SRC } from '@/lib/engines';
+import { ENGINE_LOGO_SRC, ENGINE_NAMES } from '@/lib/engines';
 import type { EngineConfig } from '@/lib/engines';
 
 type Props = {
@@ -25,7 +25,7 @@ type Props = {
 export function EngineConfigBadge({ config, levelLabel }: Props) {
   const isMaia = config.kind === 'maia';
   const text = isMaia ? String(config.rating) : `${levelLabel} ${config.skillLevel}`;
-  const title = isMaia ? `Maia ${config.rating}` : `Stockfish ${text}`;
+  const title = `${ENGINE_NAMES[config.kind]} ${text}`;
 
   return (
     <span className="inline-flex items-center gap-1.5" title={title}>

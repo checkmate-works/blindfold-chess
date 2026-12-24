@@ -8,9 +8,7 @@ import { validateFenStructure } from '@blindfold-chess/features/chess-core';
 import type { User } from '@supabase/supabase-js';
 
 import { getAuthenticatedUser, getOptionalUser } from '@/lib/auth';
-import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
 import type { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
-import { EMPTY_REPLY_META } from '@/lib/db/reply-meta-queries';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref } from '@/lib/pagination';
 import { type PositionDraftSeed, loadPositionDraftSeed } from '@/lib/position-drafts/load-for-page';
@@ -22,7 +20,6 @@ import type { PositionTagBundle } from '@/lib/positions/tag-loader';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { GuestCreateGate } from '@/app/[locale]/_components/GuestCreateGate';
-import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import {
   createPageMetadata,
   generateCanonicalMetadata,
@@ -30,9 +27,8 @@ import {
 } from '@/app/[locale]/_lib/metadata';
 import type { Locale, LocaleSearchPageProps } from '@/app/[locale]/_lib/types';
 
-import { toggleLike } from '../_actions/toggleLike';
 import { ForkSourceLine } from '../_components/ForkSourceLine';
-import { PositionListCard } from '../_components/PositionListCard';
+import { PositionList } from '../_components/PositionList';
 import { PositionEditRequestNewView } from '../_components/edit-request/PositionEditRequestNewView';
 import { PositionEditRequestsView } from '../_components/edit-request/PositionEditRequestsView';
 import { PositionHistoryView } from '../_components/history/PositionHistoryView';
@@ -264,32 +260,15 @@ export function createPositionForksPage(route: PositionRouteKind) {
         ]}
       >
         <SectionTitle>{t('forksList.sectionTitle', { count: totalCount })}</SectionTitle>
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground text-center py-8">{t('forksList.empty')}</p>
-        ) : (
-          <div className="space-y-3">
-            {rows.map(({ position, profile }) => {
-              const detailHref = `/practice/${slug}/${position.id}`;
-              return (
-                <PositionListCard
-                  key={position.id}
-                  position={position}
-                  profile={profile}
-                  likeMeta={likeMetaMap.get(position.id) ?? EMPTY_LIKE_META}
-                  replyMeta={replyMetaMap.get(position.id) ?? EMPTY_REPLY_META}
-                  detailHref={detailHref}
-                  i18nNamespace={namespace}
-                  toggleLikeAction={toggleLike}
-                  justNowLabel={justNowLabel}
-                  authorFallbackLabel={authorFallbackLabel}
-                  locale={locale}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        <PaginationNav
+        <PositionList
+          rows={rows}
+          likeMetaMap={likeMetaMap}
+          replyMetaMap={replyMetaMap}
+          detailHrefOf={(position) => `/practice/${slug}/${position.id}`}
+          emptyLabel={t('forksList.empty')}
+          i18nNamespace={namespace}
+          justNowLabel={justNowLabel}
+          authorFallbackLabel={authorFallbackLabel}
           locale={locale}
           currentPage={currentPage}
           totalPages={totalPages}

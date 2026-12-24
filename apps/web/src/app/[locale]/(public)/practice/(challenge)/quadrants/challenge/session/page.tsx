@@ -12,7 +12,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   canonicalPath: 'practice/quadrants/challenge/session',
   sessionLabelKey: 'session',
   breadcrumbSegments: [
-    { labelKey: 'quadrantAnchors.title', href: '/practice/quadrants' },
     { labelKey: 'modeTimed', href: '/practice/quadrants/challenge' },
     { labelKey: 'quadrantAnchors.session' },
   ],

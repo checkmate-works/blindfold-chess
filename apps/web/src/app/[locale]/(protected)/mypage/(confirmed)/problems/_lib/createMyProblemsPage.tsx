@@ -4,8 +4,7 @@ import { Link } from '@/i18n/routing';
 import { FiEdit2 } from 'react-icons/fi';
 
 import { getAuthenticatedUser } from '@/lib/auth';
-import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
-import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
+import { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { PORTABLE_ENGAGEMENT_NAMESPACE } from '@/lib/i18n/portable-engagement-namespace';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, getPaginationParams } from '@/lib/pagination';
@@ -13,10 +12,8 @@ import type { PositionKind } from '@/lib/positions/kind';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
 import { countPositions, listPositionsWithProfile } from '@/lib/positions/queries';
 
-import { toggleLike } from '@/app/[locale]/(public)/practice/(free-play)/_actions/toggleLike';
-import { PositionListCard } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionListCard';
+import { PositionList } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionList';
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
-import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocaleSearchPageProps } from '@/app/[locale]/_lib/types';
 
@@ -35,7 +32,7 @@ export type MyProblemsPageConfig = {
   replyMetaType: string;
   /** i18n namespace for page chrome (title / breadcrumb / empty / actions). */
   listNamespace: string;
-  /** i18n namespace forwarded to `PositionListCard` / `justNow` label. */
+  /** i18n namespace forwarded to `PositionList` / `justNow` label. */
   footerNamespace: string;
   /** i18n namespace for `generateMetadata`. */
   metadataNamespace: string;
@@ -101,6 +98,8 @@ export function createMyProblemsPage(config: MyProblemsPageConfig) {
     const justNowLabel = tFooter('justNow');
     const authorFallbackLabel = tCommon('anonymousUser');
 
+    const detailHrefOf = (position: { id: string }) =>
+      `/practice/${detailPathPrefix}/${position.id}`;
     const buildHref = buildPageHref(`/${locale}/mypage/problems/${pathSegment}`);
 
     return (
@@ -114,46 +113,29 @@ export function createMyProblemsPage(config: MyProblemsPageConfig) {
         ]}
       >
         <SectionTitle>{t('sectionTitle')}</SectionTitle>
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground text-center py-8">{t('empty')}</p>
-        ) : (
-          <div className="space-y-3">
-            {rows.map(({ position, profile }) => {
-              const detailHref = `/practice/${detailPathPrefix}/${position.id}`;
-              return (
-                <PositionListCard
-                  key={position.id}
-                  position={position}
-                  profile={profile}
-                  likeMeta={likeMetaMap.get(position.id) ?? EMPTY_LIKE_META}
-                  replyMeta={replyMetaMap.get(position.id) ?? EMPTY_REPLY_META}
-                  detailHref={detailHref}
-                  i18nNamespace={PORTABLE_ENGAGEMENT_NAMESPACE}
-                  toggleLikeAction={toggleLike}
-                  justNowLabel={justNowLabel}
-                  authorFallbackLabel={authorFallbackLabel}
-                  locale={locale}
-                  actions={
-                    <Link
-                      href={`${detailHref}/edit`}
-                      locale={locale}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-colors"
-                    >
-                      <FiEdit2 className="h-3 w-3" aria-hidden />
-                      {t('editAction')}
-                    </Link>
-                  }
-                />
-              );
-            })}
-          </div>
-        )}
-
-        <PaginationNav
+        <PositionList
+          rows={rows}
+          likeMetaMap={likeMetaMap}
+          replyMetaMap={replyMetaMap}
+          detailHrefOf={detailHrefOf}
+          emptyLabel={t('empty')}
+          renderActions={(position) => (
+            <Link
+              href={`${detailHrefOf(position)}/edit`}
+              locale={locale}
+              className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:border-foreground/20 hover:text-foreground transition-colors"
+            >
+              <FiEdit2 className="h-3 w-3" aria-hidden />
+              {t('editAction')}
+            </Link>
+          )}
+          i18nNamespace={PORTABLE_ENGAGEMENT_NAMESPACE}
+          justNowLabel={justNowLabel}
+          authorFallbackLabel={authorFallbackLabel}
+          locale={locale}
           currentPage={currentPage}
           totalPages={totalPages}
           buildHref={buildHref}
-          locale={locale}
         />
       </PageLayout>
     );

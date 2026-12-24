@@ -20,6 +20,7 @@ import type {
 import { buildCommentTree } from '../_lib/comment-tree';
 import type { PostWithReplyMeta, SortMode } from '../_lib/shared';
 import { CommentTree } from './CommentTree';
+import type { CommentTreeI18n } from './CommentTreeContext';
 import { JoinConversationToggle } from './JoinConversationToggle';
 import { OpCard } from './OpCard';
 import { ReplyForm } from './ReplyForm';
@@ -114,11 +115,7 @@ type Props = {
    */
   replyAttachmentActions: ReplyAttachmentActions;
   redirectPath: string;
-  i18n: {
-    likeNamespace: string;
-    replyNamespace: string;
-    deleteNamespace: string;
-  };
+  i18n: CommentTreeI18n;
   /**
    * Forwarded to `CommentTree` to enable per-reply spoiler treatment.
    * Currently no topic post detail surface flips this on (puzzle, which

@@ -1,4 +1,5 @@
 import { isValidSkillLevel } from '@blindfold-chess/features/ai-game';
+import { isSide } from '@blindfold-chess/features/common';
 import { isOperationTotals, isUndoneMoveLog } from '@blindfold-chess/features/game-record';
 import { PAWN_HIDE_MODES, PIECE_COLOR_MODES, PIECE_SHAPE_MODES } from '@blindfold-chess/types';
 
@@ -106,7 +107,7 @@ export function isValidStoredGame(stored: unknown): stored is StoredGame {
     typeof g.date === 'string' &&
     Array.isArray(g.moves) &&
     g.moves.every((m) => typeof m === 'string') &&
-    (g.playerColor === 'white' || g.playerColor === 'black') &&
+    isSide(g.playerColor) &&
     (hasLegacySkillLevel || hasNewEngineConfig) &&
     ['in_progress', 'win', 'loss', 'draw'].includes(g.status as string) &&
     (g.lastPlayed === undefined || typeof g.lastPlayed === 'string') &&

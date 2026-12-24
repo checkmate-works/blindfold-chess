@@ -7,12 +7,9 @@ import {
   validateFen,
   validateMoveSequence,
 } from "@blindfold-chess/features/chess-core";
+import { isSide } from "@blindfold-chess/features/common";
 import { type Result, err, ok } from "@blindfold-chess/features/utils";
-import {
-  type AlgebraicNotation,
-  SIDES,
-  type Side,
-} from "@blindfold-chess/types";
+import type { AlgebraicNotation, Side } from "@blindfold-chess/types";
 
 /**
  * Route params that carry where an AI game starts, from the screen that
@@ -243,10 +240,7 @@ export function setupStartOf(params: {
       ? getFenAfterMoves(start.startingFen ?? getStartingFen(), start.moves)
       : start.startingFen;
   const color = params.color;
-  const namedColor =
-    typeof color === "string" && (SIDES as readonly string[]).includes(color)
-      ? (color as Side)
-      : undefined;
+  const namedColor = isSide(color) ? color : undefined;
   return {
     start,
     unreadable: !decoded.ok,

@@ -17,7 +17,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   robots: { index: false, follow: false },
   showDivider: false,
   breadcrumbSegments: [
-    { labelKey: 'routePlanner.title', href: '/practice/route-planner' },
     { labelKey: 'modeTimed', href: '/practice/route-planner/challenge' },
     { labelKey: 'routePlanner.session' },
   ],

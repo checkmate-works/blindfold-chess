@@ -5,7 +5,10 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import * as Crypto from "expo-crypto";
-import { isValidSkillLevel } from "@blindfold-chess/features/ai-game";
+import {
+  DEFAULT_SKILL_LEVEL,
+  isValidSkillLevel,
+} from "@blindfold-chess/features/ai-game";
 import { gameWinQualification } from "@blindfold-chess/features/dojo-journey";
 import { generatePgn } from "@blindfold-chess/features/chess-core";
 import { STARTING_FEN } from "@blindfold-chess/features/chess-core/fen";
@@ -149,7 +152,7 @@ type GameSetup = {
 };
 
 function skillLevelOf(value: number): SkillLevel {
-  return isValidSkillLevel(value) ? value : 5;
+  return isValidSkillLevel(value) ? value : DEFAULT_SKILL_LEVEL;
 }
 
 /**

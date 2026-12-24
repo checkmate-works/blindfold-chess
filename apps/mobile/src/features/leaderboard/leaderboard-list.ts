@@ -1,3 +1,4 @@
+import { appendUnlisted } from "../../lib/append-unlisted";
 import type { LeaderboardEntry } from "./leaderboard-api";
 import type { RankedRowEntry } from "./RankedPlayerRow";
 
@@ -40,6 +41,5 @@ export function appendPage<T extends RankedRowEntry>(
   rows: readonly LeaderboardListRow<T>[],
   page: PageOf<T>,
 ): LeaderboardListRow<T>[] {
-  const seen = new Set(rows.map((row) => row.key));
-  return [...rows, ...keyedRows(page).filter((row) => !seen.has(row.key))];
+  return appendUnlisted(rows, keyedRows(page), (row) => row.key);
 }

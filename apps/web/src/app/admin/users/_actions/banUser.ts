@@ -66,7 +66,15 @@ export async function banUser(
   }
   const trimmedReason = reasonResult.trimmed;
 
-  // 1. Ban at Supabase Auth level first (external API, can't be in DB transaction)
+  // 1. Read whether the user is already banned, for rollback
+  const [targetProfile] = await db
+    .select({ bannedAt: profiles.bannedAt })
+    .from(profiles)
+    .where(eq(profiles.id, targetUserId))
+    .limit(1);
+  const wasAlreadyBanned = Boolean(targetProfile?.bannedAt);
+
+  // 2. Ban at Supabase Auth level first (external API, can't be in DB transaction)
   const adminClient = createAdminClient();
   const { error } = await adminClient.auth.admin.updateUserById(targetUserId, {
     ban_duration: '876000h',
@@ -80,7 +88,7 @@ export async function banUser(
     );
   }
 
-  // 2. Update profile and record audit log atomically in a DB transaction
+  // 3. Update profile and record audit log atomically in a DB transaction
   const ipAddress = await getClientIp();
   let bannedUsername: string | undefined;
   try {
@@ -114,10 +122,22 @@ export async function banUser(
       `[banUser] ban state for ${targetUserId}`,
       'failedToBan'
     );
-    // Rollback Supabase Auth ban if DB transaction fails
-    await adminClient.auth.admin.updateUserById(targetUserId, {
-      ban_duration: 'none',
-    });
+    // Rollback Supabase Auth ban if DB transaction fails. Only for a user who
+    // was not banned to begin with: this action accepts one who already was,
+    // and lifting the ban there would let them back in.
+    if (!wasAlreadyBanned) {
+      // The Auth client returns an API failure instead of throwing it, so the
+      // result has to be read for a failed rollback to leave a trace.
+      const { error: rollbackError } = await adminClient.auth.admin.updateUserById(targetUserId, {
+        ban_duration: 'none',
+      });
+      if (rollbackError) {
+        captureError(
+          rollbackError,
+          `[banUser] rollback failed, ${targetUserId} is left banned at Supabase Auth`
+        );
+      }
+    }
     return failure;
   }
 

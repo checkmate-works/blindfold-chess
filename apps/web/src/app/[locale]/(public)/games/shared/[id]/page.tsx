@@ -10,6 +10,8 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
+import { isSide } from '@blindfold-chess/features/common';
+
 import { RankAchievementModal } from '@/app/[locale]/(public)/practice/_components/RankAchievementModal';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedGamePage({ params, searchParams }: Props) {
   const { locale, id } = await params;
   const { comment: highlightCommentId, color } = await searchParams;
-  const orientation = color === 'white' || color === 'black' ? color : undefined;
+  const orientation = isSide(color) ? color : undefined;
   setRequestLocale(locale);
 
   return (

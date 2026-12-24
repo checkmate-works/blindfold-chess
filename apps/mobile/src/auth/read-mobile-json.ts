@@ -31,7 +31,7 @@ export type MobileReadFailure = { error: ApiFailure | "serverError" };
  * Each feature's API module still decides what a failure means for its
  * screen: pass the `error` through, collapse it to `"failed"`, or read a 404
  * `status` as `"notFound"`. A call that needs the error code of a non-2xx
- * body uses {@link writeMobileJson}.
+ * body uses {@link requestMobileJson}.
  */
 export async function readMobileJson(
   ...args: [path: string, init?: MobileApiInit]
@@ -58,16 +58,16 @@ export async function readMobileRecordOrNotFound<T>(
 }
 
 /**
- * Sends a write and reads its 2xx JSON body (`undefined` when it has none);
- * the error code otherwise. The write routes answer a refusal with a code in
+ * Calls the mobile API, for a read or a write whose caller acts on why it
+ * was refused, and reads its 2xx JSON body (`undefined` when it has none);
+ * the error code otherwise. The server answers such a refusal with a code in
  * a non-2xx body, which `failureCodeOf` reads and {@link readMobileJson}
  * drops.
  */
-export async function writeMobileJson(
-  path: string,
-  init: MobileApiInit,
+export async function requestMobileJson(
+  ...args: [path: string, init?: MobileApiInit]
 ): Promise<{ readonly body: unknown } | { readonly error: string }> {
-  const response = await callMobileApi(path, init);
+  const response = await callMobileApi(...args);
   const error = await failureCodeOf(response);
   if (error !== null || typeof response === "string") {
     return { error: error ?? "serverError" };
@@ -76,7 +76,7 @@ export async function writeMobileJson(
 }
 
 /**
- * {@link writeMobileJson} for a route that always answers an object: a 2xx
+ * {@link requestMobileJson} for a route that always answers an object: a 2xx
  * without one is a `serverError`, not a success.
  */
 export async function writeMobileRecord(
@@ -85,7 +85,7 @@ export async function writeMobileRecord(
 ): Promise<
   { readonly body: Record<string, unknown> } | { readonly error: string }
 > {
-  const result = await writeMobileJson(path, init);
+  const result = await requestMobileJson(path, init);
   if ("error" in result) return result;
   return isRecord(result.body)
     ? { body: result.body }

@@ -9,7 +9,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   canonicalPath: 'practice/board-symmetry/challenge/session',
   sessionLabelKey: 'session',
   breadcrumbSegments: [
-    { labelKey: 'boardSymmetry.title', href: '/practice/board-symmetry' },
     { labelKey: 'modeTimed', href: '/practice/board-symmetry/challenge' },
     { labelKey: 'boardSymmetry.session' },
   ],

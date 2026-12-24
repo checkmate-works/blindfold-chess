@@ -42,6 +42,7 @@ export {
   isNonNegativeInteger,
   isOneOf,
   isPlainObject,
+  isSide,
   isSquare,
   isStringArray,
   isValidSquare,

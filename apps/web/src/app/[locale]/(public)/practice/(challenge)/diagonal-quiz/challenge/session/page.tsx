@@ -9,7 +9,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   canonicalPath: 'practice/diagonal-quiz/challenge/session',
   sessionLabelKey: 'session',
   breadcrumbSegments: [
-    { labelKey: 'diagonalQuiz.title', href: '/practice/diagonal-quiz' },
     { labelKey: 'modeTimed', href: '/practice/diagonal-quiz/challenge' },
     { labelKey: 'diagonalQuiz.session' },
   ],

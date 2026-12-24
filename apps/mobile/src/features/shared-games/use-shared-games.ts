@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
+import { appendUnlisted } from "../../lib/append-unlisted";
 import { createListeners } from "../../lib/listeners";
 import {
   fetchLikedSharedGamesPage,
@@ -57,8 +58,7 @@ export function appendSharedGames(
   games: readonly SharedGameSummary[],
   next: readonly SharedGameSummary[],
 ): SharedGameSummary[] {
-  const seen = new Set(games.map((g) => g.id));
-  return [...games, ...next.filter((g) => !seen.has(g.id))];
+  return appendUnlisted(games, next, (g) => g.id);
 }
 
 const changes = createListeners();

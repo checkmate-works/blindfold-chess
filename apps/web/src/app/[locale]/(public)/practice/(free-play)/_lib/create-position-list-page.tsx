@@ -6,8 +6,7 @@ import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/ser
 import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
-import { EMPTY_LIKE_META } from '@/lib/db/like-queries';
-import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
+import { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { getPaginationParams } from '@/lib/pagination';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
 import { countPositions, listPositionsWithProfile } from '@/lib/positions/queries';
@@ -17,13 +16,11 @@ import { buildPaginationHref } from '@/app/[locale]/(public)/topics/_lib/paginat
 import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
 import { HelpTourButton, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import type { HelpStep } from '@/app/[locale]/_components';
-import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { LocaleSearchPageProps as Props } from '@/app/[locale]/_lib/types';
 
-import { toggleLike } from '../_actions/toggleLike';
-import { PositionListCard } from '../_components/PositionListCard';
+import { PositionList } from '../_components/PositionList';
 
 const PAGE_SIZE = 12;
 
@@ -180,29 +177,15 @@ export function createPositionListPage(config: PositionListPageConfig) {
           </div>
         )}
 
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground text-center py-8">{t('list.empty')}</p>
-        ) : (
-          <div className="space-y-3">
-            {rows.map(({ position, profile }) => (
-              <PositionListCard
-                key={position.id}
-                position={position}
-                profile={profile}
-                likeMeta={likeMetaMap.get(position.id) ?? EMPTY_LIKE_META}
-                replyMeta={replyMetaMap.get(position.id) ?? EMPTY_REPLY_META}
-                detailHref={`${basePath}/${position.id}`}
-                i18nNamespace={namespace}
-                toggleLikeAction={toggleLike}
-                justNowLabel={justNowLabel}
-                authorFallbackLabel={authorFallbackLabel}
-                locale={locale}
-              />
-            ))}
-          </div>
-        )}
-
-        <PaginationNav
+        <PositionList
+          rows={rows}
+          likeMetaMap={likeMetaMap}
+          replyMetaMap={replyMetaMap}
+          detailHrefOf={(position) => `${basePath}/${position.id}`}
+          emptyLabel={t('list.empty')}
+          i18nNamespace={namespace}
+          justNowLabel={justNowLabel}
+          authorFallbackLabel={authorFallbackLabel}
           locale={locale}
           currentPage={currentPage}
           totalPages={totalPages}

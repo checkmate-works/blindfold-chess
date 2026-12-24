@@ -9,6 +9,7 @@ import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { getClientIp } from '@/lib/security/client-ip';
+import { captureError } from '@/lib/sentry/capture-error';
 import { handleAdminActionError } from '@/lib/server-action-error';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -73,17 +74,29 @@ export async function unbanUser(targetUserId: string): Promise<AdminActionResult
       `[unbanUser] cleared ban state for ${targetUserId}`,
       'failedToUnban'
     );
-    // Rollback Supabase Auth: re-ban the user, restoring original bannedAt
-    await adminClient.auth.admin.updateUserById(targetUserId, {
-      ban_duration: '876000h',
-    });
-    await db
-      .update(profiles)
-      .set({
-        bannedAt: originalBannedAt,
-        updatedAt: new Date(),
-      })
-      .where(eq(profiles.id, targetUserId));
+    // Rollback Supabase Auth: re-ban the user, restoring original bannedAt.
+    // Only for a user who was banned to begin with: this action accepts one
+    // who was not, and "restoring" a ban there would lock them out.
+    if (originalBannedAt) {
+      // The Auth client returns an API failure instead of throwing it, so the
+      // result has to be read for a failed rollback to leave a trace.
+      const { error: rollbackError } = await adminClient.auth.admin.updateUserById(targetUserId, {
+        ban_duration: '876000h',
+      });
+      if (rollbackError) {
+        captureError(
+          rollbackError,
+          `[unbanUser] rollback failed, ${targetUserId} is left unbanned at Supabase Auth`
+        );
+      }
+      await db
+        .update(profiles)
+        .set({
+          bannedAt: originalBannedAt,
+          updatedAt: new Date(),
+        })
+        .where(eq(profiles.id, targetUserId));
+    }
     return failure;
   }
 

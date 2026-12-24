@@ -21,10 +21,7 @@ const { generateMetadata, Page } = createPracticeTrainingPage({
   i18nKey: 'coordinateQuiz',
   canonicalPath: 'practice/coordinate-quiz/training',
   staticParams: false,
-  breadcrumbSegments: [
-    { labelKey: 'coordinateQuiz.title', href: '/practice/coordinate-quiz' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale, searchParams }) => (
     <CoordinateQuizTrainingSession
       locale={locale}

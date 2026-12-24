@@ -20,11 +20,13 @@ import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal'
 import { DraftRestoredBanner } from '@/app/[locale]/_components/DraftRestoredBanner';
 
 import {
+  ContinueBlockedNotice,
   PendingDraftBanner,
   PositionDraftConflictDialog,
   PositionDraftNotices,
   PositionDraftSaveBar,
 } from '../../_components/position-draft';
+import type { CreateForkSeed } from '../../_hooks/use-position-create-state';
 import { usePositionCreateState } from '../../_hooks/use-position-create-state';
 import {
   useAttachedPositionDraftSync,
@@ -50,21 +52,15 @@ import { PuzzleStepIndicator } from './PuzzleStepIndicator';
  * are resolved against `availableThemes` / `availableChunks` the same way
  * draft hydration does.
  */
-export type PuzzleForkSeed = {
-  sourceId: string;
+export type PuzzleForkSeed = CreateForkSeed & {
   sourceTitle: string;
   /** The source row's own kind — 'memory' when this puzzle was created from
    * a position-memory entry ("Create puzzle from here"). Picks the provenance
    * line's wording (which avoids the word "fork" for that relationship) and
    * routes its link to the source's own detail page. */
   sourceType: PositionKind;
-  fen: string;
-  title: string;
-  description: string;
   moves: string[];
   notes: string[];
-  themeIds: string[];
-  chunkIds: string[];
 };
 
 type Props = {
@@ -426,17 +422,7 @@ export function CreatePuzzlePositionForm({
                   {tDrafts('forkSourceUnavailable')}
                 </p>
               )}
-              {/*
-               * Said next to the button that seemed to do nothing. Not while
-               * the conflict dialog is open (it explains itself and holds
-               * focus) and gone once a later save succeeds, when Continue
-               * will work.
-               */}
-              {continueBlockedBySave && sync.conflict === null && sync.status !== 'saved' && (
-                <p role="alert" className="text-sm text-destructive">
-                  {tDrafts('statusError')}
-                </p>
-              )}
+              <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
             </>
           }
         />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isSide,
   type RandomSource,
   isLightSquare,
   isValidSquare,
@@ -11,6 +12,7 @@ import {
   isPlainObject,
   resolveOrientation,
   shuffleArray,
+  utf8ByteLength,
   ALL_SQUARES,
 } from "./utils";
 import { DISPLAY_RANKS } from "./constants";
@@ -294,5 +296,30 @@ describe("isPlainObject", () => {
 
   it.each([null, [], "x", 1, undefined])("rejects %j", (value) => {
     expect(isPlainObject(value)).toBe(false);
+  });
+});
+
+describe("isSide", () => {
+  it("accepts the two sides and nothing else", () => {
+    expect(isSide("white")).toBe(true);
+    expect(isSide("black")).toBe(true);
+    for (const value of ["w", "White", "", null, undefined, ["white"]]) {
+      expect(isSide(value)).toBe(false);
+    }
+  });
+});
+
+describe("utf8ByteLength", () => {
+  it("counts 1, 2, 3 and 4 byte code points", () => {
+    expect(utf8ByteLength("a")).toBe(1);
+    expect(utf8ByteLength("é")).toBe(2);
+    expect(utf8ByteLength("あ")).toBe(3);
+    expect(utf8ByteLength("♔")).toBe(3);
+    expect(utf8ByteLength("😀")).toBe(4);
+    expect(utf8ByteLength("\u007f\u0080߿ࠀ￿")).toBe(1 + 2 + 2 + 3 + 3);
+  });
+
+  it("counts a lone surrogate as the three-byte replacement character", () => {
+    expect(utf8ByteLength("\ud800")).toBe(3);
   });
 });

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { checkUncheckedGameCommentTexts } from '@/lib/content/check-unchecked-game-comment-texts';
 import { checkUncheckedGameTexts } from '@/lib/content/check-unchecked-game-texts';
 import { checkUncheckedPostTexts } from '@/lib/content/check-unchecked-post-texts';
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 import { checkUncheckedBios } from '@/lib/users/check-unchecked-bios';
 
 /**
@@ -20,15 +20,12 @@ import { checkUncheckedBios } from '@/lib/users/check-unchecked-bios';
  * comment is left on a published game, and a bio rarely changes.
  *
  * A thin shim: auth and the error funnel both come from `@/lib/cron`.
- * `requireCronAuth` compares `CRON_SECRET` in constant time and answers 500
+ * `runCronJob` compares `CRON_SECRET` in constant time and answers 500
  * when the secret is unset, so a misconfiguration is loud instead of
  * authenticating the literal header `Bearer undefined`.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Post text check', async () => {
+  return runCronJob(request, 'Post text check', async () => {
     const report = await checkUncheckedPostTexts();
     const games = await checkUncheckedGameTexts();
     const gameComments = await checkUncheckedGameCommentTexts();

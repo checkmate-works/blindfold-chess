@@ -1,8 +1,10 @@
+import { PLAYER_RESULTS } from '@blindfold-chess/features/ai-game';
 import {
   getStartingFen,
   validateFen,
   validateMoveSequence,
 } from '@blindfold-chess/features/chess-core';
+import { isOneOf, isSide } from '@blindfold-chess/features/common';
 import {
   computeGameStats,
   isOperationTotals,
@@ -10,7 +12,6 @@ import {
   normalizePlaySettingsLog,
 } from '@blindfold-chess/features/game-record';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
-import { SIDES } from '@blindfold-chess/types';
 
 import { engineApproxElo, isEngineConfig } from '@/lib/engines';
 import type { EngineConfig, EngineKind } from '@/lib/engines';
@@ -78,8 +79,6 @@ export type GameColumns = {
 export type ValidatePublishResult =
   { ok: true; game: ValidatedGame } | { ok: false; error: string };
 
-const OUTCOMES: readonly FinalGameOutcome[] = ['win', 'loss', 'draw'];
-
 /**
  * Validate an untrusted publish payload. Returns a normalized snapshot or a
  * stable error code (suitable for mapping to i18n at the call site).
@@ -109,10 +108,10 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
     return { ok: false, error: 'invalid_moves' };
   }
 
-  if (!SIDES.includes(v.playerColor as Side)) {
+  if (!isSide(v.playerColor)) {
     return { ok: false, error: 'invalid_player_color' };
   }
-  if (!OUTCOMES.includes(v.result as FinalGameOutcome)) {
+  if (!isOneOf(PLAYER_RESULTS, v.result)) {
     return { ok: false, error: 'invalid_result' };
   }
   if (!isEngineConfig(v.engineConfig)) {
@@ -169,9 +168,9 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
       moves,
       startingFen,
       setupPlies,
-      playerColor: v.playerColor as Side,
+      playerColor: v.playerColor,
       engineConfig: v.engineConfig,
-      result: v.result as FinalGameOutcome,
+      result: v.result,
       // Self-reported aid records. Bounded, never rejected — see
       // `sanitize-published-logs` for why these carry the opposite failure
       // policy from everything validated above.

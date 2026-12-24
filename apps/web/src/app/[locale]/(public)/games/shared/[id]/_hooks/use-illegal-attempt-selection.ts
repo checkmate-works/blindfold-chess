@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import type { IllegalAttemptSquares } from '@blindfold-chess/features/game-record';
 import { resolveIllegalAttemptSquares } from '@blindfold-chess/features/game-record';
 import type { Side } from '@blindfold-chess/types';
 
@@ -23,7 +24,7 @@ export type UseIllegalAttemptSelectionReturn = {
   /** Which rejected attempt is currently pointed at, if any. */
   selectedAttemptIndex: number | null;
   /** The squares to mark on the board for the current selection; null when none. */
-  illegalAttempt: { from?: string; to?: string } | null;
+  illegalAttempt: IllegalAttemptSquares | null;
   /** Toggle: tapping the chip already on the board clears it. */
   handleAttemptSelect: (attemptIndex: number) => void;
   /** Whether an attempt resolves to markable squares (so the chip is clickable). */
