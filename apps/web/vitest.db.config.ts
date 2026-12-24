@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-import base, { DB_TEST_FILES } from './vitest.config';
+import { DB_TEST_FILES, sharedConfig } from './vitest.config';
 
 /**
  * The `test:db` run: only the `*.db.test.ts` files that `vitest.config.ts`
@@ -13,9 +13,9 @@ import base, { DB_TEST_FILES } from './vitest.config';
  * rows concurrently would fail on each other rather than on the code.
  */
 export default defineConfig({
-  ...base,
+  ...sharedConfig,
   test: {
-    ...base.test,
+    ...sharedConfig.test,
     include: [DB_TEST_FILES],
     exclude: ['node_modules/**'],
     fileParallelism: false,
