@@ -20,7 +20,8 @@ end).
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
   follow, a like, a reply, or a comment on the player's published game,
   only of the kinds the app has a screen for), the published games, their
-  list on the play tab and each game's page with the comments on it
+  list on the play tab, those the viewer liked (`app/liked.tsx`) and each
+  game's page with the comments on it
   (`features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
@@ -243,6 +244,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   position-memory problems): `features/own-problems/PublishedSection.tsx`,
   `OwnProblemsList.tsx`; the server side
   `apps/web/src/lib/mobile-api/own-problems.ts` and `offered-problem.ts`
+- What the viewer has liked: `app/liked.tsx`, `features/liked/liked-api.ts`;
+  the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
+  `shared-games.ts`. The list itself, shared with the viewer's own problems:
+  `features/problem-list/`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`

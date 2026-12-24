@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/use-auth";
 import { appendUnlisted } from "../../lib/append-unlisted";
 import { createListeners } from "../../lib/listeners";
 import {
+  fetchLikedSharedGamesPage,
   fetchMemberSharedGames,
   fetchOwnSharedGamesPage,
   fetchSharedGamesPage,
@@ -15,10 +16,11 @@ import {
   type SharedGamesSort,
 } from "./shared-games-api";
 
-/** Which list: every member's in an order, the viewer's own, or one member's. */
+/** Which list: every member's in an order, the viewer's own, those they liked, or one member's. */
 export type SharedGamesSource =
   | { readonly kind: "all"; readonly sort: SharedGamesSort }
   | { readonly kind: "mine" }
+  | { readonly kind: "liked" }
   | { readonly kind: "member"; readonly username: string };
 
 /**
@@ -100,6 +102,8 @@ async function fetchPage(
       return fetchSharedGamesPage({ sort: source.sort, page, locale });
     case "mine":
       return fetchOwnSharedGamesPage({ page, locale });
+    case "liked":
+      return fetchLikedSharedGamesPage({ page, locale });
     case "member":
       return fetchMemberSharedGames(source.username, { page, locale });
   }
@@ -112,6 +116,8 @@ function sourceKeyOf(source: SharedGamesSource): string {
       return `all:${source.sort}`;
     case "mine":
       return "mine";
+    case "liked":
+      return "liked";
     case "member":
       return `member:${source.username}`;
   }

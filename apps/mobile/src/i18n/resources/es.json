@@ -2379,13 +2379,30 @@
       "create": "Crear una posición en el sitio web",
       "footer": "Las posiciones se crean y editan en el sitio web."
     },
-    "loadFailed": "No se pudo cargar la lista.",
-    "tapToRetry": "Toca para reintentar",
-    "loadMore": "Cargar más",
-    "loadMoreFailed": "No se pudo cargar más. Toca para reintentar.",
     "likes": "{{count}} me gusta",
     "comments": "{{count}} comentarios",
     "openOnWeb": "Abrir en el sitio web",
     "openOnWebDescription": "Editar, eliminar y leer los comentarios"
+  },
+  "problemList": {
+    "loadFailed": "No se pudo cargar la lista.",
+    "tapToRetry": "Toca para reintentar",
+    "loadMore": "Cargar más",
+    "loadMoreFailed": "No se pudo cargar más. Toca para reintentar."
+  },
+  "liked": {
+    "title": "Me gusta",
+    "kindLabel": "Mostrar",
+    "kinds": {
+      "puzzle": "Problemas",
+      "memoryPosition": "Memoria de posiciones",
+      "sharedGame": "Partidas"
+    },
+    "empty": {
+      "puzzle": "Todavía no hay problemas que te gusten",
+      "memoryPosition": "Todavía no hay posiciones que te gusten",
+      "sharedGame": "Todavía no hay partidas que te gusten"
+    },
+    "note": "Los me gusta más recientes aparecen primero. Solo se muestra lo que la app puede mostrar."
   }
 }

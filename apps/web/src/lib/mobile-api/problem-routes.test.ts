@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 
-import { ownProblemsGet, problemGet } from './problem-routes';
+import { likedProblemsGet, ownProblemsGet, problemGet } from './problem-routes';
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/mobile-api/auth');
@@ -11,6 +11,11 @@ vi.mock('@/lib/mobile-api/auth');
 const listOwnMobileProblems = vi.fn();
 vi.mock('./own-problems', () => ({
   listOwnMobileProblems: (...args: unknown[]) => listOwnMobileProblems(...args),
+}));
+
+const listLikedMobileProblems = vi.fn();
+vi.mock('./liked', () => ({
+  listLikedMobileProblems: (...args: unknown[]) => listLikedMobileProblems(...args),
 }));
 
 const PROBLEM = { id: 'p1', title: 'Mate in two' };
@@ -79,5 +84,23 @@ describe('ownProblemsGet', () => {
 
     expect(response.status).toBe(403);
     expect(listOwnMobileProblems).not.toHaveBeenCalled();
+  });
+});
+
+describe('likedProblemsGet', () => {
+  it("answers the member's liked page, and nothing without a token", async () => {
+    const page = { problems: [], page: 2, hasMore: false };
+    listLikedMobileProblems.mockResolvedValue(page);
+    const response = await likedProblemsGet('x', 'memory')(request('?page=2'));
+
+    expect(await response.json()).toEqual(page);
+    expect(listLikedMobileProblems).toHaveBeenCalledExactlyOnceWith('u1', 'memory', 2);
+
+    authorizeMobileRequest.mockResolvedValue({
+      ok: false,
+      response: Response.json({ error: 'unauthorized' }, { status: 401 }),
+    });
+    expect((await likedProblemsGet('x', 'memory')(request('', {}))).status).toBe(401);
+    expect(listLikedMobileProblems).toHaveBeenCalledTimes(1);
   });
 });

@@ -20,6 +20,7 @@ vi.mock("../../auth/use-auth", () => ({
 vi.mock("./shared-games-api", () => ({
   fetchSharedGamesPage: vi.fn(),
   fetchOwnSharedGamesPage: vi.fn(),
+  fetchLikedSharedGamesPage: vi.fn(),
   fetchMemberSharedGames: vi.fn(),
 }));
 

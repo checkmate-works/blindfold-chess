@@ -1,7 +1,7 @@
 /**
  * Shared Games for the App (アプリ向け公開対局) — the published games as the
  * app is sent them: the list (`GET /api/mobile/v1/games/shared`), the
- * viewer's own (`…/shared/mine`), one member's
+ * viewer's own (`…/shared/mine`), those they liked (`…/shared/liked`), one member's
  * (`GET /api/mobile/v1/members/[username]/games`), one game (`…/shared/[id]`)
  * and its like (`…/shared/[id]/like`).
  *
@@ -71,7 +71,7 @@ import type {
   MobileSharedGamesSort,
 } from '@blindfold-chess/features/mobile-api';
 import type { Side } from '@blindfold-chess/types';
-import { type SQL, and, count, desc, eq, inArray, isNull, not, or } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq, exists, inArray, isNull, not, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -86,6 +86,7 @@ import {
   gameComments,
   gameTextPassedSql,
   games,
+  likes,
   profiles,
 } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
@@ -400,31 +401,36 @@ async function toPage(
   };
 }
 
+/** SQL: the viewer's like on the game of the outer query. */
+function viewerLikeOnGameSql(viewerId: string): SQL {
+  return and(
+    eq(likes.userId, viewerId),
+    eq(likes.targetType, GAME_LIKE_TARGET),
+    eq(likes.targetId, games.id)
+  ) as SQL;
+}
+
 /**
  * Reads one page of the games `viewerId` may be shown, newest or best first by
- * `orderBy`. `authorId` narrows it to one author's games.
+ * `orderBy`. `where` narrows it further, to one author's games or to those the
+ * viewer liked.
  */
 async function readPage(
   viewerId: string,
   {
     ownGames,
-    authorId,
+    where,
     orderBy,
     page,
     locale,
-  }: { ownGames: OwnGames; authorId?: string; orderBy: SQL[]; page: number; locale: string }
+  }: { ownGames: OwnGames; where?: SQL; orderBy: SQL[]; page: number; locale: string }
 ): Promise<MobileSharedGamesPage> {
   const blockedIds = await getBlockedUserIds(viewerId);
   const rows = await db
     .select(summaryColumns(viewerId))
     .from(games)
     .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
-    .where(
-      and(
-        authorId === undefined ? undefined : eq(games.authorId, authorId),
-        shownToViewerSql(viewerId, blockedIds, ownGames)
-      )
-    )
+    .where(and(where, shownToViewerSql(viewerId, blockedIds, ownGames)))
     .orderBy(...orderBy)
     .limit(MOBILE_SHARED_GAMES_PER_PAGE + 1)
     .offset((page - 1) * MOBILE_SHARED_GAMES_PER_PAGE);
@@ -458,10 +464,44 @@ export async function listOwnMobileSharedGames(
 ): Promise<MobileSharedGamesPage> {
   return readPage(viewerId, {
     ownGames: 'any',
-    authorId: viewerId,
+    where: eq(games.authorId, viewerId),
     orderBy: [desc(games.id)],
     ...options,
   });
+}
+
+/**
+ * One page of the games the viewer liked, the latest like first. The rules are
+ * those of a game's page, so every row opens: a game the viewer may no longer
+ * be shown (withdrawn, reported by them, its author blocked) leaves the list
+ * though the like stays.
+ */
+export async function listLikedMobileSharedGames(
+  viewerId: string,
+  options: { page: number; locale: string }
+): Promise<MobileSharedGamesPage> {
+  const like = viewerLikeOnGameSql(viewerId);
+  const likedAt = db.select({ at: likes.createdAt }).from(likes).where(like);
+  return readPage(viewerId, {
+    ownGames: 'any',
+    where: exists(likedAt),
+    orderBy: [sql`(${likedAt}) desc`, desc(games.id)],
+    ...options,
+  });
+}
+
+/** When the viewer made the latest like {@link listLikedMobileSharedGames} shows. */
+export async function latestLikedSharedGameAt(viewerId: string): Promise<Date | undefined> {
+  const blockedIds = await getBlockedUserIds(viewerId);
+  const [row] = await db
+    .select({ at: likes.createdAt })
+    .from(likes)
+    .innerJoin(games, viewerLikeOnGameSql(viewerId))
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
+    .where(shownToViewerSql(viewerId, blockedIds, 'any'))
+    .orderBy(desc(likes.createdAt))
+    .limit(1);
+  return row?.at;
 }
 
 /**
@@ -483,7 +523,7 @@ export async function listMobileSharedGamesByAuthor(
 ): Promise<MobileSharedGamesPage> {
   return readPage(viewerId, {
     ownGames: authorId === viewerId ? 'any' : 'checked',
-    authorId,
+    where: eq(games.authorId, authorId),
     orderBy: [desc(games.id)],
     ...options,
   });

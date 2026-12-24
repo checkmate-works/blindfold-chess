@@ -71,6 +71,32 @@ export type MobileOwnProblemsPage = {
   hasMore: boolean;
 };
 
+/**
+ * `GET /puzzles/liked?page=` and `GET /position-memory/liked?page=`: the
+ * problems of the kind the viewer liked and the app may show them, the latest
+ * like first.
+ */
+export type MobileLikedProblemsPage = {
+  problems: MobileTitledPositionSummary[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
+/** The kinds of liked content the app lists. */
+export const MOBILE_LIKED_KINDS = [
+  "puzzle",
+  "memoryPosition",
+  "sharedGame",
+] as const;
+export type MobileLikedKind = (typeof MOBILE_LIKED_KINDS)[number];
+
+/**
+ * `GET /likes/latest`: the kind of the viewer's latest like among those the
+ * app lists for them, or null when it lists none.
+ */
+export type MobileLatestLike = { kind: MobileLikedKind | null };
+
 /** `GET /published-counts`: how many of each kind the viewer has published. */
 export type MobilePublishedCounts = {
   puzzles: number;

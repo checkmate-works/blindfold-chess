@@ -2379,13 +2379,30 @@
       "create": "Criar uma posição no site",
       "footer": "As posições são criadas e editadas no site."
     },
-    "loadFailed": "Não foi possível carregar a lista.",
-    "tapToRetry": "Toque para tentar novamente",
-    "loadMore": "Carregar mais",
-    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
     "likes": "{{count}} curtidas",
     "comments": "{{count}} comentários",
     "openOnWeb": "Abrir no site",
     "openOnWebDescription": "Editar, excluir e ler os comentários"
+  },
+  "problemList": {
+    "loadFailed": "Não foi possível carregar a lista.",
+    "tapToRetry": "Toque para tentar novamente",
+    "loadMore": "Carregar mais",
+    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente."
+  },
+  "liked": {
+    "title": "Curtidos",
+    "kindLabel": "Mostrar",
+    "kinds": {
+      "puzzle": "Problemas",
+      "memoryPosition": "Memória de posições",
+      "sharedGame": "Partidas"
+    },
+    "empty": {
+      "puzzle": "Você ainda não curtiu problemas",
+      "memoryPosition": "Você ainda não curtiu posições",
+      "sharedGame": "Você ainda não curtiu partidas"
+    },
+    "note": "As curtidas mais recentes aparecem primeiro. Só aparece o que o app pode mostrar."
   }
 }
