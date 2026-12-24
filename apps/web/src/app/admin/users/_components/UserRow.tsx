@@ -13,6 +13,7 @@ import type { User } from '@supabase/supabase-js';
 
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
+import type { ActiveMemberEngagement } from '../../_lib/active-engagement';
 import type { AdminUserFilters } from '../_lib/filters';
 import type { SignupMethod } from '../_lib/signup-method';
 import { type PlatformNames, signupPlatformBucketOf } from '../_lib/signup-platform-label';
@@ -42,6 +43,12 @@ type UserRowProps = {
   signupPlatform: SignupPlatform | null;
   /** Where the member's practice days place them; undefined when they never practised. */
   timeZoneCountry: TimeZoneCountrySummary | undefined;
+  /**
+   * How engaged the member was in the period of the active members filter.
+   * Its cells are left out when undefined, as their headers are without that
+   * filter.
+   */
+  engagement?: ActiveMemberEngagement;
   /** "Now in {country}", the hover text of a travelling member's second flag. */
   nowInCountry: (country: string) => string;
   /** Each platform's name, and the text for a member with none recorded. */
@@ -75,6 +82,7 @@ export function UserRow({
   signupMethod,
   signupPlatform,
   timeZoneCountry,
+  engagement,
   nowInCountry,
   platformLabels,
   labels,
@@ -152,6 +160,21 @@ export function UserRow({
         />
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(user.created_at)}</td>
+      {engagement && (
+        <>
+          <td className="px-4 py-3 text-right tabular-nums">{engagement.activeDays}</td>
+          <td className="px-4 py-3 text-right tabular-nums">{engagement.practiceDays}</td>
+          <td className="px-4 py-3 text-right tabular-nums">{engagement.contributionDays}</td>
+          <td className="px-4 py-3 text-right tabular-nums">
+            {engagement.expEarned.toLocaleString('en')}
+          </td>
+          {/* As stored: a calendar day, which a Date would shift to the
+              previous one in time zones behind UTC. */}
+          <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+            {engagement.lastActiveDate}
+          </td>
+        </>
+      )}
       <td className="px-4 py-3">
         <Link href={`/admin/users/${user.id}`} className="text-primary hover:underline">
           {labels.viewDetail}

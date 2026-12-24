@@ -5,7 +5,9 @@ import type { createAdminClient } from '@/lib/supabase/admin';
 
 import { AdminDataTable } from '../../_components/AdminDataTable';
 import { AdminPaginationNav } from '../../_components/AdminPaginationNav';
+import { ENGAGEMENT_SORT_KEYS } from '../../_lib/active-engagement';
 import { buildActiveMembersFilterName } from '../_lib/active-members-name';
+import type { EngagementSort } from '../_lib/engagement-sort';
 import { type AdminUserFilters, buildAdminUsersHref } from '../_lib/filters';
 import { buildLevelBucketNames } from '../_lib/level-names';
 import type { ProviderNames } from '../_lib/provider-filter';
@@ -14,6 +16,7 @@ import { buildRankNames } from '../_lib/rank-names';
 import type { PlatformNames } from '../_lib/signup-platform-label';
 import { buildStreakBucketNames } from '../_lib/streak-names';
 import { ActiveFilters } from './ActiveFilters';
+import { SortableHeader } from './SortableHeader';
 import { UserRow } from './UserRow';
 
 type Translator = ServerTranslator;
@@ -29,6 +32,7 @@ export async function UsersListTab({
   adminClient,
   page,
   filters,
+  sort,
   providerNames,
   platformNames,
   t,
@@ -36,6 +40,8 @@ export async function UsersListTab({
   adminClient: AdminClient;
   page: number;
   filters: AdminUserFilters;
+  /** Order of the list; applies only with an active members filter. */
+  sort: EngagementSort;
   providerNames: ProviderNames;
   platformNames: PlatformNames;
   t: Translator;
@@ -60,14 +66,32 @@ export async function UsersListTab({
     banReasonMap,
     signupPlatformMap,
     timeZoneCountryMap,
-  } = await fetchUsersPageData(adminClient, page, filters);
+    engagementMap,
+  } = await fetchUsersPageData(adminClient, page, filters, sort);
 
-  const buildHref = (p: number) => buildAdminUsersHref(filters, p);
+  const buildHref = (p: number) => buildAdminUsersHref(filters, p, sort);
   const pageRange = getPageRange(currentPage, DEFAULT_PAGE_SIZE, users.length);
 
   const rankNames = buildRankNames(t);
   const levelNames = buildLevelBucketNames(t);
   const streakNames = buildStreakBucketNames(t);
+
+  const engagementHeaders = activeFilter
+    ? ENGAGEMENT_SORT_KEYS.map((key) => {
+        const label = t(`usersTable.${key}`);
+        return (
+          <SortableHeader
+            key={key}
+            column={key}
+            label={label}
+            sortByLabel={t('usersTable.sortBy', { column: label })}
+            filters={filters}
+            sort={sort}
+            align={key === 'lastActive' ? 'left' : 'right'}
+          />
+        );
+      })
+    : [];
 
   const rowLabels = {
     anonymous: t('usersTable.anonymous'),
@@ -133,6 +157,7 @@ export async function UsersListTab({
           t('usersTable.signupMethod'),
           t('usersTable.signupPlatform'),
           t('usersTable.createdAt'),
+          ...engagementHeaders,
           t('usersTable.viewDetail'),
         ]}
         items={users}
@@ -147,6 +172,7 @@ export async function UsersListTab({
             signupMethod={getSignupMethod(user)}
             signupPlatform={signupPlatformMap.get(user.id) ?? null}
             timeZoneCountry={timeZoneCountryMap.get(user.id)}
+            engagement={engagementMap.get(user.id)}
             nowInCountry={(country) => t('usersTable.tzCountryNow', { country })}
             platformLabels={platformNames}
             labels={rowLabels}
