@@ -7,6 +7,8 @@ import type { Profile } from '@/lib/db/schema';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
+import { type ActiveMemberEngagement, compareEngagement } from '../../../_lib/active-engagement';
+import { DEFAULT_ENGAGEMENT_SORT, type EngagementSort } from '../engagement-sort';
 import type { AdminUserFilters } from '../filters';
 import { type CountryStat, aggregateCountryStats } from './country-stats';
 import { type LevelStat, aggregateLevelStats } from './level-stats';
@@ -34,12 +36,37 @@ export type UsersPageData = {
   signupPlatformMap: Map<string, SignupPlatform>;
   /** Where each member's practice days place them; absent for members who never practised. */
   timeZoneCountryMap: Map<string, TimeZoneCountrySummary>;
+  /** How engaged each member on the page was; empty without an active members filter. */
+  engagementMap: Map<string, ActiveMemberEngagement>;
 };
 
+/**
+ * Orders users by their engagement. The active members filter lets only
+ * members with an engagement through; the type cannot say so, and a user
+ * without one would go last.
+ */
+function compareUsersByEngagement(
+  engagementByUser: ReadonlyMap<string, ActiveMemberEngagement>,
+  { key, direction }: EngagementSort
+): (a: User, b: User) => number {
+  const compare = compareEngagement(key, direction);
+  return (a, b) => {
+    const engagementA = engagementByUser.get(a.id);
+    const engagementB = engagementByUser.get(b.id);
+    if (engagementA && engagementB) return compare(engagementA, engagementB);
+    return Number(!engagementA) - Number(!engagementB);
+  };
+}
+
+/**
+ * One page of the users list. `sort` applies only with an active members
+ * filter; every other list keeps the order Supabase Auth returns.
+ */
 export async function fetchUsersPageData(
   adminClient: SupabaseClient,
   page: number,
-  filters: AdminUserFilters
+  filters: AdminUserFilters,
+  sort: EngagementSort = DEFAULT_ENGAGEMENT_SORT
 ): Promise<UsersPageData> {
   const {
     statusFilter,
@@ -57,6 +84,7 @@ export async function fetchUsersPageData(
   let totalPages: number;
   let totalCount: number;
   let profileMap: Map<string, Profile>;
+  const engagementMap = new Map<string, ActiveMemberEngagement>();
 
   const hasFilter =
     statusFilter ||
@@ -70,22 +98,29 @@ export async function fetchUsersPageData(
     usernameFilter;
 
   if (hasFilter) {
-    const { filteredUsers, profileMap: allProfileMap } = await getFilteredPopulation(
-      adminClient,
-      filters
-    );
+    const {
+      filteredUsers,
+      profileMap: allProfileMap,
+      engagementByUser,
+    } = await getFilteredPopulation(adminClient, filters);
+    // Sorted as a copy: the cached population is shared within the request.
+    const orderedUsers = activeFilter
+      ? [...filteredUsers].sort(compareUsersByEngagement(engagementByUser, sort))
+      : filteredUsers;
 
     totalCount = filteredUsers.length;
     const pagination = getPaginationParams(page, totalCount);
     currentPage = pagination.currentPage;
     totalPages = pagination.totalPages;
 
-    users = filteredUsers.slice(pagination.offset, pagination.offset + pagination.limit);
+    users = orderedUsers.slice(pagination.offset, pagination.offset + pagination.limit);
 
     profileMap = new Map<string, Profile>();
     for (const u of users) {
       const p = allProfileMap.get(u.id);
       if (p) profileMap.set(u.id, p);
+      const engagement = engagementByUser.get(u.id);
+      if (engagement) engagementMap.set(u.id, engagement);
     }
   } else {
     const { data: usersData } = await adminClient.auth.admin.listUsers({
@@ -154,6 +189,7 @@ export async function fetchUsersPageData(
     banReasonMap,
     signupPlatformMap,
     timeZoneCountryMap,
+    engagementMap,
   };
 }
 
