@@ -2,7 +2,7 @@
 
 import { parseAsString, useQueryStates } from 'nuqs';
 
-import { daysAgo, today } from '../_lib/date-utils';
+import { daysAgo, today, yesterday } from '../_lib/date-utils';
 
 type Props = {
   startDate: string;
@@ -10,6 +10,8 @@ type Props = {
   labels: {
     from: string;
     to: string;
+    today: string;
+    yesterday: string;
     past7days: string;
     past28days: string;
     past90days: string;
@@ -22,14 +24,23 @@ export function DateRangePicker({ startDate, endDate, labels }: Props) {
       from: parseAsString.withDefault(daysAgo(28)),
       to: parseAsString.withDefault(today()),
     },
-    { shallow: false }
+    // Both dates stay in the URL even when they equal the defaults. The pages
+    // compute their defaults once, when the server process loads them, so a
+    // "today" left out of the URL would be read as an earlier day by a process
+    // that has been running since then.
+    { shallow: false, clearOnDefault: false }
   );
 
+  // Days are UTC days. "Today" is still under way, so the dashboard's change
+  // from the period before sets a partial day against a full one and tends to
+  // read as a drop; "yesterday" is the latest day that compares fairly.
   const presets = [
-    { label: labels.past7days, days: 7 },
-    { label: labels.past28days, days: 28 },
-    { label: labels.past90days, days: 90 },
-  ] as const;
+    { label: labels.today, from: today(), to: today() },
+    { label: labels.yesterday, from: yesterday(), to: yesterday() },
+    { label: labels.past7days, from: daysAgo(7), to: today() },
+    { label: labels.past28days, from: daysAgo(28), to: today() },
+    { label: labels.past90days, from: daysAgo(90), to: today() },
+  ];
 
   return (
     <div className="flex flex-wrap items-end gap-4">
@@ -62,9 +73,7 @@ export function DateRangePicker({ startDate, endDate, labels }: Props) {
       </div>
       <div className="flex flex-wrap gap-2">
         {presets.map((preset) => {
-          const presetFrom = daysAgo(preset.days);
-          const presetTo = today();
-          const isActive = startDate === presetFrom && endDate === presetTo;
+          const isActive = startDate === preset.from && endDate === preset.to;
 
           // The active preset is drawn like the selected KPI card: the card
           // surface outlined and lettered in the chart's blue. A near-black
@@ -73,10 +82,10 @@ export function DateRangePicker({ startDate, endDate, labels }: Props) {
           // in both modes.
           return (
             <button
-              key={preset.days}
+              key={preset.label}
               type="button"
               aria-pressed={isActive}
-              onClick={() => setParams({ from: presetFrom, to: presetTo })}
+              onClick={() => setParams({ from: preset.from, to: preset.to })}
               className={`h-9 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isActive
                   ? 'border-[var(--color-chart-1)] bg-card text-[var(--color-chart-1)] ring-1 ring-[var(--color-chart-1)]'
