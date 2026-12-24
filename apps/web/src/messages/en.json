@@ -4430,6 +4430,7 @@
       },
       "from": "From",
       "to": "To",
+      "today": "Today",
       "yesterday": "Yesterday",
       "past7days": "Past 7 days",
       "past28days": "Past 28 days",

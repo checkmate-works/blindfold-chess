@@ -4430,6 +4430,7 @@
       },
       "from": "開始日",
       "to": "終了日",
+      "today": "本日",
       "yesterday": "昨日",
       "past7days": "過去7日",
       "past28days": "過去28日",

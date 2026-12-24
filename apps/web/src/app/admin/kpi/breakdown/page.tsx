@@ -62,6 +62,7 @@ export default async function AdminKpiBreakdownPage({
           labels={{
             from: t('dashboardKpi.from'),
             to: t('dashboardKpi.to'),
+            today: t('dashboardKpi.today'),
             yesterday: t('dashboardKpi.yesterday'),
             past7days: t('dashboardKpi.past7days'),
             past28days: t('dashboardKpi.past28days'),

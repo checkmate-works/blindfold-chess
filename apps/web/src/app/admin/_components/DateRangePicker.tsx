@@ -10,6 +10,7 @@ type Props = {
   labels: {
     from: string;
     to: string;
+    today: string;
     yesterday: string;
     past7days: string;
     past28days: string;
@@ -23,13 +24,18 @@ export function DateRangePicker({ startDate, endDate, labels }: Props) {
       from: parseAsString.withDefault(daysAgo(28)),
       to: parseAsString.withDefault(today()),
     },
-    { shallow: false }
+    // Both dates stay in the URL even when they equal the defaults. The pages
+    // compute their defaults once, when the server process loads them, so a
+    // "today" left out of the URL would be read as an earlier day by a process
+    // that has been running since then.
+    { shallow: false, clearOnDefault: false }
   );
 
-  // There is no "today" preset on purpose: the dashboard compares a period
-  // with the one before it, and a day still under way would always look like a
-  // drop against a full one.
+  // Days are UTC days. "Today" is still under way, so the dashboard's change
+  // from the period before sets a partial day against a full one and tends to
+  // read as a drop; "yesterday" is the latest day that compares fairly.
   const presets = [
+    { label: labels.today, from: today(), to: today() },
     { label: labels.yesterday, from: yesterday(), to: yesterday() },
     { label: labels.past7days, from: daysAgo(7), to: today() },
     { label: labels.past28days, from: daysAgo(28), to: today() },
