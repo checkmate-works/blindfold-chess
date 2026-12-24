@@ -1,3 +1,5 @@
+import type { PeriodRange } from '@blindfold-chess/features/utils';
+
 /**
  * Pure helpers for the monthly leaderboard badge batch: which month it
  * awards, and how newly granted badges fold into one notification per user.
@@ -20,7 +22,7 @@ export function getPreviousMonth(now: Date): { year: number; month: number } {
 }
 
 /** Returns the half-open `[start, end)` range of the given year/month (UTC). */
-export function getMonthRange(year: number, month: number): { start: Date; end: Date } {
+export function getMonthRange(year: number, month: number): PeriodRange {
   const start = new Date(Date.UTC(year, month - 1, 1));
   const end = new Date(Date.UTC(year, month, 1)); // first day of next month
   return { start, end };

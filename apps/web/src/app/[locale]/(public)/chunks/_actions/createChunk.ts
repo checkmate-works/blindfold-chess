@@ -1,12 +1,12 @@
 'use server';
 
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
+import type { ChunkLinkTarget } from '@/lib/chunks/link-target';
+import { isChunkLinkTarget } from '@/lib/chunks/link-target';
 import type { CreateChunkResult } from '@/lib/chunks/user-chunk-mutations';
 import { createChunkEntry } from '@/lib/chunks/user-chunk-mutations';
 import type { ChunkFeedbackTopic, ChunkStatus } from '@/lib/chunks/validation';
 import { parseFeedbackTopics } from '@/lib/chunks/validation';
-
-import { isChunkLinkTarget } from '../_lib/link-target';
 
 /**
  * Public-facing wrapper around `createChunkEntry`.
@@ -43,7 +43,7 @@ export async function createChunk(input: {
    * is linked to that move inside the create transaction. Re-validated
    * here because it arrives from the client via sessionStorage.
    */
-  linkTarget?: { gameId: string; ply: number } | null;
+  linkTarget?: ChunkLinkTarget | null;
 }): Promise<CreateChunkResult> {
   const feedbackTopics = parseFeedbackTopics(input.feedbackTopics);
   if (feedbackTopics === null) {

@@ -7,10 +7,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   i18nKey: 'coordinateQuiz',
   canonicalPath: 'practice/coordinate-quiz/challenge',
   practiceId: 'coordinate-quiz',
-  breadcrumbSegments: [
-    { labelKey: 'coordinateQuiz.title', href: '/practice/coordinate-quiz' },
-    { labelKey: 'modeTimed' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTimed' }],
   renderContent: ({ locale, searchParams }) => (
     <CoordinateQuizChallengeSetup
       locale={locale}

@@ -1,6 +1,7 @@
 import { isValidSkillLevel } from '@blindfold-chess/features/ai-game';
 import { type MaiaRating, isMaiaRating } from '@blindfold-chess/features/ai-game/maia';
 import { formatMovesToPgn, formatPgnToText } from '@blindfold-chess/features/chess-core/pgn-format';
+import { isSide } from '@blindfold-chess/features/common';
 import { parseFenMeta } from '@blindfold-chess/features/game-play';
 import type { Side } from '@blindfold-chess/types';
 
@@ -47,7 +48,7 @@ export function deriveInitialPgnState(searchParams: URLSearchParams): InitialPgn
   }
 
   let color: Side | null = null;
-  if (urlColor === 'white' || urlColor === 'black') {
+  if (isSide(urlColor)) {
     color = urlColor;
   }
 

@@ -7,8 +7,7 @@ import { FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_component
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import type { ChunkOption } from '@/lib/chunks/types';
-import type { ThemeOption } from '@/lib/themes/types';
+import type { PositionTagBundle } from '@/lib/positions/tag-loader';
 
 import { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
 import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
@@ -29,13 +28,8 @@ type Props = {
     description: string | null;
     fen: string;
     solutionMoves: Array<{ san: string; note: string | null }>;
-    themes: ThemeOption[];
-    chunks: ChunkOption[];
-  };
-  available: {
-    themes: ThemeOption[];
-    chunks: ChunkOption[];
-  };
+  } & PositionTagBundle;
+  available: PositionTagBundle;
 };
 
 export function EditPuzzlePositionForm({ positionId, initial, available }: Props) {

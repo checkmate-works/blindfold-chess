@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
+import { appendUnlisted } from "../../lib/append-unlisted";
+
 /** One page of a list of problems, 1-based. */
 type ProblemsPage<T> = {
   readonly problems: readonly T[];
@@ -46,11 +48,13 @@ async function readNext<T extends { readonly id: string }>(
 ): Promise<Loaded<T> | "failed"> {
   const next = await fetchPage((loaded?.page ?? 0) + 1);
   if (next === "failed") return "failed";
-  const before = loaded?.problems ?? [];
-  const seen = new Set(before.map((p) => p.id));
   return {
     status: "loaded",
-    problems: [...before, ...next.problems.filter((p) => !seen.has(p.id))],
+    problems: appendUnlisted(
+      loaded?.problems ?? [],
+      next.problems,
+      (p) => p.id,
+    ),
     page: next.page,
     hasMore: next.hasMore,
     more: "idle",

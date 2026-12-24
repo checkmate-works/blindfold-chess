@@ -20,10 +20,7 @@ const DiagonalQuizTrainingSession = dynamic(
 const { generateMetadata, generateStaticParams, Page } = createPracticeTrainingPage({
   i18nKey: 'diagonalQuiz',
   canonicalPath: 'practice/diagonal-quiz/training',
-  breadcrumbSegments: [
-    { labelKey: 'diagonalQuiz.title', href: '/practice/diagonal-quiz' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale }) => <DiagonalQuizTrainingSession locale={locale} />,
 });
 

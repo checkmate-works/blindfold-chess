@@ -1,13 +1,10 @@
 import { NextResponse } from 'next/server';
 
 import { grantMonthlyLeaderboardBadges } from '@/lib/achievements/grant-monthly-leaderboard-badges';
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Grant monthly leaderboard badges', async () => {
+  return runCronJob(request, 'Grant monthly leaderboard badges', async () => {
     const result = await grantMonthlyLeaderboardBadges();
 
     return NextResponse.json({

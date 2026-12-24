@@ -1,25 +1,15 @@
-import { useFetchedRecord } from "../../../lib/use-fetched-record";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-
-import { BottomBar, Button, Screen, SectionTitle } from "../../../components";
-import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
 import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
+
+import { Button } from "../../../components";
+import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
 import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
-import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
-import { OwnProblemWebSection } from "../../../features/own-problems/OwnProblemWebSection";
-import { useProblemByline } from "../../../features/problem-author/use-problem-byline";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { ProblemDetailScreen } from "../../../features/problem-detail/ProblemDetailScreen";
+import { useFetchedRecord } from "../../../lib/use-fetched-record";
 
 /**
  * A featured position-memory problem's page (the web's
@@ -42,108 +32,50 @@ export default function MemoryPositionDetail() {
   const { t } = useTranslation();
   const help = usePositionMemoryHelp();
   const router = useRouter();
-  const { colors } = useTheme();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { settings, updateSettings } = usePositionMemorySettings();
-  const { state: position, loaded } = useFetchedRecord(id ?? "", () =>
+  const position = useFetchedRecord(id ?? "", () =>
     fetchMemoryPosition(id ?? ""),
   );
-  const byline = useProblemByline(
-    loaded ? { kind: "memoryPosition", id: loaded.id } : null,
-    loaded?.likeCount,
-  );
-  const detailBoard = useDetailBoard({
-    fen: loaded?.fen,
-    showSideToMove: false,
-    onHelp: help.open,
-    testID: "memory-position-detail-board",
-  });
+  const { loaded } = position;
 
   return (
-    <Screen edges={[]}>
-      <Stack.Screen
-        options={{
-          headerRight: detailBoard.headerRight,
-          title: loaded?.title ?? title ?? t("practice.positionMemory.title"),
-        }}
+    <ProblemDetailScreen
+      kind="memoryPosition"
+      record={position}
+      title={title ?? t("practice.positionMemory.title")}
+      loadFailedText={t("positionMemory.list.loadFailed")}
+      descriptionTitle={t("positionMemory.detail.descriptionSection")}
+      help={help}
+      showSideToMove={false}
+      boardTestID="memory-position-detail-board"
+      footer={
+        loaded && (
+          <Button
+            title={t("positionMemory.detail.start")}
+            icon="play"
+            size="lg"
+            fullWidth
+            testID="memory-position-start"
+            onPress={() =>
+              router.push({
+                pathname: "/practice/position-memory/session",
+                params: featuredProblemSessionParams({
+                  id: loaded.id,
+                  fen: loaded.fen,
+                  seconds: settings.memorizeSeconds,
+                  display: parseDisplayMode(settings.displayMode),
+                }),
+              })
+            }
+          />
+        )
+      }
+    >
+      <MemorizeSettingsSection
+        settings={settings}
+        updateSettings={updateSettings}
       />
-      {loaded === null ? (
-        <View style={styles.center}>
-          {position === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text style={{ color: colors.foreground }}>
-              {t("positionMemory.list.loadFailed")}
-            </Text>
-          )}
-        </View>
-      ) : (
-        <>
-          <ScrollView contentContainerStyle={styles.content}>
-            {detailBoard.board}
-            {byline.row}
-            {loaded.description ? (
-              <View>
-                <SectionTitle style={styles.descriptionTitle}>
-                  {t("positionMemory.detail.descriptionSection")}
-                </SectionTitle>
-                <Text
-                  style={[styles.description, { color: colors.foreground }]}
-                >
-                  {loaded.description}
-                </Text>
-              </View>
-            ) : null}
-            <MemorizeSettingsSection
-              settings={settings}
-              updateSettings={updateSettings}
-            />
-            {byline.isOwn ? (
-              <OwnProblemWebSection kind="memoryPosition" id={loaded.id} />
-            ) : null}
-          </ScrollView>
-          <BottomBar>
-            <Button
-              title={t("positionMemory.detail.start")}
-              icon="play"
-              size="lg"
-              fullWidth
-              testID="memory-position-start"
-              onPress={() =>
-                router.push({
-                  pathname: "/practice/position-memory/session",
-                  params: featuredProblemSessionParams({
-                    id: loaded.id,
-                    fen: loaded.fen,
-                    seconds: settings.memorizeSeconds,
-                    display: parseDisplayMode(settings.displayMode),
-                  }),
-                })
-              }
-            />
-          </BottomBar>
-        </>
-      )}
-      {help.sheet}
-    </Screen>
+    </ProblemDetailScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.lg,
-  },
-  descriptionTitle: {
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-  },
-});

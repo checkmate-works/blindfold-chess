@@ -14,8 +14,7 @@ import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { flushSync } from 'react-dom';
 
-import type { ChunkOption } from '@/lib/chunks/types';
-import type { ThemeOption } from '@/lib/themes/types';
+import type { PositionTagBundle } from '@/lib/positions/tag-loader';
 
 import { useFenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
 import { useTagSelection } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-tag-selection';
@@ -30,13 +29,8 @@ type Props = {
     fen: string;
     title: string;
     description: string | null;
-    themes: ThemeOption[];
-    chunks: ChunkOption[];
-  };
-  available: {
-    themes: ThemeOption[];
-    chunks: ChunkOption[];
-  };
+  } & PositionTagBundle;
+  available: PositionTagBundle;
 };
 
 export function EditPositionForm({ positionId, initial, available }: Props) {

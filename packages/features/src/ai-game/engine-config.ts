@@ -1,5 +1,5 @@
 import { isMaiaRating, type MaiaRating } from "./maia/ratings";
-import type { SkillLevel } from "./types";
+import { DEFAULT_SKILL_LEVEL, type SkillLevel } from "./types";
 import { isValidSkillLevel } from "./validators";
 
 /**
@@ -16,6 +16,15 @@ export const ENGINE_KINDS = ["stockfish", "maia"] as const;
  * parameters through to the right opponent factory.
  */
 export type EngineKind = (typeof ENGINE_KINDS)[number];
+
+/**
+ * Each engine's product name, the same in every language. How the difficulty
+ * is written beside it is each screen's own.
+ */
+export const ENGINE_NAMES: Record<EngineKind, string> = {
+  stockfish: "Stockfish",
+  maia: "Maia",
+};
 
 export const DEFAULT_ENGINE: EngineKind = "stockfish";
 
@@ -43,7 +52,7 @@ export type EngineConfig =
 
 export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   kind: "stockfish",
-  skillLevel: 5 as SkillLevel,
+  skillLevel: DEFAULT_SKILL_LEVEL,
 };
 
 /**

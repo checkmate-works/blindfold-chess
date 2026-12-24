@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 import { reapOrphanedPostImages } from '@/lib/post-images/reap-orphaned-images';
 
 /**
@@ -14,7 +14,7 @@ import { reapOrphanedPostImages } from '@/lib/post-images/reap-orphaned-images';
  *
  * @design Auth via `CRON_SECRET` (timing-safe compare)
  *
- * `requireCronAuth` does a `crypto.timingSafeEqual` compare so a remote
+ * `runCronJob` does a `crypto.timingSafeEqual` compare so a remote
  * attacker cannot use timing sidechannels to brute-force the secret one
  * byte at a time, and returns 500 (not 401) when `CRON_SECRET` is unset so
  * a misconfig is loud rather than silently authenticating a request whose
@@ -32,10 +32,7 @@ import { reapOrphanedPostImages } from '@/lib/post-images/reap-orphaned-images';
  * the reaper itself does not branch on timezone.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Post-image reaper', async () => {
+  return runCronJob(request, 'Post-image reaper', async () => {
     const report = await reapOrphanedPostImages();
     return NextResponse.json({
       message: 'Post-image reaper completed',

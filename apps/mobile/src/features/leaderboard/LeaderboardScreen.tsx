@@ -1,30 +1,17 @@
 import { useMemo } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { challengeSetupParams } from "@blindfold-chess/features/challenge-records";
 
-import { useAuth } from "../../auth/use-auth";
-import { BottomBar, Button, ListRow, ListSection } from "../../components";
+import { BottomBar, Button } from "../../components";
 import { practiceModuleRoute } from "../../navigation/practice-modules";
-import { openWebPage } from "../../lib/web-pages";
-import { spacing } from "../../theme";
-import { RecordCtaCard } from "../account/RecordCtaCard";
 import { practiceModuleOf } from "../records/menu-name";
 import { type RankPeriod } from "../records/records-api";
-import { fetchLeaderboardPage, type LeaderboardEntry } from "./leaderboard-api";
-import { hasNextPage } from "./leaderboard-page";
+import { fetchLeaderboardPage } from "./leaderboard-api";
 import { boardTitle, type LeaderboardRoute } from "./leaderboard-route";
-import { LeaderboardRow, LeaderboardRowSkeleton } from "./LeaderboardRow";
-import {
-  useLeaderboardPages,
-  type LeaderboardListState,
-} from "./use-leaderboard-pages";
-import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
-import { RankPeriodChips } from "../records/RankPeriodChips";
-
-/** Placeholder rows while the first page loads. */
-const SKELETON_ROWS = 8;
+import { LeaderboardRow } from "./LeaderboardRow";
+import { RankedList } from "./RankedList";
+import { useLeaderboardPages } from "./use-leaderboard-pages";
 
 /**
  * Leaderboard (ランキング): one challenge leaderboard with every member's
@@ -78,13 +65,8 @@ export function LeaderboardScreen({
   /** The board, or `null` when the route named none the app knows. */
   route: LeaderboardRoute | null;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
-  const auth = useAuth();
-  // The viewer's own row draws the account's avatar as this device holds it:
-  // the server sends that row without a player (`LeaderboardRow`).
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
   const module = route?.module;
   const key = route?.key;
   const fetchPage = useMemo(
@@ -95,11 +77,8 @@ export function LeaderboardScreen({
         : null,
     [module, key],
   );
-  const { period, changePeriod, state, loadFirst, loadMore } =
-    useLeaderboardPages(fetchPage, route?.period ?? "all-time");
-  const pullToRefresh = usePullToRefresh(loadFirst);
+  const pages = useLeaderboardPages(fetchPage, route?.period ?? "all-time");
 
-  const title = route ? boardTitle(t, route.module, route.key) : "";
   // The practice whose challenge the board ranks, when the app has it.
   const practice = route ? practiceModuleOf(route.module) : undefined;
   const openChallenge = () => {
@@ -109,122 +88,29 @@ export function LeaderboardScreen({
       params: challengeSetupParams(route.module, route.key),
     });
   };
-  // The offer only when the device agrees the account lacks something;
-  // otherwise `RecordCtaCard` draws nothing, and the failure is said.
-  const offersAccount =
-    auth.status === "signedOut" ||
-    (auth.status === "signedIn" && auth.account?.username === null);
 
   return (
-    <View style={styles.root}>
-      <Stack.Screen options={{ title }} />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        refreshControl={
-          route ? <RefreshControl {...pullToRefresh} /> : undefined
-        }
-      >
-        {state.status === "signUp" && offersAccount ? (
-          <RecordCtaCard placement="home" />
-        ) : (
-          <>
-            {route && (
-              <View style={styles.chips}>
-                <RankPeriodChips
-                  selected={period}
-                  onSelect={changePeriod}
-                  accessibilityLabel={t("leaderboard.period")}
-                  testID="leaderboard-period"
-                />
-              </View>
-            )}
-            {state.status === "loaded" && state.viewerHidden ? (
-              <ListSection title={t("leaderboard.yourRow")}>
-                <ListRow title={t("leaderboard.hiddenNote")} />
-              </ListSection>
-            ) : state.status === "loaded" && state.viewerEntry ? (
-              <ListSection title={t("leaderboard.yourRow")}>
-                <LeaderboardRow
-                  entry={state.viewerEntry}
-                  selfAvatarUrl={selfAvatarUrl}
-                />
-              </ListSection>
-            ) : null}
-            <ListSection>{listRows(state)}</ListSection>
-            {state.status === "loaded" && hasNextPage(state.last) && (
-              <Button
-                title={t("leaderboard.loadMore")}
-                variant="secondary"
-                disabled={state.more === "loading"}
-                onPress={() => void loadMore()}
-                testID="leaderboard-load-more"
-              />
-            )}
-            <ListSection footer={t("leaderboard.note")}>
-              <ListRow
-                title={t("leaderboard.contact")}
-                accessory="external"
-                onPress={() => openWebPage("/contact", i18n.language)}
-                testID="leaderboard-contact"
-              />
-            </ListSection>
-          </>
-        )}
-      </ScrollView>
-      {practice && state.status !== "signUp" ? (
-        // The bar pads the home indicator itself, as My Records' does.
-        <BottomBar>
-          <Button
-            title={t("leaderboard.tryChallenge")}
-            icon="play"
-            size="lg"
-            fullWidth
-            onPress={openChallenge}
-            testID="leaderboard-try-challenge"
-          />
-        </BottomBar>
-      ) : null}
-    </View>
+    <RankedList
+      title={route ? boardTitle(t, route.module, route.key) : ""}
+      pages={pages}
+      Row={LeaderboardRow}
+      emptyText={t("leaderboard.empty")}
+      testIDPrefix="leaderboard"
+      footer={
+        practice && pages.state.status !== "signUp" ? (
+          // The bar pads the home indicator itself, as My Records' does.
+          <BottomBar>
+            <Button
+              title={t("leaderboard.tryChallenge")}
+              icon="play"
+              size="lg"
+              fullWidth
+              onPress={openChallenge}
+              testID="leaderboard-try-challenge"
+            />
+          </BottomBar>
+        ) : null
+      }
+    />
   );
-
-  function listRows(current: LeaderboardListState<LeaderboardEntry>) {
-    if (current.status === "loading") {
-      return Array.from({ length: SKELETON_ROWS }, (_, i) => (
-        <LeaderboardRowSkeleton key={i} index={i} />
-      ));
-    }
-    if (current.status !== "loaded") {
-      return <ListRow title={t("leaderboard.loadFailed")} />;
-    }
-    const rows = current.rows.map((row) => (
-      <LeaderboardRow
-        key={row.key}
-        entry={row.entry}
-        selfAvatarUrl={selfAvatarUrl}
-      />
-    ));
-    if (rows.length === 0) {
-      rows.push(<ListRow key="empty" title={t("leaderboard.empty")} />);
-    }
-    if (current.more === "failed") {
-      rows.push(
-        <ListRow key="more-failed" title={t("leaderboard.loadFailed")} />,
-      );
-    }
-    return rows;
-  }
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.lg,
-  },
-  /** The chip row runs to the screen's edges, past the content's padding. */
-  chips: {
-    marginHorizontal: -spacing.md,
-  },
-});

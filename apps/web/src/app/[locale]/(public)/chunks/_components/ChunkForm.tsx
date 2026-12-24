@@ -17,6 +17,8 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { validateFenStructure } from '@blindfold-chess/features/chess-core';
 import { flushSync } from 'react-dom';
 
+import type { ChunkLinkTarget } from '@/lib/chunks/link-target';
+
 import { useFenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { DraftRestoredBanner } from '@/app/[locale]/_components/DraftRestoredBanner';
@@ -26,7 +28,6 @@ import { useChunkDraftRecovery } from '../_hooks/use-chunk-draft-recovery';
 import { type ChunkFormInitial, useChunkFormState } from '../_hooks/use-chunk-form-state';
 import { type ChunkFormField, validateChunkForm } from '../_lib/chunk-form-validation';
 import { type ChunkDraftV1, clearChunkDraft, writeChunkDraft } from '../_lib/draft-storage';
-import type { ChunkLinkTarget } from '../_lib/link-target';
 import { ChunkFormFields } from './ChunkFormFields';
 
 export type { ChunkFormInitial } from '../_hooks/use-chunk-form-state';

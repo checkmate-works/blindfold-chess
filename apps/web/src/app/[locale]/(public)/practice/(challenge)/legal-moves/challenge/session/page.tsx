@@ -11,7 +11,6 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeChallenge
   canonicalPath: 'practice/legal-moves/challenge/session',
   sessionLabelKey: 'session',
   breadcrumbSegments: [
-    { labelKey: 'legalMoves.title', href: '/practice/legal-moves' },
     { labelKey: 'modeTimed', href: '/practice/legal-moves/challenge' },
     { labelKey: 'legalMoves.session' },
   ],

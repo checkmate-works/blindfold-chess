@@ -1,4 +1,5 @@
 import type { EngineConfig } from './config';
+import { ENGINE_NAMES } from './types';
 
 /**
  * Compact, user-facing label for an {@link EngineConfig} suitable for
@@ -14,7 +15,7 @@ import type { EngineConfig } from './config';
  */
 export function formatEngineConfigLabel(config: EngineConfig, t: (key: string) => string): string {
   if (config.kind === 'maia') {
-    return `Maia ${config.rating}`;
+    return `${ENGINE_NAMES.maia} ${config.rating}`;
   }
   return `${t('level')} ${config.skillLevel}`;
 }

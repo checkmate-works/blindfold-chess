@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 import { purgeDeletedAccounts } from '@/lib/users/purge-deleted-accounts';
 
 /**
@@ -15,10 +15,7 @@ import { purgeDeletedAccounts } from '@/lib/users/purge-deleted-accounts';
  * compare); runs under the admin client, bypassing RLS by design.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Purge deleted accounts', async () => {
+  return runCronJob(request, 'Purge deleted accounts', async () => {
     const report = await purgeDeletedAccounts();
     return NextResponse.json({
       message: 'Account purge completed',

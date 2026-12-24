@@ -21,7 +21,7 @@ import { useTagSelection } from './use-tag-selection';
  * row's position, text and tags. Each form's own seed type adds what only
  * it carries (a puzzle's solution moves, the provenance line's wording).
  */
-type CreateForkSeed = {
+export type CreateForkSeed = {
   sourceId: string;
   fen: string;
   title: string;

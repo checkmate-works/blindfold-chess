@@ -1,18 +1,7 @@
 import { extractPlainText } from './extract-plain-text';
-import type { ArticleEditData, ContentFormat, TiptapJsonContent } from './types';
+import type { ArticleEditData, TiptapJsonContent } from './types';
 
-type BuildFormDataInput = {
-  slug: string;
-  title: string;
-  contentFormat: ContentFormat;
-  markdownContent: string;
-  contentJson: TiptapJsonContent | null;
-  locale: string;
-  excerpt: string;
-  description: string;
-  categoryId: string;
-  icon: string;
-};
+type BuildFormDataInput = Omit<ArticleEditData, 'content'> & { markdownContent: string };
 
 function buildMarkdownFormData(input: BuildFormDataInput): ArticleEditData {
   const { slug, title, markdownContent, locale, excerpt, description, categoryId, icon } = input;

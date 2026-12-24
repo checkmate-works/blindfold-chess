@@ -10,7 +10,7 @@ import type { Side } from '@blindfold-chess/types';
 import { FaClipboardList } from 'react-icons/fa';
 
 import type { EngineConfig } from '@/lib/engines';
-import { ENGINE_LOGO_SRC } from '@/lib/engines';
+import { DEFAULT_ENGINE, ENGINE_LOGO_SRC, ENGINE_NAMES } from '@/lib/engines';
 import type {
   GamePlaySettings,
   MoveOperationLog,
@@ -153,7 +153,7 @@ export function GameStatsOverview({
 
   // Compact engine label: "Maia 1600 ELO" / "Stockfish Level 5". The logo
   // carries the engine identity; the name + difficulty sit beside it on one line.
-  const engineName = engineConfig?.kind === 'maia' ? 'Maia' : 'Stockfish';
+  const engineName = ENGINE_NAMES[engineConfig?.kind ?? DEFAULT_ENGINE];
   const engineDifficulty =
     engineConfig?.kind === 'maia'
       ? t('engineInfo.maiaDifficulty', { rating: engineConfig.rating })

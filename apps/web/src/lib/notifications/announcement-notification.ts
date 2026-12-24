@@ -1,7 +1,8 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { db, notifications, profiles } from '../db';
+import { isLiveProfile } from '../db/profile-select';
 import { createNotification } from './notification';
 
 /**
@@ -33,10 +34,7 @@ export async function notifyAllUsersOfAnnouncement(
   slug: string,
   title: string
 ): Promise<void> {
-  const users = await db
-    .select({ id: profiles.id })
-    .from(profiles)
-    .where(and(isNull(profiles.bannedAt), isNull(profiles.deletedAt)));
+  const users = await db.select({ id: profiles.id }).from(profiles).where(isLiveProfile());
 
   for (const user of users) {
     createNotification({

@@ -13,6 +13,7 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import { dispatchChunkEvent } from './chunk-event-handlers';
 import { autoRejectPendingEditRequests, loadOwnedChunk } from './chunk-mutation-guards';
+import type { ChunkLinkTarget } from './link-target';
 import { buildChunkCreateValues, buildChunkUpdateValues } from './mutation-helpers';
 import { findChunkBySlug } from './queries';
 import type { ChunkLifecycleKind } from './types';
@@ -104,7 +105,7 @@ export type CreateChunkOptions = {
    * chunk from this position"). Silently skipped when the chunk turns out
    * not to be linkable by this author — see `createChunkEntry`.
    */
-  linkTarget?: { gameId: string; ply: number };
+  linkTarget?: ChunkLinkTarget;
 };
 
 export type CreateChunkResult =

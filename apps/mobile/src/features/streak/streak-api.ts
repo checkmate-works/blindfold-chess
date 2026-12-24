@@ -11,7 +11,7 @@ import { callMobileApi, failureCodeOf } from "../../auth/api-client";
 import { isRecord } from "../../auth/json-guards";
 import {
   readMobileJson,
-  writeMobileJson,
+  requestMobileJson,
   type MobileReadFailure,
 } from "../../auth/read-mobile-json";
 import { isStreakDisplay, isStreakSettings } from "./streak-guards";
@@ -45,7 +45,7 @@ export async function fetchStreakSettings(): Promise<
 export async function saveStreakSettings(
   update: MobileStreakSettingsUpdate,
 ): Promise<StreakSettings | { error: string }> {
-  const result = await writeMobileJson("/streak/settings", {
+  const result = await requestMobileJson("/streak/settings", {
     method: "POST",
     body: update,
   });

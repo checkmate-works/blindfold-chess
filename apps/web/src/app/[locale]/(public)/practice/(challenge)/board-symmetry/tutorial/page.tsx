@@ -10,10 +10,7 @@ const { generateMetadata, generateStaticParams, Page } = createPracticeTutorialP
   i18nKey: 'boardSymmetry',
   canonicalPath: 'practice/board-symmetry/tutorial',
   descriptionKey: 'tutorial.description',
-  breadcrumbSegments: [
-    { labelKey: 'boardSymmetry.title', href: '/practice/board-symmetry' },
-    { labelKey: 'boardSymmetry.tutorial.title' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'boardSymmetry.tutorial.title' }],
   renderTutorial: (locale) => <BoardSymmetryTutorial locale={locale} />,
 });
 

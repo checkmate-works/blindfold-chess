@@ -19,6 +19,7 @@ import { generateManageToken } from '@/lib/games/manage-token';
 import type { GameColumns, ValidatedGame } from '@/lib/games/publish-game';
 import { toGameInsertValues } from '@/lib/games/publish-game';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { removeStorageFolderBestEffort } from '@/lib/supabase/remove-best-effort';
 
 import { db } from './index';
 import { feedItems, gameTokens, games } from './schema';
@@ -80,7 +81,7 @@ export async function publishGame(params: {
 
 /**
  * Best-effort removal of any cached replay GIFs for a deleted game
- * (`gifs/${gameId}/*.gif` — see `generateGameGif`). Failures are swallowed:
+ * (`gifs/${gameId}/*.gif` — see `generateGameGif`). Failures are only logged:
  * an orphaned GIF just wastes a little Storage space, which isn't worth
  * blocking or failing the deletion over. Deliberately no cron sweep to catch
  * what this misses either (unlike the post-images reaper): soft-deleting a
@@ -88,15 +89,15 @@ export async function publishGame(params: {
  * cost more to own than the bytes it reclaims.
  */
 async function cleanupGameGifs(gameId: string): Promise<void> {
-  try {
-    const admin = createAdminClient();
-    const prefix = gameGifsPrefix(gameId);
-    const { data: files } = await admin.storage.from(GAME_GIFS_BUCKET).list(prefix);
-    if (!files || files.length === 0) return;
-    await admin.storage.from(GAME_GIFS_BUCKET).remove(files.map((f) => `${prefix}/${f.name}`));
-  } catch (error) {
-    console.warn('softDeleteSharedGame: failed to clean up cached GIFs', gameId, error);
-  }
+  await removeStorageFolderBestEffort(
+    // Created inside a promise so a client that fails to build is absorbed
+    // like a failed remove instead of failing the deletion.
+    Promise.resolve().then(() => createAdminClient()),
+    GAME_GIFS_BUCKET,
+    gameGifsPrefix(gameId),
+    'Clean up cached game GIFs',
+    { gameId }
+  );
 }
 
 /**

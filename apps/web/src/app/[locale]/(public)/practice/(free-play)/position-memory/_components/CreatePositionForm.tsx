@@ -16,6 +16,7 @@ import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import {
+  ContinueBlockedNotice,
   PendingDraftBanner,
   PositionDraftConflictDialog,
   PositionDraftNotices,
@@ -30,6 +31,7 @@ import {
 import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 import { memorySlotToPayload } from '@/app/[locale]/(public)/practice/(free-play)/_lib/position-draft-payload';
 
+import type { CreateForkSeed } from '../../_hooks/use-position-create-state';
 import { type PositionMemoryDraftV1, readDraft, writeDraft } from '../_lib/draft-storage';
 import { type PositionFormField, validatePositionForm } from '../_lib/position-form-validation';
 import { PositionFormFields } from './PositionFormFields';
@@ -41,15 +43,7 @@ import { PositionMemoryStepIndicator } from './PositionMemoryStepIndicator';
  * forks copy the source's title verbatim (GitHub-style — repo name carries
  * over). `themeIds` / `chunkIds` are resolved against the loaded catalogs.
  */
-export type PositionForkSeed = {
-  sourceId: string;
-  sourceTitle: string;
-  fen: string;
-  title: string;
-  description: string;
-  themeIds: string[];
-  chunkIds: string[];
-};
+export type PositionForkSeed = CreateForkSeed & { sourceTitle: string };
 
 type Props = {
   displayName?: string;
@@ -336,16 +330,7 @@ export function CreatePositionForm({
             {tDrafts('forkSourceUnavailable')}
           </p>
         )}
-        {/*
-         * Said next to the button that seemed to do nothing. Not while the
-         * conflict dialog is open (it explains itself and holds focus) and
-         * gone once a later save succeeds, when "Continue" will work.
-         */}
-        {continueBlockedBySave && sync.conflict === null && sync.status !== 'saved' && (
-          <p role="alert" className="text-sm text-destructive">
-            {tDrafts('statusError')}
-          </p>
-        )}
+        <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
       </div>
 
       <PositionDraftConflictDialog conflict={sync.conflict} />

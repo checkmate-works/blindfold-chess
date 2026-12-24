@@ -9,7 +9,7 @@ import { formatChangeLogMoveLabel } from '@blindfold-chess/features/game-play';
 import { FaChevronDown } from 'react-icons/fa';
 
 import type { EngineConfig } from '@/lib/engines';
-import { ENGINE_LOGO_SRC } from '@/lib/engines';
+import { ENGINE_LOGO_SRC, ENGINE_NAMES } from '@/lib/engines';
 import { aiReplyDurationLabel } from '@/lib/games/ai-reply-duration';
 import type { PreferenceChangeLogEntry } from '@/lib/games/saved-game-types';
 
@@ -106,7 +106,7 @@ export function OperationLogModal({
                   height={18}
                   className="object-contain"
                 />
-                <span>{engineConfig.kind === 'maia' ? 'Maia' : 'Stockfish'}</span>
+                <span>{ENGINE_NAMES[engineConfig.kind]}</span>
               </dd>
             </div>
             <div className="flex justify-between gap-3 px-4 py-2">

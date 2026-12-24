@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { validatePosition } from '@blindfold-chess/features/chess-core';
 import {
+  CASTLING_RIGHTS,
   type CastlingRights,
   NO_CASTLING_RIGHTS,
   buildFenFromParts,
@@ -101,7 +102,7 @@ export function usePositionState({ color }: { color: Side }) {
   // king/rook layout. Same persistent-clear rationale as auto-sync 2.
   const clampedCastling = { ...positionCastling };
   let castlingChanged = false;
-  for (const key of ['K', 'Q', 'k', 'q'] as const) {
+  for (const key of CASTLING_RIGHTS) {
     if (clampedCastling[key] && !castlingAvailability[key]) {
       clampedCastling[key] = false;
       castlingChanged = true;

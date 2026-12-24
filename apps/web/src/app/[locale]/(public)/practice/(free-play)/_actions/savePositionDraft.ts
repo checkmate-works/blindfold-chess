@@ -7,6 +7,8 @@ import { savePositionDraftForUser } from '@/lib/position-drafts/store';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 
+import type { DraftConflictResult } from '../_lib/draft-conflict-result';
+
 /**
  * Server Action: save new content into the member's draft `id`, on top of the
  * revision the editor last saw (`baseRevision`).
@@ -22,11 +24,7 @@ export async function savePositionDraft(input: {
   id: string;
   baseRevision: number;
   payload: PositionDraftPayload;
-}): Promise<
-  | { success: true; revision: number }
-  | { error: string }
-  | { error: 'draftConflict'; currentRevision: number; currentUpdatedAt: string }
-> {
+}): Promise<{ success: true; revision: number } | { error: string } | DraftConflictResult> {
   try {
     const guardResult = await authenticateAndGuard(RATE_LIMITS.savePositionDraft);
     if ('error' in guardResult) {

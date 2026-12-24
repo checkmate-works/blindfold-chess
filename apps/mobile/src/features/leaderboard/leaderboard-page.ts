@@ -1,5 +1,5 @@
-import { callMobileApi, failureCodeOf } from "../../auth/api-client";
 import { isRecord } from "../../auth/json-guards";
+import { requestMobileJson } from "../../auth/read-mobile-json";
 
 /** One page of a leaderboard of `E` rows, as its screen draws it. */
 export type RankedPage<E> = {
@@ -83,19 +83,17 @@ export async function fetchRankedPage<E>(
   path: string,
   asEntry: (value: unknown) => E | undefined,
 ): Promise<RankedPage<E> | LeaderboardFailure> {
-  const response = await callMobileApi(path);
-  const code = await failureCodeOf(response);
-  if (code !== null || typeof response === "string") {
-    switch (code) {
+  const result = await requestMobileJson(path);
+  if ("error" in result) {
+    switch (result.error) {
       case "signedOut":
       case "profileRequired":
       case "offline":
       case "unavailable":
-        return { error: code };
+        return { error: result.error };
       default:
         return { error: "serverError" };
     }
   }
-  const body: unknown = await response.json().catch(() => undefined);
-  return parseRankedPage(body, asEntry) ?? { error: "serverError" };
+  return parseRankedPage(result.body, asEntry) ?? { error: "serverError" };
 }

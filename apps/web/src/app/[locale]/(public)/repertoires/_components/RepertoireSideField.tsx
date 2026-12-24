@@ -1,4 +1,4 @@
-import type { Side } from '@blindfold-chess/types';
+import { SIDES, type Side } from '@blindfold-chess/types';
 
 /**
  * The white / black side radio group of the repertoire forms. The caller owns
@@ -20,7 +20,7 @@ export function RepertoireSideField({
     <fieldset>
       <legend className="block text-sm font-medium text-foreground">{legend}</legend>
       <div className="mt-2 flex gap-4">
-        {(['white', 'black'] as const).map((value) => (
+        {SIDES.map((value) => (
           <label key={value} className="flex items-center gap-2 text-sm text-foreground">
             <input
               type="radio"

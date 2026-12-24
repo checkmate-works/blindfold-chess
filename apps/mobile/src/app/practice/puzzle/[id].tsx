@@ -1,26 +1,11 @@
-import { useFetchedRecord } from "../../../lib/use-fetched-record";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import {
-  BottomBar,
-  ModeButtonRow,
-  Screen,
-  SectionTitle,
-} from "../../../components";
-import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
-import { useDetailBoard } from "../../../features/puzzle/components/DetailBoard";
+import { ModeButtonRow } from "../../../components";
+import { ProblemDetailScreen } from "../../../features/problem-detail/ProblemDetailScreen";
 import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
-import { OwnProblemWebSection } from "../../../features/own-problems/OwnProblemWebSection";
-import { useProblemByline } from "../../../features/problem-author/use-problem-byline";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
+import { useFetchedRecord } from "../../../lib/use-fetched-record";
 
 /**
  * A puzzle's page (the web's `/practice/puzzle/[id]`): the board at the top
@@ -51,107 +36,46 @@ export default function PuzzleDetail() {
   const { t } = useTranslation();
   const help = usePuzzleHelp();
   const router = useRouter();
-  const { colors } = useTheme();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  const { state: puzzle, loaded } = useFetchedRecord(id ?? "", () =>
-    fetchPuzzle(id ?? ""),
-  );
-  const byline = useProblemByline(
-    loaded ? { kind: "puzzle", id: loaded.id } : null,
-    loaded?.likeCount,
-  );
-  const detailBoard = useDetailBoard({
-    fen: loaded?.fen,
-    showSideToMove: true,
-    onHelp: help.open,
-    testID: "puzzle-detail-board",
-  });
+  const puzzle = useFetchedRecord(id ?? "", () => fetchPuzzle(id ?? ""));
+  const { loaded } = puzzle;
 
   return (
-    <Screen edges={[]}>
-      <Stack.Screen
-        options={{
-          headerRight: detailBoard.headerRight,
-          title: loaded?.title ?? title ?? t("puzzle.title"),
-        }}
-      />
-      {loaded === null ? (
-        <View style={styles.center}>
-          {puzzle === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text style={{ color: colors.foreground }}>
-              {t("puzzle.loadFailed")}
-            </Text>
-          )}
-        </View>
-      ) : (
-        <>
-          <ScrollView contentContainerStyle={styles.content}>
-            {detailBoard.board}
-            {byline.row}
-            {loaded.description ? (
-              <View>
-                <SectionTitle style={styles.descriptionTitle}>
-                  {t("puzzle.detail.descriptionSection")}
-                </SectionTitle>
-                <Text
-                  style={[styles.description, { color: colors.foreground }]}
-                >
-                  {loaded.description}
-                </Text>
-              </View>
-            ) : null}
-            {byline.isOwn ? (
-              <OwnProblemWebSection kind="puzzle" id={loaded.id} />
-            ) : null}
-          </ScrollView>
-          <BottomBar>
-            <ModeButtonRow
-              secondary={{
-                title: t("puzzle.detail.memorize"),
-                icon: "eye-off-outline",
-                testID: "puzzle-memorize-only",
-                onPress: () =>
-                  router.push({
-                    pathname: "/practice/puzzle/memorize",
-                    params: { fen: loaded.fen },
-                  }),
-              }}
-              primary={{
-                title: t("puzzle.detail.startSolving"),
-                icon: "play",
-                testID: "puzzle-start",
-                onPress: () =>
-                  router.push({
-                    pathname: "/practice/puzzle/session",
-                    params: { id: loaded.id },
-                  }),
-              }}
-            />
-          </BottomBar>
-        </>
-      )}
-      {help.sheet}
-    </Screen>
+    <ProblemDetailScreen
+      kind="puzzle"
+      record={puzzle}
+      title={title ?? t("puzzle.title")}
+      loadFailedText={t("puzzle.loadFailed")}
+      descriptionTitle={t("puzzle.detail.descriptionSection")}
+      help={help}
+      showSideToMove
+      boardTestID="puzzle-detail-board"
+      footer={
+        loaded && (
+          <ModeButtonRow
+            secondary={{
+              title: t("puzzle.detail.memorize"),
+              icon: "eye-off-outline",
+              testID: "puzzle-memorize-only",
+              onPress: () =>
+                router.push({
+                  pathname: "/practice/puzzle/memorize",
+                  params: { fen: loaded.fen },
+                }),
+            }}
+            primary={{
+              title: t("puzzle.detail.startSolving"),
+              icon: "play",
+              testID: "puzzle-start",
+              onPress: () =>
+                router.push({
+                  pathname: "/practice/puzzle/session",
+                  params: { id: loaded.id },
+                }),
+            }}
+          />
+        )
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.lg,
-  },
-  descriptionTitle: {
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-  },
-});

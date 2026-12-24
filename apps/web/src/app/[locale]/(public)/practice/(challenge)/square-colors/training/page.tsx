@@ -20,10 +20,7 @@ const SquareColorsTrainingSession = dynamic(
 const { generateMetadata, generateStaticParams, Page } = createPracticeTrainingPage({
   i18nKey: 'squareColors',
   canonicalPath: 'practice/square-colors/training',
-  breadcrumbSegments: [
-    { labelKey: 'squareColors.title', href: '/practice/square-colors' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale }) => <SquareColorsTrainingSession locale={locale} />,
 });
 

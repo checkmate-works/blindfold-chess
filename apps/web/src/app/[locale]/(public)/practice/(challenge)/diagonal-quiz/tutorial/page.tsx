@@ -9,10 +9,7 @@ const DiagonalQuizTutorial = dynamic(() =>
 const { generateMetadata, generateStaticParams, Page } = createPracticeTutorialPage({
   i18nKey: 'diagonalQuiz',
   canonicalPath: 'practice/diagonal-quiz/tutorial',
-  breadcrumbSegments: [
-    { labelKey: 'diagonalQuiz.title', href: '/practice/diagonal-quiz' },
-    { labelKey: 'diagonalQuiz.tutorial.title' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'diagonalQuiz.tutorial.title' }],
   renderTutorial: (locale) => <DiagonalQuizTutorial locale={locale} />,
 });
 

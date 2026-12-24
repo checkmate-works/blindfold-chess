@@ -1,4 +1,9 @@
-import type { BoardOrientation, Square } from "@blindfold-chess/types";
+import {
+  type BoardOrientation,
+  SIDES,
+  type Side,
+  type Square,
+} from "@blindfold-chess/types";
 
 import { FILES, RANKS } from "./constants";
 
@@ -200,6 +205,11 @@ export function isOneOf<T extends string>(
   );
 }
 
+/** Whether an untrusted `value` names a side, `"white"` or `"black"`. */
+export function isSide(value: unknown): value is Side {
+  return isOneOf(SIDES, value);
+}
+
 /** Whether an untrusted `value` is a square name (`a1` to `h8`). */
 export function isSquare(value: unknown): value is Square {
   return typeof value === "string" && isValidSquare(value);
@@ -213,7 +223,8 @@ export function isNonNegativeInteger(value: unknown): value is number {
 /**
  * The length of `value` in bytes once encoded as UTF-8, which is what a
  * size limit on stored or transmitted text has to count: a character outside
- * ASCII takes two to four bytes.
+ * ASCII takes two to four bytes. A lone surrogate counts as three, the size
+ * of the replacement character an encoder writes for it.
  */
 export function utf8ByteLength(value: string): number {
   // Server runtimes (Node) have Buffer; Edge / browsers may not. Prefer

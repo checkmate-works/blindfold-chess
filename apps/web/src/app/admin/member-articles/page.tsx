@@ -18,6 +18,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { requireAdminPage } from '@/app/admin/_lib/auth';
+import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDateTime } from '@/app/admin/_lib/format';
 
 import { ARTICLE_STATUS_REMOVED } from '@/lib/articles/constants';
@@ -52,8 +53,7 @@ export default async function AdminMemberArticlesPage({
   const { rows, totalCount, currentPage, totalPages, pageSize } =
     await getMemberArticleListPage(page);
 
-  const buildHref = (p: number) =>
-    p === 1 ? '/admin/member-articles' : `/admin/member-articles?page=${p}`;
+  const buildHref = buildAdminListHref('/admin/member-articles');
 
   return (
     <AdminPageLayout breadcrumbs={[{ label: t('memberArticles.title') }]}>

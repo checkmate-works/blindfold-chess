@@ -4,16 +4,9 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
 import { countryCodeToFlag } from '@/lib/countries';
 
-type Props = {
-  statusFilter: string;
-  countryFilter: string;
-  rankFilter: string;
-  levelFilter: string;
-  streakFilter: string;
-  providerFilter: string;
-  platformFilter: string;
-  activeFilter: string;
-  usernameFilter: string;
+import type { AdminUserFilters } from '../_lib/filters';
+
+type Props = AdminUserFilters & {
   rankNames: Record<string, string>;
   levelNames: Record<string, string>;
   streakNames: Record<string, string>;

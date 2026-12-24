@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, FormErrorBanner } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
+import { ENGINE_NAMES } from '@/lib/engines';
 import { LocalStorageGameRepository } from '@/lib/games/local-storage-repository';
 import { isValidGameTitle } from '@/lib/games/publish-constants';
 import type { Game } from '@/lib/games/saved-game-types';
@@ -32,7 +33,7 @@ type LoadState =
 
 function engineLabel(game: Game): string {
   const e = game.engineConfig;
-  return e.kind === 'maia' ? `Maia ${e.rating}` : `Stockfish Lv ${e.skillLevel}`;
+  return `${ENGINE_NAMES[e.kind]} ${e.kind === 'maia' ? e.rating : `Lv ${e.skillLevel}`}`;
 }
 
 export function PublishGameClient({ locale }: Props) {

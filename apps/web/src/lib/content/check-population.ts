@@ -17,6 +17,7 @@ import 'server-only';
 
 import { games, profiles, topicPosts } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
+import { isLiveProfile } from '@/lib/db/profile-select';
 
 /** A member's avatar: one is set, and the account is not deleted. */
 export function avatarCheckPopulation(): SQL {
@@ -25,7 +26,7 @@ export function avatarCheckPopulation(): SQL {
 
 /** A member's bio: one is written, and the account is neither deleted nor banned. */
 export function bioCheckPopulation(): SQL {
-  return and(isNotNull(profiles.bio), isNull(profiles.deletedAt), isNull(profiles.bannedAt)) as SQL;
+  return and(isNotNull(profiles.bio), isLiveProfile()) as SQL;
 }
 
 /** A post or reply that is not deleted. */

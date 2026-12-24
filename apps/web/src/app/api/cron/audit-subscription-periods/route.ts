@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { reportStaleSubscriptionPeriods } from '@/lib/billing/stale-subscription-periods';
-import { requireCronAuth, runCronJob } from '@/lib/cron';
+import { runCronJob } from '@/lib/cron';
 
 /**
  * Vercel Cron entrypoint for the stale-subscription-period audit.
@@ -16,7 +16,7 @@ import { requireCronAuth, runCronJob } from '@/lib/cron';
  *
  * @design Auth via `CRON_SECRET` (timing-safe compare)
  *
- * `requireCronAuth` does a `crypto.timingSafeEqual` compare so a remote
+ * `runCronJob` does a `crypto.timingSafeEqual` compare so a remote
  * attacker cannot use timing sidechannels to brute-force the secret one byte
  * at a time, and returns 500 (not 401) when `CRON_SECRET` is unset so a
  * misconfig is loud rather than silently authenticating a request whose
@@ -31,10 +31,7 @@ import { requireCronAuth, runCronJob } from '@/lib/cron';
  * session-pooler connections.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-
-  return runCronJob('Stale-subscription-period audit', async () => {
+  return runCronJob(request, 'Stale-subscription-period audit', async () => {
     const report = await reportStaleSubscriptionPeriods();
     return NextResponse.json({
       message: 'Stale-subscription-period audit completed',

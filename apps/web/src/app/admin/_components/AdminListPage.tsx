@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { getTranslations } from 'next-intl/server';
 
+import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import type { ServerTranslator } from '@/i18n/translator';
 import { desc } from 'drizzle-orm';
 import type { PgTableWithColumns } from 'drizzle-orm/pg-core';
@@ -45,7 +46,7 @@ export function createAdminListPage<T>(config: AdminListPageConfig<T>) {
       .limit(limit)
       .offset(offset)) as T[];
 
-    const buildHref = (p: number) => `${config.basePath}?page=${p}`;
+    const buildHref = buildAdminListHref(config.basePath);
 
     return (
       <div>

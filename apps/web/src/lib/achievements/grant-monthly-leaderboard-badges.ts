@@ -1,3 +1,4 @@
+import type { PeriodRange } from '@blindfold-chess/features/utils';
 import { and, eq, sql } from 'drizzle-orm';
 
 import { bestScoreOrderSql } from '@/lib/db/best-score-order';
@@ -82,7 +83,7 @@ type ProcessedAchievement = {
  */
 async function processAchievementDef(
   def: AchievementDef,
-  range: { start: Date; end: Date },
+  range: PeriodRange,
   year: number,
   month: number
 ): Promise<ProcessedAchievement | null> {

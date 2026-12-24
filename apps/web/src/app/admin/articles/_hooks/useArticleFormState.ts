@@ -11,16 +11,8 @@ type UseArticleFormStateArgs = {
   defaultLocale?: string;
 };
 
-type ArticleFormState = {
-  slug: string;
-  title: string;
-  contentJson: TiptapJsonContent | null;
+type ArticleFormState = Omit<ArticleEditData, 'content' | 'contentFormat'> & {
   markdownContent: string;
-  locale: string;
-  excerpt: string;
-  description: string;
-  categoryId: string;
-  icon: string;
 };
 
 /**

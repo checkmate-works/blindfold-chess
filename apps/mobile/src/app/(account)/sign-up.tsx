@@ -12,7 +12,7 @@ import {
 } from "@blindfold-chess/features/account";
 
 import { Button, FormError, Screen, TextField } from "../../components";
-import { callMobileApi, errorCodeOf } from "../../auth/api-client";
+import { requestMobileJson } from "../../auth/read-mobile-json";
 import {
   OAuthButtons,
   OAuthDivider,
@@ -119,19 +119,17 @@ export default function SignUpScreen() {
     const address = email.trim();
     setBusy(true);
     setError(null);
-    const response = await callMobileApi("/sign-up", {
+    const result = await requestMobileJson("/sign-up", {
       method: "POST",
       body: { email: address, password },
       anonymous: true,
     });
     setBusy(false);
-    if (typeof response !== "string" && response.ok) {
-      setSentTo(address);
+    if ("error" in result) {
+      fail(signUpErrorOf(result.error));
       return;
     }
-    const code =
-      typeof response === "string" ? response : await errorCodeOf(response);
-    fail(signUpErrorOf(code));
+    setSentTo(address);
   };
 
   if (sentTo !== null) {

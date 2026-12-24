@@ -3,6 +3,8 @@
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FiPlus } from 'react-icons/fi';
 
+import type { ChunkLinkTarget } from '@/lib/chunks/link-target';
+
 import { MOVE_NAV_SIDE_BUTTON_CLASS } from '@/app/[locale]/(public)/games/play/_components/MoveNavigationRow';
 import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -25,7 +27,7 @@ type Props = {
    * issue #103 tracks relaxing that) — in which case the menu falls back to
    * the plain `?fen=` seed.
    */
-  linkTarget?: { gameId: string; ply: number };
+  linkTarget?: ChunkLinkTarget;
 };
 
 /**

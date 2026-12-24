@@ -20,10 +20,7 @@ const { generateMetadata, Page } = createPracticeTrainingPage({
   i18nKey: 'legalMoves',
   canonicalPath: 'practice/legal-moves/training',
   staticParams: false,
-  breadcrumbSegments: [
-    { labelKey: 'legalMoves.title', href: '/practice/legal-moves' },
-    { labelKey: 'modeTraining' },
-  ],
+  breadcrumbSegments: [{ labelKey: 'modeTraining' }],
   renderContent: ({ locale, searchParams }) => {
     const { selectedPiece, selectedPieces } = parsePieceParam(
       searchParams.piece as string | undefined

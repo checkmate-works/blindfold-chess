@@ -29,6 +29,7 @@ import {
   isBlackToMoveFromFen,
 } from '@blindfold-chess/features/chess-core';
 import { isValidSquare } from '@blindfold-chess/features/common';
+import type { IllegalAttemptSquares } from '@blindfold-chess/features/game-record';
 import { sideToPieceColor } from '@blindfold-chess/types';
 import type { Side, Square } from '@blindfold-chess/types';
 import { createPortal } from 'react-dom';
@@ -75,7 +76,7 @@ type Props = {
    * the last-move tint — see `resolveSquareHighlight`. Same visual language
    * as the "as played" GIF's illegal frames.
    */
-  illegalAttempt?: { from?: string; to?: string } | null;
+  illegalAttempt?: IllegalAttemptSquares | null;
   showCoordinates?: boolean;
   showOwnPieces?: boolean;
   showOpponentPieces?: boolean;

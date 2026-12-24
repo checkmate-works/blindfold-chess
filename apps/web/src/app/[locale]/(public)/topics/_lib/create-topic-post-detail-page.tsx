@@ -23,6 +23,7 @@ import type { BreadcrumbItem } from '@/app/[locale]/_components/Breadcrumb';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import type { CommentTreeI18n } from '../_components/CommentTreeContext';
 import type { ReplyAttachmentActions } from '../_components/ReplyForm';
 import type { ToggleLikeAction } from './action-types';
 import type { TopicPostWithAuthor } from './shared';
@@ -42,7 +43,7 @@ export type TopicPostDetailView = {
   opMeta?: ReactNode;
   topicKey: string;
   redirectPath: string;
-  i18n: { likeNamespace: string; replyNamespace: string; deleteNamespace: string };
+  i18n: CommentTreeI18n;
   comments: { sectionTitle: string; sortBasePath: string; sortTranslationKey: string };
   breadcrumbItems: BreadcrumbItem[];
 };
