@@ -15,16 +15,16 @@ notifications of the admin panel (`/admin/notifications`, the bell at the top
 of the sidebar with the number of unread ones). A reported target, a block
 between members, an avatar, post, bio, published game or game comment
 flagged by an automated check, the text check's budget notices, a ban whose
-Stripe cancellation failed, a member's first support and a contact form
-message each put a row there. Email about them is sent from that inbox and
-from nowhere else, except that a contact form message is also emailed in full
-to `CONTACT_TO_EMAIL` the moment it is sent; reply to it from there, as the app
-does not store it:
+Stripe cancellation failed, a member's first support, a member's comment or
+reply under an announcement and a contact form message each put a row there.
+Email about them is sent from that inbox and from nowhere else, except that a
+contact form message is also emailed in full to `CONTACT_TO_EMAIL` the moment
+it is sent; reply to it from there, as the app does not store it:
 
-| Kind                                                                                                   | In the inbox | Email                                          |
-| ------------------------------------------------------------------------------------------------------ | ------------ | ---------------------------------------------- |
-| Needs a decision (reports, flagged content, budget spent, Stripe failure)                              | At once      | The hourly email, when there is something new  |
-| For information (blocks, half of the text check's budget spent, new supporters, contact form messages) | At once      | One summary a day, when there is something new |
+| Kind                                                                                                                              | In the inbox | Email                                          |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------- |
+| Needs a decision (reports, flagged content, budget spent, Stripe failure)                                                         | At once      | The hourly email, when there is something new  |
+| For information (blocks, half of the text check's budget spent, new supporters, comments on announcements, contact form messages) | At once      | One summary a day, when there is something new |
 
 - **A notification says what kind of thing happened and links to the admin
   page for it. It holds no reported content, no reporter, no username, and

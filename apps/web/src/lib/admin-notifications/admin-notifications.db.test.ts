@@ -9,6 +9,7 @@ import { reportNotificationKey } from '@/lib/moderation/reports/notification-key
 import { closeOpenReports } from '@/lib/moderation/reports/resolve';
 import { submitContentReport } from '@/lib/moderation/reports/submit';
 
+import { notifyAdminsOfAnnouncementComment } from './announcement-comment';
 import { DELIVERY_NEEDS_REVIEW_AFTER_MS, deliverAdminDigests } from './digest';
 import {
   countUnreadAdminNotifications,
@@ -146,13 +147,14 @@ describe('admin notifications in PostgreSQL', () => {
       'admin_notifications',
       'admin_notification_deliveries',
       'content_reports',
+      'user_roles',
     ]) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE admin_notifications, admin_notification_deliveries, content_reports`;
+    await client`TRUNCATE admin_notifications, admin_notification_deliveries, content_reports, user_roles`;
     state.send.mockReset().mockResolvedValue({ data: { id: 'email' }, error: null });
     vi.stubEnv('MODERATION_NOTIFY_EMAIL', 'moderation@example.com');
     vi.stubEnv('CONTACT_TO_EMAIL', 'contact@example.com');
@@ -165,6 +167,39 @@ describe('admin notifications in PostgreSQL', () => {
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
     await client.end();
+  });
+
+  describe('notifyAdminsOfAnnouncementComment', () => {
+    const comment = (authorId: string) =>
+      db().transaction((tx) => notifyAdminsOfAnnouncementComment(tx as never, authorId));
+
+    it('writes a notification for a member, with or without a role row, naming nobody', async () => {
+      const withRoleRow = randomUUID();
+      await client`INSERT INTO user_roles (user_id, role) VALUES (${withRoleRow}, 'user')`;
+
+      await comment(withRoleRow);
+      await comment(randomUUID());
+
+      const written = await rows();
+      expect(written).toHaveLength(2);
+      for (const row of written) {
+        expect(row).toMatchObject({
+          kind: 'announcement_comment',
+          urgency: 'info',
+          target_type: null,
+          target_id: null,
+        });
+      }
+    });
+
+    it('writes nothing for a comment by an admin', async () => {
+      const adminId = randomUUID();
+      await client`INSERT INTO user_roles (user_id, role) VALUES (${adminId}, 'admin')`;
+
+      await comment(adminId);
+
+      expect(await rows()).toHaveLength(0);
+    });
   });
 
   describe('notifyAdmins', () => {

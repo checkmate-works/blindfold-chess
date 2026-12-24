@@ -34,7 +34,9 @@ export const ANNOUNCEMENT_TOPIC = {
  * Parameters for a new top-level comment on an announcement.
  *
  * No `topicAuthorId`: an announcement is written by the operators, not by a
- * member, so there is no topic author to notify. The commenter's followers
+ * member, so there is no topic author to notify; the shared create and reply
+ * paths tell the operators through the admin inbox instead
+ * (`announcement_comment`). The commenter's followers
  * are still told (`new_post`, sent by the shared create path for every topic
  * type), and a reply notifies the comment's author through the shared reply
  * path. No feed item: like a comment on a chunk or a kata, it belongs to its
