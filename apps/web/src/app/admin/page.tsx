@@ -7,8 +7,9 @@
  * likes, active posters) with its change from the previous period of the same
  * length, the selected KPI day by day against that period with what it is made
  * of, and the all-time totals. For active members, who practised or
- * contributed while signed in (`getActiveMembers`), that is where they are, on
- * a world map and by continent and country.
+ * contributed while signed in (`getActiveMembers`), that is how engaged they
+ * are (stickiness, active days, new against returning, the ten most active)
+ * and where they are, on a world map and by continent and country.
  *
  * Open moderation work is `/admin/moderation`; the notification bell, which is
  * on every admin page, says when there is something new there.
@@ -23,7 +24,8 @@
  *    admin page where what is counted is managed. For new users the row opens
  *    the user list filtered to that row.
  * 4. A circle, continent or country under active members opens the user list
- *    showing the members counted there.
+ *    showing the members counted there. A name among the most active opens
+ *    that member's page, "All active members" the list of everyone counted.
  * 5. "Full KPI breakdown", under UGC posts, opens the same period split by
  *    kind and status.
  */
@@ -35,6 +37,7 @@ import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
 
 import { ActiveMembersByLocation } from './_components/ActiveMembersByLocation';
+import { ActiveMembersEngagement } from './_components/ActiveMembersEngagement';
 import { DateRangePicker } from './_components/DateRangePicker';
 import type { KpiBreakdownRow } from './_components/KpiBreakdownList';
 import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
@@ -230,11 +233,14 @@ export default async function AdminDashboardPage({
       links: [users, userStats],
       breakdowns: [],
       detail: (
-        <ActiveMembersByLocation
-          locations={activeMembers.locations}
-          recordsSince={activeMembers.recordsSince}
-          period={period}
-        />
+        <>
+          <ActiveMembersEngagement engagement={activeMembers.engagement} period={period} />
+          <ActiveMembersByLocation
+            locations={activeMembers.locations}
+            recordsSince={activeMembers.recordsSince}
+            period={period}
+          />
+        </>
       ),
     },
     ...contentMetrics,
