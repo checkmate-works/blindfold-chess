@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom';
 import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
-import { vi } from 'vitest';
+import { type EntryType, performance as nodePerformance } from 'node:perf_hooks';
+import { ReadableStream, TransformStream, WritableStream } from 'node:stream/web';
+import { afterAll, vi } from 'vitest';
 
 // The import above registers the jest-dom matchers at runtime, but their
 // types only reach the global `jest.Matchers` interface, and Vitest 5 stopped
@@ -48,6 +50,38 @@ vi.mock('next/cache', () => ({
 // no-op, and 71 of them declared it themselves, identically. There is no test
 // that would want a different stub: the package has no runtime behaviour.
 vi.mock('server-only', () => ({}));
+
+// Vitest reuses a worker process for many files (`vmForks`), and
+// `process.env` belongs to the process: a variable one file sets, or restores
+// as the string "undefined", would be seen by whichever file runs next and
+// fail it depending on the order. Each file therefore hands the environment
+// back as it found it. The object itself is restored too, for a test that
+// assigns a new one to `process.env`.
+const envObject = process.env;
+const envAtStart = { ...process.env };
+afterAll(() => {
+  process.env = envObject;
+  for (const key of Object.keys(envObject)) {
+    if (!(key in envAtStart)) delete envObject[key];
+  }
+  Object.assign(envObject, envAtStart);
+});
+
+// Inside a `vm` context only what jsdom implements is global, and it has no
+// web streams and no performance timeline. Browsers and Node both have them,
+// and the code under test (React's streaming renderer, the AWS SDK, the
+// history diagnostics) expects them, so Node's are filled in where missing.
+for (const [name, value] of Object.entries({ ReadableStream, TransformStream, WritableStream })) {
+  if (!(name in globalThis)) {
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  }
+}
+// On the prototype, because fake timers build their own `performance` from it
+// and would drop a method that exists only on the instance.
+if (typeof performance.getEntriesByType !== 'function') {
+  Performance.prototype.getEntriesByType = (type) =>
+    nodePerformance.getEntriesByType(type as EntryType);
+}
 
 // jsdom implements neither `matchMedia` nor `Element.animate`. Components
 // that gate on `prefers-reduced-motion` and drive the Web Animations API
