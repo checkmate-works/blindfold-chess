@@ -71,10 +71,12 @@ export function useAiMoveOrchestration({
 
       // The last attempt's Result is kept whole instead of being unpacked into
       // a `let aiMove: AlgebraicNotation | null`. AlgebraicNotation expands to
-      // a union of over 100,000 string literals, and narrowing a variable of
-      // that type across this loop took the type checker about 150 seconds,
-      // nearly all of web's typecheck. Narrowing the Result only has to tell
-      // its two variants and null apart.
+      // a union of over 100,000 string literals. Assigning such a value to a
+      // variable declared as that union plus null makes the type checker
+      // narrow the declared type by the assigned one, at a cost that grows
+      // much faster than the union: here about 150 seconds, nearly all of
+      // web's typecheck. Narrowing the Result only has to tell its two
+      // variants and null apart.
       let outcome: Result<AlgebraicNotation, AiMoveError> | null = null;
 
       for (let attempt = 0; attempt < maxRetries; attempt++) {
