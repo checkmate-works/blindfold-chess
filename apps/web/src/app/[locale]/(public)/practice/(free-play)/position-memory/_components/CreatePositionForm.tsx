@@ -31,6 +31,7 @@ import {
 import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 import { memorySlotToPayload } from '@/app/[locale]/(public)/practice/(free-play)/_lib/position-draft-payload';
 
+import type { CreateForkSeed } from '../../_hooks/use-position-create-state';
 import { type PositionMemoryDraftV1, readDraft, writeDraft } from '../_lib/draft-storage';
 import { type PositionFormField, validatePositionForm } from '../_lib/position-form-validation';
 import { PositionFormFields } from './PositionFormFields';
@@ -42,15 +43,7 @@ import { PositionMemoryStepIndicator } from './PositionMemoryStepIndicator';
  * forks copy the source's title verbatim (GitHub-style — repo name carries
  * over). `themeIds` / `chunkIds` are resolved against the loaded catalogs.
  */
-export type PositionForkSeed = {
-  sourceId: string;
-  sourceTitle: string;
-  fen: string;
-  title: string;
-  description: string;
-  themeIds: string[];
-  chunkIds: string[];
-};
+export type PositionForkSeed = CreateForkSeed & { sourceTitle: string };
 
 type Props = {
   displayName?: string;

@@ -7,6 +7,7 @@ import { getAnonymousViewerHash } from '@/lib/likes/visitor';
 
 import { countLiveCommentsOnSlugs, softDeleteCommentsOnSlug } from './announcement-comments';
 import { publishedAnnouncement } from './announcements-visibility';
+import type { LikeState } from './like-actions';
 import type { LikeMeta } from './like-queries';
 import type { DbTx, DbTxOrDb } from './types';
 
@@ -107,7 +108,7 @@ export async function toggleAnnouncementLike(params: {
   actor: LikeActor;
   slug: string;
   displayedVariantId: string;
-}): Promise<{ liked: boolean; likeCount: number } | { error: 'notFound' }> {
+}): Promise<LikeState | { error: 'notFound' }> {
   const { actor, slug, displayedVariantId } = params;
   const byActor =
     actor.kind === 'user'

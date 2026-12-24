@@ -18,6 +18,7 @@ import { stashGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted
 
 import { useDraftPreview } from '../_hooks/use-draft-preview';
 import { useResolvedDraftTags } from '../_hooks/use-resolved-draft-tags';
+import type { DraftConflictResult } from '../_lib/draft-conflict-result';
 import { DraftPreviewLayout, DraftPreviewSkeleton } from './DraftPreviewLayout';
 import { PositionDraftNotices } from './position-draft';
 
@@ -37,9 +38,7 @@ const CREATE_ERROR_CODES = new Set(['profileRequired']);
 const DRAFT_PUBLISH_ERROR_CODES = new Set(['notFound', 'draftTagsChanged', 'draftUnreadable']);
 
 /** What publishing a server draft answers: the create result, or a newer save. */
-export type PublishDraftResult =
-  | CreatePositionEntryResult
-  | { error: 'draftConflict'; currentRevision: number; currentUpdatedAt: string };
+export type PublishDraftResult = CreatePositionEntryResult | DraftConflictResult;
 
 /** The fields of a creation draft this frame reads itself. */
 type CreatableDraft = {

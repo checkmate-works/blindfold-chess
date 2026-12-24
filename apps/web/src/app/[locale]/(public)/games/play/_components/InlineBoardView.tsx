@@ -6,6 +6,7 @@ import { ChessBoard } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { HiddenPieceStyle, TerminationMark } from '@blindfold-chess/features/board-display';
 import { moveNavDisabledState } from '@blindfold-chess/features/game-play';
+import type { IllegalAttemptSquares } from '@blindfold-chess/features/game-record';
 import type { Side } from '@blindfold-chess/types';
 import { FaChevronDown, FaEye, FaEyeSlash, FaSpinner } from 'react-icons/fa';
 
@@ -44,7 +45,7 @@ export type InlineBoardChessProps = {
    * reproducing the player's view.
    */
   hiddenPieceStyle?: HiddenPieceStyle;
-  illegalAttempt?: { from?: string; to?: string } | null;
+  illegalAttempt?: IllegalAttemptSquares | null;
   /**
    * Defaults to `'own'` (real-game rule: only the player's pieces respond).
    * Recall passes `'side-to-move'` so the reviewer can also move the

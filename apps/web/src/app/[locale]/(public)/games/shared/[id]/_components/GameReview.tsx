@@ -7,17 +7,12 @@ import { useRouter } from 'next/navigation';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { replayMoves } from '@blindfold-chess/features/chess-core';
 import { computeGameStats } from '@blindfold-chess/features/game-record';
-import type { AlgebraicNotation, FinalGameOutcome, Side } from '@blindfold-chess/types';
+import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 import { FaArrowRight } from 'react-icons/fa';
 
 import type { AiReview } from '@/lib/ai-review/types';
-import type { EngineConfig } from '@/lib/engines';
 import type { EvaluationMark } from '@/lib/games/evaluation';
-import type {
-  GamePlaySettings,
-  MoveOperationLog,
-  PlaySettingsChangeEntry,
-} from '@/lib/games/saved-game-types';
+import type { GameReviewData } from '@/lib/games/to-review-data';
 import type { DetectedOpening } from '@/lib/openings/detect-game-opening';
 
 import { BoardViewModal } from '@/app/[locale]/(public)/games/play/_components/BoardViewModal';
@@ -68,9 +63,7 @@ import { ReviewOverviewTabs } from './ReviewOverviewTabs';
 
 export type { ReplaySocial } from '../_lib/normalize-replay-social';
 
-type Props = {
-  moves: string[];
-  startingFen: string | null;
+type Props = Omit<GameReviewData, 'setupPlies'> & {
   /**
    * Seeded setup-prefix length ({@link Game.setupPlies}): leading moves that
    * were pre-played at setup (opening line / pasted PGN), so they have no
@@ -78,22 +71,8 @@ type Props = {
    * drives the Summary's starting-position board. Null/absent = no prefix.
    */
   setupPlies?: number | null;
-  playerColor: Side;
-  /**
-   * How the game ended, from `playerColor`'s point of view. Drives the
-   * end-of-game badge on the losing king (see `resolveTerminationMark`); the
-   * first-person / neutral wording of the result itself is the caller's job
-   * (`statsHeader`).
-   */
-  result: FinalGameOutcome;
   /** Opening detected from the moves (server-side); shown above the stats block. */
   detectedOpening: DetectedOpening | null;
-  engineConfig: EngineConfig;
-  operationLogs: MoveOperationLog[] | null;
-  /** Start-of-game blindfold settings snapshot; null for legacy/plain games. */
-  playSettings: GamePlaySettings | null;
-  /** Mid-game settings edits, folded over `playSettings` per displayed position. */
-  playSettingsLog: PlaySettingsChangeEntry[] | null;
   locale: Locale;
   /** Side at the bottom of the board, from the `?color=white|black` URL param. */
   orientation?: Side;

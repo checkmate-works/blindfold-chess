@@ -8,6 +8,8 @@ import type { CreatePositionEntryResult } from '@/lib/positions/user-position-mu
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
 
+import type { DraftConflictResult } from '../_lib/draft-conflict-result';
+
 /**
  * Server Action: publish the member's draft `id` as a new puzzle or
  * position-memory entry, from the content stored on the server at
@@ -25,10 +27,7 @@ export async function publishPositionDraft(input: {
   id: string;
   kind: PositionDraftKind;
   baseRevision: number;
-}): Promise<
-  | CreatePositionEntryResult
-  | { error: 'draftConflict'; currentRevision: number; currentUpdatedAt: string }
-> {
+}): Promise<CreatePositionEntryResult | DraftConflictResult> {
   try {
     const rateLimit =
       input?.kind === 'puzzle' ? RATE_LIMITS.createPuzzle : RATE_LIMITS.createPosition;

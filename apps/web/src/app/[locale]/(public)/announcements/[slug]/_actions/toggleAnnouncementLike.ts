@@ -4,6 +4,7 @@ import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
 
 import type { ActionResult } from '@/lib/action-types';
 import { ANNOUNCEMENT_LIKE_TARGET, toggleAnnouncementLike } from '@/lib/db/announcement-likes';
+import type { LikeState } from '@/lib/db/like-actions';
 import { resolveLikeActor } from '@/lib/likes/like-actor';
 import { handleServerActionError } from '@/lib/server-action-error';
 import { logActivityEvent } from '@/lib/users/activity-log';
@@ -31,7 +32,7 @@ import { getPublishedAnnouncement } from '@/app/[locale]/(public)/announcements/
 export async function toggleAnnouncementLikeAction(
   slug: string,
   locale: string
-): Promise<ActionResult<{ liked: boolean; likeCount: number }>> {
+): Promise<ActionResult<LikeState>> {
   try {
     assertSupportedLocale(locale);
 
