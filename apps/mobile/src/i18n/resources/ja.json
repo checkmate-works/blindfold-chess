@@ -109,6 +109,11 @@
     "empty": "通知はまだありません。",
     "loadFailed": "通知を読み込めませんでした。下に引っ張って再読み込みしてください。",
     "markAllRead": "すべて既読にする",
+    "tabs": {
+      "personal": "あなた宛て",
+      "announcements": "お知らせ"
+    },
+    "tabUnread": "{{label}}（未読あり）",
     "member": {
       "follow": "{{name}} があなたをフォローしました",
       "joinLike": "{{name}} があなたの参加のお知らせにいいねしました",
