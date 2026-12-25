@@ -109,6 +109,11 @@
     "empty": "No notifications yet.",
     "loadFailed": "Could not load notifications. Pull to retry.",
     "markAllRead": "Mark all as read",
+    "tabs": {
+      "personal": "Activity",
+      "announcements": "Announcements"
+    },
+    "tabUnread": "{{label}}, unread",
     "member": {
       "follow": "{{name}} started following you",
       "joinLike": "{{name}} liked your arrival announcement",

@@ -678,9 +678,15 @@ is filtered, and reports alone do not count as filtering.
   budget has not reached yet is left out), the flair only when it is in the
   allow-list. The member's own profile is sent as stored. The bio is drawn
   as plain text, with no links.
-- **Which notifications reach the app:** the same members
-  (`GET /api/mobile/v1/notifications?kinds=announcement,member,game`), and of
-  another member's doings only those the app has a screen for: a follow and
+- **Which notifications reach the app:** the same members are sent them,
+  for a screen with two tabs that asks for each on its own: the operators'
+  announcements (`GET /api/mobile/v1/notifications?kinds=announcement`,
+  which only mark what is unread in the public list of announcements) and
+  what is addressed to the player (`?kinds=member,game,topic,chunk`), the
+  only one that shows other members. Signed-out players have the bell too,
+  but it opens the public announcements alone: no other member appears
+  there, and the app does not call this endpoint. Of
+  another member's doings only those the app has a screen for are sent: a follow and
   a like on the player's arrival card (they open the member's profile), a
   like on their leaderboard rank-update card (opens the board), a like on
   or a reply to their comment under a public announcement (opens the

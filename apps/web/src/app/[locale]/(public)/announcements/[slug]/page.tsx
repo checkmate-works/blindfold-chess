@@ -27,6 +27,7 @@ import { withReturnPath } from '@/lib/auth-return-path';
 import { getCurrentReturnTarget } from '@/lib/current-return-target';
 import { getAnnouncementLikeMeta } from '@/lib/db/announcement-likes';
 import { formatLocalDate } from '@/lib/i18n/format-date';
+import { hasUnreadAnnouncement } from '@/lib/notifications/announcement-read';
 import { toMetaDescription } from '@/lib/seo/meta-description';
 
 import { PageLayout } from '@/app/[locale]/_components';
@@ -38,6 +39,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { getPublishedAnnouncement } from '../_lib/queries';
 import { AnnouncementCommentsSection } from './_components/AnnouncementCommentsSection';
 import { AnnouncementLikeButton } from './_components/AnnouncementLikeButton';
+import { MarkAnnouncementRead } from './_components/MarkAnnouncementRead';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,7 +142,10 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
     }
   }
 
-  const likeMeta = await getAnnouncementLikeMeta(announcement.slug, user?.id);
+  const [likeMeta, isUnread] = await Promise.all([
+    getAnnouncementLikeMeta(announcement.slug, user?.id),
+    user ? hasUnreadAnnouncement(user.id, announcement.slug) : false,
+  ]);
 
   const publishedDate = announcement.publishedAt
     ? formatLocalDate(new Date(announcement.publishedAt), locale, 'long')
@@ -155,6 +160,7 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
         { label: announcement.title },
       ]}
     >
+      {isUnread && <MarkAnnouncementRead slug={announcement.slug} />}
       <ProseArticle className="break-words">
         <LazyMarkdownRenderer content={announcement.content} skipFirstH1={true} />
       </ProseArticle>

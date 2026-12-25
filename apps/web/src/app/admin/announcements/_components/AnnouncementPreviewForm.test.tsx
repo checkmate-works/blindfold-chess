@@ -19,6 +19,10 @@ vi.mock('../_actions/updateAnnouncement', () => ({
 
 const testId = 'ann-00000000-0000-0000-0000-000000000001';
 
+const SEND_LABEL = "Show as unread in members' notifications";
+const SEND_HINT = 'Every current member gets an unread mark.';
+const ALREADY_SENT = 'Already shown as unread to members';
+
 const defaultLabels = {
   status: 'Status',
   visibility: 'Visibility',
@@ -34,8 +38,9 @@ const defaultLabels = {
   showAsBanner: 'Show as top banner',
   showAsBannerHint:
     'Displays this announcement in the site-wide top banner for a few days after publishing.',
-  sendNotification: 'Send notification to users',
-  notificationAlreadySent: 'Notification already sent',
+  sendNotification: SEND_LABEL,
+  sendNotificationHint: SEND_HINT,
+  notificationAlreadySent: ALREADY_SENT,
 };
 
 const defaultValues = {
@@ -44,6 +49,12 @@ const defaultValues = {
   showAsBanner: false,
   pinnedAt: '',
   publishedAt: '',
+};
+
+const publishedValues = {
+  ...defaultValues,
+  status: 'published',
+  publishedAt: '2024-06-15T14:00',
 };
 
 const announcementData = {
@@ -230,7 +241,8 @@ describe('AnnouncementPreviewForm', () => {
       pinnedAt: null,
       // Auto-filled with current datetime when status flips to Published.
       publishedAt: expect.any(String),
-      sendNotification: false,
+      // On by default when the save publishes for the first time.
+      sendNotification: true,
     });
   });
 
@@ -315,24 +327,63 @@ describe('AnnouncementPreviewForm', () => {
       />
     );
 
-    expect(screen.queryByText('Send notification to users')).not.toBeInTheDocument();
+    expect(screen.queryByText(SEND_LABEL)).not.toBeInTheDocument();
   });
 
-  it('should not show notification checkbox when announcement is already published', () => {
+  it('should offer the checkbox unchecked on a published announcement that was never sent, and not send when it is left alone', async () => {
+    mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
+
     render(
       <AnnouncementPreviewForm
         id={testId}
         announcementData={announcementData}
-        defaultValues={{ ...defaultValues, status: 'published', publishedAt: '2024-06-15T14:00' }}
+        defaultValues={publishedValues}
         notificationSent={false}
         labels={defaultLabels}
       />
     );
 
-    expect(screen.queryByText('Send notification to users')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(SEND_LABEL)).not.toBeChecked();
+    expect(screen.getByText(SEND_HINT)).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+
+    expect(mockUpdateAnnouncement).toHaveBeenCalledWith(
+      testId,
+      expect.objectContaining({ status: 'published', sendNotification: false })
+    );
   });
 
-  it('should show notification checkbox when switching from draft to published', () => {
+  it('should send for a published announcement when the checkbox is turned on', async () => {
+    mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
+
+    render(
+      <AnnouncementPreviewForm
+        id={testId}
+        announcementData={announcementData}
+        defaultValues={publishedValues}
+        notificationSent={false}
+        labels={defaultLabels}
+      />
+    );
+
+    expect(screen.getByLabelText(SEND_LABEL)).not.toBeChecked();
+    fireEvent.click(screen.getByLabelText(SEND_LABEL));
+    expect(screen.getByLabelText(SEND_LABEL)).toBeChecked();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+
+    expect(mockUpdateAnnouncement).toHaveBeenCalledWith(
+      testId,
+      expect.objectContaining({ status: 'published', sendNotification: true })
+    );
+  });
+
+  it('should show the checkbox checked, with its hint, when switching from draft to published', () => {
     render(
       <AnnouncementPreviewForm
         id={testId}
@@ -345,11 +396,12 @@ describe('AnnouncementPreviewForm', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
 
-    expect(screen.getByText('Send notification to users')).toBeInTheDocument();
-    expect(screen.getByLabelText('Send notification to users')).not.toBeChecked();
+    expect(screen.getByText(SEND_LABEL)).toBeInTheDocument();
+    expect(screen.getByLabelText(SEND_LABEL)).toBeChecked();
+    expect(screen.getByText(SEND_HINT)).toBeInTheDocument();
   });
 
-  it('should show "Notification already sent" when notification was already sent', () => {
+  it('should show a note instead of the checkbox when it was already sent', () => {
     render(
       <AnnouncementPreviewForm
         id={testId}
@@ -362,11 +414,11 @@ describe('AnnouncementPreviewForm', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
 
-    expect(screen.getByText('Notification already sent')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Send notification to users')).not.toBeInTheDocument();
+    expect(screen.getByText(ALREADY_SENT)).toBeInTheDocument();
+    expect(screen.queryByLabelText(SEND_LABEL)).not.toBeInTheDocument();
   });
 
-  it('should send sendNotification=true when checkbox is checked', async () => {
+  it('should send on the first publish when the checkbox is left as it is', async () => {
     mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
 
     render(
@@ -380,7 +432,7 @@ describe('AnnouncementPreviewForm', () => {
     );
 
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
-    fireEvent.click(screen.getByLabelText('Send notification to users'));
+    expect(screen.getByLabelText(SEND_LABEL)).toBeChecked();
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -397,7 +449,7 @@ describe('AnnouncementPreviewForm', () => {
     });
   });
 
-  it('should send sendNotification=false when checkbox is not checked on publish', async () => {
+  it('should not send on the first publish when the checkbox is turned off', async () => {
     mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
 
     render(
@@ -411,6 +463,8 @@ describe('AnnouncementPreviewForm', () => {
     );
 
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
+    fireEvent.click(screen.getByLabelText(SEND_LABEL));
+    expect(screen.getByLabelText(SEND_LABEL)).not.toBeChecked();
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -469,13 +523,13 @@ describe('AnnouncementPreviewForm', () => {
     );
 
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
-    expect(screen.getByText('Send notification to users')).toBeInTheDocument();
+    expect(screen.getByText(SEND_LABEL)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Draft' }));
-    expect(screen.queryByText('Send notification to users')).not.toBeInTheDocument();
+    expect(screen.queryByText(SEND_LABEL)).not.toBeInTheDocument();
   });
 
-  it('should send sendNotification=false when checkbox is checked then unchecked before submit', async () => {
+  it('should send when the checkbox is turned off and on again before saving', async () => {
     mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
 
     render(
@@ -489,30 +543,23 @@ describe('AnnouncementPreviewForm', () => {
     );
 
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
-    fireEvent.click(screen.getByLabelText('Send notification to users'));
-    expect(screen.getByLabelText('Send notification to users')).toBeChecked();
+    fireEvent.click(screen.getByLabelText(SEND_LABEL));
+    expect(screen.getByLabelText(SEND_LABEL)).not.toBeChecked();
 
-    fireEvent.click(screen.getByLabelText('Send notification to users'));
-    expect(screen.getByLabelText('Send notification to users')).not.toBeChecked();
+    fireEvent.click(screen.getByLabelText(SEND_LABEL));
+    expect(screen.getByLabelText(SEND_LABEL)).toBeChecked();
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     });
 
-    expect(mockUpdateAnnouncement).toHaveBeenCalledWith(testId, {
-      ...announcementData,
-      status: 'published',
-      visibility: 'public',
-      showAsBanner: false,
-      pinnedAt: null,
-      publishedAt: expect.any(String),
-      sendNotification: false,
-    });
+    expect(mockUpdateAnnouncement).toHaveBeenCalledWith(
+      testId,
+      expect.objectContaining({ status: 'published', sendNotification: true })
+    );
   });
 
-  it('should reset sendNotification when toggling status draft->published->draft->published', async () => {
-    mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
-
+  it('should keep the checkbox as the admin left it when the status goes back to draft and to published again', () => {
     render(
       <AnnouncementPreviewForm
         id={testId}
@@ -523,36 +570,42 @@ describe('AnnouncementPreviewForm', () => {
       />
     );
 
-    // Switch to published and check the notification checkbox
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
-    fireEvent.click(screen.getByLabelText('Send notification to users'));
-    expect(screen.getByLabelText('Send notification to users')).toBeChecked();
+    fireEvent.click(screen.getByLabelText(SEND_LABEL));
+    expect(screen.getByLabelText(SEND_LABEL)).not.toBeChecked();
 
-    // Switch back to draft (checkbox disappears)
     fireEvent.click(screen.getByRole('radio', { name: 'Draft' }));
-    expect(screen.queryByLabelText('Send notification to users')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(SEND_LABEL)).not.toBeInTheDocument();
 
-    // Switch back to published - checkbox should be unchecked (state preserved but UI hidden/shown)
     fireEvent.click(screen.getByRole('radio', { name: 'Published' }));
-    // The checkbox reappears; sendNotification state is preserved
-    expect(screen.getByLabelText('Send notification to users')).toBeInTheDocument();
+    expect(screen.getByLabelText(SEND_LABEL)).not.toBeChecked();
   });
 
-  it('should not show notification checkbox when defaultValues.status is published (already published)', () => {
+  it('should show the note and not send when a published announcement was already sent', async () => {
+    mockUpdateAnnouncement.mockResolvedValue({ success: true, id: testId });
+
     render(
       <AnnouncementPreviewForm
         id={testId}
         announcementData={announcementData}
-        defaultValues={{ ...defaultValues, status: 'published', publishedAt: '2024-06-15T14:00' }}
+        defaultValues={publishedValues}
         notificationSent={true}
         labels={defaultLabels}
       />
     );
 
-    // Already published -> published is not an initial publish, no checkbox
-    expect(screen.queryByLabelText('Send notification to users')).not.toBeInTheDocument();
-    expect(screen.queryByText('Send notification to users')).not.toBeInTheDocument();
-    expect(screen.queryByText('Notification already sent')).not.toBeInTheDocument();
+    expect(screen.getByText(ALREADY_SENT)).toBeInTheDocument();
+    expect(screen.queryByLabelText(SEND_LABEL)).not.toBeInTheDocument();
+    expect(screen.queryByText(SEND_HINT)).not.toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+
+    expect(mockUpdateAnnouncement).toHaveBeenCalledWith(
+      testId,
+      expect.objectContaining({ status: 'published', sendNotification: false })
+    );
   });
 
   // --- Auto-fill publishedAt when status flips to Published ---
