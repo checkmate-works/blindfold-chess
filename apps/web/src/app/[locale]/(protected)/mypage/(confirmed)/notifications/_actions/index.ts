@@ -8,7 +8,8 @@ import { isMutableNotificationType } from '@/lib/notifications/mutable-types';
 import { setNotificationTypeMuted } from '@/lib/notifications/mutes';
 
 import { getUnreadCount as getUnreadCountQuery, inNotificationTab } from '../_lib/queries';
-import { type NotificationTab, isNotificationTab } from '../_lib/tabs';
+import type { NotificationTab } from '../_lib/tabs';
+import { isNotificationTab } from '../_lib/tabs';
 
 export async function getUnreadCount(): Promise<number> {
   const user = await getOptionalUser();
