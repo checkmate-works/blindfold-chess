@@ -54,7 +54,6 @@ vi.mock('@/lib/db', async () => {
       article.origin === 'member' &&
       article.status === 'published' &&
       article.publishedAt !== null &&
-      article.publishedAt.getTime() <= Date.now() &&
       article.authorId !== null,
   });
   return { ...(await actualDbSchema()), db: fake.queue.db };

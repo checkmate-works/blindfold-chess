@@ -430,19 +430,27 @@ operator featured them).
 Each kind of content it shows has a check when it is written and an action
 for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
-is filtered, and reports alone do not count as filtering.
+is filtered, and reports alone do not count as filtering. The table's last
+three rows (chunks, chunk edit requests, member articles) are the other way
+round: the text check judges them already, and the app does not show them
+yet. They are listed so that a screen which adds one of them to the app
+starts from a kind that is filtered, and so that the sentence above about
+six places is changed by whoever adds that screen, not before.
 
-| Kind                                 | Check when written                                                                                                                                                                                                                                                                                                                                                                                          | After a report                       |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Username                             | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                           | Ban                                  |
-| Display name                         | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                | Reset profile                        |
-| Avatar                               | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                     | Reset profile                        |
-| Announcement comment text            | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                  | Remove content                       |
-| Published game title and description | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check") | Remove content (takes the game down) |
-| Game comment text                    | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                  | Remove content                       |
-| Bio                                  | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                   | Reset profile                        |
-| Flair                                | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                 | Reset profile                        |
-| External account names               | None                                                                                                                                                                                                                                                                                                                                                                                                        | Not shown in the app                 |
+| Kind                                                              | Check when written                                                                                                                                                                                                                                                                                                                                                                                               | After a report                                          |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Username                                                          | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                                | Ban                                                     |
+| Display name                                                      | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                     | Reset profile                                           |
+| Avatar                                                            | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                          | Reset profile                                           |
+| Announcement comment text                                         | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                       | Remove content                                          |
+| Published game title and description                              | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check")      | Remove content (takes the game down)                    |
+| Game comment text                                                 | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                       | Remove content                                          |
+| Bio                                                               | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                        | Reset profile                                           |
+| Flair                                                             | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                      | Reset profile                                           |
+| External account names                                            | None                                                                                                                                                                                                                                                                                                                                                                                                             | Not shown in the app                                    |
+| Chunk title and description (not shown in the app yet)            | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). An app screen that shows chunks must show only one whose current text passed                                        | Remove content                                          |
+| Chunk edit request text (not shown in the app yet)                | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). An app screen that shows requests must show only one whose text passed                                                                                        | A request cannot be reported or removed: ban its author |
+| Member article title, excerpt and body (not shown in the app yet) | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). An app screen that shows member articles must show only one whose current text passed. Articles written by the operator are not judged | Remove content (takes the article down)                 |
 
 - **Where members report and block:** beside the name on a member's profile,
   ⋯ opens Report (`POST /api/mobile/v1/reports`, target type `user`) and
@@ -601,7 +609,17 @@ and the database without calling AWS: whether each runs against AWS or its
 stub, which required variables are set (presence only), how many current
 avatars and posts passed, were flagged or wait for a verdict, the posts
 backing off after a failure, how long the oldest waiting item has waited,
-and today's usage against each daily cap. An oldest-waiting age that keeps
+and today's usage against each daily cap. Under the posts, the same five
+numbers (passed, flagged, waiting, backing off, oldest in queue) are shown
+for chunks, for chunk edit requests and for member articles, and passed,
+flagged and waiting for bios; published games and game comments are not
+counted on this page.
+
+The text check's cron takes its queues in a fixed order, so that a day whose
+budget runs out leaves the later ones waiting: posts, published games, game
+comments, chunks, chunk edit requests, member articles, bios. Every queue
+gives 25 texts a run except member articles, which give 5: one article can
+be three calls and about 51 units (see "The daily budget"). An oldest-waiting age that keeps
 growing while usage is under its cap means the cron is not getting through:
 the Sentry warnings below say why. The overview (`/admin/moderation`) repeats the
 configuration and the oldest-waiting age of both checks. What to do about
@@ -610,7 +628,8 @@ what they flagged is a separate page, the next section.
 ### Deciding what the checks flagged
 
 `/admin/flagged-content` (Flagged content in the admin sidebar) lists what is
-flagged now, one tab per kind: avatars, bios, posts, games and game comments.
+flagged now, one tab per kind: avatars, bios, posts, games, game comments,
+chunks, chunk edit requests and member articles.
 Each row shows the content itself, what it was flagged for, its author and
 its public page. The "Flagged ..." rows on `/admin/moderation`, the flagged numbers on
 `/admin/content-checks` and the notifications about flagged content all lead
@@ -618,19 +637,28 @@ to its tabs. None of this is a report: it has no deadline, and flagged
 content stays on the web and out of the app until someone decides.
 
 Read the content and what it was flagged for, then use one of the two
-buttons. Both require a reason, which goes to the audit log.
+buttons (a chunk edit request has only Allow). Both require a reason, which
+goes to the audit log.
 
-| Button                               | When                | What it does                                                                                                                                                       |
-| ------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Remove (posts, games, game comments) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game` or `delete_game_comment`                              |
-| Reset profile (avatars, bios)        | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                 |
-| Allow                                | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app shows it. Logged as `allow_flagged_content`, with the content and what it was flagged for |
+| Button                                       | When                | What it does                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remove (posts, games, game comments, chunks) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game`, `delete_game_comment` or `delete_chunk`                                                                                                |
+| Take down (member articles)                  | It breaks the rules | Hides the article from everyone but its author, who can no longer edit or publish it and can still delete it, as Remove content on a report of it does. Logged as `remove_article`                                                                   |
+| Reset profile (avatars, bios)                | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                                                                                                   |
+| Allow                                        | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app may show it. Logged as `allow_flagged_content`, with the content and what it was flagged for (of a long article, its first 5,000 characters and the hash of the whole text) |
 
 - **Any admin can allow, and the decision is about the content as shown.** If
   the author changed it after the page was loaded, Allow answers with an error
   and writes nothing: reload and read it again. An allowed text or avatar that
   is changed later is checked again like any other.
 - **To ban the author**, follow the author's name to the user page.
+- **A chunk edit request has no Remove.** Nothing removes a request today,
+  for a moderator or anyone else: its proposer can withdraw it and the
+  chunk's owner can reject it, and either way it stays in the list on the
+  draft chunk's page with its text. For a request that breaks the rules, ban
+  its author from the user page, and delete the chunk only when the chunk
+  itself is the problem. The request stays on the Chunk edit requests tab
+  until the chunk is published or deleted, which ends its being shown.
 - **Removing here closes no report.** When the same content was also
   reported, close the report at `/admin/reports` with Mark handled.
 
@@ -658,7 +686,19 @@ UPDATE public.topic_posts SET content_check_verdict = NULL, content_check_hash =
 UPDATE public.games SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Game comment
 UPDATE public.game_comments SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Chunk
+UPDATE public.chunks SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Chunk edit request
+UPDATE public.chunk_edit_requests SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Member article (judging it again can cost up to about 51 units)
+UPDATE public.articles SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND origin = 'member' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 ```
+
+Chunks, chunk edit requests and member articles have stored their reasons
+from their first verdict, so for them "Not recorded" does not occur and the
+last three statements match nothing; they are here for the day one of these
+verdicts has to be given again for another cause, with the last condition
+(`content_check_categories IS NULL`) left off.
 
 The hash (for an avatar, the URL) is what puts the row back in the cron's
 queue: with only the verdict emptied it would never be judged again. The
@@ -873,6 +913,84 @@ not. The same list as rows:
 SELECT c.id, c.game_id, c.author_id, c.created_at, c.body, c.content_check_categories FROM public.game_comments c JOIN public.games g ON g.id = c.game_id WHERE c.deleted_at IS NULL AND g.deleted_at IS NULL AND g.status = 'public' AND c.content_check_verdict = 'flagged' AND c.content_check_hash = encode(sha256(convert_to(c.body, 'UTF8')), 'hex') ORDER BY c.created_at DESC LIMIT 20;
 ```
 
+**Chunks** are judged right after they are written: creating a chunk,
+editing it, and accepting an edit request into it each answer first and then
+judge that chunk in the request's after-response work (`checkChunkTextNow`
+in `check-unchecked-chunk-texts.ts`), and the same cron picks up whatever
+that work could not judge, after the game comments, 25 a run, oldest chunk
+first. A chunk's text is its title, a newline and its description, judged as
+one. Every chunk that is not deleted and whose author has an account is
+judged, drafts included, because the web lists a draft like a published
+chunk. The verdict is bound to the text as a post's is
+(`chunks.content_check_hash`, `content_check_verdict`,
+`content_check_failed_at`, with the same six-hour back-off), so an edit of
+the title or description makes the chunk unchecked again; an edit that
+changes neither costs nothing, and recording a verdict does not change
+`updated_at`. A flagged chunk stays on the web; each one puts "Chunk flagged
+by the text check" in the admin inbox (the count only), and the Sentry
+warnings are `chunk-text-check-flagged` and `chunk-text-check-cron-failed`,
+counts only. Decide each on the Chunks tab of `/admin/flagged-content`. The
+same list as rows:
+
+```sql
+SELECT id, user_id, created_at, title, description, content_check_categories FROM public.chunks WHERE deleted_at IS NULL AND user_id IS NOT NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(title || E'\n' || coalesce(description, ''), 'UTF8')), 'hex') ORDER BY created_at DESC LIMIT 20;
+```
+
+**Chunk edit requests** are judged right after they are submitted
+(`checkChunkEditRequestTextNow` in
+`check-unchecked-chunk-edit-request-texts.ts`), and otherwise by the same
+cron after the chunks, 25 a run, oldest request first. A request's text is
+its proposed title, proposed description and comment, each on a line of its
+own (an empty line for one that was not given), judged as one. The requests
+judged are those the web shows: every request on a chunk that is not deleted
+and still a draft, whatever became of the request (a rejected, accepted or
+withdrawn one stays in the list on the chunk's page), whose proposer has an
+account. Once the chunk is published its requests are no longer shown and no
+longer judged. The verdict is bound to the text in the same way
+(`chunk_edit_requests.content_check_hash` and the other three columns). An
+accepted request's verdict does not carry over to the chunk: the chunk's own
+text is judged again. A flagged request stays on the web; each one puts
+"Chunk edit request flagged by the text check" in the admin inbox, and the
+Sentry warnings are `chunk-edit-request-text-check-flagged` and
+`chunk-edit-request-text-check-cron-failed`, counts only. On the Chunk edit
+requests tab of `/admin/flagged-content` a request can only be allowed (see
+"Deciding what the checks flagged"). The same list as rows:
+
+```sql
+SELECT r.id, r.chunk_id, r.proposer_id, r.status, r.created_at, r.proposed_title, r.proposed_description, r.comment, r.content_check_categories FROM public.chunk_edit_requests r JOIN public.chunks c ON c.id = r.chunk_id WHERE c.deleted_at IS NULL AND c.status = 'draft' AND r.proposer_id IS NOT NULL AND r.content_check_verdict = 'flagged' AND r.content_check_hash = encode(sha256(convert_to(coalesce(r.proposed_title, '') || E'\n' || coalesce(r.proposed_description, '') || E'\n' || coalesce(r.comment, ''), 'UTF8')), 'hex') ORDER BY r.created_at DESC LIMIT 20;
+```
+
+**Member articles** are judged right after they are published, and after
+each save while they are published (`checkArticleTextNow` in
+`check-unchecked-article-texts.ts`), and otherwise by the same cron after the
+edit requests and before the bios, 5 a run, oldest article first. Only
+published articles written by members (`origin = 'member'`) whose author has
+an account are judged: a draft costs nothing until it is published, and the
+operator's own articles are never judged. An article's text is its title,
+its excerpt and the plain text of its body, each starting on a new line,
+judged as one, up to about 50,300 characters. The service takes a limited
+amount of text per call (by default as little as 25 text units, 25,000
+characters, in some AWS regions), so a text longer than 25,000 characters is
+cut at paragraph or line breaks into pieces of at most that length, two or
+three for a long article, and judged piece by piece (`checkLongText`). The
+units of all pieces are reserved from the daily budget before the first
+call, so an article is never left half judged for want of budget; the first
+flagged piece decides and the rest are not sent. One verdict is recorded for
+the whole article, bound to the hash of its whole text
+(`articles.content_check_hash` and the other three columns), so an edit
+anywhere makes all of it unchecked. Recording a verdict does not change
+`updated_at`, the "last modified" date the article's page gives. A flagged
+article stays published; each one puts "Member article flagged by the text
+check" in the admin inbox, and the Sentry warnings are
+`article-text-check-flagged` and `article-text-check-cron-failed`, counts
+only. Decide each on the Member articles tab of `/admin/flagged-content`:
+Take down when it breaks the rules, Allow when it does not. The same list as
+rows:
+
+```sql
+SELECT id, slug, author_id, published_at, title, content_check_categories FROM public.articles WHERE origin = 'member' AND status = 'published' AND published_at IS NOT NULL AND author_id IS NOT NULL AND content_check_verdict = 'flagged' AND content_check_hash = encode(sha256(convert_to(title || E'\n' || coalesce(excerpt, '') || E'\n' || content, 'UTF8')), 'hex') ORDER BY published_at DESC LIMIT 20;
+```
+
 **A flagged post stays on the web.** Nothing is deleted and nothing is put in
 the report queue: the web shows the post as before, and only the app leaves
 it out. Removing what is already public is a person's decision, and a
@@ -928,6 +1046,14 @@ rules notify only for high-priority issues and a warning is not sure to reach
 anyone. The budget sends no email of its own: missing mail settings and
 failed sends are the inbox delivery's to handle (see "When the email does not
 arrive"), and the notice is in the inbox either way.
+
+A post, a comment, a game or a chunk is one unit, or a few. A member article
+is the exception: up to about 51 units each time it is published or saved
+while published, which is 0.8% of the day, so about 130 full-length article
+writes alone would use the day up. Articles are judged after everything but
+the bios and 5 a run for that reason. If the half-budget notice starts
+arriving on days with few posts, look at how many articles were written
+before anything else.
 
 On a day the limit is reached, the posts still unchecked wait for the next
 UTC day. Nobody has to do anything: posting, editing and the web are not
