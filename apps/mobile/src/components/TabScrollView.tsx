@@ -1,6 +1,11 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactElement, ReactNode, Ref } from "react";
 import { ScrollView, StyleSheet } from "react-native";
-import type { ScrollViewInstance, StyleProp, ViewStyle } from "react-native";
+import type {
+  RefreshControlProps,
+  ScrollViewInstance,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
 
 import { contentColumn, wideContentColumn } from "../layout";
 import { spacing } from "../theme";
@@ -15,6 +20,12 @@ type Props = {
    * column grows to `WIDE_CONTENT_MAX_WIDTH` (960), as `Screen`'s does.
    */
   wide?: boolean;
+  /**
+   * Pull to refresh (`usePullToRefresh`), for a tab whose content is other
+   * members' and changes while it is open (the home timeline). Left out,
+   * the tab does not pull.
+   */
+  refreshControl?: ReactElement<RefreshControlProps>;
 };
 
 /**
@@ -31,18 +42,26 @@ type Props = {
  * `contentColumn`, capped at `CONTENT_MAX_WIDTH` (640) and centred, so a
  * tab on a tablet or a wide window reads as a column. On a phone the
  * column is the full width and nothing changes.
+ *
+ * `refreshControl` goes to the scroll view as it is. It is how a tab that
+ * shows a paged list is brought up to date, as the app's other lists are;
+ * the list's older pages come from its own "Load more" row rather than from
+ * reaching the end, since a plain scroll view keeps every row mounted and an
+ * endless one would only get heavier.
  */
 export function TabScrollView({
   children,
   contentContainerStyle,
   ref,
   wide = false,
+  refreshControl,
 }: Props) {
   return (
     <ScrollView
       ref={ref}
       contentInsetAdjustmentBehavior="automatic"
       style={styles.scroll}
+      refreshControl={refreshControl}
       contentContainerStyle={[
         styles.content,
         wide ? wideContentColumn : contentColumn,
