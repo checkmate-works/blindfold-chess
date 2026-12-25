@@ -26,6 +26,8 @@ export type KpiBreakdown = {
   /** Unique within its metric. */
   key: string;
   title: string;
+  /** A sentence above the rows giving the figure they lead to, e.g. a share of the total. */
+  summary?: string;
   /** What the rows do not say themselves, e.g. that they overlap. */
   note?: string;
   rows: KpiBreakdownRow[];
@@ -283,18 +285,22 @@ export function KpiOverview({ metrics, labels }: Props) {
 
       {selected.detail}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:auto-cols-fr xl:grid-flow-col">
-        {selected.breakdowns.map((breakdown) => {
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        {selected.breakdowns.map((breakdown, i) => {
+          // Three abreast would leave the rows no room for their bars, so an
+          // odd one out takes a full row, and the first is the one that does.
+          const fullRow = i === 0 && selected.breakdowns.length % 2 === 1;
           const titleId = `kpi-breakdown-${breakdown.key}`;
           return (
             <section
               key={breakdown.key}
               aria-labelledby={titleId}
-              className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5"
+              className={`min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5 ${fullRow ? 'xl:col-span-2' : ''}`}
             >
               <h2 id={titleId} className="mb-4 text-base font-semibold">
                 {breakdown.title}
               </h2>
+              {breakdown.summary && <p className="mb-4 text-sm">{breakdown.summary}</p>}
               <KpiBreakdownList
                 rows={breakdown.rows}
                 noComparisonLabel={labels.noComparison}
