@@ -12,6 +12,7 @@ import {
   getMobileMemberArticle,
   listMobileMemberArticlesByAuthor,
 } from './member-articles';
+import { getMobileOwnArticle, listMobileOwnArticles } from './own-articles';
 
 // Runs only through `pnpm --filter web test:db`, against isolated tables in
 // the local Supabase. The articles table is copied from `public` and given
@@ -22,6 +23,10 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/lib/moderation/block', () => ({
   getBlockedUserIds: async () => state.blockedIds,
 }));
+// The reads of the member's own articles share this suite's tables; the
+// writes they sit beside are the web's cores, which have their own tests.
+vi.mock('@/lib/articles/member-article-mutations', () => ({}));
+vi.mock('@/lib/articles/access', () => ({ canWriteMemberArticles: () => true }));
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual('@/lib/db/schema')),
   ...(await vi.importActual('@/lib/db/profile-select')),
@@ -291,6 +296,57 @@ describe('mobile member articles in PostgreSQL', () => {
       articles: [],
       page: 3,
       hasMore: false,
+    });
+  });
+
+  describe("the member's own articles", () => {
+    it("lists every status of theirs, most recently changed first, and nobody else's", async () => {
+      const published = await article(viewer);
+      const unchecked = await article(viewer, { checked: false });
+      const draft = await article(viewer, { status: 'draft', published: false, checked: false });
+      const removed = await article(viewer, { status: 'removed', checked: false });
+      await article(author);
+      await article(null, { origin: 'editorial' });
+      const order = [published, unchecked, draft, removed];
+      for (const [index, row] of order.entries()) {
+        await client`UPDATE articles SET updated_at = ${new Date(Date.UTC(2026, 10, 2, 0, index)).toISOString()} WHERE id = ${row.id}`;
+      }
+
+      const own = await listMobileOwnArticles(viewer);
+
+      expect(own.canWrite).toBe(true);
+      expect(own.articles.map((a) => [a.id, a.status, a.checked])).toEqual([
+        [removed.id, 'removed', false],
+        [draft.id, 'draft', false],
+        [unchecked.id, 'published', false],
+        [published.id, 'published', true],
+      ]);
+      expect(own.articles[1].publishedAt).toBeNull();
+    });
+
+    it('hands out for editing only an article the member wrote', async () => {
+      const mine = await article(viewer, { status: 'draft', published: false, checked: false });
+      const theirs = await article(author);
+
+      expect(await getMobileOwnArticle(viewer, mine.id)).toEqual(
+        expect.objectContaining({ id: mine.id, status: 'draft' })
+      );
+      expect(await getMobileOwnArticle(viewer, theirs.id)).toBeNull();
+      expect(await getMobileOwnArticle(viewer, 'not-an-id')).toBeNull();
+    });
+
+    it('offers no editor for a body with an image, and one for a body the app can write', async () => {
+      const withImage = await article(viewer);
+      const plain = await article(viewer);
+      await client`UPDATE articles SET content_json = ${JSON.stringify({
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }],
+      })}::jsonb WHERE id = ${plain.id}`;
+
+      expect((await getMobileOwnArticle(viewer, withImage.id))?.blocks).toBeNull();
+      expect((await getMobileOwnArticle(viewer, plain.id))?.blocks).toEqual([
+        { type: 'paragraph', inline: [{ type: 'text', text: 'Hello' }] },
+      ]);
     });
   });
 });
