@@ -367,24 +367,25 @@ async function openingNameFor(
   return opening ? getOpeningDisplayName(nameT, opening.slug, opening.name) : null;
 }
 
-/** The page the app is sent from `rows`, read one past the page size. */
-async function toPage(
-  rows: (SummaryQueryRow & { moves: string[]; startingFen: string | null })[],
-  page: number,
+/** A list query's row with what the opening is derived from. */
+type ListQueryRow = SummaryQueryRow & { moves: string[]; startingFen: string | null };
+
+/** The summaries the app is sent from `rows`, with their openings, likes and comment counts. */
+async function toSummaries(
+  rows: readonly ListQueryRow[],
   viewerId: string,
   blockedIds: readonly string[],
   ownGames: OwnGames,
   locale: string
-): Promise<MobileSharedGamesPage> {
-  const pageRows = rows.slice(0, MOBILE_SHARED_GAMES_PER_PAGE);
-  const ids = pageRows.map((row) => row.id);
+): Promise<MobileSharedGameSummary[]> {
+  const ids = rows.map((row) => row.id);
   const [nameT, likeMeta, commentCounts] = await Promise.all([
     getTranslations({ locale, namespace: 'topics.openings.names' }),
     getLikeMetaMap(GAME_LIKE_TARGET, ids, viewerId),
     countGameComments(ids),
   ]);
   const summaries = await Promise.all(
-    pageRows.map(async (row) => {
+    rows.map(async (row) => {
       const meta = likeMeta.get(row.id);
       return toMobileSharedGameSummary(toSummaryRow(row), viewerId, blockedIds, ownGames, {
         openingName: await openingNameFor(row, nameT as (key: never) => string),
@@ -394,11 +395,23 @@ async function toPage(
       });
     })
   );
-  const extraRowRead = rows.length > MOBILE_SHARED_GAMES_PER_PAGE;
+  return summaries.filter((game): game is MobileSharedGameSummary => game !== undefined);
+}
+
+/** The page the app is sent from `rows`, read one past the page size. */
+async function toPage(
+  rows: readonly ListQueryRow[],
+  page: number,
+  viewerId: string,
+  blockedIds: readonly string[],
+  ownGames: OwnGames,
+  locale: string
+): Promise<MobileSharedGamesPage> {
+  const pageRows = rows.slice(0, MOBILE_SHARED_GAMES_PER_PAGE);
   return {
-    games: summaries.filter((game): game is MobileSharedGameSummary => game !== undefined),
+    games: await toSummaries(pageRows, viewerId, blockedIds, ownGames, locale),
     page,
-    hasMore: extraRowRead,
+    hasMore: rows.length > MOBILE_SHARED_GAMES_PER_PAGE,
   };
 }
 
@@ -452,6 +465,29 @@ export async function listMobileSharedGames(
     page: options.page,
     locale: options.locale,
   });
+}
+
+/**
+ * The games of `ids` that `viewerId` may be shown beside other members'
+ * content, by id: the shared list's rules, so the viewer's own game too only
+ * once checked. An id the viewer may not be shown is absent from the map.
+ *
+ * `blockedIds` is the caller's own read of the viewer's blocks, so that every
+ * part of the answer it builds applies the same ones.
+ */
+export async function readMobileSharedGamesByIds(
+  viewerId: string,
+  ids: readonly string[],
+  { blockedIds, locale }: { blockedIds: readonly string[]; locale: string }
+): Promise<ReadonlyMap<string, MobileSharedGameSummary>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select(summaryColumns(viewerId))
+    .from(games)
+    .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
+    .where(and(inArray(games.id, [...ids]), shownToViewerSql(viewerId, blockedIds, 'checked')));
+  const summaries = await toSummaries(rows, viewerId, blockedIds, 'checked', locale);
+  return new Map(summaries.map((game) => [game.id, game]));
 }
 
 /**

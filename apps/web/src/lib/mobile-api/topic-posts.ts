@@ -183,8 +183,11 @@ export function topicPostShownOnItsOwnSql(viewerId: string, blockedIds: readonly
   ) as SQL;
 }
 
-/** SQL: a top-level post under a square or an opening that `viewerId` may be shown. */
-function shownPostSql(viewerId: string, blockedIds: readonly string[]): SQL {
+/**
+ * SQL: a top-level post under a square or an opening that `viewerId` may be
+ * shown. Needs `profiles` left-joined as {@link topicPostShownOnItsOwnSql} does.
+ */
+export function shownPostSql(viewerId: string, blockedIds: readonly string[]): SQL {
   return and(
     inArray(topicPosts.topicType, POST_TOPIC_TYPES),
     isNull(topicPosts.parentId),
@@ -428,6 +431,28 @@ async function readPage(
     page,
     hasMore: rows.length > MOBILE_TOPIC_POSTS_PER_PAGE,
   };
+}
+
+/**
+ * The posts of `ids` that `viewerId` may be shown, by id, under the rules of
+ * every list here (the viewer's own checked or not). An id that names a
+ * reply, another kind of topic's post or a post the viewer may not be shown
+ * is absent from the map.
+ *
+ * `blockedIds` is the caller's own read of the viewer's blocks, so that every
+ * part of the answer it builds applies the same ones.
+ */
+export async function readMobileTopicPostsByIds(
+  viewerId: string,
+  ids: readonly string[],
+  { blockedIds, locale }: { blockedIds: readonly string[]; locale: string }
+): Promise<ReadonlyMap<string, MobileTopicPost>> {
+  if (ids.length === 0) return new Map();
+  const rows = await selectPosts(viewerId).where(
+    and(inArray(topicPosts.id, [...ids]), shownPostSql(viewerId, blockedIds))
+  );
+  const posts = await toMobilePosts(rows, viewerId, blockedIds, locale);
+  return new Map(posts.map((post) => [post.id, post]));
 }
 
 /** One page of the newest posts under every square and opening. */

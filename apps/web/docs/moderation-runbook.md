@@ -403,15 +403,16 @@ through reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in nine places only: the leaderboards (each
+The app shows other members in ten places only: the leaderboards (each
 challenge board, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
 position-memory problem, the comments under an announcement, the posts
 under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's
-profile, which each of the other eight opens when its member is tapped, the
-chunks with their comments and the edit requests for the viewer's own chunk, and a
+profile, which each of the other nine opens when its member is tapped, the
+chunks with their comments and the edit requests for the viewer's own chunk, a
 member's article, opened from the profile's list of them or from a link to
-it (the app's own list of articles has the operator's only). The
+it (the app's own list of articles has the operator's only), and the home
+screen's timeline of what members posted, shared and achieved. The
 leaderboards, the author line and the notifications show the same three
 kinds of content from the table below (a notification adds only what the
 member did: followed, liked, replied, commented, posted, suggested an edit, and for a chunk its title); the comments show one
@@ -451,8 +452,13 @@ passed the text check, to the chunk's author only; its sender sees their
 own, and nobody else is sent any. The profile also has a button with which the viewer follows or
 unfollows the member. It shows only the viewer's own choice: the profile
 does not say whom the member follows or who follows them, so the button adds
-no kind of content either. Everything else the app shows is
-the member's own or curated by the operator (the featured problems
+no kind of content either. The timeline adds none: a post, a published game, a
+chunk or an article is on it as on that kind's own list, under the same
+conditions, and a problem only when an operator featured it or it is the
+viewer's own, so another member's problem that is not featured is not there. A
+leaderboard rank update and an arrival ("joined") show the three kinds of the
+leaderboards alone, beside the board and the rank or nothing more. Everything
+else the app shows is the member's own or curated by the operator (the featured problems
 themselves, title and description included, are in the app because an
 operator featured them).
 Each kind of content it shows has a check when it is written and an action
@@ -492,7 +498,10 @@ is filtered, and reports alone do not count as filtering.
   `chunk`); a comment under a chunk has the ⋯ of an announcement's. On an
   edit request, the ⋯ beside its sender reports the member (target type
   `user`), since a request is not a report target, and the chunk's author
-  stops being sent that member's requests while the report is open. A leaderboard row, a featured problem's author, a row
+  stops being sent that member's requests while the report is open. On the
+  home screen's timeline, a post under a square or an opening has its ⋯ on
+  the row; every other row has none, and is reported and blocked from the page
+  of what it shows, or from the profile its member's name opens. A leaderboard row, a featured problem's author, a row
   of a list of published games and a notification have no ⋯: they show the
   member (a game's row, its title and description too), and tapping the name
   opens the profile, or the game's row its page. The blocked members are
@@ -517,6 +526,23 @@ is filtered, and reports alone do not count as filtering.
   computes; like a challenge board it lists the top 50 the web lists, keeps
   a private member's row anonymous, and leaves out the members either side
   has blocked.
+- **Who sees the home timeline in the app:** the same members
+  (`GET /api/mobile/v1/feed`; its rules are in
+  `src/lib/mobile-api/feed.ts`). An item is sent only when the member it is
+  about can be named (an account with a public profile and a username, not
+  suspended), the viewer and that member are not in a block relationship,
+  whichever of them blocked, and what it shows passes the conditions of its
+  own list: for a post, a game, a chunk and an article, that its current text
+  passed the text check and the viewer has no open report on it; for a
+  problem, that an operator featured it. Remove content, Take down and Ban therefore take the
+  item off the timeline at once, and removing a challenge result takes off the
+  rank update it earned. The viewer's own items are there as on each list:
+  their post, chunk and article at once, marked "In review", their published
+  game once the check has passed it. A member who turns off appearing on the
+  leaderboards keeps the rank updates already posted, as on the web. A rank
+  update and an arrival can be liked from the timeline
+  (`POST` / `DELETE /api/mobile/v1/feed/[id]/like`), and only while it would
+  show them.
 - **Who sees a featured problem's author in the app:** the same members
   (`GET /api/mobile/v1/puzzles/[id]/author`, `.../position-memory/[id]/author`).
   The problem's page itself is open to everyone; a signed-out player, or one
@@ -718,7 +744,7 @@ To show a new kind of content or a new screen with other members in the app,
 in this order: add a row to this table, build the check it names, and only
 then add the field to `MobileLeaderboardPlayer` (or the type of the new
 endpoint) and the screen. A new screen also needs the three things the
-leaderboards, the author line, the comments, the notifications, the published games and the profile have: closed to signed-out
+leaderboards, the author line, the comments, the notifications, the published games, the profile and the timeline have: closed to signed-out
 players, the viewer's blocks removed, and a way to Report and Block each
 member: a ⋯ on what a member wrote, so that the report names it, and
 otherwise the member's name or avatar opening their profile (or the row, the
