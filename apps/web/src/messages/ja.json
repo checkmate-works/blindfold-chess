@@ -4447,7 +4447,16 @@
       "previousPeriod": "前期間",
       "noComparison": "前期間のデータがありません",
       "ugcBySource": "UGC投稿（ソース別）",
+      "newUsersByProgress": "新規ユーザー（登録の進み具合別）",
+      "incompleteShare": "登録未完了: {share}（前期間: {previous}）",
+      "newUsersByProgressNote": "各アカウントの現在の状態で数えます。後日登録を終えた人は未完了から外れるため、直近の期間ほど高めに出ます。",
+      "signupProgressNames": {
+        "completed": "登録完了",
+        "noUsername": "ユーザー名が未設定",
+        "emailUnconfirmed": "メール未確認"
+      },
       "newUsersByPlatform": "新規ユーザー（登録プラットフォーム別）",
+      "newUsersByPlatformNote": "登録を完了したユーザーのみ。プラットフォームは完了時に記録されます。",
       "newUsersByMethod": "新規ユーザー（登録方法別）",
       "likesByTarget": "いいね（対象別）",
       "postersBySource": "アクティブ投稿者（ソース別）",
@@ -4794,6 +4803,8 @@
         "status": "Status",
         "actions": "Actions"
       },
+      "refusalsHelpLabel": "Refusals の意味",
+      "refusalsHelp": "回答が速すぎて人間の操作とは考えにくいとして、サーバーが記録を拒否したチャレンジの回数です。\n\n全メニューを通したプレイヤーごとの合計なので、同じプレイヤーの行にはすべて同じ数が出ます。この行の結果が拒否されたという意味ではありません。拒否された挑戦はスコアが記録されず、この一覧には出ません。",
       "filters": {
         "menu": "Menu",
         "allMenus": "All menus",

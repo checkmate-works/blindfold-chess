@@ -42,6 +42,7 @@ import { DateRangePicker } from './_components/DateRangePicker';
 import type { KpiBreakdownRow } from './_components/KpiBreakdownList';
 import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
 import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
+import { formatShare } from './_lib/kpi-math';
 import {
   type BucketTotals,
   type DashboardMetricKey,
@@ -50,6 +51,7 @@ import {
 } from './_lib/queries';
 import { buildProviderNames } from './users/_lib/provider-filter';
 import { buildPlatformNames } from './users/_lib/signup-platform-label';
+import type { SignupProgress } from './users/_lib/signup-progress';
 
 const searchParamsCache = createSearchParamsCache({
   from: parseAsString.withDefault(daysAgo(28)),
@@ -118,6 +120,19 @@ export default async function AdminDashboardPage({
   const { breakdowns } = overview;
   const providerNames = buildProviderNames(t);
   const platformNames = buildPlatformNames(t);
+  const progressNames: Record<SignupProgress, string> = {
+    completed: t('dashboardKpi.signupProgressNames.completed'),
+    noUsername: t('dashboardKpi.signupProgressNames.noUsername'),
+    emailUnconfirmed: t('dashboardKpi.signupProgressNames.emailUnconfirmed'),
+  };
+  // Every new user is in exactly one row, so what is not completed is incomplete.
+  const { newUsers } = overview.metrics;
+  const completed = breakdowns.signupProgress.find(({ bucket }) => bucket === 'completed');
+  const incompleteShare = formatShare(newUsers.total - (completed?.total ?? 0), newUsers.total);
+  const previousIncompleteShare = formatShare(
+    newUsers.previousTotal - (completed?.previousTotal ?? 0),
+    newUsers.previousTotal
+  );
   const sourceNames: Record<(typeof breakdowns.ugcSource)[number]['bucket'], string> = {
     topic_posts: t('dashboardKpi.sourceNames.topic_posts'),
     positions: t('dashboardKpi.sourceNames.positions'),
@@ -147,8 +162,21 @@ export default async function AdminDashboardPage({
       links: [users, userStats],
       breakdowns: [
         {
+          key: 'signup-progress',
+          title: t('dashboardKpi.newUsersByProgress'),
+          summary: t('dashboardKpi.incompleteShare', {
+            share: incompleteShare ?? '—',
+            previous: previousIncompleteShare ?? '—',
+          }),
+          note: t('dashboardKpi.newUsersByProgressNote'),
+          rows: toRows(breakdowns.signupProgress, progressNames, (progress) =>
+            progress === 'completed' ? undefined : '/admin/users?status=anonymous'
+          ).map((row) => ({ ...row, lowerIsBetter: row.key !== 'completed' })),
+        },
+        {
           key: 'signup-platform',
           title: t('dashboardKpi.newUsersByPlatform'),
+          note: t('dashboardKpi.newUsersByPlatformNote'),
           rows: toRows(
             breakdowns.signupPlatform,
             platformNames,

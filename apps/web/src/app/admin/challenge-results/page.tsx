@@ -62,6 +62,7 @@ import { AdminListSummary } from '../_components/AdminListSummary';
 import { AdminPageLayout } from '../_components/AdminPageLayout';
 import { AdminPaginationNav } from '../_components/AdminPaginationNav';
 import { AdminUserLink } from '../_components/AdminUserLink';
+import { MetricHelpButton } from '../_components/MetricHelpButton';
 import { ChallengeResultFilters } from './_components/ChallengeResultFilters';
 import { DeleteChallengeResultButton } from './_components/DeleteChallengeResultButton';
 import {
@@ -228,7 +229,14 @@ export default async function AdminChallengeResultsPage({
           t('challengeResults.columns.pace'),
           t('challengeResults.columns.source'),
           t('challengeResults.columns.meanThink'),
-          t('challengeResults.columns.refusals'),
+          <span key="refusals" className="inline-flex items-center gap-1.5">
+            {t('challengeResults.columns.refusals')}
+            <MetricHelpButton
+              title={t('challengeResults.columns.refusals')}
+              description={t('challengeResults.refusalsHelp')}
+              ariaLabel={t('challengeResults.refusalsHelpLabel')}
+            />
+          </span>,
           t('challengeResults.columns.status'),
           t('challengeResults.columns.actions'),
         ]}

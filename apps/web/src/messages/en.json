@@ -4447,7 +4447,16 @@
       "previousPeriod": "Previous period",
       "noComparison": "No data in the previous period",
       "ugcBySource": "UGC Posts by Source",
+      "newUsersByProgress": "New Users by Registration Progress",
+      "incompleteShare": "Registration incomplete: {share} (previous period: {previous})",
+      "newUsersByProgressNote": "Counts where each account stands now. People who finish later leave the incomplete rows, so recent periods read higher.",
+      "signupProgressNames": {
+        "completed": "Completed",
+        "noUsername": "Username not set",
+        "emailUnconfirmed": "Email not confirmed"
+      },
       "newUsersByPlatform": "New Users by Signup Platform",
+      "newUsersByPlatformNote": "Only users who completed registration; the platform is recorded at that step.",
       "newUsersByMethod": "New Users by Signup Method",
       "likesByTarget": "Likes by Target",
       "postersBySource": "Active Posters by Source",
@@ -4794,6 +4803,8 @@
         "status": "Status",
         "actions": "Actions"
       },
+      "refusalsHelpLabel": "What Refusals means",
+      "refusalsHelp": "How many of this player's challenge runs the server refused to record because the answers came too fast to be human.\n\nIt is the player's total across every menu, so all of their rows show the same number. It does not mean this result was refused: a refused run records no score and is not in this list.",
       "filters": {
         "menu": "Menu",
         "allMenus": "All menus",

@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * Small inline "?" info trigger for metrics in the admin KPI table.
+ * Small inline "?" info trigger for a metric or a table column in the admin.
  * Opens an {@link InfoModal} on click explaining the metric definition.
  */
 export function MetricHelpButton({ title, description, ariaLabel }: Props) {

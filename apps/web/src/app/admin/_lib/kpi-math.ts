@@ -41,6 +41,16 @@ export function formatPercentChange(change: number, locale = 'en'): string {
   return `${rounded > 0 ? '+' : '−'}${magnitude}%`;
 }
 
+/** `23.1%`: `part` of `whole`, or `null` when there is nothing to take a share of. */
+export function formatShare(part: number, whole: number, locale = 'en'): string | null {
+  if (whole === 0) return null;
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(part / whole);
+}
+
 function mean(daily: readonly DailyCount[]): number {
   if (daily.length === 0) return 0;
   return daily.reduce((sum, d) => sum + d.count, 0) / daily.length;

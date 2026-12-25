@@ -4475,7 +4475,16 @@
       "previousPeriod": "Período anterior",
       "noComparison": "Sem dados no período anterior",
       "ugcBySource": "Publicações UGC por origem",
+      "newUsersByProgress": "Novos usuários por progresso do cadastro",
+      "incompleteShare": "Cadastro incompleto: {share} (período anterior: {previous})",
+      "newUsersByProgressNote": "Conta a situação atual de cada conta. Quem termina depois sai das linhas incompletas, então períodos recentes mostram valores mais altos.",
+      "signupProgressNames": {
+        "completed": "Concluído",
+        "noUsername": "Sem nome de usuário",
+        "emailUnconfirmed": "E-mail não confirmado"
+      },
       "newUsersByPlatform": "Novos usuários por plataforma de cadastro",
+      "newUsersByPlatformNote": "Somente usuários que concluíram o cadastro; a plataforma é registrada nessa etapa.",
       "newUsersByMethod": "Novos usuários por método de cadastro",
       "likesByTarget": "Curtidas por tipo de conteúdo",
       "postersBySource": "Autores ativos por origem",
@@ -4822,6 +4831,8 @@
         "status": "Status",
         "actions": "Actions"
       },
+      "refusalsHelpLabel": "O que significa Refusals",
+      "refusalsHelp": "Quantas tentativas de desafio deste jogador o servidor se recusou a registrar porque as respostas vieram rápido demais para serem humanas.\n\nÉ o total do jogador em todos os menus, então todas as linhas dele mostram o mesmo número. Não significa que este resultado foi recusado: uma tentativa recusada não registra pontuação e não aparece nesta lista.",
       "filters": {
         "menu": "Menu",
         "allMenus": "All menus",
