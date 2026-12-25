@@ -63,10 +63,10 @@ import { viewerOpenReportSql } from './viewer-open-report';
  * from before member notifications can draw. A type added to the web later
  * stays off the app until it is added here.
  *
- * - **`announcement`**: an announcement an admin published with "send
- *   notification" on, shown only while it is still public and published: a
- *   members-only announcement has no page in the app, and one unpublished or
- *   deleted since would open onto "not found".
+ * - **`announcement`**: an announcement an admin saved with "Show as unread
+ *   in members' notifications" on, shown only while it is still public and
+ *   published: a members-only announcement has no page in the app, and one
+ *   unpublished or deleted since would open onto "not found".
  * - **`member`**: what another member did to the player, and only what the
  *   app can open: a follow and a like on the player's arrival card (both open
  *   the actor's profile), a like on their leaderboard rank-update card (opens

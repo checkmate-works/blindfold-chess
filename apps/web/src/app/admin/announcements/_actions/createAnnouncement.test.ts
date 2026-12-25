@@ -311,7 +311,7 @@ describe('createAnnouncement', () => {
       sendNotification: true,
     });
     expect(result).toEqual({ success: true, id: generatedId });
-    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith(generatedId);
+    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith('published-announcement');
     expect(mockNotifyAllUsersOfAnnouncement).not.toHaveBeenCalled();
   });
 
@@ -523,7 +523,7 @@ describe('createAnnouncement', () => {
     expect(mockNotifyAllUsersOfAnnouncement).not.toHaveBeenCalled();
   });
 
-  it('should call hasAnnouncementNotification with inserted id when sendNotification is true and published', async () => {
+  it('should call hasAnnouncementNotification with the slug when sendNotification is true and published', async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
     mockSelectFromWhere.mockReturnValue([{ role: 'admin' }]);
     mockHasAnnouncementNotification.mockResolvedValue(false);
@@ -535,7 +535,7 @@ describe('createAnnouncement', () => {
       sendNotification: true,
     });
     expect(mockHasAnnouncementNotification).toHaveBeenCalledTimes(1);
-    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith(generatedId);
+    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith(validData.slug);
     expect(mockNotifyAllUsersOfAnnouncement).toHaveBeenCalledTimes(1);
   });
 

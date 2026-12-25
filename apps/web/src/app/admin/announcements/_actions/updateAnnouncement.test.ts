@@ -314,7 +314,7 @@ describe('updateAnnouncement', () => {
       sendNotification: true,
     });
     expect(result).toEqual({ success: true, id: announcementId });
-    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith(announcementId);
+    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith('my-announcement');
     expect(mockNotifyAllUsersOfAnnouncement).not.toHaveBeenCalled();
   });
 
@@ -544,7 +544,7 @@ describe('updateAnnouncement', () => {
       sendNotification: true,
     });
     expect(result).toEqual({ success: true, id: announcementId });
-    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith(announcementId);
+    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith('already-published');
     expect(mockNotifyAllUsersOfAnnouncement).toHaveBeenCalledWith(
       announcementId,
       'already-published',
@@ -564,7 +564,7 @@ describe('updateAnnouncement', () => {
       sendNotification: true,
     });
     expect(result).toEqual({ success: true, id: announcementId });
-    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith(announcementId);
+    expect(mockHasAnnouncementNotification).toHaveBeenCalledWith('already-published');
     expect(mockNotifyAllUsersOfAnnouncement).not.toHaveBeenCalled();
   });
 
