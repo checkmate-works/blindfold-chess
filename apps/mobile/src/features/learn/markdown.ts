@@ -23,6 +23,8 @@ export type MdInline =
   | { type: "text"; text: string }
   | { type: "bold"; children: MdInline[] }
   | { type: "italic"; children: MdInline[] }
+  /** Never parsed from Markdown: only in an article body the server sent as blocks. */
+  | { type: "strike"; children: MdInline[] }
   | { type: "code"; text: string }
   | { type: "math"; text: string }
   | { type: "image"; alt: string; src: string; title?: string }
@@ -40,6 +42,15 @@ export type MdBlock =
   | { type: "code"; text: string }
   | { type: "math"; text: string }
   | { type: "image"; alt: string; src: string; href?: string }
+  /**
+   * The two below are never parsed from Markdown: only an article body the
+   * server sent as blocks holds them (`features/articles/article-blocks.ts`).
+   * `embed` is a video or post that opens on its own site; `omitted` stands
+   * where a member article had an image or an embed, which the app does not
+   * show.
+   */
+  | { type: "embed"; provider: "youtube" | "x"; url: string }
+  | { type: "omitted"; kind: "image" | "embed" }
   | { type: "phoneImages"; images: { alt: string; src: string }[] };
 
 /** The image title that asks for the phone frame. */
