@@ -97,6 +97,7 @@ export default async function PreviewAnnouncementPage({
             showAsBanner: t('form.showAsBanner'),
             showAsBannerHint: t('form.showAsBannerHint'),
             sendNotification: t('form.sendNotification'),
+            sendNotificationHint: t('form.sendNotificationHint'),
             notificationAlreadySent: t('form.notificationAlreadySent'),
           }}
         />
