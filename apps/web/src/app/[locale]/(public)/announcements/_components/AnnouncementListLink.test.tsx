@@ -55,6 +55,25 @@ describe('AnnouncementListLink', () => {
     });
   });
 
+  describe('unread mark', () => {
+    it('is read out as the given text', () => {
+      render(
+        <AnnouncementListLink announcement={announcement()} locale="en" unreadLabel="Unread" />
+      );
+
+      expect(screen.getByRole('link', { name: /New feature.*Unread/ })).toBeInTheDocument();
+    });
+
+    it('is absent, dot included, when no text is given', () => {
+      const { container } = render(
+        <AnnouncementListLink announcement={announcement()} locale="en" />
+      );
+
+      expect(screen.queryByText('Unread')).not.toBeInTheDocument();
+      expect(container.querySelector('.bg-link-primary')).toBeNull();
+    });
+  });
+
   it('links to the announcement and dates it in the given locale', () => {
     render(
       <AnnouncementListLink
