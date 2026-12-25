@@ -531,6 +531,23 @@ seven places is changed by whoever adds that screen, not before.
   through the blocked-word list again and, since the verdict is bound to the
   text, is unchecked until the next run of the cron; a comment that is not
   the member's own, or not one of this announcement, answers as not found.
+- **Who writes articles in the app:** the members the web lets write them
+  (`MEMBER_ARTICLES_ALLOWED_USER_IDS`), from "My articles" on My Page
+  (`/api/mobile/v1/my-articles` and the routes under it). The app sends a
+  title and a body of headings, paragraphs, lists, quotes, code and rules,
+  with bold, italic, strike, code and links; the server turns it into the
+  editor's document (`src/lib/mobile-api/article-draft-blocks.ts`) and hands
+  it to the code the web's own actions run (the `...ForUser` functions of
+  `src/lib/articles/member-article-mutations.ts`), so the allow-list, the
+  terms, the ban, the limits on the title and the body, the rate limits and
+  the text check after a publish or a save while published are the web's.
+  An article written in the app is a member article like any other: the
+  text check, Take down and Remove content treat it the same way, and what
+  other members' apps show of it is the rule above (a link in it is shown
+  as its text). The app cannot add an image or an embed, and offers no
+  editing of the body of an article that has one, so that a save from the
+  app never drops it; the member can still publish, unpublish and delete
+  such an article there.
 - **What the app is sent of a comment's attachments:** only what the server
   validated itself (`src/lib/mobile-api/post-attachments.ts`): an attached
   position, as a FEN it parsed as a legal position, and of an attached game
