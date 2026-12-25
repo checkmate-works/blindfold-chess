@@ -1,4 +1,4 @@
-import type { HiddenComments } from "../announcements/comment-thread";
+import type { HiddenComments } from "../topic-comments/comment-thread";
 import type { GameComment } from "./game-comments-api";
 
 /**

@@ -16,7 +16,7 @@ end).
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`), the comments under
-  an announcement (`features/announcements/AnnouncementComments.tsx`), the
+  an announcement (`features/topic-comments/TopicComments.tsx`), the
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
   follow, a like, a reply, or a comment on the player's published game,
   only of the kinds the app has a screen for), the published games, their
@@ -46,7 +46,11 @@ end).
   draws a placeholder otherwise (`MemberAvatar`). Another member's comment
   under an announcement is sent only once the server's text check has passed
   its text (up to ten minutes after it is written or edited; the viewer's
-  own comments come back at once); its attachments are not sent. A comment
+  own comments come back at once, `checked: false`, shown "In review"); of
+  its attachments only a validated position and a game's starting position
+  and moves are sent (`features/post-attachments/PostAttachmentView.tsx`),
+  never a caption, a PGN's headers or comments, an image, a video or an
+  embed. A comment
   on a published game is checked right after it is written or edited, and
   waits for the periodic job (up to ten minutes) only when that check
   failed; other members get it once the check has passed it, while the
@@ -84,8 +88,9 @@ end).
   (featured puzzles and position-memory problems, public announcements; a
   like carries only the viewer's own like and the total). The app writes
   comments and replies under an announcement, text only, through the web's
-  own create path (`features/announcements/CommentComposerSheet.tsx`); their
-  attachments stay on the web. A published game's comments are written in
+  own create path, and edits, deletes and likes them through the web's own
+  too (`features/topic-comments/TopicCommentComposerSheet.tsx`); posting
+  attachments stays on the web. A published game's comments are written in
   the app too (`features/shared-games/CommentComposer.tsx`).
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
@@ -229,10 +234,14 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - Notifications, and which kinds reach the app: `app/notifications.tsx`,
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`
-- An announcement's comments: `features/announcements/AnnouncementComments.tsx`
-  (each other member's comment has a "⋯" for Report and Block,
-  `features/moderation/PlayerActionsSheet.tsx`); the
-  server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the
+- A topic's comments (an announcement's today; the same parts for any
+  other topic): `features/topic-comments/TopicComments.tsx` with
+  `TopicCommentOverlays.tsx` (its TSDoc has the wiring) and
+  `topic-comments-api.ts` (each other member's comment has a "⋯" for
+  Report and Block, `features/moderation/PlayerActionsSheet.tsx`); the
+  server side `apps/web/src/lib/mobile-api/topic-comments.ts`,
+  `topic-comment-write.ts` and `topic-comment-routes.ts` (an announcement's
+  topic: `announcement-comments.ts`), and the
   text check that decides which comments exist for it,
   `apps/web/src/lib/content/text-check.ts`
 - Published games (the play tab's second side, a game's page, the viewer's

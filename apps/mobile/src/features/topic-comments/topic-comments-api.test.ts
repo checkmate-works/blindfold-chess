@@ -15,10 +15,14 @@ vi.mock("../../auth/api-client", async (original) => ({
 import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
 import {
+  announcementCommentTopic,
   commentErrorKey,
-  fetchAnnouncementComments,
-  postAnnouncementComment,
-} from "./announcement-comments-api";
+  deleteTopicComment,
+  editTopicComment,
+  fetchTopicComments,
+  likeTopicComment,
+  postTopicComment,
+} from "./topic-comments-api";
 
 const api = vi.mocked(callMobileApi);
 
@@ -49,17 +53,22 @@ const OWN = {
   self: true,
 };
 
+/** What the app keeps of a comment sent without the like's fields. */
+const READ = { likeCount: 0, liked: false, checked: true };
+
 beforeEach(() => {
   api.mockReset();
 });
 
-describe("fetchAnnouncementComments", () => {
+describe("fetchTopicComments", () => {
   it("reads the comments with the member's token, in the app's language", async () => {
     api.mockResolvedValue(json({ comments: [COMMENT, OWN] }));
 
-    await expect(fetchAnnouncementComments("a b", "pt-BR")).resolves.toEqual([
-      COMMENT,
-      OWN,
+    await expect(
+      fetchTopicComments(announcementCommentTopic("a b", "pt-BR")),
+    ).resolves.toEqual([
+      { ...COMMENT, ...READ },
+      { ...OWN, ...READ },
     ]);
     expect(api).toHaveBeenCalledWith(
       "/announcements/a%20b/comments?locale=pt-BR",
@@ -79,9 +88,9 @@ describe("fetchAnnouncementComments", () => {
       }),
     );
 
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toEqual([
-      COMMENT,
-    ]);
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toEqual([{ ...COMMENT, ...READ }]);
   });
 
   it("reads an avatar of the wrong type as none", async () => {
@@ -89,8 +98,10 @@ describe("fetchAnnouncementComments", () => {
       json({ comments: [{ ...COMMENT, author: { ...AUTHOR, avatarUrl: 3 } }] }),
     );
 
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toEqual([
-      { ...COMMENT, author: { ...AUTHOR, avatarUrl: null } },
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toEqual([
+      { ...COMMENT, ...READ, author: { ...AUTHOR, avatarUrl: null } },
     ]);
   });
 
@@ -111,40 +122,50 @@ describe("fetchAnnouncementComments", () => {
       }),
     );
 
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toEqual([
-      COMMENT,
-      OWN,
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toEqual([
+      { ...COMMENT, ...READ },
+      { ...OWN, ...READ },
     ]);
   });
 
   it("names no author on the viewer's own comment, whatever was sent", async () => {
     api.mockResolvedValue(json({ comments: [{ ...OWN, author: AUTHOR }] }));
 
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toEqual([OWN]);
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toEqual([{ ...OWN, ...READ }]);
   });
 
   it("fails on a body without the comment list", async () => {
     api.mockResolvedValue(json({ items: [] }));
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toBe("failed");
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toBe("failed");
   });
 
   it("fails when the server refuses", async () => {
     api.mockResolvedValue(json({ error: "profileRequired" }, 403));
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toBe("failed");
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toBe("failed");
   });
 
   it("fails when the request never reached the server", async () => {
     api.mockResolvedValue("offline");
-    await expect(fetchAnnouncementComments("s", "en")).resolves.toBe("failed");
+    await expect(
+      fetchTopicComments(announcementCommentTopic("s", "en")),
+    ).resolves.toBe("failed");
   });
 });
 
-describe("postAnnouncementComment", () => {
+describe("postTopicComment", () => {
   it("posts a comment in the app's language and resolves to its id", async () => {
     api.mockResolvedValue(json({ id: "new" }, 201));
 
     await expect(
-      postAnnouncementComment("a b", "pt-BR", "Thanks!"),
+      postTopicComment(announcementCommentTopic("a b", "pt-BR"), "Thanks!"),
     ).resolves.toEqual({ id: "new" });
     expect(api).toHaveBeenCalledWith(
       "/announcements/a%20b/comments?locale=pt-BR",
@@ -156,7 +177,11 @@ describe("postAnnouncementComment", () => {
     api.mockResolvedValue(json({ id: "new" }, 201));
     const replyTo = { threadId: "t1", commentId: "c9" };
 
-    await postAnnouncementComment("news", "ja", "Agreed", replyTo);
+    await postTopicComment(
+      announcementCommentTopic("news", "ja"),
+      "Agreed",
+      replyTo,
+    );
 
     expect(api).toHaveBeenCalledWith("/announcements/news/comments?locale=ja", {
       method: "POST",
@@ -167,37 +192,173 @@ describe("postAnnouncementComment", () => {
   it("resolves to the server's refusal code", async () => {
     api.mockResolvedValue(json({ error: "inappropriateContent" }, 422));
 
-    await expect(postAnnouncementComment("news", "ja", "x")).resolves.toEqual({
+    await expect(
+      postTopicComment(announcementCommentTopic("news", "ja"), "x"),
+    ).resolves.toEqual({
       error: "inappropriateContent",
     });
   });
 
   it("resolves to the call's own failure, and to serverError for a 2xx with no id", async () => {
     api.mockResolvedValue("offline");
-    await expect(postAnnouncementComment("news", "ja", "x")).resolves.toEqual({
+    await expect(
+      postTopicComment(announcementCommentTopic("news", "ja"), "x"),
+    ).resolves.toEqual({
       error: "offline",
     });
 
     api.mockResolvedValue(json({}, 201));
-    await expect(postAnnouncementComment("news", "ja", "x")).resolves.toEqual({
+    await expect(
+      postTopicComment(announcementCommentTopic("news", "ja"), "x"),
+    ).resolves.toEqual({
       error: "serverError",
     });
+  });
+});
+
+describe("a comment's like, review state and attachments", () => {
+  const topic = announcementCommentTopic("s", "en");
+
+  it("reads the like and, on the viewer's own comment, the review state", async () => {
+    api.mockResolvedValue(
+      json({
+        comments: [
+          { ...COMMENT, likeCount: 3, liked: true, checked: false },
+          { ...OWN, likeCount: 1, liked: false, checked: false },
+        ],
+      }),
+    );
+
+    await expect(fetchTopicComments(topic)).resolves.toEqual([
+      // Another member's comment is sent only once checked.
+      { ...COMMENT, likeCount: 3, liked: true, checked: true },
+      { ...OWN, likeCount: 1, liked: false, checked: false },
+    ]);
+  });
+
+  it("keeps a position and a game, and nothing else of an attachment", async () => {
+    api.mockResolvedValue(
+      json({
+        comments: [
+          {
+            ...COMMENT,
+            attachments: {
+              position: { fen: "8/8/8/8/8/8/8/K6k w - - 0 1", caption: "x" },
+              game: { startingFen: null, moves: ["e4", "e5"], pgn: "[x]" },
+              hasOther: false,
+              images: ["https://storage.test/i.png"],
+            },
+          },
+        ],
+      }),
+    );
+
+    await expect(fetchTopicComments(topic)).resolves.toEqual([
+      {
+        ...COMMENT,
+        ...READ,
+        attachments: {
+          position: { fen: "8/8/8/8/8/8/8/K6k w - - 0 1" },
+          game: { startingFen: null, moves: ["e4", "e5"] },
+          hasOther: false,
+        },
+      },
+    ]);
+  });
+
+  it("says there is an attachment it cannot show for one of an unknown shape", async () => {
+    api.mockResolvedValue(
+      json({
+        comments: [
+          { ...COMMENT, attachments: { game: { moves: "e4" } } },
+          { ...OWN, attachments: { hasOther: true } },
+        ],
+      }),
+    );
+
+    await expect(fetchTopicComments(topic)).resolves.toEqual([
+      { ...COMMENT, ...READ, attachments: { hasOther: true } },
+      { ...OWN, ...READ, attachments: { hasOther: true } },
+    ]);
+  });
+});
+
+describe("the viewer's own comment and like", () => {
+  const topic = announcementCommentTopic("a b", "ja");
+
+  it("edits with PATCH on the comment's own path", async () => {
+    api.mockResolvedValue(json({ success: true }));
+
+    await expect(editTopicComment(topic, "c/1", "New")).resolves.toEqual({
+      ok: true,
+    });
+    expect(api).toHaveBeenCalledWith(
+      "/announcements/a%20b/comments/c%2F1?locale=ja",
+      { method: "PATCH", body: { body: "New" } },
+    );
+  });
+
+  it("resolves an edit to the server's refusal code", async () => {
+    api.mockResolvedValue(json({ error: "inappropriateContent" }, 422));
+    await expect(editTopicComment(topic, "c1", "x")).resolves.toEqual({
+      error: "inappropriateContent",
+    });
+  });
+
+  it("deletes with DELETE, and counts a comment already gone as deleted", async () => {
+    api.mockResolvedValue(json({ success: true }));
+    await expect(deleteTopicComment(topic, "c1")).resolves.toEqual({
+      ok: true,
+    });
+    expect(api).toHaveBeenCalledWith(
+      "/announcements/a%20b/comments/c1?locale=ja",
+      { method: "DELETE" },
+    );
+
+    api.mockResolvedValue(json({ error: "commentNotFound" }, 404));
+    await expect(deleteTopicComment(topic, "c1")).resolves.toEqual({
+      ok: true,
+    });
+
+    api.mockResolvedValue("offline");
+    await expect(deleteTopicComment(topic, "c1")).resolves.toEqual({
+      error: "offline",
+    });
+  });
+
+  it("likes with POST and unlikes with DELETE, answering the like's state", async () => {
+    api.mockResolvedValue(json({ liked: true, likeCount: 2 }));
+    await expect(likeTopicComment(topic, "c1", true)).resolves.toEqual({
+      liked: true,
+      likeCount: 2,
+    });
+    expect(api).toHaveBeenCalledWith(
+      "/announcements/a%20b/comments/c1/like?locale=ja",
+      { method: "POST" },
+    );
+
+    api.mockResolvedValue(json({ liked: false, likeCount: 1 }));
+    await likeTopicComment(topic, "c1", false);
+    expect(api).toHaveBeenLastCalledWith(
+      "/announcements/a%20b/comments/c1/like?locale=ja",
+      { method: "DELETE" },
+    );
   });
 });
 
 describe("commentErrorKey", () => {
   it("has words of its own for the refusals a member can act on", () => {
     expect(commentErrorKey("rateLimited")).toBe(
-      "announcements.comments.errors.rateLimited",
+      "topicComments.errors.rateLimited",
     );
     expect(commentErrorKey("termsAcceptanceRequired")).toBe(
-      "announcements.comments.errors.termsAcceptanceRequired",
+      "topicComments.errors.termsAcceptanceRequired",
     );
   });
 
   it("reads any other code as generic", () => {
     expect(commentErrorKey("temporarilyUnavailable")).toBe(
-      "announcements.comments.errors.generic",
+      "topicComments.errors.generic",
     );
   });
 });

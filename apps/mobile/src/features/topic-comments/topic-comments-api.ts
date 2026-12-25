@@ -1,12 +1,112 @@
+import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 import type {
-  MobileAnnouncementComment,
-  MobileAnnouncementCommentRequest,
+  MobilePostAttachments,
+  MobileTopicComment,
+  MobileTopicCommentEditRequest,
+  MobileTopicCommentRequest,
 } from "@blindfold-chess/features/mobile-api";
 
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
-import { readMobileJson, writeMobileRecord } from "../../auth/read-mobile-json";
+import {
+  readMobileJson,
+  requestMobileJson,
+  writeMobileRecord,
+} from "../../auth/read-mobile-json";
+import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 
-export type AnnouncementComment = MobileAnnouncementComment;
+/**
+ * Topic Comments API (トピックのコメント): reading and writing the comments
+ * of one topic, whatever the topic is (an announcement today; a square, an
+ * opening, a chunk, … as the app comes to show them). Every topic's routes
+ * have the same shape under its own path:
+ *
+ * - `GET  <path>` the list, `POST <path>` a new comment or reply
+ * - `PATCH / DELETE <path>/<commentId>` the viewer's own comment
+ * - `POST / DELETE <path>/<commentId>/like` the viewer's like
+ *
+ * Every call carries the member's token and resolves, never rejects. The
+ * list is never kept on the device: it is other members' content, and each
+ * reading must reflect the blocks, reports and deletions made since.
+ */
+export type TopicComment = MobileTopicComment & {
+  readonly likeCount: number;
+  readonly liked: boolean;
+  readonly checked: boolean;
+};
+
+/**
+ * Which topic's comments: the path of its comment list under
+ * `/api/mobile/v1` (`/announcements/<slug>/comments`), and the query every
+ * call on it carries, without the `?` (`locale=ja` for a topic that exists
+ * per language; left out otherwise). Build one per kind of topic beside its
+ * screen, as `announcementCommentTopic` does.
+ */
+export type CommentTopic = {
+  readonly path: string;
+  readonly query?: string;
+};
+
+/** The comments of the announcement `slug`, in the language the app reads it in. */
+export function announcementCommentTopic(
+  slug: string,
+  locale: string,
+): CommentTopic {
+  return {
+    path: `/announcements/${encodeURIComponent(slug)}/comments`,
+    query: `locale=${encodeURIComponent(locale)}`,
+  };
+}
+
+/** A stable name for the topic: what an answer or a draft is kept under. */
+export function commentTopicKey(topic: CommentTopic): string {
+  return `${topic.path}?${topic.query ?? ""}`;
+}
+
+function topicUrl(topic: CommentTopic, suffix = ""): string {
+  return `${topic.path}${suffix}${topic.query ? `?${topic.query}` : ""}`;
+}
+
+function commentUrl(
+  topic: CommentTopic,
+  commentId: string,
+  suffix = "",
+): string {
+  return topicUrl(topic, `/${encodeURIComponent(commentId)}${suffix}`);
+}
+
+/**
+ * The attachments of an answer's comment, rebuilt from the fields the app
+ * draws; `undefined` when there is nothing to draw. A position or a game of
+ * an unexpected shape is not drawn, and the comment then says it has an
+ * attachment the app cannot show, as for an image.
+ */
+function asAttachments(value: unknown): MobilePostAttachments | undefined {
+  if (!isRecord(value)) return undefined;
+  const { position, game } = value;
+  let dropped = false;
+  const out: {
+    position?: { fen: string };
+    game?: { startingFen: string | null; moves: string[] };
+  } = {};
+  if (position !== undefined) {
+    if (isRecord(position) && typeof position.fen === "string") {
+      out.position = { fen: position.fen };
+    } else dropped = true;
+  }
+  if (game !== undefined) {
+    if (
+      isRecord(game) &&
+      (game.startingFen === null || typeof game.startingFen === "string") &&
+      Array.isArray(game.moves) &&
+      game.moves.every((m): m is string => typeof m === "string")
+    ) {
+      out.game = { startingFen: game.startingFen, moves: game.moves };
+    } else dropped = true;
+  }
+  const hasOther = value.hasOther === true || dropped;
+  if (!out.position && !out.game && !hasOther) return undefined;
+  return { ...out, hasOther };
+}
 
 /**
  * One comment of the answer, or `null` when it is not of the expected shape.
@@ -17,8 +117,13 @@ export type AnnouncementComment = MobileAnnouncementComment;
  * passed a check when it was written. Another member's comment needs an
  * author the line can name; the viewer's own carries none (the app names the
  * viewer from the account it holds), and one sent anyway is dropped.
+ *
+ * The like's fields are absent from a server older than likes on comments
+ * and read as none. Another member's comment always counts as checked (the
+ * server sends it only once the check passed it); the viewer's own is
+ * checked unless the server says it is not.
  */
-function asComment(value: unknown): AnnouncementComment | null {
+export function asTopicComment(value: unknown): TopicComment | null {
   if (!isRecord(value)) return null;
   const { id, threadId, body, createdAt, edited, self } = value;
   if (
@@ -33,75 +138,85 @@ function asComment(value: unknown): AnnouncementComment | null {
   }
   const author = self ? null : (parseMobilePlayer(value.author) ?? null);
   if (!self && author === null) return null;
-  return { id, threadId, body, createdAt, edited, author, self };
+  const attachments = asAttachments(value.attachments);
+  return {
+    id,
+    threadId,
+    body,
+    createdAt,
+    edited,
+    author,
+    self,
+    likeCount: isNonNegativeInteger(value.likeCount) ? value.likeCount : 0,
+    liked: value.liked === true,
+    checked: self ? value.checked !== false : true,
+    ...(attachments ? { attachments } : {}),
+  };
 }
 
 /**
- * The comments under an announcement, as the signed-in member may see them
- * (`GET /announcements/[slug]/comments`): top-level comments oldest first,
- * each followed by its replies oldest first.
+ * The comments of `topic`, as the signed-in member may see them
+ * (`GET <path>`): top-level comments oldest first, each followed by its
+ * replies oldest first.
  *
- * The call carries the member's token: the server answers only a signed-in
- * member with a username, drops the comments of members either side has
- * blocked and the ones the viewer has reported, and sends only text that
- * passed its content check. The answer is never kept on the device: it is
- * other members' content, and each reading must reflect blocks and
- * deletions made since.
+ * The server answers only a signed-in member with a username, drops the
+ * comments of members either side has blocked and the ones the viewer has
+ * reported, and sends another member's comment only once its text passed
+ * the content check; the viewer's own comes before that too
+ * (`checked: false`).
  *
  * Never rejects. "failed" covers no response, a non-2xx (signed out, no
- * username, suspended, an announcement gone), and a 2xx whose body has no
- * comment list. A comment missing a field is dropped rather than failing the
- * whole list.
+ * username, suspended, a topic gone), and a 2xx whose body has no comment
+ * list. A comment missing a field is dropped rather than failing the whole
+ * list.
  */
-export async function fetchAnnouncementComments(
-  slug: string,
-  locale: string,
-): Promise<AnnouncementComment[] | "failed"> {
-  const result = await readMobileJson(
-    `/announcements/${encodeURIComponent(slug)}/comments?locale=${encodeURIComponent(locale)}`,
-  );
+export async function fetchTopicComments(
+  topic: CommentTopic,
+): Promise<TopicComment[] | "failed"> {
+  const result = await readMobileJson(topicUrl(topic));
   if ("error" in result) return "failed";
   const body = result.body;
   if (!isRecord(body) || !Array.isArray(body.comments)) return "failed";
-  return body.comments.flatMap((c) => asComment(c) ?? []);
+  return body.comments.flatMap((c) => asTopicComment(c) ?? []);
 }
 
 /**
- * Where a new comment goes: under the announcement itself, or as a reply to
- * one of its comments (`threadId` its top-level comment, `commentId` the
- * comment answered, which may be a reply itself).
+ * Where a new comment goes: under the topic itself, or as a reply to one of
+ * its comments (`threadId` its top-level comment, `commentId` the comment
+ * answered, which may be a reply itself).
  */
 export type CommentReplyTarget = NonNullable<
-  MobileAnnouncementCommentRequest["replyTo"]
+  MobileTopicCommentRequest["replyTo"]
 >;
 
+/** A write the server refused, with its code, or the call's own failure. */
+export type TopicCommentFailure = { readonly error: string };
+
 /**
- * Writes the member's comment under the announcement `slug`, or a reply when
- * `replyTo` is given (`POST /announcements/[slug]/comments`), as the web's
- * form does without an attachment. Resolves to the new comment's id, or to
- * `{ error }` with the server's code (`inappropriateContent`,
- * `rateLimited`, `commentNotFound`, …) or the call's own failure
- * (`signedOut`, `offline`, `unavailable`); never rejects.
+ * Writes the member's comment under `topic`, or a reply when `replyTo` is
+ * given (`POST <path>`), as the web's form does without an attachment.
+ * Resolves to the new comment's id, or to `{ error }` with the server's code
+ * (`inappropriateContent`, `rateLimited`, `commentNotFound`, …) or the
+ * call's own failure (`signedOut`, `offline`, `unavailable`).
  *
  * Never retried here: a write that failed after it was stored (an answer
  * lost on the way back) would be stored twice. The screen reads the list
  * again either way, so the member sees whether it went in before sending
  * it again.
  */
-export async function postAnnouncementComment(
-  slug: string,
-  locale: string,
+export async function postTopicComment(
+  topic: CommentTopic,
   body: string,
   replyTo?: CommentReplyTarget,
-): Promise<{ id: string } | { error: string }> {
-  const request: MobileAnnouncementCommentRequest = {
+): Promise<{ readonly id: string } | TopicCommentFailure> {
+  const request: MobileTopicCommentRequest = {
     body,
     ...(replyTo ? { replyTo } : {}),
   };
-  const result = await writeMobileRecord(
-    `/announcements/${encodeURIComponent(slug)}/comments?locale=${encodeURIComponent(locale)}`,
-    { method: "POST", body: request },
-  );
+  const result = await writeMobileRecord(topicUrl(topic), {
+    method: "POST",
+    body: request,
+  });
   if ("error" in result) return result;
   return typeof result.body.id === "string"
     ? { id: result.body.id }
@@ -109,8 +224,60 @@ export async function postAnnouncementComment(
 }
 
 /**
+ * Replaces the text of the viewer's own comment (`PATCH <path>/<id>`);
+ * `commentNotFound` when it is not theirs or no longer there. The edited
+ * text is checked again before other members see it, so the screen reads
+ * the list again.
+ */
+export async function editTopicComment(
+  topic: CommentTopic,
+  commentId: string,
+  body: string,
+): Promise<{ readonly ok: true } | TopicCommentFailure> {
+  const request: MobileTopicCommentEditRequest = { body };
+  const result = await requestMobileJson(commentUrl(topic, commentId), {
+    method: "PATCH",
+    body: request,
+  });
+  return "error" in result ? result : { ok: true };
+}
+
+/**
+ * Deletes the viewer's own comment (`DELETE <path>/<id>`), with the replies
+ * under it no longer shown. One already gone (`commentNotFound`) counts as
+ * deleted: the list only has to lose it.
+ */
+export async function deleteTopicComment(
+  topic: CommentTopic,
+  commentId: string,
+): Promise<{ readonly ok: true } | TopicCommentFailure> {
+  const result = await requestMobileJson(commentUrl(topic, commentId), {
+    method: "DELETE",
+  });
+  if ("error" in result && result.error !== "commentNotFound") return result;
+  return { ok: true };
+}
+
+/**
+ * Likes (`liked: true`, `POST`) or unlikes (`DELETE`) a comment
+ * (`<path>/<id>/like`). The route has no toggle and no read: the caller says
+ * which way, from the heart it drew, so a retried request never flips the
+ * like the wrong way; the like and its total come with the comment list.
+ */
+export function likeTopicComment(
+  topic: CommentTopic,
+  commentId: string,
+  liked: boolean,
+): Promise<LikeWriteResult> {
+  return writeLike(
+    commentUrl(topic, commentId, "/like"),
+    liked ? "POST" : "DELETE",
+  );
+}
+
+/**
  * The error codes that have words of their own under
- * `announcements.comments.errors.*`. Anything else (`serverError`,
+ * `topicComments.errors.*`. Anything else (`serverError`,
  * `temporarilyUnavailable`, `banned`, …) reads as `generic`.
  */
 const COMMENT_ERRORS_WITH_WORDS = [
@@ -127,16 +294,16 @@ const COMMENT_ERRORS_WITH_WORDS = [
 ] as const;
 
 export type CommentErrorKey =
-  `announcements.comments.errors.${(typeof COMMENT_ERRORS_WITH_WORDS)[number] | "generic"}`;
+  `topicComments.errors.${(typeof COMMENT_ERRORS_WITH_WORDS)[number] | "generic"}`;
 
 /**
  * The dictionary key of the words for a failed comment.
  *
- * Produces one of announcements.comments.errors.{contentTooLong,
+ * Produces one of topicComments.errors.{contentTooLong,
  * inappropriateContent,termsAcceptanceRequired,blocked,repliesDisabled,
  * followRequired,rateLimited,commentNotFound,notFound,offline,generic}.
  */
 export function commentErrorKey(code: string): CommentErrorKey {
   const known = COMMENT_ERRORS_WITH_WORDS.find((c) => c === code);
-  return `announcements.comments.errors.${known ?? "generic"}`;
+  return `topicComments.errors.${known ?? "generic"}`;
 }
