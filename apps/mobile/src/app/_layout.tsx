@@ -198,6 +198,24 @@ function RootStack({ isDark }: { isDark: boolean }) {
         {/* Named after the announcement, set by the screen. */}
         <Stack.Screen name="announcements/[slug]" options={{ title: "" }} />
         <Stack.Screen
+          name="articles/index"
+          options={{ title: t("articles.title") }}
+        />
+        {/* Named after the article, set by the screen. */}
+        <Stack.Screen name="articles/[slug]" options={{ title: "" }} />
+        <Stack.Screen
+          name="my-articles/index"
+          options={{ title: t("articles.write.listTitle") }}
+        />
+        <Stack.Screen
+          name="my-articles/new"
+          options={{ title: t("articles.write.newTitle") }}
+        />
+        <Stack.Screen
+          name="my-articles/[id]"
+          options={{ title: t("articles.write.editTitle") }}
+        />
+        <Stack.Screen
           name="notifications"
           options={{ title: t("notifications.title") }}
         />
@@ -239,6 +257,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen
           name="members/[username]/posts"
           options={{ title: t("topics.memberPosts") }}
+        />
+        <Stack.Screen
+          name="members/[username]/articles"
+          options={{ title: t("articles.memberSection") }}
         />
         <Stack.Screen name="liked" options={{ title: t("liked.title") }} />
         <Stack.Screen

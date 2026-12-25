@@ -2429,6 +2429,99 @@
     },
     "note": "Los me gusta más recientes aparecen primero. Solo se muestra lo que la app puede mostrar."
   },
+  "articles": {
+    "title": "Artículos",
+    "pinned": "Fijado",
+    "empty": "Todavía no hay artículos.",
+    "loadMore": "Mostrar más",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
+    "notFound": "Este artículo ya no está publicado.",
+    "notTranslated": "Este artículo aún no está disponible en tu idioma, así que se muestra en otro.",
+    "inReview": "En revisión",
+    "entrySubtitle": "Columnas y lecturas del equipo",
+    "memberSection": "Artículos",
+    "memberSeeAll": "Ver todos los artículos",
+    "embed": {
+      "youtube": "Ver en YouTube",
+      "x": "Ver la publicación en X"
+    },
+    "omitted": {
+      "image": "Aquí hay una imagen que no se muestra en la app.",
+      "embed": "Aquí hay un vídeo o una publicación incrustados que no se muestran en la app."
+    },
+    "member": {
+      "signUpMessage": "Este artículo lo escribió un miembro. Regístrate o inicia sesión para leer los artículos de los miembros.",
+      "usernameMessage": "Este artículo lo escribió un miembro. Elige un nombre de usuario para leer los artículos de los miembros.",
+      "inReviewNote": "Los demás miembros verán este artículo en la app cuando se haya revisado su texto (hasta unos 10 minutos).",
+      "hiddenBlocked": "Has bloqueado al autor de este artículo.",
+      "hiddenReported": "Has denunciado este artículo, así que ya no se te muestra.",
+      "empty": "Todavía no hay artículos."
+    },
+    "report": {
+      "title": "Denunciar el artículo de {{name}}",
+      "description": "El título y el texto del artículo se envían a los moderadores con tu denuncia."
+    },
+    "write": {
+      "listTitle": "Mis artículos",
+      "newTitle": "Escribir un artículo",
+      "editTitle": "Editar artículo",
+      "new": "Escribir un artículo nuevo",
+      "empty": "Aún no has escrito ningún artículo.",
+      "status": {
+        "draft": "Borrador",
+        "published": "Publicado",
+        "inReview": "Publicado · En revisión",
+        "removed": "Retirado por los moderadores"
+      },
+      "titleLabel": "Título",
+      "titlePlaceholder": "Título del artículo",
+      "bodyLabel": "Texto",
+      "bodyPlaceholder": "Escribe aquí el artículo",
+      "modeWrite": "Escribir",
+      "modePreview": "Vista previa",
+      "previewEmpty": "Aún no hay texto.",
+      "syntaxTitle": "Cómo escribir",
+      "syntax": "## Título   ### Subtítulo\n**negrita**   *cursiva*   ~~tachado~~   `código`\n- lista   1. numerada (sangra para anidar)\n> cita\n[texto](https://example.com) para un enlace\n--- para una línea, ``` alrededor del código\nUna línea en blanco empieza otro párrafo",
+      "saveDraft": "Guardar borrador",
+      "publish": "Publicar",
+      "update": "Actualizar",
+      "unpublish": "Volver a borrador",
+      "delete": "Eliminar artículo",
+      "checkNote": "Los demás miembros ven un artículo publicado en la app cuando su texto ha sido revisado (hasta unos 10 minutos). Las imágenes y los vídeos incrustados se añaden en el sitio web.",
+      "termsDescription": "Para publicar un artículo debes aceptar los Términos del servicio vigentes.",
+      "webOnlyMessage": "Este artículo contiene algo que la app no puede editar (una imagen o un contenido incrustado, por ejemplo). Edita su texto en el sitio web.",
+      "removedMessage": "Los moderadores retiraron este artículo. Ya no se puede editar ni publicar; puedes eliminarlo.",
+      "notice": {
+        "saved": "Guardado",
+        "published": "Publicado",
+        "unpublished": "Devuelto a borrador"
+      },
+      "deleteConfirm": {
+        "title": "¿Eliminar este artículo?",
+        "message": "Un artículo eliminado no se puede recuperar.",
+        "confirm": "Eliminar"
+      },
+      "discardConfirm": {
+        "title": "¿Descartar los cambios?",
+        "message": "Los cambios sin guardar se perderán.",
+        "confirm": "Descartar"
+      },
+      "errors": {
+        "invalidTitle": "Escribe un título de 1 a 120 caracteres.",
+        "invalidContent": "No se puede guardar el texto. Comprueba que no esté vacío ni sea demasiado largo y que las direcciones de los enlaces sean válidas.",
+        "notAvailable": "Por ahora, escribir artículos está abierto a un número limitado de miembros.",
+        "termsRequired": "Debes aceptar los Términos del servicio.",
+        "removed": "Los moderadores retiraron este artículo, así que no se puede modificar.",
+        "notFound": "No se encontró el artículo.",
+        "rateLimited": "Demasiadas solicitudes. Inténtalo de nuevo en un rato.",
+        "signedOut": "Vuelve a iniciar sesión.",
+        "forbidden": "Esta cuenta no puede hacer eso.",
+        "offline": "No se pudo conectar. Comprueba tu conexión.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    }
+  },
   "topics": {
     "title": "Temas",
     "sides": {

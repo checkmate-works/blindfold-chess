@@ -14,6 +14,11 @@ import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { MoreButton } from "../../../components/MoreButton";
+import { MemberArticlesSection } from "../../../features/articles/MemberArticlesSection";
+import {
+  useMemberArticles,
+  type MemberArticlesState,
+} from "../../../features/articles/use-member-articles";
 import { BeltBadge } from "../../../features/dojo/BeltBadge";
 import {
   countryFlag,
@@ -89,6 +94,12 @@ import {
  * does, so it means the member may no longer be shown, as when the viewer
  * blocked them on a game's page opened from here and came back.
  *
+ * The articles the member wrote are the last section, by the same rules as
+ * the games: the newest three, "See all" when there are more
+ * (`/members/<username>/articles`), no section for a member without any.
+ * It is the way to a member's article, which the articles list does not
+ * hold. An article is reported from its own page, which its row opens.
+ *
  * Report and Block are behind the "⋯" beside the member's name
  * (`PlayerActionsSheet`), about the member. A game is reported from its own
  * page, which its row opens. A block takes the profile off the screen at
@@ -128,6 +139,7 @@ export default function MemberProfileScreen() {
     [username],
   );
   const games = useSharedGames(gamesSource, unblocked !== null);
+  const articles = useMemberArticles(username ?? "", unblocked !== null);
   const gone = games.state.status === "notFound";
   const shown = gone ? null : unblocked;
   const message =
@@ -150,6 +162,7 @@ export default function MemberProfileScreen() {
         <ProfileBody
           profile={shown}
           games={games.state}
+          articles={articles.state}
           following={follow.following}
           onToggleFollow={follow.press}
           onActions={setActionsFor}
@@ -185,12 +198,14 @@ export default function MemberProfileScreen() {
 function ProfileBody({
   profile,
   games,
+  articles,
   following,
   onToggleFollow,
   onActions,
 }: {
   profile: MemberProfile;
   games: SharedGamesState;
+  articles: MemberArticlesState;
   /** `null` when the server did not say: no Follow button then. */
   following: boolean | null;
   onToggleFollow: () => void;
@@ -312,6 +327,11 @@ function ProfileBody({
       <MemberGamesSection
         username={profile.username}
         state={games}
+        style={styles.section}
+      />
+      <MemberArticlesSection
+        username={profile.username}
+        state={articles}
         style={styles.section}
       />
     </ScrollView>

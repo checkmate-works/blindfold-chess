@@ -252,6 +252,22 @@ function MypageBody() {
               onPress={() => router.push("/topics")}
               testID="mypage-topics"
             />
+            {/* The operator's articles, which need no account; here until
+                the home screen and the tabs give them a place. */}
+            <ListRow
+              leading={<ListIcon ionicon="newspaper-outline" />}
+              title={t("articles.title")}
+              onPress={() => router.push("/articles")}
+              testID="mypage-articles"
+            />
+            {/* The member's own articles and the way to write one. The
+                screen says so when writing is not open to the member. */}
+            <ListRow
+              leading={<ListIcon ionicon="create-outline" />}
+              title={t("articles.write.listTitle")}
+              onPress={() => router.push("/my-articles")}
+              testID="mypage-my-articles"
+            />
             {/* Where a block is taken back, wherever it was made.
                 Not shown to a suspended account, which the server refuses
                 on every endpoint behind it. */}

@@ -2429,6 +2429,99 @@
     },
     "note": "As curtidas mais recentes aparecem primeiro. Só aparece o que o app pode mostrar."
   },
+  "articles": {
+    "title": "Artigos",
+    "pinned": "Fixado",
+    "empty": "Ainda não há artigos.",
+    "loadMore": "Mostrar mais",
+    "loading": "Carregando…",
+    "loadFailed": "Não foi possível carregar os artigos. Verifique sua conexão e tente de novo.",
+    "notFound": "Este artigo não está mais publicado.",
+    "notTranslated": "Este artigo ainda não está disponível no seu idioma, por isso é mostrado em outro.",
+    "inReview": "Em revisão",
+    "entrySubtitle": "Colunas e leituras da equipe",
+    "memberSection": "Artigos",
+    "memberSeeAll": "Ver todos os artigos",
+    "embed": {
+      "youtube": "Assistir no YouTube",
+      "x": "Ver a publicação no X"
+    },
+    "omitted": {
+      "image": "Uma imagem aqui não é mostrada no app.",
+      "embed": "Um vídeo ou uma publicação incorporados aqui não são mostrados no app."
+    },
+    "member": {
+      "signUpMessage": "Este artigo foi escrito por um membro. Cadastre-se ou entre para ler os artigos dos membros.",
+      "usernameMessage": "Este artigo foi escrito por um membro. Escolha um nome de usuário para ler os artigos dos membros.",
+      "inReviewNote": "Os outros membros verão este artigo no app depois que o texto for verificado (até cerca de 10 minutos).",
+      "hiddenBlocked": "Você bloqueou o autor deste artigo.",
+      "hiddenReported": "Você denunciou este artigo, então ele não é mais mostrado para você.",
+      "empty": "Ainda não há artigos."
+    },
+    "report": {
+      "title": "Denunciar o artigo de {{name}}",
+      "description": "O título e o texto do artigo são enviados aos moderadores com a sua denúncia."
+    },
+    "write": {
+      "listTitle": "Meus artigos",
+      "newTitle": "Escrever um artigo",
+      "editTitle": "Editar artigo",
+      "new": "Escrever um novo artigo",
+      "empty": "Você ainda não escreveu nenhum artigo.",
+      "status": {
+        "draft": "Rascunho",
+        "published": "Publicado",
+        "inReview": "Publicado · Em análise",
+        "removed": "Removido pelos moderadores"
+      },
+      "titleLabel": "Título",
+      "titlePlaceholder": "Título do artigo",
+      "bodyLabel": "Texto",
+      "bodyPlaceholder": "Escreva o artigo aqui",
+      "modeWrite": "Escrever",
+      "modePreview": "Prévia",
+      "previewEmpty": "Ainda não há texto.",
+      "syntaxTitle": "Como escrever",
+      "syntax": "## Título   ### Subtítulo\n**negrito**   *itálico*   ~~riscado~~   `código`\n- lista   1. numerada (recue para aninhar)\n> citação\n[texto](https://example.com) para um link\n--- para uma linha, ``` em volta do código\nUma linha em branco começa outro parágrafo",
+      "saveDraft": "Salvar rascunho",
+      "publish": "Publicar",
+      "update": "Atualizar",
+      "unpublish": "Voltar para rascunho",
+      "delete": "Excluir artigo",
+      "checkNote": "Os outros membros veem um artigo publicado no app depois que o texto é verificado (até cerca de 10 minutos). Imagens e vídeos incorporados são adicionados no site.",
+      "termsDescription": "Para publicar um artigo é preciso aceitar os Termos de Serviço atuais.",
+      "webOnlyMessage": "Este artigo contém algo que o app não consegue editar (uma imagem ou um conteúdo incorporado, por exemplo). Edite o texto no site.",
+      "removedMessage": "Os moderadores removeram este artigo. Ele não pode mais ser editado nem publicado; você pode excluí-lo.",
+      "notice": {
+        "saved": "Salvo",
+        "published": "Publicado",
+        "unpublished": "Voltou para rascunho"
+      },
+      "deleteConfirm": {
+        "title": "Excluir este artigo?",
+        "message": "Um artigo excluído não pode ser recuperado.",
+        "confirm": "Excluir"
+      },
+      "discardConfirm": {
+        "title": "Descartar as alterações?",
+        "message": "As alterações não salvas serão perdidas.",
+        "confirm": "Descartar"
+      },
+      "errors": {
+        "invalidTitle": "Digite um título de 1 a 120 caracteres.",
+        "invalidContent": "Não foi possível salvar o texto. Verifique se ele não está vazio nem longo demais e se os endereços dos links são válidos.",
+        "notAvailable": "Por enquanto, escrever artigos está aberto a um número limitado de membros.",
+        "termsRequired": "É preciso aceitar os Termos de Serviço.",
+        "removed": "Os moderadores removeram este artigo, então ele não pode ser alterado.",
+        "notFound": "O artigo não foi encontrado.",
+        "rateLimited": "Muitas solicitações. Tente novamente daqui a pouco.",
+        "signedOut": "Entre novamente.",
+        "forbidden": "Esta conta não pode fazer isso.",
+        "offline": "Não foi possível conectar. Verifique sua conexão.",
+        "generic": "Algo deu errado. Tente novamente."
+      }
+    }
+  },
   "topics": {
     "title": "Tópicos",
     "sides": {

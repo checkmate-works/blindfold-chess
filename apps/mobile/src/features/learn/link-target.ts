@@ -28,6 +28,10 @@ export type LinkTarget =
  * was drawn as a link and did nothing when pressed (the Android early-access
  * announcement, December 2026).
  *
+ * `/articles` and `/articles/<slug>` are the app's articles list and article
+ * screen, whichever kind of article the slug names; a `?page=` on the list
+ * is dropped, as the app's list has no pages to address.
+ *
  * Paths the web writes with its locale segment first (`/ja/learn/…`) are
  * matched against the app's screens without it, since the app's routes carry
  * no locale; the web path keeps it, as the web's routes do.
@@ -39,7 +43,9 @@ export function linkTarget(href: string): LinkTarget {
   if (/^\/(learn|practice|play)(\?|$)/.test(appPath)) {
     return { kind: "tab", path: appPath };
   }
-  if (/^\/(learn|practice|play|announcements)(\/|$)/.test(appPath)) {
+  if (
+    /^\/(learn|practice|play|announcements|articles)(\/|$|\?)/.test(appPath)
+  ) {
     return { kind: "screen", path: appPath };
   }
   return { kind: "web", path: href };

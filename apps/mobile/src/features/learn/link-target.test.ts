@@ -29,6 +29,36 @@ describe("linkTarget", () => {
     });
   });
 
+  it("opens an article and the articles list on the app's own screens", () => {
+    expect(linkTarget("/articles/how-to-visualize")).toEqual({
+      kind: "screen",
+      path: "/articles/how-to-visualize",
+    });
+    expect(linkTarget("/ja/articles/how-to-visualize")).toEqual({
+      kind: "screen",
+      path: "/articles/how-to-visualize",
+    });
+    expect(linkTarget("/articles")).toEqual({
+      kind: "screen",
+      path: "/articles",
+    });
+    expect(linkTarget("/en/articles?page=2")).toEqual({
+      kind: "screen",
+      path: "/articles?page=2",
+    });
+  });
+
+  it("leaves an article on another site, or a path that only starts like one, to the browser", () => {
+    expect(linkTarget("https://blindfoldchess.app/articles/x")).toEqual({
+      kind: "external",
+      url: "https://blindfoldchess.app/articles/x",
+    });
+    expect(linkTarget("/articles-archive")).toEqual({
+      kind: "web",
+      path: "/articles-archive",
+    });
+  });
+
   it("matches an app screen behind the web's locale segment", () => {
     expect(linkTarget("/ja/learn/coordinates")).toEqual({
       kind: "screen",
