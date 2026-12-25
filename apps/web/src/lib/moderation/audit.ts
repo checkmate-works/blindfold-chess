@@ -104,7 +104,12 @@ export type ModerationTargetType =
   /** A `games` row: a published game. */
   | 'game'
   /** An `articles` row: a member article (`origin = 'member'`). */
-  | 'article';
+  | 'article'
+  /**
+   * A `chunk_edit_requests` row: a suggested title or description for a
+   * draft chunk. Only `allow_flagged_content` targets one.
+   */
+  | 'chunk_edit_request';
 
 type LogInput = {
   /** The admin performing the action (`requireAdmin()`'s `userId`). */

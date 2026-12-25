@@ -1,6 +1,9 @@
 import {
+  getArticleTextCheckStatus,
   getAvatarCheckStatus,
   getBioTextCheckStatus,
+  getChunkEditRequestTextCheckStatus,
+  getChunkTextCheckStatus,
   getPostTextCheckStatus,
 } from '@/app/admin/content-checks/_lib/queries';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -115,6 +118,65 @@ async function insertComment(gameId: string, body: string, fields: Row = {}): Pr
   return id;
 }
 
+async function insertChunk(
+  title: string,
+  description: string | null,
+  fields: Row & { status?: 'draft' | 'published' } = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO chunks (id, user_id, title, slug, description, representative_fen, status,
+                        content_check_hash, content_check_verdict, content_check_categories,
+                        created_at, updated_at)
+    VALUES (${id}, ${fields.authorId ?? randomUUID()}, ${title}, ${`chunk-${id}`}, ${description},
+            '8/8/8/8/8/8/8/8 w - - 0 1', ${fields.status ?? 'draft'},
+            ${sha256Hex(`${title}\n${description ?? ''}`)}, ${fields.verdict ?? 'flagged'},
+            ${fields.reasons ?? null}, ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  return id;
+}
+
+async function insertEditRequest(
+  chunkId: string,
+  text: { title: string | null; description: string | null; comment: string | null },
+  fields: Row = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  const judged = `${text.title ?? ''}\n${text.description ?? ''}\n${text.comment ?? ''}`;
+  await client`
+    INSERT INTO chunk_edit_requests (id, chunk_id, proposer_id, proposed_title,
+                                     proposed_description, comment, content_check_hash,
+                                     content_check_verdict, content_check_categories,
+                                     created_at, updated_at)
+    VALUES (${id}, ${chunkId}, ${fields.authorId ?? randomUUID()}, ${text.title},
+            ${text.description}, ${text.comment}, ${sha256Hex(judged)},
+            ${fields.verdict ?? 'flagged'}, ${fields.reasons ?? null},
+            ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  return id;
+}
+
+async function insertArticle(
+  title: string,
+  content: string,
+  fields: Row & { origin?: 'member' | 'editorial'; status?: string } = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  const origin = fields.origin ?? 'member';
+  const excerpt = content.slice(0, 160);
+  await client`
+    INSERT INTO articles (id, slug, title, excerpt, content, content_format, locale, status,
+                          published_at, author_id, origin, content_check_hash,
+                          content_check_verdict, content_check_categories, created_at, updated_at)
+    VALUES (${id}, ${`article-${id}`}, ${title}, ${excerpt}, ${content}, 'tiptap_json', 'en',
+            ${fields.status ?? 'published'}, ${WRITTEN_AT},
+            ${origin === 'member' ? (fields.authorId ?? randomUUID()) : null}, ${origin},
+            ${sha256Hex(`${title}\n${excerpt}\n${content}`)}, ${fields.verdict ?? 'flagged'},
+            ${fields.reasons ?? null}, ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  return id;
+}
+
 const list = (kind: FlaggedContentKind, page = 1, pageSize = 20) =>
   listFlaggedContent({ kind, page, pageSize });
 
@@ -153,6 +215,20 @@ const INSERT_FLAGGED: Record<
     const gameId = await insertGame('a game', null, { verdict: 'passed' });
     return { id: await insertComment(gameId, 'a rude comment', { authorId, reasons }), authorId };
   },
+  chunk: async (reasons) => {
+    const authorId = await insertProfile();
+    return { id: await insertChunk('rude name', 'rude words', { authorId, reasons }), authorId };
+  },
+  chunk_edit_request: async (reasons) => {
+    const authorId = await insertProfile();
+    const chunkId = await insertChunk('a chunk', null, { verdict: 'passed' });
+    const text = { title: 'rude name', description: null, comment: 'a rude reason' };
+    return { id: await insertEditRequest(chunkId, text, { authorId, reasons }), authorId };
+  },
+  article: async (reasons) => {
+    const authorId = await insertProfile();
+    return { id: await insertArticle('rude title', 'rude body', { authorId, reasons }), authorId };
+  },
 };
 
 const EXPECTED_CONTENT: Record<
@@ -164,6 +240,12 @@ const EXPECTED_CONTENT: Record<
   post: { text: 'a rude post', imageUrl: null },
   game: { text: 'rude title\nrude words', imageUrl: null },
   game_comment: { text: 'a rude comment', imageUrl: null },
+  chunk: { text: 'rude name\nrude words', imageUrl: null },
+  chunk_edit_request: {
+    text: 'Proposed title: rude name\nComment: a rude reason',
+    imageUrl: null,
+  },
+  article: { text: 'rude title\nrude body', imageUrl: null },
 };
 
 const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
@@ -172,6 +254,9 @@ const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
   post: sha256Hex('a rude post'),
   game: sha256Hex('rude title\nrude words'),
   game_comment: sha256Hex('a rude comment'),
+  chunk: sha256Hex('rude name\nrude words'),
+  chunk_edit_request: sha256Hex('rude name\n\na rude reason'),
+  article: sha256Hex('rude title\nrude body\nrude body'),
 };
 
 /** Changes the content of the row, as a member's edit does: the verdict columns stay. */
@@ -182,6 +267,32 @@ const EDIT: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
   post: (id) => client`UPDATE topic_posts SET content = 'a new post' WHERE id = ${id}`,
   game: (id) => client`UPDATE games SET description = 'new words' WHERE id = ${id}`,
   game_comment: (id) => client`UPDATE game_comments SET body = 'a new comment' WHERE id = ${id}`,
+  chunk: (id) => client`UPDATE chunks SET title = 'a new name' WHERE id = ${id}`,
+  chunk_edit_request: (id) =>
+    client`UPDATE chunk_edit_requests SET comment = 'a new reason' WHERE id = ${id}`,
+  article: (id) => client`UPDATE articles SET content = 'a new body' WHERE id = ${id}`,
+};
+
+const softDelete = (table: string) => (id: string) =>
+  client`UPDATE ${client(table)} SET deleted_at = now() WHERE id = ${id}`;
+
+/**
+ * Takes the row out of what its check covers, as removing it does. An edit
+ * request is never deleted: it stops being shown when its chunk is published.
+ * A member article is taken down by its status.
+ */
+const REMOVE: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
+  avatar: softDelete('profiles'),
+  bio: softDelete('profiles'),
+  post: softDelete('topic_posts'),
+  game: softDelete('games'),
+  game_comment: softDelete('game_comments'),
+  chunk: softDelete('chunks'),
+  chunk_edit_request: (id) => client`
+    UPDATE chunks SET status = 'published'
+    WHERE id = (SELECT chunk_id FROM chunk_edit_requests WHERE id = ${id})
+  `,
+  article: (id) => client`UPDATE articles SET status = 'removed' WHERE id = ${id}`,
 };
 
 const TABLES: Record<FlaggedContentKind, string> = {
@@ -190,6 +301,9 @@ const TABLES: Record<FlaggedContentKind, string> = {
   post: 'topic_posts',
   game: 'games',
   game_comment: 'game_comments',
+  chunk: 'chunks',
+  chunk_edit_request: 'chunk_edit_requests',
+  article: 'articles',
 };
 
 describe('flagged content in PostgreSQL', () => {
@@ -200,6 +314,9 @@ describe('flagged content in PostgreSQL', () => {
       'topic_posts',
       'games',
       'game_comments',
+      'chunks',
+      'chunk_edit_requests',
+      'articles',
       'text_check_usage',
       'rate_limit_events',
     ]) {
@@ -208,7 +325,7 @@ describe('flagged content in PostgreSQL', () => {
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE profiles, topic_posts, games, game_comments`;
+    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, articles`;
   });
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
@@ -243,11 +360,11 @@ describe('flagged content in PostgreSQL', () => {
       expect((await list(kind)).rows.map((row) => row.reasons)).toEqual([null]);
     });
 
-    it('drops an item once it is edited, deleted or judged passed', async () => {
+    it('drops an item once it is edited, removed or judged passed', async () => {
       const { id: edited } = await INSERT_FLAGGED[kind](['ONE']);
       await EDIT[kind](edited);
-      const { id: deleted } = await INSERT_FLAGGED[kind](['ONE']);
-      await client`UPDATE ${client(TABLES[kind])} SET deleted_at = now() WHERE id = ${deleted}`;
+      const { id: removed } = await INSERT_FLAGGED[kind](['ONE']);
+      await REMOVE[kind](removed);
       const { id: passed, authorId } = await INSERT_FLAGGED[kind](['ONE']);
       expect((await list(kind)).rows.map((row) => row.id)).toEqual([passed]);
 
@@ -274,8 +391,14 @@ describe('flagged content in PostgreSQL', () => {
     });
   });
 
-  it('rewrites the verdict, erases the reasons and leaves the hash and "edited" state of a post and a comment alone', async () => {
-    for (const kind of ['post', 'game_comment'] as const) {
+  it('rewrites the verdict, erases the reasons and leaves the hash and `updated_at` alone, for every kind whose table Drizzle would refresh it on', async () => {
+    for (const kind of [
+      'post',
+      'game_comment',
+      'chunk',
+      'chunk_edit_request',
+      'article',
+    ] as const) {
       const { id } = await INSERT_FLAGGED[kind](['INSULTS']);
       await allow(kind, id, EXPECTED_VERSION[kind]);
 
@@ -364,6 +487,67 @@ describe('flagged content in PostgreSQL', () => {
 
     expect((await list('game')).rows.map((row) => row.text)).toEqual(['only a title']);
     expect((await list('game_comment')).rows).toEqual([]);
+  });
+
+  it("leaves out chunks, edit requests and articles the checks don't cover", async () => {
+    await insertChunk('listed draft', null);
+    await insertChunk('listed published', 'words', { status: 'published' });
+    const orphan = await insertChunk('author gone', null);
+    await client`UPDATE chunks SET user_id = NULL WHERE id = ${orphan}`;
+    expect((await list('chunk')).rows.map((row) => row.text).sort()).toEqual([
+      'listed draft',
+      'listed published\nwords',
+    ]);
+
+    const draft = await insertChunk('a draft', null, { verdict: 'passed' });
+    const text = { title: null, description: 'better words', comment: null };
+    const resolved = await insertEditRequest(draft, text);
+    await client`UPDATE chunk_edit_requests SET status = 'rejected' WHERE id = ${resolved}`;
+    const published = await insertChunk('published', 'x', {
+      verdict: 'passed',
+      status: 'published',
+    });
+    await insertEditRequest(published, text);
+    const proposerGone = await insertEditRequest(draft, text);
+    await client`UPDATE chunk_edit_requests SET proposer_id = NULL WHERE id = ${proposerGone}`;
+    // A resolved request stays in the list on a draft chunk's page, so it stays checked.
+    expect((await list('chunk_edit_request')).rows).toMatchObject([
+      { id: resolved, text: 'Proposed description: better words' },
+    ]);
+
+    await insertArticle('a member article', 'body');
+    await insertArticle('a draft', 'body', { status: 'draft' });
+    await insertArticle('taken down', 'body', { status: 'removed' });
+    await insertArticle('editorial', 'body', { origin: 'editorial' });
+    const authorGone = await insertArticle('author gone', 'body');
+    await client`UPDATE articles SET author_id = NULL WHERE id = ${authorGone}`;
+    expect((await list('article')).rows.map((row) => row.text)).toEqual(['a member article\nbody']);
+  });
+
+  it('counts chunks, edit requests and articles as the content check status page does', async () => {
+    await insertChunk('rude', null);
+    await insertChunk('fine', null, { verdict: 'passed' });
+    await EDIT.chunk(await insertChunk('rude, then edited', null));
+    const chunkId = await insertChunk('a chunk', null, { verdict: 'passed' });
+    const text = { title: 'rude', description: null, comment: null };
+    await insertEditRequest(chunkId, text);
+    await EDIT.chunk_edit_request(await insertEditRequest(chunkId, text));
+    await insertArticle('rude', 'body');
+    await insertArticle('fine', 'body', { verdict: 'passed' });
+    await EDIT.article(await insertArticle('rude, then edited', 'body'));
+
+    const [counts, chunk, editRequest, article] = await Promise.all([
+      countFlaggedContent(),
+      getChunkTextCheckStatus(),
+      getChunkEditRequestTextCheckStatus(),
+      getArticleTextCheckStatus(),
+    ]);
+    expect(counts).toMatchObject({ chunk: 1, chunk_edit_request: 1, article: 1 });
+    expect(chunk).toMatchObject({ passed: 2, flagged: counts.chunk, waiting: 1, backingOff: 0 });
+    expect(editRequest).toMatchObject({ passed: 0, flagged: 1, waiting: 1 });
+    expect(article).toMatchObject({ passed: 1, flagged: 1, waiting: 1 });
+    // The edited article waits since its last write; a verdict never moves that time.
+    expect(article.oldestQueuedSince).toEqual(new Date(WRITTEN_AT));
   });
 
   it('counts what the content check status page counts as flagged', async () => {

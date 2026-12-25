@@ -9,9 +9,19 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import { chunks, db } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
+import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
 
-export async function deleteChunk(id: string): Promise<DeleteResult> {
+/**
+ * Soft-delete a chunk as an admin, recorded as `delete_chunk`.
+ *
+ * @param reason - Why, for the audit row. The chunk list's Delete button and
+ *   the report queue call this without one and the row then has none, as
+ *   before. The flagged-content queue asks the moderator for a reason and
+ *   passes it; a reason that is given must be valid (`reasonRequired`,
+ *   `reasonTooLong`), so that a blank one is not silently recorded as none.
+ */
+export async function deleteChunk(id: string, reason?: string): Promise<DeleteResult> {
   const auth = await requireAdmin();
   if ('error' in auth) {
     return auth;
@@ -19,6 +29,15 @@ export async function deleteChunk(id: string): Promise<DeleteResult> {
 
   if (!id) {
     return { error: 'Chunk ID is required' };
+  }
+
+  let auditReason: string | null = null;
+  if (reason !== undefined) {
+    const reasonResult = validateModerationReason(reason);
+    if ('error' in reasonResult) {
+      return reasonResult;
+    }
+    auditReason = reasonResult.trimmed;
   }
 
   // Idempotency guard: rows with `deletedAt IS NOT NULL` are treated as
@@ -49,7 +68,7 @@ export async function deleteChunk(id: string): Promise<DeleteResult> {
       action: 'delete_chunk',
       targetType: 'chunk',
       targetId: id,
-      reason: null,
+      reason: auditReason,
       metadata: {
         representativeFen: chunk.representativeFen,
         title: chunk.title,

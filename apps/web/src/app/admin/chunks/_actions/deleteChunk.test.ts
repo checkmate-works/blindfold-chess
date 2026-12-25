@@ -133,6 +133,31 @@ describe('deleteChunk', () => {
     });
   });
 
+  it('records the reason it is given, trimmed, in the audit row', async () => {
+    setupAdminWithChunk();
+
+    expect(await deleteChunk(testChunkId, ' Slur in the title ')).toEqual({ success: true });
+
+    expect(mockInsertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'delete_chunk', reason: 'Slur in the title' })
+    );
+  });
+
+  it.each([
+    [' ', 'reasonRequired'],
+    ['x'.repeat(1001), 'reasonTooLong'],
+  ])(
+    'refuses a reason that is given but not valid (%#), deleting nothing',
+    async (reason, error) => {
+      // The reason is refused before the chunk is read, so only the role is queued.
+      mockGetUser.mockResolvedValue({ data: { user: { id: adminUserId } } });
+      mockSelectFromWhere.mockReturnValueOnce([{ role: 'admin' }]);
+
+      expect(await deleteChunk(testChunkId, reason)).toEqual({ error });
+      expect(mockTransaction).not.toHaveBeenCalled();
+    }
+  );
+
   it('should use db.transaction to wrap update and audit log atomically', async () => {
     setupAdminWithChunk();
 
