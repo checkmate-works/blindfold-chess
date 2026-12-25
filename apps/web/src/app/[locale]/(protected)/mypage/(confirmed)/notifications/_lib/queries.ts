@@ -1,11 +1,14 @@
-import { type SQL, and, desc, eq } from 'drizzle-orm';
+import { type SQL, and, desc, eq, ne, sql } from 'drizzle-orm';
 
 import { db, notifications, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 import { excludeBlockedAuthors } from '@/lib/moderation/block';
+import { announcementStillListed } from '@/lib/notifications/announcement-read';
 import type { NotificationType } from '@/lib/notifications/types';
 import { resolvePagination } from '@/lib/pagination';
 import type { AuthorProfile } from '@/lib/users/author-profile';
+
+import type { NotificationTab } from './tabs';
 
 const PAGE_SIZE = 20;
 
@@ -21,9 +24,17 @@ export type NotificationWithActor = {
   actor: AuthorProfile | null;
 };
 
+/** SQL: the notification belongs to `tab`. Every notification belongs to exactly one. */
+export function inNotificationTab(tab: NotificationTab): SQL {
+  return tab === 'announcements'
+    ? eq(notifications.type, 'announcement')
+    : ne(notifications.type, 'announcement');
+}
+
 /**
  * The recipient's notifications, less those whose actor is in a block with
- * them in either direction.
+ * them in either direction and those about an announcement that is no longer
+ * published ({@link announcementStillListed}).
  *
  * `createNotification` stops new rows from a blocked actor at write time, but
  * that only covers what happens after the block. Everything the other party
@@ -36,22 +47,27 @@ export type NotificationWithActor = {
  * `actor_id`, which the filter's `IS NULL` arm keeps.
  *
  * Every read here is scoped to the one recipient and none is cached, so the
- * count, the list and {@link getUnreadCount} can all narrow per viewer
- * without leaking anything, and they must agree with each other.
+ * list, {@link getUnreadCounts} and {@link getUnreadCount} can all narrow per
+ * viewer without leaking anything, and they must agree with each other.
  */
 async function visibleTo(userId: string, ...conditions: SQL[]): Promise<SQL | undefined> {
   return and(
     eq(notifications.userId, userId),
+    announcementStillListed(),
     ...conditions,
     await excludeBlockedAuthors(notifications.actorId, userId)
   );
 }
 
+/**
+ * One page of the `personal` tab. Announcement notifications are left out:
+ * the announcements tab lists the announcements themselves, not these rows.
+ */
 export async function getNotifications(
   userId: string,
   page: number = 1
 ): Promise<{ items: NotificationWithActor[]; totalPages: number }> {
-  const where = await visibleTo(userId);
+  const where = await visibleTo(userId, inNotificationTab('personal'));
   const totalCount = await countRows(notifications, where);
   const { totalPages, offset } = resolvePagination(page, totalCount, PAGE_SIZE);
 
@@ -101,10 +117,23 @@ export async function getNotifications(
   return { items, totalPages };
 }
 
+/** Unread notifications of each tab, counted in one query. */
+export async function getUnreadCounts(userId: string): Promise<Record<NotificationTab, number>> {
+  const unreadIn = (tab: NotificationTab) =>
+    sql<number>`count(*) filter (where ${inNotificationTab(tab)})`.mapWith(Number);
+
+  const [counts] = await db
+    .select({ personal: unreadIn('personal'), announcements: unreadIn('announcements') })
+    .from(notifications)
+    .where(await visibleTo(userId, eq(notifications.isRead, false)));
+
+  return counts;
+}
+
 /**
- * Unread notifications for the header badge, filtered like the list: a hidden
- * row the user can never open would otherwise hold the badge lit until they
- * found "mark all as read".
+ * Unread notifications of both tabs together, for the header badge. Filtered
+ * like the tabs: a hidden row the user can never open would otherwise hold the
+ * badge lit until they found "mark all as read".
  */
 export async function getUnreadCount(userId: string): Promise<number> {
   return countRows(notifications, await visibleTo(userId, eq(notifications.isRead, false)));
