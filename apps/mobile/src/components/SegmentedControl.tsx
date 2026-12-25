@@ -83,7 +83,7 @@ export function SegmentedControl<T extends string>({
             ]}
           >
             {option.icon}
-            <View>
+            <View style={styles.labelBox}>
               <Text
                 style={[
                   styles.label,
@@ -127,6 +127,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.md,
+  },
+  // A View does not shrink by default. Without this, a long label beside an
+  // icon keeps its one-line width and pushes both past the segment's edges
+  // instead of wrapping.
+  labelBox: {
+    flexShrink: 1,
   },
   label: {
     ...controlLabel,
