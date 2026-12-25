@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { SvgXml } from "react-native-svg";
 
 import { backendConfig } from "../../auth/supabase-client";
@@ -66,6 +67,24 @@ export function MarkdownView({ source }: { source: string }) {
     <View style={styles.root}>
       {blocks.map((block, i) => (
         <Block key={i} block={block} first={i === 0} />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * Draws blocks that are already parsed: an article body the server
+ * converted from the editor's document and the app checked
+ * (`features/articles/article-blocks.ts`). The same parts as
+ * {@link MarkdownView}, so an article reads the same whichever form it is
+ * stored in. A first-level heading is kept here: only a Markdown source
+ * repeats the title as its first line.
+ */
+export function MarkdownBlocks({ blocks }: { blocks: readonly MdBlock[] }) {
+  return (
+    <View style={styles.root}>
+      {blocks.map((block, i) => (
+        <Block key={i} block={block} />
       ))}
     </View>
   );
@@ -133,6 +152,12 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
                 <Inline nodes={node.children} />
               </Text>
             );
+          case "strike":
+            return (
+              <Text key={i} style={styles.strike}>
+                <Inline nodes={node.children} />
+              </Text>
+            );
           case "image": {
             // A verdict mark written as `![icon:correct]()` (the learn
             // articles' Legal / Illegal Move tables) sits in the line. A view
@@ -189,9 +214,86 @@ function Inline({ nodes }: { nodes: MdInline[] }) {
                 <Inline nodes={node.children} />
               </Text>
             );
+          default:
+            // A kind of node this build does not know: nothing is drawn
+            // for it, and the text around it still is.
+            return null;
         }
       })}
     </>
+  );
+}
+
+/**
+ * A video or post an editorial article embeds, as a line that opens it on
+ * its own site: the app holds no player. It leaves the app, so it carries
+ * the external mark.
+ */
+function EmbedLink({
+  provider,
+  url,
+}: {
+  provider: "youtube" | "x";
+  url: string;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => openExternalUrl(url)}
+      style={({ pressed }) => [
+        styles.embed,
+        { borderColor: colors.panelBorder, backgroundColor: colors.card },
+        pressed && { backgroundColor: colors.muted },
+      ]}
+      testID={`article-embed-${provider}`}
+    >
+      <Ionicons
+        name={
+          provider === "youtube" ? "logo-youtube" : "chatbox-ellipses-outline"
+        }
+        size={20}
+        color={colors.mutedForeground}
+      />
+      <Text style={[styles.embedLabel, { color: colors.linkPrimary }]}>
+        {provider === "youtube"
+          ? t("articles.embed.youtube")
+          : t("articles.embed.x")}
+      </Text>
+      <Ionicons
+        name={EXTERNAL_LINK_ICON}
+        size={18}
+        color={colors.linkPrimary}
+      />
+    </Pressable>
+  );
+}
+
+/**
+ * Where a member article had an image or an embed. The app shows neither
+ * (no content check looks at them), and says so in its place rather than
+ * leaving a gap the reader cannot explain.
+ */
+function OmittedNotice({ kind }: { kind: "image" | "embed" }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[styles.omitted, { backgroundColor: colors.muted }]}
+      testID={`article-omitted-${kind}`}
+    >
+      <Ionicons
+        name={kind === "image" ? "image-outline" : "film-outline"}
+        size={18}
+        color={colors.mutedForeground}
+      />
+      <Text style={[styles.omittedLabel, { color: colors.mutedForeground }]}>
+        {kind === "image"
+          ? t("articles.omitted.image")
+          : t("articles.omitted.embed")}
+      </Text>
+    </View>
   );
 }
 
@@ -534,6 +636,10 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
       );
     case "phoneImages":
       return <PhoneScreenshots images={block.images} />;
+    case "embed":
+      return <EmbedLink provider={block.provider} url={block.url} />;
+    case "omitted":
+      return <OmittedNotice kind={block.kind} />;
     case "image": {
       if (block.href) return <LinkedImage {...block} href={block.href} />;
       if (block.alt === "demo:opera-game") return <OperaGameDiagram />;
@@ -581,6 +687,10 @@ function Block({ block, first }: { block: MdBlock; first?: boolean }) {
         </View>
       );
     }
+    default:
+      // A kind of block this build does not know: skipped, so the rest of
+      // the article still shows.
+      return null;
   }
 }
 
@@ -604,6 +714,36 @@ const styles = StyleSheet.create({
   },
   italic: {
     fontStyle: "italic",
+  },
+  strike: {
+    textDecorationLine: "line-through",
+  },
+  embed: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touchTarget.actionSize,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderWidth: 1,
+    borderRadius: borderRadius.md,
+  },
+  embedLabel: {
+    flex: 1,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
+  },
+  omitted: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: borderRadius.md,
+  },
+  omittedLabel: {
+    flex: 1,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
   },
   inlineCode: {
     fontFamily: monoFont,

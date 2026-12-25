@@ -2422,5 +2422,39 @@
       "sharedGame": "Todavía no hay partidas que te gusten"
     },
     "note": "Los me gusta más recientes aparecen primero. Solo se muestra lo que la app puede mostrar."
+  },
+  "articles": {
+    "title": "Artículos",
+    "pinned": "Fijado",
+    "empty": "Todavía no hay artículos.",
+    "loadMore": "Mostrar más",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
+    "notFound": "Este artículo ya no está publicado.",
+    "notTranslated": "Este artículo aún no está disponible en tu idioma, así que se muestra en otro.",
+    "inReview": "En revisión",
+    "entrySubtitle": "Columnas y lecturas del equipo",
+    "memberSection": "Artículos",
+    "memberSeeAll": "Ver todos los artículos",
+    "embed": {
+      "youtube": "Ver en YouTube",
+      "x": "Ver la publicación en X"
+    },
+    "omitted": {
+      "image": "Aquí hay una imagen que no se muestra en la app.",
+      "embed": "Aquí hay un vídeo o una publicación incrustados que no se muestran en la app."
+    },
+    "member": {
+      "signUpMessage": "Este artículo lo escribió un miembro. Regístrate o inicia sesión para leer los artículos de los miembros.",
+      "usernameMessage": "Este artículo lo escribió un miembro. Elige un nombre de usuario para leer los artículos de los miembros.",
+      "inReviewNote": "Los demás miembros verán este artículo en la app cuando se haya revisado su texto (hasta unos 10 minutos).",
+      "hiddenBlocked": "Has bloqueado al autor de este artículo.",
+      "hiddenReported": "Has denunciado este artículo, así que ya no se te muestra.",
+      "empty": "Todavía no hay artículos."
+    },
+    "report": {
+      "title": "Denunciar el artículo de {{name}}",
+      "description": "El título y el texto del artículo se envían a los moderadores con tu denuncia."
+    }
   }
 }

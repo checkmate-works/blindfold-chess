@@ -1026,3 +1026,171 @@ export type MobileGameCommentCreateResponse = { comment: MobileGameComment };
 
 /** `PATCH /games/shared/[id]/comments/[commentId]`. */
 export type MobileGameCommentEditRequest = { body: string };
+
+/**
+ * Running text of an article body sent as a block tree
+ * ({@link MobileArticleBlock}). A line break inside a paragraph is a `text`
+ * node holding `"\n"`.
+ *
+ * A `link` is only ever in an editorial article's body: the server drops the
+ * link mark from a member article and sends its words as `text`, so the app
+ * is never handed an address a member wrote.
+ */
+export type MobileArticleInline =
+  | { type: "text"; text: string }
+  | { type: "bold" | "italic" | "strike"; children: MobileArticleInline[] }
+  | { type: "code"; text: string }
+  | { type: "link"; href: string; children: MobileArticleInline[] };
+
+/** One item of a `list` block: its first line, then whatever follows it (more paragraphs, a nested list). */
+export type MobileArticleListItem = {
+  inline: MobileArticleInline[];
+  children: MobileArticleBlock[];
+};
+
+/**
+ * One block of an article body the server converted from the editor's
+ * document (Tiptap JSON). The shapes the app's Markdown parser also produces
+ * (`heading` to `image`) are the same as its own, so one renderer draws both.
+ *
+ * @design A tree, not Markdown text
+ * A member's words stay data: text such as `[x](https://…)` typed into an
+ * article is a `text` node here, whereas in a Markdown string it would be
+ * markup again unless every such character were escaped for the app's parser.
+ *
+ * @design What a member article's tree never holds
+ * - `image`: an uploaded image has no content check, so the server sends
+ *   `omitted` (`kind: "image"`) in its place and no address.
+ * - `embed`: a video or post a member embedded is unchecked content of
+ *   another site; it becomes `omitted` (`kind: "embed"`).
+ * - `link` ({@link MobileArticleInline}).
+ * The app says in place of an `omitted` block that something was left out.
+ *
+ * @design Kinds added later
+ * The app skips a block or inline node whose `type` it does not know, so a
+ * new kind can be sent to builds that predate it. The server does the same
+ * with editor nodes it does not know: it keeps their children and drops the
+ * rest.
+ */
+export type MobileArticleBlock =
+  | { type: "heading"; level: number; inline: MobileArticleInline[] }
+  | { type: "paragraph"; inline: MobileArticleInline[] }
+  | {
+      type: "list";
+      ordered: boolean;
+      start: number;
+      items: MobileArticleListItem[];
+    }
+  | { type: "quote"; blocks: MobileArticleBlock[] }
+  | { type: "rule" }
+  | { type: "code"; text: string }
+  /** Editorial only. `src` is an absolute URL or a path on the web app. */
+  | { type: "image"; alt: string; src: string }
+  /** Editorial only: a video or post the app opens on its own site, by `url`. */
+  | { type: "embed"; provider: "youtube" | "x"; url: string }
+  | { type: "omitted"; kind: "image" | "embed" };
+
+/**
+ * An article's body in the form it is stored in: Markdown source for the
+ * older editorial articles (the same source the web renders, read by the
+ * app's own parser as an announcement's is), or the block tree converted
+ * from the editor's document. A member article is always `blocks`.
+ */
+export type MobileArticleBody =
+  | { format: "markdown"; source: string }
+  | { format: "blocks"; blocks: MobileArticleBlock[] };
+
+/** One editorial article as the list draws it. */
+export type MobileArticleSummary = {
+  slug: string;
+  title: string;
+  /** ISO 8601. Always set: an article without it is not published. */
+  publishedAt: string;
+  pinned: boolean;
+};
+
+/**
+ * `GET /articles?page=&locale=`: one page of the editorial articles, pinned
+ * first then newest first, each slug once in the reader's language when it
+ * has that version, else in English, else in whichever it was written.
+ * Public. Member articles are never listed here, as on the web's `/articles`.
+ */
+export type MobileArticlePage = {
+  items: MobileArticleSummary[];
+  /** The page returned, 1-based; a page past the end is clamped to the last. */
+  page: number;
+  /** At least 1, so an empty list is one empty page. */
+  totalPages: number;
+};
+
+/**
+ * `GET /articles/[slug]?locale=`: one editorial article. Public.
+ *
+ * A slug that names a published member article answers 403
+ * `memberArticle` instead, with nothing of the article: the app then reads
+ * `GET /member-articles/[slug]` when a member is signed in, and offers
+ * sign-in otherwise. That such an article exists is no secret (its web page
+ * is public); its title and text are what only a member is sent. Any other
+ * slug is 404 `notFound`.
+ */
+export type MobileArticle = MobileArticleSummary & {
+  /**
+   * The language of the version sent. Differs from the one asked for when
+   * the article has no version in it; the app then says so above the body.
+   */
+  locale: string;
+  body: MobileArticleBody;
+};
+
+/**
+ * One member article as a row of its author's list draws it. The title and
+ * excerpt are plain text the text check judged together with the body.
+ */
+export type MobileMemberArticleSummary = {
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  /** ISO 8601. */
+  publishedAt: string;
+  /** The viewer wrote it. */
+  self: boolean;
+  /**
+   * The text check has passed the article's current title, excerpt and
+   * body. Always true for another member's article; false on the viewer's
+   * own until the check passes it, which is when others see it.
+   */
+  checked: boolean;
+};
+
+/**
+ * `GET /members/[username]/articles?page=`: one page of the member articles
+ * a member published, newest first; 404 `notFound` for a member the viewer
+ * may not be shown, as on their profile. Drafts are never sent, the
+ * viewer's own included: writing stays on the web.
+ */
+export type MobileMemberArticlesPage = {
+  articles: MobileMemberArticleSummary[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
+/**
+ * `GET /member-articles/[slug]`: one published member article, for a
+ * registered member who is not suspended (401, 403 `banned`, 403
+ * `profileRequired` otherwise, as on the leaderboards).
+ *
+ * Another member's article is sent only when its current text passed the
+ * text check, its author can be named (a live public profile, not suspended,
+ * no block between the two) and the viewer has no open report on it; every
+ * other case is 404 `notFound`, one answer for every reason. The viewer's
+ * own published article is sent checked or not.
+ */
+export type MobileMemberArticle = MobileMemberArticleSummary & {
+  /** The `articles` id: what a report (`targetType: "article"`) names. */
+  id: string;
+  /** `null` exactly when `self` is true. */
+  author: MobileLeaderboardPlayer | null;
+  /** Always `blocks`, holding no image, embed or link. */
+  body: Extract<MobileArticleBody, { format: "blocks" }>;
+};

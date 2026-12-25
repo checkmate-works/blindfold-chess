@@ -244,6 +244,14 @@ function MypageBody() {
               onPress={() => router.push("/ranks")}
               testID="mypage-ranks"
             />
+            {/* The operator's articles, which need no account; here until
+                the home screen and the tabs give them a place. */}
+            <ListRow
+              leading={<ListIcon ionicon="newspaper-outline" />}
+              title={t("articles.title")}
+              onPress={() => router.push("/articles")}
+              testID="mypage-articles"
+            />
             {/* Where a block is taken back, wherever it was made.
                 Not shown to a suspended account, which the server refuses
                 on every endpoint behind it. */}
