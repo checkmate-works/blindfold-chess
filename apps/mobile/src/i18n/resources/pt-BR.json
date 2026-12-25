@@ -118,7 +118,11 @@
       "gameComment": "{{name}} comentou na sua partida",
       "gameCommentReply": "{{name}} respondeu ao seu comentário em uma partida",
       "gameCommentLike": "{{name}} curtiu seu comentário em uma partida",
-      "gameLike": "{{name}} curtiu sua partida"
+      "gameLike": "{{name}} curtiu sua partida",
+      "postComment": "{{name}} respondeu à sua publicação",
+      "postReply": "{{name}} respondeu à sua resposta",
+      "postLike": "{{name}} curtiu sua publicação",
+      "followedPost": "{{name}} escreveu uma nova publicação"
     }
   },
   "recordCta": {
@@ -2414,13 +2418,124 @@
     "kinds": {
       "puzzle": "Problemas",
       "memoryPosition": "Memória de posições",
-      "sharedGame": "Partidas"
+      "sharedGame": "Partidas",
+      "topicPost": "Publicações"
     },
     "empty": {
       "puzzle": "Você ainda não curtiu problemas",
       "memoryPosition": "Você ainda não curtiu posições",
-      "sharedGame": "Você ainda não curtiu partidas"
+      "sharedGame": "Você ainda não curtiu partidas",
+      "topicPost": "Você ainda não curtiu publicações"
     },
     "note": "As curtidas mais recentes aparecem primeiro. Só aparece o que o app pode mostrar."
+  },
+  "topics": {
+    "title": "Tópicos",
+    "sides": {
+      "recent": "Recentes",
+      "squares": "Casas",
+      "openings": "Aberturas"
+    },
+    "squaresLead": "Toque em uma casa para ver o que os membros escreveram sobre ela.",
+    "squareTopic": "Casa {{square}}",
+    "posts": "Publicações",
+    "empty": "Ainda não há publicações.",
+    "emptyTopic": "Ainda não há publicações. Escreva a primeira.",
+    "emptyMember": "Ainda não há publicações.",
+    "loadFailed": "Não foi possível carregar as publicações.",
+    "notFound": "Este tópico não está disponível.",
+    "sortLabel": "Ordenar publicações",
+    "sorts": {
+      "new": "Novas",
+      "popular": "Populares",
+      "active": "Ativas"
+    },
+    "signUpMessage": "Cadastre-se grátis para ler e escrever publicações de outros membros",
+    "usernameMessage": "Escolha um nome de usuário para ler e escrever publicações de outros membros",
+    "memberPosts": "Publicações em tópicos",
+    "openings": {
+      "title": "Abertura",
+      "loadFailed": "Não foi possível carregar as aberturas.",
+      "firstMoveLabel": "Filtrar pelo primeiro lance",
+      "allFirstMoves": "Todos os primeiros lances",
+      "firstMove": "Primeiro lance {{square}}",
+      "categoryLabel": "Filtrar por categoria",
+      "allCategories": "Todas as categorias",
+      "categories": {
+        "open": "Jogos abertos",
+        "semi-open": "Jogos semiabertos",
+        "closed": "Jogos fechados",
+        "indian": "Sistemas indianos",
+        "flank": "Aberturas de flanco",
+        "other": "Outras"
+      },
+      "noMatch": "Nenhuma abertura corresponde a estes filtros.",
+      "eco": "ECO {{code}}",
+      "related": "Aberturas relacionadas"
+    },
+    "post": {
+      "title": "Publicação",
+      "ownActions": "Editar ou excluir sua publicação",
+      "open": "Abre a publicação e as respostas",
+      "replies": "Respostas, {{count}}",
+      "write": "Escrever uma publicação",
+      "limitReached": "Você atingiu o limite de publicações para esta abertura. Tente mais tarde.",
+      "newTitle": "Publicar sobre {{topic}}",
+      "editTitle": "Editar publicação",
+      "submit": "Publicar",
+      "bodyLabel": "Conteúdo",
+      "replyPermissionLabel": "Quem pode responder",
+      "replyPermission": {
+        "everyone": "Todos",
+        "followers": "Somente seguidores",
+        "nobody": "Ninguém"
+      },
+      "termsDescription": "Aceite os Termos de Serviço vigentes para publicar. Conteúdo ofensivo e comportamento abusivo não são tolerados.",
+      "publicNote": "Outros membros podem ver sua publicação. Seja gentil e respeite os termos de serviço.",
+      "editNote": "Só o texto pode ser alterado. O texto editado é verificado de novo antes de outros membros o verem.",
+      "deleteConfirm": {
+        "title": "Excluir esta publicação?",
+        "message": "Não é possível desfazer. As respostas a esta publicação também deixarão de ser exibidas.",
+        "confirm": "Excluir"
+      },
+      "deleteFailed": "Não foi possível excluir a publicação.",
+      "deletedNotice": "Publicação excluída",
+      "notFound": "Esta publicação não está disponível.",
+      "openTopic": "Ver este tópico"
+    },
+    "rating": {
+      "preference": "Preferência",
+      "proficiency": "Domínio",
+      "value": "{{label}}: {{value}} de 5",
+      "preferenceQuestion": "Quanto você gosta desta abertura?",
+      "proficiencyQuestion": "Quanto você conhece esta abertura?",
+      "preferenceSteps": {
+        "1": "Não gosto",
+        "2": "Gosto pouco",
+        "3": "Neutro",
+        "4": "Gosto",
+        "5": "Adoro"
+      },
+      "proficiencySteps": {
+        "1": "Iniciante",
+        "2": "Novato",
+        "3": "Intermediário",
+        "4": "Avançado",
+        "5": "Especialista"
+      },
+      "none": "Sem avaliação"
+    },
+    "errors": {
+      "contentRequired": "Escreva algo para publicar.",
+      "contentOrRatingRequired": "Escreva algo ou escolha pelo menos uma avaliação.",
+      "contentTooLong": "Uma publicação pode ter até 2.000 caracteres.",
+      "inappropriateContent": "Contém palavras que não podem ser usadas. Reformule.",
+      "termsAcceptanceRequired": "Aceite os Termos de Serviço vigentes para publicar.",
+      "rateLimited": "Você está publicando com muita frequência. Tente mais tarde.",
+      "commentNotFound": "Esta publicação foi excluída.",
+      "notFound": "Este tópico não está mais disponível.",
+      "offline": "Você está offline. Verifique sua conexão e tente de novo.",
+      "generic": "Não foi possível salvar a publicação. Tente de novo."
+    }
   }
 }

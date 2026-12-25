@@ -26,6 +26,7 @@ vi.mock("react-native", () => {
 vi.mock("expo-router", () => ({
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ username: "alice" }),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),

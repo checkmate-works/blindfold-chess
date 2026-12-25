@@ -88,6 +88,7 @@ export const MOBILE_LIKED_KINDS = [
   "puzzle",
   "memoryPosition",
   "sharedGame",
+  "topicPost",
 ] as const;
 export type MobileLikedKind = (typeof MOBILE_LIKED_KINDS)[number];
 

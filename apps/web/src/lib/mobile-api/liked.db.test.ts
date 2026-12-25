@@ -13,10 +13,12 @@ import { MOBILE_LIKED_PROBLEMS_PER_PAGE, latestMobileLike, listLikedMobileProble
 const state = vi.hoisted(() => ({
   db: undefined as unknown,
   gameLikedAt: undefined as Date | undefined,
+  postLikedAt: undefined as Date | undefined,
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('./shared-games', () => ({ latestLikedSharedGameAt: async () => state.gameLikedAt }));
+vi.mock('./topic-posts', () => ({ latestLikedTopicPostAt: async () => state.postLikedAt }));
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual('@/lib/db/schema')),
   get db() {
@@ -69,6 +71,7 @@ describe('liked problems in PostgreSQL', () => {
   });
   beforeEach(async () => {
     state.gameLikedAt = undefined;
+    state.postLikedAt = undefined;
     for (const table of TABLES) await client`TRUNCATE ${client(table)}`;
   });
   afterAll(async () => {
@@ -124,5 +127,7 @@ describe('liked problems in PostgreSQL', () => {
 
     state.gameLikedAt = at(3);
     expect(await latestMobileLike(me)).toEqual({ kind: 'sharedGame' });
+    state.postLikedAt = at(4);
+    expect(await latestMobileLike(me)).toEqual({ kind: 'topicPost' });
   });
 });

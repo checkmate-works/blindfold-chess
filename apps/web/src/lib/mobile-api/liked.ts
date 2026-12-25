@@ -1,7 +1,9 @@
 /**
  * What the signed-in member has liked, for the app's list of it: puzzles and
  * position-memory problems here, published games in `shared-games.ts`
- * (`listLikedMobileSharedGames`), each the latest like first.
+ * (`listLikedMobileSharedGames`), posts under the square and opening topics
+ * in `topic-posts.ts` (`listLikedMobileTopicPosts`), each the latest like
+ * first.
  *
  * A like can be made on the web, on content the app may not show: another
  * member's problem that is not featured, a game whose text has not passed the
@@ -9,8 +11,8 @@
  * always opens and a liked thing the app may not show is left out. That is
  * also why no total is sent: it would not match what the web counts.
  *
- * The web's `/mypage/likes` is a different list: posts under the square and
- * opening topics, which the app does not have.
+ * The web's `/mypage/likes` lists only the posts; the problems and the games
+ * have a list in the app alone.
  */
 import type {
   MobileLatestLike,
@@ -27,6 +29,7 @@ import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 
 import { offeredProblemsSql } from './offered-problem';
 import { latestLikedSharedGameAt } from './shared-games';
+import { latestLikedTopicPostAt } from './topic-posts';
 
 /** Problems per page of the viewer's liked lists. */
 export const MOBILE_LIKED_PROBLEMS_PER_PAGE = 20;
@@ -83,15 +86,17 @@ export async function listLikedMobileProblems(
  */
 export async function latestMobileLike(viewerId: string): Promise<MobileLatestLike> {
   const newest = { limit: 1, offset: 0 };
-  const [[puzzle], [memory], sharedGameAt] = await Promise.all([
+  const [[puzzle], [memory], sharedGameAt, topicPostAt] = await Promise.all([
     readLikedProblems(viewerId, 'puzzle', newest),
     readLikedProblems(viewerId, 'memory', newest),
     latestLikedSharedGameAt(viewerId),
+    latestLikedTopicPostAt(viewerId),
   ]);
   const candidates: { kind: MobileLikedKind; at: Date | undefined }[] = [
     { kind: 'puzzle', at: puzzle?.likedAt },
     { kind: 'memoryPosition', at: memory?.likedAt },
     { kind: 'sharedGame', at: sharedGameAt },
+    { kind: 'topicPost', at: topicPostAt },
   ];
   const latest = candidates
     .flatMap(({ kind, at }) => (at ? [{ kind, at }] : []))
