@@ -1,45 +1,70 @@
 import { Stack, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "../auth/use-auth";
 import {
   ListRow,
   ListSection,
   Screen,
+  SegmentedControl,
   SkeletonListSection,
-  UnreadDot,
 } from "../components";
-import { formatAnnouncementDate } from "../features/announcements/announcements-api";
+import { AnnouncementListSection } from "../features/announcements/AnnouncementListSection";
+import { useAnnouncementList } from "../features/announcements/use-announcement-list";
 import { ModerationSnackbar } from "../features/moderation";
 import {
   MemberNotificationRow,
   type MemberNotification,
 } from "../features/notifications/MemberNotificationRow";
+import type { NotificationTab } from "../features/notifications/notifications-api";
 import {
-  fetchNotificationPage,
-  markNotificationsRead,
-  type AppNotification,
-  type NotificationPage,
-} from "../features/notifications/notifications-api";
+  useNotificationList,
+  type NotificationList,
+} from "../features/notifications/use-notification-list";
+import { useUnreadAnnouncements } from "../features/notifications/use-unread-announcements";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../theme";
-import { appendUnlisted } from "../lib/append-unlisted";
 import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 
 /** Placeholder rows while the first page loads: about a screenful. */
 const LIST_SKELETON_ROWS = 6;
 
+const TABS: readonly NotificationTab[] = ["personal", "announcements"];
+
 /**
- * Notifications (通知, the web's `/mypage/notifications`): the signed-in
- * player's in-app notifications, newest first, opened from the home tab's
- * bell: the announcements the operators sent as notifications, and what
- * another member did to the player (a follow, a like, a reply) where the
- * app has a screen to open. Which kinds reach the app is the TSDoc of
- * `notifications-api.ts`.
+ * Notifications (通知, the web's `/mypage/notifications`), opened from the
+ * home tab's bell. For a signed-in player it has two tabs: what is addressed
+ * to them ("Activity": a follow, a like, a reply, where the app has a screen
+ * to open) and the operators' announcements. Which kinds reach the app is
+ * the TSDoc of `notifications-api.ts`.
  *
  * @description
+ * **The announcements' tab lists every public announcement**, the same list
+ * in the same order as `/announcements`, with the unread dot laid over those
+ * the player has a notification for (`useUnreadAnnouncements`). It does not
+ * list the notifications themselves: an announcement published without one
+ * would be missing, and a notification is deleted after 90 days, while this
+ * tab is a way to the announcements that has to have them all.
+ *
+ * **Signed out** (or in a build with no backend) there is nothing addressed
+ * to the player and no record of what they have read, so the screen is the
+ * announcements alone, without tabs, dots or "Mark all as read", titled
+ * "Announcements", and it asks the notifications' API for nothing. The bell
+ * is there for everyone so that a player without an account can still reach
+ * what the operators have to say.
+ *
+ * **It always opens on "Activity".** The dot on a tab says that something
+ * unread is on that side. Opening on whichever side has it would make the
+ * same bell lead to a different place each time.
+ *
+ * **"Mark all as read"** sits in the header, shown only while the tab on
+ * screen has something unread, and clears that tab alone: the other side's
+ * unread items have not been seen. It runs without asking: it changes
+ * nothing but the dots, as on the web's page, where it does not ask either.
+ *
  * An announcement's row opens it, and the announcement's screen marks it
  * read on the server (so one read from home's list is cleared too). A
  * member notification (`MemberNotificationRow`) opens the actor's profile
@@ -65,72 +90,27 @@ const LIST_SKELETON_ROWS = 6;
  * A published game opened from here closes back onto this screen when its
  * author is blocked or the player withdraws it, so both snackbars are drawn
  * here: the block's notice carries its Undo.
- *
- * "Mark all as read" sits in the header, shown only while something is
- * unread, and runs without asking: it changes nothing but the dots, as on
- * the web's page, where it does not ask either.
- *
- * A page of the server's at a time, with a row at the end that reads the
- * next, as the announcement list does.
  */
 export default function NotificationsScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
-  const language = i18n.language;
-  const [list, setList] = useState<NotificationPage | "failed" | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const { status } = useAuth();
+  const signedIn = status === "signedIn";
+  const [tab, setTab] = useState<NotificationTab>("personal");
+  const personal = useNotificationList(signedIn);
+  const unread = useUnreadAnnouncements(signedIn);
+  const announcements = useAnnouncementList(
+    signedIn ? tab === "announcements" : status !== "loading",
+  );
 
-  const loadFirst = useCallback(async () => {
-    setList(await fetchNotificationPage(1, language));
-  }, [language]);
-
-  const pullToRefresh = usePullToRefresh(loadFirst);
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- the first read, as the announcement list makes it
-    void loadFirst();
-  }, [loadFirst]);
-
-  const loadMore = async (current: NotificationPage) => {
-    setLoadingMore(true);
-    const next = await fetchNotificationPage(current.page + 1, language);
-    setLoadingMore(false);
-    // A failed page leaves the list as it is; the row stays to try again.
-    if (next === "failed") return;
-    setList({
-      ...next,
-      items: appendUnlisted(current.items, next.items, (item) => item.id),
-    });
-  };
-
-  /** Marks read here the rows `matches` picks, as the server will. */
-  const markReadLocally = (matches: (item: AppNotification) => boolean) =>
-    setList((current) => {
-      if (current === null || current === "failed") return current;
-      const marked = current.items.filter(
-        (item) => matches(item) && !item.read,
-      ).length;
-      return {
-        ...current,
-        items: current.items.map((item) =>
-          matches(item) ? { ...item, read: true } : item,
-        ),
-        unreadCount: Math.max(0, current.unreadCount - marked),
-      };
-    });
-
-  const openAnnouncement = (notification: AppNotification) => {
-    if (notification.kind !== "announcement") return;
-    const { slug, title } = notification;
-    markReadLocally(
-      (item) => item.kind === "announcement" && item.slug === slug,
-    );
-    router.push({ pathname: "/announcements/[slug]", params: { slug, title } });
-  };
+  const pullToRefresh = usePullToRefresh(() =>
+    signedIn && tab === "personal"
+      ? personal.reload()
+      : Promise.all([announcements.reload(), unread.reload()]),
+  );
 
   const openMemberNotification = (notification: MemberNotification) => {
-    markReadLocally((item) => item.id === notification.id);
-    void markNotificationsRead({ id: notification.id });
+    personal.markRead(notification.id);
     switch (notification.kind) {
       case "follow":
       case "joinLike":
@@ -150,6 +130,8 @@ export default function NotificationsScreen() {
         return;
       case "commentLike":
       case "commentReply":
+        // The announcement's screen marks its own notification read as well.
+        unread.markRead(notification.slug);
         router.push({
           pathname: "/announcements/[slug]",
           params: { slug: notification.slug, title: notification.title },
@@ -207,75 +189,80 @@ export default function NotificationsScreen() {
     }
   };
 
-  const shown = list === null || list === "failed" ? [] : list.items;
-
-  const hasUnread = list !== null && list !== "failed" && list.unreadCount > 0;
+  const hasUnread: Record<NotificationTab, boolean> = {
+    personal: personal.unreadCount > 0,
+    announcements: unread.count > 0,
+  };
 
   return (
     <Screen edges={[]}>
       <Stack.Screen
         options={{
-          headerRight: hasUnread
-            ? () => (
-                <HeaderIconButton
-                  icon="checkmark-done-outline"
-                  accessibilityLabel={t("notifications.markAllRead")}
-                  onPress={() => {
-                    markReadLocally(() => true);
-                    void markNotificationsRead("all");
-                  }}
-                  testID="notifications-mark-all-read"
-                />
-              )
-            : undefined,
+          title:
+            signedIn || status === "loading"
+              ? t("notifications.title")
+              : t("announcements.title"),
+          headerRight:
+            signedIn && hasUnread[tab]
+              ? () => (
+                  <HeaderIconButton
+                    icon="checkmark-done-outline"
+                    accessibilityLabel={t("notifications.markAllRead")}
+                    onPress={
+                      tab === "personal"
+                        ? personal.markAllRead
+                        : unread.markAllRead
+                    }
+                    testID="notifications-mark-all-read"
+                  />
+                )
+              : undefined,
         }}
       />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl {...pullToRefresh} />}
+        refreshControl={
+          status === "loading" ? undefined : (
+            <RefreshControl {...pullToRefresh} />
+          )
+        }
       >
-        {list === null ? (
+        {status === "loading" ? (
           <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />
+        ) : !signedIn ? (
+          <AnnouncementListSection announcements={announcements} />
         ) : (
-          <ListSection>
-            {list === "failed" ? (
-              <ListRow title={t("notifications.loadFailed")} />
-            ) : shown.length === 0 ? (
-              <ListRow title={t("notifications.empty")} />
+          <>
+            <SegmentedControl
+              options={TABS.map((value) => {
+                // Keys here: notifications.tabs.{personal,announcements}
+                const label = t(`notifications.tabs.${value}`);
+                return {
+                  value,
+                  label,
+                  badge: hasUnread[value],
+                  accessibilityLabel: hasUnread[value]
+                    ? t("notifications.tabUnread", { label })
+                    : undefined,
+                };
+              })}
+              value={tab}
+              onChange={setTab}
+              testIDPrefix="notifications-tab-"
+            />
+            {tab === "personal" ? (
+              <PersonalList
+                notifications={personal}
+                onOpen={openMemberNotification}
+              />
             ) : (
-              [
-                ...shown.map((notification) =>
-                  notification.kind === "announcement" ? (
-                    <NotificationRow
-                      key={notification.id}
-                      notification={notification}
-                      onPress={() => openAnnouncement(notification)}
-                    />
-                  ) : (
-                    <MemberNotificationRow
-                      key={notification.id}
-                      notification={notification}
-                      onOpen={() => openMemberNotification(notification)}
-                    />
-                  ),
-                ),
-                list.page < list.totalPages ? (
-                  <ListRow
-                    key="more"
-                    testID="notifications-more"
-                    title={
-                      loadingMore
-                        ? t("records.loading")
-                        : t("announcements.loadMore")
-                    }
-                    accessory="none"
-                    disabled={loadingMore}
-                    onPress={() => void loadMore(list)}
-                  />
-                ) : null,
-              ]
+              <AnnouncementListSection
+                announcements={announcements}
+                unreadSlugs={unread.slugs}
+                onOpen={unread.markRead}
+              />
             )}
-          </ListSection>
+          </>
         )}
       </ScrollView>
       <ScreenNoticeSnackbar />
@@ -284,37 +271,58 @@ export default function NotificationsScreen() {
   );
 }
 
-function NotificationRow({
-  notification,
-  onPress,
+/**
+ * The "Activity" tab: a page of the server's at a time, with a row at the
+ * end that reads the next, as the announcement list does.
+ */
+function PersonalList({
+  notifications: { list, loadingMore, loadMore },
+  onOpen,
 }: {
-  notification: Extract<AppNotification, { kind: "announcement" }>;
-  onPress: () => void;
+  notifications: NotificationList;
+  onOpen: (notification: MemberNotification) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const date = formatAnnouncementDate(notification.createdAt, i18n.language);
+  const { t } = useTranslation();
+
+  if (list === null) {
+    return <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />;
+  }
   return (
-    <ListRow
-      testID={`notification-${notification.id}`}
-      title={notification.title}
-      subtitle={date}
-      trailing={
-        notification.read ? undefined : (
-          <UnreadDot testID={`notification-${notification.id}-unread`} />
-        )
-      }
-      accessibilityLabel={
-        notification.read
-          ? undefined
-          : `${t("notifications.unread")}, ${notification.title}, ${date}`
-      }
-      onPress={onPress}
-    />
+    <ListSection>
+      {list === "failed" ? (
+        <ListRow title={t("notifications.loadFailed")} />
+      ) : list.items.length === 0 ? (
+        <ListRow title={t("notifications.empty")} />
+      ) : (
+        [
+          ...list.items.map((notification) => (
+            <MemberNotificationRow
+              key={notification.id}
+              notification={notification}
+              onOpen={() => onOpen(notification)}
+            />
+          )),
+          list.page < list.totalPages ? (
+            <ListRow
+              key="more"
+              testID="notifications-more"
+              title={
+                loadingMore ? t("records.loading") : t("announcements.loadMore")
+              }
+              accessory="none"
+              disabled={loadingMore}
+              onPress={() => void loadMore()}
+            />
+          ) : null,
+        ]
+      )}
+    </ListSection>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
+    gap: spacing.md,
   },
 });
