@@ -36,8 +36,8 @@ export const lightColors = {
   // tones): the glyph in the accent on a pale tile of it, never a solid
   // fill, which reads as a button. Blue is the brand's, for what the app
   // itself teaches or drills (a practice, a rank's guide); purple is for
-  // the articles beside them. Not `primary`: dark mode's primary is a warm
-  // white, which drew these tiles as grey as the plain ones.
+  // the articles beside them. Its own token rather than `primary`, which
+  // means the main action.
   accentBlue: "#3893E8",
   accentBlueSoft: "#e6f1fc",
   // The articles' tile, a greyed lavender rather than `accentPurple`: the
@@ -81,7 +81,7 @@ export const lightColors = {
   // one, and any of them paints any badge shape. Vivid so the small badge
   // reads beside a name. The badge is decorative (it carries an accessible
   // name), so these are not held to a contrast ratio. Dark mode lifts each a
-  // step so it does not sink into the warm dark page.
+  // step so it does not sink into the dark page.
   supporterBadgeGold: "#e6b422",
   supporterBadgeSilver: "#a3a7ad",
   supporterBadgeBronze: "#c17f3f",
@@ -105,12 +105,12 @@ export const lightColors = {
   warningMark: "#ffffff",
   // What shows an amount: a chart's data marks (a score line, an Exp bar, a
   // heatmap cell), the fill of a progress bar, the ring of a timer. Its own
-  // token rather than `primary`: dark mode's primary is a warm white, which
-  // drew all of them in black and white. Marks of a position or a choice (a
-  // page dot, a selected chip) stay `primary`, with the controls. What a series is
-  // compared with (the previous period) stays `mutedForeground`, dashed, as
-  // it is context and not a second category. The admin overrides this
-  // variable with its own blue.
+  // token rather than `primary`, so an amount does not follow the main
+  // action's colour (the two differ in dark mode). Marks of a position or a
+  // choice (a page dot, a selected chip) stay `primary`, with the controls.
+  // What a series is compared with (the previous period) stays
+  // `mutedForeground`, dashed, as it is context and not a second category.
+  // The admin overrides this variable with its own blue.
   chart1: "#3893E8",
   border: "#cccccc",
   input: "#ffffff",
@@ -119,63 +119,56 @@ export const lightColors = {
   linkSecondary: "#7f7f7f",
 } as const;
 
-// Semantic UI colors for dark mode (Lichess-inspired warm dark)
+// Semantic UI colors for dark mode: navy surfaces, the brand's blue as the
+// main action
 export const darkColors = {
-  background: "#161512",
-  foreground: "#bababa",
-  card: "#262421",
-  cardForeground: "#bababa",
-  // The main action is a warm white with the page's near-black as its label
-  // (13.9:1), not light mode's blue: #3893E8 under white text stood only
-  // 3.2:1 and read as a cold patch on the warm dark page. Being the
-  // brightest thing on the screen is what makes it the main action here.
-  // What the player taps as text (`linkPrimary`), the focus ring (`ring`)
-  // and a switch that is on stay blue: a warm white link reads as body text,
-  // and a white switch thumb vanishes on a warm white track.
-  //
-  // Considered and kept to return to: a soft blue fill #8ec5f5 with the same
-  // #161512 label (10:1). It was the first recommendation, keeping the
-  // brand's hue in dark mode. Going back is these two values plus the dark
-  // `primaryPressed` in the mobile app's `theme/surface.ts` (#6fb0eb, under
-  // which the label keeps 7.9:1).
-  primary: "#e3e0db",
-  primaryForeground: "#161512",
-  // The neutral fills (secondary, muted, accent) mirror light mode's step
-  // off the card rather than being picked by eye: #34312e stands 1.20:1
-  // from `card` as #e8e8e8 does (1.23:1) from white, and `mutedForeground`
-  // on it keeps light's 3.2:1. The former #2b2926 stood 1.07:1 from `card`,
-  // so a secondary button, a muted chip or a selected segment laid on a card
-  // all but vanished. A lighter fill (#3a3835) separates more but drops
-  // muted text on it to 2.9:1.
-  secondary: "#34312e",
-  secondaryForeground: "#bababa",
-  muted: "#34312e",
-  mutedForeground: "#7f7f7f",
-  accent: "#34312e",
-  accentForeground: "#bababa",
+  // Three navy surfaces, each lighter than the one it lies on: the page, a
+  // card on it (1.10:1) and a neutral fill on the card (1.19:1, as light
+  // mode's #e8e8e8 stands 1.23:1 from white). Navy rather than black or a
+  // neutral grey: the earlier warm near-black (#161512) read as too black,
+  // and its fills as brown.
+  background: "#0b1220",
+  foreground: "#d9e0ec",
+  card: "#131c2e",
+  cardForeground: "#d9e0ec",
+  // The brand's hue at dark mode's brightness, under the page's navy as its
+  // label (10.2:1). Not light mode's #3893E8 under white, which stands only
+  // 3.2:1. The same value as `linkPrimary`, as the two are one blue in light
+  // mode as well: the main action is told apart by being filled.
+  primary: "#8ec5f5",
+  primaryForeground: "#0b1220",
+  secondary: "#1e2a44",
+  secondaryForeground: "#d9e0ec",
+  muted: "#1e2a44",
+  // At least 4.5:1 on every surface (5.5:1 on the lightest, `muted`): it
+  // letters most of the small print.
+  mutedForeground: "#93a1b8",
+  accent: "#1e2a44",
+  accentForeground: "#d9e0ec",
+  // The soft fills are opaque: a status colour laid thin over navy mixes to
+  // a grey or a purple that no longer names the status.
   destructive: "#dc524a",
   destructiveForeground: "#ffffff",
-  destructiveSoft: "rgba(220, 82, 74, 0.15)",
+  destructiveSoft: "#3a1a1f",
   destructiveSoftForeground: "#fca5a5",
   success: "#22c55e",
   successForeground: "#ffffff",
-  successSoft: "rgba(34, 197, 94, 0.15)",
+  successSoft: "#123524",
   successSoftForeground: "#86efac",
   warning: "#f59e0b",
   warningForeground: "#ffffff",
-  warningSoft: "rgba(245, 158, 11, 0.15)",
+  warningSoft: "#3a2a10",
   warningSoftForeground: "#fde68a",
   info: "#3b82f6",
   infoForeground: "#ffffff",
-  infoSoft: "rgba(59, 130, 246, 0.15)",
+  infoSoft: "#1b2f5c",
   infoSoftForeground: "#93c5fd",
   caution: "#f97316",
   cautionForeground: "#ffffff",
-  cautionSoft: "rgba(249, 115, 22, 0.15)",
+  cautionSoft: "#3d2213",
   cautionSoftForeground: "#fdba74",
   // `linkPrimary`'s soft blue, the brand's hue at dark mode's brightness.
-  // The tile is a deep blue laid thin, as `accentPurpleSoft` is: the soft
-  // blue itself laid thin turned grey on the warm dark card.
+  // The tile is a deep blue laid thin, as `accentPurpleSoft` is.
   accentBlue: "#8ec5f5",
   accentBlueSoft: "rgba(37, 99, 235, 0.28)",
   listIconPurple: "#c084fc",
@@ -185,7 +178,7 @@ export const darkColors = {
   accentOrange: "#fb923c",
   accentOrangeSoft: "rgba(124, 45, 18, 0.3)",
   // Brighter metal tones so all three podium accents read clearly against
-  // the warm dark background. See lightColors note above.
+  // the navy background. See lightColors note above.
   podiumGold: "#f0c44d",
   podiumGoldForeground: "#fbbf24",
   podiumSilver: "#c4c7cc",
@@ -197,7 +190,7 @@ export const darkColors = {
   podiumBronzeDeep: "#7a4a1c",
   medalRibbon: "#8ec5f5",
   // A step lighter than light mode's flame, as the other accents are, so
-  // it glows rather than sits dark on the warm near-black page.
+  // it glows rather than sits dark on the navy page.
   streakFlame: "#fb923c",
   streakFlameCore: "#fde68a",
   supporterBadgeGold: "#f0c44d",
@@ -211,23 +204,23 @@ export const darkColors = {
   celebrationCone: "#fbbf24",
   celebrationConfetti: "#f472b6",
   celebrationStreamer: "#8ec5f5",
-  sideWhite: "#e3e0db",
-  sideBlack: "#161512",
-  warningMark: "#161512",
-  // The brand's hue one step brighter (6.1:1 on a card). Not
+  sideWhite: "#e6ebf3",
+  sideBlack: "#0b1220",
+  warningMark: "#0b1220",
+  // The brand's hue one step brighter (6.7:1 on a card). Not
   // `linkPrimary`'s paler #8ec5f5: a heatmap lays this colour thin for its
-  // lower levels, where the pale blue turns grey on the warm card.
+  // lower levels, where the pale blue turns grey.
   chart1: "#5ba8f0",
-  border: "#7f7f7f",
-  input: "#2b2926",
+  // 1.6:1 from a card, as light mode's #cccccc is from white. A border is a
+  // quiet line in both modes: the former #7f7f7f stood 3.9:1, which drew
+  // every card, row and divider as a bright wireframe.
+  border: "#2f3f5c",
+  input: "#182238",
   ring: "#3893E8",
-  // A soft blue (#8ec5f5, 10:1 on the page, 8.4:1 on a card) rather than
-  // light mode's #3893E8: the saturated blue stood out as a cold patch
-  // among the warm greys of every dark screen, where links are the one
-  // coloured text. Lifting it keeps the brand's hue and reads as tappable
-  // without pulling the eye ahead of the main action.
+  // Lighter than light mode's #3893E8 (9.3:1 on a card against 5.3:1), as
+  // links are small text and often the only coloured words on a screen.
   linkPrimary: "#8ec5f5",
-  linkSecondary: "#7f7f7f",
+  linkSecondary: "#93a1b8",
 } as const;
 
 // Type for theme colors (widened to string so both light and dark satisfy it)
@@ -257,8 +250,8 @@ export const chessColors = {
    * just filled in a help picture, the rank being read), laid over the
    * square at partial opacity. The brand's blue in both modes, not
    * `primary`: the board does not change with the mode, and dark mode's
-   * `primary` is a warm white that washed the square out instead of
-   * marking it.
+   * `primary` is a pale blue that washes the square out instead of marking
+   * it.
    */
   boardFocus: "#3893E8",
   /**

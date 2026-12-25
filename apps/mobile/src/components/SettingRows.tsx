@@ -422,9 +422,8 @@ export function SwitchRow({
           value={value}
           onValueChange={onChange}
           // The brand blue (`ring`) in both schemes rather than `primary` or
-          // `linkPrimary`: the OS draws the thumb white, which vanishes on
-          // the dark `primary` (a warm white) and all but does on the dark
-          // link's soft blue.
+          // `linkPrimary`: the OS draws the thumb white, which all but
+          // vanishes on the soft blue those two are in dark mode.
           trackColor={{ true: colors.ring, false: colors.muted }}
         />
       </View>

@@ -17,14 +17,12 @@ import { darkColors, lightColors, type ThemeColors } from "@blindfold-chess/ui";
  *   primary button) — never its position or its opacity.
  * - `primary` is kept for the main action (the primary button); headers and
  *   tabs are ink, so the screen's main action is the one coloured control on
- *   it. It is blue in light and a warm white in dark (why: `darkColors` in
- *   `@blindfold-chess/ui`).
+ *   it. It is the brand's blue in both schemes, a softer one in dark.
  * - What shows an amount (a chart's marks, the fill of every progress bar,
  *   a timer's ring) is `chart1`, blue in both schemes.
  * - Text the player taps (a text action, an inline link, an outline or
- *   ghost button's label) is `linkPrimary`, blue in both schemes (a softer
- *   blue in dark), so it still reads as tappable where the dark `primary`
- *   is white.
+ *   ghost button's label) is `linkPrimary`, the same blue as `primary` in
+ *   both schemes: an action is told from a link by being filled.
  *
  * What makes the look is the rule, not a palette: the brand colors stay the
  * ones shared with the web app, so the two apps do not drift apart in hue.
@@ -60,20 +58,20 @@ export const surfaceColors = {
     spotlightRing: lightColors.primary,
   },
   dark: {
-    page: "#161512",
-    panelBorder: "#3a3835",
-    rowSeparator: "#2f2d2a",
-    primaryPressed: "#c9c5bf",
+    page: "#0b1220",
+    panelBorder: "#2a3954",
+    rowSeparator: "#1f2b42",
+    primaryPressed: "#6fb0eb",
     linkPressed: "#6fb0eb",
     control: darkColors.secondary,
-    controlPressed: "#423f3b",
-    controlBorder: "#4f4c4a",
-    snackbar: "#e8e6e3",
-    snackbarForeground: "#161512",
-    snackbarAction: "#1f6fb8",
-    snackbarPressed: "#d6d4d1",
+    controlPressed: "#2a3954",
+    controlBorder: "#434e66",
+    snackbar: "#e6ebf3",
+    snackbarForeground: "#0b1220",
+    snackbarAction: "#1b66ab",
+    snackbarPressed: "#d0d8e4",
     like: "#fb7185",
-    likeTint: "#2a1418",
+    likeTint: "#3a1a26",
     spotlightScrim: "rgba(0,0,0,0.6)",
     sheetBackdrop: "rgba(0,0,0,0.6)",
     spotlightRing: darkColors.ring,
@@ -109,14 +107,14 @@ export type SurfaceColors = {
   rowSeparator: string;
   /**
    * The primary button's fill while it is pressed: one step darker than
-   * `primary` (1.39:1 in light, 1.31:1 in dark), the label still above 10:1
-   * on the dark one.
+   * `primary` (1.39:1 in light, 1.26:1 in dark), the label still 8.1:1 on
+   * the dark one.
    */
   primaryPressed: string;
   /**
-   * `linkPrimary` text while it is pressed: one step darker than the link,
-   * so still blue in dark, where `primaryPressed` turned into a warm grey
-   * along with `primary`.
+   * `linkPrimary` text while it is pressed: one step darker than the link.
+   * It equals `primaryPressed` in both schemes, as `linkPrimary` equals
+   * `primary`, and stays its own token so either pair can move alone.
    */
   linkPressed: string;
   /**
@@ -125,7 +123,7 @@ export type SurfaceColors = {
    * the panel it sits on.
    *
    * In light that is white, as the panel is, and the border alone draws the
-   * button. In dark a 1px border on a near-black panel is too faint to carry
+   * button. In dark a 1px border on a navy panel is too faint to carry
    * that on its own, so the button takes the dark palette's neutral fill,
    * one step lighter than the panel, the way the web's secondary button
    * takes `bg-secondary`. Without it, a button in the bottom bar was only
@@ -192,8 +190,7 @@ export type SurfaceColors = {
    * the OS backdrop too, so it is dimmed exactly as much as the page inside
    * the hole. On the white light page a white outline therefore came out the
    * same grey as the page around the part and could not be seen at all; the
-   * blue keeps its contrast with the page after both are dimmed alike. Not
-   * `primary`, which is a warm white in dark.
+   * blue keeps its contrast with the page after both are dimmed alike.
    */
   spotlightRing: string;
   /**

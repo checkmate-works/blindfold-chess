@@ -50,8 +50,8 @@ export function StartingPositionSwitch({
             value={value}
             onValueChange={onChange}
             // The brand blue (`ring`) in both schemes rather than `primary`:
-            // the OS draws the thumb white, which vanishes on dark mode's
-            // `primary` (a warm white).
+            // the OS draws the thumb white, which all but vanishes on dark
+            // mode's `primary` (a soft blue).
             trackColor={{ true: colors.ring, false: colors.muted }}
           />
         </View>

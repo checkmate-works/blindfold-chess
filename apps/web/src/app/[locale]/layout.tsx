@@ -308,7 +308,13 @@ export default async function Layout({
           <Providers locale={locale} messages={messages}>
             <div className="flex flex-col min-h-screen">
               <Header locale={locale} />
-              <main className="flex-1 bg-secondary">
+              {/*
+                The page behind the cards. In light mode `secondary` is the
+                step darker than a white card that makes it stand out; in dark
+                mode `secondary` is lighter than a card, so cards would sink
+                into the page, and `background` is the surface below them.
+              */}
+              <main className="flex-1 bg-secondary dark:bg-background">
                 {/* pb-0 at <sm: footer sits flush against page content on mobile; py-8 (= pt-8 + sm:pb-8) preserved at ≥sm. */}
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0 sm:pb-8">
                   {children}
