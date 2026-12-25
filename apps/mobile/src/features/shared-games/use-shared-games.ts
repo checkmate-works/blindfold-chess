@@ -76,6 +76,15 @@ export function notifySharedGamesChanged(): void {
 }
 
 /**
+ * Calls `listener` on each {@link notifySharedGamesChanged}, for a list of
+ * its own making that shows published games among other things (the home
+ * timeline). Returns the function that stops it.
+ */
+export function subscribeSharedGamesChanged(listener: () => void): () => void {
+  return changes.subscribe(listener);
+}
+
+/**
  * The last answer of each list in this run, by viewer, language and list,
  * so a list shown again (the other side of the play tab, coming back from a
  * game) is drawn at once from what it showed and refreshed behind it, as
