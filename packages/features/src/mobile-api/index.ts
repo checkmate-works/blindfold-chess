@@ -11,6 +11,8 @@ import type {
 import type { PuzzleSolutionMove } from "../puzzle/types";
 import type { StreakDisplay, StreakSettings } from "../streak/types";
 
+export * from "./chunks";
+
 /**
  * Response bodies of the web app's mobile API (`/api/mobile/v1/*`), shared
  * so the route that writes one and the app that reads it name the same
@@ -88,6 +90,7 @@ export const MOBILE_LIKED_KINDS = [
   "puzzle",
   "memoryPosition",
   "sharedGame",
+  "chunk",
 ] as const;
 export type MobileLikedKind = (typeof MOBILE_LIKED_KINDS)[number];
 
@@ -102,6 +105,8 @@ export type MobilePublishedCounts = {
   puzzles: number;
   memoryPositions: number;
   games: number;
+  /** The viewer's live chunks, of either status. Absent from an older server. */
+  chunks?: number;
 };
 
 export type MobileAnnouncementSummary = {
@@ -146,11 +151,15 @@ export type MobileAnnouncement = MobileLikeCount & {
  *   A group of its own, not more `member` kinds, because an app from before
  *   the game comments asks for `member` and would count these rows in the
  *   bell's dot without drawing them.
+ * - `chunk`: what another member did to the player's chunk, to their comment
+ *   under one or to their edit request (the `chunk…` kinds). Its own group
+ *   for the same reason as `game`.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
   "member",
   "game",
+  "chunk",
 ] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
@@ -195,6 +204,15 @@ type MobileNotificationBase = {
  *   the notification.
  * - `gameLike`: the actor liked the player's published game `gameId`; opens
  *   it.
+ * - `chunkComment`: the actor commented on the player's chunk;
+ *   `chunkCommentReply`: the actor replied to the player's comment under a
+ *   chunk; `chunkCommentLike`: the actor liked that comment; `chunkLike`:
+ *   the actor liked the player's chunk; `chunkEditRequest`: the actor sent
+ *   an edit request for the player's chunk; `chunkEditRequestAccepted`: the
+ *   actor accepted the player's edit request. Each opens the chunk `slug`
+ *   (`chunkEditRequest`, its edit requests). Sent only while the chunk is
+ *   one the app would show the player; `title` is the chunk's, and no
+ *   comment's or request's text is in the notification.
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -235,6 +253,19 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       /** The published game it opens (`GET /games/shared/<gameId>`). */
       gameId: string;
+    })
+  | (MobileNotificationBase & {
+      kind:
+        | "chunkComment"
+        | "chunkCommentReply"
+        | "chunkCommentLike"
+        | "chunkLike"
+        | "chunkEditRequest"
+        | "chunkEditRequestAccepted";
+      actor: MobileLeaderboardPlayer;
+      /** The chunk it opens (`GET /chunks/<slug>`). */
+      slug: string;
+      title: string;
     });
 
 export type MobileNotificationKind = MobileNotification["kind"];
