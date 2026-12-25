@@ -47,6 +47,23 @@
       "choosePractice": "Escolher um treino por conta própria"
     }
   },
+  "feed": {
+    "title": "Cronologia",
+    "empty": "Ainda não há nada.",
+    "loadFailed": "Não foi possível carregar a cronologia.",
+    "actions": {
+      "sharedGame": "Compartilhou uma partida",
+      "problem": "Publicou um novo problema",
+      "chunkCreated": "Compartilhou um chunk",
+      "chunkPublished": "Publicou um chunk",
+      "article": "Publicou um artigo",
+      "rankEntered": "Entrou no ranking",
+      "rankImproved": "Melhorou sua posição!",
+      "joined": "Se cadastrou"
+    },
+    "rank": "#{{rank}}",
+    "rankChange": "#{{previous}} → #{{rank}}"
+  },
   "announcements": {
     "title": "Anúncios",
     "viewAll": "Ver todos os anúncios",

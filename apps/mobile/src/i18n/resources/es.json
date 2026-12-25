@@ -47,6 +47,23 @@
       "choosePractice": "Elegir una práctica por tu cuenta"
     }
   },
+  "feed": {
+    "title": "Cronología",
+    "empty": "Todavía no hay nada.",
+    "loadFailed": "No se pudo cargar la cronología.",
+    "actions": {
+      "sharedGame": "Compartió una partida",
+      "problem": "Publicó un nuevo problema",
+      "chunkCreated": "Compartió un chunk",
+      "chunkPublished": "Publicó un chunk",
+      "article": "Publicó un artículo",
+      "rankEntered": "Entró en la clasificación",
+      "rankImproved": "¡Mejoró su posición!",
+      "joined": "Se registró"
+    },
+    "rank": "#{{rank}}",
+    "rankChange": "#{{previous}} → #{{rank}}"
+  },
   "announcements": {
     "title": "Anuncios",
     "viewAll": "Ver todos los anuncios",
