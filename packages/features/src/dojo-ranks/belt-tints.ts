@@ -31,7 +31,7 @@ export const BELT_TINTS: Readonly<
 > = {
   mukyu: {
     light: { tint: "#ececec", tintText: "#404040", tintPressed: "#dcdcdc" },
-    dark: { tint: "#3a3835", tintText: "#e5e5e5", tintPressed: "#4a4743" },
+    dark: { tint: "#2a3954", tintText: "#e6ebf3", tintPressed: "#3d4f70" },
   },
   "5kyu": {
     light: { tint: "#ffedd5", tintText: "#9a3412", tintPressed: "#fed7aa" },
@@ -39,7 +39,7 @@ export const BELT_TINTS: Readonly<
   },
   "4kyu": {
     light: { tint: "#dbeafe", tintText: "#1e40af", tintPressed: "#bfdbfe" },
-    dark: { tint: "#172554", tintText: "#93c5fd", tintPressed: "#1e3a8a" },
+    dark: { tint: "#1d3570", tintText: "#a9d0fe", tintPressed: "#24459a" },
   },
   "3kyu": {
     light: { tint: "#fef9c3", tintText: "#854d0e", tintPressed: "#fef08a" },
@@ -55,6 +55,6 @@ export const BELT_TINTS: Readonly<
   },
   "1dan": {
     light: { tint: "#e7e5e4", tintText: "#1c1917", tintPressed: "#d6d3d1" },
-    dark: { tint: "#44403c", tintText: "#f5f5f4", tintPressed: "#57534e" },
+    dark: { tint: "#3a4a68", tintText: "#f1f5f9", tintPressed: "#4b5d7e" },
   },
 };
