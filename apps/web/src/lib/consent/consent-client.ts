@@ -26,7 +26,7 @@ export function currentConsentDecision(): ConsentDecision | null {
 /**
  * Record the visitor's answer: persist it, reflect it on `<html>` (which both
  * hides the banner through the layout's CSS rule and opens the gate in
- * `GoogleScripts`), and tell the listeners.
+ * `GoogleScripts`), tell the listeners, and have the server count it.
  *
  * Nothing reloads. Granting consent mounts Google Analytics on the spot, which
  * is the point of routing the decision through an attribute rather than a
@@ -36,6 +36,21 @@ export function recordConsent(decision: ConsentDecision): void {
   document.cookie = consentCookieAssignment(decision);
   document.documentElement.setAttribute(CONSENT_ATTRIBUTE, decision);
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT));
+  reportAnswer(decision);
+}
+
+/**
+ * Add the answer to the site's daily totals (`POST /api/consent`), for the
+ * consent rate on the admin dashboard.
+ *
+ * A beacon, because it outlives the page (many visitors answer and navigate at
+ * once) and nothing here waits for the outcome: a lost count costs one answer
+ * in a statistic. The method is missing in browsers that turn beacons off, and
+ * an answer that cannot be counted must still take effect, so it is called
+ * last and only where it exists.
+ */
+function reportAnswer(decision: ConsentDecision): void {
+  navigator.sendBeacon?.('/api/consent', decision);
 }
 
 /**

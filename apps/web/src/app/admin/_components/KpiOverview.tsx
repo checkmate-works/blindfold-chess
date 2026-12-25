@@ -17,7 +17,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import type { MetricSeries } from '../_lib/kpi-math';
+import { type MetricSeries, type PeriodShare, formatRatio } from '../_lib/kpi-math';
 import type { DailyCount } from '../_lib/queries';
 import { DeltaBadge } from './DeltaBadge';
 import { KpiBreakdownList, type KpiBreakdownRow } from './KpiBreakdownList';
@@ -42,6 +42,11 @@ export type KpiMetric = {
   /** Follows the daily average instead of the shared suffix, e.g. "avg. DAU". */
   averageSuffix?: string;
   series: MetricSeries;
+  /**
+   * For a metric that is a rate: the card leads with it, and `series` counts
+   * what the rate is taken of.
+   */
+  rate?: PeriodShare;
   /** One more figure on the card, e.g. "34.5% from visitors". */
   cardNote?: string;
   /** What the chart counts, where its title does not say; shown below it. */
@@ -115,6 +120,12 @@ function Sparkline({ daily }: { daily: DailyCount[] }) {
   );
 }
 
+/** The figure a card leads with; "—" for a rate of nothing. */
+function metricFigure({ rate, series }: KpiMetric): string {
+  if (!rate) return series.total.toLocaleString('en');
+  return rate.share === null ? '—' : formatRatio(rate.share);
+}
+
 type ChartPoint = {
   date: string;
   current: number;
@@ -155,7 +166,7 @@ export function KpiOverview({ metrics, labels }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-6">
         {metrics.map((metric) => {
           const isSelected = metric.key === selected.key;
           // The selected card is outlined in the chart's blue rather than the
@@ -176,12 +187,13 @@ export function KpiOverview({ metrics, labels }: Props) {
             >
               <div className="text-sm font-medium text-muted-foreground">{metric.label}</div>
               <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">
-                {metric.series.total.toLocaleString('en')}
+                {metricFigure(metric)}
               </div>
               <div className="mt-1 mb-2 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <DeltaBadge
-                  current={metric.series.total}
-                  previous={metric.series.previousTotal}
+                  current={metric.rate ? metric.rate.share : metric.series.total}
+                  previous={metric.rate ? metric.rate.previousShare : metric.series.previousTotal}
+                  isRate={metric.rate !== undefined}
                   noComparisonLabel={labels.noComparison}
                 />
                 <span className="text-xs tabular-nums text-muted-foreground">

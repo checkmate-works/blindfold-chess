@@ -5,9 +5,10 @@
  * What the admin panel opens on, and the daily check on whether the service
  * is growing. The summary on top says where it stands now (members, monthly
  * supporters, posts). Below it, for the selected period: one card per KPI
- * (daily active members, new users, UGC posts, likes, new supporters) with its
- * change from the previous period of the same length, and the selected KPI day
- * by day against that period with what it is made of. For active members, who practised or
+ * (daily active members, new users, UGC posts, likes, new supporters, the
+ * share of cookie-banner answers that agree) with its change from the previous
+ * period of the same length, and the selected KPI day by day against that
+ * period with what it is made of. For active members, who practised or
  * contributed while signed in (`getActiveMembers`), that is how engaged they
  * are (stickiness, active days, new against returning, the ten most active)
  * and where they are, on a world map and by continent and country.
@@ -36,6 +37,8 @@ import Link from 'next/link';
 import { AdminPageLayout } from '@/app/admin/_components/AdminPageLayout';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { createSearchParamsCache, parseAsString } from 'nuqs/server';
+
+import type { ConsentDecision } from '@/lib/consent/consent-cookie';
 
 import { ActiveMembersByLocation } from './_components/ActiveMembersByLocation';
 import { ActiveMembersEngagement } from './_components/ActiveMembersEngagement';
@@ -66,6 +69,7 @@ const METRIC_ORDER: readonly DashboardMetricKey[] = [
   'ugcPosts',
   'likes',
   'newSupporters',
+  'consentAnswers',
 ];
 
 /**
@@ -148,6 +152,10 @@ export default async function AdminDashboardPage({
     repertoires: t('dashboardKpi.sourceNames.repertoires'),
     repertoire_lines: t('dashboardKpi.sourceNames.repertoire_lines'),
   };
+  const consentDecisionNames: Record<ConsentDecision, string> = {
+    granted: t('dashboardKpi.consentDecisionNames.granted'),
+    denied: t('dashboardKpi.consentDecisionNames.denied'),
+  };
   const likerNames: Record<LikerKind, string> = {
     member: t('dashboardKpi.likerNames.member'),
     visitor: t('dashboardKpi.likerNames.visitor'),
@@ -175,7 +183,7 @@ export default async function AdminDashboardPage({
 
   const details: Record<
     DashboardMetricKey,
-    Pick<KpiMetric, 'breakdowns' | 'links' | 'cardNote' | 'chartNote'>
+    Pick<KpiMetric, 'breakdowns' | 'links' | 'cardNote' | 'chartNote' | 'rate' | 'averageSuffix'>
   > = {
     newUsers: {
       links: [users, userStats],
@@ -272,6 +280,21 @@ export default async function AdminDashboardPage({
         },
       ],
     },
+    consentAnswers: {
+      rate: bucketShare(breakdowns.consentDecision, 'granted'),
+      averageSuffix: t('dashboardKpi.averageAnswers'),
+      chartNote: t('dashboardKpi.cookieConsentNote'),
+      links: [],
+      breakdowns: [
+        {
+          key: 'consent-decision',
+          title: t('dashboardKpi.consentByDecision'),
+          rows: toRows(breakdowns.consentDecision, consentDecisionNames, () => undefined).map(
+            (row) => ({ ...row, lowerIsBetter: row.key === 'denied' })
+          ),
+        },
+      ],
+    },
     newSupporters: {
       chartNote: t('dashboardKpi.newSupportersNote'),
       links: [supporters],
@@ -283,7 +306,7 @@ export default async function AdminDashboardPage({
     const label = t(`dashboardKpi.${key}`);
     return {
       key,
-      label,
+      label: key === 'consentAnswers' ? t('dashboardKpi.cookieConsentRate') : label,
       chartTitle: t('dashboardKpi.perDayTitle', { metric: label }),
       series: overview.metrics[key],
       ...details[key],

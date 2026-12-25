@@ -4439,6 +4439,15 @@
       "ugcPosts": "Publicaciones UGC",
       "newSupporters": "Nuevos patrocinadores",
       "newSupportersNote": "Miembros que apoyaron el sitio por primera vez, de forma mensual o puntual. La página enlazada arriba solo muestra el apoyo mensual.",
+      "consentAnswers": "Respuestas al aviso de cookies",
+      "cookieConsentRate": "Aceptación de cookies",
+      "averageAnswers": "respuestas / día",
+      "cookieConsentNote": "La tasa es la proporción de respuestas que aceptaron. Cuenta las pulsaciones de los dos botones, no personas: quien se va sin responder no está incluido y quien responde de nuevo se cuenta otra vez.",
+      "consentByDecision": "Respuestas al aviso de cookies por decisión",
+      "consentDecisionNames": {
+        "granted": "Aceptadas",
+        "denied": "Rechazadas"
+      },
       "noData": "Sin datos para el período seleccionado.",
       "likes": "Me gusta",
       "activePostersCount": "{count, plural, one {# autor activo} other {# autores activos}}",

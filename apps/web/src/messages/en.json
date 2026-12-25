@@ -4439,6 +4439,15 @@
       "ugcPosts": "UGC Posts",
       "newSupporters": "New Supporters",
       "newSupportersNote": "Members who supported the site for the first time, monthly or once. The page linked above lists monthly support only.",
+      "consentAnswers": "Cookie Banner Answers",
+      "cookieConsentRate": "Cookie Consent",
+      "averageAnswers": "answers / day",
+      "cookieConsentNote": "The rate is the share of answers that agreed. It counts presses of the two buttons, not people: visitors who leave without answering are not in it, and someone who answers again is counted again.",
+      "consentByDecision": "Answers to the Cookie Banner",
+      "consentDecisionNames": {
+        "granted": "Agreed",
+        "denied": "Declined"
+      },
       "noData": "No data for the selected period.",
       "likes": "Likes",
       "activePostersCount": "{count, plural, one {# active poster} other {# active posters}}",

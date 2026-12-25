@@ -4439,6 +4439,15 @@
       "ugcPosts": "UGC投稿",
       "newSupporters": "新規サポーター",
       "newSupportersNote": "月額・単発を問わず、初めてサイトを支援した会員の数です。上のリンク先に載るのは月額サポートだけです。",
+      "consentAnswers": "Cookieバナーへの回答",
+      "cookieConsentRate": "Cookie同意率",
+      "averageAnswers": "回答 / 日",
+      "cookieConsentNote": "同意率は、回答のうち「同意」の割合です。人数ではなくボタンが押された回数で数えます。回答せずに離れた訪問者は含まれず、回答し直した人は再度数えます。",
+      "consentByDecision": "Cookieバナーへの回答の内訳",
+      "consentDecisionNames": {
+        "granted": "同意",
+        "denied": "拒否"
+      },
       "noData": "選択期間のデータがありません。",
       "likes": "いいね",
       "activePostersCount": "アクティブ投稿者 {count}人",

@@ -1,7 +1,8 @@
 import { utcDateKey } from '@blindfold-chess/features/exp';
 import { and, count, eq, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm';
 
-import { db, likes, profiles, subscriptions } from '@/lib/db';
+import type { ConsentDecision } from '@/lib/consent/consent-cookie';
+import { consentAnswerCounts, db, likes, profiles, subscriptions } from '@/lib/db';
 
 import { fetchSignupPlatformByUser } from '../../users/_lib/queries/population';
 import { getSignupMethod } from '../../users/_lib/queries/signup-methods';
@@ -37,7 +38,8 @@ import {
   liveInPeriodConditions,
 } from './ugc-aggregation';
 
-export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes' | 'newSupporters';
+export type DashboardMetricKey =
+  'newUsers' | 'ugcPosts' | 'likes' | 'newSupporters' | 'consentAnswers';
 
 /**
  * Who gave a like. A member's like stays a member's after their account is
@@ -46,6 +48,8 @@ export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes' | 'newSupport
 export type LikerKind = 'member' | 'visitor';
 
 const LIKER_KINDS: readonly LikerKind[] = ['visitor', 'member'];
+
+const CONSENT_DECISIONS: readonly ConsentDecision[] = ['granted', 'denied'];
 
 /** One bucket of a breakdown with its figure for both periods. */
 export type BucketTotals<K extends string = string> = PeriodTotals & { bucket: K };
@@ -88,6 +92,8 @@ export type DashboardOverview = {
      * active posters: a member who posted to two sources is in both.
      */
     posterSource: BucketTotals<UgcSource['name']>[];
+    /** Answers to the cookie banner by which button was pressed. */
+    consentDecision: BucketTotals<ConsentDecision>[];
   };
   /** Where the service stands now, whatever the period. */
   summary: {
@@ -188,6 +194,24 @@ async function getNewSupportersByDate(start: Date, end: Date): Promise<Map<strin
   return new Map(rows.map((r) => [r.date, r.count]));
 }
 
+/** Answers to the cookie banner per UTC day, which is how they are stored. */
+async function getConsentAnswerDays(range: PeriodRange): Promise<BucketDay<ConsentDecision>[]> {
+  const rows = await db
+    .select()
+    .from(consentAnswerCounts)
+    .where(
+      and(
+        gte(consentAnswerCounts.day, range.startDate),
+        lte(consentAnswerCounts.day, range.endDate)
+      )
+    );
+  return rows.map((r) => ({
+    bucket: r.decision as ConsentDecision,
+    date: r.day,
+    count: r.answers,
+  }));
+}
+
 /** Total the per-day counts of several buckets into one count per day. */
 function countsByDate(rows: readonly BucketDay<string>[]): Map<string, number> {
   return sumMaps(rows.map((r) => new Map([[r.date, r.count]])));
@@ -230,6 +254,7 @@ export async function getDashboardOverview(
     liveRowsBySource,
     supporters,
     newSupporters,
+    consentAnswerDays,
   ] = await Promise.all([
     getAllAuthUsers(),
     Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
@@ -238,6 +263,7 @@ export async function getDashboardOverview(
     Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
     countActiveSupporters(),
     getNewSupportersByDate(start, end),
+    getConsentAnswerDays({ startDate: previous.startDate, endDate: period.endDate }),
   ]);
 
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
@@ -286,6 +312,7 @@ export async function getDashboardOverview(
       ugcPosts: seriesFromCounts(sumMaps(postCountsBySource), period, previous),
       likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
       newSupporters: seriesFromCounts(newSupporters, period, previous),
+      consentAnswers: seriesFromCounts(countsByDate(consentAnswerDays), period, previous),
     },
     activePosters: {
       total: activePosters.total,
@@ -322,6 +349,7 @@ export async function getDashboardOverview(
       ),
       ugcSource: totalsBySource((i) => seriesFromCounts(postCountsBySource[i], period, previous)),
       likeTarget: bucketTotals(likeTargetDays, period, previous),
+      consentDecision: bucketTotals(consentAnswerDays, period, previous, CONSENT_DECISIONS),
       liker: bucketTotals(likerDays, period, previous, LIKER_KINDS),
       posterSource: totalsBySource((i) => posterSeries(posterDaysBySource[i], period, previous)),
     },

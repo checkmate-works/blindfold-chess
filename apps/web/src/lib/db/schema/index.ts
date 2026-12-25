@@ -29,6 +29,7 @@ export * from './rankings';
 export * from './openings';
 export * from './feed';
 export * from './billing';
+export * from './consent';
 export * from './interview';
 export * from './ranks';
 export * from './achievements';

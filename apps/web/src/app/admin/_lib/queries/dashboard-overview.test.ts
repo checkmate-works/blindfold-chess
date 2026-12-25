@@ -136,4 +136,21 @@ describe('getDashboardOverview likes, posters and supporters', () => {
     expect(metrics.newSupporters).toMatchObject({ total: 2, previousTotal: 1 });
     expect(summary.activeSupporters).toBe(7);
   });
+
+  it('totals the cookie banner answers by decision', async () => {
+    const { consentAnswerCounts } = await import('@/lib/db');
+    rowsByTable.set(consentAnswerCounts, [
+      { day: '2026-12-04', decision: 'granted', answers: 5 },
+      { day: '2026-12-04', decision: 'denied', answers: 3 },
+      { day: '2026-12-02', decision: 'denied', answers: 1 },
+    ]);
+
+    const { breakdowns, metrics } = await getDashboardOverview(period, previous);
+
+    expect(breakdowns.consentDecision).toEqual([
+      { bucket: 'granted', total: 5, previousTotal: 0 },
+      { bucket: 'denied', total: 3, previousTotal: 1 },
+    ]);
+    expect(metrics.consentAnswers).toMatchObject({ total: 8, previousTotal: 1 });
+  });
 });

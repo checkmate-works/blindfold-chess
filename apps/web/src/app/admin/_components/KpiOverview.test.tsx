@@ -40,6 +40,15 @@ const metrics: KpiMetric[] = [
     breakdowns: [{ key: 'target', title: 'By target', rows: [] }],
     detail: <p>Likes on a map</p>,
   },
+  {
+    key: 'consent',
+    label: 'Consent',
+    chartTitle: 'Answers per day',
+    series,
+    rate: { share: 0.625, previousShare: 0.5 },
+    links: [],
+    breakdowns: [],
+  },
 ];
 
 function renderOverview(searchParams = '') {
@@ -101,6 +110,13 @@ describe('KpiOverview', () => {
     renderOverview();
     const card = screen.getByRole('button', { name: /^Likes/ });
     expect(within(card).getByText('34.5% from visitors')).toBeInTheDocument();
+  });
+
+  it('leads with the rate on the card of a metric that is one', () => {
+    renderOverview();
+    const card = screen.getByRole('button', { name: /^Consent/ });
+    expect(within(card).getByText('62.5%')).toBeInTheDocument();
+    expect(within(card).getByText('+12.5 pt')).toBeInTheDocument();
   });
 
   it('restores the metric the URL names', () => {

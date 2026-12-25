@@ -41,6 +41,20 @@ export function formatPercentChange(change: number, locale = 'en'): string {
   return `${rounded > 0 ? '+' : '−'}${magnitude}%`;
 }
 
+/**
+ * Difference between two ratios in percentage points, or `null` when either
+ * is missing. A rate that goes from 40% to 50% is up 10 points; calling it
+ * "+25%", as {@link percentChange} would, reads as a different claim.
+ */
+export function pointChange(current: number | null, previous: number | null): number | null {
+  return current === null || previous === null ? null : (current - previous) * 100;
+}
+
+/** `+2.3 pt` / `−4.0 pt` / `0.0 pt`, signed like {@link formatPercentChange}. */
+export function formatPointChange(change: number, locale = 'en'): string {
+  return formatPercentChange(change, locale).replace(/%$/, ' pt');
+}
+
 /** `23.1%`: `part` of `whole`, or `null` when there is nothing to take a share of. */
 export function formatShare(part: number, whole: number, locale = 'en'): string | null {
   return whole === 0 ? null : formatRatio(part / whole, locale);
