@@ -10,12 +10,16 @@ import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 /**
- * In-app notifications (サイト内通知): the announcements the operators
- * published with "send notification" on, and what another member did to the
- * player that the app can open (a follow, a like, a reply). Which
- * notifications reach the app, and why the others stay on the web, is
- * decided on the server (the module TSDoc of the web's
- * `lib/mobile-api/notifications.ts`); the app shows what it is given.
+ * In-app notifications (サイト内通知): the announcements the operators chose
+ * to show as unread, and what another member did to the player that the app
+ * can open (a follow, a like, a reply). Which notifications reach the app,
+ * and why the others stay on the web, is decided on the server (the module
+ * TSDoc of the web's `lib/mobile-api/notifications.ts`); the app shows what
+ * it is given.
+ *
+ * The screen has two tabs ({@link NotificationTab}), and each asks for its
+ * own groups alone, so its page, its unread count and its "mark all as
+ * read" never touch the other's. Only the bell counts both together.
  *
  * The rule is that a kind reaches the app only once the app has a screen to
  * open it on. The published games' page is one, so the `game` group is
@@ -29,7 +33,8 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * like or an edit request on the player's chunk, a reply to or a like of
  * their comment under one, and their own edit request accepted.
  *
- * Every call names the groups this version draws (`?kinds=`): the server
+ * Every call names the groups it is about (`?kinds=`), among those this
+ * version draws: the server
  * answers a call without them for announcements alone, which keeps the
  * bell's count right in an older app that cannot draw member notifications.
  * The game notifications are a group of their own rather than more `member`
@@ -45,15 +50,28 @@ import { readMobileJson } from "../../auth/read-mobile-json";
 export type AppNotification = MobileNotification;
 export type NotificationPage = MobileNotificationPage;
 
-/** The groups this version of the app draws. */
-const GROUPS: readonly MobileNotificationGroup[] = [
-  "announcement",
-  "member",
-  "game",
-  "topic",
-  "chunk",
-];
-const KINDS_QUERY = `kinds=${GROUPS.join(",")}`;
+/**
+ * The two sides of the notifications' screen.
+ *
+ * - `personal` (あなた宛て, "Activity"): everything addressed to the player,
+ *   which is every kind but an announcement. It is not named after other
+ *   members ("Social"): on the web it also holds an achievement, a rank and
+ *   an AI review's result, which would then have no tab. In English it is
+ *   not "For you", which reads as a feed of recommendations.
+ * - `announcements` (お知らせ): what the operators tell everyone.
+ */
+export type NotificationTab = "personal" | "announcements";
+
+/** The groups this version of the app draws, by the tab they belong to. */
+const TAB_GROUPS: Record<NotificationTab, readonly MobileNotificationGroup[]> =
+  {
+    personal: ["member", "game", "topic", "chunk"],
+    announcements: ["announcement"],
+  };
+
+function kindsQuery(groups: readonly MobileNotificationGroup[]): string {
+  return `kinds=${groups.join(",")}`;
+}
 
 /**
  * The notification `v` describes, rebuilt field by field for its kind, or
@@ -154,8 +172,9 @@ function readUnreadCount(body: unknown): number | "failed" {
 }
 
 /**
- * One page of the signed-in user's notifications, newest first, titled in
- * `locale` where the announcement has that translation.
+ * One page of the signed-in user's notifications of `tab`, newest first,
+ * titled in `locale` where the announcement has that translation. Its
+ * `unreadCount` is the tab's, over every page.
  *
  * Never rejects. "failed" covers signed out, no response, a non-2xx, and a
  * 2xx whose body lacks the page numbers, the count or the item list. Items
@@ -163,10 +182,11 @@ function readUnreadCount(body: unknown): number | "failed" {
  * page, so a kind added on the server later does not break an older app.
  */
 export async function fetchNotificationPage(
+  tab: NotificationTab,
   page: number,
   locale: string,
 ): Promise<NotificationPage | "failed"> {
-  const query = `page=${page}&locale=${encodeURIComponent(locale)}&${KINDS_QUERY}`;
+  const query = `page=${page}&locale=${encodeURIComponent(locale)}&${kindsQuery(TAB_GROUPS[tab])}`;
   const result = await readMobileJson(`/notifications?${query}`);
   if ("error" in result) return "failed";
   const body = result.body;
@@ -187,28 +207,37 @@ export async function fetchNotificationPage(
   };
 }
 
-/** How many notifications are unread, or "failed". Never rejects. */
+/**
+ * How many notifications are unread in both tabs together, for the bell, or
+ * "failed". Never rejects.
+ */
 export async function fetchUnreadNotificationCount(): Promise<
   number | "failed"
 > {
+  const groups = [...TAB_GROUPS.announcements, ...TAB_GROUPS.personal];
   const result = await readMobileJson(
-    `/notifications/unread-count?${KINDS_QUERY}`,
+    `/notifications/unread-count?${kindsQuery(groups)}`,
   );
   return "error" in result ? "failed" : readUnreadCount(result.body);
 }
 
 /**
- * Marks read the notifications of the announcement `slug`, the one
- * notification `id`, or with `"all"` every notification the app lists, and
- * resolves to the unread count left. Never rejects; "failed" leaves them as
- * they were, to be marked the next time.
+ * Marks read the notifications of the announcement `slug`, the one personal
+ * notification `id`, or `all` of one tab, and resolves to the unread count
+ * left in that tab. Never rejects; "failed" leaves them as they were, to be
+ * marked the next time.
+ *
+ * `all` names a tab because "Mark all as read" is pressed looking at one:
+ * clearing the other side too would take away what the player has not seen.
  */
 export async function markNotificationsRead(
-  which: { slug: string } | { id: string } | "all",
+  which: { slug: string } | { id: string } | { all: NotificationTab },
 ): Promise<number | "failed"> {
-  const result = await readMobileJson(`/notifications/read?${KINDS_QUERY}`, {
-    method: "POST",
-    body: which === "all" ? { all: true } : which,
-  });
+  const tab =
+    "all" in which ? which.all : "slug" in which ? "announcements" : "personal";
+  const result = await readMobileJson(
+    `/notifications/read?${kindsQuery(TAB_GROUPS[tab])}`,
+    { method: "POST", body: "all" in which ? { all: true } : which },
+  );
   return "error" in result ? "failed" : readUnreadCount(result.body);
 }

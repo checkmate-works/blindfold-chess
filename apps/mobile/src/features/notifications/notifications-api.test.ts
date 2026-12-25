@@ -37,15 +37,21 @@ beforeEach(() => {
 });
 
 describe("fetchNotificationPage", () => {
-  it("asks for the page in the app's language with the token", async () => {
-    api.mockResolvedValue(
-      json({ items: [], page: 2, totalPages: 2, unreadCount: 0 }),
-    );
-    await fetchNotificationPage(2, "pt-BR");
-    expect(api).toHaveBeenCalledWith(
-      "/notifications?page=2&locale=pt-BR&kinds=announcement,member,game,topic,chunk",
-    );
-  });
+  it.each([
+    ["personal", "member,game,topic,chunk"],
+    ["announcements", "announcement"],
+  ] as const)(
+    "asks for the page of the %s tab's kinds, in the app's language",
+    async (tab, kinds) => {
+      api.mockResolvedValue(
+        json({ items: [], page: 2, totalPages: 2, unreadCount: 0 }),
+      );
+      await fetchNotificationPage(tab, 2, "pt-BR");
+      expect(api).toHaveBeenCalledWith(
+        `/notifications?page=2&locale=pt-BR&kinds=${kinds}`,
+      );
+    },
+  );
 
   it("keeps well-formed items of a known kind and drops the rest", async () => {
     const follow = { ...base, id: "n-2", kind: "follow", actor };
@@ -85,7 +91,7 @@ describe("fetchNotificationPage", () => {
         unreadCount: 3,
       }),
     );
-    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toEqual({
       items: [notification, follow, joinLike, rankUpdateLike, commentReply],
       page: 1,
       totalPages: 1,
@@ -141,7 +147,7 @@ describe("fetchNotificationPage", () => {
         unreadCount: 0,
       }),
     );
-    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toEqual({
       items: [gameComment, gameCommentReply, gameCommentLike, gameLike],
       page: 1,
       totalPages: 1,
@@ -181,7 +187,7 @@ describe("fetchNotificationPage", () => {
         unreadCount: 0,
       }),
     );
-    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toEqual({
       items: [postComment, ...kinds],
       page: 1,
       totalPages: 1,
@@ -218,7 +224,7 @@ describe("fetchNotificationPage", () => {
         unreadCount: 0,
       }),
     );
-    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toEqual({
       items,
       page: 1,
       totalPages: 1,
@@ -236,7 +242,7 @@ describe("fetchNotificationPage", () => {
         unreadCount: 0,
       }),
     );
-    const page = await fetchNotificationPage(1, "en");
+    const page = await fetchNotificationPage("personal", 1, "en");
     expect(page).toMatchObject({
       items: [{ actor: { ...withoutAvatar, avatarUrl: null } }],
     });
@@ -244,18 +250,26 @@ describe("fetchNotificationPage", () => {
 
   it("resolves to failed on a body without the count, a portal page, offline or a non-2xx", async () => {
     api.mockResolvedValue(json({ items: [], page: 1, totalPages: 1 }));
-    await expect(fetchNotificationPage(1, "en")).resolves.toBe("failed");
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toBe(
+      "failed",
+    );
     api.mockResolvedValue(portalPage());
-    await expect(fetchNotificationPage(1, "en")).resolves.toBe("failed");
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toBe(
+      "failed",
+    );
     api.mockResolvedValue("signedOut");
-    await expect(fetchNotificationPage(1, "en")).resolves.toBe("failed");
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toBe(
+      "failed",
+    );
     api.mockResolvedValue(json({ error: "temporarilyUnavailable" }, 503));
-    await expect(fetchNotificationPage(1, "en")).resolves.toBe("failed");
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toBe(
+      "failed",
+    );
   });
 });
 
 describe("fetchUnreadNotificationCount", () => {
-  it("reads the count", async () => {
+  it("reads the count of both tabs together", async () => {
     api.mockResolvedValue(json({ unreadCount: 4 }));
     await expect(fetchUnreadNotificationCount()).resolves.toBe(4);
     expect(api).toHaveBeenCalledWith(
@@ -272,31 +286,27 @@ describe("fetchUnreadNotificationCount", () => {
 });
 
 describe("markNotificationsRead", () => {
-  it("posts the slug, the id, or all, and reads the count left", async () => {
-    const path =
-      "/notifications/read?kinds=announcement,member,game,topic,chunk";
-    api.mockResolvedValue(json({ unreadCount: 1 }));
-    await expect(markNotificationsRead({ slug: "app-release" })).resolves.toBe(
-      1,
-    );
-    expect(api).toHaveBeenCalledWith(path, {
-      method: "POST",
-      body: { slug: "app-release" },
-    });
-    await markNotificationsRead({ id: "n-2" });
-    expect(api).toHaveBeenLastCalledWith(path, {
-      method: "POST",
-      body: { id: "n-2" },
-    });
-    await markNotificationsRead("all");
-    expect(api).toHaveBeenLastCalledWith(path, {
-      method: "POST",
-      body: { all: true },
-    });
-  });
+  it.each([
+    [{ slug: "app-release" }, "announcement", { slug: "app-release" }],
+    [{ id: "n-2" }, "member,game,topic,chunk", { id: "n-2" }],
+    [{ all: "personal" }, "member,game,topic,chunk", { all: true }],
+    [{ all: "announcements" }, "announcement", { all: true }],
+  ] as const)(
+    "posts %o to its own tab's kinds and reads the count left there",
+    async (which, kinds, body) => {
+      api.mockResolvedValue(json({ unreadCount: 1 }));
+      await expect(markNotificationsRead(which)).resolves.toBe(1);
+      expect(api).toHaveBeenCalledExactlyOnceWith(
+        `/notifications/read?kinds=${kinds}`,
+        { method: "POST", body },
+      );
+    },
+  );
 
   it("resolves to failed on a non-2xx", async () => {
     api.mockResolvedValue(json({ error: "invalid_input" }, 400));
-    await expect(markNotificationsRead("all")).resolves.toBe("failed");
+    await expect(markNotificationsRead({ all: "personal" })).resolves.toBe(
+      "failed",
+    );
   });
 });
