@@ -503,7 +503,27 @@ is filtered, and reports alone do not count as filtering.
   the terms, blocks, reply permissions, length, the blocked-word list, the
   rate limits and the notifications are the web's. A comment written in the
   app is a `topic_post` like any other: Remove content, Ban and the text
-  check treat it the same way.
+  check treat it the same way. The member edits and deletes their own
+  comment in the app too (`PATCH` / `DELETE .../comments/[commentId]`), and
+  likes any comment they are shown (`POST` / `DELETE` on
+  `.../comments/[commentId]/like`), each through the code the web's own
+  actions run (`src/lib/topic-posts/topic-post-writes.ts`): an edit goes
+  through the blocked-word list again and, since the verdict is bound to the
+  text, is unchecked until the next run of the cron; a comment that is not
+  the member's own, or not one of this announcement, answers as not found.
+- **What the app is sent of a comment's attachments:** only what the server
+  validated itself (`src/lib/mobile-api/post-attachments.ts`): an attached
+  position, as a FEN it parsed as a legal position, and of an attached game
+  the position it starts from and the moves of its main line, which it
+  replayed. Never a caption, a PGN's headers (player and event names) or
+  its comments, which are text no check has read, nor an image, a video or
+  an embed. For those the app is told only that the comment has an
+  attachment it cannot show. The app posts no attachment.
+- **The comment routes are built for any topic**
+  (`src/lib/mobile-api/topic-comment-routes.ts`): the announcement's are
+  their one user today, and the conditions above are theirs, not the
+  announcement's. A topic gets its routes only once its row is in the table
+  above and the app has a screen for it.
 - **Who sees the published games in the app:** the same members (the
   app's published-games endpoints under `/api/mobile/v1/games`). Another
   member's game is sent only when all four hold: its current title and
@@ -575,8 +595,10 @@ is filtered, and reports alone do not count as filtering.
   check has passed it. An app version from before member notifications asks
   without `kinds` and is sent announcements only; one from before game
   comments asks without `game` and is sent none of those.
-- **What stays out of the app:** a comment's attachments (images, PGN, FEN,
-  video, embeds), which no check covers; the posts of every other topic;
+- **What stays out of the app:** of a comment's attachments, everything but
+  a validated position and a game's moves (images, video, embeds, captions,
+  a PGN's headers and comments), which no check covers; the posts of every
+  other topic;
   external account names, which have no check; and a profile's games,
   repertoires, posts and statistics, which the web profile shows.
 - **A suspended member leaves the leaderboards** (`listedOnLeaderboard`), so
