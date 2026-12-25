@@ -11,14 +11,20 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in six places:** the leaderboards (each
+- **Other members appear in nine places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`), the comments under
-  an announcement (`features/announcements/AnnouncementComments.tsx`), the
+  an announcement (`features/topic-comments/TopicComments.tsx`), the posts
+  under a square or an opening with the replies to them (`app/topics/`:
+  the newest posts, a topic's, a post's page; the posts a member wrote,
+  `app/members/[username]/posts.tsx`; those the viewer liked,
+  `app/liked.tsx`), the
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
-  follow, a like, a reply, or a comment on the player's published game,
+  follow, a like, a reply, a comment on the player's published game or
+  post, a followed member's new post, or a comment, a like or an edit
+  request on the player's chunk,
   only of the kinds the app has a screen for), the published games, their
   list on the play tab, those the viewer liked (`app/liked.tsx`) and each
   game's page with the comments on it
@@ -26,10 +32,44 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  five open through `MemberLink` when a member is tapped. The
+  eight open through `MemberLink` when a member is tapped, the chunks
+  (`app/chunks/`: the list, a chunk's page with the comments on it, those
+  the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
+  own chunk, `app/chunks/[slug]/edit-requests.tsx`), and a member's
+  article (`app/articles/[slug].tsx`, reached from the profile's article
+  section, `features/articles/MemberArticlesSection.tsx`, from
+  `app/members/[username]/articles.tsx` and from an `/articles/<slug>`
+  link; the list of articles, `app/articles/index.tsx`, has the operator's
+  only, which signed-out players read too). The server sends another
+  member's article only once the text check has passed its current title,
+  excerpt and body, only by an author the app can name, never one the
+  viewer has an open report on; the viewer's own published article comes
+  unchecked to them alone (`self`, `checked: false`, shown "In review").
+  Its body arrives as a block tree with the images and embeds already
+  replaced by a notice and the links already turned into their text
+  (`toMobileArticleBlocks` on the server, and `readArticleBlocks` with
+  `member` in the app drops them once more), because neither an image nor
+  a link's destination has a check; the operator's articles keep theirs. A
+  chunk shows its author as the leaderboards do, plus its title and
+  description, the position its author set up with the arrows and circles
+  drawn on it (squares and one of four colours, no text), the likes' total
+  and the featured problems and published games linked to it, each under
+  its own list's rules; repertoires are not sent. The server sends another
+  member's chunk only once the text check has passed its current title and
+  description, only by an author the app can name, never one the viewer has
+  an open report on; the viewer's own comes unchecked to them alone (`self`,
+  `checked: false`, shown "In review"). An edit request shows its proposer
+  the same way, plus the title, the description and the reason they
+  proposed, once the text check has passed the three, and only to the
+  chunk's author (the proposer sees their own, nobody else sees any); one by
+  a member the author has an open report on is not sent. All of it is drawn
+  as plain text. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
-  same way, plus its own text; a published game shows its author the same
+  same way, plus its own text; a post under a square or an opening is sent
+  and drawn under a comment's rules (the text check, plain text, the
+  attachments), and under an opening adds the two ratings its author gave,
+  numbers from 1 to 5; a published game shows its author the same
   way, plus its title and description and the game itself (moves, side,
   result, the engine and its Elo, the opening, the aid records, the likes'
   total). The server sends another member's game only once the text check
@@ -46,7 +86,11 @@ end).
   draws a placeholder otherwise (`MemberAvatar`). Another member's comment
   under an announcement is sent only once the server's text check has passed
   its text (up to ten minutes after it is written or edited; the viewer's
-  own comments come back at once); its attachments are not sent. A comment
+  own comments come back at once, `checked: false`, shown "In review"); of
+  its attachments only a validated position and a game's starting position
+  and moves are sent (`features/post-attachments/PostAttachmentView.tsx`),
+  never a caption, a PGN's headers or comments, an image, a video or an
+  embed. A comment
   on a published game is checked right after it is written or edited, and
   waits for the periodic job (up to ten minutes) only when that check
   failed; other members get it once the check has passed it, while the
@@ -64,11 +108,19 @@ end).
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) leads to Report and Block
-  (`PlayerActionsSheet`). Their "⋯" is in four places only: beside the name
+  (`PlayerActionsSheet`). Their "⋯" is in eight places only: beside the name
   on a member's profile (the report names the member), on another member's
   comment under an announcement or on a published game (it names the
-  comment; Block, its author), and on the author line of a published game's
-  page (it names the game; Block, its author). A ranking row, a problem's
+  comment; Block, its author), on another member's post under a square or
+  an opening, in every list that shows it and on its page, and on each
+  reply to it (it names the post or the reply; Block, its author), on
+  the author line of a published game's
+  page (it names the game; Block, its author), and on the author line of a
+  member's article (it names the article; Block, its author), on the author
+  line of a chunk's page (it names the chunk; Block, its author), on each
+  comment under a chunk, as under an announcement, and on the proposer line
+  of an edit request (it names the member, since a request is not something
+  the web lets anyone report or remove; Block, the member). A ranking row, a problem's
   author line, a row of a list of games and a notification's row have no
   "⋯": they show the name and avatar (a game's row, its title and
   description too), and tapping the name opens the profile, or the row the
@@ -84,9 +136,24 @@ end).
   (featured puzzles and position-memory problems, public announcements; a
   like carries only the viewer's own like and the total). The app writes
   comments and replies under an announcement, text only, through the web's
-  own create path (`features/announcements/CommentComposerSheet.tsx`); their
-  attachments stay on the web. A published game's comments are written in
-  the app too (`features/shared-games/CommentComposer.tsx`).
+  own create path, and edits, deletes and likes them through the web's own
+  too (`features/topic-comments/TopicCommentComposerSheet.tsx`); posting
+  attachments stays on the web. Posts under a square or an opening are
+  written the same way, with who may reply and an opening's ratings
+  (`features/topics/TopicPostComposerSheet.tsx`); the board the squares are
+  chosen from and the openings are open to signed-out players, the posts
+  are not. A published game's comments are written in
+  the app too (`features/shared-games/CommentComposer.tsx`). Chunks are
+  written, edited, published and deleted in the app
+  (`features/chunks/ChunkForm.tsx`), and edit requests sent, withdrawn,
+  accepted and rejected, all through the web's own cores, so the rules are
+  the web's (a published chunk is locked; a slug changes only before that).
+  The app has no tool for the arrows and circles: an edit from it sends none
+  and the server keeps what the web drew. A member the
+  web lets write articles writes theirs in the app too, as a small Markdown
+  (`features/articles/ArticleEditor.tsx`): text only, since the app has no
+  upload for an article's image, and through the web's own create, save,
+  publish and delete, so what other members see of it does not change.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
@@ -226,15 +293,41 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/members/MemberFollowButton.tsx` and `use-member-follow.ts`; the
   server side `apps/web/src/lib/mobile-api/member-profile.ts` and
   `shared-games.ts`, and for the follow `apps/web/src/lib/social/follow-write.ts`
+- Articles (the operator's for everyone, a member's for members):
+  `app/articles/index.tsx`, `app/articles/[slug].tsx`,
+  `features/articles/load-article.ts` (which of the two endpoints a slug is
+  asked from) and `ArticleBody.tsx`; the blocks are drawn by
+  `MarkdownBlocks` of `features/learn/MarkdownView.tsx`; the server side
+  `apps/web/src/lib/mobile-api/articles.ts`, `member-articles.ts` and
+  `article-blocks.ts` (its TSDoc says why the editor's document becomes a
+  block tree on the server). Not the bundled lessons of `app/learn/`
+- Writing an article (the member's own list, the editor):
+  `app/my-articles/index.tsx`, `features/articles/ArticleEditor.tsx`,
+  `article-markdown.ts` (the Markdown the body is written in, and when an
+  article's body cannot be edited in the app) and `own-articles-api.ts`;
+  the server side `apps/web/src/lib/mobile-api/own-articles.ts` and
+  `article-draft-blocks.ts`, over the `...ForUser` functions of
+  `apps/web/src/lib/articles/member-article-mutations.ts`
 - Notifications, and which kinds reach the app: `app/notifications.tsx`,
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`
-- An announcement's comments: `features/announcements/AnnouncementComments.tsx`
-  (each other member's comment has a "⋯" for Report and Block,
-  `features/moderation/PlayerActionsSheet.tsx`); the
-  server side `apps/web/src/lib/mobile-api/announcement-comments.ts`, and the
+- A topic's comments (an announcement's, and the replies under a post of a
+  square or an opening; the same parts for any other topic): `features/topic-comments/TopicComments.tsx` with
+  `TopicCommentOverlays.tsx` (its TSDoc has the wiring) and
+  `topic-comments-api.ts` (each other member's comment has a "⋯" for
+  Report and Block, `features/moderation/PlayerActionsSheet.tsx`); the
+  server side `apps/web/src/lib/mobile-api/topic-comments.ts`,
+  `topic-comment-write.ts` and `topic-comment-routes.ts` (an announcement's
+  topic: `announcement-comments.ts`), and the
   text check that decides which comments exist for it,
   `apps/web/src/lib/content/text-check.ts`
+- Topics, the posts under squares and openings: `app/topics/index.tsx`
+  (the newest posts, the board, the openings), `app/topics/squares/[square].tsx`,
+  `app/topics/openings/[slug].tsx`, `app/topics/posts/[postId].tsx`;
+  the lists' parts `features/topics/TopicPostsList.tsx` (its TSDoc has the
+  wiring) and `TopicPostsSection.tsx`, the sheet that writes
+  `TopicPostComposerSheet.tsx`, the calls `topics-api.ts`; the server side
+  `apps/web/src/lib/mobile-api/topic-posts.ts` and `topic-post-write.ts`
 - Published games (the play tab's second side, a game's page, the viewer's
   own): `features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
   `features/shared-games/shared-games-api.ts`; publishing one:
@@ -248,6 +341,13 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
   `shared-games.ts`. The list itself, shared with the viewer's own problems:
   `features/problem-list/`
+- Chunks (the list, a chunk's page, writing one, edit requests):
+  `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx` and
+  `ChunkBoard.tsx` (the board with its arrows and circles); the server side
+  `apps/web/src/lib/mobile-api/chunks.ts`, `chunk-writes.ts` and
+  `chunk-edit-requests.ts`, over the web's cores in
+  `apps/web/src/lib/db/user-chunk-mutations.ts` and
+  `apps/web/src/lib/chunk-edit-requests/mutations.ts`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`

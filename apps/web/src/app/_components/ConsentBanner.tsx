@@ -15,9 +15,9 @@ type Props = {
  * Google Analytics is the only thing consent gates here, and it does not load
  * until the visitor says yes — see `GoogleScripts`. That is the whole
  * arrangement: no consent signal forwarded to a vendor, no server-side record
- * of the decision, no per-region variation. The banner shows for everyone,
- * because showing it only in the EEA would mean a geo lookup on a request
- * whose page is otherwise static.
+ * of who decided what (only a daily count of each answer), no per-region
+ * variation. The banner shows for everyone, because showing it only in the EEA
+ * would mean a geo lookup on a request whose page is otherwise static.
  *
  * ## Why this banner is ours
  *

@@ -102,7 +102,7 @@ export const ADMIN_NOTIFICATION_KINDS = {
   /**
    * The periodic avatar check flagged an avatar that is already public.
    *
-   * Like the four flagged-text kinds below, it links to its kind's tab of the
+   * Like the seven flagged-text kinds below, it links to its kind's tab of the
    * review queue, where the moderator sees whose content it is and decides.
    * The row itself still carries no id and names no member, because it is
    * copied into the inbox and the emails: it says only that something waits.
@@ -155,6 +155,48 @@ export const ADMIN_NOTIFICATION_KINDS = {
     resolution: 'none',
     href: () => flaggedContentHref('game_comment'),
     listHref: flaggedContentHref('game_comment'),
+  },
+  /**
+   * The text check flagged a chunk's title and description. As for every
+   * flagged-text kind the row carries no id and names nobody; the chunks are
+   * on their own tab of the review queue, where one is removed by the chunk
+   * list's admin delete.
+   */
+  chunk_text_flagged: {
+    label: 'Chunk flagged by the text check',
+    emailNoun: ['flagged chunk', 'flagged chunks'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => flaggedContentHref('chunk'),
+    listHref: flaggedContentHref('chunk'),
+  },
+  /**
+   * The text check flagged an edit request on a draft chunk: its proposed
+   * title, proposed description or comment. Its own kind because the review
+   * queue has no removal for one, so what the moderator can do differs from
+   * a chunk's.
+   */
+  chunk_edit_request_text_flagged: {
+    label: 'Chunk edit request flagged by the text check',
+    emailNoun: ['flagged chunk edit request', 'flagged chunk edit requests'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => flaggedContentHref('chunk_edit_request'),
+    listHref: flaggedContentHref('chunk_edit_request'),
+  },
+  /**
+   * The text check flagged a published member article: its title, excerpt or
+   * body. The row carries no article id; the articles are on their own tab
+   * of the review queue, where one is taken down (status `removed`), not
+   * deleted.
+   */
+  article_text_flagged: {
+    label: 'Member article flagged by the text check',
+    emailNoun: ['flagged member article', 'flagged member articles'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => flaggedContentHref('article'),
+    listHref: flaggedContentHref('article'),
   },
   /**
    * The periodic text check flagged a profile bio. Links to the bios in the

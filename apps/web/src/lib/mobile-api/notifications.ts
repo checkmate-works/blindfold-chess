@@ -14,13 +14,25 @@ import {
   inArray,
   isNotNull,
   isNull,
+  not,
   or,
   sql,
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import 'server-only';
 
-import { announcements, db, gameComments, games, notifications, profiles } from '@/lib/db';
+import {
+  announcements,
+  chunkEditRequestTextPassedSql,
+  chunkEditRequests,
+  chunks,
+  db,
+  gameComments,
+  games,
+  notifications,
+  profiles,
+  topicPosts,
+} from '@/lib/db';
 import { ANNOUNCEMENT_COMMENT_TOPIC } from '@/lib/db/announcement-comments';
 import { publiclyVisibleAnnouncement } from '@/lib/db/announcements-visibility';
 import { GAME_COMMENT_LIKE_TARGET } from '@/lib/db/game-comments';
@@ -33,10 +45,13 @@ import { resolvePagination } from '@/lib/pagination';
 import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
+import { chunkShownToViewerSql } from './chunks';
 import { gameCommentShownOnItsOwnSql } from './game-comments';
 import { nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { shownToViewerSql } from './shared-games';
+import { topicPostShownOnItsOwnSql } from './topic-posts';
+import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
  * In-app notifications (サイト内通知) as the app sees them.
@@ -74,6 +89,33 @@ import { shownToViewerSql } from './shared-games';
  *   the player cannot see can still be notified; it opens the game at that
  *   move, where the reply is not drawn. The rows carry the ids and the move,
  *   never the comment's text or the game's title.
+ * - **`chunk`**: what another member did to the player's chunk, to their
+ *   comment under one or to their edit request ({@link chunkKinds}): a
+ *   comment on the chunk, a reply to or a like on their comment in its
+ *   thread, a like on the chunk, an edit request for it, and the acceptance
+ *   of a request they sent. Each opens the chunk. A group of its own for the
+ *   reason `game` is one.
+ *
+ *   On top of the actor's conditions below, a `chunk` row is sent only
+ *   while the chunk is one the app would show the player
+ *   (`chunkShownToViewerSql`), and an edit request's only while the request
+ *   is one the app lists to the chunk's author (its text passed the check,
+ *   and the author has no open report on its sender). The rows carry the
+ *   chunk's slug and title, never a comment's or a request's text.
+ *
+ * - **`topic`**: what another member did to the player's post under a square
+ *   or an opening, or to their reply under one ({@link topicKinds}): a reply
+ *   in their post's thread, a reply to their reply, a like on either, and a
+ *   new post by a member they follow. Each opens the post at the top of the
+ *   thread. A group of its own for the reason `game` is: an app from before
+ *   those screens could not open the rows.
+ *
+ *   A `topic` row is sent only while the post it opens is one the app would
+ *   show the player (`topicPostShownOnItsOwnSql`: its text passed the check
+ *   unless it is their own, its author can be named and is not blocked, no
+ *   open report of theirs), and for a reply only while the reply itself is.
+ *   So a followed member's new post reaches the bell once its text has
+ *   passed, not before. The rows carry ids, never a post's text.
  *
  * A member notification shows its actor the way a leaderboard row shows a
  * player, under the same three conditions App Store Guideline 1.2 asks of
@@ -222,6 +264,135 @@ function gameKinds(userId: string, blockedIds: readonly string[]): SQL {
   ) as SQL;
 }
 
+/**
+ * SQL: the id of the chunk a `chunk` row is about, `NULL` for any other row:
+ * the liked chunk itself, the chunk of an edit request, or the chunk whose
+ * thread a comment is in. A comment's chunk is found through the comment's
+ * current `topic_key`, not the slug stored in the notification, which a
+ * rename of the draft leaves behind.
+ */
+function notifiedChunkId(): SQL<string | null> {
+  return sql<string | null>`case
+    when ${notifications.targetType} = 'chunk' then ${notifications.targetId}
+    when ${notifications.targetType} = 'chunk_edit_request' then (
+      select er.chunk_id from chunk_edit_requests er where er.id = ${notifications.targetId})
+    when ${notifications.targetType} = 'topic_post' and ${metadataText('topicType')} = 'chunk' then (
+      select c.id from chunks c
+      join topic_posts tp on tp.topic_key = c.slug
+      where tp.id = ${notifications.targetId} and tp.topic_type = 'chunk')
+  end`;
+}
+
+/**
+ * The row's chunk ({@link notifiedChunkId}) is one `userId` may be shown.
+ * Its own `profiles` join (the chunk's author) shadows the outer one (the
+ * actor's) inside the subquery.
+ */
+function shownChunkWhere(userId: string, blockedIds: readonly string[]): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(chunks)
+      .leftJoin(profiles, presentableProfileJoinOn(chunks.userId))
+      .where(and(eq(chunks.id, notifiedChunkId()), chunkShownToViewerSql(userId, blockedIds)))
+  );
+}
+
+/** The `topic_posts.topic_type` values whose posts the app has screens for. */
+const POST_TOPIC_TYPES = ['square', 'opening'];
+
+/**
+ * SQL: the top-level post of the thread the notified post is in (the post
+ * itself when it is top-level), read under an alias since the subquery
+ * around it reads `topic_posts` too.
+ */
+const notifiedThreadRootSql = sql`(select coalesce(notified.root_post_id, notified.id) from topic_posts notified where notified.id = ${notifications.targetId})`;
+
+/**
+ * SQL: the reply a `reply` or `new_comment_on_topic` row is about, from its
+ * metadata; `NULL` for anything that is not a UUID, so a malformed row
+ * matches no post instead of failing the query.
+ */
+const notifiedReplyIdSql = sql`(case when ${notifications.metadata} ->> 'replyId' ~* '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$' then (${notifications.metadata} ->> 'replyId')::uuid end)`;
+
+/** There is a post `postId` names that `userId` may be shown on its own merits, and `condition` holds for it. */
+function shownPostWhere(
+  userId: string,
+  blockedIds: readonly string[],
+  postId: SQL,
+  condition?: SQL
+): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(topicPosts)
+      .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
+      .where(
+        and(eq(topicPosts.id, postId), topicPostShownOnItsOwnSql(userId, blockedIds), condition)
+      )
+  );
+}
+
+/**
+ * An edit request sent for the player's chunk, while it is one the app lists
+ * to them: its text passed the check and they have no open report on its
+ * sender (the sender is the row's actor, whose own conditions `chunkKinds`
+ * applies).
+ */
+function chunkEditRequestSubmittedKind(userId: string): SQL {
+  return and(
+    eq(notifications.type, 'chunk_edit_request_submitted'),
+    eq(notifications.targetType, 'chunk_edit_request'),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(chunkEditRequests)
+        .where(
+          and(
+            eq(chunkEditRequests.id, notifications.targetId),
+            chunkEditRequestTextPassedSql(),
+            sql`not ${viewerOpenReportSql(userId, 'user', chunkEditRequests.proposerId)}`
+          )
+        )
+    )
+  ) as SQL;
+}
+
+function chunkKinds(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    nameableMemberSql(notifications.actorId, blockedIds),
+    shownChunkWhere(userId, blockedIds),
+    or(
+      and(eq(notifications.type, 'like'), eq(notifications.targetType, 'chunk')),
+      and(
+        inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
+        eq(notifications.targetType, 'topic_post')
+      ),
+      chunkEditRequestSubmittedKind(userId),
+      and(
+        eq(notifications.type, 'chunk_edit_request_accepted'),
+        eq(notifications.targetType, 'chunk_edit_request')
+      )
+    )
+  ) as SQL;
+}
+
+/**
+ * What happened under a square or an opening, while the post it opens (and
+ * the reply it is about) are ones the app would show `userId`.
+ */
+function topicKinds(userId: string, blockedIds: readonly string[]): SQL {
+  const isReplyRow = inArray(notifications.type, ['reply', 'new_comment_on_topic']);
+  return and(
+    nameableMemberSql(notifications.actorId, blockedIds),
+    inArray(notifications.type, ['like', 'reply', 'new_comment_on_topic', 'new_post']),
+    eq(notifications.targetType, 'topic_post'),
+    inArray(metadataText('topicType'), POST_TOPIC_TYPES),
+    shownPostWhere(userId, blockedIds, notifiedThreadRootSql, isNull(topicPosts.parentId)),
+    or(not(isReplyRow), shownPostWhere(userId, blockedIds, notifiedReplyIdSql))
+  ) as SQL;
+}
+
 function memberKinds(blockedIds: readonly string[]): SQL {
   return and(
     nameableMemberSql(notifications.actorId, blockedIds),
@@ -254,14 +425,21 @@ export function appNotifications(
     or(
       groups.includes('announcement') ? announcementKind() : undefined,
       groups.includes('member') ? memberKinds(blockedIds) : undefined,
-      groups.includes('game') ? gameKinds(userId, blockedIds) : undefined
+      groups.includes('game') ? gameKinds(userId, blockedIds) : undefined,
+      groups.includes('chunk') ? chunkKinds(userId, blockedIds) : undefined,
+      groups.includes('topic') ? topicKinds(userId, blockedIds) : undefined
     ),
     ...conditions
   );
 }
 
 /** The groups whose rows name another member as their actor. */
-const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = ['member', 'game'];
+const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = [
+  'member',
+  'game',
+  'topic',
+  'chunk',
+];
 
 /** The viewer's blocks, read only when they can change the answer. */
 function readBlockedIds(
@@ -311,6 +489,12 @@ export type MobileNotificationRow = {
   commentGameId: string | null;
   /** The move of a `game_comment` row's comment; `null` also for the game as a whole. */
   commentPly: number | null;
+  /** The slug of a `chunk` row's chunk ({@link notifiedChunkId}). */
+  chunkSlug: string | null;
+  /** That chunk's title. */
+  chunkTitle: string | null;
+  /** The top-level post of the thread a `topic_post` row's post is in. */
+  postThreadRootId: string | null;
   actorId: string | null;
   actorUsername: string | null;
   actorDisplayName: string | null;
@@ -368,6 +552,25 @@ export function toMobileNotification(
     if (menuType === null || leaderboardKey === null) return undefined;
     return { ...base, kind: 'rankUpdateLike', actor, module: menuType, leaderboardKey };
   }
+  if (row.chunkSlug !== null && row.chunkTitle !== null) {
+    const kind = chunkKindOf(row);
+    if (kind === undefined) return undefined;
+    return { ...base, kind, actor, slug: row.chunkSlug, title: row.chunkTitle };
+  }
+  const postKind = row.targetType === 'topic_post' ? TOPIC_POST_KINDS[row.type] : undefined;
+  const topicKind = MOBILE_TOPIC_KIND_OF[readString(row.metadata, 'topicType') ?? ''];
+  if (postKind !== undefined && topicKind !== undefined) {
+    const topicKey = readString(row.metadata, 'topicKey');
+    if (topicKey === null || row.postThreadRootId === null) return undefined;
+    return {
+      ...base,
+      kind: postKind,
+      actor,
+      topicKind,
+      topicKey,
+      postId: row.postThreadRootId,
+    };
+  }
   if ((row.type === 'like' || row.type === 'reply') && row.targetType === 'topic_post') {
     const slug = announcementSlugOf(row);
     const title = slug === null ? undefined : titles.get(slug);
@@ -399,6 +602,41 @@ export function toMobileNotification(
   }
   return undefined;
 }
+
+type ChunkNotificationKind = Extract<MobileNotification['kind'], `chunk${string}`>;
+
+/** The app's kind for each notification type on a comment in a chunk's thread. */
+const CHUNK_COMMENT_KINDS: Readonly<Record<string, ChunkNotificationKind | undefined>> = {
+  new_comment_on_topic: 'chunkComment',
+  reply: 'chunkCommentReply',
+  like: 'chunkCommentLike',
+};
+
+/** The app's kind of a row that carries a chunk, or `undefined` for one it has none for. */
+function chunkKindOf(row: MobileNotificationRow): ChunkNotificationKind | undefined {
+  if (row.targetType === 'topic_post') return CHUNK_COMMENT_KINDS[row.type];
+  if (row.targetType === 'chunk') return row.type === 'like' ? 'chunkLike' : undefined;
+  if (row.targetType !== 'chunk_edit_request') return undefined;
+  if (row.type === 'chunk_edit_request_submitted') return 'chunkEditRequest';
+  if (row.type === 'chunk_edit_request_accepted') return 'chunkEditRequestAccepted';
+  return undefined;
+}
+
+/** The app's kind for each notification type on a post under a square or an opening. */
+const TOPIC_POST_KINDS: Readonly<
+  Record<string, 'postComment' | 'postReply' | 'postLike' | 'followedPost' | undefined>
+> = {
+  new_comment_on_topic: 'postComment',
+  reply: 'postReply',
+  like: 'postLike',
+  new_post: 'followedPost',
+};
+
+/** The app's kind of topic for each `topic_posts.topic_type` it has screens for. */
+const MOBILE_TOPIC_KIND_OF: Readonly<Record<string, 'squares' | 'openings' | undefined>> = {
+  square: 'squares',
+  opening: 'openings',
+};
 
 /** The app's kind for each notification type on a game comment. */
 const GAME_COMMENT_KINDS: Readonly<
@@ -454,6 +692,15 @@ export async function listMobileNotifications(
       commentPly: sql<
         number | null
       >`case when ${notifications.targetType} = ${GAME_COMMENT_LIKE_TARGET} then (select gc.ply from game_comments gc where gc.id = ${notifications.targetId}) end`,
+      chunkSlug: sql<
+        string | null
+      >`(select c.slug from chunks c where c.id = ${notifiedChunkId()})`,
+      chunkTitle: sql<
+        string | null
+      >`(select c.title from chunks c where c.id = ${notifiedChunkId()})`,
+      postThreadRootId: sql<
+        string | null
+      >`case when ${notifications.targetType} = 'topic_post' then ${notifiedThreadRootSql} end`,
       actorId: profiles.id,
       actorUsername: profiles.username,
       actorDisplayName: profiles.displayName,

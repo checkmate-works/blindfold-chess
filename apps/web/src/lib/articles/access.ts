@@ -33,12 +33,23 @@ const EVERYONE = '*';
  * the next request that sees it.
  *
  * @design Opening to every member
- * Set `MEMBER_ARTICLES_ALLOWED_USER_IDS=*`. Before doing that, add member
- * article bodies to the automated text check of members' posts
- * (`src/lib/content/text-check.ts`). They are left out while only chosen
- * members can write: checking them needs three check columns on `articles`
- * and a scheduled job, and long bodies would spend a large share of the daily
- * budget. Once anyone can write, an unchecked body is a gap.
+ * Set `MEMBER_ARTICLES_ALLOWED_USER_IDS=*`. The automated text check already
+ * covers member articles, whoever may write them: the title, excerpt and
+ * body of a published one are judged right after it is published or saved,
+ * and by the ten-minute cron otherwise
+ * (`src/lib/content/check-unchecked-article-texts.ts`), a long body in
+ * several calls. The check records a verdict and tells the moderators; it
+ * takes nothing down, so a flagged article stays published until a moderator
+ * decides.
+ *
+ * What opening changes is the cost. A full-length article spends about 51
+ * of the check's 6,666 daily units each time it is published or saved while
+ * published, from the budget the posts, games and comments share, so about
+ * 130 such writes use up the day and leave everything else waiting for the
+ * next one. Before opening, look at how much of the budget a day uses
+ * (`/admin/content-checks`), and raise it if articles will not fit
+ * (`src/lib/content/text-check-budget.ts` says what the constants derive
+ * from).
  */
 export function canWriteMemberArticles(userId: string): boolean {
   const raw = process.env[MEMBER_ARTICLES_ALLOWED_USER_IDS_ENV]?.trim();

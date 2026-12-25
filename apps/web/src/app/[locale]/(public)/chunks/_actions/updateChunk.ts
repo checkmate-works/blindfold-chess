@@ -1,10 +1,13 @@
 'use server';
 
+import { after } from 'next/server';
+
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import type { UpdateChunkResult } from '@/lib/chunks/user-chunk-mutations';
 import { updateChunkEntry } from '@/lib/chunks/user-chunk-mutations';
 import type { ChunkFeedbackTopic } from '@/lib/chunks/validation';
 import { parseFeedbackTopics } from '@/lib/chunks/validation';
+import { checkChunkTextNow } from '@/lib/content/check-unchecked-chunk-texts';
 
 /**
  * Public-facing wrapper around `updateChunkEntry`. `userId` is filled
@@ -23,6 +26,11 @@ import { parseFeedbackTopics } from '@/lib/chunks/validation';
  * `ChunkMutationData.feedbackTopics` contract — see its TSDoc for the
  * exact preserve / replace semantics. Untrusted input is re-validated
  * here via `parseFeedbackTopics`.
+ *
+ * After a successful save the chunk's title and description are judged by
+ * the text check in the after-response work. A save that left both as they
+ * were costs nothing: the chunk's verdict is bound to the hash of its text,
+ * so the check finds it already judged.
  */
 export async function updateChunk(
   id: string,
@@ -44,7 +52,7 @@ export async function updateChunk(
     feedbackTopics = parsed;
   }
 
-  return updateChunkEntry(id, {
+  const result = await updateChunkEntry(id, {
     representativeFen: input.representativeFen,
     title: input.title,
     slug: input.slug,
@@ -53,4 +61,8 @@ export async function updateChunk(
     feedbackTopics,
     userId: '',
   });
+  if ('success' in result) {
+    after(() => checkChunkTextNow(id));
+  }
+  return result;
 }

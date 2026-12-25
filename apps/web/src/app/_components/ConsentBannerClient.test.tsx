@@ -99,6 +99,21 @@ describe('ConsentBannerClient', () => {
     window.removeEventListener(CONSENT_CHANGED_EVENT, onChange);
   });
 
+  it.each([
+    ['Agree', 'granted'],
+    ['Decline', 'denied'],
+  ])('has the server count a press of %s', (button, decision) => {
+    mockedUseContext.mockReturnValue(allAvailable);
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { sendBeacon }));
+
+    const { getByText } = renderBanner();
+    fireEvent.click(getByText(button));
+
+    expect(sendBeacon.mock.calls).toEqual([['/api/consent', decision]]);
+    vi.unstubAllGlobals();
+  });
+
   it('records a refusal the same way, so the banner stops asking', () => {
     mockedUseContext.mockReturnValue(allAvailable);
 

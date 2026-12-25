@@ -24,16 +24,30 @@ type EditRequestTable = PgTable & {
  *
  * Unlike the mutation state machines (deliberately not unified — see
  * `./shared.ts`), these reads are genuinely identical.
+ *
+ * `columns` is what a request row is read as. The rows of `listForParent`
+ * go to the detail page and from there to Client Components, so a table
+ * with columns visitors must not get (the text check's verdict on a chunk
+ * edit request) passes its public column list and the matching row type as
+ * `TRow`; both reads that return rows then select exactly those. A table
+ * with nothing to hide omits it and is read whole.
  */
-export function makeEditRequestQueries<TTable extends EditRequestTable>({
+export function makeEditRequestQueries<
+  TTable extends EditRequestTable,
+  TRow = TTable['$inferSelect'],
+>({
   table,
   parentIdColumn,
+  columns,
 }: {
   table: TTable;
   /** FK column on `table` pointing at the parent entity (chunk / position). */
   parentIdColumn: AnyPgColumn;
+  /** The columns a request row is read as; the whole table when omitted. */
+  columns?: Record<string, AnyPgColumn>;
 }) {
-  type RequestRow = TTable['$inferSelect'];
+  type RequestRow = TRow;
+  const requestColumns = columns ?? (table as PgTable);
 
   /**
    * All edit requests for a parent, newest first, joined with each
@@ -49,7 +63,7 @@ export function makeEditRequestQueries<TTable extends EditRequestTable>({
 
       const rows = await db
         .select({
-          request: table as PgTable,
+          request: requestColumns,
           proposer: AUTHOR_PROFILE_COLUMNS,
         })
         .from(table as PgTable)
@@ -88,8 +102,7 @@ export function makeEditRequestQueries<TTable extends EditRequestTable>({
    */
   async function getById(id: string): Promise<RequestRow | null> {
     if (!UUID_RE.test(id)) return null;
-    const [row] = await db
-      .select()
+    const [row] = await (columns ? db.select(columns) : db.select())
       .from(table as PgTable)
       .where(eq(table.id, id))
       .limit(1);

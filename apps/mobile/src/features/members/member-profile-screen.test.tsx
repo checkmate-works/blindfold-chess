@@ -26,6 +26,7 @@ vi.mock("react-native", () => {
 vi.mock("expo-router", () => ({
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ username: "alice" }),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
@@ -86,6 +87,16 @@ vi.mock("./member-profile-api", () => ({
 vi.mock("./MemberGamesSection", () => ({ MemberGamesSection: () => null }));
 const useSharedGames = vi.hoisted(() => vi.fn());
 vi.mock("../shared-games/use-shared-games", () => ({ useSharedGames }));
+vi.mock("../articles/MemberArticlesSection", () => ({
+  MemberArticlesSection: () => null,
+}));
+vi.mock("../articles/use-member-articles", () => ({
+  useMemberArticles: () => ({
+    state: { status: "loading" },
+    loadingMore: false,
+    loadMore: () => undefined,
+  }),
+}));
 
 // The screen's test lives here because every file under `src/app` is a route.
 import MemberProfileScreen from "../../app/members/[username]/index";

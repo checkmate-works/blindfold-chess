@@ -10,9 +10,11 @@ import { IS_LOCAL_DEV } from '@/config';
  * therefore lives entirely on the client — written here, reflected onto
  * `<html data-consent>` by the no-flash bootstrap script, and read back by
  * `GoogleScripts` to decide whether Google Analytics may load at all. Nothing
- * on the server needs to know, because there is no server-side consent record
- * to keep: the site runs GA4 only, and for GA4 alone "do not load the script
- * until the visitor says yes" is the entire obligation.
+ * on the server needs to know who decided what, because there is no
+ * server-side consent record to keep: the site runs GA4 only, and for GA4
+ * alone "do not load the script until the visitor says yes" is the entire
+ * obligation. The server only counts how many answers of each kind a day
+ * brings, with nothing about who gave them (`consent_answer_counts`).
  *
  * Flow:
  *   1. No cookie = no answer yet. The banner shows; GA does not load.
@@ -56,6 +58,10 @@ export type ConsentDecision = 'granted' | 'denied';
 
 const DECISIONS: readonly string[] = ['granted', 'denied'];
 
+export function isConsentDecision(value: string): value is ConsentDecision {
+  return DECISIONS.includes(value);
+}
+
 /** Serialize a decision for storage: `"<version>:<decision>"`. */
 export function consentCookieValue(decision: ConsentDecision): string {
   return `${CONSENT_SCHEMA_VERSION}:${decision}`;
@@ -70,7 +76,7 @@ export function parseConsentCookieValue(raw: string | undefined | null): Consent
   if (!raw) return null;
   const [version, decision] = raw.split(':');
   if (version !== CONSENT_SCHEMA_VERSION) return null;
-  return DECISIONS.includes(decision) ? (decision as ConsentDecision) : null;
+  return decision !== undefined && isConsentDecision(decision) ? decision : null;
 }
 
 /**

@@ -19,6 +19,8 @@ const state = vi.hoisted(() => ({ db: undefined as unknown }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('@/lib/moderation/block', () => ({ getBlockedUserIds: async () => [] }));
+// Which chunks are the member's own is the chunks suite's subject.
+vi.mock('./chunks', () => ({ countOwnMobileChunks: async () => 3 }));
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual('@/lib/db/schema')),
   get db() {
@@ -114,7 +116,12 @@ describe('own problems in PostgreSQL', () => {
     await position(me, { type: 'memory' });
     await position(other);
 
-    expect(await countOwnPublished(me)).toEqual({ puzzles: 2, memoryPositions: 1, games: 0 });
+    expect(await countOwnPublished(me)).toEqual({
+      puzzles: 2,
+      memoryPositions: 1,
+      games: 0,
+      chunks: 3,
+    });
   });
 
   it('offers an unfeatured problem to its author alone, and a featured one to everyone', async () => {

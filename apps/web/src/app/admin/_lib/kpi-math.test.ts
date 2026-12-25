@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  bucketShare,
   bucketTotals,
   formatPercentChange,
   formatShare,
@@ -190,5 +191,25 @@ describe('bucketTotals', () => {
     expect(bucketTotals(rows, period, previous, ['web'])).toEqual([
       { bucket: 'web', total: 0, previousTotal: 0 },
     ]);
+  });
+});
+
+describe('bucketShare', () => {
+  it("takes one bucket's share of all of them in each period", () => {
+    const totals = [
+      { bucket: 'visitor', total: 1, previousTotal: 3 },
+      { bucket: 'member', total: 3, previousTotal: 1 },
+    ];
+
+    expect(bucketShare(totals, 'visitor')).toEqual({ share: 0.25, previousShare: 0.75 });
+  });
+
+  it('has no share for a period without anything to share', () => {
+    const totals = [
+      { bucket: 'visitor', total: 0, previousTotal: 0 },
+      { bucket: 'member', total: 2, previousTotal: 0 },
+    ];
+
+    expect(bucketShare(totals, 'visitor')).toEqual({ share: 0, previousShare: null });
   });
 });

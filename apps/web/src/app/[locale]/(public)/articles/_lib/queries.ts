@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE } from '@/config';
 import { and, desc, eq, sql } from 'drizzle-orm';
 
 import { ARTICLES_CACHE_TAG } from '@/lib/cache-tags';
-import { type Article, articles, db } from '@/lib/db';
+import { PUBLIC_ARTICLE_COLUMNS, type PublicArticle, articles, db } from '@/lib/db';
 import {
   publiclyVisibleArticle,
   publiclyVisibleEditorialArticle,
@@ -21,6 +21,18 @@ import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
 // search engines by us. Only `getPublishedArticle` (the detail page) reads both
 // origins, because a member article's public URL is the same
 // `/[locale]/articles/[slug]` as an editorial one's.
+//
+// Every read here selects named columns, never the whole row: the rows go to
+// pages and into their payload, and the text check's columns on `articles`
+// (a classifier's judgement about a member's article) are for the
+// moderators' own queries. `PublicArticle` declares those columns absent, so
+// a whole row does not typecheck as a result of these functions.
+
+/**
+ * An article as the list queries read it: {@link PublicArticle} without the
+ * rich-text document, which only the detail page renders.
+ */
+export type ListedArticle = Omit<PublicArticle, 'contentJson' | 'contentFormat'>;
 
 // NOTE: Currently articles have a flat structure without categories.
 // If categories are needed in the future, add an `article_categories` table,
@@ -44,8 +56,8 @@ async function getDeduplicatedArticles(
   locale: string,
   limit: number,
   offset: number
-): Promise<Article[]> {
-  const rows = await db.execute<Article>(sql`
+): Promise<ListedArticle[]> {
+  const rows = await db.execute<ListedArticle>(sql`
     SELECT
       id,
       slug,
@@ -93,9 +105,9 @@ async function getDeduplicatedArticles(
  * Member articles are excluded, so the detail page prerenders editorial
  * articles only.
  */
-export async function getPublishedArticles(): Promise<Article[]> {
+export async function getPublishedArticles(): Promise<PublicArticle[]> {
   return db
-    .select()
+    .select(PUBLIC_ARTICLE_COLUMNS)
     .from(articles)
     .where(publiclyVisibleEditorialArticle())
     .orderBy(...pinnedFirstOrdering);
@@ -109,7 +121,7 @@ export async function getPublishedArticles(): Promise<Article[]> {
  * avoiding fetching all articles into application memory.
  */
 export const getLatestPublishedArticles = unstable_cache(
-  async (locale: string, limit: number): Promise<Article[]> => {
+  async (locale: string, limit: number): Promise<ListedArticle[]> => {
     return getDeduplicatedArticles(locale, limit, 0);
   },
   ['latest-published-articles'],
@@ -143,7 +155,7 @@ export async function getPublishedArticlesPaginated(
   locale: string,
   limit: number,
   offset: number
-): Promise<Article[]> {
+): Promise<ListedArticle[]> {
   return getDeduplicatedArticles(locale, limit, offset);
 }
 
@@ -159,9 +171,9 @@ export const getPublishedArticle = cache(
   async (
     slug: string,
     locale: string
-  ): Promise<{ article: Article; availableLocales: string[] } | null> => {
+  ): Promise<{ article: PublicArticle; availableLocales: string[] } | null> => {
     const results = await db
-      .select()
+      .select(PUBLIC_ARTICLE_COLUMNS)
       .from(articles)
       .where(and(eq(articles.slug, slug), publiclyVisibleArticle()));
 
@@ -179,7 +191,7 @@ export const getPublishedArticle = cache(
  * direct link.
  */
 export async function getPublishedArticlesForSitemap(): Promise<
-  Pick<Article, 'slug' | 'locale' | 'updatedAt' | 'publishedAt'>[]
+  Pick<PublicArticle, 'slug' | 'locale' | 'updatedAt' | 'publishedAt'>[]
 > {
   return db
     .select({

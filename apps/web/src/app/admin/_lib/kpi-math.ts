@@ -41,14 +41,32 @@ export function formatPercentChange(change: number, locale = 'en'): string {
   return `${rounded > 0 ? '+' : '−'}${magnitude}%`;
 }
 
+/**
+ * Difference between two ratios in percentage points, or `null` when either
+ * is missing. A rate that goes from 40% to 50% is up 10 points; calling it
+ * "+25%", as {@link percentChange} would, reads as a different claim.
+ */
+export function pointChange(current: number | null, previous: number | null): number | null {
+  return current === null || previous === null ? null : (current - previous) * 100;
+}
+
+/** `+2.3 pt` / `−4.0 pt` / `0.0 pt`, signed like {@link formatPercentChange}. */
+export function formatPointChange(change: number, locale = 'en'): string {
+  return formatPercentChange(change, locale).replace(/%$/, ' pt');
+}
+
 /** `23.1%`: `part` of `whole`, or `null` when there is nothing to take a share of. */
 export function formatShare(part: number, whole: number, locale = 'en'): string | null {
-  if (whole === 0) return null;
+  return whole === 0 ? null : formatRatio(part / whole, locale);
+}
+
+/** A ratio between 0 and 1 as `23.1%`. */
+export function formatRatio(ratio: number, locale = 'en'): string {
   return new Intl.NumberFormat(locale, {
     style: 'percent',
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
-  }).format(part / whole);
+  }).format(ratio);
 }
 
 function mean(daily: readonly DailyCount[]): number {
@@ -114,6 +132,40 @@ export function bucketTotals<K extends string>(
     );
   }
   return [...totals].map(([bucket, entry]) => ({ bucket, ...entry }));
+}
+
+/** `count` occurrences of one bucket, whenever they were. */
+export type BucketCount<K extends string = string> = { bucket: K; count: number };
+
+/**
+ * Per-bucket totals without a period. `buckets` works as in
+ * {@link bucketTotals}: listed ones are reported even at zero.
+ */
+export function countByBucket<K extends string>(
+  rows: readonly BucketCount<K>[],
+  buckets: readonly K[] = []
+): BucketCount<K>[] {
+  const counts = new Map<K, number>(buckets.map((bucket) => [bucket, 0]));
+  for (const { bucket, count } of rows) counts.set(bucket, (counts.get(bucket) ?? 0) + count);
+  return [...counts].map(([bucket, count]) => ({ bucket, count }));
+}
+
+/**
+ * One bucket's share of all of them, between 0 and 1, in both periods; `null`
+ * for a period in which nothing fell into any bucket.
+ */
+export type PeriodShare = { share: number | null; previousShare: number | null };
+
+export function bucketShare<K extends string>(
+  totals: readonly (PeriodTotals & { bucket: K })[],
+  bucket: K
+): PeriodShare {
+  const shareIn = (key: keyof PeriodTotals) => {
+    const whole = totals.reduce((acc, entry) => acc + entry[key], 0);
+    if (whole === 0) return null;
+    return (totals.find((entry) => entry.bucket === bucket)?.[key] ?? 0) / whole;
+  };
+  return { share: shareIn('total'), previousShare: shareIn('previousTotal') };
 }
 
 /** A member who posted on a day; one row per (day, member), in any order. */

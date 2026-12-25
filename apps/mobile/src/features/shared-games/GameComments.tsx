@@ -39,7 +39,7 @@ import {
   useTheme,
 } from "../../theme";
 import { showAuthPrompt } from "../account/auth-prompt";
-import type { HiddenComments } from "../announcements/comment-thread";
+import type { HiddenComments } from "../topic-comments/comment-thread";
 import type { ReviewView } from "../game-history/GameReview";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";

@@ -1,21 +1,15 @@
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { and, count, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, count, gte, isNotNull, lte, sql } from 'drizzle-orm';
 
-import { db, likes, profiles, subscriptions } from '@/lib/db';
+import type { ConsentDecision } from '@/lib/consent/consent-cookie';
+import { consentAnswerCounts, db, likes, profiles } from '@/lib/db';
 
-import { fetchSignupPlatformByUser } from '../../users/_lib/queries/population';
-import { getSignupMethod } from '../../users/_lib/queries/signup-methods';
 import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../../users/_lib/signup-method';
 import {
   SIGNUP_PLATFORM_BUCKETS,
   type SignupPlatformBucket,
-  signupPlatformBucketOf,
 } from '../../users/_lib/signup-platform-label';
-import {
-  SIGNUP_PROGRESS_ORDER,
-  type SignupProgress,
-  signupProgressOf,
-} from '../../users/_lib/signup-progress';
+import { SIGNUP_PROGRESS_ORDER, type SignupProgress } from '../../users/_lib/signup-progress';
 import { utcRangeBounds } from '../date-utils';
 import {
   type BucketDay,
@@ -29,15 +23,36 @@ import {
 } from '../kpi-math';
 import { aggregateByDay } from './aggregate-by-day';
 import { getAllAuthUsers } from './auth-users';
+import { type Signup, describeSignups } from './signups';
 import {
   UGC_SOURCES,
   type UgcSource,
   getUgcSourceCountsByDate,
-  liveConditions,
   liveInPeriodConditions,
 } from './ugc-aggregation';
 
-export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes' | 'activePosters';
+export type DashboardMetricKey =
+  'newUsers' | 'ugcPosts' | 'likes' | 'newSupporters' | 'consentAnswers';
+
+/**
+ * Who gave a like. A member's like stays a member's after their account is
+ * purged, although the row then names nobody.
+ */
+export type LikerKind = 'member' | 'visitor';
+
+export const LIKER_KINDS: readonly LikerKind[] = ['visitor', 'member'];
+
+/**
+ * Whether a signed-out visitor gave a like. `visitor_hash` is what tells
+ * theirs apart, not a missing `user_id`: a purged member's likes have neither.
+ */
+export const fromVisitorExpr = sql<boolean>`${isNotNull(likes.visitorHash)}`;
+
+export function likerKindOf(fromVisitor: boolean): LikerKind {
+  return fromVisitor ? 'visitor' : 'member';
+}
+
+export const CONSENT_DECISIONS: readonly ConsentDecision[] = ['granted', 'denied'];
 
 /** One bucket of a breakdown with its figure for both periods. */
 export type BucketTotals<K extends string = string> = PeriodTotals & { bucket: K };
@@ -50,6 +65,8 @@ export type DashboardOverview = {
   period: PeriodRange;
   previous: PeriodRange;
   metrics: Record<DashboardMetricKey, MetricSeries>;
+  /** The distinct members behind the UGC posts. */
+  activePosters: PeriodTotals;
   /** What each metric's figure is made of. */
   breakdowns: {
     /**
@@ -58,9 +75,8 @@ export type DashboardOverview = {
      */
     signupProgress: BucketTotals<SignupProgress>[];
     /**
-     * New users by where they registered. Only those who completed it: the
-     * platform is recorded at that step, so the others would all land in
-     * "not recorded" beside members from before it was recorded.
+     * New users by where they registered. Only those who completed it; see
+     * {@link Signup}'s `platform`.
      */
     signupPlatform: BucketTotals<SignupPlatformBucket>[];
     /** New users by how they sign in. */
@@ -71,30 +87,36 @@ export type DashboardOverview = {
      * kinds liked in either period.
      */
     likeTarget: BucketTotals[];
+    /** Likes by whether a member or a signed-out visitor gave them. */
+    liker: BucketTotals<LikerKind>[];
     /**
      * Distinct posters of each UGC source. They add up to more than the
      * active posters: a member who posted to two sources is in both.
      */
     posterSource: BucketTotals<UgcSource['name']>[];
-  };
-  allTime: {
-    users: number;
-    ugcPosts: number;
-    activeSupporters: number;
+    /** Answers to the cookie banner by which button was pressed. */
+    consentDecision: BucketTotals<ConsentDecision>[];
   };
 };
 
+type LikeDay = { targetType: string; fromVisitor: boolean; date: string; count: number };
+
 /**
- * Likes per UTC day and kind of target. `likes` has no soft delete: a removed
- * like is a deleted row.
+ * Likes per UTC day, kind of target and kind of liker. `likes` has no soft
+ * delete: a removed like is a deleted row.
  */
-async function getLikeTargetDays(start: Date, end: Date): Promise<BucketDay<string>[]> {
+async function getLikeDays(start: Date, end: Date): Promise<LikeDay[]> {
   const dateExpr = sql<string>`DATE(${likes.createdAt} AT TIME ZONE 'UTC')`;
   return db
-    .select({ bucket: likes.targetType, date: dateExpr.as('date'), count: count() })
+    .select({
+      targetType: likes.targetType,
+      fromVisitor: fromVisitorExpr.as('from_visitor'),
+      date: dateExpr.as('date'),
+      count: count(),
+    })
     .from(likes)
     .where(and(gte(likes.createdAt, start), lte(likes.createdAt, end)))
-    .groupBy(likes.targetType, dateExpr);
+    .groupBy(likes.targetType, fromVisitorExpr, dateExpr);
 }
 
 /**
@@ -118,33 +140,39 @@ async function getSourcePosterDays(
   );
 }
 
-/** Which of the given auth users have a profile, i.e. completed registration. */
-async function getIdsWithProfile(userIds: readonly string[]): Promise<Set<string>> {
-  if (userIds.length === 0) return new Set();
+/**
+ * Members who supported the site for the first time, per UTC day.
+ *
+ * Read from `profiles.supporter_since`, which keeps the date of the first
+ * support, monthly or one-time. `subscriptions` could not answer this: it has
+ * no one-time support, and someone who cancels and comes back has two rows.
+ */
+async function getNewSupportersByDate(start: Date, end: Date): Promise<Map<string, number>> {
+  const dateExpr = sql<string>`DATE(${profiles.supporterSince} AT TIME ZONE 'UTC')`;
   const rows = await db
-    .select({ id: profiles.id })
+    .select({ date: dateExpr.as('date'), count: count() })
     .from(profiles)
-    .where(inArray(profiles.id, [...userIds]));
-  return new Set(rows.map((r) => r.id));
+    .where(and(gte(profiles.supporterSince, start), lte(profiles.supporterSince, end)))
+    .groupBy(dateExpr);
+  return new Map(rows.map((r) => [r.date, r.count]));
 }
 
-/** Every live row of a source, whenever it was created. */
-async function countLiveRows(source: UgcSource): Promise<number> {
-  const { table, parentJoin } = source;
-  const base = db.select({ total: count() }).from(table);
-  const [row] = await (parentJoin ? base.innerJoin(parentJoin.table, parentJoin.on) : base).where(
-    and(...liveConditions(source))
-  );
-  return row?.total ?? 0;
-}
-
-/** Subscriptions Stripe reports as `active`: paying now, not trialing or past due. */
-async function countActiveSupporters(): Promise<number> {
-  const [row] = await db
-    .select({ total: count() })
-    .from(subscriptions)
-    .where(eq(subscriptions.status, 'active'));
-  return row?.total ?? 0;
+/** Answers to the cookie banner per UTC day, which is how they are stored. */
+async function getConsentAnswerDays(range: PeriodRange): Promise<BucketDay<ConsentDecision>[]> {
+  const rows = await db
+    .select()
+    .from(consentAnswerCounts)
+    .where(
+      and(
+        gte(consentAnswerCounts.day, range.startDate),
+        lte(consentAnswerCounts.day, range.endDate)
+      )
+    );
+  return rows.map((r) => ({
+    bucket: r.decision as ConsentDecision,
+    date: r.day,
+    count: r.answers,
+  }));
 }
 
 /** Total the per-day counts of several buckets into one count per day. */
@@ -169,8 +197,8 @@ function sumMaps(maps: readonly Map<string, number>[]): Map<string, number> {
  * Each table is read once over the range that spans both periods and the
  * result cut in two afterwards, so the comparison costs wider range scans
  * rather than a second round of queries; `previous` must therefore end before
- * `period` starts. The Supabase Auth user list is walked once as well: the
- * same list gives both periods' sign-ups and the all-time user count.
+ * `period` starts. The Supabase Auth user list is walked once for both as
+ * well.
  */
 export async function getDashboardOverview(
   period: PeriodRange,
@@ -184,32 +212,48 @@ export async function getDashboardOverview(
   const [
     allUsers,
     postCountsBySource,
-    likeTargetDays,
+    likeDays,
     posterDaysBySource,
-    liveRowsBySource,
-    supporters,
+    newSupporters,
+    consentAnswerDays,
   ] = await Promise.all([
     getAllAuthUsers(),
     Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
-    getLikeTargetDays(start, end),
+    getLikeDays(start, end),
     Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
-    Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
-    countActiveSupporters(),
+    getNewSupportersByDate(start, end),
+    getConsentAnswerDays({ startDate: previous.startDate, endDate: period.endDate }),
   ]);
 
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
   const previousNewUsers = aggregateByDay(allUsers, (u) => u.created_at, previous);
 
-  // One entry per user who registered in either period: the signup
-  // breakdowns bucket the same people the New Users card counts.
-  const signups = allUsers
-    .map((user) => ({ user, date: utcDateKey(new Date(user.created_at)) }))
-    .filter(({ date }) => date >= previous.startDate && date <= period.endDate);
-  const signupIds = signups.map(({ user }) => user.id);
-  const [platformByUser, idsWithProfile] = await Promise.all([
-    fetchSignupPlatformByUser(signupIds),
-    getIdsWithProfile(signupIds),
-  ]);
+  // The accounts of both periods: the signup breakdowns bucket the same people
+  // the New Users card counts.
+  const signupDate = (user: Signup['user']) => utcDateKey(new Date(user.created_at));
+  const signups = await describeSignups(
+    allUsers.filter((user) => {
+      const date = signupDate(user);
+      return date >= previous.startDate && date <= period.endDate;
+    })
+  );
+  const signupDays = <K extends string>(bucketOf: (signup: Signup) => K | null): BucketDay<K>[] =>
+    signups.flatMap((signup) => {
+      const bucket = bucketOf(signup);
+      return bucket === null ? [] : [{ bucket, date: signupDate(signup.user), count: 1 }];
+    });
+
+  const likeTargetDays = likeDays.map(({ targetType, date, count: n }) => ({
+    bucket: targetType,
+    date,
+    count: n,
+  }));
+  const likerDays = likeDays.map(({ fromVisitor, date, count: n }): BucketDay<LikerKind> => ({
+    bucket: likerKindOf(fromVisitor),
+    date,
+    count: n,
+  }));
+  const activePosters = posterSeries(posterDaysBySource.flat(), period, previous);
 
   const totalsBySource = (seriesOf: (sourceIndex: number) => MetricSeries) =>
     UGC_SOURCES.map((source, i) => {
@@ -230,45 +274,37 @@ export async function getDashboardOverview(
       },
       ugcPosts: seriesFromCounts(sumMaps(postCountsBySource), period, previous),
       likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
-      activePosters: posterSeries(posterDaysBySource.flat(), period, previous),
+      newSupporters: seriesFromCounts(newSupporters, period, previous),
+      consentAnswers: seriesFromCounts(countsByDate(consentAnswerDays), period, previous),
+    },
+    activePosters: {
+      total: activePosters.total,
+      previousTotal: activePosters.previousTotal,
     },
     breakdowns: {
       signupProgress: bucketTotals(
-        signups.map(({ user, date }) => ({
-          bucket: signupProgressOf(user, idsWithProfile.has(user.id)),
-          date,
-          count: 1,
-        })),
+        signupDays((s) => s.progress),
         period,
         previous,
         SIGNUP_PROGRESS_ORDER
       ),
       signupPlatform: bucketTotals(
-        signups
-          .filter(({ user }) => idsWithProfile.has(user.id))
-          .map(({ user, date }) => ({
-            bucket: signupPlatformBucketOf(platformByUser.get(user.id)),
-            date,
-            count: 1,
-          })),
+        signupDays((s) => s.platform),
         period,
         previous,
         SIGNUP_PLATFORM_BUCKETS
       ),
       signupMethod: bucketTotals(
-        signups.map(({ user, date }) => ({ bucket: getSignupMethod(user), date, count: 1 })),
+        signupDays((s) => s.method),
         period,
         previous,
         SIGNUP_METHOD_ORDER
       ),
       ugcSource: totalsBySource((i) => seriesFromCounts(postCountsBySource[i], period, previous)),
       likeTarget: bucketTotals(likeTargetDays, period, previous),
+      consentDecision: bucketTotals(consentAnswerDays, period, previous, CONSENT_DECISIONS),
+      liker: bucketTotals(likerDays, period, previous, LIKER_KINDS),
       posterSource: totalsBySource((i) => posterSeries(posterDaysBySource[i], period, previous)),
-    },
-    allTime: {
-      users: allUsers.length,
-      ugcPosts: liveRowsBySource.reduce((total, n) => total + n, 0),
-      activeSupporters: supporters,
     },
   };
 }

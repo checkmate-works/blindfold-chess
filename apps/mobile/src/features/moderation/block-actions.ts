@@ -17,7 +17,9 @@ export type ModeratedPlayer = {
    */
   readonly reportTarget?: Extract<
     ReportTarget,
-    { targetType: "topic_post" | "game" | "game_comment" }
+    {
+      targetType: "topic_post" | "game" | "game_comment" | "chunk" | "article";
+    }
   >;
 };
 

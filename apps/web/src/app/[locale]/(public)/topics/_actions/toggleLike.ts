@@ -1,22 +1,20 @@
 'use server';
 
 import { assertSupportedLocale } from '@/i18n/assertSupportedLocale';
-import { eq } from 'drizzle-orm';
 
-import { db, topicPosts } from '@/lib/db';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
-import { toggleLikeForTarget } from '@/lib/db/like-actions';
 import { resolveLikeActor } from '@/lib/likes/like-actor';
-import { assertNotBlocked } from '@/lib/moderation/block';
-import { createNotification } from '@/lib/notifications/notification';
+import { toggleTopicPostLikeForActor } from '@/lib/topic-posts/topic-post-writes';
 import { validateUUID } from '@/lib/validations/uuid';
 
 import type { TopicType } from '../_lib/constants';
 
 /**
- * Shared "like / unlike a topic_post" core, behind a thin `"use server"`
- * wrapper per topic type (squares, openings, chunks, repertoires, puzzle,
- * position-memory, ...).
+ * Shared "like / unlike a topic_post" entry point of the web, behind a thin
+ * `"use server"` wrapper per topic type (squares, openings, chunks,
+ * repertoires, puzzle, position-memory, ...). It validates the topic and
+ * decides who is liking; the like itself is `toggleTopicPostLikeForActor`,
+ * which the app's routes share.
  *
  * @design No `revalidatePath` — deliberate, do not re-add.
  * See the matching note on `performEntityToggleLike` in
@@ -57,56 +55,5 @@ export async function toggleLikeBase(params: {
   }
   const { actor } = actorResult;
 
-  // The post must be a live one in the topic that was just validated. `postId`
-  // and the topic are separate action arguments, so validating the topic alone
-  // says nothing about the post: without this a caller could name any public
-  // topic and like — and so notify the author of — a post in a thread they
-  // cannot see, or leave a like on a deleted or nonexistent id.
-  const [post] = await db
-    .select({
-      userId: topicPosts.userId,
-      topicType: topicPosts.topicType,
-      topicKey: topicPosts.topicKey,
-      deletedAt: topicPosts.deletedAt,
-    })
-    .from(topicPosts)
-    .where(eq(topicPosts.id, postId))
-    .limit(1);
-  if (
-    !post ||
-    post.deletedAt !== null ||
-    post.topicType !== topicType ||
-    post.topicKey !== topicIdentifier
-  ) {
-    return { error: 'postNotFound' };
-  }
-
-  // Checked before toggling so a block rejects the like outright.
-  if (actor.kind === 'user') {
-    const blocked = await assertNotBlocked(actor.userId, post.userId);
-    if (blocked) return blocked;
-  }
-
-  const { liked, likeCount } = await toggleLikeForTarget({
-    actor,
-    targetType: 'topic_post',
-    targetId: postId,
-  });
-
-  // (createNotification no-ops when post.userId is null — anonymised author.)
-  if (actor.kind === 'user' && liked && post.userId !== actor.userId) {
-    createNotification({
-      userId: post.userId,
-      actorId: actor.userId,
-      type: 'like',
-      targetType: 'topic_post',
-      targetId: postId,
-      metadata: { topicType, topicKey: topicIdentifier, postId },
-    });
-  }
-
-  return {
-    liked,
-    likeCount,
-  };
+  return toggleTopicPostLikeForActor(actor, postId, { topicType, topicKey: topicIdentifier });
 }

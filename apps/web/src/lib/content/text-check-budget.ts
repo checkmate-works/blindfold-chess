@@ -1,10 +1,13 @@
 /**
- * Text Check Budget (本文検査の1日の予算) — caps what the post text check
- * can spend on the content check service in one UTC calendar day.
+ * Text Check Budget (本文検査の1日の予算) — caps what the text check can
+ * spend on the content check service in one UTC calendar day, across every
+ * kind of text it judges: posts, published games and their comments, chunks,
+ * chunk edit requests, member articles and profile bios.
  *
  * @description
- * Before `checkText` sends a text to the service it reserves the text's
- * units here ({@link reserveTextCheckUnits}). The day's limit is
+ * Before `checkText` (or `checkLongText`, for a text judged in pieces) sends
+ * a text to the service it reserves the text's units here
+ * ({@link reserveTextCheckUnits}). The day's limit is
  * {@link TEXT_CHECK_DAILY_BUDGET_UNITS} units, one unit per 1,000 characters
  * of a text rounded up ({@link textUnitsOf}): at
  * {@link TEXT_CHECK_USD_PER_1000_UNITS} per 1,000 units that stays under
@@ -14,13 +17,34 @@
  * @design "Never start a call that would exceed it", not "stop once exceeded"
  * The reservation is one `UPDATE` that adds the units only while the total
  * stays within the limit (`units + n <= limit` in its `WHERE`); a reservation
- * that would cross it matches no row. The statement is atomic, so two cron
- * runs that overlap cannot together go over the limit. Only the post-text
- * cron calls `checkText` (writing a post does not check its text), so
- * overlapping cron runs are the only concurrent callers. The day's row is
- * created first with `INSERT ... ON CONFLICT (day) DO NOTHING`, so the
- * `UPDATE` always has a row to match, and a new UTC day starts again from
- * zero in a row of its own.
+ * that would cross it matches no row. The statement is atomic, so callers
+ * that overlap cannot together go over the limit. There are many at once:
+ * the cron (`/api/cron/check-post-texts`, whose runs can overlap) and the
+ * check each write path starts for its own row right after responding
+ * (`check…TextNow` from Next.js `after()`: a game, a game comment, a chunk,
+ * an edit request, a member article). The day's row is created first with
+ * `INSERT ... ON CONFLICT (day) DO NOTHING`, so the `UPDATE` always has a row
+ * to match, and a new UTC day starts again from zero in a row of its own.
+ *
+ * A text judged in pieces reserves the units of all its pieces in one
+ * reservation, so it is refused whole when the day cannot cover it (see
+ * `checkLongText`).
+ *
+ * @design What a member article costs
+ * A post, a comment, a game's or chunk's text and a bio are one to five
+ * units each. A member article is up to 50,000 characters of body plus its
+ * title and excerpt: about 51 units, 0.8% of the day's 6,666
+ * ({@link TEXT_CHECK_DAILY_BUDGET_UNITS}), spent when it is published and
+ * again on every save of a published article, because a save changes the
+ * text the verdict is bound to. (Up to 55: each piece of a split body is
+ * rounded up to a whole unit.) So 130 checks of maximum-length articles
+ * would spend a whole day's budget, and every other text would then wait for
+ * the next UTC day.
+ * That is accepted while few members can write articles
+ * (`MEMBER_ARTICLES_ALLOWED_USER_IDS`), and the save itself is rate-limited
+ * per member (`RATE_LIMITS.updateMemberArticle`). The half-budget notice
+ * below is what would show it happening. The budget is not raised for
+ * articles: the limit is what keeps the day under $1.00.
  *
  * A reservation is never given back, not even when the service call then
  * fails or times out: AWS may have billed a call whose answer never arrived,

@@ -75,3 +75,80 @@ describe('getDashboardOverview signup breakdowns', () => {
     ]);
   });
 });
+
+describe('getDashboardOverview likes, posters and supporters', () => {
+  beforeEach(() => {
+    rowsByTable.clear();
+    listAllAuthUsers.mockResolvedValue([]);
+  });
+
+  it('counts the same likes by liker, by target and in total', async () => {
+    const { likes } = await import('@/lib/db');
+    rowsByTable.set(likes, [
+      { targetType: 'chunk', fromVisitor: true, date: '2026-12-04', count: 2 },
+      { targetType: 'chunk', fromVisitor: false, date: '2026-12-04', count: 3 },
+      { targetType: 'topic_post', fromVisitor: false, date: '2026-12-06', count: 1 },
+      { targetType: 'topic_post', fromVisitor: true, date: '2026-12-02', count: 4 },
+    ]);
+
+    const { breakdowns, metrics } = await getDashboardOverview(period, previous);
+
+    expect(breakdowns.liker).toEqual([
+      { bucket: 'visitor', total: 2, previousTotal: 4 },
+      { bucket: 'member', total: 4, previousTotal: 0 },
+    ]);
+    expect(breakdowns.likeTarget).toEqual([
+      { bucket: 'chunk', total: 5, previousTotal: 0 },
+      { bucket: 'topic_post', total: 1, previousTotal: 4 },
+    ]);
+    expect(metrics.likes).toMatchObject({ total: 6, previousTotal: 4 });
+  });
+
+  it('counts a member who posted to two sources as one active poster', async () => {
+    const { chunks, topicPosts } = await import('@/lib/db');
+    rowsByTable.set(chunks, [{ date: '2026-12-04', userId: 'a', count: 1 }]);
+    rowsByTable.set(topicPosts, [
+      { date: '2026-12-05', userId: 'a', count: 1 },
+      { date: '2026-12-05', userId: 'b', count: 1 },
+      { date: '2026-12-01', userId: 'c', count: 1 },
+    ]);
+
+    const { activePosters, breakdowns } = await getDashboardOverview(period, previous);
+
+    expect(activePosters).toEqual({ total: 2, previousTotal: 1 });
+    expect(breakdowns.posterSource).toContainEqual({
+      bucket: 'topic_posts',
+      total: 2,
+      previousTotal: 1,
+    });
+  });
+
+  it('counts first-time supporters by period', async () => {
+    const { profiles } = await import('@/lib/db');
+    rowsByTable.set(profiles, [
+      { date: '2026-12-05', count: 2 },
+      { date: '2026-12-01', count: 1 },
+    ]);
+
+    const { metrics } = await getDashboardOverview(period, previous);
+
+    expect(metrics.newSupporters).toMatchObject({ total: 2, previousTotal: 1 });
+  });
+
+  it('totals the cookie banner answers by decision', async () => {
+    const { consentAnswerCounts } = await import('@/lib/db');
+    rowsByTable.set(consentAnswerCounts, [
+      { day: '2026-12-04', decision: 'granted', answers: 5 },
+      { day: '2026-12-04', decision: 'denied', answers: 3 },
+      { day: '2026-12-02', decision: 'denied', answers: 1 },
+    ]);
+
+    const { breakdowns, metrics } = await getDashboardOverview(period, previous);
+
+    expect(breakdowns.consentDecision).toEqual([
+      { bucket: 'granted', total: 5, previousTotal: 0 },
+      { bucket: 'denied', total: 3, previousTotal: 1 },
+    ]);
+    expect(metrics.consentAnswers).toMatchObject({ total: 8, previousTotal: 1 });
+  });
+});

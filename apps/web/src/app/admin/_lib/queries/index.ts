@@ -10,8 +10,10 @@ export {
   getDashboardOverview,
   type DashboardMetricKey,
   type DashboardOverview,
+  type LikerKind,
   type BucketTotals,
 } from './dashboard-overview';
+export { getDashboardSummary, type DashboardSummary } from './dashboard-summary';
 export {
   getActiveMemberEngagement,
   getActiveMembers,

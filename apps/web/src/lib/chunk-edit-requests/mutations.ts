@@ -83,7 +83,22 @@ export async function submitEditRequestEntry(params: {
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return submitEditRequestForUser(guardResult.user.id, params);
+}
+
+/**
+ * {@link submitEditRequestEntry} once the proposer is known: `userId` is a
+ * member the caller has authenticated (not suspended, with a profile) and
+ * charged `RATE_LIMITS.submitChunkEditRequest` for. The web's Server Action
+ * reaches it through `submitEditRequestEntry` (cookie session), the app's
+ * route directly (bearer token); every rule from the terms on is here only,
+ * so the two cannot differ in what a request may be.
+ */
+export async function submitEditRequestForUser(
+  userId: string,
+  params: { chunkId: string; payload: SubmitEditRequestPayload }
+): Promise<SubmitEditRequestResult> {
+  const user = { id: userId };
 
   // The suggested text is shown to the chunk's owner, so it needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
@@ -186,7 +201,21 @@ async function resolveEditRequest(
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return resolveEditRequestForUser(guardResult.user.id, params);
+}
+
+/**
+ * Accept, reject or withdraw a request as `userId`, a member the caller has
+ * authenticated (not suspended) and charged
+ * `RATE_LIMITS.resolveChunkEditRequest` for. Shared by the web's three Server
+ * Actions (through `resolveEditRequest`) and the app's routes, like
+ * {@link submitEditRequestForUser}.
+ */
+export async function resolveEditRequestForUser(
+  userId: string,
+  params: ResolveEditRequestParams
+): Promise<ResolveEditRequestResult> {
+  const user = { id: userId };
 
   if (!params.requestId) {
     return { error: 'notFound' };
