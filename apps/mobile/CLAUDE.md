@@ -166,7 +166,7 @@ end).
   confirmation that stays says what it costs (a take-back is logged).
 - **The look is flat.** Screens sit on `colors.page`; a panel is white, 1px
   `panelBorder`, no shadow (`colors.background` is the sunken fill inside
-  it). `primary` (blue in light, warm white in dark) is only the main action
+  it). `primary` (blue, a softer one in dark) is only the main action
   and progress fills; text the player taps is `linkPrimary`, blue in both; a
   pressed control changes only its fill. Reasons: TSDoc of
   `theme/surface.ts`.

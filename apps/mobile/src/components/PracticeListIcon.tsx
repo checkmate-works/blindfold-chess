@@ -8,8 +8,7 @@ import { ListIcon, useListIconGlyph } from "./List";
  * activity breakdown), so a practice is told by the same picture wherever
  * it is listed. `ListIcon`'s blue tone, as the web's My Records draws it:
  * a pale tile with the glyph in the brand's blue, in both themes. Not
- * `primary`, which is a warm white in dark mode and drew these tiles as
- * grey as the plain rows' beside them.
+ * `primary`, which means the main action.
  *
  * @param module - The registry's module id (`coordinate_quiz`), as stored
  *   with a result, a rank or an Exp event. One this build has no icon for

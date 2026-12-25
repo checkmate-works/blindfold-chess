@@ -90,7 +90,7 @@
           "backgroundColor": "#fffbf5",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
-            "backgroundColor": "#161512"
+            "backgroundColor": "#0b1220"
           }
         }
       ],
