@@ -4439,7 +4439,7 @@
       "ugcPosts": "UGC投稿",
       "noData": "選択期間のデータがありません。",
       "likes": "いいね",
-      "activePosters": "アクティブ投稿者",
+      "activePostersCount": "アクティブ投稿者 {count}人",
       "perDaySuffix": "/ 日",
       "perDayTitle": "{metric}（日別）",
       "comparedWith": "比較対象の前期間: {from} – {to}",
@@ -4459,8 +4459,16 @@
       "newUsersByPlatformNote": "登録を完了したユーザーのみ。プラットフォームは完了時に記録されます。",
       "newUsersByMethod": "新規ユーザー（登録方法別）",
       "likesByTarget": "いいね（対象別）",
+      "fromVisitorsCard": "{share} が匿名",
+      "likesByLiker": "いいね（会員・匿名別）",
+      "visitorShare": "サインインしていない訪問者からの割合: {share}（前期間: {previous}）",
+      "likerNames": {
+        "member": "会員",
+        "visitor": "匿名の訪問者"
+      },
       "postersBySource": "アクティブ投稿者（ソース別）",
       "postersBySourceNote": "複数のソースに投稿したメンバーは、それぞれのソースで数えます。",
+      "activePostersSummary": "アクティブ投稿者: {count}人（前期間: {previous}人）、1人あたり平均{average}件",
       "relatedPages": "関連する管理ページ",
       "likeTargetNames": {
         "topic_post": "トピック投稿",

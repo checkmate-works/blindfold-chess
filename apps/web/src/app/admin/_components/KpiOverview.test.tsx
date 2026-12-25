@@ -35,6 +35,7 @@ const metrics: KpiMetric[] = [
     label: 'Likes',
     chartTitle: 'Likes per day',
     series,
+    cardNote: '34.5% from visitors',
     links: [{ href: '/admin/activity-log?action=like', label: 'Activity Log' }],
     breakdowns: [{ key: 'target', title: 'By target', rows: [] }],
     detail: <p>Likes on a map</p>,
@@ -94,6 +95,12 @@ describe('KpiOverview', () => {
     expect(screen.queryByText('Likes on a map')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Likes/ }));
     expect(screen.getByText('Likes on a map')).toBeInTheDocument();
+  });
+
+  it("puts a metric's note on its card, selected or not", () => {
+    renderOverview();
+    const card = screen.getByRole('button', { name: /^Likes/ });
+    expect(within(card).getByText('34.5% from visitors')).toBeInTheDocument();
   });
 
   it('restores the metric the URL names', () => {

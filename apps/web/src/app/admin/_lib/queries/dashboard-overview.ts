@@ -1,5 +1,5 @@
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { and, count, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm';
 
 import { db, likes, profiles, subscriptions } from '@/lib/db';
 
@@ -37,7 +37,15 @@ import {
   liveInPeriodConditions,
 } from './ugc-aggregation';
 
-export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes' | 'activePosters';
+export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes';
+
+/**
+ * Who gave a like. A member's like stays a member's after their account is
+ * purged, although the row then names nobody.
+ */
+export type LikerKind = 'member' | 'visitor';
+
+const LIKER_KINDS: readonly LikerKind[] = ['visitor', 'member'];
 
 /** One bucket of a breakdown with its figure for both periods. */
 export type BucketTotals<K extends string = string> = PeriodTotals & { bucket: K };
@@ -50,6 +58,8 @@ export type DashboardOverview = {
   period: PeriodRange;
   previous: PeriodRange;
   metrics: Record<DashboardMetricKey, MetricSeries>;
+  /** The distinct members behind the UGC posts. */
+  activePosters: PeriodTotals;
   /** What each metric's figure is made of. */
   breakdowns: {
     /**
@@ -71,6 +81,8 @@ export type DashboardOverview = {
      * kinds liked in either period.
      */
     likeTarget: BucketTotals[];
+    /** Likes by whether a member or a signed-out visitor gave them. */
+    liker: BucketTotals<LikerKind>[];
     /**
      * Distinct posters of each UGC source. They add up to more than the
      * active posters: a member who posted to two sources is in both.
@@ -84,17 +96,28 @@ export type DashboardOverview = {
   };
 };
 
+type LikeDay = { targetType: string; fromVisitor: boolean; date: string; count: number };
+
 /**
- * Likes per UTC day and kind of target. `likes` has no soft delete: a removed
- * like is a deleted row.
+ * Likes per UTC day, kind of target and kind of liker. `likes` has no soft
+ * delete: a removed like is a deleted row.
+ *
+ * `visitor_hash` is what tells a visitor's like apart, not a missing
+ * `user_id`: a purged member's likes have neither.
  */
-async function getLikeTargetDays(start: Date, end: Date): Promise<BucketDay<string>[]> {
+async function getLikeDays(start: Date, end: Date): Promise<LikeDay[]> {
   const dateExpr = sql<string>`DATE(${likes.createdAt} AT TIME ZONE 'UTC')`;
+  const fromVisitorExpr = sql<boolean>`${isNotNull(likes.visitorHash)}`;
   return db
-    .select({ bucket: likes.targetType, date: dateExpr.as('date'), count: count() })
+    .select({
+      targetType: likes.targetType,
+      fromVisitor: fromVisitorExpr.as('from_visitor'),
+      date: dateExpr.as('date'),
+      count: count(),
+    })
     .from(likes)
     .where(and(gte(likes.createdAt, start), lte(likes.createdAt, end)))
-    .groupBy(likes.targetType, dateExpr);
+    .groupBy(likes.targetType, fromVisitorExpr, dateExpr);
 }
 
 /**
@@ -181,21 +204,15 @@ export async function getDashboardOverview(
     endDate: period.endDate,
   });
 
-  const [
-    allUsers,
-    postCountsBySource,
-    likeTargetDays,
-    posterDaysBySource,
-    liveRowsBySource,
-    supporters,
-  ] = await Promise.all([
-    getAllAuthUsers(),
-    Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
-    getLikeTargetDays(start, end),
-    Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
-    Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
-    countActiveSupporters(),
-  ]);
+  const [allUsers, postCountsBySource, likeDays, posterDaysBySource, liveRowsBySource, supporters] =
+    await Promise.all([
+      getAllAuthUsers(),
+      Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
+      getLikeDays(start, end),
+      Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
+      Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
+      countActiveSupporters(),
+    ]);
 
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
   const previousNewUsers = aggregateByDay(allUsers, (u) => u.created_at, previous);
@@ -210,6 +227,18 @@ export async function getDashboardOverview(
     fetchSignupPlatformByUser(signupIds),
     getIdsWithProfile(signupIds),
   ]);
+
+  const likeTargetDays = likeDays.map(({ targetType, date, count: n }) => ({
+    bucket: targetType,
+    date,
+    count: n,
+  }));
+  const likerDays = likeDays.map(({ fromVisitor, date, count: n }): BucketDay<LikerKind> => ({
+    bucket: fromVisitor ? 'visitor' : 'member',
+    date,
+    count: n,
+  }));
+  const activePosters = posterSeries(posterDaysBySource.flat(), period, previous);
 
   const totalsBySource = (seriesOf: (sourceIndex: number) => MetricSeries) =>
     UGC_SOURCES.map((source, i) => {
@@ -230,7 +259,10 @@ export async function getDashboardOverview(
       },
       ugcPosts: seriesFromCounts(sumMaps(postCountsBySource), period, previous),
       likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
-      activePosters: posterSeries(posterDaysBySource.flat(), period, previous),
+    },
+    activePosters: {
+      total: activePosters.total,
+      previousTotal: activePosters.previousTotal,
     },
     breakdowns: {
       signupProgress: bucketTotals(
@@ -263,6 +295,7 @@ export async function getDashboardOverview(
       ),
       ugcSource: totalsBySource((i) => seriesFromCounts(postCountsBySource[i], period, previous)),
       likeTarget: bucketTotals(likeTargetDays, period, previous),
+      liker: bucketTotals(likerDays, period, previous, LIKER_KINDS),
       posterSource: totalsBySource((i) => posterSeries(posterDaysBySource[i], period, previous)),
     },
     allTime: {

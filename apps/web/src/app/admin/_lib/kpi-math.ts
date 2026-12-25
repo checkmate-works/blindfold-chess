@@ -43,12 +43,16 @@ export function formatPercentChange(change: number, locale = 'en'): string {
 
 /** `23.1%`: `part` of `whole`, or `null` when there is nothing to take a share of. */
 export function formatShare(part: number, whole: number, locale = 'en'): string | null {
-  if (whole === 0) return null;
+  return whole === 0 ? null : formatRatio(part / whole, locale);
+}
+
+/** A ratio between 0 and 1 as `23.1%`. */
+export function formatRatio(ratio: number, locale = 'en'): string {
   return new Intl.NumberFormat(locale, {
     style: 'percent',
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
-  }).format(part / whole);
+  }).format(ratio);
 }
 
 function mean(daily: readonly DailyCount[]): number {
@@ -114,6 +118,24 @@ export function bucketTotals<K extends string>(
     );
   }
   return [...totals].map(([bucket, entry]) => ({ bucket, ...entry }));
+}
+
+/**
+ * One bucket's share of all of them, between 0 and 1, in both periods; `null`
+ * for a period in which nothing fell into any bucket.
+ */
+export type PeriodShare = { share: number | null; previousShare: number | null };
+
+export function bucketShare<K extends string>(
+  totals: readonly (PeriodTotals & { bucket: K })[],
+  bucket: K
+): PeriodShare {
+  const shareIn = (key: keyof PeriodTotals) => {
+    const whole = totals.reduce((acc, entry) => acc + entry[key], 0);
+    if (whole === 0) return null;
+    return (totals.find((entry) => entry.bucket === bucket)?.[key] ?? 0) / whole;
+  };
+  return { share: shareIn('total'), previousShare: shareIn('previousTotal') };
 }
 
 /** A member who posted on a day; one row per (day, member), in any order. */

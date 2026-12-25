@@ -4439,7 +4439,7 @@
       "ugcPosts": "UGC Posts",
       "noData": "No data for the selected period.",
       "likes": "Likes",
-      "activePosters": "Active Posters",
+      "activePostersCount": "{count, plural, one {# active poster} other {# active posters}}",
       "perDaySuffix": "/ day",
       "perDayTitle": "{metric} per day",
       "comparedWith": "Compared with the previous period: {from} – {to}",
@@ -4459,8 +4459,16 @@
       "newUsersByPlatformNote": "Only users who completed registration; the platform is recorded at that step.",
       "newUsersByMethod": "New Users by Signup Method",
       "likesByTarget": "Likes by Target",
+      "fromVisitorsCard": "{share} from visitors",
+      "likesByLiker": "Likes by Members and Visitors",
+      "visitorShare": "From visitors who were not signed in: {share} (previous period: {previous})",
+      "likerNames": {
+        "member": "Members",
+        "visitor": "Visitors"
+      },
       "postersBySource": "Active Posters by Source",
       "postersBySourceNote": "A member who posted to several sources is counted in each.",
+      "activePostersSummary": "Active posters: {count} (previous period: {previous}), {average} posts each on average",
       "relatedPages": "Related admin pages",
       "likeTargetNames": {
         "topic_post": "Topic posts",

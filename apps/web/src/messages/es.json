@@ -4439,7 +4439,7 @@
       "ugcPosts": "Publicaciones UGC",
       "noData": "Sin datos para el período seleccionado.",
       "likes": "Me gusta",
-      "activePosters": "Autores activos",
+      "activePostersCount": "{count, plural, one {# autor activo} other {# autores activos}}",
       "perDaySuffix": "/ día",
       "perDayTitle": "{metric} por día",
       "comparedWith": "Comparado con el periodo anterior: {from} – {to}",
@@ -4459,8 +4459,16 @@
       "newUsersByPlatformNote": "Solo usuarios que completaron el registro; la plataforma se registra en ese paso.",
       "newUsersByMethod": "Nuevos usuarios por método de registro",
       "likesByTarget": "Me gusta por tipo de contenido",
+      "fromVisitorsCard": "{share} de visitantes",
+      "likesByLiker": "Me gusta de miembros y visitantes",
+      "visitorShare": "De visitantes sin sesión iniciada: {share} (periodo anterior: {previous})",
+      "likerNames": {
+        "member": "Miembros",
+        "visitor": "Visitantes"
+      },
       "postersBySource": "Autores activos por origen",
       "postersBySourceNote": "Un miembro que publicó en varios orígenes se cuenta en cada uno.",
+      "activePostersSummary": "Autores activos: {count} (periodo anterior: {previous}), {average} publicaciones de media por autor",
       "relatedPages": "Páginas de administración relacionadas",
       "likeTargetNames": {
         "topic_post": "Publicaciones de temas",

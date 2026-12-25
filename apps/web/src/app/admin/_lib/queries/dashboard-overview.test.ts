@@ -75,3 +75,51 @@ describe('getDashboardOverview signup breakdowns', () => {
     ]);
   });
 });
+
+describe('getDashboardOverview likes and posters', () => {
+  beforeEach(() => {
+    rowsByTable.clear();
+    listAllAuthUsers.mockResolvedValue([]);
+  });
+
+  it('counts the same likes by liker, by target and in total', async () => {
+    const { likes } = await import('@/lib/db');
+    rowsByTable.set(likes, [
+      { targetType: 'chunk', fromVisitor: true, date: '2026-12-04', count: 2 },
+      { targetType: 'chunk', fromVisitor: false, date: '2026-12-04', count: 3 },
+      { targetType: 'topic_post', fromVisitor: false, date: '2026-12-06', count: 1 },
+      { targetType: 'topic_post', fromVisitor: true, date: '2026-12-02', count: 4 },
+    ]);
+
+    const { breakdowns, metrics } = await getDashboardOverview(period, previous);
+
+    expect(breakdowns.liker).toEqual([
+      { bucket: 'visitor', total: 2, previousTotal: 4 },
+      { bucket: 'member', total: 4, previousTotal: 0 },
+    ]);
+    expect(breakdowns.likeTarget).toEqual([
+      { bucket: 'chunk', total: 5, previousTotal: 0 },
+      { bucket: 'topic_post', total: 1, previousTotal: 4 },
+    ]);
+    expect(metrics.likes).toMatchObject({ total: 6, previousTotal: 4 });
+  });
+
+  it('counts a member who posted to two sources as one active poster', async () => {
+    const { chunks, topicPosts } = await import('@/lib/db');
+    rowsByTable.set(chunks, [{ date: '2026-12-04', userId: 'a', count: 1 }]);
+    rowsByTable.set(topicPosts, [
+      { date: '2026-12-05', userId: 'a', count: 1 },
+      { date: '2026-12-05', userId: 'b', count: 1 },
+      { date: '2026-12-01', userId: 'c', count: 1 },
+    ]);
+
+    const { activePosters, breakdowns } = await getDashboardOverview(period, previous);
+
+    expect(activePosters).toEqual({ total: 2, previousTotal: 1 });
+    expect(breakdowns.posterSource).toContainEqual({
+      bucket: 'topic_posts',
+      total: 2,
+      previousTotal: 1,
+    });
+  });
+});

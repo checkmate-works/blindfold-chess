@@ -4467,7 +4467,7 @@
       "ugcPosts": "Publicações UGC",
       "noData": "Sem dados para o período selecionado.",
       "likes": "Curtidas",
-      "activePosters": "Autores ativos",
+      "activePostersCount": "{count, plural, one {# autor ativo} other {# autores ativos}}",
       "perDaySuffix": "/ dia",
       "perDayTitle": "{metric} por dia",
       "comparedWith": "Comparado com o período anterior: {from} – {to}",
@@ -4487,8 +4487,16 @@
       "newUsersByPlatformNote": "Somente usuários que concluíram o cadastro; a plataforma é registrada nessa etapa.",
       "newUsersByMethod": "Novos usuários por método de cadastro",
       "likesByTarget": "Curtidas por tipo de conteúdo",
+      "fromVisitorsCard": "{share} de visitantes",
+      "likesByLiker": "Curtidas de membros e visitantes",
+      "visitorShare": "De visitantes sem login: {share} (período anterior: {previous})",
+      "likerNames": {
+        "member": "Membros",
+        "visitor": "Visitantes"
+      },
       "postersBySource": "Autores ativos por origem",
       "postersBySourceNote": "Um membro que publicou em várias origens é contado em cada uma.",
+      "activePostersSummary": "Autores ativos: {count} (período anterior: {previous}), {average} publicações em média por autor",
       "relatedPages": "Páginas de administração relacionadas",
       "likeTargetNames": {
         "topic_post": "Publicações de tópicos",

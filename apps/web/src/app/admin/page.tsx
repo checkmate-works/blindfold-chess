@@ -42,10 +42,11 @@ import { DateRangePicker } from './_components/DateRangePicker';
 import type { KpiBreakdownRow } from './_components/KpiBreakdownList';
 import { type KpiMetric, KpiOverview } from './_components/KpiOverview';
 import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
-import { formatShare } from './_lib/kpi-math';
+import { bucketShare, formatRatio, formatShare } from './_lib/kpi-math';
 import {
   type BucketTotals,
   type DashboardMetricKey,
+  type LikerKind,
   getActiveMembers,
   getDashboardOverview,
 } from './_lib/queries';
@@ -59,12 +60,7 @@ const searchParamsCache = createSearchParamsCache({
 });
 
 /** Card order, left to right, after active members, which the page opens on. */
-const METRIC_ORDER: readonly DashboardMetricKey[] = [
-  'newUsers',
-  'ugcPosts',
-  'likes',
-  'activePosters',
-];
+const METRIC_ORDER: readonly DashboardMetricKey[] = ['newUsers', 'ugcPosts', 'likes'];
 
 /**
  * The admin list of each UGC source. Positions have two, one per type, so
@@ -81,6 +77,11 @@ const LIKE_TARGET_PAGES: Partial<Record<string, string>> = {
   chunk: '/admin/chunks',
   announcement: '/admin/announcements',
 };
+
+/** A share as text, "—" for a period with nothing to take a share of. */
+function shareText(share: number | null): string {
+  return share === null ? '—' : formatRatio(share);
+}
 
 /** A kind without a name yet shows its identifier rather than nothing. */
 function toRows<K extends string>(
@@ -141,6 +142,10 @@ export default async function AdminDashboardPage({
     repertoires: t('dashboardKpi.sourceNames.repertoires'),
     repertoire_lines: t('dashboardKpi.sourceNames.repertoire_lines'),
   };
+  const likerNames: Record<LikerKind, string> = {
+    member: t('dashboardKpi.likerNames.member'),
+    visitor: t('dashboardKpi.likerNames.visitor'),
+  };
   const likeTargetNames: Record<string, string> = {
     topic_post: t('dashboardKpi.likeTargetNames.topic_post'),
     position: t('dashboardKpi.likeTargetNames.position'),
@@ -153,11 +158,18 @@ export default async function AdminDashboardPage({
     challenge_rank_update: t('dashboardKpi.likeTargetNames.challenge_rank_update'),
   };
 
+  const visitorLikes = bucketShare(breakdowns.liker, 'visitor');
+  const { ugcPosts } = overview.metrics;
+  const { activePosters } = overview;
+
   const users = { href: '/admin/users', label: t('users') };
   const userStats = { href: '/admin/users/stats', label: t('userStats') };
   const activityLog = { href: '/admin/activity-log', label: t('activityLog') };
 
-  const details: Record<DashboardMetricKey, Pick<KpiMetric, 'breakdowns' | 'links'>> = {
+  const details: Record<
+    DashboardMetricKey,
+    Pick<KpiMetric, 'breakdowns' | 'links' | 'cardNote'>
+  > = {
     newUsers: {
       links: [users, userStats],
       breakdowns: [
@@ -195,6 +207,7 @@ export default async function AdminDashboardPage({
       ],
     },
     ugcPosts: {
+      cardNote: t('dashboardKpi.activePostersCount', { count: activePosters.total }),
       links: [
         { href: '/admin/topic_posts', label: t('topicPosts.navLabel') },
         { href: '/admin/positions/memory', label: t('positionMemory') },
@@ -211,11 +224,36 @@ export default async function AdminDashboardPage({
           title: t('dashboardKpi.ugcBySource'),
           rows: toRows(breakdowns.ugcSource, sourceNames, (source) => UGC_SOURCE_PAGES[source]),
         },
+        {
+          key: 'poster-source',
+          title: t('dashboardKpi.postersBySource'),
+          summary: t('dashboardKpi.activePostersSummary', {
+            count: activePosters.total,
+            previous: activePosters.previousTotal,
+            average:
+              activePosters.total === 0 ? '—' : (ugcPosts.total / activePosters.total).toFixed(1),
+          }),
+          note: t('dashboardKpi.postersBySourceNote'),
+          rows: toRows(breakdowns.posterSource, sourceNames, (source) => UGC_SOURCE_PAGES[source]),
+        },
       ],
     },
     likes: {
+      cardNote:
+        visitorLikes.share === null
+          ? undefined
+          : t('dashboardKpi.fromVisitorsCard', { share: shareText(visitorLikes.share) }),
       links: [{ ...activityLog, href: `${activityLog.href}?action=like` }],
       breakdowns: [
+        {
+          key: 'liker',
+          title: t('dashboardKpi.likesByLiker'),
+          summary: t('dashboardKpi.visitorShare', {
+            share: shareText(visitorLikes.share),
+            previous: shareText(visitorLikes.previousShare),
+          }),
+          rows: toRows(breakdowns.liker, likerNames, () => undefined),
+        },
         {
           key: 'like-target',
           title: t('dashboardKpi.likesByTarget'),
@@ -224,17 +262,6 @@ export default async function AdminDashboardPage({
             likeTargetNames,
             (target) => LIKE_TARGET_PAGES[target]
           ),
-        },
-      ],
-    },
-    activePosters: {
-      links: [users, activityLog],
-      breakdowns: [
-        {
-          key: 'poster-source',
-          title: t('dashboardKpi.postersBySource'),
-          note: t('dashboardKpi.postersBySourceNote'),
-          rows: toRows(breakdowns.posterSource, sourceNames, (source) => UGC_SOURCE_PAGES[source]),
         },
       ],
     },

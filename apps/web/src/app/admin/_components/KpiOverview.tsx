@@ -42,6 +42,8 @@ export type KpiMetric = {
   /** Follows the daily average instead of the shared suffix, e.g. "avg. DAU". */
   averageSuffix?: string;
   series: MetricSeries;
+  /** One more figure on the card, e.g. "34.5% from visitors". */
+  cardNote?: string;
   /** What the metric's figure is made of, drawn below its chart. */
   breakdowns: KpiBreakdown[];
   /** A section of the metric's own, for what a breakdown's rows cannot show. */
@@ -164,7 +166,7 @@ export function KpiOverview({ metrics, labels }: Props) {
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedKey(metric.key)}
-              className={`min-w-0 rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`flex min-w-0 flex-col rounded-lg border bg-card p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isSelected
                   ? 'border-[var(--color-chart-1)] ring-1 ring-[var(--color-chart-1)]'
                   : 'border-border hover:bg-secondary'
@@ -174,7 +176,7 @@ export function KpiOverview({ metrics, labels }: Props) {
               <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">
                 {metric.series.total.toLocaleString('en')}
               </div>
-              <div className="mt-1 mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <div className="mt-1 mb-2 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <DeltaBadge
                   current={metric.series.total}
                   previous={metric.series.previousTotal}
@@ -188,7 +190,16 @@ export function KpiOverview({ metrics, labels }: Props) {
                   {metric.averageSuffix ?? labels.perDaySuffix}
                 </span>
               </div>
-              <Sparkline daily={metric.series.daily} />
+              {metric.cardNote && (
+                <div className="mb-2 text-xs tabular-nums text-muted-foreground">
+                  {metric.cardNote}
+                </div>
+              )}
+              {/* At the foot of every card, so the lines stay level although
+                  only some cards have a note above them. */}
+              <div className="mt-auto w-full">
+                <Sparkline daily={metric.series.daily} />
+              </div>
             </button>
           );
         })}

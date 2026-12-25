@@ -10,6 +10,7 @@ export {
   getDashboardOverview,
   type DashboardMetricKey,
   type DashboardOverview,
+  type LikerKind,
   type BucketTotals,
 } from './dashboard-overview';
 export {
