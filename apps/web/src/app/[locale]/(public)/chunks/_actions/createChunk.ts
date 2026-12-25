@@ -1,5 +1,7 @@
 'use server';
 
+import { after } from 'next/server';
+
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import type { ChunkLinkTarget } from '@/lib/chunks/link-target';
 import { isChunkLinkTarget } from '@/lib/chunks/link-target';
@@ -7,6 +9,7 @@ import type { CreateChunkResult } from '@/lib/chunks/user-chunk-mutations';
 import { createChunkEntry } from '@/lib/chunks/user-chunk-mutations';
 import type { ChunkFeedbackTopic, ChunkStatus } from '@/lib/chunks/validation';
 import { parseFeedbackTopics } from '@/lib/chunks/validation';
+import { checkChunkTextNow } from '@/lib/content/check-unchecked-chunk-texts';
 
 /**
  * Public-facing wrapper around `createChunkEntry`.
@@ -20,6 +23,10 @@ import { parseFeedbackTopics } from '@/lib/chunks/validation';
  * the workshop state (where collaborative naming via edit suggestions
  * lands in a follow-up phase). The user can flip the form toggle to
  * publish immediately if they want.
+ *
+ * After a successful create the chunk's title and description are judged by
+ * the text check in the after-response work, so the author never waits for
+ * it and never sees it fail; the cron judges what that could not.
  */
 export async function createChunk(input: {
   representativeFen: string;
@@ -50,7 +57,7 @@ export async function createChunk(input: {
     return { error: 'invalidFeedbackTopic' };
   }
 
-  return createChunkEntry(
+  const result = await createChunkEntry(
     {
       representativeFen: input.representativeFen,
       title: input.title,
@@ -71,4 +78,9 @@ export async function createChunk(input: {
       linkTarget: isChunkLinkTarget(input.linkTarget) ? input.linkTarget : undefined,
     }
   );
+  if ('success' in result) {
+    const { id } = result;
+    after(() => checkChunkTextNow(id));
+  }
+  return result;
 }
