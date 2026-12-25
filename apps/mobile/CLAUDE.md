@@ -11,7 +11,7 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in nine places:** the leaderboards (each
+- **Other members appear in ten places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
@@ -32,15 +32,19 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  eight open through `MemberLink` when a member is tapped, the chunks
+  nine open through `MemberLink` when a member is tapped, the chunks
   (`app/chunks/`: the list, a chunk's page with the comments on it, those
   the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
-  own chunk, `app/chunks/[slug]/edit-requests.tsx`), and a member's
+  own chunk, `app/chunks/[slug]/edit-requests.tsx`), a member's
   article (`app/articles/[slug].tsx`, reached from the profile's article
   section, `features/articles/MemberArticlesSection.tsx`, from
   `app/members/[username]/articles.tsx` and from an `/articles/<slug>`
   link; the list of articles, `app/articles/index.tsx`, has the operator's
-  only, which signed-out players read too). The server sends another
+  only, which signed-out players read too), and the home timeline
+  (`features/feed/FeedSection.tsx`: the posts, games, chunks, problems and
+  articles above, each under its own list's rules and drawn by its own
+  list's row, and a member's new place on a leaderboard or their arrival,
+  which show only the member). The server sends another
   member's article only once the text check has passed its current title,
   excerpt and body, only by an author the app can name, never one the
   viewer has an open report on; the viewer's own published article comes
@@ -259,6 +263,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - Navigation (tabs, root stack, the `(session)` modal): `RootStack` in
   `app/_layout.tsx`, then `app/(tabs)/_layout.tsx` and
   `navigation/use-close-session.ts`
+- The home timeline (a member's home; what anyone else's shows instead):
+  `app/(tabs)/(home)/index.tsx`, then `features/feed/` (`use-feed.ts` when it
+  is read and why it is not kept on the device, `FeedRow.tsx` how each kind is
+  drawn); the server side `apps/web/src/lib/mobile-api/feed.ts`
 - Practice modules, and adding one: `MOBILE_PRACTICE_MODULES` in
   `navigation/practice-modules.ts`; the catalogue and its rank filter:
   `app/(tabs)/practice/index.tsx`

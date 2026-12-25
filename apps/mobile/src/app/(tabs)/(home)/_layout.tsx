@@ -9,9 +9,11 @@ import { TabStack } from "../../../navigation/stack-options";
  *
  * @description
  * - The bell, not the announcements section, carries what is unread: an
- *   announcement shown as unread has a read state per member, while
- *   the home body's announcements (`HomeAnnouncements`, the latest three and
- *   a row into the full list) are the same for everyone.
+ *   announcement shown as unread has a read state per member. The bell is
+ *   also a member's only way to the announcements from here: the home body
+ *   lists them (`HomeAnnouncements`, the latest three and a row into the
+ *   full list, the same for everyone) only for a player who is not a member,
+ *   and shows a member the timeline instead.
  * - No "?" for the home tour. The tour is shown from the introduction, and
  *   a player sees it again by replaying the introduction from Help & About.
  */

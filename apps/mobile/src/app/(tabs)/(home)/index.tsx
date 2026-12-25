@@ -1,6 +1,12 @@
+import { RefreshControl } from "react-native";
+
+import { mayHaveUsername } from "../../../auth/membership";
+import { useAuth } from "../../../auth/use-auth";
 import { RecordCtaCard } from "../../../features/account/RecordCtaCard";
 import { HomeAnnouncements } from "../../../features/announcements/HomeAnnouncements";
 import { NextRankCard } from "../../../features/dojo/NextRankCard";
+import { FeedSection } from "../../../features/feed/FeedSection";
+import { useFeed } from "../../../features/feed/use-feed";
 import { HOME_GOAL_TARGET } from "../../../features/help/screen-tours";
 import { ScreenTourSheet } from "../../../features/help/ScreenTourSheet";
 import {
@@ -9,20 +15,38 @@ import {
 } from "../../../features/help/TourSpotlight";
 import { useOnboardingTour } from "../../../features/onboarding/hooks/useOnboardingTour";
 import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
+import {
+  TopicPostOverlays,
+  useTopicPostsController,
+} from "../../../features/topics/TopicPostsList";
+import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
 
 /**
- * The home tab, top to bottom: the next rank to aim for with a way into the
- * dojo (`NextRankCard`, from the account's current rank), the way into an
- * account for a player without a finished one (`RecordCtaCard`), the day's
- * puzzle (`DailyPuzzleCard`, the web dashboard's "Daily Puzzle"), then the
- * latest announcements (`HomeAnnouncements`).
+ * The home tab. A member's, top to bottom: the next rank to aim for with a
+ * way into the dojo (`NextRankCard`, from the account's current rank), the
+ * day's puzzle (`DailyPuzzleCard`, the web dashboard's "Daily Puzzle"), then
+ * the timeline of what members posted, shared and achieved (`FeedSection`).
  *
- * The order puts the one thing to do now first: the rank ladder is what the
- * app is built around, so the next rank leads. The account card comes
- * straight after it, since an account is what keeps that progress. The
- * daily puzzle follows as a standalone extra for the day rather than a step
- * towards the rank. Announcements come last: they are there to be noticed,
- * not acted on, and both they and the puzzle disappear when there is none.
+ * The next rank leads because the rank ladder is what the app is built
+ * around, and because the home tour points at the top card, so nothing may
+ * move above it. The puzzle comes before the timeline as the one thing that
+ * is new every day, a reason to open the app also on a day when nobody
+ * posted. The announcements are not on a member's home: they have a tab of
+ * their own behind the bell, with what is unread.
+ *
+ * Anyone who is not a member with a username in good standing (signed out,
+ * no username chosen yet, suspended, or a build without accounts) gets the
+ * home without the timeline: the next rank, the way into an account
+ * (`RecordCtaCard`), the puzzle, then the latest announcements
+ * (`HomeAnnouncements`). A screen that shows other members is closed to
+ * those who can neither report nor block, and the timeline leaves no second
+ * offer to sign up in its place, since the card already makes it. The server
+ * has the last word: when it refuses the timeline, home falls back to this
+ * one, whatever the account on the device says.
+ *
+ * While the stored session is being read, neither is known: the timeline's
+ * placeholder is drawn, rather than announcements that a member would see
+ * for a moment and lose.
  *
  * The player's username, rank, level and EXP are not repeated here: the
  * mypage tab already heads with them.
@@ -42,19 +66,45 @@ import { DailyPuzzleCard } from "../../../features/puzzle/DailyPuzzleCard";
  * way in: the header has no "?" (its trailing slot holds only the
  * notification bell), and the tour is seen again by replaying the
  * introduction.
+ *
+ * The scroll view stays the screen's first view, which the native header and
+ * the tab bar look for to inset it. The timeline's sheets and snackbars are
+ * its siblings after it; among them is the notice of a block, with its Undo,
+ * that a published game's page leaves here when it closes.
  */
 export default function HomeTab() {
   const tour = useOnboardingTour();
+  const auth = useAuth();
+  const posts = useTopicPostsController();
+  const mayRead = mayHaveUsername(auth) && !auth.account?.banned;
+  const feed = useFeed(mayRead, posts);
+  const pullToRefresh = usePullToRefresh(feed.reload);
+  const isMember = mayRead && feed.state.status !== "signUp";
+  const showsFeed = isMember || auth.status === "loading";
   return (
     <>
-      <TabTourScrollView>
+      <TabTourScrollView
+        refreshControl={
+          isMember ? <RefreshControl {...pullToRefresh} /> : undefined
+        }
+      >
         <TourTarget id={HOME_GOAL_TARGET}>
           <NextRankCard />
         </TourTarget>
-        <RecordCtaCard placement="home" />
+        {showsFeed ? null : <RecordCtaCard placement="home" />}
         <DailyPuzzleCard />
-        <HomeAnnouncements />
+        {showsFeed ? (
+          <FeedSection feed={feed} controller={posts} />
+        ) : (
+          <HomeAnnouncements />
+        )}
       </TabTourScrollView>
+      {isMember ? (
+        <TopicPostOverlays
+          controller={posts}
+          onChanged={() => void feed.reload()}
+        />
+      ) : null}
       <ScreenTourSheet
         tour="home"
         visible={tour.visible}

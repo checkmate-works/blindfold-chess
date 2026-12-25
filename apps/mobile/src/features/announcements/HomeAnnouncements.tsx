@@ -15,6 +15,11 @@ const HOME_ANNOUNCEMENTS_LIMIT = 3;
  * The home tab's announcements: the first few of the list (pinned first,
  * then newest), and a row into the full list (`/announcements`).
  *
+ * Only on the home of a player who is not a member (signed out, without a
+ * username, suspended, or a build without accounts). A member's home has the
+ * timeline there, and the announcements are behind the bell, in a tab of the
+ * notifications that also knows which are unread.
+ *
  * Read again whenever home comes into focus, so a new announcement shows up
  * without restarting the app. The last good page is kept on the device
  * (`useAnnouncementFirstPage`), so after the first launch the section is in
