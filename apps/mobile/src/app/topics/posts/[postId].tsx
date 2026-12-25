@@ -90,9 +90,16 @@ export default function TopicPostScreen() {
   const { state, loaded } = useFetchedRecord(
     `${kind ?? ""}\n${key}\n${postId}\n${locale}\n${isMember}\n${version}`,
     () =>
-      isMember && kind
-        ? fetchTopicPost(kind, key, postId, locale)
-        : Promise.resolve("notFound" as const),
+      !isMember
+        ? // Nothing is asked for anyone else, and nothing is answered
+          // either: while the session is still being read the page keeps
+          // its spinner (answering "not found" here would flash that
+          // message at a member opening the page from a notification),
+          // and a signed-out player is shown the account offer instead.
+          new Promise<never>(() => {})
+        : kind
+          ? fetchTopicPost(kind, key, postId, locale)
+          : Promise.resolve("notFound" as const),
   );
   // The like as last pressed here, over what the post was read with.
   const [like, setLike] = useState<{
