@@ -90,7 +90,9 @@ export type ScreenNoticeKind =
   | { readonly kind: "sharedGameUpdated" }
   /** A published game was withdrawn (after its confirmation). */
   | { readonly kind: "sharedGameWithdrawn" }
-  | { readonly kind: "sharedGameWithdrawFailed" };
+  | { readonly kind: "sharedGameWithdrawFailed" }
+  /** The viewer deleted their own post under a topic (after its confirmation). */
+  | { readonly kind: "topicPostDeleted" };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 

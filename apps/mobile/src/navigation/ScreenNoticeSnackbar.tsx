@@ -152,5 +152,7 @@ function messageFor(
       return t("sharedGames.publish.withdrawnNotice");
     case "sharedGameWithdrawFailed":
       return t("sharedGames.publish.withdrawFailedNotice");
+    case "topicPostDeleted":
+      return t("topics.post.deletedNotice");
   }
 }

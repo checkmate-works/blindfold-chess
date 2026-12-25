@@ -244,6 +244,14 @@ function MypageBody() {
               onPress={() => router.push("/ranks")}
               testID="mypage-ranks"
             />
+            {/* A provisional entry: the topics have no place on the home
+                tab or the tab bar yet. */}
+            <ListRow
+              leading={<ListIcon ionicon="chatbubbles-outline" />}
+              title={t("topics.title")}
+              onPress={() => router.push("/topics")}
+              testID="mypage-topics"
+            />
             {/* The operator's articles, which need no account; here until
                 the home screen and the tabs give them a place. */}
             <ListRow

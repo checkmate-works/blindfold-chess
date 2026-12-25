@@ -255,10 +255,23 @@ function RootStack({ isDark }: { isDark: boolean }) {
           options={{ title: t("memberProfile.games") }}
         />
         <Stack.Screen
+          name="members/[username]/posts"
+          options={{ title: t("topics.memberPosts") }}
+        />
+        <Stack.Screen
           name="members/[username]/articles"
           options={{ title: t("articles.memberSection") }}
         />
         <Stack.Screen name="liked" options={{ title: t("liked.title") }} />
+        <Stack.Screen
+          name="topics/index"
+          options={{ title: t("topics.title") }}
+        />
+        {/* The square, the opening's name and "Post" are the titles, set by
+            each screen once it reads its params. */}
+        <Stack.Screen name="topics/squares/[square]" options={{ title: "" }} />
+        <Stack.Screen name="topics/openings/[slug]" options={{ title: "" }} />
+        <Stack.Screen name="topics/posts/[postId]" options={{ title: "" }} />
         <Stack.Screen
           name="blocked-players"
           options={{ title: t("moderation.blockedPlayers.title") }}

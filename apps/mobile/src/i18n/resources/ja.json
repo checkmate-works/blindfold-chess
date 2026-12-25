@@ -118,7 +118,11 @@
       "gameComment": "{{name}} があなたの対局にコメントしました",
       "gameCommentReply": "{{name}} が対局でのあなたのコメントに返信しました",
       "gameCommentLike": "{{name}} が対局でのあなたのコメントにいいねしました",
-      "gameLike": "{{name}} があなたの対局にいいねしました"
+      "gameLike": "{{name}} があなたの対局にいいねしました",
+      "postComment": "{{name}} があなたの投稿に返信しました",
+      "postReply": "{{name}} があなたの返信に返信しました",
+      "postLike": "{{name}} があなたの投稿にいいねしました",
+      "followedPost": "{{name}} が新しい投稿をしました"
     }
   },
   "recordCta": {
@@ -2414,12 +2418,14 @@
     "kinds": {
       "puzzle": "パズル",
       "memoryPosition": "ポジションの記憶",
-      "sharedGame": "対局"
+      "sharedGame": "対局",
+      "topicPost": "投稿"
     },
     "empty": {
       "puzzle": "いいねしたパズルはまだありません",
       "memoryPosition": "いいねしたポジションはまだありません",
-      "sharedGame": "いいねした対局はまだありません"
+      "sharedGame": "いいねした対局はまだありません",
+      "topicPost": "いいねした投稿はまだありません"
     },
     "note": "いいねした日が新しい順です。アプリで表示できるものだけが並びます。"
   },
@@ -2514,6 +2520,115 @@
         "offline": "通信できませんでした。接続を確認してください。",
         "generic": "うまくいきませんでした。もう一度お試しください。"
       }
+    }
+  },
+  "topics": {
+    "title": "トピック",
+    "sides": {
+      "recent": "最近",
+      "squares": "マス目",
+      "openings": "オープニング"
+    },
+    "squaresLead": "マスをタップすると、そのマスについての投稿を見られます。",
+    "squareTopic": "マス {{square}}",
+    "posts": "投稿",
+    "empty": "まだ投稿はありません。",
+    "emptyTopic": "まだ投稿はありません。最初の投稿を書いてみましょう。",
+    "emptyMember": "まだ投稿はありません。",
+    "loadFailed": "投稿を読み込めませんでした。",
+    "notFound": "このトピックは表示できません。",
+    "sortLabel": "投稿の並び替え",
+    "sorts": {
+      "new": "新着",
+      "popular": "人気",
+      "active": "活発"
+    },
+    "signUpMessage": "無料登録すると、他のメンバーの投稿を読んだり、自分で投稿したりできます",
+    "usernameMessage": "ユーザー名を決めると、他のメンバーの投稿を読んだり、自分で投稿したりできます",
+    "memberPosts": "トピックの投稿",
+    "openings": {
+      "title": "オープニング",
+      "loadFailed": "オープニングを読み込めませんでした。",
+      "firstMoveLabel": "初手で絞り込む",
+      "allFirstMoves": "すべての初手",
+      "firstMove": "初手 {{square}}",
+      "categoryLabel": "カテゴリーで絞り込む",
+      "allCategories": "すべてのカテゴリー",
+      "categories": {
+        "open": "オープンゲーム",
+        "semi-open": "セミオープンゲーム",
+        "closed": "クローズドゲーム",
+        "indian": "インディアンシステム",
+        "flank": "フランクオープニング",
+        "other": "その他"
+      },
+      "noMatch": "条件に合うオープニングはありません。",
+      "eco": "ECO {{code}}",
+      "related": "関連するオープニング"
+    },
+    "post": {
+      "title": "投稿",
+      "ownActions": "自分の投稿を編集・削除",
+      "open": "投稿と返信を開きます",
+      "replies": "返信、{{count}}件",
+      "write": "投稿を書く",
+      "limitReached": "このオープニングへの投稿数の上限に達しました。しばらくしてからもう一度お試しください。",
+      "newTitle": "{{topic}} について投稿",
+      "editTitle": "投稿を編集",
+      "submit": "投稿する",
+      "bodyLabel": "内容",
+      "replyPermissionLabel": "返信できる人",
+      "replyPermission": {
+        "everyone": "全員",
+        "followers": "フォロワーのみ",
+        "nobody": "返信不可"
+      },
+      "termsDescription": "投稿するには、現在の利用規約への同意が必要です。不適切な内容や迷惑行為は禁止しています。",
+      "publicNote": "投稿は他の会員に表示されます。思いやりを持ち、利用規約を守って投稿してください。",
+      "editNote": "変更できるのは本文だけです。編集した本文は、確認が済んでから他の会員に表示されます。",
+      "deleteConfirm": {
+        "title": "この投稿を削除しますか？",
+        "message": "取り消せません。この投稿への返信も表示されなくなります。",
+        "confirm": "削除"
+      },
+      "deleteFailed": "投稿を削除できませんでした。",
+      "deletedNotice": "投稿を削除しました",
+      "notFound": "この投稿は表示できません。",
+      "openTopic": "このトピックを見る"
+    },
+    "rating": {
+      "preference": "好み",
+      "proficiency": "習熟度",
+      "value": "{{label}}：5段階中 {{value}}",
+      "preferenceQuestion": "このオープニングはどのくらい好きですか？",
+      "proficiencyQuestion": "このオープニングの習熟度は？",
+      "preferenceSteps": {
+        "1": "嫌い",
+        "2": "あまり好きではない",
+        "3": "普通",
+        "4": "好き",
+        "5": "大好き"
+      },
+      "proficiencySteps": {
+        "1": "初心者",
+        "2": "初級者",
+        "3": "中級者",
+        "4": "上級者",
+        "5": "エキスパート"
+      },
+      "none": "未選択"
+    },
+    "errors": {
+      "contentRequired": "内容を入力してください。",
+      "contentOrRatingRequired": "内容を入力するか、評価を1つ以上選んでください。",
+      "contentTooLong": "投稿は 2,000 文字までです。",
+      "inappropriateContent": "使用できない言葉が含まれています。表現を変えてください。",
+      "termsAcceptanceRequired": "投稿するには、現在の利用規約に同意してください。",
+      "rateLimited": "短時間に多く投稿しています。しばらくしてからもう一度お試しください。",
+      "commentNotFound": "この投稿は削除されました。",
+      "notFound": "このトピックは表示できなくなりました。",
+      "offline": "オフラインです。接続を確認してもう一度お試しください。",
+      "generic": "投稿を保存できませんでした。もう一度お試しください。"
     }
   }
 }

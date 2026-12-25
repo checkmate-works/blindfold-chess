@@ -118,7 +118,11 @@
       "gameComment": "{{name}} commented on your game",
       "gameCommentReply": "{{name}} replied to your comment on a game",
       "gameCommentLike": "{{name}} liked your comment on a game",
-      "gameLike": "{{name}} liked your game"
+      "gameLike": "{{name}} liked your game",
+      "postComment": "{{name}} replied to your post",
+      "postReply": "{{name}} replied to your reply",
+      "postLike": "{{name}} liked your post",
+      "followedPost": "{{name}} wrote a new post"
     }
   },
   "recordCta": {
@@ -2414,12 +2418,14 @@
     "kinds": {
       "puzzle": "Puzzles",
       "memoryPosition": "Position Memory",
-      "sharedGame": "Games"
+      "sharedGame": "Games",
+      "topicPost": "Posts"
     },
     "empty": {
       "puzzle": "No liked puzzles yet",
       "memoryPosition": "No liked positions yet",
-      "sharedGame": "No liked games yet"
+      "sharedGame": "No liked games yet",
+      "topicPost": "No liked posts yet"
     },
     "note": "The latest like comes first. Only what the app can show is listed."
   },
@@ -2514,6 +2520,115 @@
         "offline": "Could not connect. Check your connection.",
         "generic": "Something went wrong. Please try again."
       }
+    }
+  },
+  "topics": {
+    "title": "Topics",
+    "sides": {
+      "recent": "Recent",
+      "squares": "Squares",
+      "openings": "Openings"
+    },
+    "squaresLead": "Tap a square to see what members wrote about it.",
+    "squareTopic": "Square {{square}}",
+    "posts": "Posts",
+    "empty": "No posts yet.",
+    "emptyTopic": "No posts yet. Be the first to write one.",
+    "emptyMember": "No posts yet.",
+    "loadFailed": "Couldn't load the posts.",
+    "notFound": "This topic isn't available.",
+    "sortLabel": "Sort posts",
+    "sorts": {
+      "new": "New",
+      "popular": "Popular",
+      "active": "Active"
+    },
+    "signUpMessage": "Sign up free to read and write posts by other members",
+    "usernameMessage": "Choose a username to read and write posts by other members",
+    "memberPosts": "Topic posts",
+    "openings": {
+      "title": "Opening",
+      "loadFailed": "Couldn't load the openings.",
+      "firstMoveLabel": "Filter by first move",
+      "allFirstMoves": "All first moves",
+      "firstMove": "First move {{square}}",
+      "categoryLabel": "Filter by category",
+      "allCategories": "All categories",
+      "categories": {
+        "open": "Open games",
+        "semi-open": "Semi-open games",
+        "closed": "Closed games",
+        "indian": "Indian systems",
+        "flank": "Flank openings",
+        "other": "Other"
+      },
+      "noMatch": "No openings match these filters.",
+      "eco": "ECO {{code}}",
+      "related": "Related openings"
+    },
+    "post": {
+      "title": "Post",
+      "ownActions": "Edit or delete your post",
+      "open": "Opens the post and its replies",
+      "replies": "Replies, {{count}}",
+      "write": "Write a post",
+      "limitReached": "You've reached the posting limit for this opening. Try again later.",
+      "newTitle": "Post about {{topic}}",
+      "editTitle": "Edit post",
+      "submit": "Post",
+      "bodyLabel": "Post",
+      "replyPermissionLabel": "Who can reply",
+      "replyPermission": {
+        "everyone": "Everyone",
+        "followers": "Followers only",
+        "nobody": "No one"
+      },
+      "termsDescription": "Agree to the current Terms of Service to post. Objectionable content and abusive behavior are not tolerated.",
+      "publicNote": "Other members can see your post. Be kind, and keep to the terms of service.",
+      "editNote": "Only the text can be changed. The edited text is checked again before other members see it.",
+      "deleteConfirm": {
+        "title": "Delete this post?",
+        "message": "This can't be undone. Replies to this post will no longer be shown either.",
+        "confirm": "Delete"
+      },
+      "deleteFailed": "Couldn't delete the post.",
+      "deletedNotice": "Post deleted",
+      "notFound": "This post isn't available.",
+      "openTopic": "See this topic"
+    },
+    "rating": {
+      "preference": "Preference",
+      "proficiency": "Proficiency",
+      "value": "{{label}}: {{value}} out of 5",
+      "preferenceQuestion": "How much do you like this opening?",
+      "proficiencyQuestion": "How well do you know this opening?",
+      "preferenceSteps": {
+        "1": "Dislike",
+        "2": "Don't like much",
+        "3": "Neutral",
+        "4": "Like",
+        "5": "Love"
+      },
+      "proficiencySteps": {
+        "1": "Beginner",
+        "2": "Novice",
+        "3": "Intermediate",
+        "4": "Advanced",
+        "5": "Expert"
+      },
+      "none": "Not rated"
+    },
+    "errors": {
+      "contentRequired": "Write something to post.",
+      "contentOrRatingRequired": "Write something or choose at least one rating.",
+      "contentTooLong": "A post can be up to 2,000 characters.",
+      "inappropriateContent": "This contains words that can't be used. Please rephrase.",
+      "termsAcceptanceRequired": "Agree to the current Terms of Service to post.",
+      "rateLimited": "You're posting too often. Please try again later.",
+      "commentNotFound": "This post has been deleted.",
+      "notFound": "This topic isn't available any more.",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Couldn't save the post. Please try again."
     }
   }
 }

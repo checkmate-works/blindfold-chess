@@ -25,6 +25,10 @@ vi.mock('@/lib/db/announcement-comments', () => ({
   isAnnouncementThreadVisibleTo: vi.fn(),
 }));
 vi.mock('@/lib/auth', () => ({ getOptionalUser: vi.fn() }));
+vi.mock('@/lib/security/rate-limit', () => ({
+  RATE_LIMITS: { createReply: { action: 'create_reply' } },
+  checkRateLimit: vi.fn(),
+}));
 vi.mock('@/lib/topic-posts/topic-post-writes', () => ({
   TOPIC_POST_LIKE_TARGET: 'topic_post',
   editTopicPostForUser: vi.fn(),
@@ -36,6 +40,7 @@ vi.mock('./topic-comments', () => ({
   isMobileTopicCommentShown: vi.fn(),
 }));
 
+const { checkRateLimit } = await import('@/lib/security/rate-limit');
 const { deleteTopicPostForUser, editTopicPostForUser, setTopicPostLikeForUser } =
   await import('@/lib/topic-posts/topic-post-writes');
 
@@ -137,6 +142,54 @@ describe('createMobileTopicComment', () => {
     expect(params.formData.get('replyToId')).toBe(COMMENT_ID);
     expect(params.formData.get('content')).toBe('agreed');
     expect(insertPost).not.toHaveBeenCalled();
+  });
+
+  describe("in one post's thread", () => {
+    const POST_ID = '11111111-1111-4111-8111-111111111111';
+    const thread = () => ({ ...topic(), threadRootId: POST_ID });
+
+    beforeEach(() => {
+      vi.mocked(checkRateLimit)
+        .mockReset()
+        .mockResolvedValue({ success: true } as never);
+    });
+
+    it('writes a comment with no target as a reply to the post, charged as a reply', async () => {
+      expect(await createMobileTopicComment('u1', thread(), { body: 'hi' })).toEqual({ id: 'r1' });
+
+      expect(checkRateLimit).toHaveBeenCalledWith('u1', { action: 'create_reply' });
+      const [params] = vi.mocked(insertReply).mock.calls[0];
+      expect(params.postId).toBe(POST_ID);
+      expect(params.formData.get('replyToId')).toBeNull();
+      expect(insertPost).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing once the reply limit is spent', async () => {
+      vi.mocked(checkRateLimit).mockResolvedValue({ error: 'rateLimited' } as never);
+
+      expect(await createMobileTopicComment('u1', thread(), { body: 'hi' })).toEqual({
+        error: 'rateLimited',
+        status: 429,
+      });
+      expect(insertReply).not.toHaveBeenCalled();
+    });
+
+    it("answers a reply under the post, whatever the app's thread of it is", async () => {
+      await createMobileTopicComment('u1', thread(), {
+        body: 'agreed',
+        replyTo: { threadId: THREAD_ID, commentId: COMMENT_ID },
+      });
+
+      expect(isMobileTopicCommentShown).toHaveBeenCalledWith(
+        'u1',
+        { ...THREAD, threadRootId: POST_ID },
+        COMMENT_ID
+      );
+      const [params] = vi.mocked(insertReply).mock.calls[0];
+      expect(params.postId).toBe(POST_ID);
+      expect(params.formData.get('replyToId')).toBe(COMMENT_ID);
+      expect(checkRateLimit).not.toHaveBeenCalled();
+    });
   });
 
   it('hands a refusal back renamed', async () => {

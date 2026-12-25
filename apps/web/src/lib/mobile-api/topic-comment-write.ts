@@ -33,6 +33,7 @@ import 'server-only';
 import type { LikeState } from '@/lib/db/like-actions';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { MODERATION_BLOCKED_ERROR } from '@/lib/moderation/blocked-error';
+import { RATE_LIMITS, checkRateLimit } from '@/lib/security/rate-limit';
 import {
   deleteTopicPostForUser,
   editTopicPostForUser,
@@ -55,11 +56,22 @@ import { type MobileCommentTopic, isMobileTopicCommentShown } from './topic-comm
 export type MobileWritableTopic = Omit<CreatePostParams, 'formData'> & {
   /** What the web's form for this surface sends as `replyPermission`. */
   replyPermission: 'everyone' | 'followers' | 'nobody';
+  /**
+   * Set when the thread is the replies under one top-level post of the topic
+   * (`MobileCommentTopic.threadRootId`): every comment written to it is then
+   * a reply in that post's thread, never a new top-level post. The topic's
+   * resolver has already checked that the post is one the member is shown.
+   */
+  threadRootId?: string;
 };
 
 /** The thread a {@link MobileWritableTopic} writes to. */
 export function commentTopicOf(topic: MobileWritableTopic): MobileCommentTopic {
-  return { topicType: topic.topicType, topicKey: topic.topicKey };
+  return {
+    topicType: topic.topicType,
+    topicKey: topic.topicKey,
+    ...(topic.threadRootId !== undefined ? { threadRootId: topic.threadRootId } : {}),
+  };
 }
 
 /** The body of a create request, or `null` when it is not of that shape. */
@@ -142,24 +154,35 @@ export async function createMobileTopicComment(
   formData.set('replyPermission', topic.replyPermission);
 
   const authorize = async () => ({ user: { id: authorId } });
-  const { replyPermission: _replyPermission, ...postParams } = topic;
+  const { replyPermission: _replyPermission, threadRootId, ...postParams } = topic;
 
-  if (!request.replyTo) {
+  if (!request.replyTo && threadRootId === undefined) {
     const result = await insertPost({ ...postParams, formData }, authorize);
     return 'error' in result ? toCommentRefusal(result.error) : { id: result.postId };
   }
 
-  const answered = request.replyTo.commentId;
-  if (!(await isMobileTopicCommentShown(authorId, commentTopicOf(topic), answered))) {
-    return toCommentRefusal('postNotFound');
+  // In a post's thread a comment with no `replyTo` answers the post itself,
+  // which the resolver has checked is shown; the route charged no reply
+  // limit for it (it saw no `replyTo`), so it is charged here.
+  if (request.replyTo) {
+    const answered = request.replyTo.commentId;
+    if (!(await isMobileTopicCommentShown(authorId, commentTopicOf(topic), answered))) {
+      return toCommentRefusal('postNotFound');
+    }
+    formData.set('replyToId', answered);
+  } else {
+    const limited = await checkRateLimit(authorId, RATE_LIMITS.createReply);
+    if ('error' in limited) return toCommentRefusal(limited.error);
   }
 
-  formData.set('replyToId', request.replyTo.commentId);
   const result = await insertReply(
     {
       locale: topic.locale,
       topicIdentifier: topic.topicIdentifier,
-      postId: request.replyTo.threadId,
+      // The web's `postId` is the top-level post of the thread. In a post's
+      // thread that is the post, whatever the app calls the thread (its
+      // `threadId` there is a direct reply, the top of what it draws).
+      postId: threadRootId ?? request.replyTo?.threadId ?? '',
       topicType: topic.topicType,
       topicKey: topic.topicKey,
       urlSegment: topic.urlSegment,

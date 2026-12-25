@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { hasUsername } from "../../../auth/membership";
@@ -212,6 +212,7 @@ function ProfileBody({
   onActions: (player: ModeratedPlayer) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const { colors } = useTheme();
   const name = memberName(profile);
   const flag = profile.country ? countryFlag(profile.country) : null;
@@ -306,6 +307,22 @@ function ProfileBody({
           </Text>
         </ListSection>
       ) : null}
+
+      {/* Always there, before the games that may arrive late: whether the
+          member has posts is not asked for here, and their list says so
+          when there are none. */}
+      <ListSection style={styles.section}>
+        <ListRow
+          title={t("topics.memberPosts")}
+          onPress={() =>
+            router.push({
+              pathname: "/members/[username]/posts",
+              params: { username: profile.username },
+            })
+          }
+          testID="member-profile-posts"
+        />
+      </ListSection>
 
       <MemberGamesSection
         username={profile.username}

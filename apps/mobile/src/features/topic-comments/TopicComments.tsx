@@ -55,6 +55,14 @@ type Props = {
    * the rows already drawn staying until the new answer replaces them.
    */
   refreshKey: number;
+  /**
+   * Whether the viewer may write under this topic now. `false` where the
+   * topic's owner closed it to them (a post whose author takes replies from
+   * followers only, or from nobody): the row to write and each comment's
+   * "Reply" are left out, since the server would refuse either. The
+   * viewer's own comments keep their Edit and Delete. Defaults to `true`.
+   */
+  canWrite?: boolean;
 };
 
 /**
@@ -117,6 +125,7 @@ export function TopicComments({
   onActions,
   onCompose,
   refreshKey,
+  canWrite = true,
 }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -219,6 +228,7 @@ export function TopicComments({
           onActions={onActions}
           onCompose={onCompose}
           onLike={like}
+          canReply={canWrite}
         />
       ))
     );
@@ -226,13 +236,15 @@ export function TopicComments({
   return (
     <View style={styles.section}>
       <ListSection title={t("topicComments.title")}>
-        <ListRow
-          title={t("topicComments.write")}
-          leading={<ListIcon ionicon="chatbubble-ellipses" />}
-          accessory="none"
-          onPress={() => onCompose({ kind: "comment" })}
-          testID="topic-comments-write"
-        />
+        {canWrite ? (
+          <ListRow
+            title={t("topicComments.write")}
+            leading={<ListIcon ionicon="chatbubble-ellipses" />}
+            accessory="none"
+            onPress={() => onCompose({ kind: "comment" })}
+            testID="topic-comments-write"
+          />
+        ) : null}
         {rows}
       </ListSection>
     </View>
@@ -246,6 +258,7 @@ function CommentRow({
   onActions,
   onCompose,
   onLike,
+  canReply,
 }: {
   comment: TopicComment;
   selfName: string;
@@ -253,6 +266,7 @@ function CommentRow({
   onActions: (player: ModeratedPlayer) => void;
   onCompose: (target: CommentComposeTarget) => void;
   onLike: (comment: TopicComment) => void;
+  canReply: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -373,34 +387,36 @@ function CommentRow({
             {comment.likeCount}
           </Text>
         </Pressable>
-        <Pressable
-          onPress={() =>
-            onCompose({
-              kind: "reply",
-              replyTo: {
-                threadId: comment.threadId ?? comment.id,
-                commentId: comment.id,
-              },
-              name,
-            })
-          }
-          accessibilityRole="button"
-          accessibilityLabel={t("topicComments.replyTo", { name })}
-          testID={`${testID}-reply`}
-          style={({ pressed }) => [
-            styles.action,
-            { backgroundColor: pressed ? colors.muted : "transparent" },
-          ]}
-        >
-          <Ionicons
-            name="arrow-undo-outline"
-            size={18}
-            color={colors.linkPrimary}
-          />
-          <Text style={[styles.actionLabel, { color: colors.linkPrimary }]}>
-            {t("topicComments.reply")}
-          </Text>
-        </Pressable>
+        {canReply ? (
+          <Pressable
+            onPress={() =>
+              onCompose({
+                kind: "reply",
+                replyTo: {
+                  threadId: comment.threadId ?? comment.id,
+                  commentId: comment.id,
+                },
+                name,
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel={t("topicComments.replyTo", { name })}
+            testID={`${testID}-reply`}
+            style={({ pressed }) => [
+              styles.action,
+              { backgroundColor: pressed ? colors.muted : "transparent" },
+            ]}
+          >
+            <Ionicons
+              name="arrow-undo-outline"
+              size={18}
+              color={colors.linkPrimary}
+            />
+            <Text style={[styles.actionLabel, { color: colors.linkPrimary }]}>
+              {t("topicComments.reply")}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

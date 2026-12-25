@@ -31,7 +31,6 @@ import {
   OWN_PROBLEM_ROUTES,
   type OwnProblemKind,
 } from "../features/own-problems/own-problems-api";
-import { ModerationSnackbar } from "../features/moderation";
 import {
   ProblemListSections,
   ProblemListSkeleton,
@@ -42,17 +41,24 @@ import {
   SharedGamesSignUpOffer,
 } from "../features/shared-games/SharedGamesList";
 import { useSharedGames } from "../features/shared-games/use-shared-games";
+import {
+  TopicPostOverlays,
+  TopicPostRows,
+  useTopicPostsController,
+} from "../features/topics/TopicPostsList";
+import type { TopicPostsSource } from "../features/topics/topics-api";
+import { useTopicPosts } from "../features/topics/use-topic-posts";
 import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 import { fontSize, spacing, useTheme } from "../theme";
 
 /**
- * Liked (いいねしたもの): the puzzles, position-memory problems and published
- * games the viewer liked, one kind at a time, the latest like first. Pushed
- * on the root stack from My Page.
+ * Liked (いいねしたもの): the puzzles, position-memory problems, published
+ * games and topic posts the viewer liked, one kind at a time, the latest
+ * like first. Pushed on the root stack from My Page.
  *
  * @description
- * Not the web's `/mypage/likes`, which lists posts under the square and
- * opening topics: the app has no topics, and the web has no list of these.
+ * More than the web's `/mypage/likes`, which lists only the posts under the
+ * square and opening topics: the web has no list of the other three.
  *
  * One kind at a time rather than all in one list: a problem's row is its
  * board and a game's its author and result, and the two do not read as one
@@ -68,13 +74,18 @@ import { fontSize, spacing, useTheme } from "../theme";
  * A like is taken back on the thing's own page; the list is read again on the
  * way back. The games are other members' content, so the screen is closed to
  * a signed-out player and renders `ModerationSnackbar`: a game's page closes
- * as its author is blocked and leaves the notice to this screen.
+ * as its author is blocked and leaves the notice to this screen. The posts
+ * are other members' text, each row with its own "⋯" for Report and Block
+ * (`TopicPostRows`), whose sheets and snackbars are `TopicPostOverlays`.
  *
  * Announcements are left out: they have a list of their own.
  */
+const LIKED_POSTS: TopicPostsSource = { kind: "liked" };
+
 export default function LikedScreen() {
-  // Keys here: liked.kinds.{puzzle,memoryPosition,sharedGame},
-  // and liked.empty.{puzzle,memoryPosition,sharedGame} written out below
+  // Keys here: liked.kinds.{puzzle,memoryPosition,sharedGame,topicPost},
+  // and liked.empty.{puzzle,memoryPosition,sharedGame,topicPost} written
+  // out below
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
@@ -104,10 +115,13 @@ export default function LikedScreen() {
   );
   const gamesSource = useMemo(() => ({ kind: "liked" }) as const, []);
   const games = useSharedGames(gamesSource, isMember && kind === "sharedGame");
+  const posts = useTopicPosts(LIKED_POSTS, isMember && kind === "topicPost");
+  const postsController = useTopicPostsController();
   const reload = {
     puzzle: puzzles.reload,
     memoryPosition: memoryPositions.reload,
     sharedGame: games.reload,
+    topicPost: posts.reload,
   };
   const pullToRefresh = usePullToRefresh(async () => {
     if (kind) await reload[kind]();
@@ -178,6 +192,13 @@ export default function LikedScreen() {
                 empty={emptyRow(t("liked.empty.memoryPosition"))}
                 testID="liked-memory-positions"
               />
+            ) : kind === "topicPost" ? (
+              <TopicPostRows
+                list={posts}
+                controller={postsController}
+                emptyTitle={t("liked.empty.topicPost")}
+                showTopic
+              />
             ) : (
               <SharedGamesRows
                 list={games}
@@ -193,7 +214,10 @@ export default function LikedScreen() {
           </>
         )}
       </ScrollView>
-      <ModerationSnackbar />
+      <TopicPostOverlays
+        controller={postsController}
+        onChanged={() => void posts.reload()}
+      />
     </Screen>
   );
 }

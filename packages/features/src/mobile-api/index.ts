@@ -88,6 +88,7 @@ export const MOBILE_LIKED_KINDS = [
   "puzzle",
   "memoryPosition",
   "sharedGame",
+  "topicPost",
 ] as const;
 export type MobileLikedKind = (typeof MOBILE_LIKED_KINDS)[number];
 
@@ -146,11 +147,17 @@ export type MobileAnnouncement = MobileLikeCount & {
  *   A group of its own, not more `member` kinds, because an app from before
  *   the game comments asks for `member` and would count these rows in the
  *   bell's dot without drawing them.
+ * - `topic`: what another member did to the player's post under a square
+ *   or an opening, or to their reply under one, and a new post there by a
+ *   member the player follows (the `post…` kinds and `followedPost`). A
+ *   group of its own for the same reason: an app from before those screens
+ *   could not open the rows.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
   "member",
   "game",
+  "topic",
 ] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
@@ -195,6 +202,14 @@ type MobileNotificationBase = {
  *   the notification.
  * - `gameLike`: the actor liked the player's published game `gameId`; opens
  *   it.
+ * - `postComment`: the actor replied in the thread of the player's post
+ *   under a square or an opening; `postReply`: the actor replied to the
+ *   player's reply there; `postLike`: the actor liked the player's post or
+ *   reply; `followedPost`: a member the player follows wrote a post. Each
+ *   opens the post `postId` (the top of the thread, also for a like on a
+ *   reply) of the topic `topicKind` / `topicKey`. Sent only while that post,
+ *   and for the first two the actor's reply, are ones the app would show
+ *   the player; no text of either is in the notification.
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -235,6 +250,15 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       /** The published game it opens (`GET /games/shared/<gameId>`). */
       gameId: string;
+    })
+  | (MobileNotificationBase & {
+      kind: "postComment" | "postReply" | "postLike" | "followedPost";
+      actor: MobileLeaderboardPlayer;
+      topicKind: MobileTopicKind;
+      /** The square (`e4`) or the opening's slug. */
+      topicKey: string;
+      /** The top-level post it opens. */
+      postId: string;
     });
 
 export type MobileNotificationKind = MobileNotification["kind"];
@@ -594,6 +618,129 @@ export type MobileTopicCommentCreated = {
 export type MobileAnnouncementCommentsResponse = MobileTopicCommentsResponse;
 export type MobileAnnouncementCommentRequest = MobileTopicCommentRequest;
 export type MobileAnnouncementCommentCreated = MobileTopicCommentCreated;
+
+/**
+ * The kinds of topic whose posts the app shows, as the segment of their
+ * routes (`/topics/squares/e4/posts`): a square of the board and an opening.
+ */
+export const MOBILE_TOPIC_KINDS = ["squares", "openings"] as const;
+export type MobileTopicKind = (typeof MOBILE_TOPIC_KINDS)[number];
+
+/** Who may reply in a post's thread, chosen by its author when it is written. */
+export const MOBILE_REPLY_PERMISSIONS = [
+  "everyone",
+  "followers",
+  "nobody",
+] as const;
+export type MobileReplyPermission = (typeof MOBILE_REPLY_PERMISSIONS)[number];
+
+/** The orders of a topic's post list: newest, most liked, latest replied to. */
+export const MOBILE_TOPIC_POST_SORTS = ["new", "popular", "active"] as const;
+export type MobileTopicPostSort = (typeof MOBILE_TOPIC_POST_SORTS)[number];
+
+/**
+ * How the author of a post under an opening rates it, each 1 (lowest) to 5
+ * or `null` when not given: how much they like playing it, and how well
+ * they know it.
+ */
+export type MobileOpeningRating = {
+  preference: number | null;
+  proficiency: number | null;
+};
+
+/**
+ * A top-level post under a square or an opening, as the signed-in member
+ * may see it: a {@link MobileTopicComment} of no thread, under the same
+ * rules (its text passed the check unless it is the viewer's own, its
+ * author can be named, no block, no open report of the viewer's).
+ */
+export type MobileTopicPost = Omit<MobileTopicComment, "threadId"> & {
+  topicKind: MobileTopicKind;
+  /** The square (`e4`) or the opening's slug. */
+  topicKey: string;
+  /** The opening's name in the request's locale; `null` for a square. */
+  topicName: string | null;
+  /**
+   * The live replies in its thread whose text passed the check. Counted
+   * once for everyone, so it can differ by a few from the replies the
+   * viewer is sent (it includes a blocked member's, and leaves out the
+   * viewer's own that still wait for the check).
+   */
+  replyCount: number;
+  replyPermission: MobileReplyPermission;
+  /** Only on a post under an opening whose author gave one. */
+  rating?: MobileOpeningRating;
+};
+
+/** A page of posts, in the order the route says (`?page=` 1-based). */
+export type MobileTopicPostsPage = {
+  posts: MobileTopicPost[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
+/**
+ * `GET /topics/[kind]/[key]/posts`: a page of the topic's posts, and
+ * whether the viewer may write one now (an opening takes a limited number
+ * of posts per member in a period; a square is always `true`).
+ */
+export type MobileTopicPostsResponse = MobileTopicPostsPage & {
+  canPost: boolean;
+};
+
+/**
+ * `GET /topics/[kind]/[key]/posts/[postId]`: one post, and whether the
+ * viewer may reply in its thread (its author's {@link MobileReplyPermission}
+ * applied to the viewer). The replies are the thread's comments
+ * (`…/posts/[postId]/comments`, a {@link MobileTopicCommentsResponse}).
+ */
+export type MobileTopicPostDetail = {
+  post: MobileTopicPost;
+  canReply: boolean;
+};
+
+/**
+ * `POST /topics/[kind]/[key]/posts`: a new post of the signed-in member,
+ * text only. Under an opening the body may be empty when a rating is given.
+ */
+export type MobileTopicPostRequest = {
+  body: string;
+  replyPermission: MobileReplyPermission;
+  /** Under an opening only; ignored for a square. */
+  rating?: { preference?: number | null; proficiency?: number | null };
+};
+
+/** The groups the opening list is filtered by, from the ECO code. */
+export const MOBILE_OPENING_CATEGORIES = [
+  "open",
+  "semi-open",
+  "closed",
+  "indian",
+  "flank",
+  "other",
+] as const;
+export type MobileOpeningCategory = (typeof MOBILE_OPENING_CATEGORIES)[number];
+
+/** One opening of the operator's list: no member's content. */
+export type MobileOpening = {
+  slug: string;
+  /** In the request's locale where the name is translated, else English. */
+  name: string;
+  ecoCode: string;
+  category: MobileOpeningCategory;
+  /** The moves that reach it, as PGN move text (`1. e4 e5 2. Nf3`). */
+  pgn: string;
+  /** The position after those moves. */
+  fen: string;
+  /** Where the first move lands (`e4`). */
+  firstMoveSquare: string;
+  /** The opening this is a variation of, or `null`. */
+  parentSlug: string | null;
+};
+
+/** `GET /topics/openings?locale=`: every opening, in the operator's order. Public. */
+export type MobileOpeningsResponse = { openings: MobileOpening[] };
 
 /** One row of a challenge leaderboard. */
 export type MobileLeaderboardEntry = {
