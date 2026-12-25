@@ -5,7 +5,11 @@ vi.mock("./moderation-api", () => ({
   unblockPlayer: vi.fn(),
 }));
 
-import { blockWithUndo, unblockWithUndo } from "./block-actions";
+import {
+  blockWithUndo,
+  subscribeBlockUndone,
+  unblockWithUndo,
+} from "./block-actions";
 import { blockPlayer, unblockPlayer } from "./moderation-api";
 import { takeModerationNotice } from "./moderation-notice";
 
@@ -87,6 +91,42 @@ describe("blockWithUndo", () => {
       }),
     );
     expect(callbacks.onUnblocked).not.toHaveBeenCalled();
+  });
+});
+
+describe("subscribeBlockUndone", () => {
+  /** Blocks, then presses the notice's Undo and waits for its answer. */
+  async function blockAndUndo() {
+    block.mockResolvedValue({ blocked: true });
+    await blockWithUndo(player, callbacks);
+    const notice = takeModerationNotice();
+    if (notice?.kind !== "blocked") throw new Error("no block notice");
+    notice.undo();
+    await vi.waitFor(() => expect(unblock).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  it("hears of an Undo that landed, after the page's own callback, until it stops", async () => {
+    unblock.mockResolvedValue({ blocked: false });
+    const calls: string[] = [];
+    callbacks.onUnblocked.mockImplementation(() => void calls.push("callback"));
+    const stop = subscribeBlockUndone(() => calls.push("listener"));
+
+    await blockAndUndo();
+    expect(calls).toEqual(["callback", "listener"]);
+
+    stop();
+    await blockAndUndo();
+    expect(calls).toEqual(["callback", "listener", "callback"]);
+  });
+
+  it("hears nothing of a block, nor of an Undo that failed", async () => {
+    unblock.mockResolvedValue({ error: "offline" });
+    const listener = vi.fn();
+    const stop = subscribeBlockUndone(listener);
+    await blockAndUndo();
+    stop();
+    expect(listener).not.toHaveBeenCalled();
   });
 });
 

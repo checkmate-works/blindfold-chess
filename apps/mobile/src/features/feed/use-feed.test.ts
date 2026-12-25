@@ -21,8 +21,15 @@ vi.mock("../../auth/use-auth", () => ({ useAuth: () => auth.current }));
 // The real signal of the published games, whose module reads its lists
 // through this one.
 vi.mock("../shared-games/shared-games-api", () => ({}));
+// The real Undo of a block, over an API that always lands.
+vi.mock("../moderation/moderation-api", () => ({
+  blockPlayer: () => Promise.resolve({ blocked: true }),
+  unblockPlayer: () => Promise.resolve({ blocked: false }),
+}));
 vi.mock("./feed-api", () => ({ fetchFeedPage: vi.fn() }));
 
+import { blockWithUndo } from "../moderation/block-actions";
+import { takeModerationNotice } from "../moderation/moderation-notice";
 import { notifySharedGamesChanged } from "../shared-games/use-shared-games";
 import { fetchFeedPage, type FeedItem, type FeedPage } from "./feed-api";
 import { resetFeedForTests, useFeed } from "./use-feed";
@@ -66,6 +73,19 @@ const idsOf = (result: Rendered) => {
     : state.status;
 };
 
+/**
+ * Blocks a member on a page that is then left, and presses the Undo of the
+ * notice it leaves: the page's callbacks reach nothing any more.
+ */
+async function undoBlockOfClosedPage(): Promise<void> {
+  const gone = { onBlocked: () => undefined, onUnblocked: () => undefined };
+  await blockWithUndo({ userId: "u2", name: "Alice" }, gone);
+  const notice = takeModerationNotice();
+  if (notice?.kind !== "blocked") throw new Error("no block notice");
+  notice.undo();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 /** An answer the test gives when it chooses to. */
 function deferred() {
   let resolve: (value: FeedPage | "failed") => void = () => undefined;
@@ -83,9 +103,10 @@ beforeEach(() => {
 });
 
 describe("useFeed", () => {
-  it("asks for nothing while it is not enabled", () => {
+  it("asks for nothing while it is not enabled", async () => {
     const { result } = renderFeed(false);
     act(() => notifySharedGamesChanged());
+    await act(undoBlockOfClosedPage);
     expect(result.current.state).toEqual({ status: "loading" });
     expect(fetchPage).not.toHaveBeenCalled();
   });
@@ -192,6 +213,54 @@ describe("useFeed", () => {
     fetchPage.mockResolvedValueOnce(page(1, ["b", "a"]));
     act(() => notifySharedGamesChanged());
     await waitFor(() => expect(idsOf(result)).toEqual(["b", "a"]));
+  });
+
+  it("reads again when a block made on a page since left is undone", async () => {
+    fetchPage.mockResolvedValueOnce(page(1, ["a"]));
+    const { result } = renderFeed();
+    await waitFor(() => expect(idsOf(result)).toEqual(["a"]));
+
+    fetchPage.mockResolvedValueOnce(page(1, ["b", "a"]));
+    await act(undoBlockOfClosedPage);
+    expect(idsOf(result)).toEqual(["b", "a"]);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops hearing of an Undo when it is no longer enabled, and once unmounted", async () => {
+    fetchPage.mockResolvedValue(page(1, ["a"]));
+    const { result, rerender, unmount } = renderFeed();
+    await waitFor(() => expect(idsOf(result)).toEqual(["a"]));
+
+    rerender({ on: false });
+    fetchPage.mockClear();
+    await act(undoBlockOfClosedPage);
+    expect(fetchPage).not.toHaveBeenCalled();
+
+    rerender({ on: true });
+    await waitFor(() => expect(fetchPage).toHaveBeenCalledOnce());
+    unmount();
+    await undoBlockOfClosedPage();
+    expect(fetchPage).toHaveBeenCalledOnce();
+  });
+
+  it("draws only the later reading when one Undo sends both signals", async () => {
+    fetchPage.mockResolvedValueOnce(page(1, ["a"]));
+    const { result } = renderFeed();
+    await waitFor(() => expect(idsOf(result)).toEqual(["a"]));
+
+    const earlier = deferred();
+    const later = deferred();
+    fetchPage
+      .mockReturnValueOnce(earlier.promise)
+      .mockReturnValueOnce(later.promise);
+    act(() => notifySharedGamesChanged());
+    await act(undoBlockOfClosedPage);
+    expect(fetchPage).toHaveBeenCalledTimes(3);
+
+    await act(async () => later.resolve(page(1, ["new"])));
+    expect(idsOf(result)).toEqual(["new"]);
+    await act(async () => earlier.resolve(page(1, ["old"])));
+    expect(idsOf(result)).toEqual(["new"]);
   });
 
   it("changes the like of an arrival and of a topic post, by the item's id", async () => {
