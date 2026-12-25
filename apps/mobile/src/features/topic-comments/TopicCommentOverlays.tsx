@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type RefObject } from "react";
 
 import {
   ModerationSnackbar,
@@ -111,9 +111,16 @@ export function useTopicCommentsController(): TopicCommentsController {
 export function TopicCommentOverlays({
   topic,
   controller,
+  leaving,
 }: {
   topic: CommentTopic | null;
   controller: TopicCommentsController;
+  /**
+   * For a page that closes as a block made on it lands (a chunk's, when its
+   * author is blocked): the ref it sets to true before it goes back, so the
+   * block's notice is left to the screen underneath (`ModerationSnackbar`).
+   */
+  leaving?: RefObject<boolean>;
 }) {
   return (
     <>
@@ -132,7 +139,7 @@ export function TopicCommentOverlays({
         onUnblocked={controller.onUnblocked}
         onReported={controller.onReported}
       />
-      <ModerationSnackbar />
+      <ModerationSnackbar leaving={leaving} />
     </>
   );
 }
