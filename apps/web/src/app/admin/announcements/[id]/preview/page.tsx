@@ -9,9 +9,10 @@ import { notFound } from 'next/navigation';
 
 import { LazyMarkdownRenderer } from '@/app/_components/LazyMarkdownRenderer';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
-import { announcements, db, notifications } from '@/lib/db';
+import { announcements, db } from '@/lib/db';
+import { hasAnnouncementNotification } from '@/lib/notifications/announcement-notification';
 
 import { AdminPageLayout } from '../../../_components/AdminPageLayout';
 import { formatDateTimeLocal } from '../../../_lib/format';
@@ -37,15 +38,7 @@ export default async function PreviewAnnouncementPage({
     notFound();
   }
 
-  const [existingNotification] = await db
-    .select({ id: notifications.id })
-    .from(notifications)
-    .where(
-      and(eq(notifications.targetType, 'announcement'), eq(notifications.targetId, announcement.id))
-    )
-    .limit(1);
-
-  const notificationSent = !!existingNotification;
+  const notificationSent = await hasAnnouncementNotification(announcement.slug);
 
   return (
     <AdminPageLayout
