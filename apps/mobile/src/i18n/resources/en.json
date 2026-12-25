@@ -2422,5 +2422,39 @@
       "sharedGame": "No liked games yet"
     },
     "note": "The latest like comes first. Only what the app can show is listed."
+  },
+  "articles": {
+    "title": "Articles",
+    "pinned": "Pinned",
+    "empty": "There are no articles yet.",
+    "loadMore": "Show more",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the articles. Check your connection and try again.",
+    "notFound": "This article is no longer published.",
+    "notTranslated": "This article is not available in your language yet, so it is shown in another.",
+    "inReview": "In review",
+    "entrySubtitle": "Columns and news from the team",
+    "memberSection": "Articles",
+    "memberSeeAll": "See all articles",
+    "embed": {
+      "youtube": "Watch on YouTube",
+      "x": "View the post on X"
+    },
+    "omitted": {
+      "image": "An image here is not shown in the app.",
+      "embed": "An embedded video or post here is not shown in the app."
+    },
+    "member": {
+      "signUpMessage": "This article was written by a member. Sign up or sign in to read members' articles.",
+      "usernameMessage": "This article was written by a member. Choose a username to read members' articles.",
+      "inReviewNote": "Other members see this article in the app once its text has been checked (up to about 10 minutes).",
+      "hiddenBlocked": "You blocked the author of this article.",
+      "hiddenReported": "You reported this article, so it is no longer shown to you.",
+      "empty": "No articles yet."
+    },
+    "report": {
+      "title": "Report {{name}}'s article",
+      "description": "The article's title and text go to the moderators with your report."
+    }
   }
 }
