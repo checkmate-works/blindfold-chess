@@ -29,6 +29,23 @@
         "8081"
       ],
       "port": 8081
+    },
+    {
+      "name": "mobile-web-3101",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "EXPO_PUBLIC_API_ORIGIN=http://localhost:3101",
+        "pnpm",
+        "--filter",
+        "mobile",
+        "exec",
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8082"
+      ],
+      "port": 8082
     }
   ]
 }
