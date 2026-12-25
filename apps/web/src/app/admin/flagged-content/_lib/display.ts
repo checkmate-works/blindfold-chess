@@ -8,6 +8,9 @@ export const KIND_LABELS: Record<FlaggedContentKind, string> = {
   post: 'Posts',
   game: 'Games',
   game_comment: 'Game comments',
+  chunk: 'Chunks',
+  chunk_edit_request: 'Chunk edit requests',
+  article: 'Member articles',
 };
 
 const TEXT_CATEGORY_LABELS: Record<TextCheckCategory, string> = {

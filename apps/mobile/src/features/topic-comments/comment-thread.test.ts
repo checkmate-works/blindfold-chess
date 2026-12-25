@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { AnnouncementComment } from "./announcement-comments-api";
+import type { MobileTopicComment } from "@blindfold-chess/features/mobile-api";
+
 import { visibleComments } from "./comment-thread";
 
 function comment(
   id: string,
   threadId: string | null,
   authorId: string | null,
-): AnnouncementComment {
+): MobileTopicComment {
   return {
     id,
     threadId,
@@ -31,7 +32,7 @@ const COMMENTS = [
   comment("t3", null, null),
 ];
 
-const ids = (list: AnnouncementComment[]) => list.map((c) => c.id);
+const ids = (list: MobileTopicComment[]) => list.map((c) => c.id);
 const none = new Set<string>();
 
 describe("visibleComments", () => {

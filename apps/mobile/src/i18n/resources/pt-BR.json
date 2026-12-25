@@ -54,34 +54,52 @@
     "empty": "Ainda não há anúncios.",
     "loadMore": "Mostrar mais",
     "loadFailed": "Não foi possível carregar os anúncios. Puxe para tentar novamente.",
-    "notFound": "Este anúncio não está mais disponível.",
-    "comments": {
-      "title": "Comentários",
-      "empty": "Ainda não há comentários.",
-      "loadFailed": "Não foi possível carregar os comentários.",
-      "edited": "Editado",
-      "write": "Escrever um comentário",
-      "writeTitle": "Escrever um comentário",
-      "replyTitle": "Responder a {{name}}",
-      "reply": "Responder",
-      "replyTo": "Responder a {{name}}",
-      "submit": "Publicar",
-      "bodyLabel": "Comentário",
-      "publicNote": "Outros membros podem ver seu comentário. Seja gentil e respeite os termos de serviço.",
-      "errors": {
-        "contentTooLong": "Um comentário pode ter no máximo 2.000 caracteres.",
-        "inappropriateContent": "Seu comentário contém palavras não permitidas. Reescreva-o, por favor.",
-        "termsAcceptanceRequired": "Aceite os termos de serviço mais recentes na web antes de comentar.",
-        "blocked": "Você não pode responder a este membro.",
-        "repliesDisabled": "As respostas estão desativadas para este comentário.",
-        "followRequired": "Só membros que esta pessoa segue podem responder.",
-        "rateLimited": "Você publicou muito em pouco tempo. Tente novamente mais tarde.",
-        "commentNotFound": "O comentário que você está respondendo foi removido.",
-        "notFound": "Este anúncio não está mais disponível.",
-        "offline": "Você está offline. Verifique sua conexão e tente novamente.",
-        "generic": "Não foi possível publicar seu comentário. Tente novamente."
-      }
-    }
+    "notFound": "Este anúncio não está mais disponível."
+  },
+  "topicComments": {
+    "title": "Comentários",
+    "empty": "Ainda não há comentários.",
+    "loadFailed": "Não foi possível carregar os comentários.",
+    "edited": "Editado",
+    "write": "Escrever um comentário",
+    "writeTitle": "Escrever um comentário",
+    "replyTitle": "Responder a {{name}}",
+    "reply": "Responder",
+    "replyTo": "Responder a {{name}}",
+    "submit": "Publicar",
+    "bodyLabel": "Comentário",
+    "publicNote": "Outros membros podem ver seu comentário. Seja gentil e respeite os termos de serviço.",
+    "errors": {
+      "contentTooLong": "Um comentário pode ter no máximo 2.000 caracteres.",
+      "inappropriateContent": "Seu comentário contém palavras não permitidas. Reescreva-o, por favor.",
+      "termsAcceptanceRequired": "Aceite os Termos de Serviço vigentes para comentar.",
+      "blocked": "Você não pode responder a este membro.",
+      "repliesDisabled": "As respostas estão desativadas para este comentário.",
+      "followRequired": "Só membros que esta pessoa segue podem responder.",
+      "rateLimited": "Você publicou muito em pouco tempo. Tente novamente mais tarde.",
+      "commentNotFound": "Este comentário foi removido.",
+      "notFound": "Esta página não está mais disponível.",
+      "offline": "Você está offline. Verifique sua conexão e tente novamente.",
+      "generic": "Não foi possível publicar seu comentário. Tente novamente."
+    },
+    "inReview": "Em análise",
+    "ownActions": "Editar ou excluir seu comentário",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "deleteConfirm": {
+      "title": "Excluir este comentário?",
+      "message": "Não dá para desfazer. As respostas a ele também deixam de aparecer.",
+      "confirm": "Excluir"
+    },
+    "editTitle": "Editar comentário",
+    "save": "Salvar",
+    "attachments": {
+      "position": "Posição anexada",
+      "game": "Partida anexada",
+      "other": "Tem um anexo que só pode ser visto na web."
+    },
+    "deleteFailed": "Não foi possível excluir o comentário.",
+    "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados."
   },
   "notifications": {
     "title": "Notificações",

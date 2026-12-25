@@ -224,7 +224,9 @@ more than the deployment itself:
   Judges up to 25 posts (oldest first, every topic) whose current text has no
   verdict, with Amazon Bedrock Guardrails, and records it; a flagged post is
   kept and only left out of the app's announcement comments, with the Sentry
-  warning `text-check-flagged`. Spends at most 6,666 text units (under $1) a
+  warning `text-check-flagged`. The same run then judges, from the same
+  budget, published games, game comments, chunks, chunk edit requests, member
+  articles (5 a run) and profile bios. Spends at most 6,666 text units (under $1) a
   UTC day, with emails to the moderators at about $0.50 and at the limit. In
   production it needs `TEXT_CHECK_AWS_ROLE_ARN`, `TEXT_CHECK_AWS_REGION`,
   `TEXT_CHECK_GUARDRAIL_ID` and `TEXT_CHECK_GUARDRAIL_VERSION`

@@ -3,12 +3,21 @@ import type { PgTable } from 'drizzle-orm/pg-core';
 import 'server-only';
 
 import {
+  articleCheckPopulation,
   avatarCheckPopulation,
   bioCheckPopulation,
+  chunkCheckPopulation,
+  chunkEditRequestCheckPopulation,
   gameCheckPopulation,
   postCheckPopulation,
 } from '@/lib/content/check-population';
 import {
+  articleTextHashSql,
+  articles,
+  chunkEditRequestTextHashSql,
+  chunkEditRequests,
+  chunkTextHashSql,
+  chunks,
   gameCommentTextHashSql,
   gameComments,
   gameTextHashSql,
@@ -148,6 +157,73 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
           sql`exists (select 1 from ${games} where ${games.id} = ${gameComments.gameId} and ${publiclyVisible()})`,
           eq(gameComments.contentCheckVerdict, 'flagged'),
           eq(gameComments.contentCheckHash, gameCommentTextHashSql())
+        ),
+      };
+    case 'chunk':
+      return {
+        table: chunks,
+        id: sql<string>`${chunks.id}`,
+        authorId: sql<string | null>`${chunks.userId}`,
+        // As for a game: a missing description is left out, where the judged
+        // text (`chunkTextSql()`) ends in an empty line.
+        text: sql<
+          string | null
+        >`concat_ws(E'\\n', ${chunks.title}, nullif(${chunks.description}, ''))`,
+        imageUrl: NO_TEXT,
+        reasons: sql<string[] | null>`${chunks.contentCheckCategories}`.mapWith(
+          chunks.contentCheckCategories
+        ),
+        version: sql<string>`${chunks.contentCheckHash}`,
+        createdAt: sql<Date>`${chunks.createdAt}`.mapWith(chunks.createdAt),
+        isFlagged: all(
+          chunkCheckPopulation(),
+          eq(chunks.contentCheckVerdict, 'flagged'),
+          eq(chunks.contentCheckHash, chunkTextHashSql())
+        ),
+      };
+    case 'chunk_edit_request':
+      return {
+        table: chunkEditRequests,
+        id: sql<string>`${chunkEditRequests.id}`,
+        authorId: sql<string | null>`${chunkEditRequests.proposerId}`,
+        // Each field on a line of its own, named: the three are judged as one
+        // text, and without the names a moderator could not tell a proposed
+        // title from the comment. `concat_ws` skips a field the request does
+        // not have (a prefix joined to NULL is NULL).
+        text: sql<
+          string | null
+        >`concat_ws(E'\\n', 'Proposed title: ' || ${chunkEditRequests.proposedTitle}, 'Proposed description: ' || ${chunkEditRequests.proposedDescription}, 'Comment: ' || ${chunkEditRequests.comment})`,
+        imageUrl: NO_TEXT,
+        reasons: sql<string[] | null>`${chunkEditRequests.contentCheckCategories}`.mapWith(
+          chunkEditRequests.contentCheckCategories
+        ),
+        version: sql<string>`${chunkEditRequests.contentCheckHash}`,
+        createdAt: sql<Date>`${chunkEditRequests.createdAt}`.mapWith(chunkEditRequests.createdAt),
+        isFlagged: all(
+          chunkEditRequestCheckPopulation(),
+          eq(chunkEditRequests.contentCheckVerdict, 'flagged'),
+          eq(chunkEditRequests.contentCheckHash, chunkEditRequestTextHashSql())
+        ),
+      };
+    case 'article':
+      return {
+        table: articles,
+        id: sql<string>`${articles.id}`,
+        authorId: sql<string | null>`${articles.authorId}`,
+        // The title and the whole body. The excerpt, which is judged too
+        // (`articleTextSql()`), is left out: it is the body's first
+        // characters and would only be read twice.
+        text: sql<string | null>`concat_ws(E'\\n', ${articles.title}, ${articles.content})`,
+        imageUrl: NO_TEXT,
+        reasons: sql<string[] | null>`${articles.contentCheckCategories}`.mapWith(
+          articles.contentCheckCategories
+        ),
+        version: sql<string>`${articles.contentCheckHash}`,
+        createdAt: sql<Date>`${articles.createdAt}`.mapWith(articles.createdAt),
+        isFlagged: all(
+          articleCheckPopulation(),
+          eq(articles.contentCheckVerdict, 'flagged'),
+          eq(articles.contentCheckHash, articleTextHashSql())
         ),
       };
   }

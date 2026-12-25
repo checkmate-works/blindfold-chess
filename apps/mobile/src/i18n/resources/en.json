@@ -54,34 +54,52 @@
     "empty": "No announcements yet.",
     "loadMore": "Show more",
     "loadFailed": "Could not load announcements. Pull to retry.",
-    "notFound": "This announcement is no longer available.",
-    "comments": {
-      "title": "Comments",
-      "empty": "No comments yet.",
-      "loadFailed": "Could not load the comments.",
-      "edited": "Edited",
-      "write": "Write a comment",
-      "writeTitle": "Write a comment",
-      "replyTitle": "Reply to {{name}}",
-      "reply": "Reply",
-      "replyTo": "Reply to {{name}}",
-      "submit": "Post",
-      "bodyLabel": "Comment",
-      "publicNote": "Other members can see your comment. Be kind, and keep to the terms of service.",
-      "errors": {
-        "contentTooLong": "A comment can be at most 2,000 characters.",
-        "inappropriateContent": "Your comment contains words that aren't allowed. Please reword it.",
-        "termsAcceptanceRequired": "Please accept the latest terms of service on the web before commenting.",
-        "blocked": "You can't reply to this member.",
-        "repliesDisabled": "Replies are turned off for this comment.",
-        "followRequired": "Only members this person follows can reply.",
-        "rateLimited": "You've posted a lot recently. Please try again later.",
-        "commentNotFound": "The comment you're replying to has been removed.",
-        "notFound": "This announcement is no longer available.",
-        "offline": "You're offline. Check your connection and try again.",
-        "generic": "Could not post your comment. Please try again."
-      }
-    }
+    "notFound": "This announcement is no longer available."
+  },
+  "topicComments": {
+    "title": "Comments",
+    "empty": "No comments yet.",
+    "loadFailed": "Could not load the comments.",
+    "edited": "Edited",
+    "write": "Write a comment",
+    "writeTitle": "Write a comment",
+    "replyTitle": "Reply to {{name}}",
+    "reply": "Reply",
+    "replyTo": "Reply to {{name}}",
+    "submit": "Post",
+    "bodyLabel": "Comment",
+    "publicNote": "Other members can see your comment. Be kind, and keep to the terms of service.",
+    "errors": {
+      "contentTooLong": "A comment can be at most 2,000 characters.",
+      "inappropriateContent": "Your comment contains words that aren't allowed. Please reword it.",
+      "termsAcceptanceRequired": "Agree to the current Terms of Service to comment.",
+      "blocked": "You can't reply to this member.",
+      "repliesDisabled": "Replies are turned off for this comment.",
+      "followRequired": "Only members this person follows can reply.",
+      "rateLimited": "You've posted a lot recently. Please try again later.",
+      "commentNotFound": "This comment has been removed.",
+      "notFound": "This page is no longer available.",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Could not post your comment. Please try again."
+    },
+    "inReview": "In review",
+    "ownActions": "Edit or delete your comment",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": {
+      "title": "Delete this comment?",
+      "message": "It can't be undone. Replies to it are no longer shown either.",
+      "confirm": "Delete"
+    },
+    "editTitle": "Edit comment",
+    "save": "Save",
+    "attachments": {
+      "position": "Attached position",
+      "game": "Attached game",
+      "other": "Has an attachment that can only be viewed on the web."
+    },
+    "deleteFailed": "Couldn't delete the comment.",
+    "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated."
   },
   "notifications": {
     "title": "Notifications",

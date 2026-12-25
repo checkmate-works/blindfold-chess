@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   deletePost: vi.fn(),
   deleteGame: vi.fn(),
   deleteGameComment: vi.fn(),
+  deleteChunk: vi.fn(),
+  removeArticle: vi.fn(),
   allow: vi.fn(),
 }));
 
@@ -28,6 +30,10 @@ vi.mock('@/app/admin/reports/_actions/deleteGameAdmin', () => ({
 }));
 vi.mock('@/app/admin/reports/_actions/deleteGameCommentAdmin', () => ({
   deleteGameCommentAdmin: mocks.deleteGameComment,
+}));
+vi.mock('@/app/admin/chunks/_actions/deleteChunk', () => ({ deleteChunk: mocks.deleteChunk }));
+vi.mock('@/app/admin/member-articles/_actions/removeMemberArticle', () => ({
+  removeMemberArticle: mocks.removeArticle,
 }));
 vi.mock('../_actions/allowFlaggedContent', () => ({ allowFlaggedContent: mocks.allow }));
 // The shared `__mocks__` stub drops `children` and `error`; the reason field
@@ -76,12 +82,30 @@ describe('FlaggedItemActions', () => {
     ['post', 'Remove', mocks.deletePost],
     ['game', 'Remove', mocks.deleteGame],
     ['game_comment', 'Remove', mocks.deleteGameComment],
+    ['chunk', 'Remove', mocks.deleteChunk],
+    ['article', 'Take down', mocks.removeArticle],
   ] as const)('takes a flagged %s down with "%s" and refreshes', async (kind, button, action) => {
     decide(kind, button);
 
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith(ID, 'because');
     expect(mocks.allow).not.toHaveBeenCalled();
+  });
+
+  it('offers only Allow for a chunk edit request, which nothing removes', async () => {
+    render(<FlaggedItemActions kind="chunk_edit_request" id={ID} version="v1" />);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Allow']);
+    cleanup();
+
+    decide('chunk_edit_request', 'Allow');
+
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
+    expect(mocks.allow).toHaveBeenCalledExactlyOnceWith({
+      kind: 'chunk_edit_request',
+      id: ID,
+      version: 'v1',
+      reason: 'because',
+    });
   });
 
   it('allows the version that is on screen and refreshes', async () => {

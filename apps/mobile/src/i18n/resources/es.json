@@ -54,34 +54,52 @@
     "empty": "Aún no hay anuncios.",
     "loadMore": "Mostrar más",
     "loadFailed": "No se pudieron cargar los anuncios. Desliza hacia abajo para reintentar.",
-    "notFound": "Este anuncio ya no está disponible.",
-    "comments": {
-      "title": "Comentarios",
-      "empty": "Aún no hay comentarios.",
-      "loadFailed": "No se pudieron cargar los comentarios.",
-      "edited": "Editado",
-      "write": "Escribir un comentario",
-      "writeTitle": "Escribir un comentario",
-      "replyTitle": "Responder a {{name}}",
-      "reply": "Responder",
-      "replyTo": "Responder a {{name}}",
-      "submit": "Publicar",
-      "bodyLabel": "Comentario",
-      "publicNote": "Otros miembros pueden ver tu comentario. Sé amable y respeta los términos del servicio.",
-      "errors": {
-        "contentTooLong": "Un comentario puede tener como máximo 2000 caracteres.",
-        "inappropriateContent": "Tu comentario contiene palabras no permitidas. Reformúlalo, por favor.",
-        "termsAcceptanceRequired": "Acepta los términos del servicio más recientes en la web antes de comentar.",
-        "blocked": "No puedes responder a este miembro.",
-        "repliesDisabled": "Las respuestas están desactivadas para este comentario.",
-        "followRequired": "Solo pueden responder los miembros a los que sigue esta persona.",
-        "rateLimited": "Has publicado mucho en poco tiempo. Inténtalo de nuevo más tarde.",
-        "commentNotFound": "El comentario al que respondes se ha eliminado.",
-        "notFound": "Este anuncio ya no está disponible.",
-        "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
-        "generic": "No se pudo publicar tu comentario. Inténtalo de nuevo."
-      }
-    }
+    "notFound": "Este anuncio ya no está disponible."
+  },
+  "topicComments": {
+    "title": "Comentarios",
+    "empty": "Aún no hay comentarios.",
+    "loadFailed": "No se pudieron cargar los comentarios.",
+    "edited": "Editado",
+    "write": "Escribir un comentario",
+    "writeTitle": "Escribir un comentario",
+    "replyTitle": "Responder a {{name}}",
+    "reply": "Responder",
+    "replyTo": "Responder a {{name}}",
+    "submit": "Publicar",
+    "bodyLabel": "Comentario",
+    "publicNote": "Otros miembros pueden ver tu comentario. Sé amable y respeta los términos del servicio.",
+    "errors": {
+      "contentTooLong": "Un comentario puede tener como máximo 2000 caracteres.",
+      "inappropriateContent": "Tu comentario contiene palabras no permitidas. Reformúlalo, por favor.",
+      "termsAcceptanceRequired": "Acepta los Términos de Servicio vigentes para comentar.",
+      "blocked": "No puedes responder a este miembro.",
+      "repliesDisabled": "Las respuestas están desactivadas para este comentario.",
+      "followRequired": "Solo pueden responder los miembros a los que sigue esta persona.",
+      "rateLimited": "Has publicado mucho en poco tiempo. Inténtalo de nuevo más tarde.",
+      "commentNotFound": "Este comentario se ha eliminado.",
+      "notFound": "Esta página ya no está disponible.",
+      "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
+      "generic": "No se pudo publicar tu comentario. Inténtalo de nuevo."
+    },
+    "inReview": "En revisión",
+    "ownActions": "Editar o eliminar tu comentario",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteConfirm": {
+      "title": "¿Eliminar este comentario?",
+      "message": "No se puede deshacer. Las respuestas a él tampoco se mostrarán.",
+      "confirm": "Eliminar"
+    },
+    "editTitle": "Editar comentario",
+    "save": "Guardar",
+    "attachments": {
+      "position": "Posición adjunta",
+      "game": "Partida adjunta",
+      "other": "Tiene un archivo adjunto que solo se puede ver en la web."
+    },
+    "deleteFailed": "No se pudo eliminar el comentario.",
+    "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo."
   },
   "notifications": {
     "title": "Notificaciones",

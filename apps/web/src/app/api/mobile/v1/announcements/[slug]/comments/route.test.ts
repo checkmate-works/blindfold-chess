@@ -5,19 +5,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
-import { createMobileAnnouncementComment } from '@/lib/mobile-api/announcement-comment-write';
-import { loadMobileAnnouncementComments } from '@/lib/mobile-api/announcement-comments';
+import { createMobileTopicComment } from '@/lib/mobile-api/topic-comment-write';
+import { loadMobileTopicComments } from '@/lib/mobile-api/topic-comments';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import { GET, POST } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
-vi.mock('@/lib/mobile-api/announcement-comments', () => ({
-  loadMobileAnnouncementComments: vi.fn(),
+vi.mock('@/lib/mobile-api/topic-comments', () => ({
+  loadMobileTopicComments: vi.fn(),
+  isMobileTopicCommentShown: vi.fn(),
 }));
-vi.mock('@/lib/mobile-api/announcement-comment-write', async (importActual) => ({
-  ...(await importActual<typeof import('@/lib/mobile-api/announcement-comment-write')>()),
-  createMobileAnnouncementComment: vi.fn(),
+vi.mock('@/lib/mobile-api/topic-comment-write', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/mobile-api/topic-comment-write')>()),
+  createMobileTopicComment: vi.fn(),
+}));
+vi.mock('@/lib/db/announcement-comments', () => ({
+  ANNOUNCEMENT_COMMENT_TOPIC: 'announcement',
+  isAnnouncementThreadVisibleTo: vi.fn(),
 }));
 
 vi.mock('@/lib/auth');
@@ -29,6 +34,15 @@ vi.mock('@/lib/mobile-api/announcements', () => ({
 }));
 
 const SLUG = 'coin-retirement';
+const THREAD = { topicType: 'announcement', topicKey: SLUG };
+/** The announcement as the route hands it to the write: the web's own parameters. */
+const WRITABLE = expect.objectContaining({
+  ...THREAD,
+  locale: 'ja',
+  topicIdentifier: SLUG,
+  replyPermission: 'everyone',
+  emitFeedItem: false,
+});
 const VARIANT_ID = '11111111-1111-4111-8111-111111111111';
 const params = { params: Promise.resolve({ slug: SLUG }) };
 const request = () =>
@@ -55,7 +69,7 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
     authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
     userHasProfile.mockReset().mockResolvedValue(true);
     getMobileAnnouncementVariantId.mockReset().mockResolvedValue(VARIANT_ID);
-    vi.mocked(loadMobileAnnouncementComments).mockReset().mockResolvedValue(RESPONSE);
+    vi.mocked(loadMobileTopicComments).mockReset().mockResolvedValue(RESPONSE);
   });
 
   it('answers the comments loaded for the signed-in member', async () => {
@@ -65,7 +79,7 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
     expect(await response.json()).toEqual(RESPONSE);
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(getMobileAnnouncementVariantId).toHaveBeenCalledWith(SLUG, 'ja');
-    expect(loadMobileAnnouncementComments).toHaveBeenCalledWith('u1', SLUG);
+    expect(loadMobileTopicComments).toHaveBeenCalledWith('u1', THREAD);
   });
 
   it('answers 401 to a signed-out request, reading nothing', async () => {
@@ -78,7 +92,7 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
 
     expect(response.status).toBe(401);
     expect(userHasProfile).not.toHaveBeenCalled();
-    expect(loadMobileAnnouncementComments).not.toHaveBeenCalled();
+    expect(loadMobileTopicComments).not.toHaveBeenCalled();
   });
 
   it('passes a suspended member’s 403 through untouched', async () => {
@@ -91,7 +105,7 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
 
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: 'banned' });
-    expect(loadMobileAnnouncementComments).not.toHaveBeenCalled();
+    expect(loadMobileTopicComments).not.toHaveBeenCalled();
   });
 
   it('answers 403 profileRequired to a member with no username', async () => {
@@ -102,7 +116,7 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: 'profileRequired' });
     expect(userHasProfile).toHaveBeenCalledWith('u1');
-    expect(loadMobileAnnouncementComments).not.toHaveBeenCalled();
+    expect(loadMobileTopicComments).not.toHaveBeenCalled();
   });
 
   it('answers 404 notFound for a slug the app does not show', async () => {
@@ -112,11 +126,11 @@ describe('GET /api/mobile/v1/announcements/[slug]/comments', () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: 'notFound' });
-    expect(loadMobileAnnouncementComments).not.toHaveBeenCalled();
+    expect(loadMobileTopicComments).not.toHaveBeenCalled();
   });
 
   it("answers 503 rather than comments when the viewer's blocks cannot be applied", async () => {
-    vi.mocked(loadMobileAnnouncementComments).mockRejectedValue(new Error('blocks failed'));
+    vi.mocked(loadMobileTopicComments).mockRejectedValue(new Error('blocks failed'));
 
     const response = await GET(request(), params);
 
@@ -139,7 +153,7 @@ describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
     authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
     userHasProfile.mockReset().mockResolvedValue(true);
     getMobileAnnouncementVariantId.mockReset().mockResolvedValue(VARIANT_ID);
-    vi.mocked(createMobileAnnouncementComment).mockReset().mockResolvedValue({ id: 'new-id' });
+    vi.mocked(createMobileTopicComment).mockReset().mockResolvedValue({ id: 'new-id' });
   });
 
   it('answers 201 with the new comment’s id', async () => {
@@ -147,7 +161,7 @@ describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ id: 'new-id' });
-    expect(createMobileAnnouncementComment).toHaveBeenCalledWith('u1', SLUG, 'ja', {
+    expect(createMobileTopicComment).toHaveBeenCalledWith('u1', WRITABLE, {
       body: 'Thanks!',
     });
   });
@@ -160,7 +174,7 @@ describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
     expect(authorizeMobileRequest).toHaveBeenLastCalledWith(expect.any(Request), {
       rateLimit: RATE_LIMITS.createReply,
     });
-    expect(createMobileAnnouncementComment).toHaveBeenLastCalledWith('u1', SLUG, 'ja', {
+    expect(createMobileTopicComment).toHaveBeenLastCalledWith('u1', WRITABLE, {
       body: 'Agreed',
       replyTo: { threadId: THREAD_ID, commentId: COMMENT_ID },
     });
@@ -174,7 +188,7 @@ describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: 'invalidInput' });
-    expect(createMobileAnnouncementComment).not.toHaveBeenCalled();
+    expect(createMobileTopicComment).not.toHaveBeenCalled();
   });
 
   it('answers 403 profileRequired to a member with no username, writing nothing', async () => {
@@ -183,7 +197,7 @@ describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
     const response = await POST(post({ body: 'Thanks!' }), params);
 
     expect(response.status).toBe(403);
-    expect(createMobileAnnouncementComment).not.toHaveBeenCalled();
+    expect(createMobileTopicComment).not.toHaveBeenCalled();
   });
 
   it('answers 404 notFound for an announcement the app does not show', async () => {
@@ -192,11 +206,11 @@ describe('POST /api/mobile/v1/announcements/[slug]/comments', () => {
     const response = await POST(post({ body: 'Thanks!' }), params);
 
     expect(response.status).toBe(404);
-    expect(createMobileAnnouncementComment).not.toHaveBeenCalled();
+    expect(createMobileTopicComment).not.toHaveBeenCalled();
   });
 
   it('sends a refusal with its code and status', async () => {
-    vi.mocked(createMobileAnnouncementComment).mockResolvedValue({
+    vi.mocked(createMobileTopicComment).mockResolvedValue({
       error: 'inappropriateContent',
       status: 422,
     });

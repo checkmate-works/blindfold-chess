@@ -21,7 +21,20 @@ const AUDIT_TARGET_TYPES = {
   post: 'topic_post',
   game: 'game',
   game_comment: 'game_comment',
+  chunk: 'chunk',
+  chunk_edit_request: 'chunk_edit_request',
+  article: 'article',
 } as const satisfies Record<FlaggedContentKind, string>;
+
+/**
+ * Characters of an allowed text kept in the audit row. Every kind but a
+ * member article is far shorter and is kept whole. An article can be 50,000
+ * characters, and unlike a removed post it is not lost by being allowed: the
+ * row stays published, and the audit row names the hash of the exact text
+ * that was allowed (`version`), so the start of the text is enough to
+ * recognise it without copying whole articles into the audit log.
+ */
+const AUDIT_TEXT_MAX_CHARACTERS = 5_000;
 
 /**
  * Allow one item the automated checks flagged by mistake, with a required
@@ -90,7 +103,9 @@ export async function allowFlaggedContent({
           kind,
           reasons: content.reasons,
           authorId: content.authorId,
-          ...(kind === 'avatar' ? { avatarUrl: content.imageUrl } : { text: content.text }),
+          ...(kind === 'avatar'
+            ? { avatarUrl: content.imageUrl }
+            : auditText(content.text, version)),
         },
         ipAddress,
       });
@@ -112,4 +127,21 @@ export async function allowFlaggedContent({
   if (kind === 'avatar') expireLeaderboards();
 
   return { success: true };
+}
+
+/**
+ * The allowed text for the audit row: whole, or cut at
+ * {@link AUDIT_TEXT_MAX_CHARACTERS} and then with the hash of the whole
+ * judged text (`version`), which identifies exactly what was allowed.
+ */
+function auditText(
+  text: string | null,
+  version: string
+): { text: string | null; textTruncated?: true; textHash?: string } {
+  if (text === null || text.length <= AUDIT_TEXT_MAX_CHARACTERS) return { text };
+  return {
+    text: text.slice(0, AUDIT_TEXT_MAX_CHARACTERS),
+    textTruncated: true,
+    textHash: version,
+  };
 }

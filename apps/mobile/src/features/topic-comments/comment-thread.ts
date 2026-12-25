@@ -1,4 +1,4 @@
-import type { AnnouncementComment } from "./announcement-comments-api";
+import type { TopicComment } from "./topic-comments-api";
 
 /** What the viewer took off the list on this screen since it was read. */
 export type HiddenComments = {
@@ -19,11 +19,13 @@ export type HiddenComments = {
  * a parent it sends: a reply left alone would read as an answer to the
  * comment above it.
  */
-export function visibleComments(
-  comments: readonly AnnouncementComment[],
+export function visibleComments<
+  C extends Pick<TopicComment, "id" | "threadId" | "author">,
+>(
+  comments: readonly C[],
   { blockedUserIds, reportedIds }: HiddenComments,
-): AnnouncementComment[] {
-  const isHidden = (comment: AnnouncementComment) =>
+): C[] {
+  const isHidden = (comment: C) =>
     reportedIds.has(comment.id) ||
     (comment.author !== null && blockedUserIds.has(comment.author.userId));
   const hiddenThreads = new Set(
