@@ -134,6 +134,22 @@ export function bucketTotals<K extends string>(
   return [...totals].map(([bucket, entry]) => ({ bucket, ...entry }));
 }
 
+/** `count` occurrences of one bucket, whenever they were. */
+export type BucketCount<K extends string = string> = { bucket: K; count: number };
+
+/**
+ * Per-bucket totals without a period. `buckets` works as in
+ * {@link bucketTotals}: listed ones are reported even at zero.
+ */
+export function countByBucket<K extends string>(
+  rows: readonly BucketCount<K>[],
+  buckets: readonly K[] = []
+): BucketCount<K>[] {
+  const counts = new Map<K, number>(buckets.map((bucket) => [bucket, 0]));
+  for (const { bucket, count } of rows) counts.set(bucket, (counts.get(bucket) ?? 0) + count);
+  return [...counts].map(([bucket, count]) => ({ bucket, count }));
+}
+
 /**
  * One bucket's share of all of them, between 0 and 1, in both periods; `null`
  * for a period in which nothing fell into any bucket.

@@ -123,18 +123,16 @@ describe('getDashboardOverview likes, posters and supporters', () => {
     });
   });
 
-  it('counts first-time supporters by period, apart from who supports now', async () => {
-    const { profiles, subscriptions } = await import('@/lib/db');
+  it('counts first-time supporters by period', async () => {
+    const { profiles } = await import('@/lib/db');
     rowsByTable.set(profiles, [
       { date: '2026-12-05', count: 2 },
       { date: '2026-12-01', count: 1 },
     ]);
-    rowsByTable.set(subscriptions, [{ total: 7 }]);
 
-    const { metrics, summary } = await getDashboardOverview(period, previous);
+    const { metrics } = await getDashboardOverview(period, previous);
 
     expect(metrics.newSupporters).toMatchObject({ total: 2, previousTotal: 1 });
-    expect(summary.activeSupporters).toBe(7);
   });
 
   it('totals the cookie banner answers by decision', async () => {
