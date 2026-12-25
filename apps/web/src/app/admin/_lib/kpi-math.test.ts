@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bucketTotals,
   formatPercentChange,
+  formatShare,
   percentChange,
   posterSeries,
   seriesFromCounts,
@@ -25,6 +26,17 @@ describe('percentChange', () => {
 
   it('is -100 when the current period is empty', () => {
     expect(percentChange(0, 8)).toBe(-100);
+  });
+});
+
+describe('formatShare', () => {
+  it('writes the part as a percentage of the whole', () => {
+    expect(formatShare(3, 13)).toBe('23.1%');
+    expect(formatShare(0, 4)).toBe('0.0%');
+  });
+
+  it('has no value when the whole is empty', () => {
+    expect(formatShare(0, 0)).toBeNull();
   });
 });
 
