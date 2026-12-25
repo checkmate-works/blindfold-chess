@@ -20,7 +20,6 @@ import {
 } from './population';
 import { groupRankSlugsByUser } from './population-filter';
 import { type RankStat, aggregateRankStats } from './rank-stats';
-import { type SignupMethodStat, aggregateSignupMethodStats } from './signup-methods';
 import { fetchStreakSettingsCounts, fetchStreakSnapshots, fetchTimeZoneCountries } from './streak';
 import { type StreakStats, aggregateStreakStats } from './streak-stats';
 
@@ -230,21 +229,6 @@ export async function fetchRankStats(
   const userSlugs = groupRankSlugsByUser(userRankRows, rankById);
 
   return aggregateRankStats(filteredUsers, { rankById, userSlugs });
-}
-
-/**
- * Fetch user counts grouped by signup method (google / email / unknown).
- *
- * Mirrors `fetchCountryStats` — uses the cached population so the chart is
- * consistent with the list view, and delegates aggregation to the pure
- * `aggregateSignupMethodStats` helper.
- */
-export async function fetchSignupMethodStats(
-  adminClient: SupabaseClient,
-  filters: AdminUserFilters
-): Promise<SignupMethodStat[]> {
-  const { filteredUsers } = await getFilteredPopulation(adminClient, filters);
-  return aggregateSignupMethodStats(filteredUsers);
 }
 
 /**

@@ -13,9 +13,8 @@ type UserFilterBarProps = {
 };
 
 /**
- * The status, signup-method and signup-platform filters shared by the users
- * list and the user stats page, which narrow their population by the same
- * three URL params.
+ * The status, signup-method and signup-platform filters of the users list,
+ * each kept in a URL param.
  */
 export function UserFilterBar({ t, providerNames, platformNames }: UserFilterBarProps) {
   return (

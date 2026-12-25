@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -13,8 +13,10 @@ import {
   signupProgressHref,
 } from '../_lib/kpi-names';
 import { getDashboardSummary, sumAttempts } from '../_lib/queries';
+import { UserStatsCharts } from '../users/_components/UserStatsCharts';
 import { buildProviderNames } from '../users/_lib/provider-filter';
 import { buildPlatformNames } from '../users/_lib/signup-platform-label';
+import type { StatsChartId } from '../users/_lib/stats-charts';
 import { ChallengePlatformTable } from './ChallengePlatformTable';
 import { RankedCountList } from './RankedCountList';
 
@@ -42,8 +44,11 @@ function largestFirst(rows: readonly Row[]): Row[] {
  * The dashboard's summary view: the totals up to now, each with what it is
  * made of. One panel per category of the period view, in the same order, with
  * UGC posts, likes and challenges under active members as they are there.
+ * Under users is also `chart`, one distribution of the members, which the
+ * period view has no counterpart of: country, rank, level and streak are
+ * known as they are now, not as they were on a day.
  */
-export async function DashboardSummary() {
+export async function DashboardSummary({ chart }: { chart: StatsChartId }) {
   // "Active" needs a range to mean anything. These are the days the period
   // view opens on, so the two views agree.
   const recent = { startDate: daysAgo(28), endDate: today() };
@@ -134,6 +139,12 @@ export async function DashboardSummary() {
               (method) => `/admin/users?provider=${method}`
             )}
           />
+        </div>
+        <div className="mt-6 border-t border-border pt-3">
+          {/* Its own queries walk every account again, so the totals do not wait for them. */}
+          <Suspense fallback={<div className="h-96" />}>
+            <UserStatsCharts chart={chart} />
+          </Suspense>
         </div>
       </Category>
 

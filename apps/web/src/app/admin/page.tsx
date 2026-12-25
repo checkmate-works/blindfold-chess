@@ -14,7 +14,8 @@
  *   (`getActiveMembers`), that is how engaged they are (stickiness, active
  *   days, new against returning, the ten most active) and where they are, on a
  *   world map and by continent and country.
- * - Summary: the totals up to now, each with what it is made of.
+ * - Summary: the totals up to now, each with what it is made of, and the
+ *   members by country, belt rank, level or current streak.
  *
  * Open moderation work is `/admin/moderation`; the notification bell, which is
  * on every admin page, says when there is something new there.
@@ -36,6 +37,8 @@
  *    kind and status.
  * 6. Switch to Summary for the totals, and back: the period and the KPI
  *    selected before are kept.
+ * 7. In the summary, a tab under Users switches the chart of the members, and
+ *    a click on a bar opens the user list filtered to that bar.
  */
 import { getTranslations } from 'next-intl/server';
 
@@ -49,9 +52,11 @@ import { DashboardViewSwitch } from './_components/DashboardViewSwitch';
 import { DateRangePicker } from './_components/DateRangePicker';
 import { DASHBOARD_VIEWS, DEFAULT_DASHBOARD_VIEW } from './_lib/dashboard-view';
 import { dateKeyOr, daysAgo, previousPeriod, today } from './_lib/date-utils';
+import { DEFAULT_STATS_CHART, STATS_CHART_IDS } from './users/_lib/stats-charts';
 
 const searchParamsCache = createSearchParamsCache({
   view: parseAsStringLiteral(DASHBOARD_VIEWS).withDefault(DEFAULT_DASHBOARD_VIEW),
+  chart: parseAsStringLiteral(STATS_CHART_IDS).withDefault(DEFAULT_STATS_CHART),
   from: parseAsString.withDefault(daysAgo(28)),
   to: parseAsString.withDefault(today()),
 });
@@ -63,7 +68,7 @@ export default async function AdminDashboardPage({
 }) {
   await requireAdminPage();
 
-  const { view, from, to } = await searchParamsCache.parse(searchParams);
+  const { view, chart, from, to } = await searchParamsCache.parse(searchParams);
   const period = { startDate: dateKeyOr(from, daysAgo(28)), endDate: dateKeyOr(to, today()) };
   const previous = previousPeriod(period.startDate, period.endDate);
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
@@ -103,7 +108,7 @@ export default async function AdminDashboardPage({
       </div>
 
       {view === 'summary' ? (
-        <DashboardSummary />
+        <DashboardSummary chart={chart} />
       ) : (
         <DashboardByPeriod period={period} previous={previous} />
       )}

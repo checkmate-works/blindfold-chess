@@ -17,6 +17,7 @@ import {
 } from '../_lib/queries';
 import { buildProviderNames } from '../users/_lib/provider-filter';
 import { buildPlatformNames } from '../users/_lib/signup-platform-label';
+import { USER_STATS_HREF } from '../users/_lib/stats-charts';
 import { ActiveMembersByLocation } from './ActiveMembersByLocation';
 import { ActiveMembersEngagement } from './ActiveMembersEngagement';
 import { ChallengePlatformTable } from './ChallengePlatformTable';
@@ -81,7 +82,7 @@ export async function DashboardByPeriod({
 
   const users = { href: '/admin/users', label: t('users') };
   const supporters = { href: '/admin/supporters', label: t('supportersTable.title') };
-  const userStats = { href: '/admin/users/stats', label: t('userStats') };
+  const userStats = { href: USER_STATS_HREF, label: t('userStats') };
   const activityLog = { href: '/admin/activity-log', label: t('activityLog') };
 
   const details: Record<

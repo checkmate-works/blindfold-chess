@@ -5,15 +5,15 @@
  * Admin page for viewing and managing user accounts: a paginated user list
  * with status, signup-method, signup-platform, country, rank, level, current-streak and
  * username filters.
- * Distribution charts live on the sibling page `/admin/users/stats`, which
- * links back here with a filter applied when a bar is clicked.
+ * Distribution charts are on the dashboard's summary (`/admin?view=summary`),
+ * which links back here with a filter applied when a bar is clicked.
  *
  * @flow
  * 1. Admin navigates to /admin/users — sees the paginated user list.
  * 2. Admin can filter by status (active/banned/anonymous/deleted), signup
  *    method, signup platform (web / iOS / Android / not recorded), or search by username / email.
  * 3. Country, rank, level and streak filters are set by clicking a bar on the
- *    statistics page (or a country flag in the list).
+ *    dashboard's summary (or a country flag in the list).
  * 4. A region on the dashboard's map of active members links here with the
  *    members it counted (`?active=`). Only then does the list show how engaged
  *    each member was in the period, most active days first; clicking one of
@@ -44,12 +44,13 @@ import { parseEngagementSort } from './_lib/engagement-sort';
 import type { AdminUserFilters } from './_lib/filters';
 import { PROVIDER_FILTER_VALUES, buildProviderNames } from './_lib/provider-filter';
 import { PLATFORM_FILTER_VALUES, buildPlatformNames } from './_lib/signup-platform-label';
+import { USER_STATS_HREF } from './_lib/stats-charts';
 
 const searchParamsCache = createSearchParamsCache({
   page: parseAsInteger.withDefault(1),
   status: parseAsString.withDefault(''),
   // Legacy: the statistics used to be a tab on this page. Only read to
-  // redirect old links to the stats page.
+  // redirect old links to where they are now.
   tab: parseAsString.withDefault(''),
   country: parseAsString.withDefault(''),
   rank: parseAsString.withDefault(''),
@@ -87,11 +88,7 @@ export default async function AdminUsersPage({
   } = await searchParamsCache.parse(searchParams);
 
   if (tab === 'stats') {
-    const params = new URLSearchParams();
-    if (statusFilter) params.set('status', statusFilter);
-    if (providerFilter) params.set('provider', providerFilter);
-    const query = params.toString();
-    redirect(query ? `/admin/users/stats?${query}` : '/admin/users/stats');
+    redirect(USER_STATS_HREF);
   }
 
   const filters: AdminUserFilters = {
@@ -116,7 +113,7 @@ export default async function AdminUsersPage({
       breadcrumbs={[{ label: t('users') }]}
       actions={
         <Link
-          href="/admin/users/stats"
+          href={USER_STATS_HREF}
           className="inline-flex items-center rounded border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           {t('userStats')}

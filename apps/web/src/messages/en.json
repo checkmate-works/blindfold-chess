@@ -4721,15 +4721,13 @@
       "usersByRank": "Users by Rank",
       "usersByLevel": "Users by Level",
       "usersByLevelHelp": "Level is earned only by completing practice and AI games, so this is a usage distribution. Lv0 users have saved a result but not yet reached 100 Exp; the no-Exp bucket has never saved one.",
-      "usersBySignupMethod": "Users by Signup Method",
       "noData": "No data available",
       "chartTabs": "Charts",
       "tabs": {
         "country": "Country",
         "rank": "Rank",
         "level": "Level",
-        "streak": "Streak",
-        "signupMethod": "Signup Method"
+        "streak": "Streak"
       },
       "users": "users",
       "unknownCountry": "Unknown",
@@ -4768,7 +4766,8 @@
         "7-13": "7–13 days",
         "14-29": "14–29 days",
         "30plus": "30+ days"
-      }
+      },
+      "population": "Members who completed registration; banned and deleted accounts are not counted."
     },
     "filters": {
       "clearAll": "Clear all",

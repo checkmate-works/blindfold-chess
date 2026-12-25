@@ -63,18 +63,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // English-only convention. Active-state highlighting is handled client-side
   // in AdminSidebarNav via usePathname.
   //
-  // The dashboard, which the panel opens on, stands alone at the top. The
-  // first two groups are the two things the panel is opened for: checking
-  // whether the service grows, and deciding about what members post and
-  // report. The statistics pages are in the KPI group although their paths are
-  // below /admin/users and /admin/challenge-results: they are read to follow
-  // figures, not to act on a member.
+  // The dashboard, which the panel opens on, stands alone at the top: it
+  // has every figure there is on whether the service grows. Moderation, the
+  // other thing the panel is opened for, comes right after it.
   const navGroups: AdminNavGroup[] = [
     { links: [{ href: '/admin', label: t('dashboard') }] },
-    {
-      heading: 'KPI',
-      links: [{ href: '/admin/users/stats', label: t('userStats') }],
-    },
     {
       heading: 'Moderation',
       links: [

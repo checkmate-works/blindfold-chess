@@ -3,11 +3,12 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
-import { EMPTY_ADMIN_USER_FILTERS, buildAdminUsersHref } from '../_lib/filters';
+import { buildAdminUsersHref } from '../_lib/filters';
+import { STATS_POPULATION } from '../_lib/stats-charts';
 
-type ChartFilterKey = 'country' | 'rank' | 'level' | 'streak' | 'provider';
+type ChartFilterKey = 'country' | 'rank' | 'level' | 'streak';
 
 type Props = {
   type: ChartFilterKey;
@@ -16,13 +17,12 @@ type Props = {
 
 const FILTER_FIELD: Record<
   ChartFilterKey,
-  'countryFilter' | 'rankFilter' | 'levelFilter' | 'streakFilter' | 'providerFilter'
+  'countryFilter' | 'rankFilter' | 'levelFilter' | 'streakFilter'
 > = {
   country: 'countryFilter',
   rank: 'rankFilter',
   level: 'levelFilter',
   streak: 'streakFilter',
-  provider: 'providerFilter',
 };
 
 type BarClickHandler = (value: string) => void;
@@ -31,9 +31,9 @@ const BarClickContext = createContext<BarClickHandler | null>(null);
 
 /**
  * Provides the chart inside it with a bar-click handler that opens the users
- * list filtered to the clicked bucket. The stats page's own status / provider /
- * platform filters are carried along, so the list shows exactly the users the bar
- * counted and not the unfiltered population.
+ * list filtered to the clicked bucket. The population the charts count is
+ * passed along, so the list shows exactly the users the bar counted and not
+ * every account.
  *
  * The handler travels by context rather than `cloneElement`: this wrapper is
  * rendered by a Server Component, and a Client Component element passed as
@@ -45,17 +45,9 @@ const BarClickContext = createContext<BarClickHandler | null>(null);
  */
 export function StatsChartNav({ type, children }: Props) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const handleBarClick: BarClickHandler = (value) => {
-    const filters = {
-      ...EMPTY_ADMIN_USER_FILTERS,
-      statusFilter: searchParams.get('status') ?? '',
-      providerFilter: searchParams.get('provider') ?? '',
-      platformFilter: searchParams.get('platform') ?? '',
-    };
-    filters[FILTER_FIELD[type]] = value;
-    router.push(buildAdminUsersHref(filters, 1));
+    router.push(buildAdminUsersHref({ ...STATS_POPULATION, [FILTER_FIELD[type]]: value }, 1));
   };
 
   return <BarClickContext.Provider value={handleBarClick}>{children}</BarClickContext.Provider>;
