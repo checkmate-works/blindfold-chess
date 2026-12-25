@@ -74,6 +74,9 @@ const FLAGGED_LABELS: Record<FlaggedContentKind, string> = {
   post: 'Flagged posts',
   game: 'Flagged games',
   game_comment: 'Flagged game comments',
+  chunk: 'Flagged chunks',
+  chunk_edit_request: 'Flagged chunk edit requests',
+  article: 'Flagged member articles',
 };
 
 /** Everything `/admin/moderation` shows, read in parallel, with ages as of `now`. */

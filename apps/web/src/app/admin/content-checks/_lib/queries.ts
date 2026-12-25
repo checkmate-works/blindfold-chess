@@ -13,16 +13,26 @@
  * drops when the queue drains.
  */
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { eq, sql } from 'drizzle-orm';
+import { type AnyColumn, type SQL, eq, sql } from 'drizzle-orm';
+import type { PgTable } from 'drizzle-orm/pg-core';
 import 'server-only';
 
 import {
+  articleCheckPopulation,
   avatarCheckPopulation,
   bioCheckPopulation,
+  chunkCheckPopulation,
+  chunkEditRequestCheckPopulation,
   postCheckPopulation,
 } from '@/lib/content/check-population';
 import { textCheckBackingOffSql, textCheckRetryDueSql } from '@/lib/content/text-check-queue';
 import {
+  articleTextHashSql,
+  articles,
+  chunkEditRequestTextHashSql,
+  chunkEditRequests,
+  chunkTextHashSql,
+  chunks,
   db,
   profileBioHashSql,
   profiles,
@@ -226,4 +236,130 @@ export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
     waiting: row?.waiting ?? 0,
     backingOff: row?.backingOff ?? 0,
   };
+}
+
+/**
+ * One more kind of text the text check judges from the post check's budget,
+ * counted over the rows its job takes (`check-population.ts`): chunks, chunk
+ * edit requests or member articles.
+ */
+export type QueuedTextCheckStatus = {
+  /** Rows whose current text was judged `passed`. */
+  passed: number;
+  /** Rows whose current text was judged `flagged`. */
+  flagged: number;
+  /** Rows whose current text has no verdict: never checked, or changed since. */
+  waiting: number;
+  /** Of {@link waiting}, the rows the job skips for now because the check failed on them. */
+  backingOff: number;
+  /**
+   * Since when the longest-waiting row the job would take next has waited:
+   * when it was last written. Rows backing off are left out, as their wait
+   * is deliberate. `null` when nothing is in the queue.
+   */
+  oldestQueuedSince: Date | null;
+};
+
+type QueuedTextCheckSource = {
+  table: PgTable;
+  population: SQL;
+  /** The hash of the row's current text, as the job computes it. */
+  currentHash: SQL<string>;
+  checkHash: AnyColumn;
+  verdict: AnyColumn;
+  failedAt: AnyColumn;
+  /** When the row's text was last written; the check's own writes leave it alone. */
+  writtenAt: AnyColumn;
+};
+
+/** The counts of one kind: one query, with the job's own waiting and backing-off conditions. */
+async function queuedTextCheckStatus(
+  source: QueuedTextCheckSource
+): Promise<QueuedTextCheckStatus> {
+  const judgedCurrent = sql`${source.checkHash} = ${source.currentHash}`;
+  const waiting = sql`${source.checkHash} IS DISTINCT FROM ${source.currentHash}`;
+  const backingOff = textCheckBackingOffSql(source.failedAt);
+  const queued = textCheckRetryDueSql(source.failedAt);
+
+  const [row] = await db
+    .select({
+      passed:
+        sql<number>`count(*) filter (where ${source.verdict} = 'passed' and ${judgedCurrent})`.mapWith(
+          Number
+        ),
+      flagged:
+        sql<number>`count(*) filter (where ${source.verdict} = 'flagged' and ${judgedCurrent})`.mapWith(
+          Number
+        ),
+      waiting: sql<number>`count(*) filter (where ${waiting})`.mapWith(Number),
+      backingOff: sql<number>`count(*) filter (where ${waiting} and ${backingOff})`.mapWith(Number),
+      // A timestamp column's own decoder, which an `AnyColumn` does not type.
+      oldestQueuedSince:
+        sql<Date | null>`min(${source.writtenAt}) filter (where ${waiting} and ${queued})`.mapWith(
+          (value: unknown) => source.writtenAt.mapFromDriverValue(value) as Date
+        ),
+    })
+    .from(source.table)
+    .where(source.population);
+
+  return {
+    passed: row?.passed ?? 0,
+    flagged: row?.flagged ?? 0,
+    waiting: row?.waiting ?? 0,
+    backingOff: row?.backingOff ?? 0,
+    oldestQueuedSince: row?.oldestQueuedSince ?? null,
+  };
+}
+
+/**
+ * The chunk text check's status (`checkUncheckedChunkTexts`): live chunks
+ * with an author account. A chunk's wait is counted from `updated_at`, which
+ * an edit or an accepted edit request moves and a verdict does not.
+ */
+export function getChunkTextCheckStatus(): Promise<QueuedTextCheckStatus> {
+  return queuedTextCheckStatus({
+    table: chunks,
+    population: chunkCheckPopulation(),
+    currentHash: chunkTextHashSql(),
+    checkHash: chunks.contentCheckHash,
+    verdict: chunks.contentCheckVerdict,
+    failedAt: chunks.contentCheckFailedAt,
+    writtenAt: chunks.updatedAt,
+  });
+}
+
+/**
+ * The chunk edit request text check's status
+ * (`checkUncheckedChunkEditRequestTexts`): requests on live draft chunks
+ * whose proposer has an account. A request's text is written once, so its
+ * wait is counted from `created_at`; `updated_at` moves when it is resolved.
+ */
+export function getChunkEditRequestTextCheckStatus(): Promise<QueuedTextCheckStatus> {
+  return queuedTextCheckStatus({
+    table: chunkEditRequests,
+    population: chunkEditRequestCheckPopulation(),
+    currentHash: chunkEditRequestTextHashSql(),
+    checkHash: chunkEditRequests.contentCheckHash,
+    verdict: chunkEditRequests.contentCheckVerdict,
+    failedAt: chunkEditRequests.contentCheckFailedAt,
+    writtenAt: chunkEditRequests.createdAt,
+  });
+}
+
+/**
+ * The member article text check's status (`checkUncheckedArticleTexts`):
+ * published member articles whose author has an account. An article's wait
+ * is counted from `updated_at`, which a save or a publish moves and a verdict
+ * does not.
+ */
+export function getArticleTextCheckStatus(): Promise<QueuedTextCheckStatus> {
+  return queuedTextCheckStatus({
+    table: articles,
+    population: articleCheckPopulation(),
+    currentHash: articleTextHashSql(),
+    checkHash: articles.contentCheckHash,
+    verdict: articles.contentCheckVerdict,
+    failedAt: articles.contentCheckFailedAt,
+    writtenAt: articles.updatedAt,
+  });
 }

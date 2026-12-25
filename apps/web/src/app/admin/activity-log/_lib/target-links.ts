@@ -1,6 +1,8 @@
-import { and, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 
 import {
+  articles,
+  chunkEditRequests,
   chunks,
   db,
   gameComments,
@@ -10,6 +12,7 @@ import {
   repertoires,
   topicPosts,
 } from '@/lib/db';
+import { publiclyVisibleArticle } from '@/lib/db/articles-visibility';
 import { isLiveProfile } from '@/lib/db/profile-select';
 import type { UserActivityLog } from '@/lib/db/schema';
 import { getPositionDetailPathForStoredType } from '@/lib/positions/routes';
@@ -137,7 +140,10 @@ const TARGET_RESOLVERS: Record<
 
 /**
  * The resolvers {@link resolveTargetLinks} uses: every UGC kind above plus
- * `user`, which links to the public profile.
+ * `user`, which links to the public profile, and the two kinds only the
+ * moderation queues target: an `article` and a `chunk_edit_request`. The
+ * activity log writes neither as a target, so they are kept out of
+ * {@link TARGET_RESOLVERS} like `user`.
  *
  * `user` is kept out of {@link TARGET_RESOLVERS} because the activity log
  * links a user target to the admin detail page (`ActivityLogRow`), so a
@@ -153,6 +159,34 @@ const TARGET_RESOLVERS_WITH_USERS: typeof TARGET_RESOLVERS = {
       .from(profiles)
       .where(and(inArray(profiles.id, ids), isLiveProfile()));
     return collectLinks(rows, (row) => ({ path: `/u/${row.username}`, label: row.username }));
+  },
+
+  // An article that is not published now (a draft, or one taken down) has no
+  // public page. The page is keyed by slug and picks the locale itself.
+  article: async (ids) => {
+    const rows = await db
+      .select({ id: articles.id, slug: articles.slug, title: articles.title })
+      .from(articles)
+      .where(and(inArray(articles.id, ids), publiclyVisibleArticle()));
+    return collectLinks(rows, (row) => ({ path: `/articles/${row.slug}`, label: row.title }));
+  },
+
+  // An edit request has no page of its own: it is read in the list of
+  // submitted suggestions on its chunk's page, which exists only while the
+  // chunk is a live draft.
+  chunk_edit_request: async (ids) => {
+    const rows = await db
+      .select({ id: chunkEditRequests.id, slug: chunks.slug, title: chunks.title })
+      .from(chunkEditRequests)
+      .innerJoin(chunks, eq(chunks.id, chunkEditRequests.chunkId))
+      .where(
+        and(
+          inArray(chunkEditRequests.id, ids),
+          isNull(chunks.deletedAt),
+          eq(chunks.status, 'draft')
+        )
+      );
+    return collectLinks(rows, (row) => ({ path: `/chunks/${row.slug}`, label: row.title }));
   },
 };
 

@@ -72,6 +72,9 @@ describe('allowFlaggedContent', () => {
     ['bio', 'user'],
     ['game', 'game'],
     ['game_comment', 'game_comment'],
+    ['chunk', 'chunk'],
+    ['chunk_edit_request', 'chunk_edit_request'],
+    ['article', 'article'],
   ] as const)('logs a %s as a %s', async (kind, targetType) => {
     await allowFlaggedContent({ ...INPUT, kind });
     expect(mocks.logModerationAction.mock.calls[0]![1]).toMatchObject({ targetType });
@@ -97,6 +100,26 @@ describe('allowFlaggedContent', () => {
       },
     });
     expect(mocks.expireLeaderboards).toHaveBeenCalledOnce();
+  });
+
+  it('logs the start of a long article with the hash of the whole text, not the whole article', async () => {
+    mocks.markFlaggedContentPassed.mockResolvedValue({
+      authorId: AUTHOR_ID,
+      text: 'a'.repeat(50_000),
+      imageUrl: null,
+      reasons: ['HATE'],
+    });
+
+    await allowFlaggedContent({ ...INPUT, kind: 'article' });
+
+    expect(mocks.logModerationAction.mock.calls[0]![1].metadata).toEqual({
+      kind: 'article',
+      reasons: ['HATE'],
+      authorId: AUTHOR_ID,
+      text: 'a'.repeat(5_000),
+      textTruncated: true,
+      textHash: 'hash',
+    });
   });
 
   it('answers flaggedContentChanged, logging nothing, when the item is no longer the one that was read', async () => {

@@ -2,7 +2,15 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
 import 'server-only';
 
-import { gameComments, type games, type profiles, topicPosts } from '@/lib/db';
+import {
+  articles,
+  chunkEditRequests,
+  chunks,
+  gameComments,
+  type games,
+  type profiles,
+  topicPosts,
+} from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
 
 import type { FlaggedContentKind } from './kinds';
@@ -57,10 +65,13 @@ export async function markFlaggedContentPassed(
 }
 
 /**
- * The columns each kind's UPDATE sets. Posts and game comments set
- * `updated_at` to itself: Drizzle refreshes it on every UPDATE it builds
- * unless the column is set explicitly, and the web and the app label a row
- * whose `updated_at` moved as edited, which a moderator's decision is not.
+ * The columns each kind's UPDATE sets. Every kind whose table has an
+ * `updated_at` that Drizzle refreshes sets it to itself: Drizzle refreshes it
+ * on every UPDATE it builds unless the column is set explicitly, and a moved
+ * `updated_at` reads as an edit, which a moderator's decision is not. The web
+ * and the app label such a post or comment as edited, a chunk and an edit
+ * request sort and age by it, and an article's is its "last modified" date in
+ * the page's metadata.
  */
 const PASSED = {
   avatar: {
@@ -85,4 +96,19 @@ const PASSED = {
     contentCheckCategories: null,
     updatedAt: sql`${gameComments.updatedAt}`,
   } satisfies PgUpdateSetSource<typeof gameComments>,
+  chunk: {
+    contentCheckVerdict: 'passed',
+    contentCheckCategories: null,
+    updatedAt: sql`${chunks.updatedAt}`,
+  } satisfies PgUpdateSetSource<typeof chunks>,
+  chunk_edit_request: {
+    contentCheckVerdict: 'passed',
+    contentCheckCategories: null,
+    updatedAt: sql`${chunkEditRequests.updatedAt}`,
+  } satisfies PgUpdateSetSource<typeof chunkEditRequests>,
+  article: {
+    contentCheckVerdict: 'passed',
+    contentCheckCategories: null,
+    updatedAt: sql`${articles.updatedAt}`,
+  } satisfies PgUpdateSetSource<typeof articles>,
 } as const;

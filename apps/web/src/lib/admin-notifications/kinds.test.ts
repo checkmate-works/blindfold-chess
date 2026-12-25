@@ -61,6 +61,9 @@ describe('links of the content check kinds', () => {
     ['post_text_flagged', 'post'],
     ['game_text_flagged', 'game'],
     ['game_comment_text_flagged', 'game_comment'],
+    ['chunk_text_flagged', 'chunk'],
+    ['chunk_edit_request_text_flagged', 'chunk_edit_request'],
+    ['article_text_flagged', 'article'],
   ] as const)('%s opens the %s tab of the review queue, naming no target', (kind, tab) => {
     const definition = adminNotificationKind(kind);
     expect(definition.href(TARGET)).toBe(`/admin/flagged-content?kind=${tab}`);

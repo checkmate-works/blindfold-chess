@@ -5,7 +5,16 @@
  * Kept apart from `./queries.ts`, which is server-only: the admin
  * notification kinds and Client Components read this list and the link.
  */
-export const FLAGGED_CONTENT_KINDS = ['avatar', 'bio', 'post', 'game', 'game_comment'] as const;
+export const FLAGGED_CONTENT_KINDS = [
+  'avatar',
+  'bio',
+  'post',
+  'game',
+  'game_comment',
+  'chunk',
+  'chunk_edit_request',
+  'article',
+] as const;
 
 export type FlaggedContentKind = (typeof FLAGGED_CONTENT_KINDS)[number];
 

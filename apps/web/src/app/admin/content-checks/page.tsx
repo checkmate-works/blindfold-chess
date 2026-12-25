@@ -51,8 +51,12 @@ import {
   waitingAge,
 } from './_lib/display';
 import {
+  type QueuedTextCheckStatus,
+  getArticleTextCheckStatus,
   getAvatarCheckStatus,
   getBioTextCheckStatus,
+  getChunkEditRequestTextCheckStatus,
+  getChunkTextCheckStatus,
   getPostTextCheckStatus,
 } from './_lib/queries';
 
@@ -60,12 +64,16 @@ export default async function AdminContentChecksPage() {
   await requireAdminPage();
 
   const now = new Date();
-  const [t, avatar, postText, bioText] = await Promise.all([
-    getTranslations({ locale: 'en', namespace: 'Admin' }),
-    getAvatarCheckStatus(),
-    getPostTextCheckStatus(now),
-    getBioTextCheckStatus(),
-  ]);
+  const [t, avatar, postText, bioText, chunkText, chunkEditRequestText, articleText] =
+    await Promise.all([
+      getTranslations({ locale: 'en', namespace: 'Admin' }),
+      getAvatarCheckStatus(),
+      getPostTextCheckStatus(now),
+      getBioTextCheckStatus(),
+      getChunkTextCheckStatus(),
+      getChunkEditRequestTextCheckStatus(),
+      getArticleTextCheckStatus(),
+    ]);
   const avatarConfig = avatarCheckConfiguration();
   const postTextConfig = postTextCheckConfiguration();
   const avatarUsage = usageLevel(avatar.checksLast24h, AVATAR_CHECK_DAILY_BUDGET);
@@ -78,8 +86,9 @@ export default async function AdminContentChecksPage() {
     >
       <p className="text-sm text-muted-foreground">
         Read from this deployment&apos;s environment and the database; AWS is not called from this
-        page. Counts cover live members and posts only (bios: live, unbanned members). What the
-        checks flagged is reviewed on{' '}
+        page. Counts cover live members and posts only (bios: live, unbanned members; chunks: not
+        deleted, with an author; chunk edit requests: on a draft chunk; member articles: published).
+        What the checks flagged is reviewed on{' '}
         <Link href={flaggedContentHref()} className="text-primary underline">
           Flagged content
         </Link>
@@ -118,7 +127,7 @@ export default async function AdminContentChecksPage() {
       <CheckSection
         id="post-text-check"
         title="Post text check"
-        service="Amazon Bedrock Guardrails · posts, then profile bios, judged every 10 minutes by /api/cron/check-post-texts"
+        service="Amazon Bedrock Guardrails · posts, published games, game comments, chunks, chunk edit requests, member articles, then profile bios, judged every 10 minutes by /api/cron/check-post-texts; all but posts and bios also right after they are written"
         config={postTextConfig}
         stubVariable="TEXT_CHECK_STUB"
       >
@@ -139,9 +148,30 @@ export default async function AdminContentChecksPage() {
             help="Since its text was written; backing off left out"
           />
         </StatGrid>
+        <QueuedTextStats
+          title="Chunks: title and description (from the same budget)"
+          status={chunkText}
+          flaggedHref={flaggedContentHref('chunk')}
+          now={now}
+          sinceHelp="Since it was last written"
+        />
+        <QueuedTextStats
+          title="Chunk edit requests: proposed title, proposed description and comment (from the same budget)"
+          status={chunkEditRequestText}
+          flaggedHref={flaggedContentHref('chunk_edit_request')}
+          now={now}
+          sinceHelp="Since it was submitted"
+        />
+        <QueuedTextStats
+          title="Member articles: title, excerpt and body, 5 a run, a long body in several calls (from the same budget)"
+          status={articleText}
+          flaggedHref={flaggedContentHref('article')}
+          now={now}
+          sinceHelp="Since it was last saved or published"
+        />
         <div>
           <h3 className="mb-2 text-sm font-medium text-muted-foreground">
-            Profile bios (judged after the posts, from the same budget)
+            Profile bios (judged last, from the same budget)
           </h3>
           <StatGrid>
             <Stat label="Passed" value={bioText.passed} />
@@ -164,6 +194,44 @@ export default async function AdminContentChecksPage() {
         />
       </CheckSection>
     </AdminPageLayout>
+  );
+}
+
+/** The five numbers of one more kind of text the post check's cron judges. */
+function QueuedTextStats({
+  title,
+  status,
+  flaggedHref,
+  now,
+  sinceHelp,
+}: {
+  title: string;
+  status: QueuedTextCheckStatus;
+  flaggedHref: string;
+  now: Date;
+  sinceHelp: string;
+}) {
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-medium text-muted-foreground">{title}</h3>
+      <StatGrid>
+        <Stat label="Passed" value={status.passed} />
+        <Stat label="Flagged" value={status.flagged} href={flaggedHref} />
+        <Stat label="Waiting" value={status.waiting} help="Never checked, or changed since" />
+        <Stat
+          label="Backing off"
+          value={status.backingOff}
+          help="Of the waiting: the check failed on them in the last 6 hours"
+        />
+        <OldestWaiting
+          label="Oldest in queue"
+          since={status.oldestQueuedSince}
+          now={now}
+          thresholds={POST_TEXT_WAITING_THRESHOLDS}
+          help={`${sinceHelp}; backing off left out`}
+        />
+      </StatGrid>
+    </div>
   );
 }
 
