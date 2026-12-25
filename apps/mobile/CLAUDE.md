@@ -11,14 +11,19 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in six places:** the leaderboards (each
+- **Other members appear in seven places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`), the comments under
-  an announcement (`features/topic-comments/TopicComments.tsx`), the
+  an announcement (`features/topic-comments/TopicComments.tsx`), the posts
+  under a square or an opening with the replies to them (`app/topics/`:
+  the newest posts, a topic's, a post's page; the posts a member wrote,
+  `app/members/[username]/posts.tsx`; those the viewer liked,
+  `app/liked.tsx`), the
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
-  follow, a like, a reply, or a comment on the player's published game,
+  follow, a like, a reply, a comment on the player's published game or
+  post, or a followed member's new post,
   only of the kinds the app has a screen for), the published games, their
   list on the play tab, those the viewer liked (`app/liked.tsx`) and each
   game's page with the comments on it
@@ -26,10 +31,13 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  five open through `MemberLink` when a member is tapped. The
+  six open through `MemberLink` when a member is tapped. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
-  same way, plus its own text; a published game shows its author the same
+  same way, plus its own text; a post under a square or an opening is sent
+  and drawn under a comment's rules (the text check, plain text, the
+  attachments), and under an opening adds the two ratings its author gave,
+  numbers from 1 to 5; a published game shows its author the same
   way, plus its title and description and the game itself (moves, side,
   result, the engine and its Elo, the opening, the aid records, the likes'
   total). The server sends another member's game only once the text check
@@ -68,10 +76,13 @@ end).
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) leads to Report and Block
-  (`PlayerActionsSheet`). Their "⋯" is in four places only: beside the name
+  (`PlayerActionsSheet`). Their "⋯" is in five places only: beside the name
   on a member's profile (the report names the member), on another member's
   comment under an announcement or on a published game (it names the
-  comment; Block, its author), and on the author line of a published game's
+  comment; Block, its author), on another member's post under a square or
+  an opening, in every list that shows it and on its page, and on each
+  reply to it (it names the post or the reply; Block, its author), and on
+  the author line of a published game's
   page (it names the game; Block, its author). A ranking row, a problem's
   author line, a row of a list of games and a notification's row have no
   "⋯": they show the name and avatar (a game's row, its title and
@@ -90,7 +101,11 @@ end).
   comments and replies under an announcement, text only, through the web's
   own create path, and edits, deletes and likes them through the web's own
   too (`features/topic-comments/TopicCommentComposerSheet.tsx`); posting
-  attachments stays on the web. A published game's comments are written in
+  attachments stays on the web. Posts under a square or an opening are
+  written the same way, with who may reply and an opening's ratings
+  (`features/topics/TopicPostComposerSheet.tsx`); the board the squares are
+  chosen from and the openings are open to signed-out players, the posts
+  are not. A published game's comments are written in
   the app too (`features/shared-games/CommentComposer.tsx`).
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
@@ -234,8 +249,8 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
 - Notifications, and which kinds reach the app: `app/notifications.tsx`,
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`
-- A topic's comments (an announcement's today; the same parts for any
-  other topic): `features/topic-comments/TopicComments.tsx` with
+- A topic's comments (an announcement's, and the replies under a post of a
+  square or an opening; the same parts for any other topic): `features/topic-comments/TopicComments.tsx` with
   `TopicCommentOverlays.tsx` (its TSDoc has the wiring) and
   `topic-comments-api.ts` (each other member's comment has a "⋯" for
   Report and Block, `features/moderation/PlayerActionsSheet.tsx`); the
@@ -244,6 +259,13 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   topic: `announcement-comments.ts`), and the
   text check that decides which comments exist for it,
   `apps/web/src/lib/content/text-check.ts`
+- Topics, the posts under squares and openings: `app/topics/index.tsx`
+  (the newest posts, the board, the openings), `app/topics/squares/[square].tsx`,
+  `app/topics/openings/[slug].tsx`, `app/topics/posts/[postId].tsx`;
+  the lists' parts `features/topics/TopicPostsList.tsx` (its TSDoc has the
+  wiring) and `TopicPostsSection.tsx`, the sheet that writes
+  `TopicPostComposerSheet.tsx`, the calls `topics-api.ts`; the server side
+  `apps/web/src/lib/mobile-api/topic-posts.ts` and `topic-post-write.ts`
 - Published games (the play tab's second side, a game's page, the viewer's
   own): `features/shared-games/SharedGamesList.tsx`, `app/play/shared/[id].tsx`,
   `features/shared-games/shared-games-api.ts`; publishing one:
