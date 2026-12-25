@@ -106,3 +106,29 @@ describe('buildAdminUsersHref', () => {
     expect(href).toBe('/admin/users?page=2&status=banned&rank=shodan');
   });
 });
+
+describe('buildAdminUsersHref with a sort', () => {
+  const filters = makeFilters({ activeFilter: '2026-11-26..2026-12-23.JP' });
+  const filteredHref = buildAdminUsersHref(filters, 2);
+
+  it('writes the column, and the direction only when ascending', () => {
+    expect(buildAdminUsersHref(filters, 2, { key: 'expEarned', direction: 'desc' })).toBe(
+      `${filteredHref}&sort=expEarned`
+    );
+    expect(buildAdminUsersHref(filters, 2, { key: 'activeDays', direction: 'asc' })).toBe(
+      `${filteredHref}&sort=activeDays&dir=asc`
+    );
+  });
+
+  it('leaves out the default sort', () => {
+    expect(buildAdminUsersHref(filters, 2, { key: 'activeDays', direction: 'desc' })).toBe(
+      filteredHref
+    );
+  });
+
+  it('leaves out a sort that has no active members filter to apply to', () => {
+    expect(buildAdminUsersHref(makeFilters(), 1, { key: 'expEarned', direction: 'asc' })).toBe(
+      '/admin/users?page=1'
+    );
+  });
+});

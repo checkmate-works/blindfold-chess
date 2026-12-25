@@ -16,18 +16,34 @@ import { type MetricSeries, type PeriodRange, posterSeries } from './kpi-math';
 export type ActivityDay = { date: string; userId: string; timeZone: string | null };
 
 /**
+ * An {@link ActivityDay} that remembers what made the member active: a
+ * finished practice, a contribution (a post, comment, like and the like), or
+ * both.
+ *
+ * Both flags are kept because one day can have both, and it then counts as a
+ * practice day and as a contribution day. A single "kind" would have to drop
+ * one of them, and the member's days could no longer be counted by either.
+ */
+export type MemberActivityDay = ActivityDay & { practised: boolean; contributed: boolean };
+
+/**
  * One row per member and day out of practice days and contribution days
- * (posts, comments, likes and the like). A day in both keeps the practice
- * row, whose time zone was reported that day rather than carried over.
+ * (posts, comments, likes and the like), flagged with which of the two it
+ * was. A day in both takes the time zone of the practice row, which was
+ * reported that day rather than carried over.
  */
 export function mergeActivityDays(
   practiceDays: readonly ActivityDay[],
   contributionDays: readonly ActivityDay[]
-): ActivityDay[] {
-  const byMemberDay = new Map<string, ActivityDay>();
-  for (const day of [...practiceDays, ...contributionDays]) {
-    const key = `${day.userId} ${day.date}`;
-    if (!byMemberDay.has(key)) byMemberDay.set(key, day);
+): MemberActivityDay[] {
+  const byMemberDay = new Map<string, MemberActivityDay>();
+  const keyOf = (day: ActivityDay) => `${day.userId} ${day.date}`;
+  for (const day of practiceDays) {
+    byMemberDay.set(keyOf(day), { ...day, practised: true, contributed: false });
+  }
+  for (const day of contributionDays) {
+    const merged = byMemberDay.get(keyOf(day)) ?? { ...day, practised: false };
+    byMemberDay.set(keyOf(day), { ...merged, contributed: true });
   }
   return [...byMemberDay.values()];
 }

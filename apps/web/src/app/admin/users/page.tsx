@@ -15,7 +15,9 @@
  * 3. Country, rank, level and streak filters are set by clicking a bar on the
  *    statistics page (or a country flag in the list).
  * 4. A region on the dashboard's map of active members links here with the
- *    members it counted (`?active=`).
+ *    members it counted (`?active=`). Only then does the list show how engaged
+ *    each member was in the period, most active days first; clicking one of
+ *    those column headers sorts by it (`?sort=<key>&dir=asc`).
  * 5. Active filters are displayed as dismissible badges above the user list.
  *    Each badge can be individually removed, or all filters cleared at once.
  */
@@ -38,6 +40,7 @@ import { parseActiveMembersFilter } from '../_lib/active-region';
 import { UserFilterBar } from './_components/UserFilterBar';
 import { UsernameFilter } from './_components/UsernameFilter';
 import { UsersListTab } from './_components/UsersListTab';
+import { parseEngagementSort } from './_lib/engagement-sort';
 import type { AdminUserFilters } from './_lib/filters';
 import { PROVIDER_FILTER_VALUES, buildProviderNames } from './_lib/provider-filter';
 import { PLATFORM_FILTER_VALUES, buildPlatformNames } from './_lib/signup-platform-label';
@@ -56,6 +59,8 @@ const searchParamsCache = createSearchParamsCache({
   platform: parseAsStringLiteral(PLATFORM_FILTER_VALUES).withDefault(''),
   active: parseAsString.withDefault(''),
   username: parseAsString.withDefault(''),
+  sort: parseAsString.withDefault(''),
+  dir: parseAsString.withDefault(''),
 });
 
 export default async function AdminUsersPage({
@@ -77,6 +82,8 @@ export default async function AdminUsersPage({
     platform: platformFilter,
     active,
     username: usernameFilter,
+    sort,
+    dir,
   } = await searchParamsCache.parse(searchParams);
 
   if (tab === 'stats') {
@@ -129,6 +136,7 @@ export default async function AdminUsersPage({
         adminClient={adminClient}
         page={page}
         filters={filters}
+        sort={parseEngagementSort(sort, dir)}
         providerNames={providerNames}
         platformNames={platformNames}
         t={t}

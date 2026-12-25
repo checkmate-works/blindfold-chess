@@ -4577,7 +4577,28 @@
             "description": "Total de publicações UGC no período selecionado dividido pelo número de usuários distintos que publicaram pelo menos um item UGC naquele período.\n\nUm usuário que contribuiu com vários tipos de UGC (por exemplo, tanto uma publicação em tópico quanto uma posição salva) é contado como um autor ativo, não dois.\n\nPublicações removidas (soft-delete) são excluídas tanto do numerador quanto da contagem de autores ativos."
           }
         }
-      }
+      },
+      "engagementTitle": "Engajamento",
+      "stickiness": "Stickiness",
+      "stickinessHelp": "Média diária de membros ativos dividida pelos membros ativos no período. 100% significa que todos os membros ativos vieram todos os dias.",
+      "frequencyTitle": "Dias ativos por membro",
+      "frequencyBuckets": {
+        "d1": "1 dia",
+        "d2_3": "2–3 dias",
+        "d4_7": "4–7 dias",
+        "d8plus": "8 dias ou mais"
+      },
+      "lifecycleTitle": "Novos, retidos e recuperados",
+      "lifecycle": {
+        "new": "Novos",
+        "retained": "Retidos",
+        "returned": "Recuperados",
+        "churned": "Perdidos"
+      },
+      "lifecycleHelp": "Novos: cadastraram-se no período. Retidos: também ativos no período anterior. Recuperados: ativos agora, mas não no período anterior, incluindo membros cuja primeira atividade é esta. Perdidos: ativos no período anterior, mas não neste.",
+      "lifecycleUnavailable": "Requer um período anterior que esteja dentro dos dias registrados.",
+      "topMembersTitle": "Membros mais ativos",
+      "topMembersViewAll": "Todos os membros ativos"
     },
     "usersTable": {
       "email": "E-mail",
@@ -4673,7 +4694,13 @@
         "removedChallengeResultsBadge": "{count, plural, one {# resultado de desafio anulado} other {# resultados de desafio anulados}}",
         "removedAt": "Anulado em",
         "viewRemovedChallengeResults": "Abrir nos resultados de desafio"
-      }
+      },
+      "activeDays": "Dias ativos",
+      "practiceDays": "Dias de prática",
+      "contributionDays": "Dias de contribuição",
+      "expEarned": "Exp ganha",
+      "lastActive": "Última atividade",
+      "sortBy": "Ordenar por {column}"
     },
     "stats": {
       "usersByCountry": "Usuários por País",
@@ -4736,7 +4763,8 @@
       "level": "Nível",
       "streak": "Sequência atual",
       "activeMembers": "Membros ativos",
-      "noCountry": "Sem país"
+      "noCountry": "Sem país",
+      "allRegions": "Todas as regiões"
     },
     "supporters": "Apoiadores mensais",
     "supportersTable": {

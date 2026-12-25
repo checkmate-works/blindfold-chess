@@ -49,7 +49,7 @@ describe('activeMemberSeries', () => {
 });
 
 describe('mergeActivityDays', () => {
-  it('keeps one row per member and day, the practice day before the contribution', () => {
+  it('keeps one row per member and day, with the time zone of the practice day', () => {
     const practised = day('2026-12-08', 'a', 'Europe/Paris');
     const contributed = [
       day('2026-12-08', 'a', 'Asia/Tokyo'),
@@ -58,10 +58,20 @@ describe('mergeActivityDays', () => {
       day('2026-12-08', 'b', null),
     ];
     expect(mergeActivityDays([practised], contributed)).toEqual([
-      practised,
-      day('2026-12-09', 'a', 'Asia/Tokyo'),
-      day('2026-12-08', 'b', null),
+      { ...practised, practised: true, contributed: true },
+      { ...day('2026-12-09', 'a', 'Asia/Tokyo'), practised: false, contributed: true },
+      { ...day('2026-12-08', 'b', null), practised: false, contributed: true },
     ]);
+  });
+
+  it('remembers both the practice and the contribution of one day', () => {
+    const [both] = mergeActivityDays([day('2026-12-08', 'a')], [day('2026-12-08', 'a')]);
+    expect(both).toMatchObject({ practised: true, contributed: true });
+  });
+
+  it('does not flag a day of practice alone as a contribution', () => {
+    const [practiceOnly] = mergeActivityDays([day('2026-12-08', 'a')], []);
+    expect(practiceOnly).toMatchObject({ practised: true, contributed: false });
   });
 });
 

@@ -11,10 +11,13 @@ import {
 const period = { startDate: '2026-11-26', endDate: '2026-12-23' };
 
 describe('parseActiveMembersFilter', () => {
-  it.each<ActiveRegion>(['JP', 'northAmerica', 'none'])('reads back a filter on %s', (region) => {
-    const filter = { period, region };
-    expect(parseActiveMembersFilter(formatActiveMembersFilter(filter))).toEqual(filter);
-  });
+  it.each<ActiveRegion>(['JP', 'northAmerica', 'none', 'all'])(
+    'reads back a filter on %s',
+    (region) => {
+      const filter = { period, region };
+      expect(parseActiveMembersFilter(formatActiveMembersFilter(filter))).toEqual(filter);
+    }
+  );
 
   it.each([
     '',
@@ -39,6 +42,11 @@ describe('isInRegion', () => {
   it('finds a member without a country only under none', () => {
     expect(isInRegion(null, 'none')).toBe(true);
     expect(isInRegion(null, 'asia')).toBe(false);
+  });
+
+  it('finds every member under all, with or without a country', () => {
+    expect(isInRegion('JP', 'all')).toBe(true);
+    expect(isInRegion(null, 'all')).toBe(true);
   });
 });
 

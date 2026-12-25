@@ -2,7 +2,6 @@ import { utcDateKey } from '@blindfold-chess/features/exp';
 import { and, count, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 
 import { db, likes, profiles, subscriptions } from '@/lib/db';
-import { listAllAuthUsers } from '@/lib/supabase/list-all-auth-users';
 
 import { fetchSignupPlatformByUser } from '../../users/_lib/queries/population';
 import { getSignupMethod } from '../../users/_lib/queries/signup-methods';
@@ -29,6 +28,7 @@ import {
   seriesFromCounts,
 } from '../kpi-math';
 import { aggregateByDay } from './aggregate-by-day';
+import { getAllAuthUsers } from './auth-users';
 import {
   UGC_SOURCES,
   type UgcSource,
@@ -189,7 +189,7 @@ export async function getDashboardOverview(
     liveRowsBySource,
     supporters,
   ] = await Promise.all([
-    listAllAuthUsers(),
+    getAllAuthUsers(),
     Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
     getLikeTargetDays(start, end),
     Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),

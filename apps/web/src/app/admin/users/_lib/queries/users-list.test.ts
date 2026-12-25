@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ActiveMemberEngagement } from '../../../_lib/active-engagement';
 import {
   JP_US_JP_PROFILES,
   STANDARD_RANK_ROWS,
@@ -32,6 +33,8 @@ vi.mock('./streak', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./streak')>()),
   fetchTimeZoneCountries: async () => new Map(),
 }));
+const { getActiveMemberEngagement } = vi.hoisted(() => ({ getActiveMemberEngagement: vi.fn() }));
+vi.mock('../../../_lib/queries/active-members', () => ({ getActiveMemberEngagement }));
 
 // Loaded once at module scope rather than inside each `it`: pulling this
 // graph costs a few hundred milliseconds, and inside a test body that cost is
@@ -387,5 +390,106 @@ describe('fetchUsersPageData — provider filter', () => {
 
     expect(result.totalCount).toBe(1);
     expect(result.users.map((u) => u.id)).toEqual(['user-1']);
+  });
+});
+
+describe('fetchUsersPageData — order by engagement', () => {
+  const activeOnly = {
+    ...EMPTY_ADMIN_USER_FILTERS,
+    activeFilter: '2026-11-26..2026-12-23.all',
+  };
+
+  function engagementOf(
+    userId: string,
+    activeDays: number,
+    expEarned: number
+  ): [string, ActiveMemberEngagement] {
+    return [
+      userId,
+      {
+        userId,
+        activeDays,
+        practiceDays: activeDays,
+        contributionDays: 0,
+        lastActiveDate: '2026-12-20',
+        expEarned,
+      },
+    ];
+  }
+
+  /** `inactive` is in the population but was not active in the period. */
+  async function setup() {
+    await setupFilterMock({ profileRows: [], rankRows: [], userRankRows: [] });
+    getActiveMemberEngagement.mockResolvedValue(
+      new Map([
+        engagementOf('few-days', 1, 300),
+        engagementOf('most-days', 9, 200),
+        engagementOf('some-days', 4, 100),
+      ])
+    );
+    return createMockAdminClient(
+      ['few-days', 'inactive', 'most-days', 'some-days'].map((id) => makeUser(id))
+    );
+  }
+
+  const idsOf = ({ users }: { users: { id: string }[] }) => users.map(({ id }) => id);
+
+  it('lists only active members, most active days first, when no sort is given', async () => {
+    const adminClient = await setup();
+
+    const result = await fetchUsersPageData(adminClient as never, 1, activeOnly);
+
+    expect(idsOf(result)).toEqual(['most-days', 'some-days', 'few-days']);
+    expect(result.engagementMap.get('most-days')?.activeDays).toBe(9);
+  });
+
+  it('sorts by Exp earned, lowest first, when asked to', async () => {
+    const adminClient = await setup();
+
+    const result = await fetchUsersPageData(adminClient as never, 1, activeOnly, {
+      key: 'expEarned',
+      direction: 'asc',
+    });
+
+    expect(idsOf(result)).toEqual(['some-days', 'most-days', 'few-days']);
+  });
+
+  it('sorts before paging, and returns the engagement of the page only', async () => {
+    await setupFilterMock({ profileRows: [], rankRows: [], userRankRows: [] });
+    const ids = Array.from({ length: 21 }, (_, i) => `user-${i + 1}`);
+    getActiveMemberEngagement.mockResolvedValue(
+      new Map(ids.map((id, i) => engagementOf(id, i + 1, 0)))
+    );
+    const adminClient = createMockAdminClient(ids.map((id) => makeUser(id)));
+
+    const result = await fetchUsersPageData(adminClient as never, 2, activeOnly);
+
+    expect(idsOf(result)).toEqual(['user-1']);
+    expect([...result.engagementMap.keys()]).toEqual(['user-1']);
+  });
+
+  it('ignores the sort and reads no engagement without an active members filter', async () => {
+    const adminClient = await setup();
+    getActiveMemberEngagement.mockClear();
+    const sort = { key: 'expEarned', direction: 'asc' } as const;
+
+    const unfiltered = await fetchUsersPageData(
+      adminClient as never,
+      1,
+      EMPTY_ADMIN_USER_FILTERS,
+      sort
+    );
+    const byStatus = await fetchUsersPageData(
+      adminClient as never,
+      1,
+      { ...EMPTY_ADMIN_USER_FILTERS, statusFilter: 'anonymous' },
+      sort
+    );
+
+    const unsorted = ['few-days', 'inactive', 'most-days', 'some-days'];
+    expect(idsOf(unfiltered)).toEqual(unsorted);
+    expect(idsOf(byStatus)).toEqual(unsorted);
+    expect(byStatus.engagementMap.size).toBe(0);
+    expect(getActiveMemberEngagement).not.toHaveBeenCalled();
   });
 });

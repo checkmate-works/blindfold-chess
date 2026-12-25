@@ -8,8 +8,9 @@ import type { Profile, Rank } from '@/lib/db/schema';
 import { listAllAuthUsers } from '@/lib/supabase/list-all-auth-users';
 import type { SignupPlatform } from '@/lib/users/signup-platform';
 
+import type { ActiveMemberEngagement } from '../../../_lib/active-engagement';
 import { parseActiveMembersFilter } from '../../../_lib/active-region';
-import { getActiveMemberIds } from '../../../_lib/queries/active-members';
+import { getActiveMemberEngagement } from '../../../_lib/queries/active-members';
 import type { AdminUserFilters } from '../filters';
 import { createPopulationFilter, groupRankSlugsByUser } from './population-filter';
 import { fetchStreakSnapshots } from './streak';
@@ -20,6 +21,12 @@ export type FilteredPopulation = {
   profileMap: Map<string, Profile>;
   /** For each user id in the filtered population, the set of rank slugs they hold. */
   userSlugs: Map<string, Set<string>>;
+  /**
+   * How engaged each active member was in the period of the active members
+   * filter, for every member of `filteredUsers`. Empty without that filter,
+   * since there is no period to measure.
+   */
+  engagementByUser: Map<string, ActiveMemberEngagement>;
 };
 
 /**
@@ -113,9 +120,11 @@ export const getFilteredPopulation = cache(
       ? await fetchSignupPlatformByUser(allUserIds)
       : new Map<string, SignupPlatform>();
 
-    // And who was active only for an active members filter.
+    // And who was active, and how much, only for an active members filter.
     const activeMembers = parseActiveMembersFilter(filters.activeFilter);
-    const activeIds = activeMembers ? await getActiveMemberIds(activeMembers) : new Set<string>();
+    const engagementByUser = activeMembers
+      ? await getActiveMemberEngagement(activeMembers)
+      : new Map<string, ActiveMemberEngagement>();
 
     const matches = createPopulationFilter(filters);
     const filteredUsers = allUsers.filter((user) =>
@@ -126,10 +135,10 @@ export const getFilteredPopulation = cache(
         totalExpByUser.get(user.id),
         streakByUser.get(user.id)?.current,
         platformByUser.get(user.id),
-        activeIds.has(user.id)
+        engagementByUser.has(user.id)
       )
     );
 
-    return { filteredUsers, profileMap, userSlugs };
+    return { filteredUsers, profileMap, userSlugs, engagementByUser };
   }
 );
