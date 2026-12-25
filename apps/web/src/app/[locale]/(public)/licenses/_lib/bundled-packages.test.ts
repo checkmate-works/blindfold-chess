@@ -14,7 +14,9 @@ describe('the generated list of bundled packages', () => {
       dependencyFingerprint(APP_DIR),
       "The web app's dependencies changed since /licenses was generated: run `pnpm bundle-licenses` in apps/web and commit the result."
     ).toBe(DEPENDENCY_FINGERPRINT);
-  });
+    // It reads the package.json of every dependency from disk: well under a
+    // second on an idle machine, past the default 5 s on one busy with a build.
+  }, 60_000);
 
   it('lists what the client bundle holds, not server-only or build-only packages', () => {
     const names = new Set(BUNDLED_PACKAGES.map((p) => p.name));

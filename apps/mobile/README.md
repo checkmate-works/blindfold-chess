@@ -173,7 +173,8 @@ Run from `apps/mobile`, or from the root with `pnpm --filter mobile <script>`:
 - `pnpm web-smoke`: Export the app for the web and open each tab in headless Chromium (see [Looking at screens in a browser](#looking-at-screens-in-a-browser))
 - `pnpm bundle-learn-content`, `pnpm bundle-glossary`, `pnpm bundle-guides`: Regenerate the content copied from the web app. Re-run them after the web's articles, glossary or dojo guides change
 - `pnpm bundle-country-names`: Regenerate the country names the sign-up form lists (Hermes has no `Intl.DisplayNames`). Re-run it after `COUNTRY_CODES` or the supported locales change
-- `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it after a dependency change (`pnpm test` fails until you do)
+- `pnpm bundle-licenses`: Regenerate the open-source licenses screen's list from the production bundle. Re-run it before shipping a dependency change (`pnpm testflight` stops until you do)
+- `pnpm check-licenses`: Check that the list was generated from the dependencies installed now. `pnpm testflight` runs it
 
 ## Environment Variables
 
@@ -358,8 +359,9 @@ pnpm --filter mobile testflight:status <ID> --watch # follow the build and the s
 ```
 
 `testflight` checks that HEAD is a pushed commit on main, that dependencies
-are installed, that you are logged in to EAS, and that the three variables
-above exist in the `production` environment, then runs
+are installed, that the open-source license list was generated from them
+(otherwise run `pnpm bundle-licenses`, commit and push), that you are logged
+in to EAS, and that the three variables above exist in the `production` environment, then runs
 `eas build --platform ios --profile production --auto-submit` without waiting.
 Pass `-- --any-branch` to build from another branch, and `--local` to build
 on this Mac (below).

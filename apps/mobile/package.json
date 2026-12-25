@@ -20,6 +20,7 @@
     "bundle-glossary": "tsx scripts/bundle-glossary.ts",
     "bundle-guides": "tsx scripts/bundle-guides.ts",
     "bundle-licenses": "tsx scripts/bundle-licenses.ts",
+    "check-licenses": "tsx scripts/check-licenses.ts",
     "bundle-country-names": "tsx scripts/bundle-country-names.ts",
     "web-smoke": "tsx scripts/web-smoke.ts"
   },

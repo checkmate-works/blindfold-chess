@@ -4,8 +4,10 @@
  * Each app's generator builds its bundle with source maps, hands the maps to
  * `packageDirsOfSourceMaps`, and writes `collectNotices`' result in the form
  * its licenses screen reads, with `dependencyFingerprint` beside it. The
- * app's test then recomputes the fingerprint, so a dependency change without
- * a regenerated list fails `pnpm test` instead of shipping a stale list.
+ * fingerprint is recomputed before the app is distributed, so a dependency
+ * change without a regenerated list stops there instead of shipping a stale
+ * list: web in its test suite, since a push of `main` deploys it, and mobile
+ * before a TestFlight build.
  *
  * Node-only: this runs in build scripts and tests, never in an app bundle.
  */

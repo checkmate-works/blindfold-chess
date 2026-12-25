@@ -80,7 +80,7 @@ export function dependencyClosure(
 
 /**
  * A short hash of `dependencyClosure`, stored beside a generated notice
- * list so a test can tell, without a build, that the dependencies the list
+ * list so a check can tell, without a build, that the dependencies the list
  * was generated from have since changed.
  */
 export function dependencyFingerprint(

@@ -50,6 +50,10 @@ fi
 # Reading app.json and computing the fingerprint use the local expo package
 [ -d node_modules/expo ] || fail "dependencies missing. Run pnpm install --frozen-lockfile at the repo root"
 
+# The app has to carry the notices of what it ships, and nothing earlier
+# compares the list with the installed dependencies.
+pnpm --silent check-licenses || fail "the open-source license list could not be confirmed as current (see above)"
+
 "${EAS[@]}" whoami >/dev/null 2>&1 || fail "not logged in to EAS (npx eas-cli login)"
 
 # Without all three, the build has no accounts: resolveBackendConfig in
