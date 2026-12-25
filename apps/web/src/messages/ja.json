@@ -4775,6 +4775,8 @@
         "status": "Status",
         "actions": "Actions"
       },
+      "refusalsHelpLabel": "Refusals の意味",
+      "refusalsHelp": "回答が速すぎて人間の操作とは考えにくいとして、サーバーが記録を拒否したチャレンジの回数です。\n\n全メニューを通したプレイヤーごとの合計なので、同じプレイヤーの行にはすべて同じ数が出ます。この行の結果が拒否されたという意味ではありません。拒否された挑戦はスコアが記録されず、この一覧には出ません。",
       "filters": {
         "menu": "Menu",
         "allMenus": "All menus",
