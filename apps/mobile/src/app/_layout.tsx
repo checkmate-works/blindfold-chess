@@ -264,6 +264,31 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         <Stack.Screen name="liked" options={{ title: t("liked.title") }} />
         <Stack.Screen
+          name="chunks/index"
+          options={{ title: t("chunks.title") }}
+        />
+        <Stack.Screen
+          name="chunks/mine"
+          options={{ title: t("chunks.list.mine") }}
+        />
+        <Stack.Screen
+          name="chunks/new"
+          options={{ title: t("chunks.form.newTitle") }}
+        />
+        <Stack.Screen name="chunks/[slug]/index" options={{ title: "" }} />
+        <Stack.Screen
+          name="chunks/[slug]/edit"
+          options={{ title: t("chunks.form.editTitle") }}
+        />
+        <Stack.Screen
+          name="chunks/[slug]/suggest"
+          options={{ title: t("chunks.suggest.title") }}
+        />
+        <Stack.Screen
+          name="chunks/[slug]/edit-requests"
+          options={{ title: t("chunks.editRequests.title") }}
+        />
+        <Stack.Screen
           name="topics/index"
           options={{ title: t("topics.title") }}
         />

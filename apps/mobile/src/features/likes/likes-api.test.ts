@@ -205,3 +205,40 @@ describe("writeLike", () => {
     await expect(writeLike(path, "POST")).resolves.toBe("failed");
   });
 });
+
+describe("a chunk's like", () => {
+  const chunk = { kind: "chunk", slug: "rook battery" } as const;
+
+  it("is read from the chunk's page and written away from the like last read", async () => {
+    api.mockResolvedValueOnce(
+      json({ slug: "rook battery", liked: true, likeCount: 4 }),
+    );
+    await expect(fetchLikeState(chunk, true)).resolves.toEqual({
+      liked: true,
+      likeCount: 4,
+    });
+    expect(api).toHaveBeenCalledWith("/chunks/rook%20battery", {
+      anonymous: false,
+    });
+
+    api.mockResolvedValueOnce(json({ liked: false, likeCount: 3 }));
+    await toggleLike(chunk);
+    expect(api).toHaveBeenLastCalledWith("/chunks/rook%20battery/like", {
+      method: "DELETE",
+    });
+  });
+
+  it("is kept apart from a published game's of the same name", async () => {
+    api.mockResolvedValueOnce(json({ liked: true, likeCount: 1 }));
+    await fetchLikeState({ kind: "sharedGame", id: "rook battery" }, true);
+
+    // Nothing is known of the chunk yet: its like is read, then set.
+    api
+      .mockResolvedValueOnce(json({ liked: false, likeCount: 0 }))
+      .mockResolvedValueOnce(json({ liked: true, likeCount: 1 }));
+    await toggleLike(chunk);
+    expect(api).toHaveBeenLastCalledWith("/chunks/rook%20battery/like", {
+      method: "POST",
+    });
+  });
+});

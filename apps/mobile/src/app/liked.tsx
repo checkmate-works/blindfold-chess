@@ -31,6 +31,8 @@ import {
   OWN_PROBLEM_ROUTES,
   type OwnProblemKind,
 } from "../features/own-problems/own-problems-api";
+import { fetchLikedChunks } from "../features/chunks/chunks-api";
+import { ChunksPanels } from "../features/chunks/ChunksPanels";
 import {
   ProblemListSections,
   ProblemListSkeleton,
@@ -53,8 +55,8 @@ import { fontSize, spacing, useTheme } from "../theme";
 
 /**
  * Liked (いいねしたもの): the puzzles, position-memory problems, published
- * games and topic posts the viewer liked, one kind at a time, the latest
- * like first. Pushed on the root stack from My Page.
+ * games, topic posts and chunks the viewer liked, one kind at a time, the
+ * latest like first. Pushed on the root stack from My Page.
  *
  * @description
  * More than the web's `/mypage/likes`, which lists only the posts under the
@@ -85,7 +87,8 @@ const LIKED_POSTS: TopicPostsSource = { kind: "liked" };
 export default function LikedScreen() {
   // Keys here: liked.kinds.{puzzle,memoryPosition,sharedGame,topicPost},
   // and liked.empty.{puzzle,memoryPosition,sharedGame,topicPost} written
-  // out below
+  // out below. The chunks' words are under `chunks.*` with the rest of
+  // theirs.
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
@@ -103,7 +106,7 @@ export default function LikedScreen() {
     };
   }, [isMember]);
 
-  // All three are kept here, so that a chip tapped again draws what it
+  // All four are kept here, so that a chip tapped again draws what it
   // showed at once; only the one shown is read.
   const puzzles = usePagedProblems(
     fetchLikedPuzzles,
@@ -115,12 +118,17 @@ export default function LikedScreen() {
   );
   const gamesSource = useMemo(() => ({ kind: "liked" }) as const, []);
   const games = useSharedGames(gamesSource, isMember && kind === "sharedGame");
+  const chunks = usePagedProblems(
+    fetchLikedChunks,
+    isMember && kind === "chunk",
+  );
   const posts = useTopicPosts(LIKED_POSTS, isMember && kind === "topicPost");
   const postsController = useTopicPostsController();
   const reload = {
     puzzle: puzzles.reload,
     memoryPosition: memoryPositions.reload,
     sharedGame: games.reload,
+    chunk: chunks.reload,
     topicPost: posts.reload,
   };
   const pullToRefresh = usePullToRefresh(async () => {
@@ -152,7 +160,8 @@ export default function LikedScreen() {
               <FilterChips
                 options={LIKED_KINDS.map((k) => ({
                   value: k,
-                  label: t(`liked.kinds.${k}`),
+                  label:
+                    k === "chunk" ? t("chunks.title") : t(`liked.kinds.${k}`),
                 }))}
                 selected={kind ?? ""}
                 onSelect={(value) => {
@@ -191,6 +200,12 @@ export default function LikedScreen() {
                 )}
                 empty={emptyRow(t("liked.empty.memoryPosition"))}
                 testID="liked-memory-positions"
+              />
+            ) : kind === "chunk" ? (
+              <ChunksPanels
+                list={chunks}
+                emptyTitle={t("chunks.list.likedEmpty")}
+                testID="liked-chunks"
               />
             ) : kind === "topicPost" ? (
               <TopicPostRows

@@ -25,6 +25,25 @@ export type MemberNotification = Exclude<
 
 const AVATAR_SIZE = 40;
 
+/** The kinds about a chunk, whose sentences are with the chunks' words. */
+const CHUNK_KINDS = [
+  "chunkComment",
+  "chunkCommentReply",
+  "chunkCommentLike",
+  "chunkLike",
+  "chunkEditRequest",
+  "chunkEditRequestAccepted",
+] as const;
+
+function isChunkNotification(
+  notification: MemberNotification,
+): notification is Extract<
+  MemberNotification,
+  { kind: (typeof CHUNK_KINDS)[number] }
+> {
+  return CHUNK_KINDS.some((kind) => kind === notification.kind);
+}
+
 /**
  * One notification about what another member did, as a row of the
  * notifications list: the actor's avatar, the sentence ("Bob liked your
@@ -54,17 +73,23 @@ export function MemberNotificationRow({
   const name = memberName(actor);
   // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply,
   //   gameComment,gameCommentReply,gameCommentLike,gameLike,
-  //   postComment,postReply,postLike,followedPost}
-  const message = t(`notifications.member.${notification.kind}`, { name });
+  //   postComment,postReply,postLike,followedPost}, and for a chunk
+  // chunks.notifications.{chunkComment,chunkCommentReply,chunkCommentLike,
+  //   chunkLike,chunkEditRequest,chunkEditRequestAccepted}
+  const message = isChunkNotification(notification)
+    ? t(`chunks.notifications.${notification.kind}`, { name })
+    : t(`notifications.member.${notification.kind}`, { name });
   const date = formatAnnouncementDate(notification.createdAt, i18n.language);
   // A game notification names no more than its sentence does: the server
   // sends the game's id, not its title, and the game it opens says the rest.
   const about =
     notification.kind === "rankUpdateLike"
       ? boardTitle(t, notification.module, notification.leaderboardKey)
-      : notification.kind === "commentLike" ||
-          notification.kind === "commentReply"
-        ? notification.title
+      : "title" in notification
+        ? // An announcement's title is the operators'; a chunk's is its
+          // author's, sent only for a chunk the viewer is shown, and drawn
+          // as plain text.
+          notification.title
         : null;
   const detail = about === null ? date : `${about} · ${date}`;
   const testID = `notification-${notification.id}`;

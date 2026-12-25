@@ -169,6 +169,22 @@ export default function NotificationsScreen() {
           },
         });
         return;
+      case "chunkComment":
+      case "chunkCommentReply":
+      case "chunkCommentLike":
+      case "chunkLike":
+      case "chunkEditRequestAccepted":
+        router.push({
+          pathname: "/chunks/[slug]",
+          params: { slug: notification.slug, title: notification.title },
+        });
+        return;
+      case "chunkEditRequest":
+        router.push({
+          pathname: "/chunks/[slug]/edit-requests",
+          params: { slug: notification.slug },
+        });
+        return;
       case "gameLike":
         router.push({
           pathname: "/play/shared/[id]",

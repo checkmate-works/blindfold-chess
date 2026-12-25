@@ -158,7 +158,23 @@ export async function createChunkEntry(
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return createChunkForUser(guardResult.user.id, data, options);
+}
+
+/**
+ * {@link createChunkEntry} once the author is known: `userId` is a member the
+ * caller has authenticated (not suspended, with a profile) and charged
+ * `RATE_LIMITS.createChunk` for. The web's Server Action reaches it through
+ * `createChunkEntry` (cookie session), the app's route directly (bearer
+ * token); every rule from the terms on is here only, so the two cannot differ
+ * in what a chunk may be.
+ */
+export async function createChunkForUser(
+  userId: string,
+  data: ChunkMutationData,
+  options?: CreateChunkOptions
+): Promise<CreateChunkResult> {
+  const user = { id: userId };
 
   // Chunks are shown to other members, so writing one needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
@@ -290,7 +306,20 @@ export async function updateChunkEntry(
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return updateChunkForUser(guardResult.user.id, id, data);
+}
+
+/**
+ * {@link updateChunkEntry} for a member the caller has authenticated (not
+ * suspended) and charged `RATE_LIMITS.updateChunk` for; see
+ * {@link createChunkForUser} for why the two entry points share it.
+ */
+export async function updateChunkForUser(
+  userId: string,
+  id: string,
+  data: ChunkMutationData
+): Promise<UpdateChunkResult> {
+  const user = { id: userId };
 
   // Chunks are shown to other members, so writing one needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
@@ -418,7 +447,16 @@ export async function publishChunkEntry(id: string): Promise<UpdateChunkResult> 
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return publishChunkForUser(guardResult.user.id, id);
+}
+
+/**
+ * {@link publishChunkEntry} for a member the caller has authenticated (not
+ * suspended) and charged `RATE_LIMITS.updateChunk` for; see
+ * {@link createChunkForUser} for why the two entry points share it.
+ */
+export async function publishChunkForUser(userId: string, id: string): Promise<UpdateChunkResult> {
+  const user = { id: userId };
 
   // Chunks are shown to other members, so writing one needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
@@ -491,7 +529,16 @@ export async function deleteChunkEntry(id: string): Promise<DeleteChunkResult> {
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return deleteChunkForUser(guardResult.user.id, id);
+}
+
+/**
+ * {@link deleteChunkEntry} for a member the caller has authenticated (not
+ * suspended) and charged `RATE_LIMITS.deleteChunk` for; see
+ * {@link createChunkForUser} for why the two entry points share it.
+ */
+export async function deleteChunkForUser(userId: string, id: string): Promise<DeleteChunkResult> {
+  const user = { id: userId };
 
   if (!id) {
     return { error: 'notFound' };

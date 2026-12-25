@@ -152,6 +152,16 @@ function messageFor(
       return t("sharedGames.publish.withdrawnNotice");
     case "sharedGameWithdrawFailed":
       return t("sharedGames.publish.withdrawFailedNotice");
+    case "chunkCreated":
+      return t("chunks.notices.created");
+    case "chunkSaved":
+      return t("chunks.notices.saved");
+    case "chunkPublished":
+      return t("chunks.notices.published");
+    case "chunkDeleted":
+      return t("chunks.notices.deleted");
+    case "chunkEditRequestSent":
+      return t("chunks.notices.editRequestSent");
     case "topicPostDeleted":
       return t("topics.post.deletedNotice");
   }

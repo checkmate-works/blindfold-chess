@@ -19,6 +19,8 @@ import { POSITION_KIND_CONFIG, type PositionKind } from '@/lib/positions/kind';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
 import { countPositions, listPositions } from '@/lib/positions/queries';
 
+import { countOwnMobileChunks } from './chunks';
+
 /** Problems per page of the viewer's own lists. */
 export const MOBILE_OWN_PROBLEMS_PER_PAGE = 20;
 
@@ -56,10 +58,11 @@ export async function listOwnMobileProblems(
 
 /** The games counted are those `GET /games/shared/mine` lists. */
 export async function countOwnPublished(viewerId: string): Promise<MobilePublishedCounts> {
-  const [puzzles, memoryPositions, gameCount] = await Promise.all([
+  const [puzzles, memoryPositions, gameCount, chunkCount] = await Promise.all([
     countPositions({ type: 'puzzle', userId: viewerId }),
     countPositions({ type: 'memory', userId: viewerId }),
     countRows(games, and(publiclyVisible(), eq(games.authorId, viewerId))),
+    countOwnMobileChunks(viewerId),
   ]);
-  return { puzzles, memoryPositions, games: gameCount };
+  return { puzzles, memoryPositions, games: gameCount, chunks: chunkCount };
 }
