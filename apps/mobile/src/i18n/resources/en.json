@@ -2455,6 +2455,65 @@
     "report": {
       "title": "Report {{name}}'s article",
       "description": "The article's title and text go to the moderators with your report."
+    },
+    "write": {
+      "listTitle": "My articles",
+      "newTitle": "Write an article",
+      "editTitle": "Edit article",
+      "new": "Write a new article",
+      "empty": "You have not written an article yet.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "inReview": "Published · In review",
+        "removed": "Taken down by the moderators"
+      },
+      "titleLabel": "Title",
+      "titlePlaceholder": "Title of the article",
+      "bodyLabel": "Body",
+      "bodyPlaceholder": "Write the article here",
+      "modeWrite": "Write",
+      "modePreview": "Preview",
+      "previewEmpty": "There is no body yet.",
+      "syntaxTitle": "How to write",
+      "syntax": "## Heading   ### Subheading\n**bold**   *italic*   ~~strike~~   `code`\n- bullet   1. numbered (indent to nest)\n> quote\n[words](https://example.com) for a link\n--- for a rule, ``` around code\nA blank line starts a new paragraph",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "update": "Update",
+      "unpublish": "Back to draft",
+      "delete": "Delete article",
+      "checkNote": "Other members see a published article in the app once its text has been checked (up to about 10 minutes). Images and embedded videos can be added on the website.",
+      "termsDescription": "Publishing an article requires agreeing to the current Terms of Service.",
+      "webOnlyMessage": "This article holds something the app cannot edit (an image or an embed, for example). Edit its body on the website.",
+      "removedMessage": "The moderators took this article down. It can no longer be edited or published; you can delete it.",
+      "notice": {
+        "saved": "Saved",
+        "published": "Published",
+        "unpublished": "Back to draft"
+      },
+      "deleteConfirm": {
+        "title": "Delete this article?",
+        "message": "A deleted article cannot be brought back.",
+        "confirm": "Delete"
+      },
+      "discardConfirm": {
+        "title": "Discard changes?",
+        "message": "Changes that were not saved will be lost.",
+        "confirm": "Discard"
+      },
+      "errors": {
+        "invalidTitle": "Enter a title of 1 to 120 characters.",
+        "invalidContent": "The body cannot be saved. Check that it is not empty or too long, and that link addresses are valid.",
+        "notAvailable": "Writing articles is open to a limited number of members for now.",
+        "termsRequired": "You need to agree to the Terms of Service.",
+        "removed": "The moderators took this article down, so it cannot be changed.",
+        "notFound": "The article was not found.",
+        "rateLimited": "Too many requests. Please try again in a while.",
+        "signedOut": "Please sign in again.",
+        "forbidden": "This account cannot do that.",
+        "offline": "Could not connect. Check your connection.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   }
 }
