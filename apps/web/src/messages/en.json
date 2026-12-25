@@ -4775,6 +4775,8 @@
         "status": "Status",
         "actions": "Actions"
       },
+      "refusalsHelpLabel": "What Refusals means",
+      "refusalsHelp": "How many of this player's challenge runs the server refused to record because the answers came too fast to be human.\n\nIt is the player's total across every menu, so all of their rows show the same number. It does not mean this result was refused: a refused run records no score and is not in this list.",
       "filters": {
         "menu": "Menu",
         "allMenus": "All menus",

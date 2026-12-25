@@ -4775,6 +4775,8 @@
         "status": "Status",
         "actions": "Actions"
       },
+      "refusalsHelpLabel": "Qué significa Refusals",
+      "refusalsHelp": "Cuántos intentos de desafío de este jugador se negó a registrar el servidor porque las respuestas llegaron demasiado rápido para ser humanas.\n\nEs el total del jugador en todos los menús, así que todas sus filas muestran el mismo número. No significa que este resultado fuera rechazado: un intento rechazado no registra puntuación y no aparece en esta lista.",
       "filters": {
         "menu": "Menu",
         "allMenus": "All menus",
