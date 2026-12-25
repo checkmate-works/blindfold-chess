@@ -14,8 +14,8 @@
  *   the switch stands alone under a board with its label inside the button
  *   (the coordinate quiz's "Show starting position"), so the on state has to
  *   read at a glance without a settings list around it. The knob is
- *   `background`, not white: dark mode's primary is a warm white, on which a
- *   white knob would disappear.
+ *   `background`, not white: dark mode's primary is a soft blue, on which a
+ *   white knob all but disappears.
  *
  * Classes rather than a component because the seven call sites do not agree on
  * structure — three put the track on the `<button>` itself, the rest wrap a
