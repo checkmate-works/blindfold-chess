@@ -71,12 +71,18 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE game_comments (LIKE public.game_comments INCLUDING ALL)`;
     await client`CREATE TABLE games (LIKE public.games INCLUDING ALL)`;
     await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
-    // The list reads the chunk a row is about, so these must exist even when
-    // no chunk kind is asked for.
+    // The list reads the thread of a post's notification and the chunk a row
+    // is about, so these tables must exist too whatever kind is asked for.
+    await client`CREATE TABLE topic_posts (LIKE public.topic_posts INCLUDING ALL)`;
     await client`CREATE TABLE chunks (LIKE public.chunks INCLUDING ALL)`;
     await client`CREATE TABLE chunk_edit_requests (LIKE public.chunk_edit_requests INCLUDING ALL)`;
-    await client`CREATE TABLE topic_posts (LIKE public.topic_posts INCLUDING ALL)`;
-    for (const table of ['games', 'game_comments', 'chunks', 'chunk_edit_requests']) {
+    for (const table of [
+      'games',
+      'game_comments',
+      'topic_posts',
+      'chunks',
+      'chunk_edit_requests',
+    ]) {
       await client`
         ALTER TABLE ${client(table)}
           ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
@@ -86,7 +92,7 @@ describe('mobile notifications in PostgreSQL', () => {
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, chunks, chunk_edit_requests, topic_posts`;
+    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, topic_posts, chunks, chunk_edit_requests`;
     state.blockedIds = [];
   });
   afterAll(async () => {
@@ -634,6 +640,115 @@ describe('mobile notifications in PostgreSQL', () => {
         const page = await listMobileNotifications(userId, 'en', 1, CHUNKS);
         expect(page.items.map((item) => item.kind)).toEqual(['chunkLike']);
         expect(await getMobileUnreadNotificationCount(userId, CHUNKS)).toBe(1);
+      });
+    });
+
+    describe('topic notifications', () => {
+      const TOPICS = ['topic'] as const;
+
+      /** A post or reply whose text passed the check unless `passed` is false. */
+      async function post(
+        authorId: string,
+        extra: { root?: string; passed?: boolean; deleted?: boolean; type?: string } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO topic_posts (id, user_id, topic_type, topic_key, parent_id, root_post_id,
+                                   content, deleted_at, content_check_verdict, content_check_hash)
+          VALUES (${id}, ${authorId}, ${extra.type ?? 'square'}, 'e4', ${extra.root ?? null},
+                  ${extra.root ?? null}, 'Text',
+                  ${extra.deleted ? '2026-12-01T00:00:00Z' : null},
+                  ${extra.passed === false ? null : 'passed'},
+                  encode(sha256(convert_to('Text', 'UTF8')), 'hex'))`;
+        return id;
+      }
+
+      async function about(
+        actorId: string,
+        type: string,
+        targetId: string,
+        metadata: Record<string, unknown> = {}
+      ): Promise<void> {
+        await client`
+          INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata)
+          VALUES (${userId}, ${actorId}, ${type}, 'topic_post', ${targetId},
+                  ${JSON.stringify({ topicType: 'square', topicKey: 'e4', ...metadata })}::jsonb)`;
+      }
+
+      const kinds = async () =>
+        (await listMobileNotifications(userId, 'en', 1, TOPICS)).items.map((item) => item.kind);
+
+      it("lists a reply, a like and a followed member's post, each opening the top of its thread", async () => {
+        const bob = await member('bob');
+        const mine = await post(userId, { passed: false });
+        const reply = await post(bob, { root: mine });
+        const myReply = await post(userId, { root: mine });
+        const bobsPost = await post(bob);
+        await about(bob, 'new_comment_on_topic', mine, { replyId: reply });
+        await about(bob, 'like', myReply);
+        await about(bob, 'new_post', bobsPost);
+
+        const { items } = await listMobileNotifications(userId, 'en', 1, TOPICS);
+
+        expect(items).toHaveLength(3);
+        expect(items).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'postComment',
+              topicKind: 'squares',
+              topicKey: 'e4',
+              postId: mine,
+            }),
+            expect.objectContaining({ kind: 'postLike', postId: mine }),
+            expect.objectContaining({ kind: 'followedPost', postId: bobsPost }),
+          ])
+        );
+        expect(await getMobileUnreadNotificationCount(userId, TOPICS)).toBe(3);
+      });
+
+      it('sends none of them to an app that did not ask for the group', async () => {
+        const bob = await member('bob');
+        await about(bob, 'new_post', await post(bob));
+
+        expect((await listMobileNotifications(userId, 'en', 1, ['member', 'game'])).items).toEqual(
+          []
+        );
+        expect(await getMobileUnreadNotificationCount(userId, ['member', 'game'])).toBe(0);
+      });
+
+      it('waits for the text check of the post and of the reply', async () => {
+        const bob = await member('bob');
+        const mine = await post(userId);
+        await about(bob, 'new_post', await post(bob, { passed: false }));
+        await about(bob, 'new_comment_on_topic', mine, {
+          replyId: await post(bob, { root: mine, passed: false }),
+        });
+        await about(bob, 'reply', mine, { replyId: 'not-a-uuid' });
+
+        expect(await kinds()).toEqual([]);
+      });
+
+      it('leaves out a post that is gone, of a topic without a screen, or by a blocked member', async () => {
+        const bob = await member('bob');
+        const carol = await member('carol');
+        await about(bob, 'new_post', await post(bob, { deleted: true }));
+        await about(bob, 'new_post', await post(bob), { topicType: 'chunk' });
+        await about(bob, 'like', randomUUID());
+        await about(carol, 'new_post', await post(carol));
+        state.blockedIds = [carol];
+
+        expect(await kinds()).toEqual([]);
+      });
+
+      it('marks only the shown rows read', async () => {
+        const bob = await member('bob');
+        await about(bob, 'new_post', await post(bob));
+        await about(bob, 'new_post', await post(bob, { passed: false }));
+
+        await markMobileNotificationsRead(userId, 'all', TOPICS);
+
+        const rows = await client`SELECT is_read FROM notifications ORDER BY is_read`;
+        expect(rows.map((row) => row.is_read)).toEqual([false, true]);
       });
     });
   });

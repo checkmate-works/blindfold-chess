@@ -118,7 +118,11 @@
       "gameComment": "{{name}} commented on your game",
       "gameCommentReply": "{{name}} replied to your comment on a game",
       "gameCommentLike": "{{name}} liked your comment on a game",
-      "gameLike": "{{name}} liked your game"
+      "gameLike": "{{name}} liked your game",
+      "postComment": "{{name}} replied to your post",
+      "postReply": "{{name}} replied to your reply",
+      "postLike": "{{name}} liked your post",
+      "followedPost": "{{name}} wrote a new post"
     }
   },
   "recordCta": {
@@ -2414,14 +2418,218 @@
     "kinds": {
       "puzzle": "Puzzles",
       "memoryPosition": "Position Memory",
-      "sharedGame": "Games"
+      "sharedGame": "Games",
+      "topicPost": "Posts"
     },
     "empty": {
       "puzzle": "No liked puzzles yet",
       "memoryPosition": "No liked positions yet",
-      "sharedGame": "No liked games yet"
+      "sharedGame": "No liked games yet",
+      "topicPost": "No liked posts yet"
     },
     "note": "The latest like comes first. Only what the app can show is listed."
+  },
+  "articles": {
+    "title": "Articles",
+    "pinned": "Pinned",
+    "empty": "There are no articles yet.",
+    "loadMore": "Show more",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the articles. Check your connection and try again.",
+    "notFound": "This article is no longer published.",
+    "notTranslated": "This article is not available in your language yet, so it is shown in another.",
+    "inReview": "In review",
+    "entrySubtitle": "Columns and news from the team",
+    "memberSection": "Articles",
+    "memberSeeAll": "See all articles",
+    "embed": {
+      "youtube": "Watch on YouTube",
+      "x": "View the post on X"
+    },
+    "omitted": {
+      "image": "An image here is not shown in the app.",
+      "embed": "An embedded video or post here is not shown in the app."
+    },
+    "member": {
+      "signUpMessage": "This article was written by a member. Sign up or sign in to read members' articles.",
+      "usernameMessage": "This article was written by a member. Choose a username to read members' articles.",
+      "inReviewNote": "Other members see this article in the app once its text has been checked (up to about 10 minutes).",
+      "hiddenBlocked": "You blocked the author of this article.",
+      "hiddenReported": "You reported this article, so it is no longer shown to you.",
+      "empty": "No articles yet."
+    },
+    "report": {
+      "title": "Report {{name}}'s article",
+      "description": "The article's title and text go to the moderators with your report."
+    },
+    "write": {
+      "listTitle": "My articles",
+      "newTitle": "Write an article",
+      "editTitle": "Edit article",
+      "new": "Write a new article",
+      "empty": "You have not written an article yet.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "inReview": "Published · In review",
+        "removed": "Taken down by the moderators"
+      },
+      "titleLabel": "Title",
+      "titlePlaceholder": "Title of the article",
+      "bodyLabel": "Body",
+      "bodyPlaceholder": "Write the article here",
+      "modeWrite": "Write",
+      "modePreview": "Preview",
+      "previewEmpty": "There is no body yet.",
+      "syntaxTitle": "How to write",
+      "syntax": "## Heading   ### Subheading\n**bold**   *italic*   ~~strike~~   `code`\n- bullet   1. numbered (indent to nest)\n> quote\n[words](https://example.com) for a link\n--- for a rule, ``` around code\nA blank line starts a new paragraph",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "update": "Update",
+      "unpublish": "Back to draft",
+      "delete": "Delete article",
+      "checkNote": "Other members see a published article in the app once its text has been checked (up to about 10 minutes). Images and embedded videos can be added on the website.",
+      "termsDescription": "Publishing an article requires agreeing to the current Terms of Service.",
+      "webOnlyMessage": "This article holds something the app cannot edit (an image or an embed, for example). Edit its body on the website.",
+      "removedMessage": "The moderators took this article down. It can no longer be edited or published; you can delete it.",
+      "notice": {
+        "saved": "Saved",
+        "published": "Published",
+        "unpublished": "Back to draft"
+      },
+      "deleteConfirm": {
+        "title": "Delete this article?",
+        "message": "A deleted article cannot be brought back.",
+        "confirm": "Delete"
+      },
+      "discardConfirm": {
+        "title": "Discard changes?",
+        "message": "Changes that were not saved will be lost.",
+        "confirm": "Discard"
+      },
+      "errors": {
+        "invalidTitle": "Enter a title of 1 to 120 characters.",
+        "invalidContent": "The body cannot be saved. Check that it is not empty or too long, and that link addresses are valid.",
+        "notAvailable": "Writing articles is open to a limited number of members for now.",
+        "termsRequired": "You need to agree to the Terms of Service.",
+        "removed": "The moderators took this article down, so it cannot be changed.",
+        "notFound": "The article was not found.",
+        "rateLimited": "Too many requests. Please try again in a while.",
+        "signedOut": "Please sign in again.",
+        "forbidden": "This account cannot do that.",
+        "offline": "Could not connect. Check your connection.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "topics": {
+    "title": "Topics",
+    "sides": {
+      "recent": "Recent",
+      "squares": "Squares",
+      "openings": "Openings"
+    },
+    "squaresLead": "Tap a square to see what members wrote about it.",
+    "squareTopic": "Square {{square}}",
+    "posts": "Posts",
+    "empty": "No posts yet.",
+    "emptyTopic": "No posts yet. Be the first to write one.",
+    "emptyMember": "No posts yet.",
+    "loadFailed": "Couldn't load the posts.",
+    "notFound": "This topic isn't available.",
+    "sortLabel": "Sort posts",
+    "sorts": {
+      "new": "New",
+      "popular": "Popular",
+      "active": "Active"
+    },
+    "signUpMessage": "Sign up free to read and write posts by other members",
+    "usernameMessage": "Choose a username to read and write posts by other members",
+    "memberPosts": "Topic posts",
+    "openings": {
+      "title": "Opening",
+      "loadFailed": "Couldn't load the openings.",
+      "firstMoveLabel": "Filter by first move",
+      "allFirstMoves": "All first moves",
+      "firstMove": "First move {{square}}",
+      "categoryLabel": "Filter by category",
+      "allCategories": "All categories",
+      "categories": {
+        "open": "Open games",
+        "semi-open": "Semi-open games",
+        "closed": "Closed games",
+        "indian": "Indian systems",
+        "flank": "Flank openings",
+        "other": "Other"
+      },
+      "noMatch": "No openings match these filters.",
+      "eco": "ECO {{code}}",
+      "related": "Related openings"
+    },
+    "post": {
+      "title": "Post",
+      "ownActions": "Edit or delete your post",
+      "open": "Opens the post and its replies",
+      "replies": "Replies, {{count}}",
+      "write": "Write a post",
+      "limitReached": "You've reached the posting limit for this opening. Try again later.",
+      "newTitle": "Post about {{topic}}",
+      "editTitle": "Edit post",
+      "submit": "Post",
+      "bodyLabel": "Post",
+      "replyPermissionLabel": "Who can reply",
+      "replyPermission": {
+        "everyone": "Everyone",
+        "followers": "Followers only",
+        "nobody": "No one"
+      },
+      "termsDescription": "Agree to the current Terms of Service to post. Objectionable content and abusive behavior are not tolerated.",
+      "publicNote": "Other members can see your post. Be kind, and keep to the terms of service.",
+      "editNote": "Only the text can be changed. The edited text is checked again before other members see it.",
+      "deleteConfirm": {
+        "title": "Delete this post?",
+        "message": "This can't be undone. Replies to this post will no longer be shown either.",
+        "confirm": "Delete"
+      },
+      "deleteFailed": "Couldn't delete the post.",
+      "deletedNotice": "Post deleted",
+      "notFound": "This post isn't available.",
+      "openTopic": "See this topic"
+    },
+    "rating": {
+      "preference": "Preference",
+      "proficiency": "Proficiency",
+      "value": "{{label}}: {{value}} out of 5",
+      "preferenceQuestion": "How much do you like this opening?",
+      "proficiencyQuestion": "How well do you know this opening?",
+      "preferenceSteps": {
+        "1": "Dislike",
+        "2": "Don't like much",
+        "3": "Neutral",
+        "4": "Like",
+        "5": "Love"
+      },
+      "proficiencySteps": {
+        "1": "Beginner",
+        "2": "Novice",
+        "3": "Intermediate",
+        "4": "Advanced",
+        "5": "Expert"
+      },
+      "none": "Not rated"
+    },
+    "errors": {
+      "contentRequired": "Write something to post.",
+      "contentOrRatingRequired": "Write something or choose at least one rating.",
+      "contentTooLong": "A post can be up to 2,000 characters.",
+      "inappropriateContent": "This contains words that can't be used. Please rephrase.",
+      "termsAcceptanceRequired": "Agree to the current Terms of Service to post.",
+      "rateLimited": "You're posting too often. Please try again later.",
+      "commentNotFound": "This post has been deleted.",
+      "notFound": "This topic isn't available any more.",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Couldn't save the post. Please try again."
+    }
   },
   "chunks": {
     "title": "Chunks",

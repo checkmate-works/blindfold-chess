@@ -65,10 +65,10 @@ const INITIAL_STATE: SheetState = {
  * Report or block another member: the sheet behind the "⋯" button beside the
  * name on a member's profile, on another member's comment (under an
  * announcement or on a published game), and on the author line of another
- * member's published game on its page.
+ * member's published game or article on its page.
  *
  * @description
- * Those four are the only entries. A line that shows only a member (a ranking
+ * Those five are the only entries. A line that shows only a member (a ranking
  * row, a problem's author line, a notification) has none: tapping the name or
  * avatar opens the profile, whose report names the same target, the member.
  * A row of a list of published games has none either: tapping it opens the
@@ -113,7 +113,9 @@ const INITIAL_STATE: SheetState = {
  * sheet then says it reports the comment (its title, and a line under
  * Report), and `onReported` lets the screen take the comment off at once.
  * A published game's "⋯" works the same way: the report names the game
- * (its title and description are the evidence), Block its author.
+ * (its title and description are the evidence), Block its author. So does
+ * the "⋯" on the author line of a member's article: the report names the
+ * article (its title and text are the evidence), Block its author.
  *
  * Nothing in the sheet navigates within the app: the sheet closes itself
  * when its screen loses the focus, and on iOS a root-stack screen pushed
@@ -195,7 +197,9 @@ export function PlayerActionsSheet({
             ? t("sharedGames.detail.report.title", { name })
             : reportsWhat === "chunk"
               ? t("chunks.report.title", { name })
-              : t("moderation.report.title", { name })
+              : reportsWhat === "article"
+                ? t("articles.report.title", { name })
+                : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -239,7 +243,9 @@ export function PlayerActionsSheet({
                   ? t("sharedGames.detail.report.description")
                   : reportsWhat === "chunk"
                     ? t("chunks.report.description")
-                    : undefined
+                    : reportsWhat === "article"
+                      ? t("articles.report.description")
+                      : undefined
             }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}
@@ -305,7 +311,7 @@ export function PlayerActionsSheet({
  */
 function reportedThing(
   target: ModeratedPlayer["reportTarget"],
-): "comment" | "game" | "chunk" | "user" {
+): "comment" | "game" | "chunk" | "article" | "user" {
   switch (target?.targetType) {
     case "topic_post":
     case "game_comment":
@@ -314,6 +320,8 @@ function reportedThing(
       return "game";
     case "chunk":
       return "chunk";
+    case "article":
+      return "article";
     case undefined:
       return "user";
   }

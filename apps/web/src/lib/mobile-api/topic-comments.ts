@@ -48,7 +48,7 @@ import type {
   MobileTopicComment,
   MobileTopicCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { and, desc, eq, isNull, or } from 'drizzle-orm';
+import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -64,8 +64,23 @@ import { isNameableMember } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { type MobilePostAttachmentMap, loadMobilePostAttachments } from './post-attachments';
 
-/** Which thread: the `topic_posts.topic_type` and `topic_key` its comments carry. */
-export type MobileCommentTopic = { topicType: string; topicKey: string };
+/**
+ * Which thread: the `topic_posts.topic_type` and `topic_key` its comments
+ * carry.
+ *
+ * With `threadRootId` the thread is the replies under one top-level post of
+ * that topic instead of the whole topic: a square's or an opening's post has
+ * a page of its own, and its replies are that page's comments. The post
+ * itself is then not among the comments; a reply straight to it is a
+ * top-level comment (`threadId: null`), and a reply further down belongs to
+ * the thread of the direct reply it descends from. Nothing is sent unless
+ * the post itself may be shown to the viewer.
+ */
+export type MobileCommentTopic = {
+  topicType: string;
+  topicKey: string;
+  threadRootId?: string;
+};
 
 /**
  * How many comments one read takes, newest first. A topic's thread is short,
@@ -132,11 +147,23 @@ export function shownTopicCommentsInOrder(
   rows: readonly TopicCommentRow[],
   viewerId: string,
   blockedIds: readonly string[],
-  reportedIds: readonly string[]
+  reportedIds: readonly string[],
+  threadRootId?: string
 ): ShownTopicComment[] {
   const blocked = new Set(blockedIds);
   const reported = new Set(reportedIds);
-  return shownThreadsInOrder(rows, (row) => isShowableOnItsOwn(row, viewerId, blocked, reported));
+  const isShowable = (row: TopicCommentRow) => isShowableOnItsOwn(row, viewerId, blocked, reported);
+  if (threadRootId === undefined) return shownThreadsInOrder(rows, isShowable);
+
+  // The replies under one post: nothing when the post itself is not shown,
+  // and otherwise the same order with the post taken out, so that a reply
+  // straight to it stands where a top-level comment does.
+  const root = rows.find((row) => row.id === threadRootId);
+  if (!root || root.parentId !== null || !isShowable(root)) return [];
+  const replies = rows
+    .filter((row) => row.id !== threadRootId)
+    .map((row) => (row.parentId === threadRootId ? { ...row, parentId: null } : row));
+  return shownThreadsInOrder(replies, isShowable);
 }
 
 /**
@@ -168,6 +195,12 @@ export function toMobileTopicComment(
   };
 }
 
+/** SQL: the row is the post `topic.threadRootId` or under it; no condition for a whole topic. */
+function withinThread(topic: MobileCommentTopic) {
+  if (topic.threadRootId === undefined) return undefined;
+  return or(eq(topicPosts.id, topic.threadRootId), eq(topicPosts.rootPostId, topic.threadRootId));
+}
+
 /**
  * The ids of the comments of `topic` that `viewerId` has an open report on.
  * Resolved reports do not count: once a moderator dismisses one, the comment
@@ -187,7 +220,8 @@ async function readViewerOpenReportIds(
         eq(contentReports.status, 'open'),
         eq(contentReports.targetType, 'topic_post'),
         eq(topicPosts.topicType, topic.topicType),
-        eq(topicPosts.topicKey, topic.topicKey)
+        eq(topicPosts.topicKey, topic.topicKey),
+        withinThread(topic)
       )
     );
   return rows.map((row) => row.targetId);
@@ -204,6 +238,9 @@ export async function readShownTopicComments(
   viewerId: string,
   topic: MobileCommentTopic
 ): Promise<ShownTopicComment[]> {
+  // A post id from a URL: anything but a UUID names no post, and would fail
+  // the query instead of finding nothing.
+  if (topic.threadRootId !== undefined && !UUID_RE.test(topic.threadRootId)) return [];
   const [rows, blockedIds, reportedIds] = await Promise.all([
     db
       .select({
@@ -227,11 +264,20 @@ export async function readShownTopicComments(
         and(
           eq(topicPosts.topicType, topic.topicType),
           eq(topicPosts.topicKey, topic.topicKey),
+          withinThread(topic),
           isNull(topicPosts.deletedAt),
           or(topicPostContentPassedSql(), eq(topicPosts.userId, viewerId))
         )
       )
-      .orderBy(desc(topicPosts.createdAt), desc(topicPosts.id))
+      .orderBy(
+        // A thread's post first: it is the oldest row, and without it among
+        // the rows read none of its replies would be sent.
+        ...(topic.threadRootId !== undefined
+          ? [sql`${topicPosts.id} = ${topic.threadRootId} desc`]
+          : []),
+        desc(topicPosts.createdAt),
+        desc(topicPosts.id)
+      )
       .limit(MOBILE_COMMENTS_MAX_ROWS),
     getBlockedUserIds(viewerId),
     readViewerOpenReportIds(viewerId, topic),
@@ -253,7 +299,8 @@ export async function readShownTopicComments(
     })),
     viewerId,
     blockedIds,
-    reportedIds
+    reportedIds,
+    topic.threadRootId
   );
 }
 

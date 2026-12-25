@@ -38,7 +38,8 @@ export type ReportTarget =
   | { readonly targetType: "topic_post"; readonly targetId: string }
   | { readonly targetType: "game"; readonly targetId: string }
   | { readonly targetType: "game_comment"; readonly targetId: string }
-  | { readonly targetType: "chunk"; readonly targetId: string };
+  | { readonly targetType: "chunk"; readonly targetId: string }
+  | { readonly targetType: "article"; readonly targetId: string };
 
 /**
  * Sends a report on `target` to the moderators (`POST /reports`), with a

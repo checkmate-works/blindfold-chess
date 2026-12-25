@@ -99,7 +99,9 @@ export type ScreenNoticeKind =
   | { readonly kind: "chunkSaved" }
   | { readonly kind: "chunkPublished" }
   | { readonly kind: "chunkDeleted" }
-  | { readonly kind: "chunkEditRequestSent" };
+  | { readonly kind: "chunkEditRequestSent" }
+  /** The viewer deleted their own post under a topic (after its confirmation). */
+  | { readonly kind: "topicPostDeleted" };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 

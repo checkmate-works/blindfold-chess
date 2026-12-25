@@ -15,11 +15,13 @@ const state = vi.hoisted(() => ({
   db: undefined as unknown,
   gameLikedAt: undefined as Date | undefined,
   chunkLikedAt: undefined as Date | undefined,
+  postLikedAt: undefined as Date | undefined,
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('./shared-games', () => ({ latestLikedSharedGameAt: async () => state.gameLikedAt }));
 vi.mock('./chunks', () => ({ latestLikedChunkAt: async () => state.chunkLikedAt }));
+vi.mock('./topic-posts', () => ({ latestLikedTopicPostAt: async () => state.postLikedAt }));
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual('@/lib/db/schema')),
   get db() {
@@ -73,6 +75,7 @@ describe('liked problems in PostgreSQL', () => {
   beforeEach(async () => {
     state.gameLikedAt = undefined;
     state.chunkLikedAt = undefined;
+    state.postLikedAt = undefined;
     for (const table of TABLES) await client`TRUNCATE ${client(table)}`;
   });
   afterAll(async () => {
@@ -128,8 +131,10 @@ describe('liked problems in PostgreSQL', () => {
 
     state.gameLikedAt = at(3);
     expect(await latestMobileLike(me)).toEqual({ kind: 'sharedGame' });
+    state.postLikedAt = at(4);
+    expect(await latestMobileLike(me)).toEqual({ kind: 'topicPost' });
 
-    state.chunkLikedAt = at(4);
+    state.chunkLikedAt = at(5);
     expect(await latestMobileLike(me)).toEqual({ kind: 'chunk' });
   });
 });

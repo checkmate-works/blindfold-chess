@@ -198,6 +198,24 @@ function RootStack({ isDark }: { isDark: boolean }) {
         {/* Named after the announcement, set by the screen. */}
         <Stack.Screen name="announcements/[slug]" options={{ title: "" }} />
         <Stack.Screen
+          name="articles/index"
+          options={{ title: t("articles.title") }}
+        />
+        {/* Named after the article, set by the screen. */}
+        <Stack.Screen name="articles/[slug]" options={{ title: "" }} />
+        <Stack.Screen
+          name="my-articles/index"
+          options={{ title: t("articles.write.listTitle") }}
+        />
+        <Stack.Screen
+          name="my-articles/new"
+          options={{ title: t("articles.write.newTitle") }}
+        />
+        <Stack.Screen
+          name="my-articles/[id]"
+          options={{ title: t("articles.write.editTitle") }}
+        />
+        <Stack.Screen
           name="notifications"
           options={{ title: t("notifications.title") }}
         />
@@ -236,6 +254,14 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="members/[username]/games"
           options={{ title: t("memberProfile.games") }}
         />
+        <Stack.Screen
+          name="members/[username]/posts"
+          options={{ title: t("topics.memberPosts") }}
+        />
+        <Stack.Screen
+          name="members/[username]/articles"
+          options={{ title: t("articles.memberSection") }}
+        />
         <Stack.Screen name="liked" options={{ title: t("liked.title") }} />
         <Stack.Screen
           name="chunks/index"
@@ -262,6 +288,15 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="chunks/[slug]/edit-requests"
           options={{ title: t("chunks.editRequests.title") }}
         />
+        <Stack.Screen
+          name="topics/index"
+          options={{ title: t("topics.title") }}
+        />
+        {/* The square, the opening's name and "Post" are the titles, set by
+            each screen once it reads its params. */}
+        <Stack.Screen name="topics/squares/[square]" options={{ title: "" }} />
+        <Stack.Screen name="topics/openings/[slug]" options={{ title: "" }} />
+        <Stack.Screen name="topics/posts/[postId]" options={{ title: "" }} />
         <Stack.Screen
           name="blocked-players"
           options={{ title: t("moderation.blockedPlayers.title") }}

@@ -72,7 +72,8 @@ export function MemberNotificationRow({
   const { actor } = notification;
   const name = memberName(actor);
   // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply,
-  //   gameComment,gameCommentReply,gameCommentLike,gameLike}, and for a chunk
+  //   gameComment,gameCommentReply,gameCommentLike,gameLike,
+  //   postComment,postReply,postLike,followedPost}, and for a chunk
   // chunks.notifications.{chunkComment,chunkCommentReply,chunkCommentLike,
   //   chunkLike,chunkEditRequest,chunkEditRequestAccepted}
   const message = isChunkNotification(notification)

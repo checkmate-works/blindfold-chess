@@ -162,5 +162,7 @@ function messageFor(
       return t("chunks.notices.deleted");
     case "chunkEditRequestSent":
       return t("chunks.notices.editRequestSent");
+    case "topicPostDeleted":
+      return t("topics.post.deletedNotice");
   }
 }

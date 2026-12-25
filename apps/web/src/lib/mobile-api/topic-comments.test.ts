@@ -278,6 +278,45 @@ describe('toMobileTopicComments', () => {
   });
 });
 
+describe("shownTopicCommentsInOrder for one post's thread", () => {
+  const thread = (rows: TopicCommentRow[], blocked: string[] = []) =>
+    shownTopicCommentsInOrder(rows, VIEWER, blocked, [], 'post').map(({ row: r, threadId }) => ({
+      id: r.id,
+      threadId,
+    }));
+  const post = row({ id: 'post' });
+
+  it('leaves the post out and stands its direct replies where top-level comments do', () => {
+    expect(
+      thread([
+        post,
+        row({ id: 'r2', parentId: 'post', createdAt: at(2) }),
+        row({ id: 'r1', parentId: 'post', createdAt: at(1) }),
+        row({ id: 'r1a', parentId: 'r1', createdAt: at(3) }),
+        row({ id: 'r1b', parentId: 'r1a', createdAt: at(4) }),
+      ])
+    ).toEqual([
+      { id: 'r1', threadId: null },
+      { id: 'r1a', threadId: 'r1' },
+      { id: 'r1b', threadId: 'r1' },
+      { id: 'r2', threadId: null },
+    ]);
+  });
+
+  it('sends nothing when the post itself is not shown or not among the rows', () => {
+    const reply = row({ id: 'r1', parentId: 'post', createdAt: at(1) });
+    expect(thread([row({ id: 'post', textPassed: false }), reply])).toEqual([]);
+    expect(thread([post, reply], ['author-id'])).toEqual([]);
+    expect(thread([reply])).toEqual([]);
+  });
+
+  it('sends nothing when the id names a reply, not a top-level post', () => {
+    expect(
+      thread([row({ id: 'post', parentId: 'above' }), row({ id: 'r1', parentId: 'post' })])
+    ).toEqual([]);
+  });
+});
+
 describe('loadMobileTopicComments', () => {
   beforeEach(() => {
     commentQuery = {};
@@ -303,6 +342,28 @@ describe('loadMobileTopicComments', () => {
     expect(where).toContain(
       `"topic_posts"."content_check_hash" = encode(sha256(convert_to("topic_posts"."content", 'UTF8')), 'hex')`
     );
+  });
+
+  it("reads only one post and the replies under it for that post's thread, the post first", async () => {
+    await loadMobileTopicComments(VIEWER, {
+      ...TOPIC,
+      threadRootId: '11111111-1111-4111-8111-111111111111',
+    });
+
+    expect(commentQuery.where).toContain(
+      '("topic_posts"."id" = $3 or "topic_posts"."root_post_id" = $4)'
+    );
+    expect(commentQuery.orderBy).toMatch(/^"topic_posts"."id" = \$1 desc, /);
+    expect(reportQuery.where).toContain('"topic_posts"."root_post_id" =');
+  });
+
+  it('reads nothing for a thread whose id is not a UUID', async () => {
+    commentRows = [{ id: 'c1' }];
+
+    expect(await loadMobileTopicComments(VIEWER, { ...TOPIC, threadRootId: 'x' })).toEqual({
+      comments: [],
+    });
+    expect(commentQuery.where).toBeUndefined();
   });
 
   it('reads at most the newest MOBILE_COMMENTS_MAX_ROWS comments', async () => {

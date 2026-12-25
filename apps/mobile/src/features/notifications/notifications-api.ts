@@ -1,4 +1,5 @@
 import { isNonNegativeInteger } from "@blindfold-chess/features/common";
+import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
 import type {
   MobileNotification,
   MobileNotificationGroup,
@@ -20,10 +21,13 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * open it on. The published games' page is one, so the `game` group is
  * drawn: what was done to the player's published game or to their comment
  * on one. Without them a player who commented in the app would never learn that
- * someone answered. A chunk's page is another, so the `chunk` group is drawn
- * too: a comment, a like or an edit request on the player's chunk, a reply
- * to or a like of their comment under one, and their own edit request
- * accepted.
+ * someone answered. A post under a square or an opening has its page too, so
+ * the `topic` group is drawn: a reply in the player's post's thread, a reply
+ * to their reply there, a like on their post or reply, and a new post by a
+ * member they follow. Each opens the post's page.
+ * A chunk's page is another, so the `chunk` group is drawn too: a comment, a
+ * like or an edit request on the player's chunk, a reply to or a like of
+ * their comment under one, and their own edit request accepted.
  *
  * Every call names the groups this version draws (`?kinds=`): the server
  * answers a call without them for announcements alone, which keeps the
@@ -46,6 +50,7 @@ const GROUPS: readonly MobileNotificationGroup[] = [
   "announcement",
   "member",
   "game",
+  "topic",
   "chunk",
 ];
 const KINDS_QUERY = `kinds=${GROUPS.join(",")}`;
@@ -119,6 +124,24 @@ export function readNotification(v: unknown): AppNotification | undefined {
       return typeof v.gameId === "string"
         ? { ...base, kind: "gameLike", actor, gameId: v.gameId }
         : undefined;
+    case "postComment":
+    case "postReply":
+    case "postLike":
+    case "followedPost": {
+      const topicKind = MOBILE_TOPIC_KINDS.find((k) => k === v.topicKind);
+      return topicKind !== undefined &&
+        typeof v.topicKey === "string" &&
+        typeof v.postId === "string"
+        ? {
+            ...base,
+            kind: v.kind,
+            actor,
+            topicKind,
+            topicKey: v.topicKey,
+            postId: v.postId,
+          }
+        : undefined;
+    }
     default:
       return undefined;
   }
