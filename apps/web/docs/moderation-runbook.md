@@ -403,17 +403,18 @@ through reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in eight places only: the leaderboards (each
+The app shows other members in nine places only: the leaderboards (each
 challenge board, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
 position-memory problem, the comments under an announcement, the posts
 under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's
-profile, which each of the other seven opens when its member is tapped, and a
+profile, which each of the other eight opens when its member is tapped, the
+chunks with their comments and the edit requests for the viewer's own chunk, and a
 member's article, opened from the profile's list of them or from a link to
 it (the app's own list of articles has the operator's only). The
 leaderboards, the author line and the notifications show the same three
 kinds of content from the table below (a notification adds only what the
-member did: followed, liked, replied, commented, posted); the comments show one
+member did: followed, liked, replied, commented, posted, suggested an edit, and for a chunk its title); the comments show one
 more, the text of the comment itself; a post under a square or an opening
 shows its text the same way, and under an opening the two ratings its
 author gave (how much they like the opening and how well they know it, each
@@ -436,7 +437,18 @@ the app can name, not blocked either way and not under the viewer's open
 report. Its images and embeds are not sent (an image has no check; the app
 shows a notice in its place) and its links arrive as their text alone, so an
 address a member wrote cannot be tapped. The author alone gets their own
-published article before the check, marked "In review". The profile also has a button with which the viewer follows or
+published article before the check, marked "In review". A chunk shows its
+title and description, the position its author set up with the arrows and
+circles on it (squares and one of four colours, so no text of theirs), and
+the featured problems and published games linked to it, each under the
+rules of its own list (repertoires are not sent): only a chunk whose current
+title and description passed the text check, by an author the app can name,
+not blocked either way and not under the viewer's open report, the author
+alone getting their own before the check, marked "In review". The comments
+under a chunk are sent as an announcement's are. An edit request shows the
+title, the description and the reason its sender proposed, once the three
+passed the text check, to the chunk's author only; its sender sees their
+own, and nobody else is sent any. The profile also has a button with which the viewer follows or
 unfollows the member. It shows only the viewer's own choice: the profile
 does not say whom the member follows or who follows them, so the button adds
 no kind of content either. Everything else the app shows is
@@ -446,12 +458,7 @@ operator featured them).
 Each kind of content it shows has a check when it is written and an action
 for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
-is filtered, and reports alone do not count as filtering. Two of the table's
-rows (chunks, chunk edit requests) are the other way
-round: the text check judges them already, and the app does not show them
-yet. They are listed so that a screen which adds one of them to the app
-starts from a kind that is filtered, and so that the sentence above about
-eight places is changed by whoever adds that screen, not before.
+is filtered, and reports alone do not count as filtering.
 
 | Kind                                                           | Check when written                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | After a report                                                |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -464,8 +471,8 @@ eight places is changed by whoever adds that screen, not before.
 | Bio                                                            | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                                                                                                                            | Reset profile                                                 |
 | Flair                                                          | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                                                                                                                          | Reset profile                                                 |
 | External account names                                         | None                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Not shown in the app                                          |
-| Chunk title and description (not shown in the app yet)         | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). An app screen that shows chunks must show only one whose current text passed                                                                                                                                            | Remove content                                                |
-| Chunk edit request text (not shown in the app yet)             | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). An app screen that shows requests must show only one whose text passed                                                                                                                                                                                            | A request cannot be reported or removed: ban its author       |
+| Chunk title and description                                    | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
+| Chunk edit request text                                        | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | A request cannot be reported or removed: ban its author       |
 | Member article title, excerpt and body                         | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
 | Topic post text, under a square or an opening, and its replies | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A post under any other kind of topic has no route and no screen                                                                                                 | Remove content                                                |
 | Topic post attachments: a position and a game's moves          | The server sends only what it validated itself: a FEN it parsed as a legal position, and a game's starting position and main line, which it replayed (`src/lib/mobile-api/post-attachments.ts`). No text of the member's is in either. Everything else of an attachment is not sent                                                                                                                                                                                                                                  | Remove content (takes the post down, its attachments with it) |
@@ -480,7 +487,12 @@ eight places is changed by whoever adds that screen, not before.
   (target type `topic_post`), Block its author. So does the ⋯
   on the author line of a published game's page, where Report names the game
   (target type `game`), and the ⋯ on the author line of a member's article,
-  where Report names the article (target type `article`). A leaderboard row, a featured problem's author, a row
+  where Report names the article (target type `article`), and the ⋯ on the
+  author line of a chunk's page, where Report names the chunk (target type
+  `chunk`); a comment under a chunk has the ⋯ of an announcement's. On an
+  edit request, the ⋯ beside its sender reports the member (target type
+  `user`), since a request is not a report target, and the chunk's author
+  stops being sent that member's requests while the report is open. A leaderboard row, a featured problem's author, a row
   of a list of published games and a notification have no ⋯: they show the
   member (a game's row, its title and description too), and tapping the name
   opens the profile, or the game's row its page. The blocked members are
@@ -541,6 +553,20 @@ eight places is changed by whoever adds that screen, not before.
   through the blocked-word list again and, since the verdict is bound to the
   text, is unchecked until the next run of the cron; a comment that is not
   the member's own, or not one of this announcement, answers as not found.
+- **Who sees and writes chunks in the app:** only a signed-in member with a
+  username (`/api/mobile/v1/chunks` and the routes under it; a signed-out
+  player gets the sign-up offer and no chunk). The lists, a chunk's page,
+  its likes and the comments under it follow the rules above. A member
+  creates, edits, publishes and deletes their own chunk, and sends,
+  withdraws, accepts and rejects edit requests, through the cores the web's
+  Server Actions call (`src/lib/db/user-chunk-mutations.ts`,
+  `src/lib/chunk-edit-requests/mutations.ts`), so the terms acceptance, the
+  rate limits, the text check and the rules (a published chunk is locked, a
+  blocked member cannot propose) are the web's. The app cannot draw arrows
+  and circles: an edit from it leaves the ones drawn on the web as they
+  are. Notifications about chunks are a group of their own (`chunk` in
+  `?kinds=`), so a version of the app from before these screens is not sent
+  them.
 - **Who writes articles in the app:** the members the web lets write them
   (`MEMBER_ARTICLES_ALLOWED_USER_IDS`), from "My articles" on My Page
   (`/api/mobile/v1/my-articles` and the routes under it). The app sends a

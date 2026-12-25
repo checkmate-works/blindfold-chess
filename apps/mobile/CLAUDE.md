@@ -11,7 +11,7 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in eight places:** the leaderboards (each
+- **Other members appear in nine places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
@@ -23,7 +23,8 @@ end).
   `app/liked.tsx`), the
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
   follow, a like, a reply, a comment on the player's published game or
-  post, or a followed member's new post,
+  post, a followed member's new post, or a comment, a like or an edit
+  request on the player's chunk,
   only of the kinds the app has a screen for), the published games, their
   list on the play tab, those the viewer liked (`app/liked.tsx`) and each
   game's page with the comments on it
@@ -31,7 +32,10 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  seven open through `MemberLink` when a member is tapped, and a member's
+  eight open through `MemberLink` when a member is tapped, the chunks
+  (`app/chunks/`: the list, a chunk's page with the comments on it, those
+  the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
+  own chunk, `app/chunks/[slug]/edit-requests.tsx`), and a member's
   article (`app/articles/[slug].tsx`, reached from the profile's article
   section, `features/articles/MemberArticlesSection.tsx`, from
   `app/members/[username]/articles.tsx` and from an `/articles/<slug>`
@@ -45,7 +49,21 @@ end).
   replaced by a notice and the links already turned into their text
   (`toMobileArticleBlocks` on the server, and `readArticleBlocks` with
   `member` in the app drops them once more), because neither an image nor
-  a link's destination has a check; the operator's articles keep theirs. The
+  a link's destination has a check; the operator's articles keep theirs. A
+  chunk shows its author as the leaderboards do, plus its title and
+  description, the position its author set up with the arrows and circles
+  drawn on it (squares and one of four colours, no text), the likes' total
+  and the featured problems and published games linked to it, each under
+  its own list's rules; repertoires are not sent. The server sends another
+  member's chunk only once the text check has passed its current title and
+  description, only by an author the app can name, never one the viewer has
+  an open report on; the viewer's own comes unchecked to them alone (`self`,
+  `checked: false`, shown "In review"). An edit request shows its proposer
+  the same way, plus the title, the description and the reason they
+  proposed, once the text check has passed the three, and only to the
+  chunk's author (the proposer sees their own, nobody else sees any); one by
+  a member the author has an open report on is not sent. All of it is drawn
+  as plain text. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
   same way, plus its own text; a post under a square or an opening is sent
@@ -90,7 +108,7 @@ end).
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) leads to Report and Block
-  (`PlayerActionsSheet`). Their "⋯" is in six places only: beside the name
+  (`PlayerActionsSheet`). Their "⋯" is in eight places only: beside the name
   on a member's profile (the report names the member), on another member's
   comment under an announcement or on a published game (it names the
   comment; Block, its author), on another member's post under a square or
@@ -98,7 +116,11 @@ end).
   reply to it (it names the post or the reply; Block, its author), on
   the author line of a published game's
   page (it names the game; Block, its author), and on the author line of a
-  member's article (it names the article; Block, its author). A ranking row, a problem's
+  member's article (it names the article; Block, its author), on the author
+  line of a chunk's page (it names the chunk; Block, its author), on each
+  comment under a chunk, as under an announcement, and on the proposer line
+  of an edit request (it names the member, since a request is not something
+  the web lets anyone report or remove; Block, the member). A ranking row, a problem's
   author line, a row of a list of games and a notification's row have no
   "⋯": they show the name and avatar (a game's row, its title and
   description too), and tapping the name opens the profile, or the row the
@@ -121,7 +143,13 @@ end).
   (`features/topics/TopicPostComposerSheet.tsx`); the board the squares are
   chosen from and the openings are open to signed-out players, the posts
   are not. A published game's comments are written in
-  the app too (`features/shared-games/CommentComposer.tsx`). A member the
+  the app too (`features/shared-games/CommentComposer.tsx`). Chunks are
+  written, edited, published and deleted in the app
+  (`features/chunks/ChunkForm.tsx`), and edit requests sent, withdrawn,
+  accepted and rejected, all through the web's own cores, so the rules are
+  the web's (a published chunk is locked; a slug changes only before that).
+  The app has no tool for the arrows and circles: an edit from it sends none
+  and the server keeps what the web drew. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
   upload for an article's image, and through the web's own create, save,
@@ -313,6 +341,13 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
   `shared-games.ts`. The list itself, shared with the viewer's own problems:
   `features/problem-list/`
+- Chunks (the list, a chunk's page, writing one, edit requests):
+  `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx` and
+  `ChunkBoard.tsx` (the board with its arrows and circles); the server side
+  `apps/web/src/lib/mobile-api/chunks.ts`, `chunk-writes.ts` and
+  `chunk-edit-requests.ts`, over the web's cores in
+  `apps/web/src/lib/db/user-chunk-mutations.ts` and
+  `apps/web/src/lib/chunk-edit-requests/mutations.ts`
 - AI games kept on the device and their rank evidence:
   `features/game-history/game-history.ts`,
   `features/ai-game/lib/rank-evidence.ts`
