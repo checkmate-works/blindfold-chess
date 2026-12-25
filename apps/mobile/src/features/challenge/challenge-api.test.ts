@@ -125,6 +125,33 @@ describe("finishChallenge", () => {
     return result;
   }
 
+  it.each([
+    "../members/mallory/follow?x=",
+    "..",
+    "a1/../../likes",
+    "a1?x=1",
+    "a1#x",
+    "%2e%2e",
+    "",
+  ])(
+    "sends nothing for an id that could name another path (%j)",
+    async (id) => {
+      await expect(finishChallenge(id)).resolves.toEqual({ kind: "failed" });
+      expect(api).not.toHaveBeenCalled();
+    },
+  );
+
+  it("sends a UUID-shaped id as its own path segment", async () => {
+    api.mockResolvedValue(
+      json({ status: "done", success: true, grantedRanks: [] }),
+    );
+    await finishChallenge("3f2b8c1e-9a4d-4c6b-8e1f-0a2b3c4d5e6f");
+    expect(api).toHaveBeenCalledWith(
+      "/challenges/3f2b8c1e-9a4d-4c6b-8e1f-0a2b3c4d5e6f/finish",
+      { method: "POST" },
+    );
+  });
+
   it("returns the granted ranks of a recorded result", async () => {
     api.mockResolvedValue(
       json({ status: "done", success: true, grantedRanks: [{ slug: "pawn" }] }),

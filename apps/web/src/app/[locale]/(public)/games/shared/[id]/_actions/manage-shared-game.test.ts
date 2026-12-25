@@ -7,6 +7,7 @@ import {
   TERMS_ACCEPTANCE_REQUIRED_ERROR,
   TERMS_VERSION_MISMATCH_ERROR,
 } from '@/lib/legal/terms';
+import { isUserBanned } from '@/lib/moderation/__mocks__/ban';
 import { OBJECTIONABLE_CONTENT_ERROR } from '@/lib/validations/content';
 
 const mockAuthorize = vi.fn();
@@ -40,6 +41,7 @@ vi.mock('@/lib/db/games-write', () => ({
 }));
 
 vi.mock('@/lib/legal/terms-acceptance');
+vi.mock('@/lib/moderation/ban');
 
 vi.mock('@/lib/server-action-error', () => ({
   handleServerActionError: () => ({ success: false, error: 'unexpected_error' }),
@@ -66,6 +68,17 @@ describe('updateSharedGameAction terms acceptance', () => {
     });
     expect(requireCurrentTermsAcceptance).toHaveBeenCalledWith(CALLER);
     expect(mockAuthorize).not.toHaveBeenCalled();
+    expect(mockUpdateFields).not.toHaveBeenCalled();
+  });
+
+  it('refuses a suspended owner and writes nothing', async () => {
+    isUserBanned.mockResolvedValueOnce(true);
+
+    expect(await updateSharedGameAction({ gameId: GAME_ID, title: 'My game' })).toEqual({
+      success: false,
+      error: 'forbidden',
+    });
+    expect(isUserBanned).toHaveBeenCalledWith(CALLER);
     expect(mockUpdateFields).not.toHaveBeenCalled();
   });
 

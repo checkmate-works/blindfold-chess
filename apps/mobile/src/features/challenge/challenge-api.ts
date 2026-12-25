@@ -242,6 +242,20 @@ function readPlacements(v: unknown): LeaderboardPlacement[] {
 }
 
 /**
+ * What an attempt id may look like before it is put into a request path.
+ *
+ * The result screens read `attemptId` from their route params, and a route
+ * param is whatever a `blindfold-chess://…/result?attemptId=…` link says, not
+ * only what this app's own session screen passed. `finishChallenge` runs on
+ * mount with the member's bearer token, so an id such as
+ * `../members/<name>/follow?x=` would turn the finish call into a POST to
+ * another endpoint in the member's name. The server's ids are UUIDs; letters,
+ * digits, `-` and `_` cover them and leave out everything that can change
+ * which path or query a URL names (`.`, `/`, `?`, `#`, `%`, `\`).
+ */
+const ATTEMPT_ID_SHAPE = /^[A-Za-z0-9_-]+$/;
+
+/**
  * Finishes a recorded challenge, as the web's `useChallengeResultSave`
  * does: resend while the server says `pending` (its clock has not run out
  * yet), and on a failed request with backoff. Finish is idempotent, so
@@ -251,10 +265,14 @@ function readPlacements(v: unknown): LeaderboardPlacement[] {
  * body counts as a failed request — resent with the same backoff, then
  * `{ kind: "failed" }` — since a captive portal or proxy page can be gone
  * by a later try, and resending finish is safe.
+ *
+ * An id that is not shaped like one (`ATTEMPT_ID_SHAPE`) is `failed` without
+ * a request.
  */
 export async function finishChallenge(
   attemptId: string,
 ): Promise<FinishResult> {
+  if (!ATTEMPT_ID_SHAPE.test(attemptId)) return { kind: "failed" };
   let pending = 0;
   let failures = 0;
   for (;;) {
