@@ -17,6 +17,7 @@ const metrics: KpiMetric[] = [
       {
         key: 'platform',
         title: 'By platform',
+        summary: '40% from the app',
         rows: [
           {
             key: 'ios',
@@ -70,6 +71,7 @@ describe('KpiOverview', () => {
       '/admin/users?platform=ios'
     );
     expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/admin/users');
+    expect(within(breakdown).getByText('40% from the app')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'By target' })).toBeNull();
   });
 

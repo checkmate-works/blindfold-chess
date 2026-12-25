@@ -8,6 +8,8 @@ export type KpiBreakdownRow = PeriodTotals & {
   label: string;
   /** The admin page listing what this row counts; omit when there is none. */
   href?: string;
+  /** Set where growth is bad news; colours the change accordingly. */
+  lowerIsBetter?: boolean;
 };
 
 type Props = {
@@ -60,6 +62,7 @@ export function KpiBreakdownList({ rows, noComparisonLabel, noDataLabel }: Props
               current={row.total}
               previous={row.previousTotal}
               noComparisonLabel={noComparisonLabel}
+              lowerIsBetter={row.lowerIsBetter}
             />
           </span>
         </li>

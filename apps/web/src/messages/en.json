@@ -4447,7 +4447,16 @@
       "previousPeriod": "Previous period",
       "noComparison": "No data in the previous period",
       "ugcBySource": "UGC Posts by Source",
+      "newUsersByProgress": "New Users by Registration Progress",
+      "incompleteShare": "Registration incomplete: {share} (previous period: {previous})",
+      "newUsersByProgressNote": "Counts where each account stands now. People who finish later leave the incomplete rows, so recent periods read higher.",
+      "signupProgressNames": {
+        "completed": "Completed",
+        "noUsername": "Username not set",
+        "emailUnconfirmed": "Email not confirmed"
+      },
       "newUsersByPlatform": "New Users by Signup Platform",
+      "newUsersByPlatformNote": "Only users who completed registration; the platform is recorded at that step.",
       "newUsersByMethod": "New Users by Signup Method",
       "likesByTarget": "Likes by Target",
       "postersBySource": "Active Posters by Source",

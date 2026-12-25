@@ -1,7 +1,7 @@
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { and, count, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 
-import { db, likes, subscriptions } from '@/lib/db';
+import { db, likes, profiles, subscriptions } from '@/lib/db';
 import { listAllAuthUsers } from '@/lib/supabase/list-all-auth-users';
 
 import { fetchSignupPlatformByUser } from '../../users/_lib/queries/population';
@@ -12,6 +12,11 @@ import {
   type SignupPlatformBucket,
   signupPlatformBucketOf,
 } from '../../users/_lib/signup-platform-label';
+import {
+  SIGNUP_PROGRESS_ORDER,
+  type SignupProgress,
+  signupProgressOf,
+} from '../../users/_lib/signup-progress';
 import { utcRangeBounds } from '../date-utils';
 import {
   type BucketDay,
@@ -47,7 +52,16 @@ export type DashboardOverview = {
   metrics: Record<DashboardMetricKey, MetricSeries>;
   /** What each metric's figure is made of. */
   breakdowns: {
-    /** New users by where they registered. */
+    /**
+     * New users by how far they got through registration as of now, not as of
+     * the period's end: someone who finishes later moves to `completed`.
+     */
+    signupProgress: BucketTotals<SignupProgress>[];
+    /**
+     * New users by where they registered. Only those who completed it: the
+     * platform is recorded at that step, so the others would all land in
+     * "not recorded" beside members from before it was recorded.
+     */
     signupPlatform: BucketTotals<SignupPlatformBucket>[];
     /** New users by how they sign in. */
     signupMethod: BucketTotals<SignupMethod>[];
@@ -102,6 +116,16 @@ async function getSourcePosterDays(
   return rows.flatMap((r) =>
     r.userId == null ? [] : [{ date: r.date, userId: r.userId as string }]
   );
+}
+
+/** Which of the given auth users have a profile, i.e. completed registration. */
+async function getIdsWithProfile(userIds: readonly string[]): Promise<Set<string>> {
+  if (userIds.length === 0) return new Set();
+  const rows = await db
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(inArray(profiles.id, [...userIds]));
+  return new Set(rows.map((r) => r.id));
 }
 
 /** Every live row of a source, whenever it was created. */
@@ -176,12 +200,16 @@ export async function getDashboardOverview(
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
   const previousNewUsers = aggregateByDay(allUsers, (u) => u.created_at, previous);
 
-  // One entry per user who registered in either period: both signup
+  // One entry per user who registered in either period: the signup
   // breakdowns bucket the same people the New Users card counts.
   const signups = allUsers
     .map((user) => ({ user, date: utcDateKey(new Date(user.created_at)) }))
     .filter(({ date }) => date >= previous.startDate && date <= period.endDate);
-  const platformByUser = await fetchSignupPlatformByUser(signups.map(({ user }) => user.id));
+  const signupIds = signups.map(({ user }) => user.id);
+  const [platformByUser, idsWithProfile] = await Promise.all([
+    fetchSignupPlatformByUser(signupIds),
+    getIdsWithProfile(signupIds),
+  ]);
 
   const totalsBySource = (seriesOf: (sourceIndex: number) => MetricSeries) =>
     UGC_SOURCES.map((source, i) => {
@@ -205,12 +233,24 @@ export async function getDashboardOverview(
       activePosters: posterSeries(posterDaysBySource.flat(), period, previous),
     },
     breakdowns: {
-      signupPlatform: bucketTotals(
+      signupProgress: bucketTotals(
         signups.map(({ user, date }) => ({
-          bucket: signupPlatformBucketOf(platformByUser.get(user.id)),
+          bucket: signupProgressOf(user, idsWithProfile.has(user.id)),
           date,
           count: 1,
         })),
+        period,
+        previous,
+        SIGNUP_PROGRESS_ORDER
+      ),
+      signupPlatform: bucketTotals(
+        signups
+          .filter(({ user }) => idsWithProfile.has(user.id))
+          .map(({ user, date }) => ({
+            bucket: signupPlatformBucketOf(platformByUser.get(user.id)),
+            date,
+            count: 1,
+          })),
         period,
         previous,
         SIGNUP_PLATFORM_BUCKETS
