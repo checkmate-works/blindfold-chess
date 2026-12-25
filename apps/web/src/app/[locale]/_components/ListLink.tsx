@@ -23,6 +23,11 @@ type ListLinkProps = {
   locale?: string;
   isPinned?: boolean;
   badge?: ReactNode;
+  /**
+   * Marks the row unread: a dot before the chevron, read out as this
+   * (already translated) text. Leave it out for a row without a dot.
+   */
+  unreadLabel?: string;
 };
 
 export function ListLink({
@@ -34,6 +39,7 @@ export function ListLink({
   locale,
   isPinned,
   badge,
+  unreadLabel,
 }: ListLinkProps) {
   return (
     <li className="border-b border-border last:border-b-0 hover:bg-muted transition-colors">
@@ -58,6 +64,12 @@ export function ListLink({
           )}
           {isPinned && <FaThumbtack className="text-muted-foreground flex-shrink-0" />}
           {meta && <span className="text-xs text-muted-foreground flex-shrink-0">{meta}</span>}
+          {unreadLabel && (
+            <span className="relative flex-shrink-0">
+              <span className="block h-2 w-2 rounded-full bg-link-primary" aria-hidden="true" />
+              <span className="sr-only">{unreadLabel}</span>
+            </span>
+          )}
           <HiChevronRight aria-hidden="true" className="size-4 text-foreground/40 flex-shrink-0" />
         </div>
       </Link>
