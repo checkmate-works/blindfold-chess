@@ -1,7 +1,4 @@
-import { resolve } from "path";
 import { describe, expect, it } from "vitest";
-
-import { dependencyFingerprint } from "@blindfold-chess/license-notices";
 
 import {
   ENGINE_PACKAGE_NAME,
@@ -10,23 +7,10 @@ import {
   libraryPackages,
   licenseTextOf,
 } from "./catalog";
-import {
-  DEPENDENCY_FINGERPRINT,
-  LICENSED_PACKAGES,
-  LICENSE_TEXTS,
-} from "./generated/packages";
-import { EXTRA_PACKAGES } from "./sources";
+import { LICENSED_PACKAGES, LICENSE_TEXTS } from "./generated/packages";
 import { packageKey } from "./types";
 
 describe("the generated license list", () => {
-  it("was generated from the dependencies installed now", () => {
-    const appDir = resolve(__dirname, "../../..");
-    expect(
-      dependencyFingerprint(appDir, EXTRA_PACKAGES),
-      "The app's dependencies changed since the license list was generated: run `pnpm bundle-licenses` in apps/mobile and commit the result.",
-    ).toBe(DEPENDENCY_FINGERPRINT);
-  });
-
   it("carries the bundled chess engine with its GPL text and source", () => {
     const engine = findEnginePackage();
     expect(engine?.license).toBe("GPL-3.0");

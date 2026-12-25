@@ -16,10 +16,10 @@
  * and Gradle) are outside what this reads; the bundle is JavaScript only.
  *
  * Beside the list it stores a fingerprint of the app's dependency graph,
- * which `catalog.test.ts` recomputes: a dependency change without a re-run
- * fails `pnpm test`.
+ * which `check-licenses.ts` recomputes before a TestFlight build: a
+ * dependency change without a re-run stops the build.
  *
- * Run from apps/mobile after a dependency change: `pnpm bundle-licenses`
+ * Run from apps/mobile before shipping a dependency change: `pnpm bundle-licenses`
  * (about a minute and a half, most of it the two exports). Generated, not
  * edited by hand.
  */
