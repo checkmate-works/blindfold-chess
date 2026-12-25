@@ -1,7 +1,8 @@
 /**
  * What the signed-in member has liked, for the app's list of it: puzzles and
  * position-memory problems here, published games in `shared-games.ts`
- * (`listLikedMobileSharedGames`), each the latest like first.
+ * (`listLikedMobileSharedGames`), chunks in `chunks.ts`
+ * (`listLikedMobileChunks`), each the latest like first.
  *
  * A like can be made on the web, on content the app may not show: another
  * member's problem that is not featured, a game whose text has not passed the
@@ -25,6 +26,7 @@ import { likes, positions } from '@/lib/db/schema';
 import type { PositionKind } from '@/lib/positions/kind';
 import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 
+import { latestLikedChunkAt } from './chunks';
 import { offeredProblemsSql } from './offered-problem';
 import { latestLikedSharedGameAt } from './shared-games';
 
@@ -83,15 +85,17 @@ export async function listLikedMobileProblems(
  */
 export async function latestMobileLike(viewerId: string): Promise<MobileLatestLike> {
   const newest = { limit: 1, offset: 0 };
-  const [[puzzle], [memory], sharedGameAt] = await Promise.all([
+  const [[puzzle], [memory], sharedGameAt, chunkAt] = await Promise.all([
     readLikedProblems(viewerId, 'puzzle', newest),
     readLikedProblems(viewerId, 'memory', newest),
     latestLikedSharedGameAt(viewerId),
+    latestLikedChunkAt(viewerId),
   ]);
   const candidates: { kind: MobileLikedKind; at: Date | undefined }[] = [
     { kind: 'puzzle', at: puzzle?.likedAt },
     { kind: 'memoryPosition', at: memory?.likedAt },
     { kind: 'sharedGame', at: sharedGameAt },
+    { kind: 'chunk', at: chunkAt },
   ];
   const latest = candidates
     .flatMap(({ kind, at }) => (at ? [{ kind, at }] : []))

@@ -9,14 +9,17 @@ import { MOBILE_LIKED_PROBLEMS_PER_PAGE, latestMobileLike, listLikedMobileProble
 
 // Runs only through `pnpm --filter web test:db`, against isolated copies of
 // the tables in the local Supabase. Which liked games are shown is the shared
-// games suite's subject; here only when the latest of them was liked matters.
+// games suite's subject, and which liked chunks the chunks suite's; here only
+// when the latest of each was liked matters.
 const state = vi.hoisted(() => ({
   db: undefined as unknown,
   gameLikedAt: undefined as Date | undefined,
+  chunkLikedAt: undefined as Date | undefined,
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('./shared-games', () => ({ latestLikedSharedGameAt: async () => state.gameLikedAt }));
+vi.mock('./chunks', () => ({ latestLikedChunkAt: async () => state.chunkLikedAt }));
 vi.mock('@/lib/db', async () => ({
   ...(await vi.importActual('@/lib/db/schema')),
   get db() {
@@ -69,6 +72,7 @@ describe('liked problems in PostgreSQL', () => {
   });
   beforeEach(async () => {
     state.gameLikedAt = undefined;
+    state.chunkLikedAt = undefined;
     for (const table of TABLES) await client`TRUNCATE ${client(table)}`;
   });
   afterAll(async () => {
@@ -124,5 +128,8 @@ describe('liked problems in PostgreSQL', () => {
 
     state.gameLikedAt = at(3);
     expect(await latestMobileLike(me)).toEqual({ kind: 'sharedGame' });
+
+    state.chunkLikedAt = at(4);
+    expect(await latestMobileLike(me)).toEqual({ kind: 'chunk' });
   });
 });

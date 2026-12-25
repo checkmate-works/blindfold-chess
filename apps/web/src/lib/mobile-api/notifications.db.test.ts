@@ -71,7 +71,12 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE game_comments (LIKE public.game_comments INCLUDING ALL)`;
     await client`CREATE TABLE games (LIKE public.games INCLUDING ALL)`;
     await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
-    for (const table of ['games', 'game_comments']) {
+    // The list reads the chunk a row is about, so these must exist even when
+    // no chunk kind is asked for.
+    await client`CREATE TABLE chunks (LIKE public.chunks INCLUDING ALL)`;
+    await client`CREATE TABLE chunk_edit_requests (LIKE public.chunk_edit_requests INCLUDING ALL)`;
+    await client`CREATE TABLE topic_posts (LIKE public.topic_posts INCLUDING ALL)`;
+    for (const table of ['games', 'game_comments', 'chunks', 'chunk_edit_requests']) {
       await client`
         ALTER TABLE ${client(table)}
           ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
@@ -81,7 +86,7 @@ describe('mobile notifications in PostgreSQL', () => {
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports`;
+    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, chunks, chunk_edit_requests, topic_posts`;
     state.blockedIds = [];
   });
   afterAll(async () => {
@@ -469,6 +474,166 @@ describe('mobile notifications in PostgreSQL', () => {
           ['gameCommentLike', onBobGame],
         ]);
         expect(await getMobileUnreadNotificationCount(userId, GAMES)).toBe(2);
+      });
+    });
+
+    describe('on chunks', () => {
+      const CHUNKS = ['announcement', 'member', 'chunk'] as const;
+      const passed = (expression: string) =>
+        client.unsafe(`encode(sha256(convert_to(${expression}, 'UTF8')), 'hex')`);
+
+      /** A chunk by `authorId`; its text passes the check unless `checked` is false. */
+      async function chunk(
+        authorId: string,
+        slug: string,
+        extra: { checked?: boolean; deleted?: boolean } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO chunks (id, user_id, title, slug, representative_fen, status, deleted_at)
+          VALUES (${id}, ${authorId}, ${`Title of ${slug}`}, ${slug}, '8/8/8/8/8/8/8/8 w - - 0 1',
+                  'draft', ${extra.deleted ? '2026-12-01T00:00:00Z' : null})`;
+        if (extra.checked !== false) {
+          await client`
+            UPDATE chunks SET content_check_verdict = 'passed',
+              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+            WHERE id = ${id}`;
+        }
+        return id;
+      }
+
+      /** A comment in the thread of the chunk `slug`. */
+      async function post(slug: string, authorId: string): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO topic_posts (id, user_id, topic_type, topic_key, content)
+          VALUES (${id}, ${authorId}, 'chunk', ${slug}, 'A comment')`;
+        return id;
+      }
+
+      /** A pending edit request; its text passes the check unless `checked` is false. */
+      async function editRequest(
+        chunkId: string,
+        proposerId: string,
+        extra: { checked?: boolean } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO chunk_edit_requests (id, chunk_id, proposer_id, proposed_title)
+          VALUES (${id}, ${chunkId}, ${proposerId}, 'A better name')`;
+        if (extra.checked !== false) {
+          await client`
+            UPDATE chunk_edit_requests SET content_check_verdict = 'passed',
+              content_check_hash = ${passed(
+                `coalesce(proposed_title, '') || E'\\n' || coalesce(proposed_description, '') || E'\\n' || coalesce(comment, '')`
+              )}
+            WHERE id = ${id}`;
+        }
+        return id;
+      }
+
+      async function about(
+        actorId: string,
+        type: string,
+        targetType: string,
+        targetId: string,
+        opts: { at?: string; metadata?: Record<string, unknown> } = {}
+      ): Promise<void> {
+        await client`
+          INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata,
+                                     created_at)
+          VALUES (${userId}, ${actorId}, ${type}, ${targetType}, ${targetId},
+                  ${JSON.stringify(opts.metadata ?? {})}::jsonb,
+                  ${opts.at ?? '2026-12-01T00:00:00Z'})`;
+      }
+
+      const inThread = (slug: string) => ({ topicType: 'chunk', topicKey: slug });
+
+      it('lists each chunk kind with the chunk as it is now, and only to an app that asks', async () => {
+        const bob = await member('bob');
+        // The player's own chunk, still waiting for the check, renamed since
+        // the comment's notification stored its slug.
+        const own = await chunk(userId, 'renamed', { checked: false });
+        const comment = await post('renamed', bob);
+        const request = await editRequest(own, bob);
+        const bobs = await chunk(bob, 'bobs');
+        const mine = await post('bobs', userId);
+        const accepted = await editRequest(bobs, userId, { checked: false });
+        await about(bob, 'new_comment_on_topic', 'topic_post', comment, {
+          at: '2026-12-06T00:00:00Z',
+          metadata: inThread('old-slug'),
+        });
+        await about(bob, 'like', 'chunk', own, { at: '2026-12-05T00:00:00Z' });
+        await about(bob, 'chunk_edit_request_submitted', 'chunk_edit_request', request, {
+          at: '2026-12-04T00:00:00Z',
+        });
+        await about(bob, 'reply', 'topic_post', mine, {
+          at: '2026-12-03T00:00:00Z',
+          metadata: inThread('bobs'),
+        });
+        await about(bob, 'like', 'topic_post', mine, {
+          at: '2026-12-02T00:00:00Z',
+          metadata: inThread('bobs'),
+        });
+        await about(bob, 'chunk_edit_request_accepted', 'chunk_edit_request', accepted);
+
+        const page = await listMobileNotifications(userId, 'en', 1, CHUNKS);
+
+        expect(page.items.map((item) => [item.kind, 'slug' in item && item.slug])).toEqual([
+          ['chunkComment', 'renamed'],
+          ['chunkLike', 'renamed'],
+          ['chunkEditRequest', 'renamed'],
+          ['chunkCommentReply', 'bobs'],
+          ['chunkCommentLike', 'bobs'],
+          ['chunkEditRequestAccepted', 'bobs'],
+        ]);
+        expect(page.items[0]).toMatchObject({
+          title: 'Title of renamed',
+          actor: expect.objectContaining({ userId: bob, username: 'bob' }),
+        });
+        expect(page.unreadCount).toBe(6);
+        expect((await listMobileNotifications(userId, 'en', 1, MEMBERS)).items).toEqual([]);
+        expect(await getMobileUnreadNotificationCount(userId, MEMBERS)).toBe(0);
+      });
+
+      it('leaves out a chunk or a request the app would not show the player', async () => {
+        const bob = await member('bob');
+        const blocked = await member('blocked');
+        const reportedMember = await member('reported');
+        state.blockedIds = [blocked];
+        const own = await chunk(userId, 'own');
+        const deleted = await chunk(userId, 'deleted', { deleted: true });
+        await chunk(bob, 'unchecked', { checked: false });
+        const onUnchecked = await post('unchecked', userId);
+        await client`
+          INSERT INTO content_reports (reporter_id, target_type, target_id, reason, content_hash, status)
+          VALUES (${userId}, 'user', ${reportedMember}, 'spam', ${randomUUID()}, 'open')`;
+
+        await about(bob, 'like', 'chunk', deleted);
+        await about(bob, 'like', 'topic_post', onUnchecked, { metadata: inThread('unchecked') });
+        await about(blocked, 'like', 'chunk', own);
+        await about(
+          bob,
+          'chunk_edit_request_submitted',
+          'chunk_edit_request',
+          await editRequest(own, bob, { checked: false })
+        );
+        await about(
+          reportedMember,
+          'chunk_edit_request_submitted',
+          'chunk_edit_request',
+          await editRequest(own, reportedMember)
+        );
+        // A like on a comment under an announcement is not a chunk row.
+        await about(bob, 'like', 'topic_post', randomUUID(), {
+          metadata: { topicType: 'announcement', topicKey: 'notice' },
+        });
+        // Control: the same chunk liked by a nameable member is listed.
+        await about(bob, 'like', 'chunk', own, { at: '2026-12-02T00:00:00Z' });
+
+        const page = await listMobileNotifications(userId, 'en', 1, CHUNKS);
+        expect(page.items.map((item) => item.kind)).toEqual(['chunkLike']);
+        expect(await getMobileUnreadNotificationCount(userId, CHUNKS)).toBe(1);
       });
     });
   });
