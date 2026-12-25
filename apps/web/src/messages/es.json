@@ -4521,7 +4521,8 @@
         "everSupported": "{count, plural, one {# miembro ha apoyado} other {# miembros han apoyado}} el sitio al menos una vez, de forma mensual o puntual.",
         "consentRate": "de las respuestas aceptaron",
         "countedSince": "Contado desde el {date}.",
-        "notCounted": "Todavía no se ha contado ninguna respuesta."
+        "notCounted": "Todavía no se ha contado ninguna respuesta.",
+        "started": "iniciados"
       },
       "summaryTable": {
         "title": "Resumen de KPI",
@@ -4606,7 +4607,12 @@
       "lifecycleHelp": "Nuevos: se registraron en el periodo. Retenidos: también activos en el periodo anterior. Recuperados: activos ahora, pero no en el periodo anterior, incluidos los miembros cuya primera actividad es esta. Perdidos: activos en el periodo anterior, pero no en este.",
       "lifecycleUnavailable": "Requiere un periodo anterior que esté dentro de los días registrados.",
       "topMembersTitle": "Miembros más activos",
-      "topMembersViewAll": "Todos los miembros activos"
+      "topMembersViewAll": "Todos los miembros activos",
+      "challenges": "Desafíos",
+      "finishedCard": "{share} terminados",
+      "challengesNote": "Cuenta los intentos iniciados, no los miembros. Los iniciados en los últimos 10 minutos no se incluyen porque todavía pueden terminarse.",
+      "challengesByPlatform": "Desafíos iniciados por plataforma",
+      "challengeOutcomes": "Desafíos terminados y registrados"
     },
     "usersTable": {
       "email": "Correo",
@@ -4886,12 +4892,6 @@
     },
     "challengePlatformStats": {
       "navLabel": "Challenge Platforms",
-      "title": "Challenge Platforms",
-      "description": "Challenge attempts by the platform they were started on. Counts attempts, not members; attempts started in the last 10 minutes are left out because they can still be finished.",
-      "period": "Period",
-      "periodAll": "All time",
-      "period30d": "Last 30 days",
-      "period7d": "Last 7 days",
       "platformWeb": "Web",
       "platformIos": "iOS app",
       "platformAndroid": "Android app",

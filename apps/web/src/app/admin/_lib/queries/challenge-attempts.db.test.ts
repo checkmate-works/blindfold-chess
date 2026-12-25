@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
-import { getChallengePlatformStats } from './platform-stats';
+import { getChallengeAttemptDays, getChallengePlatformTotals } from './challenge-attempts';
 
 // Runs only through `pnpm --filter web test:db`, against a copy of
 // `challenge_attempts` in a schema of its own, through a real Drizzle client.
@@ -17,7 +17,7 @@ vi.mock('@/lib/db', async () => ({
   },
 }));
 
-const schemaName = `challenge_platform_stats_test_${randomUUID().replaceAll('-', '')}`;
+const schemaName = `challenge_attempts_test_${randomUUID().replaceAll('-', '')}`;
 const client = postgres(LOCAL_DATABASE_URL, {
   max: 5,
   connection: { search_path: schemaName },
@@ -81,7 +81,7 @@ describe('challenge platform statistics in PostgreSQL', () => {
     await insertAttempt({ platform: 'app_unknown', outcome: 'recorded' });
     await insertAttempt();
 
-    expect(await getChallengePlatformStats('all', NOW)).toEqual([
+    expect(await getChallengePlatformTotals(NOW)).toEqual([
       { platform: 'web', started: 3, finished: 2, recorded: 1 },
       { platform: 'ios', started: 1, finished: 1, recorded: 0 },
       { platform: 'android', started: 0, finished: 0, recorded: 0 },
@@ -94,19 +94,23 @@ describe('challenge platform statistics in PostgreSQL', () => {
     await insertAttempt({ platform: 'web', startedAt: minutesAgo(9) });
     await insertAttempt({ platform: 'web', startedAt: minutesAgo(11) });
 
-    const web = (await getChallengePlatformStats('all', NOW)).find((r) => r.platform === 'web');
+    const web = (await getChallengePlatformTotals(NOW)).find((r) => r.platform === 'web');
     expect(web?.started).toBe(1);
   });
 
-  it('narrows to attempts started within the period', async () => {
-    await insertAttempt({ platform: 'android', startedAt: daysAgo(3) });
-    await insertAttempt({ platform: 'android', startedAt: daysAgo(20) });
-    await insertAttempt({ platform: 'android', startedAt: daysAgo(40) });
+  it('counts per UTC day, both ends of the range included', async () => {
+    const start = new Date('2027-01-10T00:00:00Z');
+    const end = new Date('2027-01-11T23:59:59.999Z');
+    await insertAttempt({ platform: 'ios', startedAt: new Date('2027-01-09T23:59:59Z') });
+    await insertAttempt({ platform: 'ios', startedAt: start, outcome: 'recorded' });
+    await insertAttempt({ platform: 'ios', startedAt: new Date('2027-01-10T23:59:59Z') });
+    await insertAttempt({ platform: 'web', startedAt: new Date('2027-01-11T23:59:59Z') });
+    await insertAttempt({ platform: 'web', startedAt: new Date('2027-01-12T00:00:00Z') });
 
-    const started = async (period: 'all' | '30d' | '7d') =>
-      (await getChallengePlatformStats(period, NOW)).find((r) => r.platform === 'android')?.started;
-    expect(await started('7d')).toBe(1);
-    expect(await started('30d')).toBe(2);
-    expect(await started('all')).toBe(3);
+    const days = await getChallengeAttemptDays(start, end, NOW);
+    expect(days.sort((a, b) => a.date.localeCompare(b.date))).toEqual([
+      { platform: 'ios', date: '2027-01-10', started: 2, finished: 1, recorded: 1 },
+      { platform: 'web', date: '2027-01-11', started: 1, finished: 0, recorded: 0 },
+    ]);
   });
 });

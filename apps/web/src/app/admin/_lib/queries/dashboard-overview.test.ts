@@ -135,6 +135,33 @@ describe('getDashboardOverview likes, posters and supporters', () => {
     expect(metrics.newSupporters).toMatchObject({ total: 2, previousTotal: 1 });
   });
 
+  it('counts challenges started by platform, and the outcomes of the period alone', async () => {
+    const { challengeAttempts } = await import('@/lib/db');
+    rowsByTable.set(challengeAttempts, [
+      { platform: 'web', date: '2026-12-04', started: 4, finished: 2, recorded: 1 },
+      { platform: 'web', date: '2026-12-06', started: 1, finished: 1, recorded: 1 },
+      { platform: 'ios', date: '2026-12-02', started: 3, finished: 3, recorded: 3 },
+    ]);
+
+    const { breakdowns, challengePlatforms, metrics } = await getDashboardOverview(
+      period,
+      previous
+    );
+
+    expect(metrics.challenges).toMatchObject({ total: 5, previousTotal: 3 });
+    expect(breakdowns.challengePlatform).toEqual([
+      { bucket: 'web', total: 5, previousTotal: 0 },
+      { bucket: 'ios', total: 0, previousTotal: 3 },
+      { bucket: 'android', total: 0, previousTotal: 0 },
+      { bucket: 'app_unknown', total: 0, previousTotal: 0 },
+      { bucket: 'untracked', total: 0, previousTotal: 0 },
+    ]);
+    expect(challengePlatforms.slice(0, 2)).toEqual([
+      { platform: 'web', started: 5, finished: 3, recorded: 2 },
+      { platform: 'ios', started: 0, finished: 0, recorded: 0 },
+    ]);
+  });
+
   it('totals the cookie banner answers by decision', async () => {
     const { consentAnswerCounts } = await import('@/lib/db');
     rowsByTable.set(consentAnswerCounts, [

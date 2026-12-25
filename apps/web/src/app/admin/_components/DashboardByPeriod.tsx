@@ -4,6 +4,7 @@ import { type PeriodRange, bucketShare, formatRatio, formatShare } from '../_lib
 import {
   LIKE_TARGET_PAGES,
   UGC_SOURCE_PAGES,
+  buildChallengePlatformNames,
   buildKpiNames,
   signupProgressHref,
 } from '../_lib/kpi-names';
@@ -12,11 +13,13 @@ import {
   type DashboardMetricKey,
   getActiveMembers,
   getDashboardOverview,
+  sumAttempts,
 } from '../_lib/queries';
 import { buildProviderNames } from '../users/_lib/provider-filter';
 import { buildPlatformNames } from '../users/_lib/signup-platform-label';
 import { ActiveMembersByLocation } from './ActiveMembersByLocation';
 import { ActiveMembersEngagement } from './ActiveMembersEngagement';
+import { ChallengePlatformTable } from './ChallengePlatformTable';
 import type { KpiBreakdownRow } from './KpiBreakdownList';
 import { type KpiCategory, type KpiMetric, KpiOverview } from './KpiOverview';
 
@@ -72,7 +75,9 @@ export async function DashboardByPeriod({
   );
   const visitorLikes = bucketShare(breakdowns.liker, 'visitor');
   const { ugcPosts } = overview.metrics;
-  const { activePosters } = overview;
+  const { activePosters, challengePlatforms } = overview;
+  const challengeCounts = sumAttempts(challengePlatforms);
+  const challengeFinishRate = formatShare(challengeCounts.finished, challengeCounts.started);
 
   const users = { href: '/admin/users', label: t('users') };
   const supporters = { href: '/admin/supporters', label: t('supportersTable.title') };
@@ -81,7 +86,10 @@ export async function DashboardByPeriod({
 
   const details: Record<
     DashboardMetricKey,
-    Pick<KpiMetric, 'breakdowns' | 'links' | 'cardNote' | 'chartNote' | 'rate' | 'averageSuffix'>
+    Pick<
+      KpiMetric,
+      'breakdowns' | 'detail' | 'links' | 'cardNote' | 'chartNote' | 'rate' | 'averageSuffix'
+    >
   > = {
     newUsers: {
       links: [users, userStats],
@@ -182,6 +190,36 @@ export async function DashboardByPeriod({
         },
       ],
     },
+    challenges: {
+      cardNote:
+        challengeFinishRate === null
+          ? undefined
+          : t('dashboardKpi.finishedCard', { share: challengeFinishRate }),
+      chartNote: t('dashboardKpi.challengesNote'),
+      links: [{ href: '/admin/challenge-results', label: t('challengeResults.navLabel') }],
+      breakdowns: [
+        {
+          key: 'challenge-platform',
+          title: t('dashboardKpi.challengesByPlatform'),
+          rows: toRows(
+            breakdowns.challengePlatform,
+            buildChallengePlatformNames(t),
+            () => undefined
+          ),
+        },
+      ],
+      detail: (
+        <section
+          aria-labelledby="challenge-outcomes"
+          className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5"
+        >
+          <h2 id="challenge-outcomes" className="mb-4 text-base font-semibold">
+            {t('dashboardKpi.challengeOutcomes')}
+          </h2>
+          <ChallengePlatformTable rows={challengePlatforms} />
+        </section>
+      ),
+    },
     consentAnswers: {
       rate: bucketShare(breakdowns.consentDecision, 'granted'),
       averageSuffix: t('dashboardKpi.averageAnswers'),
@@ -235,7 +273,7 @@ export async function DashboardByPeriod({
         </>
       ),
       // What active members do, so under them rather than beside them.
-      children: [metricOf('ugcPosts'), metricOf('likes')],
+      children: [metricOf('ugcPosts'), metricOf('likes'), metricOf('challenges')],
     },
     metricOf('newUsers'),
     metricOf('newSupporters'),

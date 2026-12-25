@@ -4,7 +4,7 @@
  * @description
  * What the admin panel opens on, and the daily check on whether the service
  * is growing. A switch on top chooses between two views of the same four
- * categories: active members (with UGC posts and likes under them), users,
+ * categories: active members (with UGC posts, likes and challenges under them), users,
  * supporters and the cookie banner's consent rate.
  *
  * - By Period, which it opens on: each figure for the selected period with its
@@ -24,8 +24,8 @@
  * @flow
  * 1. Pick a period; every figure of the period view follows it.
  * 2. Select a KPI card: the chart, the breakdown and the links below it switch
- *    to that KPI. Active members also open a row of tabs, for UGC posts and
- *    likes.
+ *    to that KPI. Active members also open a row of tabs, for UGC posts,
+ *    likes and challenges started.
  * 3. A link beside the chart's title, or a breakdown row's name, opens the
  *    admin page where what is counted is managed. For new users the row opens
  *    the user list filtered to that row.

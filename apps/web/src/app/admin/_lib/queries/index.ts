@@ -13,6 +13,7 @@ export {
   type LikerKind,
   type BucketTotals,
 } from './dashboard-overview';
+export { sumAttempts, type ChallengePlatformCounts } from './challenge-attempts';
 export { getDashboardSummary, type DashboardSummary } from './dashboard-summary';
 export {
   getActiveMemberEngagement,

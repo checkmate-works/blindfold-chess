@@ -73,10 +73,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { links: [{ href: '/admin', label: t('dashboard') }] },
     {
       heading: 'KPI',
-      links: [
-        { href: '/admin/users/stats', label: t('userStats') },
-        { href: '/admin/challenge-results/stats', label: t('challengePlatformStats.navLabel') },
-      ],
+      links: [{ href: '/admin/users/stats', label: t('userStats') }],
     },
     {
       heading: 'Moderation',

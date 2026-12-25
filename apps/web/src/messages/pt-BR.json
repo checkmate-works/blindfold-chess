@@ -4549,7 +4549,8 @@
         "everSupported": "{count, plural, one {# membro já apoiou} other {# membros já apoiaram}} o site pelo menos uma vez, mensalmente ou uma única vez.",
         "consentRate": "das respostas concordaram",
         "countedSince": "Contado desde {date}.",
-        "notCounted": "Nenhuma resposta contada ainda."
+        "notCounted": "Nenhuma resposta contada ainda.",
+        "started": "iniciados"
       },
       "summaryTable": {
         "title": "Resumo de KPI",
@@ -4634,7 +4635,12 @@
       "lifecycleHelp": "Novos: cadastraram-se no período. Retidos: também ativos no período anterior. Recuperados: ativos agora, mas não no período anterior, incluindo membros cuja primeira atividade é esta. Perdidos: ativos no período anterior, mas não neste.",
       "lifecycleUnavailable": "Requer um período anterior que esteja dentro dos dias registrados.",
       "topMembersTitle": "Membros mais ativos",
-      "topMembersViewAll": "Todos os membros ativos"
+      "topMembersViewAll": "Todos os membros ativos",
+      "challenges": "Desafios",
+      "finishedCard": "{share} concluídos",
+      "challengesNote": "Conta as tentativas iniciadas, não os membros. As iniciadas nos últimos 10 minutos ficam de fora porque ainda podem ser concluídas.",
+      "challengesByPlatform": "Desafios iniciados por plataforma",
+      "challengeOutcomes": "Desafios concluídos e registrados"
     },
     "usersTable": {
       "email": "E-mail",
@@ -4914,12 +4920,6 @@
     },
     "challengePlatformStats": {
       "navLabel": "Challenge Platforms",
-      "title": "Challenge Platforms",
-      "description": "Challenge attempts by the platform they were started on. Counts attempts, not members; attempts started in the last 10 minutes are left out because they can still be finished.",
-      "period": "Period",
-      "periodAll": "All time",
-      "period30d": "Last 30 days",
-      "period7d": "Last 7 days",
       "platformWeb": "Web",
       "platformIos": "iOS app",
       "platformAndroid": "Android app",

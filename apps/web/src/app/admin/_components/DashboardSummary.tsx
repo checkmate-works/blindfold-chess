@@ -12,9 +12,10 @@ import {
   buildKpiNames,
   signupProgressHref,
 } from '../_lib/kpi-names';
-import { getDashboardSummary } from '../_lib/queries';
+import { getDashboardSummary, sumAttempts } from '../_lib/queries';
 import { buildProviderNames } from '../users/_lib/provider-filter';
 import { buildPlatformNames } from '../users/_lib/signup-platform-label';
+import { ChallengePlatformTable } from './ChallengePlatformTable';
 import { RankedCountList } from './RankedCountList';
 
 type Row = Parameters<typeof RankedCountList>[0]['rows'][number];
@@ -40,7 +41,7 @@ function largestFirst(rows: readonly Row[]): Row[] {
 /**
  * The dashboard's summary view: the totals up to now, each with what it is
  * made of. One panel per category of the period view, in the same order, with
- * UGC posts and likes under active members as they are there.
+ * UGC posts, likes and challenges under active members as they are there.
  */
 export async function DashboardSummary() {
   // "Active" needs a range to mean anything. These are the days the period
@@ -50,7 +51,7 @@ export async function DashboardSummary() {
     getTranslations({ locale: 'en', namespace: 'Admin' }),
     getDashboardSummary(recent),
   ]);
-  const { ugcPosts, likes } = activeMembers;
+  const { ugcPosts, likes, challenges } = activeMembers;
   const names = buildKpiNames(t);
 
   const agreed = consent.byDecision.find(({ bucket }) => bucket === 'granted')?.count ?? 0;
@@ -94,6 +95,16 @@ export async function DashboardSummary() {
                   )}
                 />
               )}
+            </div>
+          </div>
+          <div className="min-w-0 border-t border-border pt-5 lg:col-span-3">
+            <h3 className="mb-2 text-sm font-semibold">{t('dashboardKpi.challenges')}</h3>
+            <Figure
+              value={sumAttempts(challenges).started.toLocaleString('en')}
+              caption={t('dashboardKpi.summaryView.started')}
+            />
+            <div className="mt-5">
+              <ChallengePlatformTable rows={challenges} />
             </div>
           </div>
         </div>

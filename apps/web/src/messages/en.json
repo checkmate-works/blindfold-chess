@@ -4521,7 +4521,8 @@
         "everSupported": "{count, plural, one {# member has} other {# members have}} supported the site at least once, monthly or one-time.",
         "consentRate": "of answers agreed",
         "countedSince": "Counted since {date}.",
-        "notCounted": "No answers counted yet."
+        "notCounted": "No answers counted yet.",
+        "started": "started"
       },
       "summaryTable": {
         "title": "KPI Summary",
@@ -4606,7 +4607,12 @@
       "lifecycleHelp": "New: signed up in the period. Retained: also active in the previous period. Returned: active now but not in the previous period, including members whose first activity this is. Churned: active in the previous period, not in this one.",
       "lifecycleUnavailable": "Needs a previous period that lies within the recorded days.",
       "topMembersTitle": "Most active members",
-      "topMembersViewAll": "All active members"
+      "topMembersViewAll": "All active members",
+      "challenges": "Challenges",
+      "finishedCard": "{share} finished",
+      "challengesNote": "Counts attempts started, not members. Attempts started in the last 10 minutes are left out because they can still be finished.",
+      "challengesByPlatform": "Challenges Started by Platform",
+      "challengeOutcomes": "Challenges Finished and Recorded"
     },
     "usersTable": {
       "email": "Email",
@@ -4886,12 +4892,6 @@
     },
     "challengePlatformStats": {
       "navLabel": "Challenge Platforms",
-      "title": "Challenge Platforms",
-      "description": "Challenge attempts by the platform they were started on. Counts attempts, not members; attempts started in the last 10 minutes are left out because they can still be finished.",
-      "period": "Period",
-      "periodAll": "All time",
-      "period30d": "Last 30 days",
-      "period7d": "Last 7 days",
       "platformWeb": "Web",
       "platformIos": "iOS app",
       "platformAndroid": "Android app",
