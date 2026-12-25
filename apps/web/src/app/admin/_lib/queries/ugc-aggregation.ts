@@ -156,7 +156,7 @@ export const UGC_SOURCES: readonly UgcSource[] = [
 /**
  * The soft-delete half of {@link liveInPeriodConditions}: the source's own
  * `deleted_at` and its parent's when one is joined. On its own it selects every
- * live row, which is what the all-time total counts.
+ * live row, which is what the dashboard's summary counts.
  */
 export function liveConditions(source: Pick<UgcSource, 'deletedAtColumn' | 'parentJoin'>): SQL[] {
   const { deletedAtColumn, parentJoin } = source;

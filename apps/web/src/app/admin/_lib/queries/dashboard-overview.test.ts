@@ -76,7 +76,7 @@ describe('getDashboardOverview signup breakdowns', () => {
   });
 });
 
-describe('getDashboardOverview likes and posters', () => {
+describe('getDashboardOverview likes, posters and supporters', () => {
   beforeEach(() => {
     rowsByTable.clear();
     listAllAuthUsers.mockResolvedValue([]);
@@ -121,5 +121,19 @@ describe('getDashboardOverview likes and posters', () => {
       total: 2,
       previousTotal: 1,
     });
+  });
+
+  it('counts first-time supporters by period, apart from who supports now', async () => {
+    const { profiles, subscriptions } = await import('@/lib/db');
+    rowsByTable.set(profiles, [
+      { date: '2026-12-05', count: 2 },
+      { date: '2026-12-01', count: 1 },
+    ]);
+    rowsByTable.set(subscriptions, [{ total: 7 }]);
+
+    const { metrics, summary } = await getDashboardOverview(period, previous);
+
+    expect(metrics.newSupporters).toMatchObject({ total: 2, previousTotal: 1 });
+    expect(summary.activeSupporters).toBe(7);
   });
 });

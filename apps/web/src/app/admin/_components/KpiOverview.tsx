@@ -44,6 +44,8 @@ export type KpiMetric = {
   series: MetricSeries;
   /** One more figure on the card, e.g. "34.5% from visitors". */
   cardNote?: string;
+  /** What the chart counts, where its title does not say; shown below it. */
+  chartNote?: string;
   /** What the metric's figure is made of, drawn below its chart. */
   breakdowns: KpiBreakdown[];
   /** A section of the metric's own, for what a breakdown's rows cannot show. */
@@ -291,6 +293,9 @@ export function KpiOverview({ metrics, labels }: Props) {
               />
             </LineChart>
           </ResponsiveContainer>
+        )}
+        {selected.chartNote && (
+          <p className="mt-4 text-xs text-muted-foreground">{selected.chartNote}</p>
         )}
       </div>
 

@@ -3,10 +3,11 @@
  *
  * @description
  * What the admin panel opens on, and the daily check on whether the service
- * is growing: one card per KPI (daily active members, new users, UGC posts,
- * likes, active posters) with its change from the previous period of the same
- * length, the selected KPI day by day against that period with what it is made
- * of, and the all-time totals. For active members, who practised or
+ * is growing. The summary on top says where it stands now (members, monthly
+ * supporters, posts). Below it, for the selected period: one card per KPI
+ * (daily active members, new users, UGC posts, likes, new supporters) with its
+ * change from the previous period of the same length, and the selected KPI day
+ * by day against that period with what it is made of. For active members, who practised or
  * contributed while signed in (`getActiveMembers`), that is how engaged they
  * are (stickiness, active days, new against returning, the ten most active)
  * and where they are, on a world map and by continent and country.
@@ -17,7 +18,7 @@
  * The per-kind breakdown is `/admin/kpi/breakdown`.
  *
  * @flow
- * 1. Pick a period; every figure but the all-time totals follows it.
+ * 1. Pick a period; every figure below the summary follows it.
  * 2. Select a KPI card: the chart, the breakdown and the links below it switch
  *    to that KPI.
  * 3. A link beside the chart's title, or a breakdown row's name, opens the
@@ -60,7 +61,12 @@ const searchParamsCache = createSearchParamsCache({
 });
 
 /** Card order, left to right, after active members, which the page opens on. */
-const METRIC_ORDER: readonly DashboardMetricKey[] = ['newUsers', 'ugcPosts', 'likes'];
+const METRIC_ORDER: readonly DashboardMetricKey[] = [
+  'newUsers',
+  'ugcPosts',
+  'likes',
+  'newSupporters',
+];
 
 /**
  * The admin list of each UGC source. Positions have two, one per type, so
@@ -163,12 +169,13 @@ export default async function AdminDashboardPage({
   const { activePosters } = overview;
 
   const users = { href: '/admin/users', label: t('users') };
+  const supporters = { href: '/admin/supporters', label: t('supportersTable.title') };
   const userStats = { href: '/admin/users/stats', label: t('userStats') };
   const activityLog = { href: '/admin/activity-log', label: t('activityLog') };
 
   const details: Record<
     DashboardMetricKey,
-    Pick<KpiMetric, 'breakdowns' | 'links' | 'cardNote'>
+    Pick<KpiMetric, 'breakdowns' | 'links' | 'cardNote' | 'chartNote'>
   > = {
     newUsers: {
       links: [users, userStats],
@@ -265,6 +272,11 @@ export default async function AdminDashboardPage({
         },
       ],
     },
+    newSupporters: {
+      chartNote: t('dashboardKpi.newSupportersNote'),
+      links: [supporters],
+      breakdowns: [],
+    },
   };
 
   const contentMetrics: KpiMetric[] = METRIC_ORDER.map((key) => {
@@ -301,21 +313,57 @@ export default async function AdminDashboardPage({
     ...contentMetrics,
   ];
 
-  const allTime = [
-    { label: t('dashboardKpi.totalUsers'), value: overview.allTime.users, href: '/admin/users' },
-    { label: t('dashboardKpi.totalUgcPosts'), value: overview.allTime.ugcPosts },
+  const summary = [
+    { label: t('dashboardKpi.totalUsers'), value: overview.summary.users, href: '/admin/users' },
     {
       label: t('dashboardKpi.activeSupporters'),
-      value: overview.allTime.activeSupporters,
-      href: '/admin/supporters',
+      value: overview.summary.activeSupporters,
+      href: '/admin/supporters?status=active',
     },
+    { label: t('dashboardKpi.totalUgcPosts'), value: overview.summary.ugcPosts },
   ];
 
   const noComparison = t('dashboardKpi.noComparison');
 
   return (
     <AdminPageLayout breadcrumbs={[{ label: t('dashboard') }]} contentClassName="space-y-6">
-      <div className="rounded-lg border border-border bg-card p-4">
+      <section
+        aria-labelledby="summary-title"
+        className="rounded-lg border border-border bg-card p-4 sm:p-5"
+      >
+        <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="summary-title" className="text-base font-semibold">
+            {t('dashboardKpi.summary')}
+          </h2>
+          <p className="text-xs text-muted-foreground">{t('dashboardKpi.summaryNote')}</p>
+        </div>
+        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
+          {summary.map((item) => (
+            <div key={item.label}>
+              <dt className="text-muted-foreground">
+                {item.href ? (
+                  <Link href={item.href} className="underline underline-offset-4">
+                    {item.label}
+                  </Link>
+                ) : (
+                  item.label
+                )}
+              </dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">
+                {item.value.toLocaleString('en')}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section
+        aria-labelledby="period-title"
+        className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5"
+      >
+        <h2 id="period-title" className="text-base font-semibold">
+          {t('dashboardKpi.byPeriod')}
+        </h2>
         <DateRangePicker
           startDate={startDate}
           endDate={endDate}
@@ -329,10 +377,10 @@ export default async function AdminDashboardPage({
             past90days: t('dashboardKpi.past90days'),
           }}
         />
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('dashboardKpi.comparedWith', { from: previous.startDate, to: previous.endDate })}
         </p>
-      </div>
+      </section>
 
       <KpiOverview
         metrics={metrics}
@@ -345,33 +393,6 @@ export default async function AdminDashboardPage({
           relatedPages: t('dashboardKpi.relatedPages'),
         }}
       />
-
-      <section
-        aria-labelledby="all-time-title"
-        className="rounded-lg border border-border bg-card p-4 sm:p-5"
-      >
-        <h2 id="all-time-title" className="mb-4 text-base font-semibold">
-          {t('dashboardKpi.allTime')}
-        </h2>
-        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
-          {allTime.map((item) => (
-            <div key={item.label}>
-              <dt className="text-muted-foreground">
-                {item.href ? (
-                  <Link href={item.href} className="underline underline-offset-4">
-                    {item.label}
-                  </Link>
-                ) : (
-                  item.label
-                )}
-              </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">
-                {item.value.toLocaleString('en')}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
     </AdminPageLayout>
   );
 }

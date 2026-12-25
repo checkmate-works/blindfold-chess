@@ -37,7 +37,7 @@ import {
   liveInPeriodConditions,
 } from './ugc-aggregation';
 
-export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes';
+export type DashboardMetricKey = 'newUsers' | 'ugcPosts' | 'likes' | 'newSupporters';
 
 /**
  * Who gave a like. A member's like stays a member's after their account is
@@ -89,7 +89,8 @@ export type DashboardOverview = {
      */
     posterSource: BucketTotals<UgcSource['name']>[];
   };
-  allTime: {
+  /** Where the service stands now, whatever the period. */
+  summary: {
     users: number;
     ugcPosts: number;
     activeSupporters: number;
@@ -170,6 +171,23 @@ async function countActiveSupporters(): Promise<number> {
   return row?.total ?? 0;
 }
 
+/**
+ * Members who supported the site for the first time, per UTC day.
+ *
+ * Read from `profiles.supporter_since`, which keeps the date of the first
+ * support, monthly or one-time. `subscriptions` could not answer this: it has
+ * no one-time support, and someone who cancels and comes back has two rows.
+ */
+async function getNewSupportersByDate(start: Date, end: Date): Promise<Map<string, number>> {
+  const dateExpr = sql<string>`DATE(${profiles.supporterSince} AT TIME ZONE 'UTC')`;
+  const rows = await db
+    .select({ date: dateExpr.as('date'), count: count() })
+    .from(profiles)
+    .where(and(gte(profiles.supporterSince, start), lte(profiles.supporterSince, end)))
+    .groupBy(dateExpr);
+  return new Map(rows.map((r) => [r.date, r.count]));
+}
+
 /** Total the per-day counts of several buckets into one count per day. */
 function countsByDate(rows: readonly BucketDay<string>[]): Map<string, number> {
   return sumMaps(rows.map((r) => new Map([[r.date, r.count]])));
@@ -193,7 +211,7 @@ function sumMaps(maps: readonly Map<string, number>[]): Map<string, number> {
  * result cut in two afterwards, so the comparison costs wider range scans
  * rather than a second round of queries; `previous` must therefore end before
  * `period` starts. The Supabase Auth user list is walked once as well: the
- * same list gives both periods' sign-ups and the all-time user count.
+ * same list gives both periods' sign-ups and the summary's user count.
  */
 export async function getDashboardOverview(
   period: PeriodRange,
@@ -204,15 +222,23 @@ export async function getDashboardOverview(
     endDate: period.endDate,
   });
 
-  const [allUsers, postCountsBySource, likeDays, posterDaysBySource, liveRowsBySource, supporters] =
-    await Promise.all([
-      getAllAuthUsers(),
-      Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
-      getLikeDays(start, end),
-      Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
-      Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
-      countActiveSupporters(),
-    ]);
+  const [
+    allUsers,
+    postCountsBySource,
+    likeDays,
+    posterDaysBySource,
+    liveRowsBySource,
+    supporters,
+    newSupporters,
+  ] = await Promise.all([
+    getAllAuthUsers(),
+    Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
+    getLikeDays(start, end),
+    Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
+    Promise.all(UGC_SOURCES.map((source) => countLiveRows(source))),
+    countActiveSupporters(),
+    getNewSupportersByDate(start, end),
+  ]);
 
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
   const previousNewUsers = aggregateByDay(allUsers, (u) => u.created_at, previous);
@@ -259,6 +285,7 @@ export async function getDashboardOverview(
       },
       ugcPosts: seriesFromCounts(sumMaps(postCountsBySource), period, previous),
       likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
+      newSupporters: seriesFromCounts(newSupporters, period, previous),
     },
     activePosters: {
       total: activePosters.total,
@@ -298,7 +325,7 @@ export async function getDashboardOverview(
       liker: bucketTotals(likerDays, period, previous, LIKER_KINDS),
       posterSource: totalsBySource((i) => posterSeries(posterDaysBySource[i], period, previous)),
     },
-    allTime: {
+    summary: {
       users: allUsers.length,
       ugcPosts: liveRowsBySource.reduce((total, n) => total + n, 0),
       activeSupporters: supporters,
