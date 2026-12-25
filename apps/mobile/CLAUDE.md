@@ -308,8 +308,12 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   the server side `apps/web/src/lib/mobile-api/own-articles.ts` and
   `article-draft-blocks.ts`, over the `...ForUser` functions of
   `apps/web/src/lib/articles/member-article-mutations.ts`
-- Notifications, and which kinds reach the app: `app/notifications.tsx`,
-  `features/notifications/notifications-api.ts`; the server side
+- Notifications, and which kinds reach the app: `app/notifications.tsx`
+  (two tabs, what is addressed to the player and the announcements; the
+  announcements alone when signed out),
+  `features/notifications/notifications-api.ts`; the announcements' tab:
+  `features/announcements/AnnouncementListSection.tsx` with the unread dots
+  of `features/notifications/use-unread-announcements.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`
 - A topic's comments (an announcement's, and the replies under a post of a
   square or an opening; the same parts for any other topic): `features/topic-comments/TopicComments.tsx` with
