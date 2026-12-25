@@ -204,6 +204,18 @@ function RootStack({ isDark }: { isDark: boolean }) {
         {/* Named after the article, set by the screen. */}
         <Stack.Screen name="articles/[slug]" options={{ title: "" }} />
         <Stack.Screen
+          name="my-articles/index"
+          options={{ title: t("articles.write.listTitle") }}
+        />
+        <Stack.Screen
+          name="my-articles/new"
+          options={{ title: t("articles.write.newTitle") }}
+        />
+        <Stack.Screen
+          name="my-articles/[id]"
+          options={{ title: t("articles.write.editTitle") }}
+        />
+        <Stack.Screen
           name="notifications"
           options={{ title: t("notifications.title") }}
         />

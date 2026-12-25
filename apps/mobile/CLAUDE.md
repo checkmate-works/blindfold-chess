@@ -106,7 +106,11 @@ end).
   own create path, and edits, deletes and likes them through the web's own
   too (`features/topic-comments/TopicCommentComposerSheet.tsx`); posting
   attachments stays on the web. A published game's comments are written in
-  the app too (`features/shared-games/CommentComposer.tsx`).
+  the app too (`features/shared-games/CommentComposer.tsx`). A member the
+  web lets write articles writes theirs in the app too, as a small Markdown
+  (`features/articles/ArticleEditor.tsx`): text only, since the app has no
+  upload for an article's image, and through the web's own create, save,
+  publish and delete, so what other members see of it does not change.
 - **Never push a root-stack screen from inside a modal.** On iOS it opens
   under the modal, out of sight, and the modal's next close lands on it.
   Close first: `useOpenRootScreen` for parts drawn both on root-stack screens
@@ -254,6 +258,13 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `apps/web/src/lib/mobile-api/articles.ts`, `member-articles.ts` and
   `article-blocks.ts` (its TSDoc says why the editor's document becomes a
   block tree on the server). Not the bundled lessons of `app/learn/`
+- Writing an article (the member's own list, the editor):
+  `app/my-articles/index.tsx`, `features/articles/ArticleEditor.tsx`,
+  `article-markdown.ts` (the Markdown the body is written in, and when an
+  article's body cannot be edited in the app) and `own-articles-api.ts`;
+  the server side `apps/web/src/lib/mobile-api/own-articles.ts` and
+  `article-draft-blocks.ts`, over the `...ForUser` functions of
+  `apps/web/src/lib/articles/member-article-mutations.ts`
 - Notifications, and which kinds reach the app: `app/notifications.tsx`,
   `features/notifications/notifications-api.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`

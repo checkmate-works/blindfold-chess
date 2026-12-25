@@ -1166,7 +1166,7 @@ export type MobileMemberArticleSummary = {
  * `GET /members/[username]/articles?page=`: one page of the member articles
  * a member published, newest first; 404 `notFound` for a member the viewer
  * may not be shown, as on their profile. Drafts are never sent, the
- * viewer's own included: writing stays on the web.
+ * viewer's own included: those are on `GET /my-articles`.
  */
 export type MobileMemberArticlesPage = {
   articles: MobileMemberArticleSummary[];
@@ -1193,4 +1193,80 @@ export type MobileMemberArticle = MobileMemberArticleSummary & {
   author: MobileLeaderboardPlayer | null;
   /** Always `blocks`, holding no image, embed or link. */
   body: Extract<MobileArticleBody, { format: "blocks" }>;
+};
+
+/**
+ * Where a member's own article stands: `removed` is one a moderator took
+ * down, which its author can still open and delete but no longer save or
+ * publish.
+ */
+export type MobileOwnArticleStatus = "draft" | "published" | "removed";
+
+/** One of the member's own articles as a row of their list draws it. */
+export type MobileOwnArticleSummary = {
+  id: string;
+  slug: string;
+  title: string;
+  status: MobileOwnArticleStatus;
+  /** ISO 8601 of the first publication, kept while it is a draft again; `null` when never published. */
+  publishedAt: string | null;
+  /** ISO 8601. */
+  updatedAt: string;
+  /**
+   * Whether the text check has passed the current text. It judges published
+   * articles only; the app shows "In review" for a published one that is
+   * not checked, and nothing for a draft.
+   */
+  checked: boolean;
+};
+
+/**
+ * `GET /my-articles`: every member article the caller wrote, in any status,
+ * most recently changed first. For a registered member who is not suspended
+ * (401, 403 `banned`, 403 `profileRequired` otherwise).
+ *
+ * `canWrite` says whether the member may create, save and publish (the web's
+ * allow-list for writing member articles); one who may not still gets their
+ * list, and can unpublish and delete.
+ */
+export type MobileOwnArticles = {
+  canWrite: boolean;
+  articles: MobileOwnArticleSummary[];
+};
+
+/**
+ * `GET /my-articles/[id]`: one of the caller's own articles for the app's
+ * editor; 404 `notFound` for any other id.
+ *
+ * `blocks` is the whole body, link targets included, since it is the
+ * author's own. It is `null` when the body holds something the app's editor
+ * cannot write back (an image, an embed, a code block's language): the app
+ * then offers no editor for the body, so that saving cannot lose it.
+ */
+export type MobileOwnArticle = MobileOwnArticleSummary & {
+  blocks: MobileArticleBlock[] | null;
+};
+
+/**
+ * The body of `POST /my-articles` (201 `{ id }`, a new draft; `locale` is
+ * the language the article is written in, fixed from then on) and of
+ * `PATCH /my-articles/[id]` (`{ success: true }`; `locale` is ignored).
+ *
+ * `blocks` may hold headings of level 2 and 3, paragraphs, lists, quotes,
+ * rules and code, and in their text bold, italic, strike, code and links.
+ * Refusals: 400 `invalidInput` (not this shape), 422 `invalidTitle` (empty
+ * or over 120 characters), 422 `invalidContent` (a block the editor cannot
+ * write, an unsafe link, too long or too deep), 403 `notAvailable` (the
+ * member may not write articles), 403 `termsAcceptanceRequired`, 404
+ * `notFound`, 409 `removedByModeration`, 429 `rateLimited`.
+ *
+ * `POST /my-articles/[id]/publication` publishes the saved version (`{
+ * slug }`; 422 `invalidContent` for an empty body) and `DELETE` on it takes
+ * the article back to a draft; `DELETE /my-articles/[id]` deletes it for
+ * good. Each answers with the refusals above that apply.
+ */
+export type MobileOwnArticleRequest = {
+  title: string;
+  blocks: MobileArticleBlock[];
+  locale?: string;
 };
