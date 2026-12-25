@@ -1,3 +1,4 @@
+import { createListeners } from "../../lib/listeners";
 import {
   blockPlayer,
   unblockPlayer,
@@ -28,6 +29,26 @@ export type BlockCallbacks = {
   readonly onBlocked: (userId: string) => void;
   readonly onUnblocked: (userId: string) => void;
 };
+
+const blockUndone = createListeners();
+
+/**
+ * Calls `listener` each time the Undo of a block has landed, whichever screen
+ * the block was made on. Returns the function that stops it.
+ *
+ * For a screen that lists members' content and stays mounted under the pages
+ * it opens. A page may close, or be left, once its member is blocked, and the
+ * notice with the Undo then comes up on the screen underneath. The Undo still
+ * runs the {@link BlockCallbacks} of the page that made the block, but that
+ * page is gone and they change nothing on screen. The screen underneath was
+ * read again without the member when it came back, so this is the only word it
+ * gets that their items may be shown again.
+ *
+ * Not called when the unblock failed: the block still stands then.
+ */
+export function subscribeBlockUndone(listener: () => void): () => void {
+  return blockUndone.subscribe(listener);
+}
 
 /**
  * Blocks at once, with no question asked, and posts "Blocked <name>." with
@@ -83,7 +104,11 @@ export async function unblockWithUndo(
   return true;
 }
 
-/** An Undo's own call: says nothing when it lands, only when it fails. */
+/**
+ * An Undo's own call: says nothing to the player when it lands, only when it
+ * fails. The screens listening through {@link subscribeBlockUndone} hear of
+ * it after the callbacks have run.
+ */
 async function unblockSilently(
   player: ModeratedPlayer,
   callbacks: BlockCallbacks,
@@ -97,6 +122,7 @@ async function unblockSilently(
     return;
   }
   callbacks.onUnblocked(player.userId);
+  blockUndone.notify();
 }
 
 async function blockSilently(

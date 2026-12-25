@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { appendUnlisted } from "../../lib/append-unlisted";
+import { subscribeBlockUndone } from "../moderation/block-actions";
 import { subscribeSharedGamesChanged } from "../shared-games/use-shared-games";
 import type { TopicPostsController } from "../topics/TopicPostsList";
 import { fetchFeedPage, type FeedItem } from "./feed-api";
@@ -123,11 +124,14 @@ function withLike(item: FeedItem, liked: boolean, likeCount: number): FeedItem {
  * not cut it back to the first page. A refresh that fails keeps what is
  * shown.
  *
- * It also listens for a change among the published games
- * (`notifySharedGamesChanged`). A block made on a game's page closes it onto
- * home, and home's snackbar then carries the block's Undo: by then home has
- * the focus and has been read without the member, and the page that would
- * reload is gone, so this signal is all that brings their items back.
+ * It also listens for the Undo of a block (`subscribeBlockUndone`). A member
+ * may be blocked on any page home opens (a post's, a chunk's, a game's), and
+ * the notice with the Undo then comes up on home once that page is left: by
+ * then home has the focus and has been read without the member, and the page
+ * is gone, so this signal is all that brings their items back. A change among
+ * the published games (`subscribeSharedGamesChanged`) is listened for as well,
+ * as the timeline shows those games. A game's page sends both for one Undo;
+ * the timeline is then read twice, and only the later reading is drawn.
  *
  * `blocks` is the screen's own list of members just blocked, whose items the
  * rows leave out until the server does. Once a refresh begun after a block
@@ -224,7 +228,13 @@ export function useFeed(
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeSharedGamesChanged(() => void reload());
+    const readAgain = () => void reload();
+    const stopGames = subscribeSharedGamesChanged(readAgain);
+    const stopBlocks = subscribeBlockUndone(readAgain);
+    return () => {
+      stopGames();
+      stopBlocks();
+    };
   }, [enabled, reload]);
 
   const loadMore = useCallback(() => {
