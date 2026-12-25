@@ -249,7 +249,7 @@ export function KpiOverview({ categories, labels }: Props) {
           <div
             role="group"
             aria-label={openCategory.label}
-            className="grid grid-cols-3 border-b border-border sm:flex sm:px-5"
+            className="grid grid-cols-2 border-b border-border sm:grid-cols-4 sm:px-5 lg:flex"
           >
             {[openCategory, ...children].map((metric) => {
               const isSelected = metric.key === selected.key;
@@ -259,7 +259,7 @@ export function KpiOverview({ categories, labels }: Props) {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedKey(metric.key)}
-                  className={`-mb-px flex min-w-0 flex-col gap-1 border-b-2 px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:min-w-44 sm:px-4 ${
+                  className={`-mb-px flex min-w-0 flex-col gap-1 border-b-2 px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4 lg:min-w-44 ${
                     isSelected
                       ? 'border-[var(--color-chart-1)]'
                       : 'border-transparent hover:bg-secondary'

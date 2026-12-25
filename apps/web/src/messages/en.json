@@ -4521,7 +4521,8 @@
         "everSupported": "{count, plural, one {# member has} other {# members have}} supported the site at least once, monthly or one-time.",
         "consentRate": "of answers agreed",
         "countedSince": "Counted since {date}.",
-        "notCounted": "No answers counted yet."
+        "notCounted": "No answers counted yet.",
+        "started": "started"
       },
       "summaryTable": {
         "title": "KPI Summary",
@@ -4606,7 +4607,12 @@
       "lifecycleHelp": "New: signed up in the period. Retained: also active in the previous period. Returned: active now but not in the previous period, including members whose first activity this is. Churned: active in the previous period, not in this one.",
       "lifecycleUnavailable": "Needs a previous period that lies within the recorded days.",
       "topMembersTitle": "Most active members",
-      "topMembersViewAll": "All active members"
+      "topMembersViewAll": "All active members",
+      "challenges": "Challenges",
+      "finishedCard": "{share} finished",
+      "challengesNote": "Counts attempts started, not members. Attempts started in the last 10 minutes are left out because they can still be finished.",
+      "challengesByPlatform": "Challenges Started by Platform",
+      "challengeOutcomes": "Challenges Finished and Recorded"
     },
     "usersTable": {
       "email": "Email",
@@ -4715,18 +4721,14 @@
       "usersByRank": "Users by Rank",
       "usersByLevel": "Users by Level",
       "usersByLevelHelp": "Level is earned only by completing practice and AI games, so this is a usage distribution. Lv0 users have saved a result but not yet reached 100 Exp; the no-Exp bucket has never saved one.",
-      "usersBySignupMethod": "Users by Signup Method",
       "noData": "No data available",
       "chartTabs": "Charts",
       "tabs": {
-        "country": "Country",
         "rank": "Rank",
         "level": "Level",
-        "streak": "Streak",
-        "signupMethod": "Signup Method"
+        "streak": "Streak"
       },
       "users": "users",
-      "unknownCountry": "Unknown",
       "rankNames": {
         "mukyu": "Unranked",
         "5kyu": "5th Kyu",
@@ -4762,7 +4764,12 @@
         "7-13": "7–13 days",
         "14-29": "14–29 days",
         "30plus": "30+ days"
-      }
+      },
+      "population": "Members who completed registration; banned and deleted accounts are not counted.",
+      "countrySource": "The country is the one on the member's profile.",
+      "mapLabel": "World map of members by country; the lists below give the numbers",
+      "withoutCountry": "{count, plural, one {# member has} other {# members have}} not set a country ({share}).",
+      "countryShareNote": "The shares above are of the members who have."
     },
     "filters": {
       "clearAll": "Clear all",
@@ -4886,12 +4893,6 @@
     },
     "challengePlatformStats": {
       "navLabel": "Challenge Platforms",
-      "title": "Challenge Platforms",
-      "description": "Challenge attempts by the platform they were started on. Counts attempts, not members; attempts started in the last 10 minutes are left out because they can still be finished.",
-      "period": "Period",
-      "periodAll": "All time",
-      "period30d": "Last 30 days",
-      "period7d": "Last 7 days",
       "platformWeb": "Web",
       "platformIos": "iOS app",
       "platformAndroid": "Android app",

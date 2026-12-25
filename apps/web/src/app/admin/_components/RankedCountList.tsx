@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { formatShare } from '../_lib/kpi-math';
+
 type Row = {
   key: string;
   label: string;
@@ -10,9 +12,10 @@ type Row = {
 
 /**
  * Counts as rows of label, bar and number, in the order given. Bars are
- * scaled to the largest row, so they compare the rows with each other.
+ * scaled to the largest row, so they compare the rows with each other;
+ * `shareOf`, where given, is the total each row's share is written of.
  */
-export function RankedCountList({ rows }: { rows: Row[] }) {
+export function RankedCountList({ rows, shareOf }: { rows: Row[]; shareOf?: number }) {
   const max = Math.max(...rows.map((r) => r.count), 1);
 
   return (
@@ -20,7 +23,11 @@ export function RankedCountList({ rows }: { rows: Row[] }) {
       {rows.map((row) => (
         <li
           key={row.key}
-          className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3rem] items-center gap-3 text-sm"
+          className={`grid items-center gap-3 text-sm ${
+            shareOf === undefined
+              ? 'grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3rem]'
+              : 'grid-cols-[minmax(0,9rem)_minmax(0,1fr)_3rem_3.5rem]'
+          }`}
         >
           {row.href ? (
             <Link
@@ -47,6 +54,11 @@ export function RankedCountList({ rows }: { rows: Row[] }) {
           <span className="text-right font-medium tabular-nums">
             {row.count.toLocaleString('en')}
           </span>
+          {shareOf !== undefined && (
+            <span className="text-right tabular-nums text-muted-foreground">
+              {formatShare(row.count, shareOf) ?? '—'}
+            </span>
+          )}
         </li>
       ))}
     </ul>

@@ -30,8 +30,8 @@
  * badges already earned. A removed row stays listed under `status=removed`,
  * with the reason on its status cell.
  *
- * How many challenges are started on each platform is the sibling page
- * `/admin/challenge-results/stats`, linked from the header.
+ * How many challenges are started on each platform is on the dashboard
+ * (`/admin?kpi=challenges`), linked from the header.
  *
  * Known trade-off, not measured: no index serves `sort=score` or `sort=pace`
  * across all rows, nor the pace bound.
@@ -158,7 +158,7 @@ export default async function AdminChallengeResultsPage({
       breadcrumbs={[{ label: t('challengeResults.title') }]}
       actions={
         <Link
-          href="/admin/challenge-results/stats"
+          href="/admin?kpi=challenges"
           className="inline-flex items-center rounded border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           {t('challengePlatformStats.navLabel')}

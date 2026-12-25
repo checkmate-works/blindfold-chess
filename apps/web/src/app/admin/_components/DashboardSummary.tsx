@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -12,9 +12,12 @@ import {
   buildKpiNames,
   signupProgressHref,
 } from '../_lib/kpi-names';
-import { getDashboardSummary } from '../_lib/queries';
+import { getDashboardSummary, sumAttempts } from '../_lib/queries';
+import { UserStatsCharts } from '../users/_components/UserStatsCharts';
 import { buildProviderNames } from '../users/_lib/provider-filter';
 import { buildPlatformNames } from '../users/_lib/signup-platform-label';
+import type { StatsChartId } from '../users/_lib/stats-charts';
+import { ChallengePlatformTable } from './ChallengePlatformTable';
 import { RankedCountList } from './RankedCountList';
 
 type Row = Parameters<typeof RankedCountList>[0]['rows'][number];
@@ -40,9 +43,12 @@ function largestFirst(rows: readonly Row[]): Row[] {
 /**
  * The dashboard's summary view: the totals up to now, each with what it is
  * made of. One panel per category of the period view, in the same order, with
- * UGC posts and likes under active members as they are there.
+ * UGC posts, likes and challenges under active members as they are there.
+ * Under users are also the members by country and `chart`, one more
+ * distribution of them, which the period view has no counterpart of: the
+ * country on a profile, rank, level and streak are known as they are now, not as they were on a day.
  */
-export async function DashboardSummary() {
+export async function DashboardSummary({ chart }: { chart: StatsChartId }) {
   // "Active" needs a range to mean anything. These are the days the period
   // view opens on, so the two views agree.
   const recent = { startDate: daysAgo(28), endDate: today() };
@@ -50,7 +56,7 @@ export async function DashboardSummary() {
     getTranslations({ locale: 'en', namespace: 'Admin' }),
     getDashboardSummary(recent),
   ]);
-  const { ugcPosts, likes } = activeMembers;
+  const { ugcPosts, likes, challenges } = activeMembers;
   const names = buildKpiNames(t);
 
   const agreed = consent.byDecision.find(({ bucket }) => bucket === 'granted')?.count ?? 0;
@@ -96,6 +102,16 @@ export async function DashboardSummary() {
               )}
             </div>
           </div>
+          <div className="min-w-0 border-t border-border pt-5 lg:col-span-3">
+            <h3 className="mb-2 text-sm font-semibold">{t('dashboardKpi.challenges')}</h3>
+            <Figure
+              value={sumAttempts(challenges).started.toLocaleString('en')}
+              caption={t('dashboardKpi.summaryView.started')}
+            />
+            <div className="mt-5">
+              <ChallengePlatformTable rows={challenges} />
+            </div>
+          </div>
         </div>
       </Category>
 
@@ -123,6 +139,12 @@ export async function DashboardSummary() {
               (method) => `/admin/users?provider=${method}`
             )}
           />
+        </div>
+        <div className="mt-6 border-t border-border pt-5">
+          {/* Its own queries walk every account again, so the totals do not wait for them. */}
+          <Suspense fallback={<div className="h-[60rem]" />}>
+            <UserStatsCharts chart={chart} />
+          </Suspense>
         </div>
       </Category>
 

@@ -1,6 +1,10 @@
 import { utcDateKey } from '@blindfold-chess/features/exp';
 import { and, count, gte, isNotNull, lte, sql } from 'drizzle-orm';
 
+import {
+  CHALLENGE_ATTEMPT_PLATFORMS,
+  type ChallengeAttemptPlatform,
+} from '@/lib/challenge/attempt-platform';
 import type { ConsentDecision } from '@/lib/consent/consent-cookie';
 import { consentAnswerCounts, db, likes, profiles } from '@/lib/db';
 
@@ -23,6 +27,11 @@ import {
 } from '../kpi-math';
 import { aggregateByDay } from './aggregate-by-day';
 import { getAllAuthUsers } from './auth-users';
+import {
+  type ChallengePlatformCounts,
+  getChallengeAttemptDays,
+  sumByPlatform,
+} from './challenge-attempts';
 import { type Signup, describeSignups } from './signups';
 import {
   UGC_SOURCES,
@@ -32,7 +41,7 @@ import {
 } from './ugc-aggregation';
 
 export type DashboardMetricKey =
-  'newUsers' | 'ugcPosts' | 'likes' | 'newSupporters' | 'consentAnswers';
+  'newUsers' | 'ugcPosts' | 'likes' | 'challenges' | 'newSupporters' | 'consentAnswers';
 
 /**
  * Who gave a like. A member's like stays a member's after their account is
@@ -67,6 +76,8 @@ export type DashboardOverview = {
   metrics: Record<DashboardMetricKey, MetricSeries>;
   /** The distinct members behind the UGC posts. */
   activePosters: PeriodTotals;
+  /** The period's challenge attempts, with how many reached an end. */
+  challengePlatforms: ChallengePlatformCounts[];
   /** What each metric's figure is made of. */
   breakdowns: {
     /**
@@ -94,6 +105,8 @@ export type DashboardOverview = {
      * active posters: a member who posted to two sources is in both.
      */
     posterSource: BucketTotals<UgcSource['name']>[];
+    /** Challenge attempts by the platform they were started on. */
+    challengePlatform: BucketTotals<ChallengeAttemptPlatform>[];
     /** Answers to the cookie banner by which button was pressed. */
     consentDecision: BucketTotals<ConsentDecision>[];
   };
@@ -216,6 +229,7 @@ export async function getDashboardOverview(
     posterDaysBySource,
     newSupporters,
     consentAnswerDays,
+    challengeDays,
   ] = await Promise.all([
     getAllAuthUsers(),
     Promise.all(UGC_SOURCES.map((source) => getUgcSourceCountsByDate(source, start, end))),
@@ -223,6 +237,7 @@ export async function getDashboardOverview(
     Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
     getNewSupportersByDate(start, end),
     getConsentAnswerDays({ startDate: previous.startDate, endDate: period.endDate }),
+    getChallengeAttemptDays(start, end),
   ]);
 
   const newUsers = aggregateByDay(allUsers, (u) => u.created_at, period);
@@ -253,6 +268,13 @@ export async function getDashboardOverview(
     date,
     count: n,
   }));
+  const challengeStarts = challengeDays.map(
+    ({ platform, date, started }): BucketDay<ChallengeAttemptPlatform> => ({
+      bucket: platform,
+      date,
+      count: started,
+    })
+  );
   const activePosters = posterSeries(posterDaysBySource.flat(), period, previous);
 
   const totalsBySource = (seriesOf: (sourceIndex: number) => MetricSeries) =>
@@ -274,6 +296,7 @@ export async function getDashboardOverview(
       },
       ugcPosts: seriesFromCounts(sumMaps(postCountsBySource), period, previous),
       likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
+      challenges: seriesFromCounts(countsByDate(challengeStarts), period, previous),
       newSupporters: seriesFromCounts(newSupporters, period, previous),
       consentAnswers: seriesFromCounts(countsByDate(consentAnswerDays), period, previous),
     },
@@ -281,6 +304,9 @@ export async function getDashboardOverview(
       total: activePosters.total,
       previousTotal: activePosters.previousTotal,
     },
+    challengePlatforms: sumByPlatform(
+      challengeDays.filter(({ date }) => date >= period.startDate && date <= period.endDate)
+    ),
     breakdowns: {
       signupProgress: bucketTotals(
         signupDays((s) => s.progress),
@@ -303,6 +329,12 @@ export async function getDashboardOverview(
       ugcSource: totalsBySource((i) => seriesFromCounts(postCountsBySource[i], period, previous)),
       likeTarget: bucketTotals(likeTargetDays, period, previous),
       consentDecision: bucketTotals(consentAnswerDays, period, previous, CONSENT_DECISIONS),
+      challengePlatform: bucketTotals(
+        challengeStarts,
+        period,
+        previous,
+        CHALLENGE_ATTEMPT_PLATFORMS
+      ),
       liker: bucketTotals(likerDays, period, previous, LIKER_KINDS),
       posterSource: totalsBySource((i) => posterSeries(posterDaysBySource[i], period, previous)),
     },

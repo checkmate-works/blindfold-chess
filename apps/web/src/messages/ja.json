@@ -4521,7 +4521,8 @@
         "everSupported": "{count, plural, other {会員#人}}が一度以上サイトを支援しています（月額・単発）。",
         "consentRate": "の回答が同意",
         "countedSince": "{date} から集計しています。",
-        "notCounted": "まだ回答が集計されていません。"
+        "notCounted": "まだ回答が集計されていません。",
+        "started": "回開始"
       },
       "summaryTable": {
         "title": "KPIサマリー",
@@ -4606,7 +4607,12 @@
       "lifecycleHelp": "新規：期間内に登録した会員。継続：前期間にも活動していた会員。復帰：前期間には活動がなく、この期間に活動した会員（今回が初めての活動の会員も含みます）。離脱：前期間には活動し、この期間には活動していない会員。",
       "lifecycleUnavailable": "前期間の全体が記録のある日に収まっている場合にだけ表示できます。",
       "topMembersTitle": "活動日数の多い会員",
-      "topMembersViewAll": "すべてのアクティブ会員"
+      "topMembersViewAll": "すべてのアクティブ会員",
+      "challenges": "チャレンジ",
+      "finishedCard": "{share}が完了",
+      "challengesNote": "会員数ではなく、開始されたチャレンジの回数です。直近10分に開始されたものは、まだ完了できるため含みません。",
+      "challengesByPlatform": "開始されたチャレンジ（プラットフォーム別）",
+      "challengeOutcomes": "チャレンジの完了と記録"
     },
     "usersTable": {
       "email": "Email",
@@ -4715,18 +4721,14 @@
       "usersByRank": "ランク別ユーザー数",
       "usersByLevel": "レベル別ユーザー数",
       "usersByLevelHelp": "レベルは練習と AI 対局の完了で上がるため、これは利用頻度の分布です。Lv0 は結果を保存したが 100 Exp 未満のユーザー、「Exp なし」は一度も結果を保存していないユーザーです。",
-      "usersBySignupMethod": "Users by Signup Method",
       "noData": "データがありません",
       "chartTabs": "グラフ",
       "tabs": {
-        "country": "国",
         "rank": "ランク",
         "level": "レベル",
-        "streak": "ストリーク",
-        "signupMethod": "登録方法"
+        "streak": "ストリーク"
       },
       "users": "人",
-      "unknownCountry": "不明",
       "rankNames": {
         "mukyu": "無級",
         "5kyu": "5級",
@@ -4762,7 +4764,12 @@
         "7-13": "7–13日",
         "14-29": "14–29日",
         "30plus": "30日以上"
-      }
+      },
+      "population": "登録を完了した会員のみ。BAN・削除されたアカウントは含みません。",
+      "countrySource": "国は会員のプロフィールの設定によります。",
+      "mapLabel": "国別の会員数の世界地図。人数は下のリストにあります",
+      "withoutCountry": "{count, plural, other {会員#人}}が国を設定していません（{share}）。",
+      "countryShareNote": "上の割合は、国を設定している会員を母数にしています。"
     },
     "filters": {
       "clearAll": "すべてクリア",
@@ -4886,12 +4893,6 @@
     },
     "challengePlatformStats": {
       "navLabel": "Challenge Platforms",
-      "title": "Challenge Platforms",
-      "description": "Challenge attempts by the platform they were started on. Counts attempts, not members; attempts started in the last 10 minutes are left out because they can still be finished.",
-      "period": "Period",
-      "periodAll": "All time",
-      "period30d": "Last 30 days",
-      "period7d": "Last 7 days",
       "platformWeb": "Web",
       "platformIos": "iOS app",
       "platformAndroid": "Android app",

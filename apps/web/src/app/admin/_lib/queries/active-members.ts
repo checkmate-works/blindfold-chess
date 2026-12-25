@@ -23,7 +23,6 @@ import {
   topEngaged,
 } from '../active-engagement';
 import {
-  type ActiveMemberLocations,
   type ActivityDay,
   type MemberActivityDay,
   activeMemberSeries,
@@ -34,12 +33,13 @@ import {
 import { type ActiveMembersFilter, isInRegion } from '../active-region';
 import { utcRangeBounds } from '../date-utils';
 import type { MetricSeries, PeriodRange } from '../kpi-math';
+import type { MemberLocations } from '../member-locations';
 import { getAllAuthUsers } from './auth-users';
 import { UGC_SOURCES, type UgcSource, liveInPeriodConditions } from './ugc-aggregation';
 
 export type ActiveMembersOverview = {
   series: MetricSeries;
-  locations: ActiveMemberLocations;
+  locations: MemberLocations;
   /** The first practice day on record, or null when there is none. */
   recordsSince: string | null;
   engagement: ActiveEngagementOverview;

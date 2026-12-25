@@ -73,7 +73,7 @@ export const getAllRanks = cache(async (): Promise<Map<string, Rank>> => {
  * Fetch and filter the full user population for a given filter combination.
  *
  * Wrapped in React's `cache()` so multiple callers in the same request
- * (users list, country stats, rank stats, signup method stats) share a
+ * (users list, country stats, rank stats) share a
  * single expensive Supabase Auth pagination pass.
  *
  * The cache key is the full argument tuple — different filter combinations

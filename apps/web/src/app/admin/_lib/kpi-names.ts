@@ -1,5 +1,6 @@
 import type { ServerTranslator } from '@/i18n/translator';
 
+import type { ChallengeAttemptPlatform } from '@/lib/challenge/attempt-platform';
 import type { ConsentDecision } from '@/lib/consent/consent-cookie';
 
 import type { SignupProgress } from '../users/_lib/signup-progress';
@@ -52,6 +53,19 @@ export function buildKpiNames(t: ServerTranslator): {
       granted: t('dashboardKpi.consentDecisionNames.granted'),
       denied: t('dashboardKpi.consentDecisionNames.denied'),
     },
+  };
+}
+
+/** Platform a challenge was started on → display label. */
+export function buildChallengePlatformNames(
+  t: ServerTranslator
+): Record<ChallengeAttemptPlatform, string> {
+  return {
+    web: t('challengePlatformStats.platformWeb'),
+    ios: t('challengePlatformStats.platformIos'),
+    android: t('challengePlatformStats.platformAndroid'),
+    app_unknown: t('challengePlatformStats.platformAppUnknown'),
+    untracked: t('challengePlatformStats.platformUntracked'),
   };
 }
 
