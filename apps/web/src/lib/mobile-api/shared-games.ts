@@ -82,6 +82,7 @@ import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { GAME_LIKE_TARGET, getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
+  gameChunks,
   gameCommentTextPassedSql,
   gameComments,
   gameTextPassedSql,
@@ -527,6 +528,32 @@ export async function listMobileSharedGamesByAuthor(
     orderBy: [desc(games.id)],
     ...options,
   });
+}
+
+/**
+ * The first page of the published games linked to the chunk `chunkId` at one
+ * of their moves, newest game first, for the chunk's page. The rules are the
+ * shared list's with "links this chunk" added (the viewer's own game too only
+ * once checked: here it stands beside other members'), so the chunk's page
+ * shows no game the list would not.
+ */
+export async function listMobileSharedGamesLinkingChunk(
+  viewerId: string,
+  chunkId: string,
+  locale: string
+): Promise<MobileSharedGameSummary[]> {
+  const linked = db
+    .select({ one: sql`1` })
+    .from(gameChunks)
+    .where(and(eq(gameChunks.gameId, games.id), eq(gameChunks.chunkId, chunkId)));
+  const { games: linkedGames } = await readPage(viewerId, {
+    ownGames: 'checked',
+    where: exists(linked),
+    orderBy: [desc(games.id)],
+    page: 1,
+    locale,
+  });
+  return linkedGames;
 }
 
 /**

@@ -11,9 +11,12 @@ export type LikeState = MobileLikeState;
  * (`/position-memory/[id]/like`), a public announcement
  * (`/announcements/[slug]/like`, in the app's language, which picks the
  * locale variant a like is written against as on the web), or a game a
- * member published (`/games/shared/[id]/like`).
+ * member published (`/games/shared/[id]/like`), or a chunk a member wrote
+ * (`/chunks/[slug]/like`).
  *
- * A published game's like route differs from the others: it has no GET, and
+ * A published game's like route differs from the others, and a chunk's is
+ * like it (what follows about a published game holds for both, each read
+ * from its own page, `GET /chunks/[slug]` for a chunk): it has no GET, and
  * it does not toggle. `POST` sets the like and `DELETE` takes it back, each
  * idempotent, so a retried request can never flip it the wrong way. The
  * viewer's like and the total come with the game itself
@@ -24,7 +27,8 @@ export type LikeTarget =
   | { kind: "puzzle"; id: string }
   | { kind: "memoryPosition"; id: string }
   | { kind: "announcement"; slug: string; locale: string }
-  | { kind: "sharedGame"; id: string };
+  | { kind: "sharedGame"; id: string }
+  | { kind: "chunk"; slug: string };
 
 export function likePath(target: LikeTarget): string {
   switch (target.kind) {
@@ -36,18 +40,36 @@ export function likePath(target: LikeTarget): string {
       return `/announcements/${encodeURIComponent(target.slug)}/like?locale=${encodeURIComponent(target.locale)}`;
     case "sharedGame":
       return `/games/shared/${encodeURIComponent(target.id)}/like`;
+    case "chunk":
+      return `/chunks/${encodeURIComponent(target.slug)}/like`;
   }
 }
 
 /** Where the viewer's like on `target` is read from. */
 function likeStatePath(target: LikeTarget): string {
-  return target.kind === "sharedGame"
-    ? `/games/shared/${encodeURIComponent(target.id)}`
-    : likePath(target);
+  if (target.kind === "sharedGame") {
+    return `/games/shared/${encodeURIComponent(target.id)}`;
+  }
+  if (target.kind === "chunk") {
+    return `/chunks/${encodeURIComponent(target.slug)}`;
+  }
+  return likePath(target);
 }
 
 /**
- * The last like the server confirmed on each published game, by game id:
+ * What names a like whose route has no toggle in {@link sharedGameLikes}:
+ * a published game's id or a chunk's slug, told apart by the kind. `null`
+ * for a like that toggles.
+ */
+function setLikeKey(target: LikeTarget): string | null {
+  if (target.kind === "sharedGame") return `sharedGame:${target.id}`;
+  if (target.kind === "chunk") return `chunk:${target.slug}`;
+  return null;
+}
+
+/**
+ * The last like the server confirmed on each published game and chunk, by
+ * {@link setLikeKey}:
  * what a press on its heart means. The route has no toggle, so the press
  * must say which way it goes, and the way the player means is away from
  * the heart they see, which is drawn from these same answers. Asking the
@@ -99,8 +121,9 @@ export async function fetchLikeState(
   const state =
     typeof response === "string" ? "failed" : await readState(response);
   if (state === "failed") return "failed";
-  if (target.kind === "sharedGame" && likeWrites === writesBefore) {
-    sharedGameLikes.set(target.id, state.liked);
+  const key = setLikeKey(target);
+  if (key !== null && likeWrites === writesBefore) {
+    sharedGameLikes.set(key, state.liked);
   }
   // Only the like's two fields: a published game's read brings the whole
   // game, which is not the like's state to hand on.
@@ -119,8 +142,9 @@ export async function fetchLikeState(
  */
 export async function toggleLike(target: LikeTarget): Promise<LikeWriteResult> {
   let method: "POST" | "DELETE" = "POST";
-  if (target.kind === "sharedGame") {
-    let liked = sharedGameLikes.get(target.id);
+  const key = setLikeKey(target);
+  if (key !== null) {
+    let liked = sharedGameLikes.get(key);
     if (liked === undefined) {
       const read = await fetchLikeState(target, true);
       if (read === "failed") return "failed";
@@ -130,8 +154,8 @@ export async function toggleLike(target: LikeTarget): Promise<LikeWriteResult> {
   }
   likeWrites += 1;
   const state = await writeLike(likePath(target), method);
-  if (typeof state !== "string" && target.kind === "sharedGame") {
-    sharedGameLikes.set(target.id, state.liked);
+  if (typeof state !== "string" && key !== null) {
+    sharedGameLikes.set(key, state.liked);
   }
   return state;
 }

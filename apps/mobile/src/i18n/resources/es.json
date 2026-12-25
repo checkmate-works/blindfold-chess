@@ -54,34 +54,52 @@
     "empty": "Aún no hay anuncios.",
     "loadMore": "Mostrar más",
     "loadFailed": "No se pudieron cargar los anuncios. Desliza hacia abajo para reintentar.",
-    "notFound": "Este anuncio ya no está disponible.",
-    "comments": {
-      "title": "Comentarios",
-      "empty": "Aún no hay comentarios.",
-      "loadFailed": "No se pudieron cargar los comentarios.",
-      "edited": "Editado",
-      "write": "Escribir un comentario",
-      "writeTitle": "Escribir un comentario",
-      "replyTitle": "Responder a {{name}}",
-      "reply": "Responder",
-      "replyTo": "Responder a {{name}}",
-      "submit": "Publicar",
-      "bodyLabel": "Comentario",
-      "publicNote": "Otros miembros pueden ver tu comentario. Sé amable y respeta los términos del servicio.",
-      "errors": {
-        "contentTooLong": "Un comentario puede tener como máximo 2000 caracteres.",
-        "inappropriateContent": "Tu comentario contiene palabras no permitidas. Reformúlalo, por favor.",
-        "termsAcceptanceRequired": "Acepta los términos del servicio más recientes en la web antes de comentar.",
-        "blocked": "No puedes responder a este miembro.",
-        "repliesDisabled": "Las respuestas están desactivadas para este comentario.",
-        "followRequired": "Solo pueden responder los miembros a los que sigue esta persona.",
-        "rateLimited": "Has publicado mucho en poco tiempo. Inténtalo de nuevo más tarde.",
-        "commentNotFound": "El comentario al que respondes se ha eliminado.",
-        "notFound": "Este anuncio ya no está disponible.",
-        "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
-        "generic": "No se pudo publicar tu comentario. Inténtalo de nuevo."
-      }
-    }
+    "notFound": "Este anuncio ya no está disponible."
+  },
+  "topicComments": {
+    "title": "Comentarios",
+    "empty": "Aún no hay comentarios.",
+    "loadFailed": "No se pudieron cargar los comentarios.",
+    "edited": "Editado",
+    "write": "Escribir un comentario",
+    "writeTitle": "Escribir un comentario",
+    "replyTitle": "Responder a {{name}}",
+    "reply": "Responder",
+    "replyTo": "Responder a {{name}}",
+    "submit": "Publicar",
+    "bodyLabel": "Comentario",
+    "publicNote": "Otros miembros pueden ver tu comentario. Sé amable y respeta los términos del servicio.",
+    "errors": {
+      "contentTooLong": "Un comentario puede tener como máximo 2000 caracteres.",
+      "inappropriateContent": "Tu comentario contiene palabras no permitidas. Reformúlalo, por favor.",
+      "termsAcceptanceRequired": "Acepta los Términos de Servicio vigentes para comentar.",
+      "blocked": "No puedes responder a este miembro.",
+      "repliesDisabled": "Las respuestas están desactivadas para este comentario.",
+      "followRequired": "Solo pueden responder los miembros a los que sigue esta persona.",
+      "rateLimited": "Has publicado mucho en poco tiempo. Inténtalo de nuevo más tarde.",
+      "commentNotFound": "Este comentario se ha eliminado.",
+      "notFound": "Esta página ya no está disponible.",
+      "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
+      "generic": "No se pudo publicar tu comentario. Inténtalo de nuevo."
+    },
+    "inReview": "En revisión",
+    "ownActions": "Editar o eliminar tu comentario",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteConfirm": {
+      "title": "¿Eliminar este comentario?",
+      "message": "No se puede deshacer. Las respuestas a él tampoco se mostrarán.",
+      "confirm": "Eliminar"
+    },
+    "editTitle": "Editar comentario",
+    "save": "Guardar",
+    "attachments": {
+      "position": "Posición adjunta",
+      "game": "Partida adjunta",
+      "other": "Tiene un archivo adjunto que solo se puede ver en la web."
+    },
+    "deleteFailed": "No se pudo eliminar el comentario.",
+    "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -100,7 +118,11 @@
       "gameComment": "{{name}} comentó en tu partida",
       "gameCommentReply": "{{name}} respondió a tu comentario en una partida",
       "gameCommentLike": "A {{name}} le gustó tu comentario en una partida",
-      "gameLike": "A {{name}} le gustó tu partida"
+      "gameLike": "A {{name}} le gustó tu partida",
+      "postComment": "{{name}} respondió a tu publicación",
+      "postReply": "{{name}} respondió a tu respuesta",
+      "postLike": "A {{name}} le gustó tu publicación",
+      "followedPost": "{{name}} escribió una publicación nueva"
     }
   },
   "recordCta": {
@@ -2396,13 +2418,389 @@
     "kinds": {
       "puzzle": "Problemas",
       "memoryPosition": "Memoria de posiciones",
-      "sharedGame": "Partidas"
+      "sharedGame": "Partidas",
+      "topicPost": "Publicaciones"
     },
     "empty": {
       "puzzle": "Todavía no hay problemas que te gusten",
       "memoryPosition": "Todavía no hay posiciones que te gusten",
-      "sharedGame": "Todavía no hay partidas que te gusten"
+      "sharedGame": "Todavía no hay partidas que te gusten",
+      "topicPost": "Todavía no hay publicaciones que te gusten"
     },
     "note": "Los me gusta más recientes aparecen primero. Solo se muestra lo que la app puede mostrar."
+  },
+  "articles": {
+    "title": "Artículos",
+    "pinned": "Fijado",
+    "empty": "Todavía no hay artículos.",
+    "loadMore": "Mostrar más",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
+    "notFound": "Este artículo ya no está publicado.",
+    "notTranslated": "Este artículo aún no está disponible en tu idioma, así que se muestra en otro.",
+    "inReview": "En revisión",
+    "entrySubtitle": "Columnas y lecturas del equipo",
+    "memberSection": "Artículos",
+    "memberSeeAll": "Ver todos los artículos",
+    "embed": {
+      "youtube": "Ver en YouTube",
+      "x": "Ver la publicación en X"
+    },
+    "omitted": {
+      "image": "Aquí hay una imagen que no se muestra en la app.",
+      "embed": "Aquí hay un vídeo o una publicación incrustados que no se muestran en la app."
+    },
+    "member": {
+      "signUpMessage": "Este artículo lo escribió un miembro. Regístrate o inicia sesión para leer los artículos de los miembros.",
+      "usernameMessage": "Este artículo lo escribió un miembro. Elige un nombre de usuario para leer los artículos de los miembros.",
+      "inReviewNote": "Los demás miembros verán este artículo en la app cuando se haya revisado su texto (hasta unos 10 minutos).",
+      "hiddenBlocked": "Has bloqueado al autor de este artículo.",
+      "hiddenReported": "Has denunciado este artículo, así que ya no se te muestra.",
+      "empty": "Todavía no hay artículos."
+    },
+    "report": {
+      "title": "Denunciar el artículo de {{name}}",
+      "description": "El título y el texto del artículo se envían a los moderadores con tu denuncia."
+    },
+    "write": {
+      "listTitle": "Mis artículos",
+      "newTitle": "Escribir un artículo",
+      "editTitle": "Editar artículo",
+      "new": "Escribir un artículo nuevo",
+      "empty": "Aún no has escrito ningún artículo.",
+      "status": {
+        "draft": "Borrador",
+        "published": "Publicado",
+        "inReview": "Publicado · En revisión",
+        "removed": "Retirado por los moderadores"
+      },
+      "titleLabel": "Título",
+      "titlePlaceholder": "Título del artículo",
+      "bodyLabel": "Texto",
+      "bodyPlaceholder": "Escribe aquí el artículo",
+      "modeWrite": "Escribir",
+      "modePreview": "Vista previa",
+      "previewEmpty": "Aún no hay texto.",
+      "syntaxTitle": "Cómo escribir",
+      "syntax": "## Título   ### Subtítulo\n**negrita**   *cursiva*   ~~tachado~~   `código`\n- lista   1. numerada (sangra para anidar)\n> cita\n[texto](https://example.com) para un enlace\n--- para una línea, ``` alrededor del código\nUna línea en blanco empieza otro párrafo",
+      "saveDraft": "Guardar borrador",
+      "publish": "Publicar",
+      "update": "Actualizar",
+      "unpublish": "Volver a borrador",
+      "delete": "Eliminar artículo",
+      "checkNote": "Los demás miembros ven un artículo publicado en la app cuando su texto ha sido revisado (hasta unos 10 minutos). Las imágenes y los vídeos incrustados se añaden en el sitio web.",
+      "termsDescription": "Para publicar un artículo debes aceptar los Términos del servicio vigentes.",
+      "webOnlyMessage": "Este artículo contiene algo que la app no puede editar (una imagen o un contenido incrustado, por ejemplo). Edita su texto en el sitio web.",
+      "removedMessage": "Los moderadores retiraron este artículo. Ya no se puede editar ni publicar; puedes eliminarlo.",
+      "notice": {
+        "saved": "Guardado",
+        "published": "Publicado",
+        "unpublished": "Devuelto a borrador"
+      },
+      "deleteConfirm": {
+        "title": "¿Eliminar este artículo?",
+        "message": "Un artículo eliminado no se puede recuperar.",
+        "confirm": "Eliminar"
+      },
+      "discardConfirm": {
+        "title": "¿Descartar los cambios?",
+        "message": "Los cambios sin guardar se perderán.",
+        "confirm": "Descartar"
+      },
+      "errors": {
+        "invalidTitle": "Escribe un título de 1 a 120 caracteres.",
+        "invalidContent": "No se puede guardar el texto. Comprueba que no esté vacío ni sea demasiado largo y que las direcciones de los enlaces sean válidas.",
+        "notAvailable": "Por ahora, escribir artículos está abierto a un número limitado de miembros.",
+        "termsRequired": "Debes aceptar los Términos del servicio.",
+        "removed": "Los moderadores retiraron este artículo, así que no se puede modificar.",
+        "notFound": "No se encontró el artículo.",
+        "rateLimited": "Demasiadas solicitudes. Inténtalo de nuevo en un rato.",
+        "signedOut": "Vuelve a iniciar sesión.",
+        "forbidden": "Esta cuenta no puede hacer eso.",
+        "offline": "No se pudo conectar. Comprueba tu conexión.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    }
+  },
+  "topics": {
+    "title": "Temas",
+    "sides": {
+      "recent": "Recientes",
+      "squares": "Casillas",
+      "openings": "Aperturas"
+    },
+    "squaresLead": "Toca una casilla para ver lo que los miembros escribieron sobre ella.",
+    "squareTopic": "Casilla {{square}}",
+    "posts": "Publicaciones",
+    "empty": "Todavía no hay publicaciones.",
+    "emptyTopic": "Todavía no hay publicaciones. Escribe la primera.",
+    "emptyMember": "Todavía no hay publicaciones.",
+    "loadFailed": "No se pudieron cargar las publicaciones.",
+    "notFound": "Este tema no está disponible.",
+    "sortLabel": "Ordenar publicaciones",
+    "sorts": {
+      "new": "Nuevas",
+      "popular": "Populares",
+      "active": "Activas"
+    },
+    "signUpMessage": "Regístrate gratis para leer y escribir publicaciones de otros miembros",
+    "usernameMessage": "Elige un nombre de usuario para leer y escribir publicaciones de otros miembros",
+    "memberPosts": "Publicaciones en temas",
+    "openings": {
+      "title": "Apertura",
+      "loadFailed": "No se pudieron cargar las aperturas.",
+      "firstMoveLabel": "Filtrar por primera jugada",
+      "allFirstMoves": "Todas las primeras jugadas",
+      "firstMove": "Primera jugada {{square}}",
+      "categoryLabel": "Filtrar por categoría",
+      "allCategories": "Todas las categorías",
+      "categories": {
+        "open": "Juegos abiertos",
+        "semi-open": "Juegos semiabiertos",
+        "closed": "Juegos cerrados",
+        "indian": "Sistemas indios",
+        "flank": "Aperturas de flanco",
+        "other": "Otras"
+      },
+      "noMatch": "Ninguna apertura coincide con estos filtros.",
+      "eco": "ECO {{code}}",
+      "related": "Aperturas relacionadas"
+    },
+    "post": {
+      "title": "Publicación",
+      "ownActions": "Editar o eliminar tu publicación",
+      "open": "Abre la publicación y sus respuestas",
+      "replies": "Respuestas, {{count}}",
+      "write": "Escribir una publicación",
+      "limitReached": "Alcanzaste el límite de publicaciones para esta apertura. Inténtalo más tarde.",
+      "newTitle": "Publicar sobre {{topic}}",
+      "editTitle": "Editar publicación",
+      "submit": "Publicar",
+      "bodyLabel": "Contenido",
+      "replyPermissionLabel": "Quién puede responder",
+      "replyPermission": {
+        "everyone": "Todos",
+        "followers": "Solo seguidores",
+        "nobody": "Nadie"
+      },
+      "termsDescription": "Acepta los Términos de Servicio vigentes para publicar. No se tolera el contenido ofensivo ni el comportamiento abusivo.",
+      "publicNote": "Otros miembros pueden ver tu publicación. Sé amable y respeta los términos del servicio.",
+      "editNote": "Solo se puede cambiar el texto. El texto editado se revisa de nuevo antes de que lo vean otros miembros.",
+      "deleteConfirm": {
+        "title": "¿Eliminar esta publicación?",
+        "message": "No se puede deshacer. Las respuestas a esta publicación tampoco se mostrarán.",
+        "confirm": "Eliminar"
+      },
+      "deleteFailed": "No se pudo eliminar la publicación.",
+      "deletedNotice": "Publicación eliminada",
+      "notFound": "Esta publicación no está disponible.",
+      "openTopic": "Ver este tema"
+    },
+    "rating": {
+      "preference": "Preferencia",
+      "proficiency": "Dominio",
+      "value": "{{label}}: {{value}} de 5",
+      "preferenceQuestion": "¿Cuánto te gusta esta apertura?",
+      "proficiencyQuestion": "¿Qué tan bien conoces esta apertura?",
+      "preferenceSteps": {
+        "1": "No me gusta",
+        "2": "Me gusta poco",
+        "3": "Neutral",
+        "4": "Me gusta",
+        "5": "Me encanta"
+      },
+      "proficiencySteps": {
+        "1": "Principiante",
+        "2": "Novato",
+        "3": "Intermedio",
+        "4": "Avanzado",
+        "5": "Experto"
+      },
+      "none": "Sin valorar"
+    },
+    "errors": {
+      "contentRequired": "Escribe algo para publicar.",
+      "contentOrRatingRequired": "Escribe algo o elige al menos una valoración.",
+      "contentTooLong": "Una publicación puede tener hasta 2000 caracteres.",
+      "inappropriateContent": "Contiene palabras que no se pueden usar. Reformúlalo.",
+      "termsAcceptanceRequired": "Acepta los Términos de Servicio vigentes para publicar.",
+      "rateLimited": "Estás publicando con demasiada frecuencia. Inténtalo más tarde.",
+      "commentNotFound": "Esta publicación fue eliminada.",
+      "notFound": "Este tema ya no está disponible.",
+      "offline": "No tienes conexión. Revisa tu conexión e inténtalo de nuevo.",
+      "generic": "No se pudo guardar la publicación. Inténtalo de nuevo."
+    }
+  },
+  "chunks": {
+    "title": "Chunks",
+    "signUpMessage": "Regístrate gratis para leer los chunks que escribieron otros miembros",
+    "usernameMessage": "Elige un nombre de usuario para leer los chunks que escribieron otros miembros",
+    "inReview": "En revisión",
+    "retry": "Reintentar",
+    "tapToRetry": "Toca para reintentar",
+    "status": {
+      "draft": "Busca sugerencias",
+      "published": "Publicado"
+    },
+    "list": {
+      "write": "Escribir un chunk",
+      "writeDescription": "Ponle nombre a un patrón de coordinación de piezas y descríbelo",
+      "mine": "Tus chunks",
+      "mineNote": "Un chunk marcado «En revisión» se muestra a los demás miembros cuando se haya revisado su texto (hasta unos 10 minutos).",
+      "mineEmpty": "Todavía no has escrito ningún chunk",
+      "likedEmpty": "Todavía no hay chunks que te gusten",
+      "filterLabel": "Chunks que se muestran",
+      "filters": {
+        "all": "Todos",
+        "draft": "Busca sugerencias",
+        "published": "Publicados"
+      },
+      "empty": {
+        "all": "Todavía no hay chunks",
+        "draft": "Ningún chunk está pidiendo sugerencias por ahora",
+        "published": "Todavía no hay chunks publicados"
+      },
+      "rowDetail": "{{status}} · {{author}}"
+    },
+    "detail": {
+      "notFound": "Este chunk no se puede mostrar",
+      "loadFailed": "No se pudo cargar el chunk",
+      "inReviewNote": "Los demás miembros verán este chunk cuando se hayan revisado su título y su descripción (hasta unos 10 minutos).",
+      "feedbackWanted": "El autor quiere sugerencias sobre: {{topics}}",
+      "topicSeparator": ", ",
+      "editRequests": "Sugerencias de edición",
+      "ownEditRequest": "Tu sugerencia de edición",
+      "suggest": "Sugerir una edición",
+      "editRequestsOwnerFooter": "Los demás miembros pueden sugerir un título o una descripción mejores hasta que publiques el chunk.",
+      "editRequestsFooter": "Este chunk sigue abierto a sugerencias para su título y su descripción.",
+      "edit": "Editar",
+      "publish": "Publicar",
+      "delete": "Eliminar",
+      "lockedNote": "Un chunk publicado ya no se puede editar.",
+      "publishConfirm": {
+        "title": "¿Publicar este chunk?",
+        "message": "Un chunk publicado ya no se puede editar, y las sugerencias de edición pendientes se cierran.",
+        "confirm": "Publicar"
+      },
+      "deleteConfirm": {
+        "title": "¿Eliminar este chunk?",
+        "message": "Se eliminan el chunk y sus vínculos con problemas y partidas. No se puede deshacer.",
+        "confirm": "Eliminar"
+      },
+      "problems": "Problemas con este chunk",
+      "problemKinds": {
+        "puzzle": "Problema",
+        "memoryPosition": "Memoria de posiciones"
+      },
+      "games": "Partidas con este chunk"
+    },
+    "form": {
+      "newTitle": "Nuevo chunk",
+      "editTitle": "Editar chunk",
+      "titleLabel": "Título",
+      "titlePlaceholder": "p. ej. Batería de torres en la columna abierta",
+      "slugLabel": "Slug",
+      "slugDescription": "La dirección del chunk en la web. Letras minúsculas, dígitos y guiones.",
+      "descriptionLabel": "Descripción",
+      "descriptionDescription": "Necesaria para publicar. Opcional mientras pides sugerencias.",
+      "descriptionPlaceholder": "Cuándo aparece el patrón y por qué funciona",
+      "boardLabel": "Posición representativa",
+      "boardDescription": "Coloca las piezas que muestran el patrón. No hacen falta reyes. Las flechas y los círculos se pueden añadir en la web.",
+      "boardMarksKept": "Las flechas y los círculos dibujados en la web se conservan; se pueden cambiar allí.",
+      "feedbackTitle": "¿Sobre qué quieres sugerencias?",
+      "feedbackFooter": "La página del chunk indica a los demás miembros sobre cuáles quieres sugerencias.",
+      "feedbackTopics": {
+        "title": "Título",
+        "description": "Descripción"
+      },
+      "termsDescription": "Los demás miembros leerán lo que escribas aquí, así que debe cumplir los términos del servicio.",
+      "checkNote": "Los demás miembros lo verán cuando se haya revisado, lo que tarda hasta unos 10 minutos.",
+      "askFeedback": "Publicar y pedir sugerencias",
+      "publish": "Publicar",
+      "publishNote": "Un chunk publicado ya no se puede editar.",
+      "save": "Guardar cambios"
+    },
+    "suggest": {
+      "title": "Sugerir una edición",
+      "intro": "Cambia solo lo que mejorarías. Un campo que dejes igual no propone nada.",
+      "titleLabel": "Título propuesto",
+      "descriptionLabel": "Descripción propuesta",
+      "commentLabel": "¿Por qué este cambio?",
+      "commentPlaceholder": "Una breve explicación ayuda al autor a decidir.",
+      "checkNote": "El autor verá tu sugerencia cuando se haya revisado, lo que tarda hasta unos 10 minutos.",
+      "submit": "Enviar sugerencia"
+    },
+    "editRequests": {
+      "title": "Sugerencias de edición",
+      "ownerNote": "Al aceptar una sugerencia, su texto se escribe en tu chunk.",
+      "proposerNote": "El autor acepta o rechaza tu sugerencia. Hasta entonces puedes retirarla.",
+      "empty": "Todavía no hay sugerencias",
+      "proposedTitle": "Título propuesto",
+      "proposedDescription": "Descripción propuesta",
+      "reason": "Motivo",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
+      "confirm": {
+        "accept": {
+          "title": "¿Aceptar esta sugerencia?",
+          "message": "El texto propuesto se escribe en este chunk de inmediato.",
+          "confirm": "Aceptar"
+        },
+        "reject": {
+          "title": "¿Rechazar esta sugerencia?",
+          "message": "No se puede deshacer.",
+          "confirm": "Rechazar"
+        },
+        "withdraw": {
+          "title": "¿Retirar tu sugerencia?",
+          "message": "No se puede deshacer. Después puedes enviar otra.",
+          "confirm": "Retirar"
+        }
+      }
+    },
+    "report": {
+      "title": "Denunciar el chunk de {{name}}",
+      "description": "El título y la descripción del chunk llegan a los moderadores con tu denuncia."
+    },
+    "notices": {
+      "created": "Chunk creado",
+      "saved": "Cambios guardados",
+      "published": "Chunk publicado",
+      "deleted": "Chunk eliminado",
+      "editRequestSent": "Sugerencia enviada"
+    },
+    "notifications": {
+      "chunkComment": "{{name}} comentó tu chunk",
+      "chunkCommentReply": "{{name}} respondió a tu comentario",
+      "chunkCommentLike": "A {{name}} le gustó tu comentario",
+      "chunkLike": "A {{name}} le gustó tu chunk",
+      "chunkEditRequest": "{{name}} sugirió una edición de tu chunk",
+      "chunkEditRequestAccepted": "{{name}} aceptó tu sugerencia de edición"
+    },
+    "errors": {
+      "titleRequired": "Escribe un título",
+      "titleTooLong": "El título es demasiado largo",
+      "slugRequired": "Escribe un slug",
+      "slugTooLong": "El slug es demasiado largo",
+      "slugInvalid": "Usa solo letras minúsculas, dígitos y guiones",
+      "slugTaken": "Este slug ya está en uso",
+      "descriptionTooLong": "La descripción es demasiado larga",
+      "descriptionRequired": "Añade una descripción antes de publicar",
+      "cannotEditPublished": "Un chunk publicado no se puede editar",
+      "nothingProposed": "Cambia el título o la descripción antes de proponer una edición",
+      "commentTooLong": "El motivo es demasiado largo",
+      "alreadyHasPending": "Ya tienes una sugerencia pendiente en este chunk. Retírala para enviar otra.",
+      "alreadyResolved": "Esta sugerencia ya se ha gestionado",
+      "chunkNotDraft": "Este chunk está publicado y ya no admite sugerencias",
+      "ownerCannotPropose": "Este chunk es tuyo. Edítalo directamente.",
+      "blocked": "No puedes sugerir una edición al chunk de este miembro",
+      "termsAcceptanceRequired": "Acepta los términos del servicio vigentes para continuar",
+      "rateLimited": "Demasiadas solicitudes. Espera un momento y vuelve a intentarlo.",
+      "notFound": "Este chunk o esta sugerencia ya no está disponible",
+      "signedOut": "Inicia sesión con un nombre de usuario para continuar",
+      "offline": "No tienes conexión. Revísala y vuelve a intentarlo.",
+      "generic": "Algo salió mal. Vuelve a intentarlo."
+    }
   }
 }

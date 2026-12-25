@@ -789,8 +789,15 @@
     {
       "idx": 112,
       "version": "7",
-      "when": 1798204279175,
-      "tag": "20261225131119_create_consent_answer_counts",
+      "when": 1798190467834,
+      "tag": "20261225092107_add_content_checks_to_chunks_and_articles",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1798230667027,
+      "tag": "20261225203107_create_consent_answer_counts",
       "breakpoints": true
     }
   ]

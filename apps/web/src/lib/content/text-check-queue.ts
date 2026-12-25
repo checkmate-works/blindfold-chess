@@ -1,6 +1,7 @@
 /**
  * The loop every periodic text check runs over its queue of unchecked rows:
- * judge each text with {@link checkText}, record the verdict against the text
+ * judge each text with {@link checkText} (or the job's own `check`), record
+ * the verdict against the text
  * that was judged, back a failing row off, and stop when the service looks
  * down, is not configured, or the day's budget is spent. The post job
  * (`check-unchecked-post-texts.ts`) and the bio job
@@ -150,6 +151,15 @@ export type JudgeTextQueueOptions<Row extends TextCheckQueueRow> = {
    * text, which would put member data in Sentry.
    */
   warnings: { flagged: string; failed: string };
+  /**
+   * What judges one row's text; {@link checkText} when left out. The article
+   * job passes `checkLongText`, whose texts can be longer than one call to
+   * the service may carry. Whatever is passed must behave as `checkText`
+   * does: reserve from the daily budget before calling the service, and
+   * throw `TextCheckBudgetExhaustedError` when the budget cannot cover the
+   * text.
+   */
+  check?: (text: string) => Promise<TextCheckResult>;
 };
 
 /**
@@ -162,7 +172,7 @@ export type JudgeTextQueueOptions<Row extends TextCheckQueueRow> = {
 export async function judgeTextQueue<Row extends TextCheckQueueRow>(
   options: JudgeTextQueueOptions<Row>
 ): Promise<TextCheckQueueReport> {
-  const { rows, writeVerdict, writeFailure, errorLabel, warnings } = options;
+  const { rows, writeVerdict, writeFailure, errorLabel, warnings, check = checkText } = options;
   const report: TextCheckQueueReport = { checked: 0, passed: 0, flagged: 0, failed: 0 };
   if (rows.length === 0) return report;
 
@@ -172,7 +182,7 @@ export async function judgeTextQueue<Row extends TextCheckQueueRow>(
   for (const row of rows) {
     let result: TextCheckResult;
     try {
-      result = await checkText(row.text);
+      result = await check(row.text);
     } catch (error) {
       // The spent budget was already raised as a Sentry warning by the
       // budget; every later row would be refused the same way until the

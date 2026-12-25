@@ -90,7 +90,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: spacing.md,
+    // Narrow on purpose: the segments share the width equally and centre
+    // their label, so the padding only decides when a long label wraps
+    // (three segments on a phone leave "オープニング" about 95pt).
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.md,
   },

@@ -36,7 +36,12 @@ export type FlaggedContentItem = {
   authorId: string | null;
   authorUsername: string | null;
   authorBanned: boolean;
-  /** The judged text (a game's title and description, a line each); `null` for an avatar. */
+  /**
+   * The judged text as a moderator reads it: a game's or a chunk's title and
+   * description, a line each; an edit request's fields, each named on its
+   * own line; a member article's title and whole body (up to 50,000
+   * characters). `null` for an avatar.
+   */
   text: string | null;
   /** The current avatar's URL; `null` for every other kind. */
   imageUrl: string | null;

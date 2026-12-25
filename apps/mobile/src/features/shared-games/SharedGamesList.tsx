@@ -299,7 +299,16 @@ function PublishableGameRow({
  * one. The words say what the account opens here, the other members' games;
  * the buttons are the account offer's own (`RecordCtaCard`).
  */
-export function SharedGamesSignUpOffer() {
+export function SharedGamesSignUpOffer({
+  messages,
+}: {
+  /**
+   * The two messages of another screen closed the same way (the chunks):
+   * what signing up, and what choosing a username, opens there. Defaults
+   * to the published games' own.
+   */
+  messages?: { readonly signUp: string; readonly username: string };
+} = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
@@ -310,8 +319,8 @@ export function SharedGamesSignUpOffer() {
     <Card style={styles.offer}>
       <Text style={[styles.offerMessage, { color: colors.foreground }]}>
         {needsUsername
-          ? t("sharedGames.list.usernameMessage")
-          : t("sharedGames.list.signUpMessage")}
+          ? (messages?.username ?? t("sharedGames.list.usernameMessage"))
+          : (messages?.signUp ?? t("sharedGames.list.signUpMessage"))}
       </Text>
       <View style={styles.offerActions}>
         {needsUsername ? (

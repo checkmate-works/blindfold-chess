@@ -54,34 +54,52 @@
     "empty": "お知らせはまだありません。",
     "loadMore": "さらに表示",
     "loadFailed": "お知らせを読み込めませんでした。下に引っ張って再読み込みしてください。",
-    "notFound": "このお知らせは公開を終了しました。",
-    "comments": {
-      "title": "コメント",
-      "empty": "まだコメントはありません。",
-      "loadFailed": "コメントを読み込めませんでした。",
-      "edited": "編集済み",
-      "write": "コメントを書く",
-      "writeTitle": "コメントを書く",
-      "replyTitle": "{{name}} さんに返信",
-      "reply": "返信",
-      "replyTo": "{{name}} さんに返信",
-      "submit": "投稿",
-      "bodyLabel": "コメント",
-      "publicNote": "コメントは他の会員に表示されます。思いやりを持ち、利用規約を守って投稿してください。",
-      "errors": {
-        "contentTooLong": "コメントは 2,000 文字までです。",
-        "inappropriateContent": "使用できない言葉が含まれています。表現を変えてください。",
-        "termsAcceptanceRequired": "コメントするには、web で最新の利用規約に同意してください。",
-        "blocked": "この会員には返信できません。",
-        "repliesDisabled": "このコメントへの返信は受け付けていません。",
-        "followRequired": "この会員がフォローしている人だけが返信できます。",
-        "rateLimited": "短時間に多く投稿しています。しばらくしてからもう一度お試しください。",
-        "commentNotFound": "返信先のコメントは削除されました。",
-        "notFound": "このお知らせは表示できなくなりました。",
-        "offline": "オフラインです。接続を確認してもう一度お試しください。",
-        "generic": "コメントを投稿できませんでした。もう一度お試しください。"
-      }
-    }
+    "notFound": "このお知らせは公開を終了しました。"
+  },
+  "topicComments": {
+    "title": "コメント",
+    "empty": "まだコメントはありません。",
+    "loadFailed": "コメントを読み込めませんでした。",
+    "edited": "編集済み",
+    "write": "コメントを書く",
+    "writeTitle": "コメントを書く",
+    "replyTitle": "{{name}} さんに返信",
+    "reply": "返信",
+    "replyTo": "{{name}} さんに返信",
+    "submit": "投稿",
+    "bodyLabel": "コメント",
+    "publicNote": "コメントは他の会員に表示されます。思いやりを持ち、利用規約を守って投稿してください。",
+    "errors": {
+      "contentTooLong": "コメントは 2,000 文字までです。",
+      "inappropriateContent": "使用できない言葉が含まれています。表現を変えてください。",
+      "termsAcceptanceRequired": "コメントするには、現在の利用規約に同意してください。",
+      "blocked": "この会員には返信できません。",
+      "repliesDisabled": "このコメントへの返信は受け付けていません。",
+      "followRequired": "この会員がフォローしている人だけが返信できます。",
+      "rateLimited": "短時間に多く投稿しています。しばらくしてからもう一度お試しください。",
+      "commentNotFound": "このコメントは削除されました。",
+      "notFound": "このページは表示できなくなりました。",
+      "offline": "オフラインです。接続を確認してもう一度お試しください。",
+      "generic": "コメントを投稿できませんでした。もう一度お試しください。"
+    },
+    "inReview": "確認中",
+    "ownActions": "自分のコメントを編集・削除",
+    "edit": "編集",
+    "delete": "削除",
+    "deleteConfirm": {
+      "title": "このコメントを削除しますか？",
+      "message": "取り消せません。このコメントへの返信も表示されなくなります。",
+      "confirm": "削除"
+    },
+    "editTitle": "コメントを編集",
+    "save": "保存",
+    "attachments": {
+      "position": "添付の局面",
+      "game": "添付の棋譜",
+      "other": "ウェブでのみ表示できる添付があります。"
+    },
+    "deleteFailed": "コメントを削除できませんでした。",
+    "termsDescription": "コメントするには、現在の利用規約への同意が必要です。不適切な内容や迷惑行為は禁止しています。"
   },
   "notifications": {
     "title": "通知",
@@ -100,7 +118,11 @@
       "gameComment": "{{name}} があなたの対局にコメントしました",
       "gameCommentReply": "{{name}} が対局でのあなたのコメントに返信しました",
       "gameCommentLike": "{{name}} が対局でのあなたのコメントにいいねしました",
-      "gameLike": "{{name}} があなたの対局にいいねしました"
+      "gameLike": "{{name}} があなたの対局にいいねしました",
+      "postComment": "{{name}} があなたの投稿に返信しました",
+      "postReply": "{{name}} があなたの返信に返信しました",
+      "postLike": "{{name}} があなたの投稿にいいねしました",
+      "followedPost": "{{name}} が新しい投稿をしました"
     }
   },
   "recordCta": {
@@ -2396,13 +2418,389 @@
     "kinds": {
       "puzzle": "パズル",
       "memoryPosition": "ポジションの記憶",
-      "sharedGame": "対局"
+      "sharedGame": "対局",
+      "topicPost": "投稿"
     },
     "empty": {
       "puzzle": "いいねしたパズルはまだありません",
       "memoryPosition": "いいねしたポジションはまだありません",
-      "sharedGame": "いいねした対局はまだありません"
+      "sharedGame": "いいねした対局はまだありません",
+      "topicPost": "いいねした投稿はまだありません"
     },
     "note": "いいねした日が新しい順です。アプリで表示できるものだけが並びます。"
+  },
+  "articles": {
+    "title": "記事",
+    "pinned": "固定",
+    "empty": "記事はまだありません。",
+    "loadMore": "さらに表示",
+    "loading": "読み込み中…",
+    "loadFailed": "記事を読み込めませんでした。通信状況を確認して、もう一度お試しください。",
+    "notFound": "この記事は公開を終了しました。",
+    "notTranslated": "この記事はまだ日本語版がないため、別の言語で表示しています。",
+    "inReview": "確認中",
+    "entrySubtitle": "運営からのコラムと読み物",
+    "memberSection": "記事",
+    "memberSeeAll": "記事をすべて見る",
+    "embed": {
+      "youtube": "YouTube で見る",
+      "x": "X で投稿を見る"
+    },
+    "omitted": {
+      "image": "ここにある画像は、アプリでは表示されません。",
+      "embed": "ここにある動画や投稿の埋め込みは、アプリでは表示されません。"
+    },
+    "member": {
+      "signUpMessage": "これはメンバーが書いた記事です。メンバーの記事を読むには、登録またはログインしてください。",
+      "usernameMessage": "これはメンバーが書いた記事です。メンバーの記事を読むには、ユーザー名を決めてください。",
+      "inReviewNote": "この記事は、文章の確認が済むと他のメンバーにもアプリで表示されます（最大10分ほど）。",
+      "hiddenBlocked": "この記事の作者をブロックしました。",
+      "hiddenReported": "通報した記事は表示されません。",
+      "empty": "記事はまだありません。"
+    },
+    "report": {
+      "title": "{{name}} さんの記事を通報",
+      "description": "記事のタイトルと本文が、通報とともにモデレーターに送られます。"
+    },
+    "write": {
+      "listTitle": "自分の記事",
+      "newTitle": "記事を書く",
+      "editTitle": "記事の編集",
+      "new": "新しい記事を書く",
+      "empty": "まだ記事を書いていません。",
+      "status": {
+        "draft": "下書き",
+        "published": "公開中",
+        "inReview": "公開中・確認中",
+        "removed": "運営により非公開"
+      },
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "記事のタイトル",
+      "bodyLabel": "本文",
+      "bodyPlaceholder": "ここに本文を書きます",
+      "modeWrite": "書く",
+      "modePreview": "プレビュー",
+      "previewEmpty": "本文はまだありません。",
+      "syntaxTitle": "書き方",
+      "syntax": "## 見出し　### 小見出し\n**太字**　*斜体*　~~取り消し線~~　`コード`\n- 箇条書き　1. 番号付き（字下げで入れ子）\n> 引用\n[文字](https://example.com) でリンク\n--- で区切り線、``` で囲むとコード\n空行で段落が分かれます",
+      "saveDraft": "下書きを保存",
+      "publish": "公開する",
+      "update": "更新する",
+      "unpublish": "下書きに戻す",
+      "delete": "記事を削除",
+      "checkNote": "公開した記事は、文章の確認が済むと他のメンバーのアプリに表示されます（最大10分ほど）。画像と動画の埋め込みはウェブ版で追加できます。",
+      "termsDescription": "記事を公開するには、現在の利用規約への同意が必要です。",
+      "webOnlyMessage": "この記事には、アプリでは編集できない内容（画像や埋め込みなど）が含まれています。本文の編集はウェブ版で行ってください。",
+      "removedMessage": "この記事は運営により非公開になりました。編集や公開はできません。削除はできます。",
+      "notice": {
+        "saved": "保存しました",
+        "published": "公開しました",
+        "unpublished": "下書きに戻しました"
+      },
+      "deleteConfirm": {
+        "title": "記事を削除しますか？",
+        "message": "削除した記事は元に戻せません。",
+        "confirm": "削除する"
+      },
+      "discardConfirm": {
+        "title": "変更を破棄しますか？",
+        "message": "保存していない変更は失われます。",
+        "confirm": "破棄する"
+      },
+      "errors": {
+        "invalidTitle": "タイトルは1〜120文字で入力してください。",
+        "invalidContent": "本文を保存できません。空でないこと、長すぎないこと、リンクのアドレスが正しいことを確認してください。",
+        "notAvailable": "記事の投稿は、現在一部のメンバーに限って公開しています。",
+        "termsRequired": "利用規約への同意が必要です。",
+        "removed": "この記事は運営により非公開になったため、変更できません。",
+        "notFound": "記事が見つかりません。",
+        "rateLimited": "操作が多すぎます。しばらくしてからもう一度お試しください。",
+        "signedOut": "ログインし直してください。",
+        "forbidden": "このアカウントでは操作できません。",
+        "offline": "通信できませんでした。接続を確認してください。",
+        "generic": "うまくいきませんでした。もう一度お試しください。"
+      }
+    }
+  },
+  "topics": {
+    "title": "トピック",
+    "sides": {
+      "recent": "最近",
+      "squares": "マス目",
+      "openings": "オープニング"
+    },
+    "squaresLead": "マスをタップすると、そのマスについての投稿を見られます。",
+    "squareTopic": "マス {{square}}",
+    "posts": "投稿",
+    "empty": "まだ投稿はありません。",
+    "emptyTopic": "まだ投稿はありません。最初の投稿を書いてみましょう。",
+    "emptyMember": "まだ投稿はありません。",
+    "loadFailed": "投稿を読み込めませんでした。",
+    "notFound": "このトピックは表示できません。",
+    "sortLabel": "投稿の並び替え",
+    "sorts": {
+      "new": "新着",
+      "popular": "人気",
+      "active": "活発"
+    },
+    "signUpMessage": "無料登録すると、他のメンバーの投稿を読んだり、自分で投稿したりできます",
+    "usernameMessage": "ユーザー名を決めると、他のメンバーの投稿を読んだり、自分で投稿したりできます",
+    "memberPosts": "トピックの投稿",
+    "openings": {
+      "title": "オープニング",
+      "loadFailed": "オープニングを読み込めませんでした。",
+      "firstMoveLabel": "初手で絞り込む",
+      "allFirstMoves": "すべての初手",
+      "firstMove": "初手 {{square}}",
+      "categoryLabel": "カテゴリーで絞り込む",
+      "allCategories": "すべてのカテゴリー",
+      "categories": {
+        "open": "オープンゲーム",
+        "semi-open": "セミオープンゲーム",
+        "closed": "クローズドゲーム",
+        "indian": "インディアンシステム",
+        "flank": "フランクオープニング",
+        "other": "その他"
+      },
+      "noMatch": "条件に合うオープニングはありません。",
+      "eco": "ECO {{code}}",
+      "related": "関連するオープニング"
+    },
+    "post": {
+      "title": "投稿",
+      "ownActions": "自分の投稿を編集・削除",
+      "open": "投稿と返信を開きます",
+      "replies": "返信、{{count}}件",
+      "write": "投稿を書く",
+      "limitReached": "このオープニングへの投稿数の上限に達しました。しばらくしてからもう一度お試しください。",
+      "newTitle": "{{topic}} について投稿",
+      "editTitle": "投稿を編集",
+      "submit": "投稿する",
+      "bodyLabel": "内容",
+      "replyPermissionLabel": "返信できる人",
+      "replyPermission": {
+        "everyone": "全員",
+        "followers": "フォロワーのみ",
+        "nobody": "返信不可"
+      },
+      "termsDescription": "投稿するには、現在の利用規約への同意が必要です。不適切な内容や迷惑行為は禁止しています。",
+      "publicNote": "投稿は他の会員に表示されます。思いやりを持ち、利用規約を守って投稿してください。",
+      "editNote": "変更できるのは本文だけです。編集した本文は、確認が済んでから他の会員に表示されます。",
+      "deleteConfirm": {
+        "title": "この投稿を削除しますか？",
+        "message": "取り消せません。この投稿への返信も表示されなくなります。",
+        "confirm": "削除"
+      },
+      "deleteFailed": "投稿を削除できませんでした。",
+      "deletedNotice": "投稿を削除しました",
+      "notFound": "この投稿は表示できません。",
+      "openTopic": "このトピックを見る"
+    },
+    "rating": {
+      "preference": "好み",
+      "proficiency": "習熟度",
+      "value": "{{label}}：5段階中 {{value}}",
+      "preferenceQuestion": "このオープニングはどのくらい好きですか？",
+      "proficiencyQuestion": "このオープニングの習熟度は？",
+      "preferenceSteps": {
+        "1": "嫌い",
+        "2": "あまり好きではない",
+        "3": "普通",
+        "4": "好き",
+        "5": "大好き"
+      },
+      "proficiencySteps": {
+        "1": "初心者",
+        "2": "初級者",
+        "3": "中級者",
+        "4": "上級者",
+        "5": "エキスパート"
+      },
+      "none": "未選択"
+    },
+    "errors": {
+      "contentRequired": "内容を入力してください。",
+      "contentOrRatingRequired": "内容を入力するか、評価を1つ以上選んでください。",
+      "contentTooLong": "投稿は 2,000 文字までです。",
+      "inappropriateContent": "使用できない言葉が含まれています。表現を変えてください。",
+      "termsAcceptanceRequired": "投稿するには、現在の利用規約に同意してください。",
+      "rateLimited": "短時間に多く投稿しています。しばらくしてからもう一度お試しください。",
+      "commentNotFound": "この投稿は削除されました。",
+      "notFound": "このトピックは表示できなくなりました。",
+      "offline": "オフラインです。接続を確認してもう一度お試しください。",
+      "generic": "投稿を保存できませんでした。もう一度お試しください。"
+    }
+  },
+  "chunks": {
+    "title": "チャンク",
+    "signUpMessage": "無料登録すると、他のメンバーが書いたチャンクを読めます",
+    "usernameMessage": "ユーザー名を決めると、他のメンバーが書いたチャンクを読めます",
+    "inReview": "確認中",
+    "retry": "再試行",
+    "tapToRetry": "タップして再試行",
+    "status": {
+      "draft": "提案募集中",
+      "published": "公開済み"
+    },
+    "list": {
+      "write": "チャンクを書く",
+      "writeDescription": "駒の連携パターンに名前を付けて説明する",
+      "mine": "自分のチャンク",
+      "mineNote": "「確認中」のチャンクは、文章の確認が済むと他のメンバーに表示されます（最大 10 分ほど）。",
+      "mineEmpty": "まだチャンクを書いていません",
+      "likedEmpty": "いいねしたチャンクはまだありません",
+      "filterLabel": "表示するチャンク",
+      "filters": {
+        "all": "すべて",
+        "draft": "提案募集中",
+        "published": "公開済み"
+      },
+      "empty": {
+        "all": "まだチャンクはありません",
+        "draft": "提案を募集中のチャンクはまだありません",
+        "published": "公開済みのチャンクはまだありません"
+      },
+      "rowDetail": "{{status}} · {{author}}"
+    },
+    "detail": {
+      "notFound": "このチャンクは表示できません",
+      "loadFailed": "チャンクを読み込めませんでした",
+      "inReviewNote": "タイトルと説明の確認が済むと、他のメンバーに表示されます（最大 10 分ほど）。",
+      "feedbackWanted": "作者が意見を募集している項目: {{topics}}",
+      "topicSeparator": "、",
+      "editRequests": "編集リクエスト",
+      "ownEditRequest": "自分の編集リクエスト",
+      "suggest": "編集を提案する",
+      "editRequestsOwnerFooter": "公開するまで、他のメンバーがタイトルや説明の改善を提案できます。",
+      "editRequestsFooter": "このチャンクはタイトルや説明の改善提案を受け付けています。",
+      "edit": "編集",
+      "publish": "公開する",
+      "delete": "削除",
+      "lockedNote": "公開済みのチャンクは編集できません。",
+      "publishConfirm": {
+        "title": "このチャンクを公開しますか？",
+        "message": "公開すると編集できなくなり、未対応の編集リクエストは締め切られます。",
+        "confirm": "公開する"
+      },
+      "deleteConfirm": {
+        "title": "このチャンクを削除しますか？",
+        "message": "チャンクと、問題や対局とのひも付けが削除されます。元に戻せません。",
+        "confirm": "削除"
+      },
+      "problems": "このチャンクが出てくる問題",
+      "problemKinds": {
+        "puzzle": "パズル",
+        "memoryPosition": "ポジションの記憶"
+      },
+      "games": "このチャンクが出てくる対局"
+    },
+    "form": {
+      "newTitle": "新規チャンク",
+      "editTitle": "チャンクを編集",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "例: オープンファイルのルークバッテリー",
+      "slugLabel": "スラッグ",
+      "slugDescription": "ウェブでのチャンクのアドレスになります。半角の小文字・数字・ハイフンで入力します。",
+      "descriptionLabel": "説明",
+      "descriptionDescription": "公開するには必要です。提案を募集する間は空でもかまいません。",
+      "descriptionPlaceholder": "どんな局面で現れ、なぜ効くのか",
+      "boardLabel": "代表局面",
+      "boardDescription": "パターンが分かるように駒を置きます。キングはなくてもかまいません。矢印と丸はウェブで付けられます。",
+      "boardMarksKept": "ウェブで付けた矢印と丸はそのまま残ります。変更はウェブで行えます。",
+      "feedbackTitle": "どの項目に意見が欲しいですか？",
+      "feedbackFooter": "選んだ項目は、意見を募集していることがチャンクのページに表示されます。",
+      "feedbackTopics": {
+        "title": "タイトル",
+        "description": "説明"
+      },
+      "termsDescription": "ここに書いた文章は他のメンバーに表示されるため、利用規約に沿っている必要があります。",
+      "checkNote": "他のメンバーには確認後に表示されます。最大 10 分ほどかかります。",
+      "askFeedback": "投稿して提案を募集する",
+      "publish": "公開する",
+      "publishNote": "公開済みのチャンクは編集できません。",
+      "save": "変更を保存"
+    },
+    "suggest": {
+      "title": "編集を提案する",
+      "intro": "変えたい箇所だけを書き換えてください。そのままの項目は提案に含まれません。",
+      "titleLabel": "提案するタイトル",
+      "descriptionLabel": "提案する説明",
+      "commentLabel": "提案の理由",
+      "commentPlaceholder": "簡単な理由を添えると作者が判断しやすくなります。",
+      "checkNote": "提案は確認後に作者へ表示されます。最大 10 分ほどかかります。",
+      "submit": "提案を送信"
+    },
+    "editRequests": {
+      "title": "編集リクエスト",
+      "ownerNote": "採用すると、提案された文章がチャンクに反映されます。",
+      "proposerNote": "作者が提案を採用または却下します。それまでは取り下げられます。",
+      "empty": "まだ提案はありません",
+      "proposedTitle": "提案するタイトル",
+      "proposedDescription": "提案する説明",
+      "reason": "理由",
+      "accept": "採用",
+      "reject": "却下",
+      "withdraw": "取り下げ",
+      "confirm": {
+        "accept": {
+          "title": "この提案を採用しますか？",
+          "message": "提案された内容が直ちにチャンクに反映されます。",
+          "confirm": "採用"
+        },
+        "reject": {
+          "title": "この提案を却下しますか？",
+          "message": "元に戻せません。",
+          "confirm": "却下"
+        },
+        "withdraw": {
+          "title": "この提案を取り下げますか？",
+          "message": "元に戻せません。取り下げたあとで別の提案を送れます。",
+          "confirm": "取り下げ"
+        }
+      }
+    },
+    "report": {
+      "title": "{{name}} のチャンクを通報",
+      "description": "チャンクのタイトルと説明が通報とともに運営に届きます。"
+    },
+    "notices": {
+      "created": "チャンクを作成しました",
+      "saved": "変更を保存しました",
+      "published": "チャンクを公開しました",
+      "deleted": "チャンクを削除しました",
+      "editRequestSent": "提案を送信しました"
+    },
+    "notifications": {
+      "chunkComment": "{{name}} があなたのチャンクにコメントしました",
+      "chunkCommentReply": "{{name}} があなたのコメントに返信しました",
+      "chunkCommentLike": "{{name}} があなたのコメントにいいねしました",
+      "chunkLike": "{{name}} があなたのチャンクにいいねしました",
+      "chunkEditRequest": "{{name}} があなたのチャンクに編集を提案しました",
+      "chunkEditRequestAccepted": "{{name}} があなたの編集リクエストを採用しました"
+    },
+    "errors": {
+      "titleRequired": "タイトルを入力してください",
+      "titleTooLong": "タイトルが長すぎます",
+      "slugRequired": "スラッグを入力してください",
+      "slugTooLong": "スラッグが長すぎます",
+      "slugInvalid": "半角の小文字・数字・ハイフンだけで入力してください",
+      "slugTaken": "このスラッグはすでに使われています",
+      "descriptionTooLong": "説明が長すぎます",
+      "descriptionRequired": "公開するには説明を入力してください",
+      "cannotEditPublished": "公開済みのチャンクは編集できません",
+      "nothingProposed": "タイトルか説明のどちらかを変更してから提案してください",
+      "commentTooLong": "理由が長すぎます",
+      "alreadyHasPending": "このチャンクには未対応の提案がすでにあります。別の内容を提案するには先に取り下げてください。",
+      "alreadyResolved": "この提案はすでに処理済みです",
+      "chunkNotDraft": "このチャンクは公開済みのため、提案を受け付けていません",
+      "ownerCannotPropose": "自分のチャンクには提案できません。直接編集してください。",
+      "blocked": "このメンバーのチャンクには編集を提案できません",
+      "termsAcceptanceRequired": "続けるには現在の利用規約への同意が必要です",
+      "rateLimited": "操作が多すぎます。しばらく待ってからもう一度お試しください。",
+      "notFound": "このチャンクまたは提案は表示できません",
+      "signedOut": "続けるにはユーザー名のあるアカウントでログインしてください",
+      "offline": "オフラインです。接続を確認してもう一度お試しください。",
+      "generic": "問題が発生しました。もう一度お試しください。"
+    }
   }
 }

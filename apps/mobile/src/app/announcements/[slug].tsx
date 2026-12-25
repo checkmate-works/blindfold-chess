@@ -7,28 +7,24 @@ import {
   View,
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
-import { AnnouncementComments } from "../../features/announcements/AnnouncementComments";
-import {
-  CommentComposerSheet,
-  type CommentComposeTarget,
-} from "../../features/announcements/CommentComposerSheet";
 import {
   fetchAnnouncement,
   formatAnnouncementDate,
 } from "../../features/announcements/announcements-api";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LikeToggle } from "../../features/likes/LikeButton";
-import {
-  ModerationSnackbar,
-  PlayerActionsSheet,
-  type ModeratedPlayer,
-} from "../../features/moderation";
 import { markNotificationsRead } from "../../features/notifications/notifications-api";
+import {
+  TopicCommentOverlays,
+  useTopicCommentsController,
+} from "../../features/topic-comments/TopicCommentOverlays";
+import { TopicComments } from "../../features/topic-comments/TopicComments";
+import { announcementCommentTopic } from "../../features/topic-comments/topic-comments-api";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
 /**
@@ -43,15 +39,11 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
  * read. A failed mark is left for the next opening.
  *
  * Under the like, a signed-in member with a username sees the comments
- * (`AnnouncementComments`) and writes them in `CommentComposerSheet`; once
- * one is stored the list is read again. Report and Block on a comment open
- * `PlayerActionsSheet`, drawn with its `ModerationSnackbar` last in the
- * screen's outermost view, where the snackbar has to be. Both sheets are
- * drawn outside the scrolling body. The screen keeps
- * what was blocked or reported here for as long as it is open, so a comment
- * goes from the list at once rather than at the next reading; a block's
- * Undo brings its author's comments back. The server leaves both out of
- * every later reading, so nothing needs to outlive the screen.
+ * (`TopicComments`, the list every topic's comments are drawn with), likes
+ * them, and writes, edits and deletes their own; Report and Block are on
+ * every other member's comment. The sheets all of that opens are
+ * `TopicCommentOverlays`, drawn last in the screen's outermost view,
+ * outside the scrolling body.
  */
 export default function AnnouncementScreen() {
   const { slug, title } = useLocalSearchParams<{
@@ -65,16 +57,15 @@ export default function AnnouncementScreen() {
     () => fetchAnnouncement(slug ?? "", i18n.language),
   );
   const signedIn = useAuth().status === "signedIn";
-  const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  const [composing, setComposing] = useState<CommentComposeTarget | null>(null);
-  const [commentsRefreshKey, setCommentsRefreshKey] = useState(0);
-  const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const comments = useTopicCommentsController();
   const loadedSlug = loaded?.slug;
+  const commentTopic = useMemo(
+    () =>
+      loadedSlug === undefined
+        ? null
+        : announcementCommentTopic(loadedSlug, i18n.language),
+    [loadedSlug, i18n.language],
+  );
   useEffect(() => {
     if (signedIn && loadedSlug !== undefined) {
       void markNotificationsRead({ slug: loadedSlug });
@@ -123,41 +114,12 @@ export default function AnnouncementScreen() {
               testID="announcement-like"
             />
           </View>
-          <AnnouncementComments
-            slug={loaded.slug}
-            hidden={{ blockedUserIds, reportedIds }}
-            onActions={setActionsFor}
-            onCompose={setComposing}
-            refreshKey={commentsRefreshKey}
-          />
+          {commentTopic !== null && (
+            <TopicComments topic={commentTopic} {...comments.list} />
+          )}
         </ScrollView>
       )}
-      {loaded !== null && (
-        <CommentComposerSheet
-          slug={loaded.slug}
-          target={composing}
-          onClose={() => setComposing(null)}
-          onPosted={() => setCommentsRefreshKey((key) => key + 1)}
-        />
-      )}
-      <PlayerActionsSheet
-        player={actionsFor}
-        onClose={() => setActionsFor(null)}
-        onBlocked={(userId) =>
-          setBlockedUserIds((ids) => new Set(ids).add(userId))
-        }
-        onUnblocked={(userId) =>
-          setBlockedUserIds((ids) => {
-            const next = new Set(ids);
-            next.delete(userId);
-            return next;
-          })
-        }
-        onReported={(commentId) =>
-          setReportedIds((ids) => new Set(ids).add(commentId))
-        }
-      />
-      <ModerationSnackbar />
+      <TopicCommentOverlays topic={commentTopic} controller={comments} />
     </Screen>
   );
 }

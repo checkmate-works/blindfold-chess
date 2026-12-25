@@ -51,7 +51,9 @@ const LIST_SKELETON_ROWS = 6;
  * move with the comment scrolled into view and briefly highlighted; when
  * the comment is no longer there to show (deleted, not yet through the text
  * check, its author blocked since) the game opens on that move all the
- * same. A like on the game opens the game. Each
+ * same. A like on the game opens the game. What was done to the player's
+ * post under a square or an opening, or in its thread, and a new post by a
+ * member they follow, open the post's page. Each
  * row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
  *
@@ -167,10 +169,39 @@ export default function NotificationsScreen() {
           },
         });
         return;
+      case "chunkComment":
+      case "chunkCommentReply":
+      case "chunkCommentLike":
+      case "chunkLike":
+      case "chunkEditRequestAccepted":
+        router.push({
+          pathname: "/chunks/[slug]",
+          params: { slug: notification.slug, title: notification.title },
+        });
+        return;
+      case "chunkEditRequest":
+        router.push({
+          pathname: "/chunks/[slug]/edit-requests",
+          params: { slug: notification.slug },
+        });
+        return;
       case "gameLike":
         router.push({
           pathname: "/play/shared/[id]",
           params: { id: notification.gameId },
+        });
+        return;
+      case "postComment":
+      case "postReply":
+      case "postLike":
+      case "followedPost":
+        router.push({
+          pathname: "/topics/posts/[postId]",
+          params: {
+            postId: notification.postId,
+            kind: notification.topicKind,
+            key: notification.topicKey,
+          },
         });
         return;
     }

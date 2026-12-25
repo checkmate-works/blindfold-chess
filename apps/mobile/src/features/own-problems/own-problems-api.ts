@@ -84,5 +84,8 @@ export async function fetchPublishedCounts(): Promise<
     puzzles: body.puzzles,
     memoryPositions: body.memoryPositions,
     games: body.games,
+    // Absent from a server that predates chunks, and left absent then, so
+    // the row shows a dash rather than a 0 that is not known to be true.
+    ...(typeof body.chunks === "number" ? { chunks: body.chunks } : {}),
   };
 }

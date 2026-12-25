@@ -54,34 +54,52 @@
     "empty": "No announcements yet.",
     "loadMore": "Show more",
     "loadFailed": "Could not load announcements. Pull to retry.",
-    "notFound": "This announcement is no longer available.",
-    "comments": {
-      "title": "Comments",
-      "empty": "No comments yet.",
-      "loadFailed": "Could not load the comments.",
-      "edited": "Edited",
-      "write": "Write a comment",
-      "writeTitle": "Write a comment",
-      "replyTitle": "Reply to {{name}}",
-      "reply": "Reply",
-      "replyTo": "Reply to {{name}}",
-      "submit": "Post",
-      "bodyLabel": "Comment",
-      "publicNote": "Other members can see your comment. Be kind, and keep to the terms of service.",
-      "errors": {
-        "contentTooLong": "A comment can be at most 2,000 characters.",
-        "inappropriateContent": "Your comment contains words that aren't allowed. Please reword it.",
-        "termsAcceptanceRequired": "Please accept the latest terms of service on the web before commenting.",
-        "blocked": "You can't reply to this member.",
-        "repliesDisabled": "Replies are turned off for this comment.",
-        "followRequired": "Only members this person follows can reply.",
-        "rateLimited": "You've posted a lot recently. Please try again later.",
-        "commentNotFound": "The comment you're replying to has been removed.",
-        "notFound": "This announcement is no longer available.",
-        "offline": "You're offline. Check your connection and try again.",
-        "generic": "Could not post your comment. Please try again."
-      }
-    }
+    "notFound": "This announcement is no longer available."
+  },
+  "topicComments": {
+    "title": "Comments",
+    "empty": "No comments yet.",
+    "loadFailed": "Could not load the comments.",
+    "edited": "Edited",
+    "write": "Write a comment",
+    "writeTitle": "Write a comment",
+    "replyTitle": "Reply to {{name}}",
+    "reply": "Reply",
+    "replyTo": "Reply to {{name}}",
+    "submit": "Post",
+    "bodyLabel": "Comment",
+    "publicNote": "Other members can see your comment. Be kind, and keep to the terms of service.",
+    "errors": {
+      "contentTooLong": "A comment can be at most 2,000 characters.",
+      "inappropriateContent": "Your comment contains words that aren't allowed. Please reword it.",
+      "termsAcceptanceRequired": "Agree to the current Terms of Service to comment.",
+      "blocked": "You can't reply to this member.",
+      "repliesDisabled": "Replies are turned off for this comment.",
+      "followRequired": "Only members this person follows can reply.",
+      "rateLimited": "You've posted a lot recently. Please try again later.",
+      "commentNotFound": "This comment has been removed.",
+      "notFound": "This page is no longer available.",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Could not post your comment. Please try again."
+    },
+    "inReview": "In review",
+    "ownActions": "Edit or delete your comment",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": {
+      "title": "Delete this comment?",
+      "message": "It can't be undone. Replies to it are no longer shown either.",
+      "confirm": "Delete"
+    },
+    "editTitle": "Edit comment",
+    "save": "Save",
+    "attachments": {
+      "position": "Attached position",
+      "game": "Attached game",
+      "other": "Has an attachment that can only be viewed on the web."
+    },
+    "deleteFailed": "Couldn't delete the comment.",
+    "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated."
   },
   "notifications": {
     "title": "Notifications",
@@ -100,7 +118,11 @@
       "gameComment": "{{name}} commented on your game",
       "gameCommentReply": "{{name}} replied to your comment on a game",
       "gameCommentLike": "{{name}} liked your comment on a game",
-      "gameLike": "{{name}} liked your game"
+      "gameLike": "{{name}} liked your game",
+      "postComment": "{{name}} replied to your post",
+      "postReply": "{{name}} replied to your reply",
+      "postLike": "{{name}} liked your post",
+      "followedPost": "{{name}} wrote a new post"
     }
   },
   "recordCta": {
@@ -2396,13 +2418,389 @@
     "kinds": {
       "puzzle": "Puzzles",
       "memoryPosition": "Position Memory",
-      "sharedGame": "Games"
+      "sharedGame": "Games",
+      "topicPost": "Posts"
     },
     "empty": {
       "puzzle": "No liked puzzles yet",
       "memoryPosition": "No liked positions yet",
-      "sharedGame": "No liked games yet"
+      "sharedGame": "No liked games yet",
+      "topicPost": "No liked posts yet"
     },
     "note": "The latest like comes first. Only what the app can show is listed."
+  },
+  "articles": {
+    "title": "Articles",
+    "pinned": "Pinned",
+    "empty": "There are no articles yet.",
+    "loadMore": "Show more",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the articles. Check your connection and try again.",
+    "notFound": "This article is no longer published.",
+    "notTranslated": "This article is not available in your language yet, so it is shown in another.",
+    "inReview": "In review",
+    "entrySubtitle": "Columns and news from the team",
+    "memberSection": "Articles",
+    "memberSeeAll": "See all articles",
+    "embed": {
+      "youtube": "Watch on YouTube",
+      "x": "View the post on X"
+    },
+    "omitted": {
+      "image": "An image here is not shown in the app.",
+      "embed": "An embedded video or post here is not shown in the app."
+    },
+    "member": {
+      "signUpMessage": "This article was written by a member. Sign up or sign in to read members' articles.",
+      "usernameMessage": "This article was written by a member. Choose a username to read members' articles.",
+      "inReviewNote": "Other members see this article in the app once its text has been checked (up to about 10 minutes).",
+      "hiddenBlocked": "You blocked the author of this article.",
+      "hiddenReported": "You reported this article, so it is no longer shown to you.",
+      "empty": "No articles yet."
+    },
+    "report": {
+      "title": "Report {{name}}'s article",
+      "description": "The article's title and text go to the moderators with your report."
+    },
+    "write": {
+      "listTitle": "My articles",
+      "newTitle": "Write an article",
+      "editTitle": "Edit article",
+      "new": "Write a new article",
+      "empty": "You have not written an article yet.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "inReview": "Published · In review",
+        "removed": "Taken down by the moderators"
+      },
+      "titleLabel": "Title",
+      "titlePlaceholder": "Title of the article",
+      "bodyLabel": "Body",
+      "bodyPlaceholder": "Write the article here",
+      "modeWrite": "Write",
+      "modePreview": "Preview",
+      "previewEmpty": "There is no body yet.",
+      "syntaxTitle": "How to write",
+      "syntax": "## Heading   ### Subheading\n**bold**   *italic*   ~~strike~~   `code`\n- bullet   1. numbered (indent to nest)\n> quote\n[words](https://example.com) for a link\n--- for a rule, ``` around code\nA blank line starts a new paragraph",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "update": "Update",
+      "unpublish": "Back to draft",
+      "delete": "Delete article",
+      "checkNote": "Other members see a published article in the app once its text has been checked (up to about 10 minutes). Images and embedded videos can be added on the website.",
+      "termsDescription": "Publishing an article requires agreeing to the current Terms of Service.",
+      "webOnlyMessage": "This article holds something the app cannot edit (an image or an embed, for example). Edit its body on the website.",
+      "removedMessage": "The moderators took this article down. It can no longer be edited or published; you can delete it.",
+      "notice": {
+        "saved": "Saved",
+        "published": "Published",
+        "unpublished": "Back to draft"
+      },
+      "deleteConfirm": {
+        "title": "Delete this article?",
+        "message": "A deleted article cannot be brought back.",
+        "confirm": "Delete"
+      },
+      "discardConfirm": {
+        "title": "Discard changes?",
+        "message": "Changes that were not saved will be lost.",
+        "confirm": "Discard"
+      },
+      "errors": {
+        "invalidTitle": "Enter a title of 1 to 120 characters.",
+        "invalidContent": "The body cannot be saved. Check that it is not empty or too long, and that link addresses are valid.",
+        "notAvailable": "Writing articles is open to a limited number of members for now.",
+        "termsRequired": "You need to agree to the Terms of Service.",
+        "removed": "The moderators took this article down, so it cannot be changed.",
+        "notFound": "The article was not found.",
+        "rateLimited": "Too many requests. Please try again in a while.",
+        "signedOut": "Please sign in again.",
+        "forbidden": "This account cannot do that.",
+        "offline": "Could not connect. Check your connection.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "topics": {
+    "title": "Topics",
+    "sides": {
+      "recent": "Recent",
+      "squares": "Squares",
+      "openings": "Openings"
+    },
+    "squaresLead": "Tap a square to see what members wrote about it.",
+    "squareTopic": "Square {{square}}",
+    "posts": "Posts",
+    "empty": "No posts yet.",
+    "emptyTopic": "No posts yet. Be the first to write one.",
+    "emptyMember": "No posts yet.",
+    "loadFailed": "Couldn't load the posts.",
+    "notFound": "This topic isn't available.",
+    "sortLabel": "Sort posts",
+    "sorts": {
+      "new": "New",
+      "popular": "Popular",
+      "active": "Active"
+    },
+    "signUpMessage": "Sign up free to read and write posts by other members",
+    "usernameMessage": "Choose a username to read and write posts by other members",
+    "memberPosts": "Topic posts",
+    "openings": {
+      "title": "Opening",
+      "loadFailed": "Couldn't load the openings.",
+      "firstMoveLabel": "Filter by first move",
+      "allFirstMoves": "All first moves",
+      "firstMove": "First move {{square}}",
+      "categoryLabel": "Filter by category",
+      "allCategories": "All categories",
+      "categories": {
+        "open": "Open games",
+        "semi-open": "Semi-open games",
+        "closed": "Closed games",
+        "indian": "Indian systems",
+        "flank": "Flank openings",
+        "other": "Other"
+      },
+      "noMatch": "No openings match these filters.",
+      "eco": "ECO {{code}}",
+      "related": "Related openings"
+    },
+    "post": {
+      "title": "Post",
+      "ownActions": "Edit or delete your post",
+      "open": "Opens the post and its replies",
+      "replies": "Replies, {{count}}",
+      "write": "Write a post",
+      "limitReached": "You've reached the posting limit for this opening. Try again later.",
+      "newTitle": "Post about {{topic}}",
+      "editTitle": "Edit post",
+      "submit": "Post",
+      "bodyLabel": "Post",
+      "replyPermissionLabel": "Who can reply",
+      "replyPermission": {
+        "everyone": "Everyone",
+        "followers": "Followers only",
+        "nobody": "No one"
+      },
+      "termsDescription": "Agree to the current Terms of Service to post. Objectionable content and abusive behavior are not tolerated.",
+      "publicNote": "Other members can see your post. Be kind, and keep to the terms of service.",
+      "editNote": "Only the text can be changed. The edited text is checked again before other members see it.",
+      "deleteConfirm": {
+        "title": "Delete this post?",
+        "message": "This can't be undone. Replies to this post will no longer be shown either.",
+        "confirm": "Delete"
+      },
+      "deleteFailed": "Couldn't delete the post.",
+      "deletedNotice": "Post deleted",
+      "notFound": "This post isn't available.",
+      "openTopic": "See this topic"
+    },
+    "rating": {
+      "preference": "Preference",
+      "proficiency": "Proficiency",
+      "value": "{{label}}: {{value}} out of 5",
+      "preferenceQuestion": "How much do you like this opening?",
+      "proficiencyQuestion": "How well do you know this opening?",
+      "preferenceSteps": {
+        "1": "Dislike",
+        "2": "Don't like much",
+        "3": "Neutral",
+        "4": "Like",
+        "5": "Love"
+      },
+      "proficiencySteps": {
+        "1": "Beginner",
+        "2": "Novice",
+        "3": "Intermediate",
+        "4": "Advanced",
+        "5": "Expert"
+      },
+      "none": "Not rated"
+    },
+    "errors": {
+      "contentRequired": "Write something to post.",
+      "contentOrRatingRequired": "Write something or choose at least one rating.",
+      "contentTooLong": "A post can be up to 2,000 characters.",
+      "inappropriateContent": "This contains words that can't be used. Please rephrase.",
+      "termsAcceptanceRequired": "Agree to the current Terms of Service to post.",
+      "rateLimited": "You're posting too often. Please try again later.",
+      "commentNotFound": "This post has been deleted.",
+      "notFound": "This topic isn't available any more.",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Couldn't save the post. Please try again."
+    }
+  },
+  "chunks": {
+    "title": "Chunks",
+    "signUpMessage": "Sign up free to read the chunks other members wrote",
+    "usernameMessage": "Choose a username to read the chunks other members wrote",
+    "inReview": "In review",
+    "retry": "Try Again",
+    "tapToRetry": "Tap to try again",
+    "status": {
+      "draft": "Feedback wanted",
+      "published": "Published"
+    },
+    "list": {
+      "write": "Write a chunk",
+      "writeDescription": "Name a piece-coordination pattern and describe it",
+      "mine": "Your chunks",
+      "mineNote": "A chunk marked “In review” is shown to other members once its text has been checked (up to about 10 minutes).",
+      "mineEmpty": "You haven't written a chunk yet",
+      "likedEmpty": "No liked chunks yet",
+      "filterLabel": "Chunks to show",
+      "filters": {
+        "all": "All",
+        "draft": "Feedback wanted",
+        "published": "Published"
+      },
+      "empty": {
+        "all": "No chunks yet",
+        "draft": "No chunks are asking for feedback right now",
+        "published": "No published chunks yet"
+      },
+      "rowDetail": "{{status}} · {{author}}"
+    },
+    "detail": {
+      "notFound": "This chunk can't be shown",
+      "loadFailed": "Couldn't load the chunk",
+      "inReviewNote": "Other members see this chunk once its title and description have been checked (up to about 10 minutes).",
+      "feedbackWanted": "The author would like suggestions on: {{topics}}",
+      "topicSeparator": ", ",
+      "editRequests": "Edit suggestions",
+      "ownEditRequest": "Your edit suggestion",
+      "suggest": "Suggest an edit",
+      "editRequestsOwnerFooter": "Other members can suggest a better title or description until you publish the chunk.",
+      "editRequestsFooter": "This chunk is still open to suggestions for its title and description.",
+      "edit": "Edit",
+      "publish": "Publish",
+      "delete": "Delete",
+      "lockedNote": "A published chunk can no longer be edited.",
+      "publishConfirm": {
+        "title": "Publish this chunk?",
+        "message": "A published chunk can no longer be edited, and the edit suggestions still pending are closed.",
+        "confirm": "Publish"
+      },
+      "deleteConfirm": {
+        "title": "Delete this chunk?",
+        "message": "The chunk and its links to problems and games are removed. This can't be undone.",
+        "confirm": "Delete"
+      },
+      "problems": "Problems with this chunk",
+      "problemKinds": {
+        "puzzle": "Puzzle",
+        "memoryPosition": "Position Memory"
+      },
+      "games": "Games with this chunk"
+    },
+    "form": {
+      "newTitle": "New chunk",
+      "editTitle": "Edit chunk",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Rook battery on the open file",
+      "slugLabel": "Slug",
+      "slugDescription": "The chunk's address on the web. Lowercase letters, digits and hyphens.",
+      "descriptionLabel": "Description",
+      "descriptionDescription": "Needed to publish. Optional while you ask for feedback.",
+      "descriptionPlaceholder": "When the pattern appears and why it works",
+      "boardLabel": "Representative position",
+      "boardDescription": "Place the pieces that show the pattern. Kings are not required. Arrows and circles can be added on the web.",
+      "boardMarksKept": "Arrows and circles drawn on the web are kept; they can be changed there.",
+      "feedbackTitle": "What would you like suggestions on?",
+      "feedbackFooter": "The chunk's page tells other members which of these you would like suggestions on.",
+      "feedbackTopics": {
+        "title": "Title",
+        "description": "Description"
+      },
+      "termsDescription": "Other members will read what you write here, so it has to follow the terms of service.",
+      "checkNote": "Other members see it once it has been checked, which takes up to about 10 minutes.",
+      "askFeedback": "Post and ask for feedback",
+      "publish": "Publish",
+      "publishNote": "A published chunk can no longer be edited.",
+      "save": "Save changes"
+    },
+    "suggest": {
+      "title": "Suggest an edit",
+      "intro": "Change only what you would improve. A field left as it is proposes nothing.",
+      "titleLabel": "Proposed title",
+      "descriptionLabel": "Proposed description",
+      "commentLabel": "Why this change?",
+      "commentPlaceholder": "A short explanation helps the author decide.",
+      "checkNote": "The author sees your suggestion once it has been checked, which takes up to about 10 minutes.",
+      "submit": "Submit suggestion"
+    },
+    "editRequests": {
+      "title": "Edit suggestions",
+      "ownerNote": "Accepting a suggestion writes its text into your chunk.",
+      "proposerNote": "The author accepts or rejects your suggestion. You can withdraw it until then.",
+      "empty": "No suggestions yet",
+      "proposedTitle": "Proposed title",
+      "proposedDescription": "Proposed description",
+      "reason": "Reason",
+      "accept": "Accept",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "confirm": {
+        "accept": {
+          "title": "Accept this suggestion?",
+          "message": "The proposed text is written into this chunk at once.",
+          "confirm": "Accept"
+        },
+        "reject": {
+          "title": "Reject this suggestion?",
+          "message": "This can't be undone.",
+          "confirm": "Reject"
+        },
+        "withdraw": {
+          "title": "Withdraw your suggestion?",
+          "message": "This can't be undone. You can send another afterwards.",
+          "confirm": "Withdraw"
+        }
+      }
+    },
+    "report": {
+      "title": "Report {{name}}'s chunk",
+      "description": "The chunk's title and description go to the moderators with your report."
+    },
+    "notices": {
+      "created": "Chunk created",
+      "saved": "Changes saved",
+      "published": "Chunk published",
+      "deleted": "Chunk deleted",
+      "editRequestSent": "Suggestion sent"
+    },
+    "notifications": {
+      "chunkComment": "{{name}} commented on your chunk",
+      "chunkCommentReply": "{{name}} replied to your comment",
+      "chunkCommentLike": "{{name}} liked your comment",
+      "chunkLike": "{{name}} liked your chunk",
+      "chunkEditRequest": "{{name}} suggested an edit to your chunk",
+      "chunkEditRequestAccepted": "{{name}} accepted your edit suggestion"
+    },
+    "errors": {
+      "titleRequired": "Enter a title",
+      "titleTooLong": "The title is too long",
+      "slugRequired": "Enter a slug",
+      "slugTooLong": "The slug is too long",
+      "slugInvalid": "Use lowercase letters, digits and hyphens only",
+      "slugTaken": "This slug is already taken",
+      "descriptionTooLong": "The description is too long",
+      "descriptionRequired": "Add a description before publishing",
+      "cannotEditPublished": "A published chunk can't be edited",
+      "nothingProposed": "Change the title or the description before suggesting an edit",
+      "commentTooLong": "The reason is too long",
+      "alreadyHasPending": "You already have a pending suggestion on this chunk. Withdraw it to send another.",
+      "alreadyResolved": "This suggestion has already been handled",
+      "chunkNotDraft": "This chunk is published and no longer takes suggestions",
+      "ownerCannotPropose": "This is your own chunk. Edit it directly.",
+      "blocked": "You can't suggest an edit to this member's chunk",
+      "termsAcceptanceRequired": "Agree to the current terms of service to continue",
+      "rateLimited": "Too many requests. Please wait a while and try again.",
+      "notFound": "This chunk or suggestion is no longer available",
+      "signedOut": "Sign in with a username to continue",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

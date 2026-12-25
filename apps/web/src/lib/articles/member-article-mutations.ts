@@ -55,6 +55,17 @@ import { generateMemberArticleSlug } from './slug';
  * and always stay NULL. The plain text (`content`) and the excerpt are derived
  * from the validated body on the server.
  *
+ * @design One core, two entry points
+ * Each write the author makes is a pair: the function the web's Server
+ * Actions call, which authenticates by the cookie session, checks the ban
+ * and charges the rate limit, and its `…ForUser` core, which holds every
+ * rule after that. The mobile API calls the cores once it has done the same
+ * three things with the bearer token (`@/lib/mobile-api/own-articles.ts`),
+ * so the two cannot drift apart on what may be written. Creating also
+ * requires a completed profile, which each entry point checks itself. The
+ * cores take the member as an argument, so they must never be exported from
+ * a `'use server'` file, where a browser could call them as anyone.
+ *
  * @design Public pages
  * The detail page is prerendered, so every change to an article that is
  * published at that moment (save, unpublish, delete, takedown), and every
@@ -78,6 +89,9 @@ export type MemberArticleError =
 /** The success payload of the writes that return nothing but success. */
 // oxlint-disable-next-line typescript/no-empty-object-type -- the same empty payload ActionResult defaults to
 type NoPayload = {};
+
+/** What a new member article is started from. */
+export type NewMemberArticleInput = { title: string; contentJson: unknown; locale: string };
 
 /** First characters of the plain text kept as the excerpt shown on lists. */
 const EXCERPT_LENGTH = 160;
@@ -233,22 +247,26 @@ async function deleteArticlesAndImages(articleIds: string[]): Promise<void> {
  * `(slug, locale)` it is generated once more and the insert retried.
  * A new article has no uploads yet, so its body may not contain images.
  */
-export async function createMemberArticle(input: {
-  title: string;
-  contentJson: unknown;
-  locale: string;
-}): Promise<ActionResult<{ id: string }, MemberArticleError>> {
+export async function createMemberArticle(
+  input: NewMemberArticleInput
+): Promise<ActionResult<{ id: string }, MemberArticleError>> {
   const guardResult = await authenticateGuardAndRequireProfile(RATE_LIMITS.createMemberArticle);
   if ('error' in guardResult) {
     // The guard's codes are a subset of MemberArticleError (auth, ban, rate
     // limit, profile); its signature only widens them to string.
     return { error: guardResult.error as MemberArticleError };
   }
-  const { user } = guardResult;
+  return createMemberArticleForUser(guardResult.user.id, input);
+}
 
-  if (!canWriteMemberArticles(user.id)) return { error: 'notAvailable' };
+/** {@link createMemberArticle} for a member the entry point authenticated (see the module's entry-point note). */
+export async function createMemberArticleForUser(
+  userId: string,
+  input: NewMemberArticleInput
+): Promise<ActionResult<{ id: string }, MemberArticleError>> {
+  if (!canWriteMemberArticles(userId)) return { error: 'notAvailable' };
 
-  const termsError = await requireCurrentTermsAcceptance(user.id);
+  const termsError = await requireCurrentTermsAcceptance(userId);
   if (termsError) return termsError;
 
   const { locale } = input;
@@ -270,7 +288,7 @@ export async function createMemberArticle(input: {
         ...body,
         status: ARTICLE_STATUS_DRAFT,
         origin: 'member',
-        authorId: user.id,
+        authorId: userId,
         description: null,
         categoryId: null,
         icon: null,
@@ -299,14 +317,21 @@ export async function updateMemberArticle(
 ): Promise<ActionResult<NoPayload, MemberArticleError>> {
   const guardResult = await authenticateAndGuard(RATE_LIMITS.updateMemberArticle);
   if ('error' in guardResult) return { error: guardResult.error };
-  const { user } = guardResult;
+  return updateMemberArticleForUser(guardResult.user.id, id, input);
+}
 
-  if (!canWriteMemberArticles(user.id)) return { error: 'notAvailable' };
+/** {@link updateMemberArticle} for a member the entry point authenticated. */
+export async function updateMemberArticleForUser(
+  userId: string,
+  id: string,
+  input: { title: string; contentJson: unknown }
+): Promise<ActionResult<NoPayload, MemberArticleError>> {
+  if (!canWriteMemberArticles(userId)) return { error: 'notAvailable' };
 
-  const termsError = await requireCurrentTermsAcceptance(user.id);
+  const termsError = await requireCurrentTermsAcceptance(userId);
   if (termsError) return termsError;
 
-  const loaded = await loadOwnedArticle(id, user.id);
+  const loaded = await loadOwnedArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
   if (article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
@@ -320,7 +345,7 @@ export async function updateMemberArticle(
   await db
     .update(articles)
     .set({ title, ...body, updatedAt: new Date() })
-    .where(ownedEditableArticle(article.id, user.id));
+    .where(ownedEditableArticle(article.id, userId));
 
   if (article.status === ARTICLE_STATUS_PUBLISHED) {
     revalidateMemberArticlePages(article.slug);
@@ -345,14 +370,20 @@ export async function publishMemberArticle(
 ): Promise<ActionResult<{ slug: string }, MemberArticleError>> {
   const guardResult = await authenticateAndGuard(RATE_LIMITS.updateMemberArticle);
   if ('error' in guardResult) return { error: guardResult.error };
-  const { user } = guardResult;
+  return publishMemberArticleForUser(guardResult.user.id, id);
+}
 
-  if (!canWriteMemberArticles(user.id)) return { error: 'notAvailable' };
+/** {@link publishMemberArticle} for a member the entry point authenticated. */
+export async function publishMemberArticleForUser(
+  userId: string,
+  id: string
+): Promise<ActionResult<{ slug: string }, MemberArticleError>> {
+  if (!canWriteMemberArticles(userId)) return { error: 'notAvailable' };
 
-  const termsError = await requireCurrentTermsAcceptance(user.id);
+  const termsError = await requireCurrentTermsAcceptance(userId);
   if (termsError) return termsError;
 
-  const loaded = await loadOwnedArticle(id, user.id);
+  const loaded = await loadOwnedArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
   if (article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
@@ -370,19 +401,19 @@ export async function publishMemberArticle(
     const firstPublish = await tx
       .update(articles)
       .set({ publishedAt: now })
-      .where(and(ownedEditableArticle(article.id, user.id), isNull(articles.publishedAt)))
+      .where(and(ownedEditableArticle(article.id, userId), isNull(articles.publishedAt)))
       .returning({ id: articles.id });
 
     await tx
       .update(articles)
       .set({ status: ARTICLE_STATUS_PUBLISHED })
-      .where(ownedEditableArticle(article.id, user.id));
+      .where(ownedEditableArticle(article.id, userId));
 
     if (firstPublish.length > 0) {
       await tx.insert(feedItems).values({
         entityType: ARTICLE_FEED_ENTITY_TYPE,
         entityId: article.id,
-        actorId: user.id,
+        actorId: userId,
         metadata: { slug: article.slug },
       });
     }
@@ -402,12 +433,18 @@ export async function unpublishMemberArticle(
 ): Promise<ActionResult<NoPayload, MemberArticleError>> {
   const guardResult = await authenticateAndGuard(RATE_LIMITS.updateMemberArticle);
   if ('error' in guardResult) return { error: guardResult.error };
-  const { user } = guardResult;
+  return unpublishMemberArticleForUser(guardResult.user.id, id);
+}
 
-  const termsError = await requireCurrentTermsAcceptance(user.id);
+/** {@link unpublishMemberArticle} for a member the entry point authenticated. */
+export async function unpublishMemberArticleForUser(
+  userId: string,
+  id: string
+): Promise<ActionResult<NoPayload, MemberArticleError>> {
+  const termsError = await requireCurrentTermsAcceptance(userId);
   if (termsError) return termsError;
 
-  const loaded = await loadOwnedArticle(id, user.id);
+  const loaded = await loadOwnedArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
   if (article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
@@ -415,7 +452,7 @@ export async function unpublishMemberArticle(
   await db
     .update(articles)
     .set({ status: ARTICLE_STATUS_DRAFT })
-    .where(ownedEditableArticle(article.id, user.id));
+    .where(ownedEditableArticle(article.id, userId));
 
   if (article.status === ARTICLE_STATUS_PUBLISHED) {
     revalidateMemberArticlePages(article.slug);
@@ -433,9 +470,15 @@ export async function deleteMemberArticle(
 ): Promise<ActionResult<NoPayload, MemberArticleError>> {
   const guardResult = await authenticateAndGuard(RATE_LIMITS.deleteMemberArticle);
   if ('error' in guardResult) return { error: guardResult.error };
-  const { user } = guardResult;
+  return deleteMemberArticleForUser(guardResult.user.id, id);
+}
 
-  const loaded = await loadOwnedArticle(id, user.id);
+/** {@link deleteMemberArticle} for a member the entry point authenticated. */
+export async function deleteMemberArticleForUser(
+  userId: string,
+  id: string
+): Promise<ActionResult<NoPayload, MemberArticleError>> {
+  const loaded = await loadOwnedArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
 

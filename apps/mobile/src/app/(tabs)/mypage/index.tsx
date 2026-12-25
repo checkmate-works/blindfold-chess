@@ -244,6 +244,38 @@ function MypageBody() {
               onPress={() => router.push("/ranks")}
               testID="mypage-ranks"
             />
+            {/* A provisional entry: the topics have no place on the home
+                tab or the tab bar yet. */}
+            <ListRow
+              leading={<ListIcon ionicon="chatbubbles-outline" />}
+              title={t("topics.title")}
+              onPress={() => router.push("/topics")}
+              testID="mypage-topics"
+            />
+            {/* The operator's articles, which need no account; here until
+                the home screen and the tabs give them a place. */}
+            <ListRow
+              leading={<ListIcon ionicon="newspaper-outline" />}
+              title={t("articles.title")}
+              onPress={() => router.push("/articles")}
+              testID="mypage-articles"
+            />
+            {/* The member's own articles and the way to write one. The
+                screen says so when writing is not open to the member. */}
+            <ListRow
+              leading={<ListIcon ionicon="create-outline" />}
+              title={t("articles.write.listTitle")}
+              onPress={() => router.push("/my-articles")}
+              testID="mypage-my-articles"
+            />
+            {/* A stand-in entry: where the chunks open from until they
+                have a place of their own in the app. */}
+            <ListRow
+              leading={<ListIcon ionicon="extension-puzzle-outline" />}
+              title={t("chunks.title")}
+              onPress={() => router.push("/chunks")}
+              testID="mypage-chunks"
+            />
             {/* Where a block is taken back, wherever it was made.
                 Not shown to a suspended account, which the server refuses
                 on every endpoint behind it. */}
@@ -371,7 +403,7 @@ function MypageSkeleton() {
       <ProfileHeadingSkeleton />
       <ExpActivitySectionSkeleton />
       <PublishedSectionSkeleton />
-      <SkeletonListSection rows={4} leadingSize={PROFILE_LIST_ICON_SIZE} />
+      <SkeletonListSection rows={8} leadingSize={PROFILE_LIST_ICON_SIZE} />
     </>
   );
 }

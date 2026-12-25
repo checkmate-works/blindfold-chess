@@ -117,6 +117,17 @@ describe("PlayerActionsSheet", () => {
     expect(onAnnouncement).toEqual(onGame);
   });
 
+  it("says a member's article is reported as the article", () => {
+    renderSheet({
+      ...bob,
+      reportTarget: { targetType: "article", targetId: "a1" },
+    });
+    expect(reportWording()).toEqual({
+      subtitle: "articles.report.description",
+      title: 'articles.report.title {"name":"Bob"}',
+    });
+  });
+
   it("says a published game is reported as the game, and a member as the member", () => {
     renderSheet({
       ...bob,

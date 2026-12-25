@@ -4,6 +4,7 @@ import { type SQL, and, asc, count, desc, eq, inArray, isNull } from 'drizzle-or
 
 import {
   AUTHOR_PROFILE_COLUMNS,
+  PUBLIC_CHUNK_COLUMNS,
   chunkFeedbackTopics,
   chunks,
   db,
@@ -92,10 +93,15 @@ function buildListConditions({
 
 /**
  * Fetch a paginated list of chunks ordered by `createdAt` DESC.
+ *
+ * Like every read in this module it selects `PUBLIC_CHUNK_COLUMNS`, never
+ * the whole row: the rows go to pages and from there to Client Components,
+ * and the text check's columns (a classifier's judgement about a member's
+ * chunk) are for the moderators' own queries only.
  */
 export async function listChunks({ includeDeleted, status, limit, offset }: ListChunksOptions) {
   const where = buildListConditions({ includeDeleted, status });
-  return runPaginatedSelect(db.select().from(chunks).$dynamic(), {
+  return runPaginatedSelect(db.select(PUBLIC_CHUNK_COLUMNS).from(chunks).$dynamic(), {
     where,
     orderBy: [desc(chunks.createdAt)],
     limit,
@@ -130,7 +136,7 @@ export async function listChunksWithProfile({
   );
   const query = db
     .select({
-      chunk: chunks,
+      chunk: PUBLIC_CHUNK_COLUMNS,
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(chunks)
@@ -163,7 +169,7 @@ export const getChunkBySlug = cache(async (slug: string) => {
   if (!slug) return null;
 
   const [row] = await db
-    .select()
+    .select(PUBLIC_CHUNK_COLUMNS)
     .from(chunks)
     .where(and(eq(chunks.slug, slug), isNull(chunks.deletedAt)))
     .limit(1);
@@ -184,7 +190,7 @@ export const getChunkBySlugWithProfile = cache(async (slug: string) => {
 
   const [row] = await db
     .select({
-      chunk: chunks,
+      chunk: PUBLIC_CHUNK_COLUMNS,
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(chunks)

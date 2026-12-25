@@ -30,6 +30,8 @@ describe('parseNotificationGroups', () => {
     ['announcement,member', ['announcement', 'member']],
     ['announcement,member,game', ['announcement', 'member', 'game']],
     ['game', ['game']],
+    ['member,game,topic', ['member', 'game', 'topic']],
+    ['member,chunk', ['member', 'chunk']],
     [' member , announcement ,later', ['announcement', 'member']],
   ])('reads %j as %j', (param, groups) => {
     expect(parseNotificationGroups(param)).toEqual(groups);
@@ -46,6 +48,7 @@ describe('toMobileNotification', () => {
     isRead: false,
     announcementSlug: null,
     announcementTitle: null,
+    postThreadRootId: null,
     actorId: 'u-2',
     actorUsername: 'bob',
     actorDisplayName: null,
@@ -53,6 +56,8 @@ describe('toMobileNotification', () => {
     targetId: null,
     commentGameId: null,
     commentPly: null,
+    chunkSlug: null,
+    chunkTitle: null,
   };
   const titles = new Map([['notice', 'Notice']]);
 
@@ -92,6 +97,57 @@ describe('toMobileNotification', () => {
   });
 });
 
+describe('toMobileNotification under a square or an opening', () => {
+  const base: MobileNotificationRow = {
+    id: 'n-3',
+    type: 'like',
+    targetType: 'topic_post',
+    metadata: { topicType: 'opening', topicKey: 'sicilian-defense', postId: 'liked-reply' },
+    createdAt: new Date('2026-12-01T00:00:00Z'),
+    isRead: false,
+    announcementSlug: null,
+    announcementTitle: null,
+    targetId: 'liked-reply',
+    commentGameId: null,
+    commentPly: null,
+    postThreadRootId: 'thread-top',
+    chunkSlug: null,
+    chunkTitle: null,
+    actorId: 'u-2',
+    actorUsername: 'bob',
+    actorDisplayName: 'Bob',
+    actorAvatarUrl: null,
+  };
+
+  it.each([
+    ['like', 'postLike'],
+    ['reply', 'postReply'],
+    ['new_comment_on_topic', 'postComment'],
+    ['new_post', 'followedPost'],
+  ])('reads %s as %s, opening the top of the thread', (type, kind) => {
+    expect(toMobileNotification({ ...base, type }, new Map())).toEqual({
+      id: 'n-3',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      read: false,
+      kind,
+      actor: { userId: 'u-2', username: 'bob', displayName: 'Bob', avatarUrl: null },
+      topicKind: 'openings',
+      topicKey: 'sicilian-defense',
+      postId: 'thread-top',
+    });
+  });
+
+  it('sends nothing without the thread or for a topic the app has no screen of', () => {
+    expect(toMobileNotification({ ...base, postThreadRootId: null }, new Map())).toBeUndefined();
+    expect(
+      toMobileNotification(
+        { ...base, type: 'new_post', metadata: { topicType: 'chunk', topicKey: 'x' } },
+        new Map()
+      )
+    ).toBeUndefined();
+  });
+});
+
 describe('toMobileNotification on a published game', () => {
   const base: MobileNotificationRow = {
     id: 'n-2',
@@ -102,6 +158,7 @@ describe('toMobileNotification on a published game', () => {
     isRead: true,
     announcementSlug: null,
     announcementTitle: null,
+    postThreadRootId: null,
     actorId: 'u-2',
     actorUsername: 'bob',
     actorDisplayName: 'Bob',
@@ -109,6 +166,8 @@ describe('toMobileNotification on a published game', () => {
     targetId: 'c-1',
     commentGameId: 'g-1',
     commentPly: 7,
+    chunkSlug: null,
+    chunkTitle: null,
   };
   const none = new Map<string, string>();
 
@@ -210,5 +269,60 @@ describe('appNotifications', () => {
     const { sql } = render(['game'], []);
 
     expect(sql).toContain('"games"."id" = "notifications"."target_id"');
+  });
+});
+
+describe('toMobileNotification on a chunk', () => {
+  const base: MobileNotificationRow = {
+    id: 'n-3',
+    type: 'like',
+    targetType: 'chunk',
+    metadata: { slug: 'old-slug', secret: 'x' },
+    createdAt: new Date('2026-12-01T00:00:00Z'),
+    isRead: false,
+    announcementSlug: null,
+    announcementTitle: null,
+    actorId: 'u-2',
+    actorUsername: 'bob',
+    actorDisplayName: 'Bob',
+    actorAvatarUrl: null,
+    targetId: 'k-1',
+    commentGameId: null,
+    commentPly: null,
+    postThreadRootId: null,
+    chunkSlug: 'rook-battery',
+    chunkTitle: 'Rook battery',
+  };
+
+  it.each([
+    ['like', 'chunk', 'chunkLike'],
+    ['new_comment_on_topic', 'topic_post', 'chunkComment'],
+    ['reply', 'topic_post', 'chunkCommentReply'],
+    ['like', 'topic_post', 'chunkCommentLike'],
+    ['chunk_edit_request_submitted', 'chunk_edit_request', 'chunkEditRequest'],
+    ['chunk_edit_request_accepted', 'chunk_edit_request', 'chunkEditRequestAccepted'],
+  ])('sends a %s on a %s as %s, with the chunk as it is now', (type, targetType, kind) => {
+    expect(toMobileNotification({ ...base, type, targetType }, new Map())).toEqual({
+      id: 'n-3',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      read: false,
+      kind,
+      actor: { userId: 'u-2', username: 'bob', displayName: 'Bob', avatarUrl: null },
+      slug: 'rook-battery',
+      title: 'Rook battery',
+    });
+  });
+
+  it('sends nothing for a type the app has no chunk screen for', () => {
+    expect(
+      toMobileNotification(
+        { ...base, type: 'chunk_edit_request_rejected', targetType: 'chunk_edit_request' },
+        new Map()
+      )
+    ).toBeUndefined();
+  });
+
+  it('sends nothing without an actor the app may name', () => {
+    expect(toMobileNotification({ ...base, actorUsername: null }, new Map())).toBeUndefined();
   });
 });
