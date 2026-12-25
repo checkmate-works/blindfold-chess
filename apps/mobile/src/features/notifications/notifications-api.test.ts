@@ -43,7 +43,7 @@ describe("fetchNotificationPage", () => {
     );
     await fetchNotificationPage(2, "pt-BR");
     expect(api).toHaveBeenCalledWith(
-      "/notifications?page=2&locale=pt-BR&kinds=announcement,member,game",
+      "/notifications?page=2&locale=pt-BR&kinds=announcement,member,game,chunk",
     );
   });
 
@@ -149,6 +149,43 @@ describe("fetchNotificationPage", () => {
     });
   });
 
+  it("reads what was done to the player's chunk, with the chunk it opens", async () => {
+    const kinds = [
+      "chunkComment",
+      "chunkCommentReply",
+      "chunkCommentLike",
+      "chunkLike",
+      "chunkEditRequest",
+      "chunkEditRequestAccepted",
+    ];
+    const items = kinds.map((kind, i) => ({
+      ...base,
+      id: `c-${i}`,
+      kind,
+      actor,
+      slug: "rook-battery",
+      title: "Rook battery",
+    }));
+    api.mockResolvedValue(
+      json({
+        items: [
+          ...items,
+          { ...items[0], id: "c-8", slug: undefined },
+          { ...items[3], id: "c-9", title: 5 },
+        ],
+        page: 1,
+        totalPages: 1,
+        unreadCount: 0,
+      }),
+    );
+    await expect(fetchNotificationPage(1, "en")).resolves.toEqual({
+      items,
+      page: 1,
+      totalPages: 1,
+      unreadCount: 0,
+    });
+  });
+
   it("draws an actor without a checked avatar with none", async () => {
     const { avatarUrl: _omitted, ...withoutAvatar } = actor;
     api.mockResolvedValue(
@@ -182,7 +219,7 @@ describe("fetchUnreadNotificationCount", () => {
     api.mockResolvedValue(json({ unreadCount: 4 }));
     await expect(fetchUnreadNotificationCount()).resolves.toBe(4);
     expect(api).toHaveBeenCalledWith(
-      "/notifications/unread-count?kinds=announcement,member,game",
+      "/notifications/unread-count?kinds=announcement,member,game,chunk",
     );
   });
 
@@ -196,7 +233,7 @@ describe("fetchUnreadNotificationCount", () => {
 
 describe("markNotificationsRead", () => {
   it("posts the slug, the id, or all, and reads the count left", async () => {
-    const path = "/notifications/read?kinds=announcement,member,game";
+    const path = "/notifications/read?kinds=announcement,member,game,chunk";
     api.mockResolvedValue(json({ unreadCount: 1 }));
     await expect(markNotificationsRead({ slug: "app-release" })).resolves.toBe(
       1,

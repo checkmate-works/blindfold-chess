@@ -193,7 +193,9 @@ export function PlayerActionsSheet({
           ? t("moderation.report.commentTitle", { name })
           : reportsWhat === "game"
             ? t("sharedGames.detail.report.title", { name })
-            : t("moderation.report.title", { name })
+            : reportsWhat === "chunk"
+              ? t("chunks.report.title", { name })
+              : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -235,7 +237,9 @@ export function PlayerActionsSheet({
                 ? t("moderation.report.commentDescription")
                 : reportsWhat === "game"
                   ? t("sharedGames.detail.report.description")
-                  : undefined
+                  : reportsWhat === "chunk"
+                    ? t("chunks.report.description")
+                    : undefined
             }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}
@@ -296,16 +300,20 @@ export function PlayerActionsSheet({
  * (`topic_post`) and a comment on a published game (`game_comment`) are one
  * thing to the player, so both get the comment's title and line; they are
  * two target types only because the server keeps them in different tables.
+ * A chunk's "⋯" names the chunk (its title and description are the
+ * evidence), as a published game's names the game.
  */
 function reportedThing(
   target: ModeratedPlayer["reportTarget"],
-): "comment" | "game" | "user" {
+): "comment" | "game" | "chunk" | "user" {
   switch (target?.targetType) {
     case "topic_post":
     case "game_comment":
       return "comment";
     case "game":
       return "game";
+    case "chunk":
+      return "chunk";
     case undefined:
       return "user";
   }

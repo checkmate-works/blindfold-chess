@@ -90,7 +90,16 @@ export type ScreenNoticeKind =
   | { readonly kind: "sharedGameUpdated" }
   /** A published game was withdrawn (after its confirmation). */
   | { readonly kind: "sharedGameWithdrawn" }
-  | { readonly kind: "sharedGameWithdrawFailed" };
+  | { readonly kind: "sharedGameWithdrawFailed" }
+  /**
+   * A chunk was created, saved, settled or deleted, or an edit request on
+   * one was sent: its form or page closed onto the page or list under it.
+   */
+  | { readonly kind: "chunkCreated" }
+  | { readonly kind: "chunkSaved" }
+  | { readonly kind: "chunkPublished" }
+  | { readonly kind: "chunkDeleted" }
+  | { readonly kind: "chunkEditRequestSent" };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 

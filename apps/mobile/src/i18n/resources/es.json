@@ -2422,5 +2422,177 @@
       "sharedGame": "Todavía no hay partidas que te gusten"
     },
     "note": "Los me gusta más recientes aparecen primero. Solo se muestra lo que la app puede mostrar."
+  },
+  "chunks": {
+    "title": "Chunks",
+    "signUpMessage": "Regístrate gratis para leer los chunks que escribieron otros miembros",
+    "usernameMessage": "Elige un nombre de usuario para leer los chunks que escribieron otros miembros",
+    "inReview": "En revisión",
+    "retry": "Reintentar",
+    "tapToRetry": "Toca para reintentar",
+    "status": {
+      "draft": "Busca sugerencias",
+      "published": "Publicado"
+    },
+    "list": {
+      "write": "Escribir un chunk",
+      "writeDescription": "Ponle nombre a un patrón de coordinación de piezas y descríbelo",
+      "mine": "Tus chunks",
+      "mineNote": "Un chunk marcado «En revisión» se muestra a los demás miembros cuando se haya revisado su texto (hasta unos 10 minutos).",
+      "mineEmpty": "Todavía no has escrito ningún chunk",
+      "likedEmpty": "Todavía no hay chunks que te gusten",
+      "filterLabel": "Chunks que se muestran",
+      "filters": {
+        "all": "Todos",
+        "draft": "Busca sugerencias",
+        "published": "Publicados"
+      },
+      "empty": {
+        "all": "Todavía no hay chunks",
+        "draft": "Ningún chunk está pidiendo sugerencias por ahora",
+        "published": "Todavía no hay chunks publicados"
+      },
+      "rowDetail": "{{status}} · {{author}}"
+    },
+    "detail": {
+      "notFound": "Este chunk no se puede mostrar",
+      "loadFailed": "No se pudo cargar el chunk",
+      "inReviewNote": "Los demás miembros verán este chunk cuando se hayan revisado su título y su descripción (hasta unos 10 minutos).",
+      "feedbackWanted": "El autor quiere sugerencias sobre: {{topics}}",
+      "topicSeparator": ", ",
+      "editRequests": "Sugerencias de edición",
+      "ownEditRequest": "Tu sugerencia de edición",
+      "suggest": "Sugerir una edición",
+      "editRequestsOwnerFooter": "Los demás miembros pueden sugerir un título o una descripción mejores hasta que publiques el chunk.",
+      "editRequestsFooter": "Este chunk sigue abierto a sugerencias para su título y su descripción.",
+      "edit": "Editar",
+      "publish": "Publicar",
+      "delete": "Eliminar",
+      "lockedNote": "Un chunk publicado ya no se puede editar.",
+      "publishConfirm": {
+        "title": "¿Publicar este chunk?",
+        "message": "Un chunk publicado ya no se puede editar, y las sugerencias de edición pendientes se cierran.",
+        "confirm": "Publicar"
+      },
+      "deleteConfirm": {
+        "title": "¿Eliminar este chunk?",
+        "message": "Se eliminan el chunk y sus vínculos con problemas y partidas. No se puede deshacer.",
+        "confirm": "Eliminar"
+      },
+      "problems": "Problemas con este chunk",
+      "problemKinds": {
+        "puzzle": "Problema",
+        "memoryPosition": "Memoria de posiciones"
+      },
+      "games": "Partidas con este chunk"
+    },
+    "form": {
+      "newTitle": "Nuevo chunk",
+      "editTitle": "Editar chunk",
+      "titleLabel": "Título",
+      "titlePlaceholder": "p. ej. Batería de torres en la columna abierta",
+      "slugLabel": "Slug",
+      "slugDescription": "La dirección del chunk en la web. Letras minúsculas, dígitos y guiones.",
+      "descriptionLabel": "Descripción",
+      "descriptionDescription": "Necesaria para publicar. Opcional mientras pides sugerencias.",
+      "descriptionPlaceholder": "Cuándo aparece el patrón y por qué funciona",
+      "boardLabel": "Posición representativa",
+      "boardDescription": "Coloca las piezas que muestran el patrón. No hacen falta reyes. Las flechas y los círculos se pueden añadir en la web.",
+      "boardMarksKept": "Las flechas y los círculos dibujados en la web se conservan; se pueden cambiar allí.",
+      "feedbackTitle": "¿Sobre qué quieres sugerencias?",
+      "feedbackFooter": "La página del chunk indica a los demás miembros sobre cuáles quieres sugerencias.",
+      "feedbackTopics": {
+        "title": "Título",
+        "description": "Descripción"
+      },
+      "termsDescription": "Los demás miembros leerán lo que escribas aquí, así que debe cumplir los términos del servicio.",
+      "checkNote": "Los demás miembros lo verán cuando se haya revisado, lo que tarda hasta unos 10 minutos.",
+      "askFeedback": "Publicar y pedir sugerencias",
+      "publish": "Publicar",
+      "publishNote": "Un chunk publicado ya no se puede editar.",
+      "save": "Guardar cambios"
+    },
+    "suggest": {
+      "title": "Sugerir una edición",
+      "intro": "Cambia solo lo que mejorarías. Un campo que dejes igual no propone nada.",
+      "titleLabel": "Título propuesto",
+      "descriptionLabel": "Descripción propuesta",
+      "commentLabel": "¿Por qué este cambio?",
+      "commentPlaceholder": "Una breve explicación ayuda al autor a decidir.",
+      "checkNote": "El autor verá tu sugerencia cuando se haya revisado, lo que tarda hasta unos 10 minutos.",
+      "submit": "Enviar sugerencia"
+    },
+    "editRequests": {
+      "title": "Sugerencias de edición",
+      "ownerNote": "Al aceptar una sugerencia, su texto se escribe en tu chunk.",
+      "proposerNote": "El autor acepta o rechaza tu sugerencia. Hasta entonces puedes retirarla.",
+      "empty": "Todavía no hay sugerencias",
+      "proposedTitle": "Título propuesto",
+      "proposedDescription": "Descripción propuesta",
+      "reason": "Motivo",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
+      "confirm": {
+        "accept": {
+          "title": "¿Aceptar esta sugerencia?",
+          "message": "El texto propuesto se escribe en este chunk de inmediato.",
+          "confirm": "Aceptar"
+        },
+        "reject": {
+          "title": "¿Rechazar esta sugerencia?",
+          "message": "No se puede deshacer.",
+          "confirm": "Rechazar"
+        },
+        "withdraw": {
+          "title": "¿Retirar tu sugerencia?",
+          "message": "No se puede deshacer. Después puedes enviar otra.",
+          "confirm": "Retirar"
+        }
+      }
+    },
+    "report": {
+      "title": "Denunciar el chunk de {{name}}",
+      "description": "El título y la descripción del chunk llegan a los moderadores con tu denuncia."
+    },
+    "notices": {
+      "created": "Chunk creado",
+      "saved": "Cambios guardados",
+      "published": "Chunk publicado",
+      "deleted": "Chunk eliminado",
+      "editRequestSent": "Sugerencia enviada"
+    },
+    "notifications": {
+      "chunkComment": "{{name}} comentó tu chunk",
+      "chunkCommentReply": "{{name}} respondió a tu comentario",
+      "chunkCommentLike": "A {{name}} le gustó tu comentario",
+      "chunkLike": "A {{name}} le gustó tu chunk",
+      "chunkEditRequest": "{{name}} sugirió una edición de tu chunk",
+      "chunkEditRequestAccepted": "{{name}} aceptó tu sugerencia de edición"
+    },
+    "errors": {
+      "titleRequired": "Escribe un título",
+      "titleTooLong": "El título es demasiado largo",
+      "slugRequired": "Escribe un slug",
+      "slugTooLong": "El slug es demasiado largo",
+      "slugInvalid": "Usa solo letras minúsculas, dígitos y guiones",
+      "slugTaken": "Este slug ya está en uso",
+      "descriptionTooLong": "La descripción es demasiado larga",
+      "descriptionRequired": "Añade una descripción antes de publicar",
+      "cannotEditPublished": "Un chunk publicado no se puede editar",
+      "nothingProposed": "Cambia el título o la descripción antes de proponer una edición",
+      "commentTooLong": "El motivo es demasiado largo",
+      "alreadyHasPending": "Ya tienes una sugerencia pendiente en este chunk. Retírala para enviar otra.",
+      "alreadyResolved": "Esta sugerencia ya se ha gestionado",
+      "chunkNotDraft": "Este chunk está publicado y ya no admite sugerencias",
+      "ownerCannotPropose": "Este chunk es tuyo. Edítalo directamente.",
+      "blocked": "No puedes sugerir una edición al chunk de este miembro",
+      "termsAcceptanceRequired": "Acepta los términos del servicio vigentes para continuar",
+      "rateLimited": "Demasiadas solicitudes. Espera un momento y vuelve a intentarlo.",
+      "notFound": "Este chunk o esta sugerencia ya no está disponible",
+      "signedOut": "Inicia sesión con un nombre de usuario para continuar",
+      "offline": "No tienes conexión. Revísala y vuelve a intentarlo.",
+      "generic": "Algo salió mal. Vuelve a intentarlo."
+    }
   }
 }

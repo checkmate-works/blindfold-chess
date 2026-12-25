@@ -20,7 +20,10 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * open it on. The published games' page is one, so the `game` group is
  * drawn: what was done to the player's published game or to their comment
  * on one. Without them a player who commented in the app would never learn that
- * someone answered.
+ * someone answered. A chunk's page is another, so the `chunk` group is drawn
+ * too: a comment, a like or an edit request on the player's chunk, a reply
+ * to or a like of their comment under one, and their own edit request
+ * accepted.
  *
  * Every call names the groups this version draws (`?kinds=`): the server
  * answers a call without them for announcements alone, which keeps the
@@ -43,6 +46,7 @@ const GROUPS: readonly MobileNotificationGroup[] = [
   "announcement",
   "member",
   "game",
+  "chunk",
 ];
 const KINDS_QUERY = `kinds=${GROUPS.join(",")}`;
 
@@ -101,6 +105,15 @@ export function readNotification(v: unknown): AppNotification | undefined {
             commentId: v.commentId,
             ply: v.ply,
           }
+        : undefined;
+    case "chunkComment":
+    case "chunkCommentReply":
+    case "chunkCommentLike":
+    case "chunkLike":
+    case "chunkEditRequest":
+    case "chunkEditRequestAccepted":
+      return typeof v.slug === "string" && typeof v.title === "string"
+        ? { ...base, kind: v.kind, actor, slug: v.slug, title: v.title }
         : undefined;
     case "gameLike":
       return typeof v.gameId === "string"

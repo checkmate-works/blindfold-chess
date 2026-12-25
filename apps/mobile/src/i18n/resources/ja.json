@@ -2422,5 +2422,177 @@
       "sharedGame": "いいねした対局はまだありません"
     },
     "note": "いいねした日が新しい順です。アプリで表示できるものだけが並びます。"
+  },
+  "chunks": {
+    "title": "チャンク",
+    "signUpMessage": "無料登録すると、他のメンバーが書いたチャンクを読めます",
+    "usernameMessage": "ユーザー名を決めると、他のメンバーが書いたチャンクを読めます",
+    "inReview": "確認中",
+    "retry": "再試行",
+    "tapToRetry": "タップして再試行",
+    "status": {
+      "draft": "提案募集中",
+      "published": "公開済み"
+    },
+    "list": {
+      "write": "チャンクを書く",
+      "writeDescription": "駒の連携パターンに名前を付けて説明する",
+      "mine": "自分のチャンク",
+      "mineNote": "「確認中」のチャンクは、文章の確認が済むと他のメンバーに表示されます（最大 10 分ほど）。",
+      "mineEmpty": "まだチャンクを書いていません",
+      "likedEmpty": "いいねしたチャンクはまだありません",
+      "filterLabel": "表示するチャンク",
+      "filters": {
+        "all": "すべて",
+        "draft": "提案募集中",
+        "published": "公開済み"
+      },
+      "empty": {
+        "all": "まだチャンクはありません",
+        "draft": "提案を募集中のチャンクはまだありません",
+        "published": "公開済みのチャンクはまだありません"
+      },
+      "rowDetail": "{{status}} · {{author}}"
+    },
+    "detail": {
+      "notFound": "このチャンクは表示できません",
+      "loadFailed": "チャンクを読み込めませんでした",
+      "inReviewNote": "タイトルと説明の確認が済むと、他のメンバーに表示されます（最大 10 分ほど）。",
+      "feedbackWanted": "作者が意見を募集している項目: {{topics}}",
+      "topicSeparator": "、",
+      "editRequests": "編集リクエスト",
+      "ownEditRequest": "自分の編集リクエスト",
+      "suggest": "編集を提案する",
+      "editRequestsOwnerFooter": "公開するまで、他のメンバーがタイトルや説明の改善を提案できます。",
+      "editRequestsFooter": "このチャンクはタイトルや説明の改善提案を受け付けています。",
+      "edit": "編集",
+      "publish": "公開する",
+      "delete": "削除",
+      "lockedNote": "公開済みのチャンクは編集できません。",
+      "publishConfirm": {
+        "title": "このチャンクを公開しますか？",
+        "message": "公開すると編集できなくなり、未対応の編集リクエストは締め切られます。",
+        "confirm": "公開する"
+      },
+      "deleteConfirm": {
+        "title": "このチャンクを削除しますか？",
+        "message": "チャンクと、問題や対局とのひも付けが削除されます。元に戻せません。",
+        "confirm": "削除"
+      },
+      "problems": "このチャンクが出てくる問題",
+      "problemKinds": {
+        "puzzle": "パズル",
+        "memoryPosition": "ポジションの記憶"
+      },
+      "games": "このチャンクが出てくる対局"
+    },
+    "form": {
+      "newTitle": "新規チャンク",
+      "editTitle": "チャンクを編集",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "例: オープンファイルのルークバッテリー",
+      "slugLabel": "スラッグ",
+      "slugDescription": "ウェブでのチャンクのアドレスになります。半角の小文字・数字・ハイフンで入力します。",
+      "descriptionLabel": "説明",
+      "descriptionDescription": "公開するには必要です。提案を募集する間は空でもかまいません。",
+      "descriptionPlaceholder": "どんな局面で現れ、なぜ効くのか",
+      "boardLabel": "代表局面",
+      "boardDescription": "パターンが分かるように駒を置きます。キングはなくてもかまいません。矢印と丸はウェブで付けられます。",
+      "boardMarksKept": "ウェブで付けた矢印と丸はそのまま残ります。変更はウェブで行えます。",
+      "feedbackTitle": "どの項目に意見が欲しいですか？",
+      "feedbackFooter": "選んだ項目は、意見を募集していることがチャンクのページに表示されます。",
+      "feedbackTopics": {
+        "title": "タイトル",
+        "description": "説明"
+      },
+      "termsDescription": "ここに書いた文章は他のメンバーに表示されるため、利用規約に沿っている必要があります。",
+      "checkNote": "他のメンバーには確認後に表示されます。最大 10 分ほどかかります。",
+      "askFeedback": "投稿して提案を募集する",
+      "publish": "公開する",
+      "publishNote": "公開済みのチャンクは編集できません。",
+      "save": "変更を保存"
+    },
+    "suggest": {
+      "title": "編集を提案する",
+      "intro": "変えたい箇所だけを書き換えてください。そのままの項目は提案に含まれません。",
+      "titleLabel": "提案するタイトル",
+      "descriptionLabel": "提案する説明",
+      "commentLabel": "提案の理由",
+      "commentPlaceholder": "簡単な理由を添えると作者が判断しやすくなります。",
+      "checkNote": "提案は確認後に作者へ表示されます。最大 10 分ほどかかります。",
+      "submit": "提案を送信"
+    },
+    "editRequests": {
+      "title": "編集リクエスト",
+      "ownerNote": "採用すると、提案された文章がチャンクに反映されます。",
+      "proposerNote": "作者が提案を採用または却下します。それまでは取り下げられます。",
+      "empty": "まだ提案はありません",
+      "proposedTitle": "提案するタイトル",
+      "proposedDescription": "提案する説明",
+      "reason": "理由",
+      "accept": "採用",
+      "reject": "却下",
+      "withdraw": "取り下げ",
+      "confirm": {
+        "accept": {
+          "title": "この提案を採用しますか？",
+          "message": "提案された内容が直ちにチャンクに反映されます。",
+          "confirm": "採用"
+        },
+        "reject": {
+          "title": "この提案を却下しますか？",
+          "message": "元に戻せません。",
+          "confirm": "却下"
+        },
+        "withdraw": {
+          "title": "この提案を取り下げますか？",
+          "message": "元に戻せません。取り下げたあとで別の提案を送れます。",
+          "confirm": "取り下げ"
+        }
+      }
+    },
+    "report": {
+      "title": "{{name}} のチャンクを通報",
+      "description": "チャンクのタイトルと説明が通報とともに運営に届きます。"
+    },
+    "notices": {
+      "created": "チャンクを作成しました",
+      "saved": "変更を保存しました",
+      "published": "チャンクを公開しました",
+      "deleted": "チャンクを削除しました",
+      "editRequestSent": "提案を送信しました"
+    },
+    "notifications": {
+      "chunkComment": "{{name}} があなたのチャンクにコメントしました",
+      "chunkCommentReply": "{{name}} があなたのコメントに返信しました",
+      "chunkCommentLike": "{{name}} があなたのコメントにいいねしました",
+      "chunkLike": "{{name}} があなたのチャンクにいいねしました",
+      "chunkEditRequest": "{{name}} があなたのチャンクに編集を提案しました",
+      "chunkEditRequestAccepted": "{{name}} があなたの編集リクエストを採用しました"
+    },
+    "errors": {
+      "titleRequired": "タイトルを入力してください",
+      "titleTooLong": "タイトルが長すぎます",
+      "slugRequired": "スラッグを入力してください",
+      "slugTooLong": "スラッグが長すぎます",
+      "slugInvalid": "半角の小文字・数字・ハイフンだけで入力してください",
+      "slugTaken": "このスラッグはすでに使われています",
+      "descriptionTooLong": "説明が長すぎます",
+      "descriptionRequired": "公開するには説明を入力してください",
+      "cannotEditPublished": "公開済みのチャンクは編集できません",
+      "nothingProposed": "タイトルか説明のどちらかを変更してから提案してください",
+      "commentTooLong": "理由が長すぎます",
+      "alreadyHasPending": "このチャンクには未対応の提案がすでにあります。別の内容を提案するには先に取り下げてください。",
+      "alreadyResolved": "この提案はすでに処理済みです",
+      "chunkNotDraft": "このチャンクは公開済みのため、提案を受け付けていません",
+      "ownerCannotPropose": "自分のチャンクには提案できません。直接編集してください。",
+      "blocked": "このメンバーのチャンクには編集を提案できません",
+      "termsAcceptanceRequired": "続けるには現在の利用規約への同意が必要です",
+      "rateLimited": "操作が多すぎます。しばらく待ってからもう一度お試しください。",
+      "notFound": "このチャンクまたは提案は表示できません",
+      "signedOut": "続けるにはユーザー名のあるアカウントでログインしてください",
+      "offline": "オフラインです。接続を確認してもう一度お試しください。",
+      "generic": "問題が発生しました。もう一度お試しください。"
+    }
   }
 }

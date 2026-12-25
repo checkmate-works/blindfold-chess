@@ -31,6 +31,8 @@ import {
   OWN_PROBLEM_ROUTES,
   type OwnProblemKind,
 } from "../features/own-problems/own-problems-api";
+import { fetchLikedChunks } from "../features/chunks/chunks-api";
+import { ChunksPanels } from "../features/chunks/ChunksPanels";
 import { ModerationSnackbar } from "../features/moderation";
 import {
   ProblemListSections,
@@ -46,8 +48,8 @@ import { usePullToRefresh } from "../lib/use-pull-to-refresh";
 import { fontSize, spacing, useTheme } from "../theme";
 
 /**
- * Liked (いいねしたもの): the puzzles, position-memory problems and published
- * games the viewer liked, one kind at a time, the latest like first. Pushed
+ * Liked (いいねしたもの): the puzzles, position-memory problems, published
+ * games and chunks the viewer liked, one kind at a time, the latest like first. Pushed
  * on the root stack from My Page.
  *
  * @description
@@ -73,8 +75,9 @@ import { fontSize, spacing, useTheme } from "../theme";
  * Announcements are left out: they have a list of their own.
  */
 export default function LikedScreen() {
-  // Keys here: liked.kinds.{puzzle,memoryPosition,sharedGame},
-  // and liked.empty.{puzzle,memoryPosition,sharedGame} written out below
+  // Keys here: liked.kinds.{puzzle,memoryPosition,sharedGame}, and
+  // liked.empty.{puzzle,memoryPosition,sharedGame} written out below. The
+  // chunks' words are under `chunks.*` with the rest of theirs.
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
@@ -92,7 +95,7 @@ export default function LikedScreen() {
     };
   }, [isMember]);
 
-  // All three are kept here, so that a chip tapped again draws what it
+  // All four are kept here, so that a chip tapped again draws what it
   // showed at once; only the one shown is read.
   const puzzles = usePagedProblems(
     fetchLikedPuzzles,
@@ -104,10 +107,15 @@ export default function LikedScreen() {
   );
   const gamesSource = useMemo(() => ({ kind: "liked" }) as const, []);
   const games = useSharedGames(gamesSource, isMember && kind === "sharedGame");
+  const chunks = usePagedProblems(
+    fetchLikedChunks,
+    isMember && kind === "chunk",
+  );
   const reload = {
     puzzle: puzzles.reload,
     memoryPosition: memoryPositions.reload,
     sharedGame: games.reload,
+    chunk: chunks.reload,
   };
   const pullToRefresh = usePullToRefresh(async () => {
     if (kind) await reload[kind]();
@@ -138,7 +146,8 @@ export default function LikedScreen() {
               <FilterChips
                 options={LIKED_KINDS.map((k) => ({
                   value: k,
-                  label: t(`liked.kinds.${k}`),
+                  label:
+                    k === "chunk" ? t("chunks.title") : t(`liked.kinds.${k}`),
                 }))}
                 selected={kind ?? ""}
                 onSelect={(value) => {
@@ -177,6 +186,12 @@ export default function LikedScreen() {
                 )}
                 empty={emptyRow(t("liked.empty.memoryPosition"))}
                 testID="liked-memory-positions"
+              />
+            ) : kind === "chunk" ? (
+              <ChunksPanels
+                list={chunks}
+                emptyTitle={t("chunks.list.likedEmpty")}
+                testID="liked-chunks"
               />
             ) : (
               <SharedGamesRows

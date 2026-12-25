@@ -244,6 +244,14 @@ function MypageBody() {
               onPress={() => router.push("/ranks")}
               testID="mypage-ranks"
             />
+            {/* A stand-in entry: where the chunks open from until they
+                have a place of their own in the app. */}
+            <ListRow
+              leading={<ListIcon ionicon="extension-puzzle-outline" />}
+              title={t("chunks.title")}
+              onPress={() => router.push("/chunks")}
+              testID="mypage-chunks"
+            />
             {/* Where a block is taken back, wherever it was made.
                 Not shown to a suspended account, which the server refuses
                 on every endpoint behind it. */}
@@ -371,7 +379,7 @@ function MypageSkeleton() {
       <ProfileHeadingSkeleton />
       <ExpActivitySectionSkeleton />
       <PublishedSectionSkeleton />
-      <SkeletonListSection rows={4} leadingSize={PROFILE_LIST_ICON_SIZE} />
+      <SkeletonListSection rows={5} leadingSize={PROFILE_LIST_ICON_SIZE} />
     </>
   );
 }

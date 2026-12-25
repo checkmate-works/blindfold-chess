@@ -2422,5 +2422,177 @@
       "sharedGame": "No liked games yet"
     },
     "note": "The latest like comes first. Only what the app can show is listed."
+  },
+  "chunks": {
+    "title": "Chunks",
+    "signUpMessage": "Sign up free to read the chunks other members wrote",
+    "usernameMessage": "Choose a username to read the chunks other members wrote",
+    "inReview": "In review",
+    "retry": "Try Again",
+    "tapToRetry": "Tap to try again",
+    "status": {
+      "draft": "Feedback wanted",
+      "published": "Published"
+    },
+    "list": {
+      "write": "Write a chunk",
+      "writeDescription": "Name a piece-coordination pattern and describe it",
+      "mine": "Your chunks",
+      "mineNote": "A chunk marked “In review” is shown to other members once its text has been checked (up to about 10 minutes).",
+      "mineEmpty": "You haven't written a chunk yet",
+      "likedEmpty": "No liked chunks yet",
+      "filterLabel": "Chunks to show",
+      "filters": {
+        "all": "All",
+        "draft": "Feedback wanted",
+        "published": "Published"
+      },
+      "empty": {
+        "all": "No chunks yet",
+        "draft": "No chunks are asking for feedback right now",
+        "published": "No published chunks yet"
+      },
+      "rowDetail": "{{status}} · {{author}}"
+    },
+    "detail": {
+      "notFound": "This chunk can't be shown",
+      "loadFailed": "Couldn't load the chunk",
+      "inReviewNote": "Other members see this chunk once its title and description have been checked (up to about 10 minutes).",
+      "feedbackWanted": "The author would like suggestions on: {{topics}}",
+      "topicSeparator": ", ",
+      "editRequests": "Edit suggestions",
+      "ownEditRequest": "Your edit suggestion",
+      "suggest": "Suggest an edit",
+      "editRequestsOwnerFooter": "Other members can suggest a better title or description until you publish the chunk.",
+      "editRequestsFooter": "This chunk is still open to suggestions for its title and description.",
+      "edit": "Edit",
+      "publish": "Publish",
+      "delete": "Delete",
+      "lockedNote": "A published chunk can no longer be edited.",
+      "publishConfirm": {
+        "title": "Publish this chunk?",
+        "message": "A published chunk can no longer be edited, and the edit suggestions still pending are closed.",
+        "confirm": "Publish"
+      },
+      "deleteConfirm": {
+        "title": "Delete this chunk?",
+        "message": "The chunk and its links to problems and games are removed. This can't be undone.",
+        "confirm": "Delete"
+      },
+      "problems": "Problems with this chunk",
+      "problemKinds": {
+        "puzzle": "Puzzle",
+        "memoryPosition": "Position Memory"
+      },
+      "games": "Games with this chunk"
+    },
+    "form": {
+      "newTitle": "New chunk",
+      "editTitle": "Edit chunk",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Rook battery on the open file",
+      "slugLabel": "Slug",
+      "slugDescription": "The chunk's address on the web. Lowercase letters, digits and hyphens.",
+      "descriptionLabel": "Description",
+      "descriptionDescription": "Needed to publish. Optional while you ask for feedback.",
+      "descriptionPlaceholder": "When the pattern appears and why it works",
+      "boardLabel": "Representative position",
+      "boardDescription": "Place the pieces that show the pattern. Kings are not required. Arrows and circles can be added on the web.",
+      "boardMarksKept": "Arrows and circles drawn on the web are kept; they can be changed there.",
+      "feedbackTitle": "What would you like suggestions on?",
+      "feedbackFooter": "The chunk's page tells other members which of these you would like suggestions on.",
+      "feedbackTopics": {
+        "title": "Title",
+        "description": "Description"
+      },
+      "termsDescription": "Other members will read what you write here, so it has to follow the terms of service.",
+      "checkNote": "Other members see it once it has been checked, which takes up to about 10 minutes.",
+      "askFeedback": "Post and ask for feedback",
+      "publish": "Publish",
+      "publishNote": "A published chunk can no longer be edited.",
+      "save": "Save changes"
+    },
+    "suggest": {
+      "title": "Suggest an edit",
+      "intro": "Change only what you would improve. A field left as it is proposes nothing.",
+      "titleLabel": "Proposed title",
+      "descriptionLabel": "Proposed description",
+      "commentLabel": "Why this change?",
+      "commentPlaceholder": "A short explanation helps the author decide.",
+      "checkNote": "The author sees your suggestion once it has been checked, which takes up to about 10 minutes.",
+      "submit": "Submit suggestion"
+    },
+    "editRequests": {
+      "title": "Edit suggestions",
+      "ownerNote": "Accepting a suggestion writes its text into your chunk.",
+      "proposerNote": "The author accepts or rejects your suggestion. You can withdraw it until then.",
+      "empty": "No suggestions yet",
+      "proposedTitle": "Proposed title",
+      "proposedDescription": "Proposed description",
+      "reason": "Reason",
+      "accept": "Accept",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "confirm": {
+        "accept": {
+          "title": "Accept this suggestion?",
+          "message": "The proposed text is written into this chunk at once.",
+          "confirm": "Accept"
+        },
+        "reject": {
+          "title": "Reject this suggestion?",
+          "message": "This can't be undone.",
+          "confirm": "Reject"
+        },
+        "withdraw": {
+          "title": "Withdraw your suggestion?",
+          "message": "This can't be undone. You can send another afterwards.",
+          "confirm": "Withdraw"
+        }
+      }
+    },
+    "report": {
+      "title": "Report {{name}}'s chunk",
+      "description": "The chunk's title and description go to the moderators with your report."
+    },
+    "notices": {
+      "created": "Chunk created",
+      "saved": "Changes saved",
+      "published": "Chunk published",
+      "deleted": "Chunk deleted",
+      "editRequestSent": "Suggestion sent"
+    },
+    "notifications": {
+      "chunkComment": "{{name}} commented on your chunk",
+      "chunkCommentReply": "{{name}} replied to your comment",
+      "chunkCommentLike": "{{name}} liked your comment",
+      "chunkLike": "{{name}} liked your chunk",
+      "chunkEditRequest": "{{name}} suggested an edit to your chunk",
+      "chunkEditRequestAccepted": "{{name}} accepted your edit suggestion"
+    },
+    "errors": {
+      "titleRequired": "Enter a title",
+      "titleTooLong": "The title is too long",
+      "slugRequired": "Enter a slug",
+      "slugTooLong": "The slug is too long",
+      "slugInvalid": "Use lowercase letters, digits and hyphens only",
+      "slugTaken": "This slug is already taken",
+      "descriptionTooLong": "The description is too long",
+      "descriptionRequired": "Add a description before publishing",
+      "cannotEditPublished": "A published chunk can't be edited",
+      "nothingProposed": "Change the title or the description before suggesting an edit",
+      "commentTooLong": "The reason is too long",
+      "alreadyHasPending": "You already have a pending suggestion on this chunk. Withdraw it to send another.",
+      "alreadyResolved": "This suggestion has already been handled",
+      "chunkNotDraft": "This chunk is published and no longer takes suggestions",
+      "ownerCannotPropose": "This is your own chunk. Edit it directly.",
+      "blocked": "You can't suggest an edit to this member's chunk",
+      "termsAcceptanceRequired": "Agree to the current terms of service to continue",
+      "rateLimited": "Too many requests. Please wait a while and try again.",
+      "notFound": "This chunk or suggestion is no longer available",
+      "signedOut": "Sign in with a username to continue",
+      "offline": "You're offline. Check your connection and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

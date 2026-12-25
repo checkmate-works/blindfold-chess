@@ -22,7 +22,7 @@ const NO_COUNT = "–";
 
 /**
  * My Page's "Published" section: the viewer's puzzles, position-memory
- * problems and games, each row with how many there are and leading to its
+ * problems, games and chunks, each row with how many there are and leading to its
  * list (the web mypage's links to the member's own problems).
  *
  * @description
@@ -55,7 +55,7 @@ export function PublishedSection() {
   );
 
   const valueOf = (kind: keyof PublishedCounts) =>
-    counts ? String(counts[kind]) : NO_COUNT;
+    counts?.[kind] === undefined ? NO_COUNT : String(counts[kind]);
 
   return (
     <ListSection title={t("mypage.published.title")}>
@@ -84,6 +84,13 @@ export function PublishedSection() {
         onPress={() => router.push("/play/shared/mine")}
         testID="mypage-published-games"
       />
+      <ListRow
+        leading={<ListIcon ionicon="extension-puzzle-outline" />}
+        title={t("chunks.title")}
+        value={valueOf("chunks")}
+        onPress={() => router.push("/chunks/mine")}
+        testID="mypage-published-chunks"
+      />
     </ListSection>
   );
 }
@@ -94,7 +101,7 @@ export function PublishedSectionSkeleton() {
   return (
     <SkeletonListSection
       title={t("mypage.published.title")}
-      rows={3}
+      rows={4}
       leadingSize={LIST_ICON_SIZE}
     />
   );
