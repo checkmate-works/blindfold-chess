@@ -44,9 +44,9 @@ function largestFirst(rows: readonly Row[]): Row[] {
  * The dashboard's summary view: the totals up to now, each with what it is
  * made of. One panel per category of the period view, in the same order, with
  * UGC posts, likes and challenges under active members as they are there.
- * Under users is also `chart`, one distribution of the members, which the
- * period view has no counterpart of: country, rank, level and streak are
- * known as they are now, not as they were on a day.
+ * Under users are also the members by country and `chart`, one more
+ * distribution of them, which the period view has no counterpart of: the
+ * country on a profile, rank, level and streak are known as they are now, not as they were on a day.
  */
 export async function DashboardSummary({ chart }: { chart: StatsChartId }) {
   // "Active" needs a range to mean anything. These are the days the period
@@ -140,9 +140,9 @@ export async function DashboardSummary({ chart }: { chart: StatsChartId }) {
             )}
           />
         </div>
-        <div className="mt-6 border-t border-border pt-3">
+        <div className="mt-6 border-t border-border pt-5">
           {/* Its own queries walk every account again, so the totals do not wait for them. */}
-          <Suspense fallback={<div className="h-96" />}>
+          <Suspense fallback={<div className="h-[60rem]" />}>
             <UserStatsCharts chart={chart} />
           </Suspense>
         </div>

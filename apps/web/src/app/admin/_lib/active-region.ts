@@ -11,7 +11,7 @@ import { CONTINENTS, type Continent, continentOf } from './continents';
 import { dateKeyOr } from './date-utils';
 import type { PeriodRange } from './kpi-math';
 
-/** Members whose time zone gives no country; see `ActiveMemberLocations.withoutCountry`. */
+/** Members whose time zone gives no country; see `MemberLocations.withoutCountry`. */
 export const NO_COUNTRY = 'none';
 
 /**

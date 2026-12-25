@@ -1,37 +1,32 @@
 import { getTranslations } from 'next-intl/server';
 
 import type { ServerTranslator } from '@/i18n/translator';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { createAdminClient } from '@/lib/supabase/admin';
 
 import { buildLevelBucketNames } from '../_lib/level-names';
-import {
-  fetchCountryStats,
-  fetchLevelStats,
-  fetchRankStats,
-  fetchStreakStats,
-} from '../_lib/queries';
+import { fetchLevelStats, fetchRankStats, fetchStreakStats } from '../_lib/queries';
 import { buildRankNames } from '../_lib/rank-names';
 import { STATS_POPULATION, type StatsChartId } from '../_lib/stats-charts';
 import { buildStreakBucketNames } from '../_lib/streak-names';
 import { BucketBarChart } from './BucketBarChart';
-import { CountryBarChart } from './CountryBarChart';
 import { RankBarChart } from './RankBarChart';
 import { StatsChartNav } from './StatsChartNav';
 import { UserStatsTabs } from './UserStatsTabs';
+import { UsersByCountry } from './UsersByCountry';
 
 const CHART_TITLE_KEY: Record<StatsChartId, string> = {
-  country: 'stats.usersByCountry',
   rank: 'stats.usersByRank',
   level: 'stats.usersByLevel',
   streak: 'stats.usersByStreak',
 };
 
 /**
- * How the members are distributed, one chart per tab, so only the chosen
- * chart's data is fetched and rendered. Every chart is sliced from the same
- * population ({@link STATS_POPULATION}), so the counts agree across tabs, and
- * each sits behind a `StatsChartNav` so a bar click opens the users list
+ * How the members are distributed: by country, and by what the chosen tab
+ * says, so only that chart's data is fetched and rendered. All are sliced from the same
+ * population ({@link STATS_POPULATION}), so the counts agree, and each
+ * tab's chart sits behind a `StatsChartNav` so a bar click opens the users list
  * filtered to that bar.
  *
  * Tabs replaced a single page of all the charts with a jump nav: the page had
@@ -39,49 +34,46 @@ const CHART_TITLE_KEY: Record<StatsChartId, string> = {
  */
 export async function UserStatsCharts({ chart }: { chart: StatsChartId }) {
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
+  // One client for both: the population is cached per request by client, and
+  // fetching it walks every account.
+  const adminClient = createAdminClient();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <UsersByCountry adminClient={adminClient} t={t} />
       <UserStatsTabs
         labels={{
           group: t('stats.chartTabs'),
-          country: t('stats.tabs.country'),
           rank: t('stats.tabs.rank'),
           level: t('stats.tabs.level'),
           streak: t('stats.tabs.streak'),
         }}
       />
       <section aria-labelledby="user-stats-chart">
-        {/* Admin.stats.usersByCountry, Admin.stats.usersByRank, Admin.stats.usersByLevel, Admin.stats.usersByStreak (CHART_TITLE_KEY) */}
+        {/* Admin.stats.usersByRank, Admin.stats.usersByLevel, Admin.stats.usersByStreak (CHART_TITLE_KEY) */}
         <h3 id="user-stats-chart" className="mb-1 text-sm font-semibold">
           {t(CHART_TITLE_KEY[chart])}
         </h3>
         <p className="mb-4 text-xs text-muted-foreground">{t('stats.population')}</p>
-        <ChartPanel chart={chart} t={t} />
+        <ChartPanel adminClient={adminClient} chart={chart} t={t} />
       </section>
     </div>
   );
 }
 
 /** The chosen chart's help text (if any), data fetch and chart. */
-async function ChartPanel({ chart, t }: { chart: StatsChartId; t: ServerTranslator }) {
-  const adminClient = createAdminClient();
+async function ChartPanel({
+  adminClient,
+  chart,
+  t,
+}: {
+  adminClient: SupabaseClient;
+  chart: StatsChartId;
+  t: ServerTranslator;
+}) {
   const labels = { noData: t('stats.noData'), users: t('stats.users') };
 
   switch (chart) {
-    case 'country': {
-      const data = await fetchCountryStats(adminClient, STATS_POPULATION);
-      return (
-        <div className="mt-4">
-          <StatsChartNav type="country">
-            <CountryBarChart
-              data={data}
-              labels={{ ...labels, unknown: t('stats.unknownCountry') }}
-            />
-          </StatsChartNav>
-        </div>
-      );
-    }
     case 'rank': {
       const data = await fetchRankStats(adminClient, STATS_POPULATION);
       return (

@@ -2,21 +2,22 @@ import { type AdminUserFilters, EMPTY_ADMIN_USER_FILTERS } from './filters';
 
 /**
  * The distribution charts under Users on the dashboard's summary, in tab
- * order. Each is one tab, chosen by the `chart` URL param; the first is shown
+ * order. The members by country are not one of them: they are always shown,
+ * on a map. Each is one tab, chosen by the `chart` URL param; the first is shown
  * when the param is absent or not one of these.
  */
-export const STATS_CHART_IDS = ['country', 'rank', 'level', 'streak'] as const;
+export const STATS_CHART_IDS = ['rank', 'level', 'streak'] as const;
 
 export type StatsChartId = (typeof STATS_CHART_IDS)[number];
 
 export const DEFAULT_STATS_CHART: StatsChartId = STATS_CHART_IDS[0];
 
 /**
- * Whom the charts count: members who completed registration and are neither
+ * Whom the charts and the map count: members who completed registration and are neither
  * banned nor deleted. An account that never got that far has no country, rank
- * or Exp, and would only swell the "unknown" and "none" bars. A bar click
+ * or Exp, and would only swell the counts of members with none. A click
  * passes the same filter to the users list, so the list has as many members
- * as the bar counted.
+ * as were counted.
  */
 export const STATS_POPULATION: AdminUserFilters = {
   ...EMPTY_ADMIN_USER_FILTERS,

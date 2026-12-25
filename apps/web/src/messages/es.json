@@ -4724,13 +4724,11 @@
       "noData": "Sin datos disponibles",
       "chartTabs": "Gráficos",
       "tabs": {
-        "country": "País",
         "rank": "Rango",
         "level": "Nivel",
         "streak": "Racha"
       },
       "users": "usuarios",
-      "unknownCountry": "Desconocido",
       "rankNames": {
         "1dan": "1 Dan",
         "1kyu": "1 Kyu",
@@ -4767,7 +4765,11 @@
         "14-29": "14–29 días",
         "30plus": "30+ días"
       },
-      "population": "Solo miembros que completaron el registro; no se cuentan las cuentas suspendidas ni eliminadas."
+      "population": "Solo miembros que completaron el registro; no se cuentan las cuentas suspendidas ni eliminadas.",
+      "countrySource": "El país es el que figura en el perfil del miembro.",
+      "mapLabel": "Mapa mundial de miembros por país; las listas de abajo dan las cifras",
+      "withoutCountry": "{count, plural, one {# miembro no ha indicado} other {# miembros no han indicado}} su país ({share}).",
+      "countryShareNote": "Los porcentajes de arriba son sobre los miembros que sí lo indicaron."
     },
     "filters": {
       "clearAll": "Borrar todo",

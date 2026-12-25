@@ -15,7 +15,7 @@
  *   days, new against returning, the ten most active) and where they are, on a
  *   world map and by continent and country.
  * - Summary: the totals up to now, each with what it is made of, and the
- *   members by country, belt rank, level or current streak.
+ *   members by country on a map, and by belt rank, level or current streak.
  *
  * Open moderation work is `/admin/moderation`; the notification bell, which is
  * on every admin page, says when there is something new there.
@@ -38,7 +38,8 @@
  * 6. Switch to Summary for the totals, and back: the period and the KPI
  *    selected before are kept.
  * 7. In the summary, a tab under Users switches the chart of the members, and
- *    a click on a bar opens the user list filtered to that bar.
+ *    a click on a bar opens the user list filtered to that bar. A circle or
+ *    country on the map above them does the same.
  */
 import { getTranslations } from 'next-intl/server';
 

@@ -6,7 +6,6 @@ import { UserStatsTabs } from './UserStatsTabs';
 
 const labels = {
   group: 'Charts',
-  country: 'Country',
   rank: 'Rank',
   level: 'Level',
   streak: 'Streak',
@@ -26,7 +25,7 @@ describe('UserStatsTabs', () => {
   it('asks the server for the chosen chart and keeps what the other view selected', async () => {
     const onUrlUpdate = renderTabs('?view=summary&kpi=likes&from=2026-12-01');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rank' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Level' }));
 
     await vi.waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
     const update = onUrlUpdate.mock.lastCall?.[0];
@@ -34,13 +33,13 @@ describe('UserStatsTabs', () => {
       view: 'summary',
       kpi: 'likes',
       from: '2026-12-01',
-      chart: 'rank',
+      chart: 'level',
     });
     expect(update?.options.shallow).toBe(false);
   });
 
   it('opens on the first chart for an unknown name', () => {
-    renderTabs('?chart=signup-method');
-    expect(screen.getByRole('button', { name: 'Country' })).toHaveAttribute('aria-pressed', 'true');
+    renderTabs('?chart=country');
+    expect(screen.getByRole('button', { name: 'Rank' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

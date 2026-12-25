@@ -6,14 +6,15 @@
  * with status, signup-method, signup-platform, country, rank, level, current-streak and
  * username filters.
  * Distribution charts are on the dashboard's summary (`/admin?view=summary`),
- * which links back here with a filter applied when a bar is clicked.
+ * which links back here with a filter applied when a bar or a country is
+ * clicked.
  *
  * @flow
  * 1. Admin navigates to /admin/users — sees the paginated user list.
  * 2. Admin can filter by status (active/banned/anonymous/deleted), signup
  *    method, signup platform (web / iOS / Android / not recorded), or search by username / email.
- * 3. Country, rank, level and streak filters are set by clicking a bar on the
- *    dashboard's summary (or a country flag in the list).
+ * 3. Country, rank, level and streak filters are set by clicking a bar or
+ *    a country on the dashboard's summary (or a country flag in the list).
  * 4. A region on the dashboard's map of active members links here with the
  *    members it counted (`?active=`). Only then does the list show how engaged
  *    each member was in the period, most active days first; clicking one of

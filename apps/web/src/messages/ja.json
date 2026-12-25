@@ -4724,13 +4724,11 @@
       "noData": "データがありません",
       "chartTabs": "グラフ",
       "tabs": {
-        "country": "国",
         "rank": "ランク",
         "level": "レベル",
         "streak": "ストリーク"
       },
       "users": "人",
-      "unknownCountry": "不明",
       "rankNames": {
         "mukyu": "無級",
         "5kyu": "5級",
@@ -4767,7 +4765,11 @@
         "14-29": "14–29日",
         "30plus": "30日以上"
       },
-      "population": "登録を完了した会員のみ。BAN・削除されたアカウントは含みません。"
+      "population": "登録を完了した会員のみ。BAN・削除されたアカウントは含みません。",
+      "countrySource": "国は会員のプロフィールの設定によります。",
+      "mapLabel": "国別の会員数の世界地図。人数は下のリストにあります",
+      "withoutCountry": "{count, plural, other {会員#人}}が国を設定していません（{share}）。",
+      "countryShareNote": "上の割合は、国を設定している会員を母数にしています。"
     },
     "filters": {
       "clearAll": "すべてクリア",

@@ -8,18 +8,14 @@ import { useRouter } from 'next/navigation';
 import { buildAdminUsersHref } from '../_lib/filters';
 import { STATS_POPULATION } from '../_lib/stats-charts';
 
-type ChartFilterKey = 'country' | 'rank' | 'level' | 'streak';
+type ChartFilterKey = 'rank' | 'level' | 'streak';
 
 type Props = {
   type: ChartFilterKey;
   children: ReactNode;
 };
 
-const FILTER_FIELD: Record<
-  ChartFilterKey,
-  'countryFilter' | 'rankFilter' | 'levelFilter' | 'streakFilter'
-> = {
-  country: 'countryFilter',
+const FILTER_FIELD: Record<ChartFilterKey, 'rankFilter' | 'levelFilter' | 'streakFilter'> = {
   rank: 'rankFilter',
   level: 'levelFilter',
   streak: 'streakFilter',

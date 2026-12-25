@@ -4724,13 +4724,11 @@
       "noData": "No data available",
       "chartTabs": "Charts",
       "tabs": {
-        "country": "Country",
         "rank": "Rank",
         "level": "Level",
         "streak": "Streak"
       },
       "users": "users",
-      "unknownCountry": "Unknown",
       "rankNames": {
         "mukyu": "Unranked",
         "5kyu": "5th Kyu",
@@ -4767,7 +4765,11 @@
         "14-29": "14–29 days",
         "30plus": "30+ days"
       },
-      "population": "Members who completed registration; banned and deleted accounts are not counted."
+      "population": "Members who completed registration; banned and deleted accounts are not counted.",
+      "countrySource": "The country is the one on the member's profile.",
+      "mapLabel": "World map of members by country; the lists below give the numbers",
+      "withoutCountry": "{count, plural, one {# member has} other {# members have}} not set a country ({share}).",
+      "countryShareNote": "The shares above are of the members who have."
     },
     "filters": {
       "clearAll": "Clear all",

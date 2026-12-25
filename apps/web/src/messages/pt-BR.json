@@ -4752,13 +4752,11 @@
       "noData": "Sem dados disponíveis",
       "chartTabs": "Gráficos",
       "tabs": {
-        "country": "País",
         "rank": "Graduação",
         "level": "Nível",
         "streak": "Sequência"
       },
       "users": "usuários",
-      "unknownCountry": "Desconhecido",
       "rankNames": {
         "mukyu": "Sem Graduação",
         "5kyu": "5º Kyu",
@@ -4795,7 +4793,11 @@
         "14-29": "14–29 dias",
         "30plus": "30+ dias"
       },
-      "population": "Somente membros que concluíram o cadastro; contas banidas e excluídas não são contadas."
+      "population": "Somente membros que concluíram o cadastro; contas banidas e excluídas não são contadas.",
+      "countrySource": "O país é o que consta no perfil do membro.",
+      "mapLabel": "Mapa-múndi de membros por país; as listas abaixo trazem os números",
+      "withoutCountry": "{count, plural, one {# membro não informou} other {# membros não informaram}} o país ({share}).",
+      "countryShareNote": "As porcentagens acima são sobre os membros que informaram."
     },
     "filters": {
       "clearAll": "Limpar tudo",
