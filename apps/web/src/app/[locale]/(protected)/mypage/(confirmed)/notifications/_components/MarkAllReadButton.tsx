@@ -9,12 +9,15 @@ import { notifyNotificationsRead } from '@/config';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { markAllAsRead } from '../_actions';
+import type { NotificationTab } from '../_lib/tabs';
 
 type Props = {
   label: string;
+  /** The tab whose notifications the button marks read; the other tab's stay unread. */
+  tab: NotificationTab;
 };
 
-export function MarkAllReadButton({ label }: Props) {
+export function MarkAllReadButton({ label, tab }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -25,7 +28,7 @@ export function MarkAllReadButton({ label }: Props) {
       disabled={isPending}
       onClick={() => {
         startTransition(async () => {
-          await markAllAsRead();
+          await markAllAsRead(tab);
           notifyNotificationsRead();
           router.refresh();
         });

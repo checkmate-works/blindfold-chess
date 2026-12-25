@@ -8,10 +8,22 @@ import {
   controlLabel,
   spacing,
 } from "../theme";
+import { UnreadDot } from "./UnreadDot";
 
 type SegmentedControlProps<T extends string> = {
-  /** `icon`: a small mark drawn before the label (recall's side discs). */
-  options: readonly { value: T; label: string; icon?: ReactNode }[];
+  options: readonly {
+    value: T;
+    label: string;
+    /** A small mark drawn before the label (recall's side discs). */
+    icon?: ReactNode;
+    /** Something unread waits on this side: a dot at the label's corner. */
+    badge?: boolean;
+    /**
+     * What a screen reader says for the segment in place of `label`. Give it
+     * with `badge`: the dot is not read out.
+     */
+    accessibilityLabel?: string;
+  }[];
   value: T;
   onChange: (value: T) => void;
   /** Each segment's `testID` is this followed by its value. */
@@ -25,6 +37,14 @@ type SegmentedControlProps<T extends string> = {
  * colour. Meant for two or three short choices, so it stays a single row
  * at any width. The AI game's `ColorSwitch` is drawn differently (a
  * sunken muted track, bordered halves with a king each) and is not one.
+ *
+ * @description
+ * A `badge` is the app's `UnreadDot`, laid over the label's top trailing
+ * corner outside the layout. Beside the label it would take up room of its
+ * own, and the centred label would jump sideways the moment the dot goes,
+ * under the thumb that has just read the last item. The dot is not read
+ * out, so saying that something is unread is the caller's part, through the
+ * option's `accessibilityLabel`.
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -47,6 +67,7 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            accessibilityLabel={option.accessibilityLabel}
             testID={`${testIDPrefix}${option.value}`}
             style={({ pressed }) => [
               styles.segment,
@@ -62,16 +83,26 @@ export function SegmentedControl<T extends string>({
             ]}
           >
             {option.icon}
-            <Text
-              style={[
-                styles.label,
-                {
-                  color: selected ? colors.foreground : colors.mutedForeground,
-                },
-              ]}
-            >
-              {option.label}
-            </Text>
+            <View style={styles.labelBox}>
+              <Text
+                style={[
+                  styles.label,
+                  {
+                    color: selected
+                      ? colors.foreground
+                      : colors.mutedForeground,
+                  },
+                ]}
+              >
+                {option.label}
+              </Text>
+              {option.badge ? (
+                <UnreadDot
+                  testID={`${testIDPrefix}${option.value}-badge`}
+                  style={styles.badge}
+                />
+              ) : null}
+            </View>
           </Pressable>
         );
       })}
@@ -97,8 +128,20 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.md,
   },
+  // A View does not shrink by default. Without this, a long label beside an
+  // icon keeps its one-line width and pushes both past the segment's edges
+  // instead of wrapping.
+  labelBox: {
+    flexShrink: 1,
+  },
   label: {
     ...controlLabel,
     textAlign: "center",
+  },
+  // The 9pt dot, a point clear of the label's trailing edge.
+  badge: {
+    position: "absolute",
+    top: -2,
+    right: -10,
   },
 });

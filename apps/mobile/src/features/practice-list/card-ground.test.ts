@@ -33,9 +33,9 @@ describe("cardGround", () => {
     }
   });
 
-  it("tints the dark card with the dark square instead of the glaring light one", () => {
-    expect(cardGround(lichess, true, "#1c1917")).toBe(
-      mixHex("#1c1917", lichess.dark, 0.2),
-    );
+  it("lays the dark scheme's example on a deep shade of the dark square, whatever the card's hue", () => {
+    const shade = mixHex("#000000", lichess.dark, 0.35);
+    expect(cardGround(lichess, true, "#131c2e")).toBe(shade);
+    expect(cardGround(lichess, true, "#1c1917")).toBe(shade);
   });
 });

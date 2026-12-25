@@ -83,8 +83,8 @@ export function useEntryName(): (entry: RankedRowEntry) => string {
  *
  * The rank, name and numbers are read as one element by a screen reader. The
  * viewer's own row is tinted with the soft blue the app already uses for its
- * accent tiles, as the web tints the signed-in member's row; `primary` would
- * be a warm white in dark mode.
+ * accent tiles, as the web tints the signed-in member's row, not with
+ * `primary`, which means the main action.
  *
  * Every row is at least a touch target plus padding tall, whether or not it
  * can be tapped, and `RankedPlayerRowSkeleton` takes the same room, so rows

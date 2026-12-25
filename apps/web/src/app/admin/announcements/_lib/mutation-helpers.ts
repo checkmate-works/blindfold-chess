@@ -57,17 +57,17 @@ export function buildAnnouncementMutationValues(
 }
 
 /**
- * Send the all-users notification for a published announcement when the admin
- * opted in — at most once per announcement, guarded by
- * `hasAnnouncementNotification` so re-saving a published announcement never
- * re-notifies.
+ * Mark a published announcement unread for every member when the admin opted
+ * in, at most once per announcement (slug): `hasAnnouncementNotification`
+ * counts a send from any language version, so neither saving again nor
+ * publishing a translation marks it unread a second time.
  */
 export async function maybeNotifyAnnouncement(
   id: string,
   data: { slug: string; title: string; status: string; sendNotification?: boolean }
 ): Promise<void> {
   if (!data.sendNotification || data.status !== 'published') return;
-  const alreadySent = await hasAnnouncementNotification(id);
+  const alreadySent = await hasAnnouncementNotification(data.slug);
   if (alreadySent) return;
   await notifyAllUsersOfAnnouncement(id, data.slug, data.title);
 }

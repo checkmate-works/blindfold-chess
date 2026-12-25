@@ -1,6 +1,7 @@
 import { FiSettings } from 'react-icons/fi';
 
 import { PagePanel, PageTitle, Skeleton } from '@/app/[locale]/_components';
+import { tabItemClass, tabsRowClass, tabsScrollClass } from '@/app/[locale]/_components/tab-styles';
 
 /**
  * `MypageNotifications.title` per locale, duplicated here on purpose: this
@@ -34,13 +35,32 @@ function NotificationRowSkeleton() {
   );
 }
 
+/**
+ * The two tabs as bars, in the classes of the real `LinkTabs` underline row so
+ * that its rule and height do not move when the tabs arrive. Neither is drawn
+ * as selected: `?tab=` is not known here, only the path is.
+ */
+function TabRowSkeleton() {
+  return (
+    <div className={tabsScrollClass.underline} aria-hidden="true">
+      <div className={tabsRowClass.underline}>
+        {Array.from({ length: 2 }).map((_, i) => (
+          <span key={i} className={tabItemClass('underline', false)}>
+            <span className="inline-block h-4 w-20 animate-pulse rounded bg-muted align-middle" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 type Props = {
   locale: string;
 };
 
 /**
- * Full loading shell for `/mypage/notifications` (real title + panel + a
- * list of {@link NotificationRowSkeleton}). Selected by `resolveLoadingFallback`
+ * Full loading shell for `/mypage/notifications` (real title + panel + the tab
+ * row + a list of {@link NotificationRowSkeleton}). Selected by `resolveLoadingFallback`
  * (`(protected)/_lib/resolveLoadingFallback.tsx`) for both the `(protected)`
  * layout's auth-gate `<Suspense>` (hard loads / refreshes) and
  * `(protected)/loading.tsx` (client-side navigations) — this route
@@ -55,8 +75,8 @@ type Props = {
  * fallback exists to cover, so there's no reason to hide it.
  *
  * The mark-all-read / settings row is shaped to match the real row exactly
- * (`flex items-center justify-end gap-4`, a `h-4 w-4` circle for the gear
- * icon) so mounting the real content doesn't shift anything.
+ * (`flex min-h-5 items-center justify-end gap-4`, a `h-4 w-4` circle for the
+ * gear icon) so mounting the real content doesn't shift anything.
  */
 export function NotificationsLoadingFallback({ locale }: Props) {
   const title = TITLE_BY_LOCALE[locale] ?? TITLE_BY_LOCALE.en;
@@ -65,7 +85,8 @@ export function NotificationsLoadingFallback({ locale }: Props) {
     <div className="space-y-8">
       <PageTitle>{title}</PageTitle>
       <PagePanel>
-        <div className="flex items-center justify-end gap-4">
+        <TabRowSkeleton />
+        <div className="flex min-h-5 items-center justify-end gap-4">
           <Skeleton className="h-4 w-32 rounded-md" />
           <FiSettings className="h-4 w-4 text-muted-foreground" />
         </div>

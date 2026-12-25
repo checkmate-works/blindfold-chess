@@ -109,6 +109,11 @@
     "empty": "Ainda não há notificações.",
     "loadFailed": "Não foi possível carregar as notificações. Puxe para tentar novamente.",
     "markAllRead": "Marcar todas como lidas",
+    "tabs": {
+      "personal": "Atividade",
+      "announcements": "Anúncios"
+    },
+    "tabUnread": "{{label}}, não lidas",
     "member": {
       "follow": "{{name}} começou a seguir você",
       "joinLike": "{{name}} curtiu seu aviso de chegada",

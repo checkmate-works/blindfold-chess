@@ -22,11 +22,11 @@ export function mixHex(a: string, b: string, t: number): string {
 const LIGHT_GROUND_SHARE = 0.4;
 
 /**
- * Share of the board's dark square mixed into the dark card for the band:
- * enough to read as the board's colour, little enough that the band stays a
- * dark surface the white tiles and pieces stand out on.
+ * Share of the board's dark square left in the band on the dark scheme, the
+ * rest being black: enough to read as the board's colour, little enough that
+ * the band stays a dark surface the white tiles and pieces stand out on.
  */
-const DARK_GROUND_SHARE = 0.2;
+const DARK_GROUND_SHARE = 0.35;
 
 /**
  * The band a practice card's example sits on: a pale wash of the player's
@@ -46,8 +46,9 @@ const DARK_GROUND_SHARE = 0.2;
  * against the app's flat, hairline-bordered panels. Kept paler than the
  * board, the band lets the board's edge be the same hairline as a panel's.
  *
- * The light square would glare on the dark scheme, so there the band is the
- * dark card with some of the dark square mixed in.
+ * The light square would glare on the dark scheme, so there the band is a
+ * deep shade of the dark square. It is mixed with black and not with the
+ * card: the card is navy, and a brown board mixed into navy comes out grey.
  */
 export function cardGround(
   board: BoardThemeColors,
@@ -55,6 +56,6 @@ export function cardGround(
   card: string,
 ): string {
   return isDark
-    ? mixHex(card, board.dark, DARK_GROUND_SHARE)
+    ? mixHex("#000000", board.dark, DARK_GROUND_SHARE)
     : mixHex(card, board.light, LIGHT_GROUND_SHARE);
 }

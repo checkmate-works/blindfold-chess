@@ -1,24 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
-import { useTranslation } from "react-i18next";
 
-import {
-  ListRow,
-  ListSection,
-  Screen,
-  SkeletonListSection,
-} from "../../components";
-import { AnnouncementRow } from "../../features/announcements/AnnouncementRow";
-import {
-  fetchAnnouncementPage,
-  type AnnouncementPage,
-} from "../../features/announcements/announcements-api";
+import { Screen } from "../../components";
+import { AnnouncementListSection } from "../../features/announcements/AnnouncementListSection";
+import { useAnnouncementList } from "../../features/announcements/use-announcement-list";
 import { spacing } from "../../theme";
-import { appendUnlisted } from "../../lib/append-unlisted";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
-
-/** Placeholder rows while the first page loads: about a screenful. */
-const LIST_SKELETON_ROWS = 6;
 
 /**
  * Announcements (the web's `/announcements`): every public announcement,
@@ -26,34 +12,8 @@ const LIST_SKELETON_ROWS = 6;
  * the end that reads the next. Members-only announcements stay on the web.
  */
 export default function AnnouncementList() {
-  const { t, i18n } = useTranslation();
-  const language = i18n.language;
-  const [list, setList] = useState<AnnouncementPage | "failed" | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-
-  const loadFirst = useCallback(async () => {
-    setList(await fetchAnnouncementPage(1, language));
-  }, [language]);
-
-  const pullToRefresh = usePullToRefresh(loadFirst);
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    void loadFirst();
-  }, [loadFirst]);
-
-  const loadMore = async (current: AnnouncementPage) => {
-    setLoadingMore(true);
-    const next = await fetchAnnouncementPage(current.page + 1, language);
-    setLoadingMore(false);
-    // A failed page leaves the list as it is; the row stays to try again.
-    if (next === "failed") return;
-    setList({
-      items: appendUnlisted(current.items, next.items, (item) => item.slug),
-      page: next.page,
-      totalPages: next.totalPages,
-    });
-  };
+  const announcements = useAnnouncementList(true);
+  const pullToRefresh = usePullToRefresh(announcements.reload);
 
   return (
     <Screen edges={[]}>
@@ -61,40 +21,7 @@ export default function AnnouncementList() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl {...pullToRefresh} />}
       >
-        {list === null ? (
-          <SkeletonListSection rows={LIST_SKELETON_ROWS} subtitle />
-        ) : (
-          <ListSection>
-            {list === "failed" ? (
-              <ListRow title={t("announcements.loadFailed")} />
-            ) : list.items.length === 0 ? (
-              <ListRow title={t("announcements.empty")} />
-            ) : (
-              [
-                ...list.items.map((announcement) => (
-                  <AnnouncementRow
-                    key={announcement.slug}
-                    announcement={announcement}
-                  />
-                )),
-                list.page < list.totalPages ? (
-                  <ListRow
-                    key="more"
-                    testID="announcements-more"
-                    title={
-                      loadingMore
-                        ? t("records.loading")
-                        : t("announcements.loadMore")
-                    }
-                    accessory="none"
-                    disabled={loadingMore}
-                    onPress={() => void loadMore(list)}
-                  />
-                ) : null,
-              ]
-            )}
-          </ListSection>
-        )}
+        <AnnouncementListSection announcements={announcements} />
       </ScrollView>
     </Screen>
   );

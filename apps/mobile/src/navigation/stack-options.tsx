@@ -22,7 +22,7 @@ import { useTheme } from "../theme";
  *
  * The back chevron and header icons are ink (`colors.foreground`) and the
  * title is bold (700). Colour is kept for what starts something — the
- * primary button, blue in light and a warm white in dark — and for text
+ * primary button, in `primary` blue — and for text
  * actions ("Close", ghost buttons, in `linkPrimary` blue), so the screen's
  * main action is the one coloured control on it. A coloured header and tab
  * bar would compete with it.
@@ -32,7 +32,7 @@ import { useTheme } from "../theme";
  * this app never supplies (its colours come from `useTheme()`), so the
  * header stayed in the light style in dark mode: on iOS 26 the Liquid Glass
  * capsule under the back chevron and each header icon was the pale light
- * one, a grey disc on the near-black page with a black chevron on it.
+ * one, a grey disc on the dark page with a black chevron on it.
  */
 export function useStackScreenOptions(): NativeStackNavigationOptions {
   const { colors, isDark } = useTheme();

@@ -10,15 +10,22 @@ import { MembersOnlyBadge } from './MembersOnlyBadge';
 type Props = {
   announcement: AnnouncementListItem;
   locale: string;
+  /**
+   * Set when the viewer has not read this announcement: the row shows a dot,
+   * read out as this text. Only the notifications page passes it; the other
+   * surfaces do not show read state.
+   */
+  unreadLabel?: string;
 };
 
 /**
- * One announcement row, shared by the two surfaces that list announcements:
- * the `/announcements` page and the signed-in dashboard's "latest" card.
+ * One announcement row, shared by the surfaces that list announcements: the
+ * `/announcements` page, the signed-in dashboard's "latest" card and the
+ * announcements tab of the notifications page.
  *
- * Each surface used to carry its own copy of the same `ListLink` call, and the
- * copies had already drifted on the one thing that was not pure markup — the
- * members-only chip. The dashboard rendered a bare translated string and
+ * The first two used to carry their own copies of the same `ListLink` call,
+ * and the copies had already drifted on the one thing that was not pure markup
+ * — the members-only chip. The dashboard rendered a bare translated string and
  * suppressed it for signed-in readers; the list rendered the chip component
  * for everyone. Same announcement, two different rows. Owning the row here is
  * what makes them agree by construction rather than by review, and it puts the
@@ -30,7 +37,7 @@ type Props = {
  * `_lib/queries`; a component sharing that name would be indistinguishable
  * from the type at an import site.
  */
-export function AnnouncementListLink({ announcement, locale }: Props) {
+export function AnnouncementListLink({ announcement, locale, unreadLabel }: Props) {
   const publishedDate = announcement.publishedAt
     ? formatLocalDate(new Date(announcement.publishedAt), locale)
     : undefined;
@@ -43,6 +50,7 @@ export function AnnouncementListLink({ announcement, locale }: Props) {
       meta={publishedDate}
       locale={locale}
       isPinned={announcement.pinnedAt !== null}
+      unreadLabel={unreadLabel}
       badge={
         announcement.visibility === 'members_only' ? (
           <MembersOnlyBadge locale={locale} />
