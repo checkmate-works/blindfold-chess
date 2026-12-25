@@ -9,9 +9,10 @@ import { publishedAnnouncement } from '@/lib/db/announcements-visibility';
  *
  * @design The notification row is the read record
  * An announcement is unread for a member while they hold an unread
- * `announcement` notification for it. Such a row exists only when an admin
- * published the announcement with "send notification" on, so an announcement
- * published without it is listed but never marked unread. A separate table of
+ * `announcement` notification for it. Such a row exists only once an admin has
+ * saved the announcement as published with "Show as unread in members'
+ * notifications" checked, when publishing it or in a later edit. Until then a
+ * published announcement is listed but not marked unread. A separate table of
  * read announcements was considered and not taken: it needs a schema change,
  * and it would show every announcement as unread to a member who signs up
  * after they were published. The rows already there carry the same fact.
