@@ -498,12 +498,34 @@ export type MobileProblemAuthorResponse = {
 export const COMMENT_MAX_LENGTH = 2000;
 
 /**
- * One comment under an announcement, as the signed-in member may see it.
- * Only the text is sent: a comment's attachments (images, PGN, FEN, video,
- * embeds) pass no content check, so the app never receives them.
+ * What of a post's attachments the app may be sent. Only values the server
+ * has verified as chess data leave it: a position, and a game's starting
+ * position and moves. Everything a member typed beside them (a position's
+ * caption, a game's headers, comments and variations) is text no check has
+ * judged, and images, videos and embedded games have no check at all, so
+ * none of those is sent; `hasOther` says only that the post has more on the
+ * web than the app shows.
  */
-export type MobileAnnouncementComment = {
-  /** The `topic_posts` id: what a report (`targetType: "topic_post"`) names. */
+export type MobilePostAttachments = {
+  /** An attached position: a FEN the server parsed as a legal position. */
+  position?: { fen: string };
+  /**
+   * An attached game: the position it starts from (`null` for the standard
+   * one) and its main line in SAN, replayed and found legal by the server.
+   */
+  game?: { startingFen: string | null; moves: string[] };
+  /** The post has an attachment the app is not sent (see the type's note). */
+  hasOther: boolean;
+};
+
+/**
+ * One comment on a topic (a post or a reply of `topic_posts`), as the
+ * signed-in member may see it: the comments under an announcement, and
+ * those of every other topic the app comes to show. Of its attachments only
+ * {@link MobilePostAttachments} is sent.
+ */
+export type MobileTopicComment = {
+  /** The `topic_posts` id: what a report (`targetType: "topic_post"`) and a like name. */
   id: string;
   /** The top-level comment this is a reply under; `null` for a top-level comment. */
   threadId: string | null;
@@ -517,21 +539,41 @@ export type MobileAnnouncementComment = {
   author: MobileLeaderboardPlayer | null;
   /** The viewer wrote the comment; the app names them from the account it already holds. */
   self: boolean;
+  /** Absent from a server older than likes on comments; read as 0. */
+  likeCount?: number;
+  /** The viewer's own like. Absent from an older server; read as false. */
+  liked?: boolean;
+  /**
+   * The text check has passed the current body. Always true for another
+   * member's comment; false on the viewer's own until the check passes it,
+   * which is when others see it. Absent from an older server; read as true.
+   */
+  checked?: boolean;
+  /** Absent when the comment has no attachment, and from an older server. */
+  attachments?: MobilePostAttachments;
 };
 
+/** One comment under an announcement: a {@link MobileTopicComment}. */
+export type MobileAnnouncementComment = MobileTopicComment;
+
+/** `PATCH` of one topic comment: the author's edit of its text. */
+export type MobileTopicCommentEditRequest = { body: string };
+
 /**
- * `GET /announcements/[slug]/comments`. Top-level comments oldest first, each
+ * The comments of one topic (`GET /announcements/[slug]/comments`, and the
+ * same route of every other topic). Top-level comments oldest first, each
  * followed by its replies oldest first.
  */
-export type MobileAnnouncementCommentsResponse = {
-  comments: MobileAnnouncementComment[];
+export type MobileTopicCommentsResponse = {
+  comments: MobileTopicComment[];
 };
 
 /**
- * `POST /announcements/[slug]/comments`: a comment of the signed-in member,
- * text only, as on the web's form without an attachment.
+ * A comment of the signed-in member on a topic
+ * (`POST /announcements/[slug]/comments`, and the same route of every other
+ * topic): text only, as on the web's form without an attachment.
  */
-export type MobileAnnouncementCommentRequest = {
+export type MobileTopicCommentRequest = {
   /** Plain text, at most {@link COMMENT_MAX_LENGTH} characters once trimmed. */
   body: string;
   /**
@@ -542,11 +584,16 @@ export type MobileAnnouncementCommentRequest = {
   replyTo?: { threadId: string; commentId: string };
 };
 
-/** The 201 answer to {@link MobileAnnouncementCommentRequest}. */
-export type MobileAnnouncementCommentCreated = {
+/** The 201 answer to {@link MobileTopicCommentRequest}. */
+export type MobileTopicCommentCreated = {
   /** The new comment's `topic_posts` id. */
   id: string;
 };
+
+/** The announcement routes' names for the topic comment types. */
+export type MobileAnnouncementCommentsResponse = MobileTopicCommentsResponse;
+export type MobileAnnouncementCommentRequest = MobileTopicCommentRequest;
+export type MobileAnnouncementCommentCreated = MobileTopicCommentCreated;
 
 /** One row of a challenge leaderboard. */
 export type MobileLeaderboardEntry = {

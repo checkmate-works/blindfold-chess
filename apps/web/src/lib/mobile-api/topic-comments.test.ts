@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
-import type { AnnouncementCommentRow } from './announcement-comments';
+import type { TopicCommentRow } from './topic-comments';
 
 /** What each query was asked: its rendered WHERE, ORDER BY and LIMIT. */
 type Captured = { where?: string; orderBy?: string; limit?: number };
@@ -53,17 +53,38 @@ vi.mock('@/lib/db', async () => ({
   db: { select: (fields: Record<string, unknown>) => selectChain(fields) },
 }));
 vi.mock('@/lib/moderation/block');
+vi.mock('@/lib/db/like-queries', () => ({ getLikeMetaMap: vi.fn() }));
+vi.mock('./post-attachments', () => ({ loadMobilePostAttachments: vi.fn() }));
 
 const { getBlockedUserIds } = await import('@/lib/moderation/block');
-const { loadMobileAnnouncementComments, MOBILE_COMMENTS_MAX_ROWS, toMobileAnnouncementComments } =
-  await import('./announcement-comments');
+const { getLikeMetaMap } = await import('@/lib/db/like-queries');
+const { loadMobilePostAttachments } = await import('./post-attachments');
+const {
+  isMobileTopicCommentShown,
+  loadMobileTopicComments,
+  MOBILE_COMMENTS_MAX_ROWS,
+  shownTopicCommentsInOrder,
+  toMobileTopicComment,
+} = await import('./topic-comments');
 
 const VIEWER = 'viewer-id';
-const SLUG = 'coin-retirement';
+const TOPIC = { topicType: 'announcement', topicKey: 'coin-retirement' };
+
+/** The rows as the app is sent them, with no likes and no attachments. */
+function toMobileTopicComments(
+  rows: readonly TopicCommentRow[],
+  viewerId: string,
+  blockedIds: readonly string[],
+  reportedIds: readonly string[]
+) {
+  return shownTopicCommentsInOrder(rows, viewerId, blockedIds, reportedIds).map((comment) =>
+    toMobileTopicComment(comment, viewerId, undefined, new Map())
+  );
+}
 
 const at = (minute: number) => new Date(Date.UTC(2026, 11, 1, 0, minute));
 
-function row(overrides: Partial<AnnouncementCommentRow> = {}): AnnouncementCommentRow {
+function row(overrides: Partial<TopicCommentRow> = {}): TopicCommentRow {
   return {
     id: 'c1',
     userId: 'author-id',
@@ -75,13 +96,14 @@ function row(overrides: Partial<AnnouncementCommentRow> = {}): AnnouncementComme
     displayName: 'The Author',
     checkedAvatarUrl: 'https://storage.test/checked.webp',
     banned: false,
+    textPassed: true,
     ...overrides,
   };
 }
 
 const ids = (comments: { id: string }[]) => comments.map((comment) => comment.id);
 
-describe('toMobileAnnouncementComments', () => {
+describe('toMobileTopicComments', () => {
   it("names another member's comment by id, the two names and the checked avatar only", () => {
     const extra = {
       ...row({ createdAt: at(0), updatedAt: at(0) }),
@@ -89,7 +111,7 @@ describe('toMobileAnnouncementComments', () => {
       avatarUrl: 'https://cdn.test/unchecked.webp',
     };
 
-    expect(toMobileAnnouncementComments([extra], VIEWER, [], [])).toEqual([
+    expect(toMobileTopicComments([extra], VIEWER, [], [])).toEqual([
       {
         id: 'c1',
         threadId: null,
@@ -103,17 +125,30 @@ describe('toMobileAnnouncementComments', () => {
           avatarUrl: 'https://storage.test/checked.webp',
         },
         self: false,
+        likeCount: 0,
+        liked: false,
+        checked: true,
       },
     ]);
   });
 
-  it('sends no avatar for one that did not pass the check', () => {
-    const [comment] = toMobileAnnouncementComments(
-      [row({ checkedAvatarUrl: null })],
+  it("leaves out another member's comment whose text has not passed, whatever the query returned", () => {
+    expect(toMobileTopicComments([row({ textPassed: false })], VIEWER, [], [])).toEqual([]);
+  });
+
+  it("sends the viewer's own comment before its check, marked as not checked", () => {
+    const [comment] = toMobileTopicComments(
+      [row({ userId: VIEWER, textPassed: false })],
       VIEWER,
       [],
       []
     );
+
+    expect(comment).toMatchObject({ self: true, checked: false });
+  });
+
+  it('sends no avatar for one that did not pass the check', () => {
+    const [comment] = toMobileTopicComments([row({ checkedAvatarUrl: null })], VIEWER, [], []);
 
     expect(comment?.author?.avatarUrl).toBeNull();
   });
@@ -121,7 +156,7 @@ describe('toMobileAnnouncementComments', () => {
   it("marks the viewer's own comment as self with no author, whatever their profile", () => {
     const own = row({ userId: VIEWER, username: null, displayName: null, banned: true });
 
-    const [comment] = toMobileAnnouncementComments([own], VIEWER, [], []);
+    const [comment] = toMobileTopicComments([own], VIEWER, [], []);
 
     expect(comment).toMatchObject({ id: 'c1', self: true, author: null });
   });
@@ -131,19 +166,17 @@ describe('toMobileAnnouncementComments', () => {
     ['a private profile', row({ username: null, displayName: null, checkedAvatarUrl: null })],
     ['a suspended author', row({ banned: true })],
   ])('leaves out a comment by %s', (_label, comment) => {
-    expect(toMobileAnnouncementComments([comment], VIEWER, [], [])).toEqual([]);
+    expect(toMobileTopicComments([comment], VIEWER, [], [])).toEqual([]);
   });
 
   it('leaves out a comment whose author is in a block relationship with the viewer', () => {
-    expect(
-      toMobileAnnouncementComments([row()], VIEWER, ['someone-else', 'author-id'], [])
-    ).toEqual([]);
+    expect(toMobileTopicComments([row()], VIEWER, ['someone-else', 'author-id'], [])).toEqual([]);
   });
 
   it('leaves out a comment the viewer has an open report on', () => {
     const rows = [row({ id: 'c1' }), row({ id: 'c2', createdAt: at(1), updatedAt: at(1) })];
 
-    expect(ids(toMobileAnnouncementComments(rows, VIEWER, [], ['c1']))).toEqual(['c2']);
+    expect(ids(toMobileTopicComments(rows, VIEWER, [], ['c1']))).toEqual(['c2']);
   });
 
   it('drops a reply, and the replies under it, when its parent is not shown', () => {
@@ -158,7 +191,7 @@ describe('toMobileAnnouncementComments', () => {
       }),
     ];
 
-    expect(toMobileAnnouncementComments(rows, VIEWER, [], [])).toEqual([]);
+    expect(toMobileTopicComments(rows, VIEWER, [], [])).toEqual([]);
   });
 
   it('drops the subtree under a hidden reply but keeps its siblings', () => {
@@ -179,16 +212,13 @@ describe('toMobileAnnouncementComments', () => {
       }),
     ];
 
-    expect(ids(toMobileAnnouncementComments(rows, VIEWER, [], ['hidden']))).toEqual([
-      'top',
-      'sibling',
-    ]);
+    expect(ids(toMobileTopicComments(rows, VIEWER, [], ['hidden']))).toEqual(['top', 'sibling']);
   });
 
   it('drops a reply whose parent is not among the rows read (deleted, unchecked or too old)', () => {
     const orphan = row({ id: 'reply', parentId: 'gone' });
 
-    expect(toMobileAnnouncementComments([orphan], VIEWER, [], [])).toEqual([]);
+    expect(toMobileTopicComments([orphan], VIEWER, [], [])).toEqual([]);
   });
 
   it('threads a reply under the top-level comment above it, however deep it is', () => {
@@ -203,7 +233,7 @@ describe('toMobileAnnouncementComments', () => {
       }),
     ];
 
-    const comments = toMobileAnnouncementComments(rows, VIEWER, [], []);
+    const comments = toMobileTopicComments(rows, VIEWER, [], []);
 
     expect(comments.map((comment) => [comment.id, comment.threadId])).toEqual([
       ['top', null],
@@ -218,7 +248,7 @@ describe('toMobileAnnouncementComments', () => {
       row({ id: 'later', createdAt: at(1), updatedAt: at(5) }),
     ];
 
-    const comments = toMobileAnnouncementComments(rows, VIEWER, [], []);
+    const comments = toMobileTopicComments(rows, VIEWER, [], []);
 
     expect(comments.map((comment) => [comment.id, comment.edited])).toEqual([
       ['same', false],
@@ -237,7 +267,7 @@ describe('toMobileAnnouncementComments', () => {
       row({ id: 'a', createdAt: at(1), updatedAt: at(1) }),
     ];
 
-    expect(ids(toMobileAnnouncementComments(rows, VIEWER, [], []))).toEqual([
+    expect(ids(toMobileTopicComments(rows, VIEWER, [], []))).toEqual([
       'a',
       'a-reply-1',
       'a-reply-2',
@@ -248,7 +278,7 @@ describe('toMobileAnnouncementComments', () => {
   });
 });
 
-describe('loadMobileAnnouncementComments', () => {
+describe('loadMobileTopicComments', () => {
   beforeEach(() => {
     commentQuery = {};
     reportQuery = {};
@@ -256,10 +286,12 @@ describe('loadMobileAnnouncementComments', () => {
     reportRows = [];
     reportFailure = null;
     vi.mocked(getBlockedUserIds).mockReset().mockResolvedValue([]);
+    vi.mocked(getLikeMetaMap).mockReset().mockResolvedValue(new Map());
+    vi.mocked(loadMobilePostAttachments).mockReset().mockResolvedValue(new Map());
   });
 
-  it("reads only live comments on the slug's thread whose current text passed the check", async () => {
-    await loadMobileAnnouncementComments(VIEWER, SLUG);
+  it("reads only live comments on the topic's thread whose current text passed the check", async () => {
+    await loadMobileTopicComments(VIEWER, TOPIC);
 
     const where = commentQuery.where ?? '';
     expect(where).toContain('"topic_posts"."topic_type" = $');
@@ -274,14 +306,14 @@ describe('loadMobileAnnouncementComments', () => {
   });
 
   it('reads at most the newest MOBILE_COMMENTS_MAX_ROWS comments', async () => {
-    await loadMobileAnnouncementComments(VIEWER, SLUG);
+    await loadMobileTopicComments(VIEWER, TOPIC);
 
     expect(commentQuery.limit).toBe(MOBILE_COMMENTS_MAX_ROWS);
     expect(commentQuery.orderBy).toContain('"topic_posts"."created_at" desc');
   });
 
   it("reads only the viewer's open reports on topic posts of this thread", async () => {
-    await loadMobileAnnouncementComments(VIEWER, SLUG);
+    await loadMobileTopicComments(VIEWER, TOPIC);
 
     const where = reportQuery.where ?? '';
     expect(where).toContain('"content_reports"."reporter_id" = $');
@@ -303,7 +335,7 @@ describe('loadMobileAnnouncementComments', () => {
     reportRows = [{ targetId: 'reported' }];
     vi.mocked(getBlockedUserIds).mockResolvedValue(['blocked-id']);
 
-    const result = await loadMobileAnnouncementComments(VIEWER, SLUG);
+    const result = await loadMobileTopicComments(VIEWER, TOPIC);
 
     expect(ids(result.comments)).toEqual(['kept']);
     expect(getBlockedUserIds).toHaveBeenCalledWith(VIEWER);
@@ -312,12 +344,73 @@ describe('loadMobileAnnouncementComments', () => {
   it("throws rather than answer when the viewer's blocks cannot be read", async () => {
     vi.mocked(getBlockedUserIds).mockRejectedValue(new Error('blocks failed'));
 
-    await expect(loadMobileAnnouncementComments(VIEWER, SLUG)).rejects.toThrow('blocks failed');
+    await expect(loadMobileTopicComments(VIEWER, TOPIC)).rejects.toThrow('blocks failed');
   });
 
   it("throws rather than answer when the viewer's reports cannot be read", async () => {
     reportFailure = new Error('reports failed');
 
-    await expect(loadMobileAnnouncementComments(VIEWER, SLUG)).rejects.toThrow('reports failed');
+    await expect(loadMobileTopicComments(VIEWER, TOPIC)).rejects.toThrow('reports failed');
+  });
+});
+
+describe('loadMobileTopicComments: likes and attachments', () => {
+  beforeEach(() => {
+    commentQuery = {};
+    reportQuery = {};
+    reportRows = [];
+    reportFailure = null;
+    commentRows = [{ ...row({ id: 'kept' }), bannedAt: null }];
+    vi.mocked(getBlockedUserIds).mockReset().mockResolvedValue([]);
+    vi.mocked(getLikeMetaMap).mockReset().mockResolvedValue(new Map());
+    vi.mocked(loadMobilePostAttachments).mockReset().mockResolvedValue(new Map());
+  });
+
+  it('asks for the likes and attachments of the shown comments only', async () => {
+    commentRows = [
+      { ...row({ id: 'kept' }), bannedAt: null },
+      { ...row({ id: 'suspended', userId: 'banned-id' }), bannedAt: at(0) },
+    ];
+
+    await loadMobileTopicComments(VIEWER, TOPIC);
+
+    expect(getLikeMetaMap).toHaveBeenCalledWith('topic_post', ['kept'], VIEWER);
+    expect(loadMobilePostAttachments).toHaveBeenCalledWith(['kept']);
+  });
+
+  it("carries each comment's likes and what of its attachments may be sent", async () => {
+    vi.mocked(getLikeMetaMap).mockResolvedValue(
+      new Map([['kept', { likeCount: 3, likedByMe: true }]])
+    );
+    vi.mocked(loadMobilePostAttachments).mockResolvedValue(new Map([['kept', { hasOther: true }]]));
+
+    const { comments } = await loadMobileTopicComments(VIEWER, TOPIC);
+
+    expect(comments[0]).toMatchObject({
+      likeCount: 3,
+      liked: true,
+      attachments: { hasOther: true },
+    });
+  });
+});
+
+describe('isMobileTopicCommentShown', () => {
+  const SHOWN = '11111111-1111-4111-8111-111111111111';
+  const HIDDEN = '22222222-2222-4222-8222-222222222222';
+
+  beforeEach(() => {
+    reportRows = [];
+    reportFailure = null;
+    vi.mocked(getBlockedUserIds).mockReset().mockResolvedValue(['blocked-id']);
+    commentRows = [
+      { ...row({ id: SHOWN }), bannedAt: null },
+      { ...row({ id: HIDDEN, userId: 'blocked-id' }), bannedAt: null },
+    ];
+  });
+
+  it('is true only for a comment the list would send the viewer', async () => {
+    expect(await isMobileTopicCommentShown(VIEWER, TOPIC, SHOWN)).toBe(true);
+    expect(await isMobileTopicCommentShown(VIEWER, TOPIC, HIDDEN)).toBe(false);
+    expect(await isMobileTopicCommentShown(VIEWER, TOPIC, 'not-a-uuid')).toBe(false);
   });
 });
