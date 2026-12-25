@@ -785,6 +785,13 @@
       "when": 1798018757522,
       "tag": "20261223093917_index_contribution_created_at",
       "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1798190467834,
+      "tag": "20261225092107_add_content_checks_to_chunks_and_articles",
+      "breakpoints": true
     }
   ]
 }
