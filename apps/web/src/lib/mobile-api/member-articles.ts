@@ -38,7 +38,7 @@ import type {
   MobileMemberArticleSummary,
   MobileMemberArticlesPage,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, desc, eq, not, or } from 'drizzle-orm';
+import { type SQL, and, desc, eq, inArray, not, or } from 'drizzle-orm';
 import 'server-only';
 
 import { articleTextPassedSql, articles, db, profiles } from '@/lib/db';
@@ -72,8 +72,9 @@ export type MemberArticleRow = {
 
 /**
  * Whether `row` may be shown to `viewerId` by the module TSDoc's rules, the
- * same rules {@link shownToViewerSql} applies in SQL. Stated twice so that a
- * row which reached the mapper by any other query is still dropped.
+ * same rules {@link memberArticleShownToViewerSql} applies in SQL. Stated
+ * twice so that a row which reached the mapper by any other query is still
+ * dropped.
  */
 export function isMemberArticleShownTo(
   row: MemberArticleRow,
@@ -127,12 +128,15 @@ export function toMobileMemberArticle(
 }
 
 /**
- * The `WHERE` of both reads: a published member article `viewerId` may be
+ * The `WHERE` of every read here: a published member article `viewerId` may be
  * shown. Needs `profiles` left-joined on `presentableProfileJoinOn`, so that
  * a private or deleted profile joins as no profile and fails through its
  * missing username.
  */
-function shownToViewerSql(viewerId: string, blockedIds: readonly string[]): SQL {
+export function memberArticleShownToViewerSql(
+  viewerId: string,
+  blockedIds: readonly string[]
+): SQL {
   return and(
     publiclyVisibleMemberArticle(),
     not(viewerOpenReportSql(viewerId, 'article', articles.id)),
@@ -190,7 +194,9 @@ export async function listMobileMemberArticlesByAuthor(
     .select(rowColumns(viewerId))
     .from(articles)
     .leftJoin(profiles, presentableProfileJoinOn(articles.authorId))
-    .where(and(eq(articles.authorId, authorId), shownToViewerSql(viewerId, blockedIds)))
+    .where(
+      and(eq(articles.authorId, authorId), memberArticleShownToViewerSql(viewerId, blockedIds))
+    )
     .orderBy(desc(articles.publishedAt), desc(articles.id))
     .limit(MOBILE_MEMBER_ARTICLES_PER_PAGE + 1)
     .offset((page - 1) * MOBILE_MEMBER_ARTICLES_PER_PAGE);
@@ -202,6 +208,36 @@ export async function listMobileMemberArticlesByAuthor(
     page,
     hasMore: rows.length > MOBILE_MEMBER_ARTICLES_PER_PAGE,
   };
+}
+
+/**
+ * The member articles of `ids` that `viewerId` may be shown, by id, under the
+ * module TSDoc's rules (the viewer's own checked or not). An id the viewer may
+ * not be shown is absent from the map. Keyed by the article's id because the
+ * summary itself carries only the slug.
+ *
+ * `blockedIds` is the caller's own read of the viewer's blocks, so that every
+ * part of the answer it builds applies the same ones.
+ */
+export async function readMobileMemberArticlesByIds(
+  viewerId: string,
+  ids: readonly string[],
+  blockedIds: readonly string[]
+): Promise<ReadonlyMap<string, MobileMemberArticleSummary>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select(rowColumns(viewerId))
+    .from(articles)
+    .leftJoin(profiles, presentableProfileJoinOn(articles.authorId))
+    .where(
+      and(inArray(articles.id, [...ids]), memberArticleShownToViewerSql(viewerId, blockedIds))
+    );
+  return new Map(
+    rows.flatMap((row) => {
+      const summary = toMobileMemberArticleSummary(toRow(row), viewerId, blockedIds);
+      return summary ? [[row.id, summary] as const] : [];
+    })
+  );
 }
 
 /**
@@ -220,7 +256,7 @@ export async function getMobileMemberArticle(
     .select({ ...rowColumns(viewerId), contentJson: articles.contentJson })
     .from(articles)
     .leftJoin(profiles, presentableProfileJoinOn(articles.authorId))
-    .where(and(eq(articles.slug, slug), shownToViewerSql(viewerId, blockedIds)))
+    .where(and(eq(articles.slug, slug), memberArticleShownToViewerSql(viewerId, blockedIds)))
     .limit(1);
   return row ? toMobileMemberArticle(toRow(row), viewerId, blockedIds) : undefined;
 }

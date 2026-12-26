@@ -88,7 +88,15 @@ function readBody(v: unknown): ArticleBody | null {
   return null;
 }
 
-function readMemberSummary(v: unknown): MemberArticleSummary | null {
+/**
+ * One row of a list of member articles, or `null` when it is not of the
+ * expected shape. Rebuilt from the fields a row draws, so nothing else of
+ * another member reaches a component. Used by the home timeline too, whose
+ * items carry the same summary.
+ */
+export function asMemberArticleSummary(
+  v: unknown,
+): MemberArticleSummary | null {
   if (
     !isRecord(v) ||
     typeof v.slug !== "string" ||
@@ -222,7 +230,7 @@ export async function fetchMemberArticle(
       : "failed";
   }
   const body = result.body;
-  const summary = readMemberSummary(body);
+  const summary = asMemberArticleSummary(body);
   if (
     summary === null ||
     !isRecord(body) ||
@@ -269,7 +277,7 @@ export async function fetchMemberArticlesPage(
   }
   return {
     articles: body.articles.flatMap((item) => {
-      const summary = readMemberSummary(item);
+      const summary = asMemberArticleSummary(item);
       return summary ? [summary] : [];
     }),
     page: body.page,

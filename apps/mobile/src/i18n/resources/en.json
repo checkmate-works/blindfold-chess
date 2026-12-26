@@ -47,6 +47,23 @@
       "choosePractice": "Choose a practice yourself"
     }
   },
+  "feed": {
+    "title": "Timeline",
+    "empty": "Nothing here yet.",
+    "loadFailed": "Couldn't load the timeline.",
+    "actions": {
+      "sharedGame": "Shared a game",
+      "problem": "Posted a new problem",
+      "chunkCreated": "Posted a chunk",
+      "chunkPublished": "Published a chunk",
+      "article": "Published an article",
+      "rankEntered": "Entered the leaderboard",
+      "rankImproved": "Improved rank!",
+      "joined": "Signed up"
+    },
+    "rank": "#{{rank}}",
+    "rankChange": "#{{previous}} → #{{rank}}"
+  },
   "announcements": {
     "title": "Announcements",
     "viewAll": "See all announcements",

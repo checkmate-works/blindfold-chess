@@ -58,7 +58,7 @@ import type {
   MobileChunksPage,
   MobileLikeState,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, asc, desc, eq, exists, isNull, not, or, sql } from 'drizzle-orm';
+import { type SQL, and, asc, desc, eq, exists, inArray, isNull, not, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
@@ -222,6 +222,27 @@ function toChunkRow({ bannedAt, textPassed, reportedByViewer, ...row }: ChunkQue
   };
 }
 
+/** The summaries the app is sent from `rows`, with their likes. */
+async function toSummaries(
+  rows: readonly ChunkQueryRow[],
+  viewerId: string,
+  blockedIds: readonly string[]
+): Promise<MobileChunkSummary[]> {
+  const likeMeta = await getLikeMetaMap(
+    CHUNK_LIKE_TARGET,
+    rows.map((row) => row.id),
+    viewerId
+  );
+  return rows.flatMap((row) => {
+    const meta = likeMeta.get(row.id);
+    const summary = toMobileChunkSummary(toChunkRow(row), viewerId, blockedIds, {
+      likeCount: meta?.likeCount ?? 0,
+      liked: meta?.likedByMe ?? false,
+    });
+    return summary ? [summary] : [];
+  });
+}
+
 /** Reads one page of the chunks `viewerId` may be shown that `where` narrows to. */
 async function readPage(
   viewerId: string,
@@ -237,21 +258,8 @@ async function readPage(
     .orderBy(...orderBy)
     .limit(MOBILE_CHUNKS_PER_PAGE + 1)
     .offset((page - 1) * MOBILE_CHUNKS_PER_PAGE);
-  const pageRows = rows.slice(0, MOBILE_CHUNKS_PER_PAGE);
-  const likeMeta = await getLikeMetaMap(
-    CHUNK_LIKE_TARGET,
-    pageRows.map((row) => row.id),
-    viewerId
-  );
   return {
-    chunks: pageRows.flatMap((row) => {
-      const meta = likeMeta.get(row.id);
-      const summary = toMobileChunkSummary(toChunkRow(row), viewerId, blockedIds, {
-        likeCount: meta?.likeCount ?? 0,
-        liked: meta?.likedByMe ?? false,
-      });
-      return summary ? [summary] : [];
-    }),
+    chunks: await toSummaries(rows.slice(0, MOBILE_CHUNKS_PER_PAGE), viewerId, blockedIds),
     page,
     hasMore: rows.length > MOBILE_CHUNKS_PER_PAGE,
   };
@@ -269,6 +277,29 @@ export function listMobileChunks(
     orderBy: newestFirst(),
     page: options.page,
   });
+}
+
+/**
+ * The chunks of `ids` that `viewerId` may be shown, by id, under the rules of
+ * every list here (the viewer's own checked or not). An id the viewer may not
+ * be shown is absent from the map.
+ *
+ * `blockedIds` is the caller's own read of the viewer's blocks, so that every
+ * part of the answer it builds applies the same ones.
+ */
+export async function readMobileChunksByIds(
+  viewerId: string,
+  ids: readonly string[],
+  blockedIds: readonly string[]
+): Promise<ReadonlyMap<string, MobileChunkSummary>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select(chunkColumns(viewerId))
+    .from(chunks)
+    .leftJoin(profiles, presentableProfileJoinOn(chunks.userId))
+    .where(and(inArray(chunks.id, [...ids]), chunkShownToViewerSql(viewerId, blockedIds)));
+  const summaries = await toSummaries(rows, viewerId, blockedIds);
+  return new Map(summaries.map((chunk) => [chunk.id, chunk]));
 }
 
 /** One page of the viewer's own chunks, of either status, checked or not. */

@@ -3,10 +3,16 @@ import {
   createContext,
   useContext,
   useRef,
+  type ReactElement,
   type ReactNode,
   type RefObject,
 } from "react";
-import { StyleSheet, View, type ScrollViewInstance } from "react-native";
+import {
+  StyleSheet,
+  View,
+  type RefreshControlProps,
+  type ScrollViewInstance,
+} from "react-native";
 
 import { TabScrollView } from "../../components/TabScrollView";
 import { useSpotlightStage, useSpotlightTarget } from "./spotlight";
@@ -36,8 +42,16 @@ const TabTourContext = createContext<TabTourContext | null>(null);
  * outside the visible band to the top of the scroll view. The padding is
  * not animated, unlike a setup screen's footer: what it moves is under the
  * sheet.
+ *
+ * `refreshControl` is `TabScrollView`'s, for a tab that pulls to refresh.
  */
-export function TabTourScrollView({ children }: { children: ReactNode }) {
+export function TabTourScrollView({
+  children,
+  refreshControl,
+}: {
+  children: ReactNode;
+  refreshControl?: ReactElement<RefreshControlProps>;
+}) {
   const enabled = useIsFocused();
   const scrollView = useRef<ScrollViewInstance>(null);
   const stage = useSpotlightStage({ enabled });
@@ -49,7 +63,9 @@ export function TabTourScrollView({ children }: { children: ReactNode }) {
         collapsable={false}
         style={[styles.stage, { paddingBottom: stage.lift }]}
       >
-        <TabScrollView ref={scrollView}>{children}</TabScrollView>
+        <TabScrollView ref={scrollView} refreshControl={refreshControl}>
+          {children}
+        </TabScrollView>
       </View>
     </TabTourContext.Provider>
   );

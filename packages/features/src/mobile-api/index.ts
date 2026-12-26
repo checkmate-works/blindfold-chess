@@ -12,6 +12,7 @@ import type { PuzzleSolutionMove } from "../puzzle/types";
 import type { StreakDisplay, StreakSettings } from "../streak/types";
 
 export * from "./chunks";
+export * from "./feed";
 
 /**
  * Response bodies of the web app's mobile API (`/api/mobile/v1/*`), shared
