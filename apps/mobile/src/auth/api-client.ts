@@ -15,7 +15,7 @@ import { backendConfig, supabase } from "./supabase-client";
 export type ApiFailure = "signedOut" | "offline" | "unavailable";
 
 export type MobileApiInit = {
-  readonly method?: "GET" | "POST" | "PATCH" | "DELETE";
+  readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /**
    * Sent as JSON, except a `FormData`, which goes as multipart: fetch sets
    * its Content-Type, boundary included.
