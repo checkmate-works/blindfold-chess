@@ -50,7 +50,7 @@ import { gameCommentShownOnItsOwnSql } from './game-comments';
 import { nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { shownToViewerSql } from './shared-games';
-import { topicPostShownOnItsOwnSql } from './topic-posts';
+import { MOBILE_POST_TOPIC_TYPES, topicPostShownOnItsOwnSql } from './topic-posts';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
@@ -298,9 +298,6 @@ function shownChunkWhere(userId: string, blockedIds: readonly string[]): SQL {
   );
 }
 
-/** The `topic_posts.topic_type` values whose posts the app has screens for. */
-const POST_TOPIC_TYPES = ['square', 'opening'];
-
 /**
  * SQL: the top-level post of the thread the notified post is in (the post
  * itself when it is top-level), read under an alias since the subquery
@@ -387,7 +384,7 @@ function topicKinds(userId: string, blockedIds: readonly string[]): SQL {
     nameableMemberSql(notifications.actorId, blockedIds),
     inArray(notifications.type, ['like', 'reply', 'new_comment_on_topic', 'new_post']),
     eq(notifications.targetType, 'topic_post'),
-    inArray(metadataText('topicType'), POST_TOPIC_TYPES),
+    inArray(metadataText('topicType'), MOBILE_POST_TOPIC_TYPES),
     shownPostWhere(userId, blockedIds, notifiedThreadRootSql, isNull(topicPosts.parentId)),
     or(not(isReplyRow), shownPostWhere(userId, blockedIds, notifiedReplyIdSql))
   ) as SQL;

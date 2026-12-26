@@ -89,7 +89,9 @@ export const MOBILE_TOPIC_POSTS_PER_PAGE = 20;
 /** The `topic_posts.topic_type` of each kind of topic the app shows posts of. */
 const TOPIC_TYPE_OF = { squares: 'square', openings: 'opening' } as const;
 type PostTopicType = (typeof TOPIC_TYPE_OF)[MobileTopicKind];
-const POST_TOPIC_TYPES: PostTopicType[] = Object.values(TOPIC_TYPE_OF);
+
+/** The `topic_posts.topic_type` values whose posts the app has screens for. */
+export const MOBILE_POST_TOPIC_TYPES: readonly PostTopicType[] = Object.values(TOPIC_TYPE_OF);
 
 function topicKindOf(topicType: string): MobileTopicKind | undefined {
   return MOBILE_TOPIC_KINDS.find((kind) => TOPIC_TYPE_OF[kind] === topicType);
@@ -189,7 +191,7 @@ export function topicPostShownOnItsOwnSql(viewerId: string, blockedIds: readonly
  */
 export function shownPostSql(viewerId: string, blockedIds: readonly string[]): SQL {
   return and(
-    inArray(topicPosts.topicType, POST_TOPIC_TYPES),
+    inArray(topicPosts.topicType, MOBILE_POST_TOPIC_TYPES),
     isNull(topicPosts.parentId),
     topicPostShownOnItsOwnSql(viewerId, blockedIds)
   ) as SQL;

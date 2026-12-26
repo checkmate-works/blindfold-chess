@@ -4,6 +4,7 @@ import { topicPosts } from '@/lib/db';
 import { countRows } from '@/lib/db/list-query';
 
 import { buildProfilePostQuery } from './build-profile-post-query';
+import { POST_TOPIC_TYPES } from './constants';
 import { liveTopLevelPosts } from './post-filters';
 import { attachProfilePostMeta } from './post-meta';
 import type { ProfilePostWithReplyMeta } from './shared';
@@ -20,7 +21,7 @@ export async function getPostsByUserId(
   offset?: number
 ): Promise<ProfilePostWithReplyMeta[]> {
   let query = buildProfilePostQuery()
-    .where(liveTopLevelPosts(['square', 'opening'], eq(topicPosts.userId, userId)))
+    .where(liveTopLevelPosts(POST_TOPIC_TYPES, eq(topicPosts.userId, userId)))
     .orderBy(desc(topicPosts.createdAt));
 
   if (limit !== undefined) {
@@ -39,8 +40,5 @@ export async function getPostsByUserId(
  * Get the count of top-level posts by a specific user (across all topic types).
  */
 export async function getPostCountByUserId(userId: string): Promise<number> {
-  return countRows(
-    topicPosts,
-    liveTopLevelPosts(['square', 'opening'], eq(topicPosts.userId, userId))
-  );
+  return countRows(topicPosts, liveTopLevelPosts(POST_TOPIC_TYPES, eq(topicPosts.userId, userId)));
 }
