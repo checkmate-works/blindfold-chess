@@ -40,6 +40,15 @@
     "welcome": "Welcome back!",
     "nextRankTitle": "Next goal",
     "allAchievedBody": "You hold 1st Dan. Keep sharpening it against the engine.",
+    "vsAi": {
+      "title": "VS AI",
+      "startGame": "Start VS AI",
+      "resume": "Resume",
+      "newGame": "New game",
+      "allGames": "All games",
+      "recent": "Recent",
+      "detail": "Level {{level}} · {{moves}} moves"
+    },
     "nextStep": {
       "guideStart": "Read the guide",
       "guideContinue": "Continue the guide",

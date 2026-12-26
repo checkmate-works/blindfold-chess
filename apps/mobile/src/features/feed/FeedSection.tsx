@@ -16,7 +16,7 @@ const SKELETON_ITEMS = 5;
 
 /**
  * Home Timeline (タイムライン): what members posted, shared and achieved,
- * newest first, which is the whole of a member's home.
+ * newest first, which is a member's home under the AI-game card.
  *
  * @description
  * For members only: a player who is signed out, has no username yet or is
@@ -26,8 +26,8 @@ const SKELETON_ITEMS = 5;
  * (`RecordCtaCard`) already makes that offer.
  *
  * The items run from edge to edge with a line between them, in no panel and
- * under no title: the tab's header names the screen, and there is nothing
- * else on it to tell the timeline from.
+ * under no title: the tab's header names the screen, and the card above
+ * (`VsAiCard`) has a title of its own to tell the two apart.
  *
  * Until the first answer it holds its room with rows of an item's shape.
  * A failure with nothing to show is one row that tries again when pressed.

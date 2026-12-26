@@ -40,6 +40,15 @@
     "welcome": "おかえりなさい！",
     "nextRankTitle": "次の目標",
     "allAchievedBody": "初段を取得しました。AIとの対戦で腕を磨きましょう。",
+    "vsAi": {
+      "title": "VS AI",
+      "startGame": "AI対局を始める",
+      "resume": "再開する",
+      "newGame": "新しいゲーム",
+      "allGames": "すべてのゲーム",
+      "recent": "直近",
+      "detail": "レベル{{level}} · {{moves}}手"
+    },
     "nextStep": {
       "guideStart": "教本を読む",
       "guideContinue": "教本の続きを読む",

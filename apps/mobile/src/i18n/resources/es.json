@@ -40,6 +40,15 @@
     "welcome": "¡Bienvenido de nuevo!",
     "nextRankTitle": "Próximo objetivo",
     "allAchievedBody": "Tienes el 1.er Dan. Sigue puliéndolo contra el motor.",
+    "vsAi": {
+      "title": "VS IA",
+      "startGame": "Iniciar VS IA",
+      "resume": "Reanudar",
+      "newGame": "Nueva partida",
+      "allGames": "Todas las partidas",
+      "recent": "Reciente",
+      "detail": "Nivel {{level}} · {{moves}} jugadas"
+    },
     "nextStep": {
       "guideStart": "Leer la guía",
       "guideContinue": "Seguir con la guía",

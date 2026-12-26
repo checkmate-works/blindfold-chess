@@ -87,8 +87,8 @@ function materialTabIcon(tab: keyof typeof TAB_ICONS) {
  * The dojo sits next to home because the rank ladder is the app's spine —
  * every practice module the home screen suggests is a step on it. Play is in
  * the middle: where the bar is at the bottom, that is the easiest tab to
- * reach with a thumb, and the home screen no longer carries an AI-game
- * card, so the tab is the way into a game.
+ * reach with a thumb. Home's card (`VsAiCard`) resumes the latest game or
+ * starts one; the tab has the other games and the other ways to start.
  *
  * The play tab's badge counts the AI games still in progress (saved games
  * without a result), so a game left part way is not forgotten. At 0 the

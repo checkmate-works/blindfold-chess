@@ -176,6 +176,11 @@ vi.mock("../onboarding/hooks/useOnboardingTour", () => ({
 vi.mock("../account/RecordCtaCard", () => ({
   RecordCtaCard: () => <div data-testid="record-cta" />,
 }));
+vi.mock("../game-history/VsAiCard", () => ({
+  VsAiCard: ({ edgeToEdge }: { edgeToEdge: boolean }) => (
+    <div data-testid="vs-ai" data-edge={edgeToEdge ? "yes" : "no"} />
+  ),
+}));
 vi.mock("../announcements/HomeAnnouncements", () => ({
   HomeAnnouncements: () => <div data-testid="announcements" />,
 }));
@@ -349,6 +354,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("which home", () => {
+  it.each<[string, unknown, string]>([
+    ["a member", member(), "yes"],
+    ["a signed-out player", { status: "signedOut" }, "no"],
+  ])(
+    "puts the AI game first for %s, and says that a game was saved",
+    async (_, state, edge) => {
+      auth.current = state;
+      await renderHome([JOINED]);
+      const first = screen.getByTestId("scroll").firstElementChild;
+      expect(first?.getAttribute("data-testid")).toBe("vs-ai");
+      expect(first?.getAttribute("data-edge")).toBe(edge);
+      expect(screen.getByTestId("screen-notice")).toBeTruthy();
+    },
+  );
+
   it("draws a member the timeline and no announcements", async () => {
     await renderHome([JOINED]);
     expect(screen.getByTestId("feed-joined")).toBeTruthy();
