@@ -285,6 +285,50 @@ describe("signed in", () => {
     });
   });
 
+  const { actor } = reply as MemberNotification;
+  const about = { id: "n-3", actor, createdAt: at, read: false };
+  const chunk = { slug: "rook-battery", title: "Rook battery" };
+  it.each<[string, AppNotification, object]>([
+    [
+      "an announcement",
+      { ...reply, id: "n-3", commentId: "m-1" } as AppNotification,
+      {
+        pathname: "/announcements/[slug]",
+        params: { slug: "new-ranks", title: "New ranks", comment: "m-1" },
+      },
+    ],
+    [
+      "a chunk",
+      { ...about, kind: "chunkCommentReply", ...chunk, commentId: "m-1" },
+      { pathname: "/chunks/[slug]", params: { ...chunk, comment: "m-1" } },
+    ],
+    [
+      "a post",
+      {
+        ...about,
+        kind: "postReply",
+        topicKind: "squares",
+        topicKey: "e4",
+        postId: "p-1",
+        commentId: "m-1",
+      },
+      {
+        pathname: "/topics/posts/[postId]",
+        params: { postId: "p-1", kind: "squares", key: "e4", comment: "m-1" },
+      },
+    ],
+    [
+      "a chunk itself, at its top",
+      { ...about, kind: "chunkLike", ...chunk },
+      { pathname: "/chunks/[slug]", params: chunk },
+    ],
+  ])("opens on the comment under %s", async (_page, notification, route) => {
+    serve([notification], []);
+    await renderScreen();
+    await press("notification-n-3");
+    expect(push).toHaveBeenCalledExactlyOnceWith(route);
+  });
+
   it("marks all as read on the tab on screen only", async () => {
     await renderScreen();
     await press(MARK_ALL);

@@ -98,6 +98,10 @@ export function readNotification(v: unknown): AppNotification | undefined {
   }
   const actor = parseMobilePlayer(v.actor);
   if (actor === undefined) return undefined;
+  // Without the comment the page still opens, at its top, so a missing or
+  // malformed id does not drop the notification.
+  const comment =
+    typeof v.commentId === "string" ? { commentId: v.commentId } : {};
   switch (v.kind) {
     case "follow":
     case "joinLike":
@@ -116,7 +120,14 @@ export function readNotification(v: unknown): AppNotification | undefined {
     case "commentLike":
     case "commentReply":
       return typeof v.slug === "string" && typeof v.title === "string"
-        ? { ...base, kind: v.kind, actor, slug: v.slug, title: v.title }
+        ? {
+            ...base,
+            kind: v.kind,
+            actor,
+            slug: v.slug,
+            title: v.title,
+            ...comment,
+          }
         : undefined;
     case "gameComment":
     case "gameCommentReply":
@@ -140,7 +151,14 @@ export function readNotification(v: unknown): AppNotification | undefined {
     case "chunkEditRequest":
     case "chunkEditRequestAccepted":
       return typeof v.slug === "string" && typeof v.title === "string"
-        ? { ...base, kind: v.kind, actor, slug: v.slug, title: v.title }
+        ? {
+            ...base,
+            kind: v.kind,
+            actor,
+            slug: v.slug,
+            title: v.title,
+            ...comment,
+          }
         : undefined;
     case "gameLike":
       return typeof v.gameId === "string"
@@ -161,6 +179,7 @@ export function readNotification(v: unknown): AppNotification | undefined {
             topicKind,
             topicKey: v.topicKey,
             postId: v.postId,
+            ...comment,
           }
         : undefined;
     }

@@ -1,5 +1,11 @@
-import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewInstance,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -18,6 +24,7 @@ import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import { memberName } from "../../lib/member-name";
 import { formatLocalDate } from "../../lib/format-local-date";
+import { useOpenedOnComment } from "../../lib/use-opened-on-comment";
 import {
   borderRadius,
   fontSize,
@@ -64,6 +71,13 @@ type Props = {
    * viewer's own comments keep their Edit and Delete. Defaults to `true`.
    */
   canWrite?: boolean;
+  /**
+   * The comment the page was opened on (a notification's), to scroll to and
+   * highlight. `undefined` for a page opened for itself.
+   */
+  focusCommentId?: string;
+  /** The page's `useScrollIntoView`, which brings that comment into sight. */
+  scrollIntoView: (view: ViewInstance | null) => void;
 };
 
 /**
@@ -119,6 +133,12 @@ type Props = {
  * again, the rows already drawn staying meanwhile. While the list first
  * loads it holds its room with two skeleton rows of a comment's shape; a
  * failure is one line, as is an empty list.
+ *
+ * A notification about a comment opens the page with `focusCommentId`: once
+ * the list has arrived with that comment in it, the comment scrolls into
+ * sight and is tinted for a moment (`useOpenedOnComment`). When it is not in
+ * the list (deleted, not through the text check yet, its author blocked)
+ * the page stays at its top.
  */
 export function TopicComments({
   topic,
@@ -127,6 +147,8 @@ export function TopicComments({
   onCompose,
   refreshKey,
   canWrite = true,
+  focusCommentId,
+  scrollIntoView,
 }: Props) {
   const { t } = useTranslation();
   const auth = useAuth();
@@ -177,13 +199,15 @@ export function TopicComments({
         ),
     );
 
-  if (request === null) return null;
-
-  const comments = answer?.request === request ? answer.comments : null;
+  const comments =
+    request !== null && answer?.request === request ? answer.comments : null;
   const visible =
     comments === null || comments === "failed"
       ? null
       : visibleComments(comments, hidden);
+  const { focusedId, revealOnce } = useOpenedOnComment(focusCommentId, visible);
+
+  if (request === null) return null;
 
   const rows =
     comments === null ? (
@@ -210,6 +234,11 @@ export function TopicComments({
           onCompose={onCompose}
           onLike={like}
           canReply={canWrite}
+          onFocusedLayout={
+            comment.id === focusedId
+              ? (row) => revealOnce(row, scrollIntoView)
+              : undefined
+          }
         />
       ))
     );
@@ -240,6 +269,7 @@ function CommentRow({
   onCompose,
   onLike,
   canReply,
+  onFocusedLayout,
 }: {
   comment: TopicComment;
   selfName: string;
@@ -248,9 +278,15 @@ function CommentRow({
   onCompose: (target: CommentComposeTarget) => void;
   onLike: (comment: TopicComment) => void;
   canReply: boolean;
+  /**
+   * Given while this is the highlighted comment: its row was laid out, so it
+   * can be scrolled into sight.
+   */
+  onFocusedLayout?: (row: ViewInstance | null) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const rowRef = useRef<ViewInstance>(null);
   const author = comment.author;
   const name = author ? memberName(author) : selfName;
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
@@ -267,7 +303,15 @@ function CommentRow({
 
   return (
     <View
-      style={[styles.comment, comment.threadId !== null && styles.replyIndent]}
+      ref={rowRef}
+      style={[
+        styles.comment,
+        comment.threadId !== null && styles.replyIndent,
+        onFocusedLayout && { backgroundColor: colors.infoSoft },
+      ]}
+      onLayout={
+        onFocusedLayout ? () => onFocusedLayout(rowRef.current) : undefined
+      }
       testID={`topic-comment-${comment.id}`}
     >
       <View style={styles.header}>

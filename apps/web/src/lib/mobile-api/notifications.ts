@@ -480,7 +480,10 @@ export type MobileNotificationRow = {
   announcementSlug: string | null;
   /** That announcement's title as it was sent, the fallback for its locale's. */
   announcementTitle: string | null;
-  /** The notified row's id: the comment of a `game_comment` row, the game of a `game` like. */
+  /**
+   * The notified row's id: the comment of a `game_comment` row, the game of a
+   * `game` like, the liked post of a `topic_post` like.
+   */
   targetId: string | null;
   /** The game of a `game_comment` row's comment, read from the comment itself. */
   commentGameId: string | null;
@@ -512,6 +515,23 @@ export function announcementSlugOf(row: MobileNotificationRow): string | null {
   if (row.type === 'announcement') return row.announcementSlug;
   if (row.targetType === 'topic_post') return readString(row.metadata, 'topicKey');
   return null;
+}
+
+/**
+ * The comment in a topic's thread a `topic_post` row is about, as the field
+ * the app is sent, or nothing when there is none to name.
+ *
+ * A like is on the notified post itself. A reply is in the metadata as
+ * `replyId`, while the row's target is the post the reply is under. A new
+ * top-level comment has no `replyId`: there the target is the comment. A
+ * `reply` without one does not say which comment it was, so none is named
+ * rather than the player's own.
+ */
+function threadCommentOf(row: MobileNotificationRow): { commentId?: string } {
+  if (row.targetType !== 'topic_post' || row.type === 'new_post') return {};
+  const replyId = row.type === 'like' ? null : readString(row.metadata, 'replyId');
+  const commentId = replyId ?? (row.type === 'reply' ? null : row.targetId);
+  return commentId === null ? {} : { commentId };
 }
 
 /**
@@ -552,13 +572,23 @@ export function toMobileNotification(
   if (row.chunkSlug !== null && row.chunkTitle !== null) {
     const kind = chunkKindOf(row);
     if (kind === undefined) return undefined;
-    return { ...base, kind, actor, slug: row.chunkSlug, title: row.chunkTitle };
+    return {
+      ...base,
+      kind,
+      actor,
+      slug: row.chunkSlug,
+      title: row.chunkTitle,
+      ...threadCommentOf(row),
+    };
   }
   const postKind = row.targetType === 'topic_post' ? TOPIC_POST_KINDS[row.type] : undefined;
   const topicKind = MOBILE_TOPIC_KIND_OF[readString(row.metadata, 'topicType') ?? ''];
   if (postKind !== undefined && topicKind !== undefined) {
     const topicKey = readString(row.metadata, 'topicKey');
     if (topicKey === null || row.postThreadRootId === null) return undefined;
+    // What was done to the post at the top is about the page, not a reply on it.
+    const thread = threadCommentOf(row);
+    const reply = thread.commentId === row.postThreadRootId ? {} : thread;
     return {
       ...base,
       kind: postKind,
@@ -566,6 +596,7 @@ export function toMobileNotification(
       topicKind,
       topicKey,
       postId: row.postThreadRootId,
+      ...reply,
     };
   }
   if ((row.type === 'like' || row.type === 'reply') && row.targetType === 'topic_post') {
@@ -578,6 +609,7 @@ export function toMobileNotification(
       actor,
       slug,
       title,
+      ...threadCommentOf(row),
     };
   }
   if (row.targetType === GAME_COMMENT_LIKE_TARGET) {

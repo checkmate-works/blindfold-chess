@@ -23,6 +23,7 @@ import {
 import { TopicComments } from "../../features/topic-comments/TopicComments";
 import { announcementCommentTopic } from "../../features/topic-comments/topic-comments-api";
 import { formatLocalDate } from "../../lib/format-local-date";
+import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
 /**
@@ -41,12 +42,14 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
  * them, and writes, edits and deletes their own; Report and Block are on
  * every other member's comment. The sheets all of that opens are
  * `TopicCommentOverlays`, drawn last in the screen's outermost view,
- * outside the scrolling body.
+ * outside the scrolling body. A notification about a comment opens the
+ * screen on it, as `?comment=<id>`.
  */
 export default function AnnouncementScreen() {
-  const { slug, title } = useLocalSearchParams<{
+  const { slug, title, comment } = useLocalSearchParams<{
     slug: string;
     title?: string;
+    comment?: string;
   }>();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -56,6 +59,7 @@ export default function AnnouncementScreen() {
   );
   const signedIn = useAuth().status === "signedIn";
   const comments = useTopicCommentsController();
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const loadedSlug = loaded?.slug;
   const commentTopic = useMemo(
     () =>
@@ -90,7 +94,11 @@ export default function AnnouncementScreen() {
           )}
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          onLayout={onScrollViewLayout}
+        >
           <Text
             accessibilityRole="header"
             style={[styles.title, { color: colors.foreground }]}
@@ -113,7 +121,12 @@ export default function AnnouncementScreen() {
             />
           </View>
           {commentTopic !== null && (
-            <TopicComments topic={commentTopic} {...comments.list} />
+            <TopicComments
+              topic={commentTopic}
+              {...comments.list}
+              focusCommentId={comment}
+              scrollIntoView={scrollIntoView}
+            />
           )}
         </ScrollView>
       )}

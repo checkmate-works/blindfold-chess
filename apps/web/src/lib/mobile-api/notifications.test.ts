@@ -85,6 +85,26 @@ describe('toMobileNotification', () => {
     ).toMatchObject({ kind: 'commentReply', slug: 'notice', title: 'Notice' });
   });
 
+  it.each([
+    ['the reply, not the comment it is under', 'reply', { replyId: 'r-1' }, 'r-1'],
+    ['the liked comment', 'like', {}, 'p-1'],
+    ['no comment when a reply row does not say which', 'reply', {}, undefined],
+  ])('names %s', (_what, type, extra, commentId) => {
+    const sent = toMobileNotification(
+      {
+        ...row,
+        type,
+        targetType: 'topic_post',
+        targetId: 'p-1',
+        metadata: { topicType: 'announcement', topicKey: 'notice', postId: 'p-1', ...extra },
+      },
+      titles
+    );
+    expect(sent).toBeDefined();
+    expect(sent).toHaveProperty('slug', 'notice');
+    expect(sent && 'commentId' in sent ? sent.commentId : undefined).toBe(commentId);
+  });
+
   it('drops a member row without a nameable actor, or of a kind the app cannot open', () => {
     expect(toMobileNotification({ ...row, actorUsername: null }, titles)).toBeUndefined();
     expect(toMobileNotification({ ...row, type: 'puzzle_forked' }, titles)).toBeUndefined();
@@ -102,7 +122,12 @@ describe('toMobileNotification under a square or an opening', () => {
     id: 'n-3',
     type: 'like',
     targetType: 'topic_post',
-    metadata: { topicType: 'opening', topicKey: 'sicilian-defense', postId: 'liked-reply' },
+    metadata: {
+      topicType: 'opening',
+      topicKey: 'sicilian-defense',
+      postId: 'liked-reply',
+      replyId: 'new-reply',
+    },
     createdAt: new Date('2026-12-01T00:00:00Z'),
     isRead: false,
     announcementSlug: null,
@@ -120,11 +145,11 @@ describe('toMobileNotification under a square or an opening', () => {
   };
 
   it.each([
-    ['like', 'postLike'],
-    ['reply', 'postReply'],
-    ['new_comment_on_topic', 'postComment'],
-    ['new_post', 'followedPost'],
-  ])('reads %s as %s, opening the top of the thread', (type, kind) => {
+    ['like', 'postLike', { commentId: 'liked-reply' }],
+    ['reply', 'postReply', { commentId: 'new-reply' }],
+    ['new_comment_on_topic', 'postComment', { commentId: 'new-reply' }],
+    ['new_post', 'followedPost', {}],
+  ])('reads %s as %s, opening the top of the thread on its reply', (type, kind, comment) => {
     expect(toMobileNotification({ ...base, type }, new Map())).toEqual({
       id: 'n-3',
       createdAt: '2026-12-01T00:00:00.000Z',
@@ -134,7 +159,14 @@ describe('toMobileNotification under a square or an opening', () => {
       topicKind: 'openings',
       topicKey: 'sicilian-defense',
       postId: 'thread-top',
+      ...comment,
     });
+  });
+
+  it('names no reply for a like on the post at the top', () => {
+    expect(toMobileNotification({ ...base, targetId: 'thread-top' }, new Map())).not.toHaveProperty(
+      'commentId'
+    );
   });
 
   it('sends nothing without the thread or for a topic the app has no screen of', () => {
@@ -295,13 +327,12 @@ describe('toMobileNotification on a chunk', () => {
   };
 
   it.each([
-    ['like', 'chunk', 'chunkLike'],
-    ['new_comment_on_topic', 'topic_post', 'chunkComment'],
-    ['reply', 'topic_post', 'chunkCommentReply'],
-    ['like', 'topic_post', 'chunkCommentLike'],
-    ['chunk_edit_request_submitted', 'chunk_edit_request', 'chunkEditRequest'],
-    ['chunk_edit_request_accepted', 'chunk_edit_request', 'chunkEditRequestAccepted'],
-  ])('sends a %s on a %s as %s, with the chunk as it is now', (type, targetType, kind) => {
+    ['like', 'chunk', 'chunkLike', {}],
+    ['new_comment_on_topic', 'topic_post', 'chunkComment', { commentId: 'k-1' }],
+    ['like', 'topic_post', 'chunkCommentLike', { commentId: 'k-1' }],
+    ['chunk_edit_request_submitted', 'chunk_edit_request', 'chunkEditRequest', {}],
+    ['chunk_edit_request_accepted', 'chunk_edit_request', 'chunkEditRequestAccepted', {}],
+  ])('sends a %s on a %s as %s, with the chunk as it is now', (type, targetType, kind, comment) => {
     expect(toMobileNotification({ ...base, type, targetType }, new Map())).toEqual({
       id: 'n-3',
       createdAt: '2026-12-01T00:00:00.000Z',
@@ -310,7 +341,20 @@ describe('toMobileNotification on a chunk', () => {
       actor: { userId: 'u-2', username: 'bob', displayName: 'Bob', avatarUrl: null },
       slug: 'rook-battery',
       title: 'Rook battery',
+      ...comment,
     });
+  });
+
+  it.each([
+    ['reply', 'chunkCommentReply'],
+    ['new_comment_on_topic', 'chunkComment'],
+  ])('names the reply of a %s in the thread of a comment', (type, kind) => {
+    expect(
+      toMobileNotification(
+        { ...base, type, targetType: 'topic_post', metadata: { replyId: 'r-1' } },
+        new Map()
+      )
+    ).toMatchObject({ kind, commentId: 'r-1' });
   });
 
   it('sends nothing for a type the app has no chunk screen for', () => {

@@ -572,9 +572,10 @@ describe('mobile notifications in PostgreSQL', () => {
         await about(bob, 'chunk_edit_request_submitted', 'chunk_edit_request', request, {
           at: '2026-12-04T00:00:00Z',
         });
+        const reply = randomUUID();
         await about(bob, 'reply', 'topic_post', mine, {
           at: '2026-12-03T00:00:00Z',
-          metadata: inThread('bobs'),
+          metadata: { ...inThread('bobs'), replyId: reply },
         });
         await about(bob, 'like', 'topic_post', mine, {
           at: '2026-12-02T00:00:00Z',
@@ -584,13 +585,19 @@ describe('mobile notifications in PostgreSQL', () => {
 
         const page = await listMobileNotifications(userId, 'en', 1, CHUNKS);
 
-        expect(page.items.map((item) => [item.kind, 'slug' in item && item.slug])).toEqual([
-          ['chunkComment', 'renamed'],
-          ['chunkLike', 'renamed'],
-          ['chunkEditRequest', 'renamed'],
-          ['chunkCommentReply', 'bobs'],
-          ['chunkCommentLike', 'bobs'],
-          ['chunkEditRequestAccepted', 'bobs'],
+        expect(
+          page.items.map((item) => [
+            item.kind,
+            'slug' in item && item.slug,
+            'commentId' in item ? item.commentId : null,
+          ])
+        ).toEqual([
+          ['chunkComment', 'renamed', comment],
+          ['chunkLike', 'renamed', null],
+          ['chunkEditRequest', 'renamed', null],
+          ['chunkCommentReply', 'bobs', reply],
+          ['chunkCommentLike', 'bobs', mine],
+          ['chunkEditRequestAccepted', 'bobs', null],
         ]);
         expect(page.items[0]).toMatchObject({
           title: 'Title of renamed',
@@ -697,8 +704,9 @@ describe('mobile notifications in PostgreSQL', () => {
               topicKind: 'squares',
               topicKey: 'e4',
               postId: mine,
+              commentId: reply,
             }),
-            expect.objectContaining({ kind: 'postLike', postId: mine }),
+            expect.objectContaining({ kind: 'postLike', postId: mine, commentId: myReply }),
             expect.objectContaining({ kind: 'followedPost', postId: bobsPost }),
           ])
         );
