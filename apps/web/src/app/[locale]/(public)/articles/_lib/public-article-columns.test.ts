@@ -22,10 +22,6 @@ vi.mock('@/lib/db', async () => ({
   }),
 }));
 // The shared `next/cache` mock has no `unstable_cache`; the cached reads run uncached here.
-vi.mock('next/cache', () => ({
-  unstable_cache: <T>(read: T): T => read,
-}));
-
 const {
   getLatestPublishedArticles,
   getPublishedArticle,

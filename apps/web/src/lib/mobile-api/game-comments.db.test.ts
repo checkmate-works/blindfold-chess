@@ -13,7 +13,6 @@ import { isMobileGameCommentShown, loadMobileGameComments } from './game-comment
 // suite does not depend on which migrations were applied there.
 const state = vi.hoisted(() => ({ db: undefined as unknown, blockedIds: [] as string[] }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
 vi.mock('@/lib/openings/detect-game-opening', () => ({ detectGameOpening: vi.fn() }));
 vi.mock('@/lib/moderation/block', () => ({

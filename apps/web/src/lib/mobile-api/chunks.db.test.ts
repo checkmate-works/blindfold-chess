@@ -31,7 +31,6 @@ const state = vi.hoisted(() => ({
   toggled: [] as unknown[],
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('@/lib/moderation/block', () => ({
   getBlockedUserIds: async () => state.blockedIds,
 }));

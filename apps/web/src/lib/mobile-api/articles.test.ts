@@ -12,7 +12,6 @@ import {
 } from './articles';
 
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 /** What the editorial read and the member-article lookup answer, in that order of use. */
 const selected = { editorial: [] as unknown[], member: [] as unknown[] };
 vi.mock('@/lib/db', () => ({

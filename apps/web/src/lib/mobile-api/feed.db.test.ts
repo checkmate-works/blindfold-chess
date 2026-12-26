@@ -36,7 +36,6 @@ const state = vi.hoisted(() => ({
   notified: [] as unknown[],
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock('@/lib/openings/master-queries', () => ({ getOpenings: async () => [] }));
 vi.mock('@/lib/openings/detect-game-opening', () => ({ detectGameOpening: async () => null }));
