@@ -10,6 +10,7 @@ import type {
 } from "../position-draft/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
 import type { StreakDisplay, StreakSettings } from "../streak/types";
+import type { MobileChunkSummary } from "./chunks";
 
 export * from "./chunks";
 export * from "./feed";
