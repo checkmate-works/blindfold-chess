@@ -1,23 +1,12 @@
 import { getLevel } from '@blindfold-chess/features/exp';
 import type { MobileMeResponse } from '@blindfold-chess/features/mobile-api';
-import { eq } from 'drizzle-orm';
 
-import { db } from '@/lib/db';
-import { userExp } from '@/lib/db/schema';
+import { getUserTotalExp } from '@/lib/db/get-user-level';
 import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 import { isUserBanned } from '@/lib/moderation/ban';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
-
-async function readTotalExp(userId: string): Promise<number> {
-  const [row] = await db
-    .select({ totalExp: userExp.totalExp })
-    .from(userExp)
-    .where(eq(userExp.userId, userId))
-    .limit(1);
-  return row?.totalExp ?? 0;
-}
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +31,7 @@ export async function GET(request: Request) {
     const [profile, banned, totalExp, highestRank] = await Promise.all([
       getViewerProfile(auth.user.id),
       isUserBanned(auth.user.id),
-      readTotalExp(auth.user.id),
+      getUserTotalExp(auth.user.id),
       getHighestRank(auth.user.id),
     ]);
     const body: MobileMeResponse = {

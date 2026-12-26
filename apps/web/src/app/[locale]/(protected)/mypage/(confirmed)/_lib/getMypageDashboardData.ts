@@ -1,6 +1,4 @@
-import { eq } from 'drizzle-orm';
-
-import { db, userExp } from '@/lib/db';
+import { getUserTotalExp } from '@/lib/db/get-user-level';
 import { getViewerProfile } from '@/lib/users/viewer-profile';
 
 export type MypageDashboardData = {
@@ -11,19 +9,14 @@ export type MypageDashboardData = {
 };
 
 export async function getMypageDashboardData(userId: string): Promise<MypageDashboardData> {
-  const [profile, expResult] = await Promise.all([
+  const [profile, totalExp] = await Promise.all([
     getViewerProfile(userId),
-    db
-      .select({ totalExp: userExp.totalExp })
-      .from(userExp)
-      .where(eq(userExp.userId, userId))
-      .limit(1),
+    getUserTotalExp(userId),
   ]);
 
   const username = profile?.username;
   const displayName = profile?.displayName ?? null;
   const avatarUrl = profile?.avatarUrl ?? null;
-  const totalExp = expResult[0]?.totalExp ?? 0;
 
   return {
     username,
