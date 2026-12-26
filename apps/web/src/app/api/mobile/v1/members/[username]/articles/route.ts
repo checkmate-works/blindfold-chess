@@ -1,14 +1,6 @@
-import type { NextResponse } from 'next/server';
-
 import { listMobileMemberArticlesByAuthor } from '@/lib/mobile-api/member-articles';
-import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
-import { findMobileMemberId } from '@/lib/mobile-api/member-profile';
-import {
-  mobileError,
-  mobileJson,
-  mobilePreflight,
-  withMobileErrors,
-} from '@/lib/mobile-api/response';
+import { memberListRoute } from '@/lib/mobile-api/member-list-route';
+import { mobilePreflight } from '@/lib/mobile-api/response';
 import { parsePageParam } from '@/lib/pagination';
 
 export const dynamic = 'force-dynamic';
@@ -25,26 +17,8 @@ export const dynamic = 'force-dynamic';
  * `profileRequired`, and 404 `notFound` for every member whose profile the
  * viewer may not be shown.
  */
-export function GET(
-  request: Request,
-  { params }: { params: Promise<{ username: string }> }
-): Promise<NextResponse> {
-  return withMobileErrors('members/[username]/articles', async () => {
-    const auth = await authorizeMobileMember(request);
-    if (!auth.ok) return auth.response;
-
-    const { username } = await params;
-    const memberId = await findMobileMemberId(auth.user.id, username);
-    if (memberId === null) return mobileError('notFound', 404);
-
-    return mobileJson(
-      await listMobileMemberArticlesByAuthor(
-        auth.user.id,
-        memberId,
-        parsePageParam(new URL(request.url).searchParams.get('page'))
-      )
-    );
-  });
-}
+export const GET = memberListRoute('members/[username]/articles', (viewerId, memberId, query) =>
+  listMobileMemberArticlesByAuthor(viewerId, memberId, parsePageParam(query.get('page')))
+);
 
 export const OPTIONS = mobilePreflight;
