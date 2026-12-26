@@ -15,6 +15,7 @@
     "./ai-game/spoken-move": "./src/ai-game/spoken-move/index.ts",
     "./algebraic-notation": "./src/algebraic-notation/index.ts",
     "./algebraic-notation/client": "./src/algebraic-notation/client.ts",
+    "./board-annotations": "./src/board-annotations/index.ts",
     "./board-display": "./src/board-display/index.ts",
     "./board-symmetry": "./src/board-symmetry/index.ts",
     "./board-symmetry/client": "./src/board-symmetry/client.ts",

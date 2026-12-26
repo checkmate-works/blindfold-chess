@@ -2,11 +2,12 @@
 
 import { type MouseEvent, type PointerEvent, useCallback, useRef } from 'react';
 
+import { toggleArrow, toggleCircle } from '@blindfold-chess/features/board-annotations';
 import type { Square } from '@blindfold-chess/types';
 
 import { BoardThumbnail } from '@/lib/positions/ui/BoardThumbnail';
 
-import { colorFromModifiers, pointerToSquare, toggleArrow, toggleCircle } from './editor-actions';
+import { colorFromModifiers, pointerToSquare } from './editor-actions';
 import { type BoardAnnotations, EMPTY_BOARD_ANNOTATIONS } from './types';
 
 type Props = {
