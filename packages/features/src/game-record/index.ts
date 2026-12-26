@@ -34,6 +34,10 @@ export {
   MAX_UNDONE_LOGS,
   isUndoneMoveLog,
 } from "./undone-logs";
+export {
+  foldPlaySettingsToDisplay,
+  playSettingsToThumbnailDisplay,
+} from "./as-played-display";
 export type { BlindfoldDisplayAxes } from "./play-settings-log";
 export {
   foldBoardVisibility,

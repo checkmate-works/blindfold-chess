@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import type { BlindfoldDisplaySettings } from "@blindfold-chess/features/board-display";
 import { LEGAL_MOVES_PIECE_OF } from "@blindfold-chess/features/legal-moves";
 import {
   ChessPieceIcon,
@@ -36,14 +37,17 @@ export function PositionThumbnail({
   fen,
   flipped,
   annotations,
+  display,
 }: {
   readonly fen: string;
   /** Seen from Black's side. */
   readonly flipped?: boolean;
   /** Drawn from White's side only, so not with `flipped`. */
   readonly annotations?: BoardAnnotations;
+  /** How the game the position is from was played; plain pieces without it. */
+  readonly display?: BlindfoldDisplaySettings | null;
 }) {
-  const renderSquare = useFenSquares(fen);
+  const renderSquare = useFenSquares(fen, display);
   return (
     <StaticBoard
       {...THUMBNAIL_BOARD}

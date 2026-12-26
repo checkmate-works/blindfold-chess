@@ -177,9 +177,17 @@ describe("fetchFeedPage", () => {
   });
 
   it("reads what the timeline adds to each content's summary", async () => {
+    const playSettings = {
+      boardVisibility: "never",
+      showOwnPieces: true,
+      showOpponentPieces: true,
+      pieceShapeMode: "normal",
+      pieceColors: "normal",
+      pawnHideMode: "none",
+    };
     answer([
       { ...POST, post: { ...POST.post, openingFen: FEN } },
-      { ...GAME, game: { ...GAME.game, finalFen: FEN } },
+      { ...GAME, game: { ...GAME.game, finalFen: FEN, playSettings } },
       { ...CHUNK, chunk: { ...CHUNK.chunk, commentCount: 4 } },
       {
         ...PROBLEM,
@@ -194,7 +202,7 @@ describe("fetchFeedPage", () => {
     expect(await fetchFeedPage(1, "en")).toMatchObject({
       items: [
         { openingFen: FEN },
-        { finalFen: FEN },
+        { finalFen: FEN, playSettings },
         { commentCount: 4 },
         { problem: { like: { liked: true, likeCount: 2 }, commentCount: 1 } },
       ],
@@ -203,7 +211,14 @@ describe("fetchFeedPage", () => {
 
   it("keeps an item without those, as an older server sends it, or with one it cannot read", async () => {
     answer([
-      { ...GAME, game: { ...GAME.game, finalFen: null } },
+      {
+        ...GAME,
+        game: {
+          ...GAME.game,
+          finalFen: null,
+          playSettings: { boardVisibility: "x" },
+        },
+      },
       { ...CHUNK, chunk: { ...CHUNK.chunk, commentCount: "4" } },
       PROBLEM,
     ]);
@@ -211,6 +226,7 @@ describe("fetchFeedPage", () => {
     if (typeof page === "string") throw new Error(page);
     const [game, chunk, problem] = page.items;
     expect(game).not.toHaveProperty("finalFen");
+    expect(game).not.toHaveProperty("playSettings");
     expect(chunk).not.toHaveProperty("commentCount");
     expect(problem).toEqual(PROBLEM);
   });

@@ -62,7 +62,6 @@ import { getTranslations } from 'next-intl/server';
 
 import { DEFAULT_LOCALE } from '@/config';
 import type { PlayerResult } from '@blindfold-chess/features/ai-game';
-import { replayMoves } from '@blindfold-chess/features/chess-core';
 import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileFeedSharedGame,
@@ -92,6 +91,7 @@ import {
   likes,
   profiles,
 } from '@/lib/db/schema';
+import { finalFenOf } from '@/lib/games/final-fen';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { detectGameOpening } from '@/lib/openings/detect-game-opening';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -461,28 +461,13 @@ export async function listMobileSharedGames(
   });
 }
 
-/** The position after the last of `moves`, or `undefined` when one of them cannot be played. */
-export function finalFenOf(game: {
-  moves: string[];
-  startingFen: string | null;
-}): string | undefined {
-  try {
-    const positions = replayMoves(game.moves, game.startingFen ?? undefined);
-    // The replay stops at the first illegal move, and where it stopped is not
-    // where the game ended.
-    return positions.length === game.moves.length + 1 ? positions.at(-1)?.fen : undefined;
-  } catch {
-    // An invalid starting position.
-    return undefined;
-  }
-}
-
 /**
  * The games of `ids` that `viewerId` may be shown beside other members'
  * content, by id: the shared list's rules, so the viewer's own game too only
  * once checked. An id the viewer may not be shown is absent from the map.
  *
- * Each comes with its final position, which the timeline draws. The lists of
+ * Each comes with its final position and its start-of-game blindfold
+ * settings, which the timeline draws. The lists of
  * games draw no board, so they do not pay for replaying every game of a page.
  *
  * `blockedIds` is the caller's own read of the viewer's blocks, so that every
@@ -495,7 +480,7 @@ export async function readMobileSharedGamesByIds(
 ): Promise<ReadonlyMap<string, MobileFeedSharedGame>> {
   if (ids.length === 0) return new Map();
   const rows = await db
-    .select(summaryColumns(viewerId))
+    .select({ ...summaryColumns(viewerId), playSettings: games.playSettings })
     .from(games)
     .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
     .where(and(inArray(games.id, [...ids]), shownToViewerSql(viewerId, blockedIds, 'checked')));
@@ -505,7 +490,15 @@ export async function readMobileSharedGamesByIds(
     summaries.map((game) => {
       const row = rowsById.get(game.id);
       const finalFen = row && finalFenOf(row);
-      return [game.id, finalFen === undefined ? game : { ...game, finalFen }];
+      const playSettings = row?.playSettings;
+      return [
+        game.id,
+        {
+          ...game,
+          ...(finalFen === undefined ? {} : { finalFen }),
+          ...(playSettings ? { playSettings } : {}),
+        },
+      ];
     })
   );
 }

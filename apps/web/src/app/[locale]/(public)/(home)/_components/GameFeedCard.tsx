@@ -46,12 +46,15 @@ export const GameFeedCard = memo(function GameFeedCard({
       href={href}
       locale={locale}
       thumbnail={
-        <BoardThumbnail
-          fen={data.fen}
-          className="w-full h-full"
-          boardTheme={preferences.boardTheme}
-          displaySettings={data.thumbnailDisplay}
-        />
+        data.finalFen === null ? null : (
+          <BoardThumbnail
+            fen={data.finalFen}
+            flipped={data.playerColor === 'black'}
+            className="w-full h-full"
+            boardTheme={preferences.boardTheme}
+            displaySettings={data.thumbnailDisplay}
+          />
+        )
       }
       author={<CardAuthorAvatar author={data.author} displayName={displayName} locale={locale} />}
       permalink={

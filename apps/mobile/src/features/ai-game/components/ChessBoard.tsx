@@ -34,11 +34,10 @@ import {
   type SquareHighlightType,
   type TerminationMark,
 } from "@blindfold-chess/features/board-display";
-import { ChessPieceIcon } from "@blindfold-chess/icons";
-import type { PieceType, PieceColor } from "@blindfold-chess/icons";
 import type { Side, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
 
+import { PieceGlyph } from "../../../components/PieceGlyph";
 import { useBoardSizeLimit, useContentWidth } from "../../../layout";
 import { useGamePreferences } from "../../../lib/game-preferences";
 import { pieceLiftedHaptics } from "../../../lib/haptics";
@@ -631,50 +630,6 @@ function SquareHighlight({
   );
 }
 
-/**
- * Draws one resolved piece. `ghost` and faint stones arise only on a
- * finished board drawn as played (`finishedView: 'asPlayed'`, which asks
- * for `hiddenPieceStyle: 'ghost'`): the pieces the player could not see,
- * drawn translucent.
- */
-function PieceGlyph({
-  display,
-  size,
-}: {
-  display: PieceDisplay;
-  size: number;
-}) {
-  if (display.kind === "absent") return null;
-  if (display.kind === "circle") {
-    const stone = size * 0.75;
-    return (
-      <View
-        style={[
-          styles.stone,
-          {
-            width: stone,
-            height: stone,
-            borderRadius: stone / 2,
-            backgroundColor: display.color === "w" ? "#ffffff" : "#1f1f1f",
-            opacity: display.faint ? 0.35 : 1,
-          },
-        ]}
-      />
-    );
-  }
-  return (
-    <View
-      style={[styles.pieceContainer, display.kind === "ghost" && styles.ghost]}
-    >
-      <ChessPieceIcon
-        type={display.type as PieceType}
-        color={display.color as PieceColor}
-        size={size}
-      />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     alignSelf: "center",
@@ -688,13 +643,6 @@ const styles = StyleSheet.create({
   square: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  pieceContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ghost: {
-    opacity: 0.35,
   },
   interactive: {
     alignSelf: "center",
@@ -711,10 +659,6 @@ const styles = StyleSheet.create({
   },
   marker: {
     position: "absolute",
-  },
-  stone: {
-    borderWidth: 1,
-    borderColor: "#555555",
   },
   rankLabel: {
     position: "absolute",

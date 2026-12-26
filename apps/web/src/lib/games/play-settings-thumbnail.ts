@@ -1,59 +1,16 @@
 import type { BlindfoldDisplaySettings } from '@blindfold-chess/features/board-display';
 import {
-  foldBoardVisibility,
+  foldPlaySettingsToDisplay,
   gameUsedNotablePlaySettings,
-  playSettingsAreNotable,
   playSettingsAtHalfMove,
+  playSettingsToThumbnailDisplay,
 } from '@blindfold-chess/features/game-record';
-import { sideToPieceColor } from '@blindfold-chess/types';
 import type { Side } from '@blindfold-chess/types';
 
 import type { GamePlaySettings, PlaySettingsChangeEntry } from './saved-game-types';
 
-/**
- * Fold a published game's start-of-game blindfold snapshot into the
- * renderer-agnostic {@link BlindfoldDisplaySettings} that the pure
- * `resolvePieceDisplay` consumes, so a static board thumbnail can show the game
- * "as played" — ghosts for a hidden board, a single colour, or Go stones —
- * instead of a plain, identical-for-everyone opening position.
- *
- * Which board counts as hidden is {@link foldBoardVisibility}'s call, shared
- * with every other "as played" surface. Hidden pieces use the `'ghost'`
- * style rather than `'absent'`, since an all-absent thumbnail would just be
- * an empty board — and because a game played with Go stones keeps its stones
- * under that style, merely faded, they survive the fold instead of being
- * flattened into ghost pieces (the failure reported 2026-07-26).
- *
- * Returns null when there is nothing to reflect — a legacy game with no
- * snapshot, or a fully-sighted standard game — so the caller renders the plain
- * thumbnail unchanged.
- */
-export function playSettingsToThumbnailDisplay(
-  playSettings: GamePlaySettings | null | undefined,
-  playerColor: Side
-): BlindfoldDisplaySettings | null {
-  if (!playSettings || !playSettingsAreNotable(playSettings)) return null;
-  return foldPlaySettingsToDisplay(playSettings, playerColor);
-}
-
-/**
- * The core snapshot → {@link BlindfoldDisplaySettings} fold shared by
- * {@link playSettingsToThumbnailDisplay} and {@link playSettingsDisplayAtHalfMove}
- * (and, for a forced board reveal, the GIF frame builder's peek-flash frames)
- * — every caller that has already resolved a concrete {@link GamePlaySettings}
- * and just needs it translated to the renderer-agnostic shape. Never
- * null-gated itself; callers decide when there is "nothing to reflect".
- */
-export function foldPlaySettingsToDisplay(
-  settings: GamePlaySettings,
-  playerColor: Side
-): BlindfoldDisplaySettings {
-  return {
-    ownColor: sideToPieceColor(playerColor),
-    ...foldBoardVisibility(settings),
-    hiddenPieceStyle: 'ghost',
-  };
-}
+// The folds the app's timeline draws with too live in the package.
+export { foldPlaySettingsToDisplay, playSettingsToThumbnailDisplay };
 
 /**
  * Same fold as {@link playSettingsToThumbnailDisplay}, but at a specific
