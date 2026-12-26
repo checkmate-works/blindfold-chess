@@ -224,7 +224,7 @@ async function resolvePositionEditRequest(
   const now = new Date();
   const terminal = EDIT_REQUEST_TERMINAL_STATUS[params.action];
 
-  await db.transaction(async (tx) => {
+  const resolved = await db.transaction(async (tx) => {
     // Serialize concurrent accepts on the same position by locking the
     // position row first (mirrors the chunk_edit_requests accept path).
     await tx.execute(sql`SELECT 1 FROM positions WHERE id = ${position.id} FOR UPDATE`);
@@ -248,7 +248,10 @@ async function resolvePositionEditRequest(
     const resolvedBaseThemeIds = themeRows.map((row) => row.termId);
     const resolvedBaseChunkIds = chunkRows.map((row) => row.chunkId);
 
-    await tx
+    // The status was read before the transaction: a request withdrawn or
+    // resolved since then matches no row, and its tags must not reach the
+    // position.
+    const claimed = await tx
       .update(positionEditRequests)
       .set({
         status: terminal,
@@ -259,7 +262,9 @@ async function resolvePositionEditRequest(
       })
       .where(
         and(eq(positionEditRequests.id, request.id), eq(positionEditRequests.status, 'pending'))
-      );
+      )
+      .returning({ id: positionEditRequests.id });
+    if (claimed.length === 0) return false;
 
     if (params.action === 'accept') {
       await applyAcceptedPositionProposal(
@@ -270,7 +275,11 @@ async function resolvePositionEditRequest(
         user.id
       );
     }
+    return true;
   });
+  if (!resolved) {
+    return { error: 'alreadyResolved' };
+  }
 
   // Fire-and-forget notification to the proposer on accept only. Reject and
   // withdraw are intentionally silent (mirrors the chunk variant).
