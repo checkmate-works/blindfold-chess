@@ -15,6 +15,7 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../moderation";
+import { LoadMoreRow } from "./LoadMoreRow";
 import { TopicPostCard } from "./TopicPostCard";
 import { visibleTopicPosts } from "./visible-topic-posts";
 import {
@@ -176,17 +177,9 @@ export function TopicPostRows({
         ))
       )}
       {limit === undefined && state.hasMore ? (
-        <ListRow
+        <LoadMoreRow
           key="more"
-          title={
-            state.more === "loading"
-              ? t("records.loading")
-              : state.more === "failed"
-                ? t("sharedGames.list.loadMoreFailed")
-                : t("sharedGames.list.loadMore")
-          }
-          accessory="none"
-          disabled={state.more === "loading"}
+          more={state.more}
           onPress={list.loadMore}
           testID="topic-posts-more"
         />

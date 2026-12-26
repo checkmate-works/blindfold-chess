@@ -5,6 +5,7 @@ import { ListRow, ListSection } from "../../components";
 import { CommentSkeleton } from "../../components/CommentSkeleton";
 import { spacing } from "../../theme";
 import { useLikePress } from "../likes/use-like-press";
+import { LoadMoreRow } from "../topics/LoadMoreRow";
 import { likeTopicPost } from "../topics/topics-api";
 import type { TopicPostsController } from "../topics/TopicPostsList";
 import { FeedRow } from "./FeedRow";
@@ -123,17 +124,9 @@ export function FeedSection({
         ))
       )}
       {state.hasMore ? (
-        <ListRow
+        <LoadMoreRow
           key="more"
-          title={
-            state.more === "loading"
-              ? t("records.loading")
-              : state.more === "failed"
-                ? t("sharedGames.list.loadMoreFailed")
-                : t("sharedGames.list.loadMore")
-          }
-          accessory="none"
-          disabled={state.more === "loading"}
+          more={state.more}
           onPress={feed.loadMore}
           testID="feed-more"
         />
