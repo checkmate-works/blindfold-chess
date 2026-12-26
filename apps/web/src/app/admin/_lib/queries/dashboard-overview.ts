@@ -5,7 +5,7 @@ import {
   CHALLENGE_ATTEMPT_PLATFORMS,
   type ChallengeAttemptPlatform,
 } from '@/lib/challenge/attempt-platform';
-import type { ConsentDecision } from '@/lib/consent/consent-cookie';
+import { CONSENT_DECISIONS, type ConsentDecision } from '@/lib/consent/consent-cookie';
 import { consentAnswerCounts, db, likes, profiles } from '@/lib/db';
 import { utcDateSql } from '@/lib/db/utc-date-sql';
 
@@ -61,8 +61,6 @@ export const fromVisitorExpr = sql<boolean>`${isNotNull(likes.visitorHash)}`;
 export function likerKindOf(fromVisitor: boolean): LikerKind {
   return fromVisitor ? 'visitor' : 'member';
 }
-
-export const CONSENT_DECISIONS: readonly ConsentDecision[] = ['granted', 'denied'];
 
 /** One bucket of a breakdown with its figure for both periods. */
 export type BucketTotals<K extends string = string> = PeriodTotals & { bucket: K };

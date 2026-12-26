@@ -53,13 +53,12 @@ export const CONSENT_SCHEMA_VERSION = '1';
  */
 export const CONSENT_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 183;
 
-/** What the visitor chose. Absence of a cookie is neither of these. */
-export type ConsentDecision = 'granted' | 'denied';
-
-const DECISIONS: readonly string[] = ['granted', 'denied'];
+/** What a visitor may choose. Absence of a cookie is neither of these. */
+export const CONSENT_DECISIONS = ['granted', 'denied'] as const;
+export type ConsentDecision = (typeof CONSENT_DECISIONS)[number];
 
 export function isConsentDecision(value: string): value is ConsentDecision {
-  return DECISIONS.includes(value);
+  return (CONSENT_DECISIONS as readonly string[]).includes(value);
 }
 
 /** Serialize a decision for storage: `"<version>:<decision>"`. */
