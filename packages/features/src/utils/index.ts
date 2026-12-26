@@ -9,4 +9,5 @@ export {
   getPeriodRange,
   getPreviousPeriodRange,
 } from "./period-utils";
+export { type RelativeAge, relativeAge } from "./relative-age";
 export { truncateContent } from "./truncate-content";

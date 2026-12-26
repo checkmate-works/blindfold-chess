@@ -1,15 +1,17 @@
+import { relativeAge } from "@blindfold-chess/features/utils";
 import type { TFunction } from "i18next";
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-const MONTH = 30 * DAY;
-const YEAR = 365 * DAY;
+const COUNTED_KEYS = {
+  minute: "feed.age.minutes",
+  hour: "feed.age.hours",
+  day: "feed.age.days",
+  month: "feed.age.months",
+  year: "feed.age.years",
+} as const;
 
 /**
- * How long ago something happened, in the words and at the steps of the web's
- * timeline: "just now" for the first minute, then minutes, hours, days (up to
- * 30), months and years.
+ * How long ago something happened, in the words and at the steps
+ * (`relativeAge`) of the web's timeline.
  *
  * The words are the dictionaries' own (`feed.age.*`), since Hermes has no
  * `Intl.RelativeTimeFormat`. A time slightly in the future, from a device
@@ -20,19 +22,8 @@ export function formatTimelineAge(
   iso: string,
   now: number = Date.now(),
 ): string {
-  const age = now - new Date(iso).getTime();
-  if (age < MINUTE) return t("feed.age.now");
-  if (age < HOUR) {
-    return t("feed.age.minutes", { count: Math.floor(age / MINUTE) });
-  }
-  if (age < DAY) return t("feed.age.hours", { count: Math.floor(age / HOUR) });
-  if (age < MONTH) return t("feed.age.days", { count: Math.floor(age / DAY) });
-  // Twelve months of 30 days end before the year does: the days between are
-  // still "11 months", never "0 years".
-  if (age < YEAR) {
-    return t("feed.age.months", {
-      count: Math.min(11, Math.floor(age / MONTH)),
-    });
-  }
-  return t("feed.age.years", { count: Math.floor(age / YEAR) });
+  const age = relativeAge(now - new Date(iso).getTime());
+  if (age.unit === "now") return t("feed.age.now");
+  // feed.age.{minutes,hours,days,months,years}
+  return t(COUNTED_KEYS[age.unit], { count: age.count });
 }
