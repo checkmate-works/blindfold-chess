@@ -64,6 +64,21 @@ function game(id: string, authorId: string | null): SharedGameSummary {
   };
 }
 
+type Answer = Awaited<ReturnType<typeof fetchSharedGamesPage>>;
+
+const pageOf = (page: number, ids: string[], hasMore: boolean): Answer => ({
+  games: ids.map((id) => game(id, "u1")),
+  page,
+  hasMore,
+});
+
+/** The next request's answer, given when the test chooses to. */
+function answerLater(): (answer: Answer) => Promise<void> {
+  let resolve: (answer: Answer) => void = () => undefined;
+  fetchPage.mockReturnValueOnce(new Promise<Answer>((r) => (resolve = r)));
+  return (answer) => act(async () => resolve(answer));
+}
+
 const NEWEST: SharedGamesSource = { kind: "all", sort: "new" };
 
 beforeEach(() => {
@@ -201,5 +216,123 @@ describe("useSharedGames", () => {
     await waitFor(() =>
       expect(again.result.current.state.status).toBe("notFound"),
     );
+  });
+});
+
+describe("useSharedGames, when reads overlap", () => {
+  /** The newest games with "a" listed and more to load. */
+  async function renderFirstPage() {
+    const answerFirst = answerLater();
+    const { result } = renderHook(() => useSharedGames(NEWEST, true));
+    await answerFirst(pageOf(1, ["a"], true));
+    return result;
+  }
+  const idsOf = (result: Awaited<ReturnType<typeof renderFirstPage>>) => {
+    const { state } = result.current;
+    return state.status === "loaded"
+      ? state.games.map((g) => g.id)
+      : state.status;
+  };
+
+  it("draws only the later of two refreshes, whichever answers last", async () => {
+    const result = await renderFirstPage();
+    const answerEarlier = answerLater();
+    const answerLatest = answerLater();
+    act(() => notifySharedGamesChanged());
+    act(() => notifySharedGamesChanged());
+
+    await answerLatest(pageOf(1, ["new"], true));
+    await answerEarlier(pageOf(1, ["old"], true));
+    expect(idsOf(result)).toEqual(["new"]);
+  });
+
+  it("drops a next page asked for before a refresh, and offers it again", async () => {
+    const result = await renderFirstPage();
+    const answerMore = answerLater();
+    act(() => result.current.loadMore());
+    // The author of "blocked" is blocked while that page is on its way.
+    const answerRefresh = answerLater();
+    act(() => notifySharedGamesChanged());
+    await answerRefresh(pageOf(1, ["a"], true));
+    await answerMore(pageOf(2, ["blocked"], false));
+    expect(idsOf(result)).toEqual(["a"]);
+    expect(result.current.state).toMatchObject({ more: "idle", hasMore: true });
+
+    const answerAgain = answerLater();
+    act(() => result.current.loadMore());
+    await answerAgain(pageOf(2, ["b"], false));
+    expect(idsOf(result)).toEqual(["a", "b"]);
+  });
+
+  it("keeps the games of a refresh when an earlier next page says the member may not be shown", async () => {
+    const result = await renderFirstPage();
+    const answerMore = answerLater();
+    act(() => result.current.loadMore());
+    const answerRefresh = answerLater();
+    act(() => notifySharedGamesChanged());
+    await answerRefresh(pageOf(1, ["a"], true));
+    await answerMore("notFound");
+    expect(idsOf(result)).toEqual(["a"]);
+  });
+
+  it("offers the next page again when the refresh that overtook it fails", async () => {
+    const result = await renderFirstPage();
+    const answerMore = answerLater();
+    act(() => result.current.loadMore());
+    const answerRefresh = answerLater();
+    act(() => notifySharedGamesChanged());
+    await answerRefresh("failed");
+    await answerMore(pageOf(2, ["b"], false));
+    expect(idsOf(result)).toEqual(["a"]);
+    expect(result.current.state).toMatchObject({ more: "idle", hasMore: true });
+  });
+
+  it("reads a page added during a refresh as well, instead of cutting it off", async () => {
+    const result = await renderFirstPage();
+    const answerRefresh = answerLater();
+    act(() => notifySharedGamesChanged());
+    const answerMore = answerLater();
+    act(() => result.current.loadMore());
+    await answerMore(pageOf(2, ["b"], false));
+    expect(idsOf(result)).toEqual(["a", "b"]);
+
+    const answerRefreshSecond = answerLater();
+    await answerRefresh(pageOf(1, ["a"], true));
+    await answerRefreshSecond(pageOf(2, ["b"], false));
+    expect(idsOf(result)).toEqual(["a", "b"]);
+  });
+
+  it("adds a page asked for during a refresh that answered first", async () => {
+    const result = await renderFirstPage();
+    const answerRefresh = answerLater();
+    act(() => notifySharedGamesChanged());
+    const answerMore = answerLater();
+    act(() => result.current.loadMore());
+    await answerRefresh(pageOf(1, ["n"], true));
+    await answerMore(pageOf(2, ["a", "b"], false));
+    expect(idsOf(result)).toEqual(["n", "a", "b"]);
+    expect(result.current.state).toMatchObject({
+      more: "idle",
+      hasMore: false,
+    });
+  });
+
+  it("does not add a page that no longer follows a list the refresh made shorter", async () => {
+    const result = await renderFirstPage();
+    const answerSecond = answerLater();
+    act(() => result.current.loadMore());
+    await answerSecond(pageOf(2, ["b"], true));
+
+    const answerRefresh = answerLater();
+    act(() => notifySharedGamesChanged());
+    const answerThird = answerLater();
+    act(() => result.current.loadMore());
+    const answerRefreshSecond = answerLater();
+    await answerRefresh(pageOf(1, ["a"], true));
+    // The refresh ends at its first page; page 3 would leave a gap.
+    await answerRefreshSecond("failed");
+    await answerThird(pageOf(3, ["c"], false));
+    expect(idsOf(result)).toEqual(["a"]);
+    expect(result.current.state).toMatchObject({ more: "idle", hasMore: true });
   });
 });
