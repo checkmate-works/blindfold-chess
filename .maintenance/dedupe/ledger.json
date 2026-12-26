@@ -5,9 +5,9 @@
   "nextFindingId": 14,
   "nextKeptId": 26,
   "scan": {
-    "lastFullScanAt": "2026-12-24T09:03:34+09:00",
-    "lastFullScanCommit": "97a960e1b62500c2096038bebf365bba00045950",
-    "lastScanCommit": "97a960e1b62500c2096038bebf365bba00045950"
+    "lastFullScanAt": "2026-12-26T11:56:06+09:00",
+    "lastFullScanCommit": "cb00fd9195d419f150173054358220162694655c",
+    "lastScanCommit": "cb00fd9195d419f150173054358220162694655c"
   },
   "reconciledPrs": [198, 205],
   "declinedStreak": 0,
