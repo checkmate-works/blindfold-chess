@@ -1,5 +1,8 @@
 import type { MobileLeaderboardPlayer } from '@blindfold-chess/features/mobile-api';
 
+import { checkedAvatarUrlOrNull } from '@/lib/db/profile-select';
+import { profiles } from '@/lib/db/schema';
+
 /** What a query reads of the member a row is about. */
 export type MobilePlayerRow = {
   /** `null` once the account is deleted. */
@@ -13,6 +16,21 @@ export type MobilePlayerRow = {
    */
   checkedAvatarUrl?: string | null;
 };
+
+/**
+ * The select columns behind a {@link MobilePlayerRow}, and `bannedAt`, which
+ * decides whether the member may be shown at all. The `userId` stays with the
+ * query, since each table names its author's column differently.
+ *
+ * Needs `profiles` left-joined on `presentableProfileJoinOn`, so that a
+ * private or deleted profile reads as no name.
+ */
+export const mobilePlayerColumns = () => ({
+  username: profiles.username,
+  displayName: profiles.displayName,
+  checkedAvatarUrl: checkedAvatarUrlOrNull(),
+  bannedAt: profiles.bannedAt,
+});
 
 /**
  * Another member as the app is sent them, or `null` for one who cannot be

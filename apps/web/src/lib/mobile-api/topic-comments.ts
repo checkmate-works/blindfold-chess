@@ -53,7 +53,7 @@ import 'server-only';
 
 import { db } from '@/lib/db';
 import { type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import { contentReports, profiles, topicPostContentPassedSql, topicPosts } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { TOPIC_POST_LIKE_TARGET } from '@/lib/topic-posts/topic-post-writes';
@@ -61,7 +61,7 @@ import { UUID_RE } from '@/lib/validations/uuid';
 
 import { shownThreadsInOrder } from './comment-threads';
 import { isNameableMember } from './nameable-member';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { type MobilePostAttachmentMap, loadMobilePostAttachments } from './post-attachments';
 
 /**
@@ -253,10 +253,7 @@ export async function readShownTopicComments(
         content: topicPosts.content,
         createdAt: topicPosts.createdAt,
         updatedAt: topicPosts.updatedAt,
-        username: profiles.username,
-        displayName: profiles.displayName,
-        checkedAvatarUrl: checkedAvatarUrlOrNull(),
-        bannedAt: profiles.bannedAt,
+        ...mobilePlayerColumns(),
         textPassed: topicPostContentPassedSql(),
         isSpoiler: topicPosts.isSpoiler,
       })

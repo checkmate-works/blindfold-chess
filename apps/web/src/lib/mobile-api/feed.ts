@@ -90,7 +90,7 @@ import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import { toggleEntityLikeForUser } from '@/lib/db/like-actions';
 import { EMPTY_LIKE_META, type LikeMeta, getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { CHALLENGE_MENU_TYPES } from '@/lib/db/practice-menu-types';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
   articles,
   challengeResults,
@@ -118,7 +118,7 @@ import { chunkShownToViewerSql, readMobileChunksByIds } from './chunks';
 import { memberArticleShownToViewerSql, readMobileMemberArticlesByIds } from './member-articles';
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { readMobileSharedGamesByIds, shownToViewerSql } from './shared-games';
 import { countMobileTopicComments } from './topic-comments';
 import { readMobileTopicPostsByIds, shownPostSql } from './topic-posts';
@@ -471,10 +471,7 @@ export async function listMobileFeed(
       createdAt: feedItems.createdAt,
       metadata: feedItems.metadata,
       actorId: feedItems.actorId,
-      username: profiles.username,
-      displayName: profiles.displayName,
-      checkedAvatarUrl: checkedAvatarUrlOrNull(),
-      bannedAt: profiles.bannedAt,
+      ...mobilePlayerColumns(),
     })
     .from(feedItems)
     .leftJoin(profiles, presentableProfileJoinOn(feedItems.actorId))

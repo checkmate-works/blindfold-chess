@@ -59,7 +59,7 @@ import 'server-only';
 
 import { db } from '@/lib/db';
 import { type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
   likes,
   profiles,
@@ -79,7 +79,7 @@ import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_
 import { isValidOpeningSlugFormat } from '@/app/[locale]/(public)/topics/openings/_lib/openings';
 
 import { isNameableMember, nameableMemberSql } from './nameable-member';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { type MobilePostAttachmentMap, loadMobilePostAttachments } from './post-attachments';
 import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
@@ -231,10 +231,7 @@ function postColumns(viewerId: string) {
     replyPermission: topicPosts.replyPermission,
     createdAt: topicPosts.createdAt,
     updatedAt: topicPosts.updatedAt,
-    username: profiles.username,
-    displayName: profiles.displayName,
-    checkedAvatarUrl: checkedAvatarUrlOrNull(),
-    bannedAt: profiles.bannedAt,
+    ...mobilePlayerColumns(),
     textPassed: topicPostContentPassedSql(),
     reportedByViewer: viewerOpenReportSql(viewerId, 'topic_post', topicPosts.id),
     preferenceRating: topicPostRatings.preferenceRating,
