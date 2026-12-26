@@ -6,10 +6,8 @@ vi.mock("react-native-svg", () => ({
   Circle: null,
   Path: null,
 }));
-vi.mock("../../components", () => ({ StaticBoard: null }));
-vi.mock("../../components/use-fen-squares", () => ({ useFenSquares: null }));
 
-import { arrowPath } from "./ChunkBoard";
+import { arrowPath } from "./BoardAnnotationLayer";
 
 /** The numbers of a path, in order. */
 const numbers = (d: string) => d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];

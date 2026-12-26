@@ -16,8 +16,8 @@ import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 
 /**
  * Topic Comments API (トピックのコメント): reading and writing the comments
- * of one topic, whatever the topic is (an announcement today; a square, an
- * opening, a chunk, … as the app comes to show them). Every topic's routes
+ * of one topic, whatever the topic is (an announcement, a chunk, a problem,
+ * a post under a square or an opening). Every topic's routes
  * have the same shape under its own path:
  *
  * - `GET  <path>` the list, `POST <path>` a new comment or reply
@@ -44,6 +44,11 @@ export type TopicComment = MobileTopicComment & {
 export type CommentTopic = {
   readonly path: string;
   readonly query?: string;
+  /**
+   * The comments may give a solution away (a puzzle's), so the composer asks
+   * whether this one does. What was marked is drawn covered on any topic.
+   */
+  readonly hasSpoilers?: boolean;
 };
 
 /** The comments of the announcement `slug`, in the language the app reads it in. */
@@ -151,6 +156,7 @@ export function asTopicComment(value: unknown): TopicComment | null {
     liked: value.liked === true,
     checked: self ? value.checked !== false : true,
     ...(attachments ? { attachments } : {}),
+    ...(value.spoiler === true ? { spoiler: true } : {}),
   };
 }
 
@@ -195,7 +201,8 @@ export type TopicCommentFailure = { readonly error: string };
 /**
  * Writes the member's comment under `topic`, or a reply when `replyTo` is
  * given (`POST <path>`), as the web's form does without an attachment.
- * Resolves to the new comment's id, or to `{ error }` with the server's code
+ * `spoiler` marks it as giving the solution away, and is sent only under a
+ * topic that has such comments. Resolves to the new comment's id, or to `{ error }` with the server's code
  * (`inappropriateContent`, `rateLimited`, `commentNotFound`, …) or the
  * call's own failure (`signedOut`, `offline`, `unavailable`).
  *
@@ -208,10 +215,12 @@ export async function postTopicComment(
   topic: CommentTopic,
   body: string,
   replyTo?: CommentReplyTarget,
+  spoiler = false,
 ): Promise<{ readonly id: string } | TopicCommentFailure> {
   const request: MobileTopicCommentRequest = {
     body,
     ...(replyTo ? { replyTo } : {}),
+    ...(topic.hasSpoilers ? { spoiler } : {}),
   };
   return createMobileRecord(topicUrl(topic), request);
 }
@@ -226,8 +235,12 @@ export async function editTopicComment(
   topic: CommentTopic,
   commentId: string,
   body: string,
+  spoiler = false,
 ): Promise<{ readonly ok: true } | TopicCommentFailure> {
-  const request: MobileTopicCommentEditRequest = { body };
+  const request: MobileTopicCommentEditRequest = {
+    body,
+    ...(topic.hasSpoilers ? { spoiler } : {}),
+  };
   const result = await requestMobileJson(commentUrl(topic, commentId), {
     method: "PATCH",
     body: request,

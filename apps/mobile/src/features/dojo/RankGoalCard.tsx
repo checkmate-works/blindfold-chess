@@ -87,7 +87,7 @@ export function RankGoalCard({
  * The card's placeholder, for a screen that leads with the next rank while
  * the rank is not known yet: the same frame, with bars where the badge, the
  * caption, the rank's name, the criteria and the stage row go, and with
- * `withActions` the next-step button and the link under it (home's card).
+ * `withActions` the next-step button and the link under it (`NextRankCard`).
  */
 export function RankGoalCardSkeleton({
   withActions = false,

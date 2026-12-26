@@ -20,9 +20,10 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  * time are set before a position-memory run on the puzzle's position
  * (`from=puzzle`), so the position is recreated without being solved. The
  * web's new game from here is not ported (a game in the app starts from the
- * standard position), and its other puzzles and comments are not either:
- * neither is checked when it is written, and the app shows of another
- * member only what is.
+ * standard position), and its other puzzles are not either: they are not
+ * checked when they are written, and the app shows of another member only
+ * what is. The comments are at the end of the page, those that contain the
+ * solution covered until tapped.
  *
  * Under the board is the line with the puzzle's author and the heart
  * (`useProblemByline`, which says who is shown an author; Report and Block

@@ -48,10 +48,10 @@
     }
   },
   "feed": {
-    "title": "Cronologia",
     "empty": "Ainda não há nada.",
     "loadFailed": "Não foi possível carregar a cronologia.",
     "actions": {
+      "topicPost": "Publicou",
       "sharedGame": "Compartilhou uma partida",
       "problem": "Publicou um novo problema",
       "chunkCreated": "Compartilhou um chunk",
@@ -62,7 +62,13 @@
       "joined": "Se cadastrou"
     },
     "rank": "#{{rank}}",
-    "rankChange": "#{{previous}} → #{{rank}}"
+    "rankChange": "#{{previous}} → #{{rank}}",
+    "age": {
+      "now": "agora",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    }
   },
   "announcements": {
     "title": "Anúncios",
@@ -116,7 +122,13 @@
       "other": "Tem um anexo que só pode ser visto na web."
     },
     "deleteFailed": "Não foi possível excluir o comentário.",
-    "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados."
+    "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados.",
+    "spoiler": {
+      "toggle": "Contém a solução",
+      "title": "Contém a solução",
+      "hint": "Toque para revelar",
+      "reveal": "Mostrar comentário que pode conter a solução do quebra-cabeça"
+    }
   },
   "notifications": {
     "title": "Notificações",
@@ -144,7 +156,11 @@
       "postComment": "{{name}} respondeu à sua publicação",
       "postReply": "{{name}} respondeu à sua resposta",
       "postLike": "{{name}} curtiu sua publicação",
-      "followedPost": "{{name}} escreveu uma nova publicação"
+      "followedPost": "{{name}} escreveu uma nova publicação",
+      "problemComment": "{{name}} comentou no seu problema",
+      "problemCommentReply": "{{name}} respondeu ao seu comentário em um problema",
+      "problemCommentLike": "{{name}} curtiu seu comentário em um problema",
+      "problemLike": "{{name}} curtiu seu problema"
     }
   },
   "recordCta": {
@@ -2156,10 +2172,6 @@
   },
   "tour": {
     "home": {
-      "goal": {
-        "title": "Próximo objetivo",
-        "body": "No topo do Início aparecem a próxima faixa a buscar e o que fazer agora para chegar lá. Na dúvida, comece pelo botão dali."
-      },
       "tabs": {
         "title": "As abas",
         "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Jogar inicia uma partida contra a IA e Prática deixa você escolher cada exercício."

@@ -22,6 +22,8 @@ vi.mock('./chunks', () => ({}));
 vi.mock('./member-articles', () => ({}));
 vi.mock('./shared-games', () => ({}));
 vi.mock('./topic-posts', () => ({}));
+vi.mock('./topic-comments', () => ({}));
+vi.mock('@/lib/openings/master-queries', () => ({}));
 
 const getLikeMeta = vi.fn();
 vi.mock('@/lib/db/like-queries', () => ({
@@ -33,6 +35,12 @@ vi.mock('@/lib/db/like-queries', () => ({
 const toggleEntityLikeForUser = vi.fn();
 vi.mock('@/lib/db/like-actions', () => ({
   toggleEntityLikeForUser: (...args: unknown[]) => toggleEntityLikeForUser(...args),
+}));
+
+const togglePositionLikeForUser = vi.fn();
+vi.mock('@/lib/positions/like-actions', () => ({
+  POSITION_LIKE_TARGET: 'position',
+  togglePositionLikeForUser: (...args: unknown[]) => togglePositionLikeForUser(...args),
 }));
 
 const getLiveRankUpdateOwner = vi.fn();
@@ -206,12 +214,14 @@ describe('readLikeableFeedItem', () => {
 });
 
 describe('setMobileFeedItemLike', () => {
-  const rank = { id: ITEM, entityType: 'challenge_rank_update' } as const;
-  const arrival = { id: ITEM, entityType: 'member_joined' } as const;
+  const rank = { id: ITEM, entityId: ENTITY, entityType: 'challenge_rank_update' } as const;
+  const arrival = { id: ITEM, entityId: ENTITY, entityType: 'member_joined' } as const;
+  const problem = { id: ITEM, entityId: ENTITY, entityType: 'position' } as const;
 
   beforeEach(() => {
     getLikeMeta.mockReset().mockResolvedValue({ likeCount: 3, likedByMe: false });
     toggleEntityLikeForUser.mockReset().mockResolvedValue({ liked: true, likeCount: 4 });
+    togglePositionLikeForUser.mockReset().mockResolvedValue({ liked: true, likeCount: 4 });
   });
 
   it('likes a rank update as the web does, notifying its player with the board', async () => {
@@ -254,7 +264,22 @@ describe('setMobileFeedItemLike', () => {
     expect(await target.fetchOwner(ITEM)).toBeNull();
   });
 
+  it("likes a problem itself, as its own page does, not the feed's row", async () => {
+    expect(await setMobileFeedItemLike(VIEWER, problem, true)).toEqual({
+      liked: true,
+      likeCount: 4,
+    });
+    expect(getLikeMeta).toHaveBeenCalledWith('position', ENTITY, VIEWER);
+    expect(togglePositionLikeForUser).toHaveBeenCalledExactlyOnceWith(VIEWER, ENTITY);
+    expect(toggleEntityLikeForUser).not.toHaveBeenCalled();
+  });
+
   it('changes nothing when the like is already in the state asked for', async () => {
+    expect(await setMobileFeedItemLike(VIEWER, problem, false)).toEqual({
+      liked: false,
+      likeCount: 3,
+    });
+    expect(togglePositionLikeForUser).not.toHaveBeenCalled();
     expect(await setMobileFeedItemLike(VIEWER, rank, false)).toEqual({
       liked: false,
       likeCount: 3,

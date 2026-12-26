@@ -60,6 +60,18 @@ describe('readCommentRequest', () => {
     ).toEqual({ body: 'hi', replyTo: { threadId: THREAD_ID, commentId: COMMENT_ID } });
   });
 
+  it('reads the spoiler mark, and only a boolean one', () => {
+    expect(readCommentRequest({ body: 'hi', spoiler: true })).toEqual({
+      body: 'hi',
+      spoiler: true,
+    });
+    expect(readCommentRequest({ body: 'hi', spoiler: 'on' })).toEqual({ body: 'hi' });
+    expect(readCommentEditRequest({ body: 'hi', spoiler: false })).toEqual({
+      body: 'hi',
+      spoiler: false,
+    });
+  });
+
   it('refuses anything else', () => {
     expect(readCommentRequest(undefined)).toBeNull();
     expect(readCommentRequest({ body: 3 })).toBeNull();
@@ -142,6 +154,26 @@ describe('createMobileTopicComment', () => {
     expect(params.formData.get('replyToId')).toBe(COMMENT_ID);
     expect(params.formData.get('content')).toBe('agreed');
     expect(insertPost).not.toHaveBeenCalled();
+  });
+
+  it('stores the spoiler mark of a comment and of a reply where the topic has such comments', async () => {
+    const puzzle = () => ({ ...topic(), hasSpoilers: true as const });
+    const replyTo = { threadId: THREAD_ID, commentId: COMMENT_ID };
+    await createMobileTopicComment('u1', puzzle(), { body: 'Qh7#', spoiler: true });
+    await createMobileTopicComment('u1', puzzle(), { body: 'nice' });
+    await createMobileTopicComment('u1', puzzle(), { body: 'Qh7#', spoiler: true, replyTo });
+
+    expect(vi.mocked(insertPost).mock.calls.map(([params]) => params.isSpoiler)).toEqual([
+      true,
+      false,
+    ]);
+    expect(vi.mocked(insertReply).mock.calls[0][0].isSpoiler).toBe(true);
+  });
+
+  it('ignores the spoiler mark under any other topic', async () => {
+    await createMobileTopicComment('u1', topic(), { body: 'hi', spoiler: true });
+
+    expect(vi.mocked(insertPost).mock.calls[0][0].isSpoiler).toBeUndefined();
   });
 
   describe("in one post's thread", () => {
@@ -238,6 +270,16 @@ describe('editMobileTopicComment', () => {
       success: true,
     });
     expect(editTopicPostForUser).toHaveBeenCalledWith('u1', COMMENT_ID, { content: 'new' }, THREAD);
+  });
+
+  it('hands on the spoiler mark an edit carries', async () => {
+    await editMobileTopicComment('u1', THREAD, COMMENT_ID, { body: 'new', spoiler: false });
+    expect(editTopicPostForUser).toHaveBeenCalledWith(
+      'u1',
+      COMMENT_ID,
+      { content: 'new', isSpoilerChecked: false },
+      THREAD
+    );
   });
 
   it("answers someone else's comment, a deleted one and a missing one alike", async () => {

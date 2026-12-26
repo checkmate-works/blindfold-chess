@@ -48,10 +48,10 @@
     }
   },
   "feed": {
-    "title": "Cronología",
     "empty": "Todavía no hay nada.",
     "loadFailed": "No se pudo cargar la cronología.",
     "actions": {
+      "topicPost": "Publicó",
       "sharedGame": "Compartió una partida",
       "problem": "Publicó un nuevo problema",
       "chunkCreated": "Compartió un chunk",
@@ -62,7 +62,13 @@
       "joined": "Se registró"
     },
     "rank": "#{{rank}}",
-    "rankChange": "#{{previous}} → #{{rank}}"
+    "rankChange": "#{{previous}} → #{{rank}}",
+    "age": {
+      "now": "ahora",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    }
   },
   "announcements": {
     "title": "Anuncios",
@@ -116,7 +122,13 @@
       "other": "Tiene un archivo adjunto que solo se puede ver en la web."
     },
     "deleteFailed": "No se pudo eliminar el comentario.",
-    "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo."
+    "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo.",
+    "spoiler": {
+      "toggle": "Contiene la solución",
+      "title": "Contiene la solución",
+      "hint": "Toca para mostrar",
+      "reveal": "Mostrar comentario que puede contener la solución del puzzle"
+    }
   },
   "notifications": {
     "title": "Notificaciones",
@@ -144,7 +156,11 @@
       "postComment": "{{name}} respondió a tu publicación",
       "postReply": "{{name}} respondió a tu respuesta",
       "postLike": "A {{name}} le gustó tu publicación",
-      "followedPost": "{{name}} escribió una publicación nueva"
+      "followedPost": "{{name}} escribió una publicación nueva",
+      "problemComment": "{{name}} comentó en tu problema",
+      "problemCommentReply": "{{name}} respondió a tu comentario en un problema",
+      "problemCommentLike": "A {{name}} le gustó tu comentario en un problema",
+      "problemLike": "A {{name}} le gustó tu problema"
     }
   },
   "recordCta": {
@@ -2156,10 +2172,6 @@
   },
   "tour": {
     "home": {
-      "goal": {
-        "title": "Próximo objetivo",
-        "body": "En la parte superior de Inicio verás el rango al que aspirar y qué hacer ahora para conseguirlo. Si dudas, empieza por su botón."
-      },
       "tabs": {
         "title": "Las pestañas",
         "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."

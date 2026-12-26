@@ -38,7 +38,7 @@ const NOTICES = {
  * A published game's page is the one that does so, when its author is
  * blocked there. That is why the play tab, a member's profile, their list of
  * games and the notifications render this, whether or not they have a sheet
- * of their own. The leaderboards and the problem pages do not: a name there
+ * of their own. The leaderboards do not: a name there
  * opens the member's profile, which stays open on a block and shows the
  * notice itself, so none is ever left for them.
  */

@@ -13,7 +13,10 @@ import { nextStepOf } from "./next-step";
 import { useDojoJourney } from "./use-dojo-journey";
 
 /**
- * The home tab's pointer into the dojo: the rank to aim for next (after the
+ * On no screen for now: it was taken off home when the timeline became all of
+ * a member's home, and is kept for the place it is to get next.
+ *
+ * A pointer into the dojo: the rank to aim for next (after the
  * player's current one; 5kyu when signed out), how far each of its stages
  * is, and one button in the belt's colours straight into the next step
  * (`nextStepOf`). Under it, a link to the practice tab for a player who

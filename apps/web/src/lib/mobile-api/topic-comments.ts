@@ -48,7 +48,7 @@ import type {
   MobileTopicComment,
   MobileTopicCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -109,6 +109,8 @@ export type TopicCommentRow = {
   banned: boolean;
   /** The text check passed the current content. */
   textPassed: boolean;
+  /** The author marked it as giving the solution away (a puzzle's comments only). */
+  isSpoiler: boolean;
 };
 
 /** A comment the viewer may be shown, with the top-level comment of its thread. */
@@ -192,6 +194,7 @@ export function toMobileTopicComment(
     liked: like?.likedByMe ?? false,
     checked: row.textPassed,
     ...(attached ? { attachments: attached } : {}),
+    ...(row.isSpoiler ? { spoiler: true } : {}),
   };
 }
 
@@ -255,6 +258,7 @@ export async function readShownTopicComments(
         checkedAvatarUrl: checkedAvatarUrlOrNull(),
         bannedAt: profiles.bannedAt,
         textPassed: topicPostContentPassedSql(),
+        isSpoiler: topicPosts.isSpoiler,
       })
       .from(topicPosts)
       // A private or deleted profile joins as no profile at all, so its
@@ -296,6 +300,7 @@ export async function readShownTopicComments(
       banned: row.bannedAt !== null,
       // SQL NULL (no verdict yet) is not a pass.
       textPassed: row.textPassed === true,
+      isSpoiler: row.isSpoiler,
     })),
     viewerId,
     blockedIds,
@@ -324,6 +329,36 @@ export async function loadMobileTopicComments(
       toMobileTopicComment(comment, viewerId, likes.get(comment.row.id), attachments)
     ),
   };
+}
+
+/**
+ * How many comments each topic of `topicKeys` shows as its count, replies
+ * included: the live ones whose current text passed the check. A topic with
+ * none is absent from the map.
+ *
+ * Counted once for everyone, as a published game's comment count is: counting
+ * per viewer would apply each viewer's blocks and reports to every topic of a
+ * page. So the number can differ by a few from the comments the viewer is
+ * sent.
+ */
+export async function countMobileTopicComments(
+  topicType: string,
+  topicKeys: readonly string[]
+): Promise<ReadonlyMap<string, number>> {
+  if (topicKeys.length === 0) return new Map();
+  const rows = await db
+    .select({ topicKey: topicPosts.topicKey, comments: count() })
+    .from(topicPosts)
+    .where(
+      and(
+        eq(topicPosts.topicType, topicType),
+        inArray(topicPosts.topicKey, [...topicKeys]),
+        isNull(topicPosts.deletedAt),
+        topicPostContentPassedSql()
+      )
+    )
+    .groupBy(topicPosts.topicKey);
+  return new Map(rows.map((row) => [row.topicKey, row.comments]));
 }
 
 /**

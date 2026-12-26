@@ -163,8 +163,8 @@ export default function PuzzleResult() {
       // Opened from the list (list → puzzle → this modal): pop back to it.
       router.dismissTo("/practice/puzzle");
     } else if (routeNameBelow(below) === "practice/puzzle/[id]") {
-      // Opened from a puzzle reached without the list (home's daily puzzle
-      // card): close onto that puzzle and put the list in its place, so
+      // Opened from a puzzle reached without the list (a puzzle on the
+      // home timeline): close onto that puzzle and put the list in its place, so
       // back from the list does not show the puzzle just solved again.
       // `dismissTo` would instead replace this modal with the list and
       // leave the puzzle underneath it.

@@ -18,14 +18,12 @@ import type { SheetPage } from "./PagedSheet";
  * - `dojo` opens from the "?" in the dojo tab's header.
  */
 export const SCREEN_TOURS = {
-  home: ["goal", "tabs", "account"],
+  home: ["tabs", "account"],
   dojo: ["ladder", "goal", "requirements", "journey"],
 } as const;
 
 export type ScreenTour = keyof typeof SCREEN_TOURS;
 
-/** Home's top card, the next rank to aim for. */
-export const HOME_GOAL_TARGET = "home-goal";
 /** The dojo's belt ladder at the top. */
 export const DOJO_LADDER_TARGET = "dojo-ladder";
 /** The dojo's card for the next rank, with its stages. */
@@ -55,7 +53,7 @@ export const DOJO_JOURNEY_TARGET = "dojo-journey";
  * A page whose id no mounted view has registered simply opens as a plain
  * page with no lift and no hole.
  *
- * Home's `tabs` and `account` pages have no target on purpose: what they
+ * Home's pages, `tabs` and `account`, have no target on purpose: what they
  * point to is the tab bar (the `account` page's mypage is its last tab),
  * and the tab bar cannot be a target. It is the OS's own (`NativeTabs`),
  * not a React Native view, so there is nothing to register and nothing
@@ -79,9 +77,6 @@ export const DOJO_JOURNEY_TARGET = "dojo-journey";
 export const SCREEN_TOUR_TARGETS: {
   [T in ScreenTour]?: Partial<Record<(typeof SCREEN_TOURS)[T][number], string>>;
 } = {
-  home: {
-    goal: HOME_GOAL_TARGET,
-  },
   dojo: {
     ladder: DOJO_LADDER_TARGET,
     goal: DOJO_GOAL_TARGET,
@@ -94,7 +89,7 @@ export const SCREEN_TOUR_TARGETS: {
  * A tour's pages as `PagedSheet` pages. A page listed in
  * `SCREEN_TOUR_TARGETS` carries its target as `spotlight`; the others have
  * no `spotlight` key at all.
- * tour.home.goal, tour.home.tabs, tour.home.account,
+ * tour.home.tabs, tour.home.account,
  * tour.dojo.ladder, tour.dojo.goal, tour.dojo.requirements, tour.dojo.journey
  * (each with .title and .body)
  */

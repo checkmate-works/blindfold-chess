@@ -6,7 +6,6 @@ import { useAuth } from "../../auth/use-auth";
 import { appendUnlisted } from "../../lib/append-unlisted";
 import { subscribeBlockUndone } from "../moderation/block-actions";
 import { subscribeSharedGamesChanged } from "../shared-games/use-shared-games";
-import type { TopicPostsController } from "../topics/TopicPostsList";
 import { fetchFeedPage, type FeedItem } from "./feed-api";
 
 /**
@@ -39,7 +38,7 @@ export type UseFeed = {
   readonly reload: () => Promise<void>;
   /**
    * Puts the new like of the item `itemId` in the rows at once: a rank
-   * update's or an arrival's own, or that of the post a `topicPost` holds.
+   * update's or an arrival's own, or that of the post, game or chunk it holds.
    */
   readonly setLike: (itemId: string, liked: boolean, likeCount: number) => void;
 };
@@ -99,6 +98,15 @@ function withLike(item: FeedItem, liked: boolean, likeCount: number): FeedItem {
   switch (item.kind) {
     case "topicPost":
       return { ...item, post: { ...item.post, liked, likeCount } };
+    case "sharedGame":
+      return { ...item, game: { ...item.game, liked, likeCount } };
+    case "chunk":
+      return { ...item, chunk: { ...item.chunk, liked, likeCount } };
+    case "problem":
+      return {
+        ...item,
+        problem: { ...item.problem, like: { liked, likeCount } },
+      };
     case "rankUpdate":
     case "memberJoined":
       return { ...item, liked, likeCount };
@@ -133,18 +141,9 @@ function withLike(item: FeedItem, liked: boolean, likeCount: number): FeedItem {
  * as the timeline shows those games. A game's page sends both for one Undo;
  * the timeline is then read twice, and only the later reading is drawn.
  *
- * `blocks` is the screen's own list of members just blocked, whose items the
- * rows leave out until the server does. Once a refresh begun after a block
- * has answered, the member is taken off that list: home stays mounted for
- * the whole run, so a member later unblocked from My Page would otherwise
- * stay missing until the app restarts.
- *
  * `enabled` false (no member, or not known yet) asks for nothing.
  */
-export function useFeed(
-  enabled: boolean,
-  blocks: Pick<TopicPostsController, "blockedUserIds" | "onUnblocked">,
-): UseFeed {
+export function useFeed(enabled: boolean): UseFeed {
   const { i18n } = useTranslation();
   const auth = useAuth();
   const locale = i18n.language;
@@ -160,8 +159,8 @@ export function useFeed(
   const state = held.key === key ? held.state : initial();
   if (held.key !== key) setHeld({ key, state });
 
-  const latest = useRef({ key, locale, state, blocks });
-  latest.current = { key, locale, state, blocks };
+  const latest = useRef({ key, locale, state });
+  latest.current = { key, locale, state };
   // Counts the refreshes: only the newest one's answer is drawn, and a "Load
   // more" sent before it began is dropped, as it may hold what a block has
   // taken away since.
@@ -191,7 +190,6 @@ export function useFeed(
   const reload = useCallback(async () => {
     const { key: forKey, locale: forLocale } = latest.current;
     const mine = ++reading.current;
-    const blocked = [...latest.current.blocks.blockedUserIds];
     likesSince.current = new Map();
     const result = await fetchPages(() => {
       const now = latest.current;
@@ -215,7 +213,6 @@ export function useFeed(
       return like ? withLike(item, like.liked, like.likeCount) : item;
     });
     update(forKey, () => ({ ...result, items }));
-    for (const id of blocked) latest.current.blocks.onUnblocked(id);
   }, [update]);
 
   useFocusEffect(

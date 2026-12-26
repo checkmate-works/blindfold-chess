@@ -161,6 +161,9 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `chunk`: what another member did to the player's chunk, to their comment
  *   under one or to their edit request (the `chunk…` kinds). Its own group
  *   for the same reason as `game`.
+ * - `problem`: what another member did to the player's problem or in the
+ *   comments under a problem, theirs or one they commented on (the
+ *   `problem…` kinds). Its own group for the same reason as `game`.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
@@ -168,6 +171,7 @@ export const MOBILE_NOTIFICATION_GROUPS = [
   "game",
   "topic",
   "chunk",
+  "problem",
 ] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
@@ -229,6 +233,13 @@ type MobileNotificationBase = {
  *   (`chunkEditRequest`, its edit requests). Sent only while the chunk is
  *   one the app would show the player; `title` is the chunk's, and no
  *   comment's or request's text is in the notification.
+ * - `problemComment`: the actor commented on the player's problem;
+ *   `problemCommentReply`: the actor replied in the thread of the player's
+ *   comment under a problem; `problemCommentLike`: the actor liked that
+ *   comment; `problemLike`: the actor liked the player's problem. Each opens
+ *   the problem `problemId`. Sent only while the problem, and the comment if
+ *   there is one, are ones the app would show the player; `title` is the
+ *   problem's, and no comment's text is in the notification.
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -290,6 +301,18 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       /** The chunk it opens (`GET /chunks/<slug>`). */
       slug: string;
+      title: string;
+    })
+  | (MobileNotificationBase & {
+      kind:
+        | "problemComment"
+        | "problemCommentReply"
+        | "problemCommentLike"
+        | "problemLike";
+      actor: MobileLeaderboardPlayer;
+      problemType: "puzzle" | "memoryPosition";
+      /** The problem it opens (`GET /puzzles/<id>`, `/position-memory/<id>`). */
+      problemId: string;
       title: string;
     });
 
@@ -607,13 +630,23 @@ export type MobileTopicComment = {
   checked?: boolean;
   /** Absent when the comment has no attachment, and from an older server. */
   attachments?: MobilePostAttachments;
+  /**
+   * The author marked the comment as giving a puzzle's solution away: its
+   * text and attachments are drawn covered until the reader asks for them.
+   * Only ever sent for a puzzle's comments; absent means false.
+   */
+  spoiler?: boolean;
 };
 
 /** One comment under an announcement: a {@link MobileTopicComment}. */
 export type MobileAnnouncementComment = MobileTopicComment;
 
 /** `PATCH` of one topic comment: the author's edit of its text. */
-export type MobileTopicCommentEditRequest = { body: string };
+export type MobileTopicCommentEditRequest = {
+  body: string;
+  /** On a puzzle's comment, the new {@link MobileTopicComment.spoiler}; absent leaves it. */
+  spoiler?: boolean;
+};
 
 /**
  * The comments of one topic (`GET /announcements/[slug]/comments`, and the
@@ -638,6 +671,8 @@ export type MobileTopicCommentRequest = {
    * comment's own id when it is top-level), `commentId` the comment itself.
    */
   replyTo?: { threadId: string; commentId: string };
+  /** On a puzzle's comment, {@link MobileTopicComment.spoiler}; ignored elsewhere. */
+  spoiler?: boolean;
 };
 
 /** The 201 answer to {@link MobileTopicCommentRequest}. */

@@ -1,36 +1,32 @@
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { ComponentProps } from "react";
+import { StyleSheet, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
-import { BoardThumb, ListRow } from "../../components";
-import { COMMENT_SIZES } from "../../components/CommentSkeleton";
-import { MemberAvatar } from "../../components/MemberAvatar";
 import { memberName } from "../../lib/member-name";
-import { formatLocalDate } from "../../lib/format-local-date";
-import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  spacing,
-  touchTarget,
-  useTheme,
-} from "../../theme";
-import { MemberArticleRow } from "../articles/ArticleRow";
-import { ChunkRow } from "../chunks/ChunkRow";
+import { spacing, useTheme } from "../../theme";
+import { playedMoveCount } from "../ai-game/lib/start-params";
+import { chunkStatusLabel } from "../chunks/ChunkRow";
+import { SideMark } from "../game-history/SideMark";
 import { boardTitle } from "../leaderboard/leaderboard-route";
-import { LikePill } from "../likes/LikePill";
-import { MemberLink } from "../members/MemberLink";
-import { SharedGameRow } from "../shared-games/SharedGameRow";
+import { problemPage } from "../problem-detail/problem-page";
+import { sharedGameOpponent } from "../shared-games/SharedGameRow";
 import { TopicPostCard } from "../topics/TopicPostCard";
-import type { TopicPostsController } from "../topics/TopicPostsList";
-import type { FeedItem, LikableFeedItem } from "./feed-api";
+import {
+  isLikable,
+  likeOf,
+  type FeedItem,
+  type LikedFeedItem,
+} from "./feed-item-like";
+import { TimelineActions, TimelineHeart } from "./TimelineActions";
+import { TimelineCard } from "./TimelineCard";
+import { TIMELINE_INDENT, TimelineHead } from "./TimelineHead";
 
-type TopicPostItem = Extract<FeedItem, { kind: "topicPost" }>;
-type EventItem = Exclude<FeedItem, TopicPostItem>;
-type ContentItem = Exclude<EventItem, LikableFeedItem>;
+type PostItem = Extract<FeedItem, { kind: "topicPost" }>;
+type EventItem = Exclude<FeedItem, { kind: "topicPost" }>;
 
 /** What the member did, in the timeline's words. */
 function actionText(t: TFunction, item: EventItem): string {
@@ -54,320 +50,382 @@ function actionText(t: TFunction, item: EventItem): string {
   }
 }
 
-/** The name the row shows, the viewer's own included. */
-function useActorName(item: EventItem): string {
-  const { t } = useTranslation();
-  const { account } = useAuth();
-  if (item.actor) return memberName(item.actor);
-  return account?.username ?? t("leaderboard.you");
+/** Whether only the viewer is sent the item's content yet. */
+function isInReview(item: EventItem): boolean {
+  switch (item.kind) {
+    case "sharedGame":
+      return item.game.self && !item.game.checked;
+    case "chunk":
+      return item.chunk.self && !item.chunk.checked;
+    case "article":
+      return item.article.self && !item.article.checked;
+    default:
+      return false;
+  }
 }
 
 /**
- * The row's head: the avatar and the name, which open the profile, or are
- * only drawn on the viewer's own item. `detail` goes under the name, inside
- * the same button.
+ * What the item is about, as a card that opens it. An arrival has none: it
+ * is about the member, whom the head already opens.
  */
-function ActorLine({ item, detail }: { item: EventItem; detail?: string }) {
+function FeedContent({ item }: { item: EventItem }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const { account } = useAuth();
-  const name = useActorName(item);
-  const avatarUrl = item.self ? account?.avatarUrl : item.actor?.avatarUrl;
-  return (
-    <MemberLink
-      username={item.self ? null : (item.actor?.username ?? null)}
-      name={name}
-      accessibilityLabel={detail === undefined ? name : `${name}, ${detail}`}
-      style={styles.actor}
-      testID={`feed-${item.id}-actor`}
-    >
-      {/* Keyed by the URL so that a new picture gets another try after an
-          earlier one failed to load. */}
-      <MemberAvatar
-        key={avatarUrl ?? ""}
-        url={avatarUrl}
-        size={COMMENT_SIZES.avatar}
-      />
-      <View style={styles.names}>
-        <Text
-          style={[styles.name, { color: colors.foreground }]}
-          numberOfLines={2}
-        >
-          {name}
-        </Text>
-        {detail === undefined ? null : (
-          <Text style={[styles.detail, { color: colors.mutedForeground }]}>
-            {detail}
-          </Text>
-        )}
-      </View>
-    </MemberLink>
-  );
-}
-
-/** The content of an item that has a page of its own, as its lists draw it. */
-function FeedContent({ item }: { item: ContentItem }) {
   const router = useRouter();
   switch (item.kind) {
-    case "sharedGame":
-      return <SharedGameRow game={item.game} showAuthor={false} />;
-    case "chunk":
-      return <ChunkRow chunk={item.chunk} showAuthor={false} />;
-    case "article":
-      return <MemberArticleRow article={item.article} />;
+    case "sharedGame": {
+      const { game } = item;
+      // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
+      const facts = t("sharedGames.list.rowFacts", {
+        result: t(`gameHistory.result.${game.result}`),
+        opponent: sharedGameOpponent(t, game),
+        moves: playedMoveCount({
+          total: game.moveCount,
+          setupPlies: game.setupPlies,
+        }),
+      });
+      // The description is left to the game's page: beside the board it made
+      // the card twice the board's height.
+      const lines = game.openingName ? [facts, game.openingName] : [facts];
+      return (
+        <TimelineCard
+          board={
+            item.finalFen === undefined
+              ? undefined
+              : { fen: item.finalFen, flipped: game.playerColor === "black" }
+          }
+          icon={<SideMark side={game.playerColor} />}
+          title={game.title}
+          lines={lines}
+          accessibilityLabel={[
+            game.title,
+            ...lines,
+            t(`gameHistory.side.${game.playerColor}`),
+          ].join(", ")}
+          onPress={() =>
+            router.push({
+              pathname: "/play/shared/[id]",
+              params: { id: game.id },
+            })
+          }
+          testID={`feed-game-${game.id}`}
+        />
+      );
+    }
+    case "chunk": {
+      const { slug, title, representativeFen, annotations, status } =
+        item.chunk;
+      return (
+        <TimelineCard
+          board={{ fen: representativeFen, annotations }}
+          title={title}
+          lines={[chunkStatusLabel(t, status)]}
+          onPress={() =>
+            router.push({ pathname: "/chunks/[slug]", params: { slug, title } })
+          }
+          testID={`feed-chunk-${slug}`}
+        />
+      );
+    }
+    case "article": {
+      const { slug, title, excerpt } = item.article;
+      return (
+        <TimelineCard
+          title={title}
+          lines={excerpt ? [excerpt] : []}
+          onPress={() =>
+            router.push({
+              pathname: "/articles/[slug]",
+              params: { slug, title },
+            })
+          }
+          testID={`feed-article-${slug}`}
+        />
+      );
+    }
     case "problem": {
       const { id, title, fen } = item.problem;
       return (
-        <ListRow
-          leading={<BoardThumb fen={fen} />}
+        <TimelineCard
+          board={{ fen }}
           title={title}
           onPress={() =>
-            router.push({
-              pathname:
-                item.problemType === "puzzle"
-                  ? "/practice/puzzle/[id]"
-                  : "/practice/position-memory/[id]",
-              params: { id, title },
-            })
+            router.push(
+              problemPage(
+                item.problemType,
+                item.problem.id,
+                item.problem.title,
+              ),
+            )
           }
           testID={`feed-problem-${id}`}
         />
       );
     }
+    case "rankUpdate": {
+      const { module, leaderboardKey, rank, previousRank } = item;
+      const standing =
+        previousRank === null
+          ? t("feed.rank", { rank })
+          : t("feed.rankChange", { previous: previousRank, rank });
+      return (
+        <TimelineCard
+          icon={
+            <Ionicons
+              name="trophy-outline"
+              size={18}
+              color={colors.mutedForeground}
+            />
+          }
+          title={`${boardTitle(t, module, leaderboardKey)} · ${standing}`}
+          onPress={() =>
+            router.push({
+              pathname: "/leaderboard/[module]/[key]",
+              params: { module, key: leaderboardKey },
+            })
+          }
+          testID={`feed-${item.id}-board`}
+        />
+      );
+    }
+    case "memberJoined":
+      return null;
   }
 }
 
 /**
- * The sentence of a rank update or an arrival, which stands where another
- * item has its content: a rank update's opens the board, an arrival's the
- * member's profile. On the viewer's own arrival it opens nothing, as their
- * name does not.
+ * The square or the opening a post is under, as a card that opens it: the
+ * square marked on an empty board, or the position the opening reaches, from
+ * Black's side when Black is the one who chose it. In that position White is
+ * to move, since Black's move completed the opening.
  */
-function EventSentence({
-  item,
-  sentence,
-}: {
-  item: LikableFeedItem;
-  sentence: string;
-}) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
+function PostTopic({ item, label }: { item: PostItem; label: string }) {
   const router = useRouter();
-  const name = useActorName(item);
-  const testID = `feed-${item.id}-sentence`;
-
-  let place: string | null = null;
-  let open: (() => void) | null = null;
-  if (item.kind === "rankUpdate") {
-    const { module, leaderboardKey, rank, previousRank } = item;
-    const standing =
-      previousRank === null
-        ? t("feed.rank", { rank })
-        : t("feed.rankChange", { previous: previousRank, rank });
-    place = `${boardTitle(t, module, leaderboardKey)} · ${standing}`;
-    open = () =>
-      router.push({
-        pathname: "/leaderboard/[module]/[key]",
-        params: { module, key: leaderboardKey },
-      });
-  } else if (!item.self && item.actor) {
-    const { username } = item.actor;
-    open = () =>
-      router.push({ pathname: "/members/[username]", params: { username } });
-  }
-
-  const label = [name, sentence, place].filter(Boolean).join(", ");
-  const texts = (
-    <>
-      <Text style={[styles.detail, { color: colors.mutedForeground }]}>
-        {sentence}
-      </Text>
-      {place === null ? null : (
-        <Text style={[styles.place, { color: colors.foreground }]}>
-          {place}
-        </Text>
-      )}
-    </>
-  );
-  if (open === null) {
+  const { id, topicKind, topicKey } = item.post;
+  const { openingFen } = item;
+  const testID = `topic-post-${id}-topic`;
+  if (topicKind === "squares") {
     return (
-      <View
-        style={styles.sentence}
-        accessible
-        accessibilityLabel={label}
+      <TimelineCard
+        board={{ square: topicKey }}
+        title={label}
+        onPress={() =>
+          router.push({
+            pathname: "/topics/squares/[square]",
+            params: { square: topicKey },
+          })
+        }
         testID={testID}
-      >
-        {texts}
-      </View>
+      />
     );
   }
   return (
-    <Pressable
-      onPress={open}
-      accessibilityRole="button"
-      accessibilityLabel={label}
+    <TimelineCard
+      board={
+        openingFen === undefined
+          ? undefined
+          : { fen: openingFen, flipped: openingFen.split(" ")[1] === "w" }
+      }
+      title={label}
+      onPress={() =>
+        router.push({
+          pathname: "/topics/openings/[slug]",
+          params: { slug: topicKey, name: label },
+        })
+      }
       testID={testID}
-      style={({ pressed }) => [
-        styles.sentence,
-        pressed && { backgroundColor: colors.muted },
-      ]}
-    >
-      {texts}
-    </Pressable>
+    />
   );
+}
+
+type Comments = ComponentProps<typeof TimelineActions>["comments"];
+
+/** The comments of what the item shows, or nothing when the server sent no count. */
+function useComments(item: EventItem): Comments {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const comments = (
+    count: number | undefined,
+    onPress: () => void,
+  ): Comments =>
+    count === undefined
+      ? undefined
+      : {
+          count,
+          accessibilityLabel: t("sharedGames.list.comments", { count }),
+          onPress,
+          testID: `feed-${item.id}-comments`,
+        };
+  switch (item.kind) {
+    case "sharedGame":
+      return comments(item.game.commentCount, () =>
+        router.push({
+          pathname: "/play/shared/[id]",
+          params: { id: item.game.id },
+        }),
+      );
+    case "chunk": {
+      const { slug, title } = item.chunk;
+      return comments(item.commentCount, () =>
+        router.push({ pathname: "/chunks/[slug]", params: { slug, title } }),
+      );
+    }
+    case "problem":
+      return comments(item.problem.commentCount, () =>
+        router.push(
+          problemPage(item.problemType, item.problem.id, item.problem.title),
+        ),
+      );
+    default:
+      return undefined;
+  }
 }
 
 type Props = {
   item: FeedItem;
-  /** Opens a post's "⋯": Report and Block, or the viewer's Edit and Delete. */
-  controller: Pick<TopicPostsController, "openActions" | "compose">;
-  /** The heart of a topic post, a rank update or an arrival was pressed. */
-  onLike: (item: TopicPostItem | LikableFeedItem) => void;
+  /** The heart of an item was pressed. */
+  onLike: (item: LikedFeedItem) => void;
 };
 
 /**
- * One item of the home timeline: who, what they did and when, and under it
- * what it is about.
+ * One item of the home timeline: who, when and what they did, the content
+ * under it, and the heart.
  *
  * @description
- * The content is drawn by the row its own list uses (a game, a chunk, an
- * article, a problem), without its author, who is in the head. The web's
- * feed cards are not copied: in the app the same game should look the same
- * on home as on the play tab. A post under a square or an opening is the one
- * kind drawn without the head, since `TopicPostCard` has its own.
+ * The shape is a social timeline's (X, Bluesky): avatars alone in the left
+ * column, everything else in one column beside them, no panel around the
+ * items. The content is a bordered card, as those apps draw a link, because
+ * most items here are something a member made elsewhere in the app and not a
+ * text written for the timeline. It is not the row its own list uses: a
+ * list's rows are compared with each other, while an item here is met alone
+ * and needs its board large enough to be recognised.
  *
- * A rank update and an arrival have no content, only a sentence and a heart
- * beside the name. They are by far the most frequent items, so they stay
- * small: as cards the size of a post they would bury what members wrote.
- * They are liked here because they have no page of their own to be liked on;
- * every other kind is liked on its page.
+ * A post under a square or an opening is a text, which `TopicPostCard` draws
+ * in this same shape; its card is the square or the opening.
  *
- * Report and Block are one tap away from every item, where the app has them
- * for the same content elsewhere: a topic post has its own "⋯", which names
- * the post; a game, a chunk and an article have it on the page the row
- * opens; and the name opens the member's profile, which has it for the
- * member. A "⋯" on every row would only repeat those.
+ * A rank update and an arrival are by far the most frequent items, so they
+ * stay small: the heart is in the head's line instead of a line of its own.
+ * At the size of a post they would bury what members wrote.
+ *
+ * An article has no heart: the timeline is not sent its likes. It is liked on
+ * its page.
+ *
+ * No item has a "⋯". Report and Block are one tap away, where the app has them
+ * for the same content elsewhere: a post, a game, a chunk and an article have
+ * theirs on the page the item opens, where the report names it, and the head
+ * opens the member's profile, which has it for the member. The app stores ask
+ * for a way to report and to block, not for one on every line.
  *
  * What can be pressed is a button of its own, never one inside another, so a
- * screen reader reaches each: the name (which reads what was done along with
- * it, where that opens nothing itself), the content or the sentence, and the
- * heart. The whole item is one element, so that `ListSection` draws its
- * separators between items and not between a head and its content.
+ * screen reader reaches each: the head, the card, the heart, the comments.
  */
-export function FeedRow({ item, controller, onLike }: Props) {
-  const { t, i18n } = useTranslation();
+export function FeedRow({ item, onLike }: Props) {
+  const { t } = useTranslation();
   const router = useRouter();
+  const { account } = useAuth();
+
+  const name = item.actor
+    ? memberName(item.actor)
+    : (account?.username ?? t("leaderboard.you"));
 
   if (item.kind === "topicPost") {
     const { post } = item;
     return (
-      <TopicPostCard
-        post={post}
-        showTopic
-        showAuthor
-        onOpen={() =>
-          router.push({
-            pathname: "/topics/posts/[postId]",
-            params: {
-              postId: post.id,
-              kind: post.topicKind,
-              key: post.topicKey,
-            },
-          })
-        }
-        onActions={controller.openActions}
-        onOwn={(own) => controller.compose({ kind: "own", post: own })}
-        onLike={() => onLike(item)}
-      />
+      <View style={styles.row}>
+        <TopicPostCard
+          post={post}
+          timeline={{
+            name,
+            topic: (label) => <PostTopic item={item} label={label} />,
+          }}
+          onOpen={() =>
+            router.push({
+              pathname: "/topics/posts/[postId]",
+              params: {
+                postId: post.id,
+                kind: post.topicKind,
+                key: post.topicKey,
+              },
+            })
+          }
+          onLike={() => onLike(item)}
+        />
+      </View>
     );
   }
 
-  const sentence = `${actionText(t, item)} · ${formatLocalDate(
-    item.createdAt,
-    i18n.language,
-  )}`;
-  let head: ReactNode;
-  let body: ReactNode;
-  if (item.kind === "rankUpdate" || item.kind === "memberJoined") {
-    head = (
-      <>
-        <ActorLine item={item} />
-        <LikePill
-          liked={item.liked}
-          likeCount={item.likeCount}
-          onPress={() => onLike(item)}
-          testID={`feed-${item.id}-like`}
-          style={styles.like}
-          countStyle={styles.likeCount}
-        />
-      </>
-    );
-    body = <EventSentence item={item} sentence={sentence} />;
-  } else {
-    head = <ActorLine item={item} detail={sentence} />;
-    body = <FeedContent item={item} />;
-  }
+  return <EventRow item={item} name={name} onLike={onLike} />;
+}
+
+/** Every item but a post: what the member did, and the card of what it is about. */
+function EventRow({
+  item,
+  name,
+  onLike,
+}: {
+  item: EventItem;
+  name: string;
+  onLike: Props["onLike"];
+}) {
+  const { t } = useTranslation();
+  const { account } = useAuth();
+  const comments = useComments(item);
+  const isEvent = item.kind === "rankUpdate" || item.kind === "memberJoined";
+  const heart = isLikable(item)
+    ? {
+        ...likeOf(item),
+        onPress: () => onLike(item),
+        testID: `feed-${item.id}-like`,
+      }
+    : null;
+  const actions =
+    heart && !isEvent ? (
+      <TimelineActions heart={heart} comments={comments} />
+    ) : null;
   return (
-    <View testID={`feed-${item.id}`}>
-      <View style={styles.head}>{head}</View>
-      {body}
+    <View style={styles.row} testID={`feed-${item.id}`}>
+      <View style={styles.head}>
+        <TimelineHead
+          username={item.self ? null : (item.actor?.username ?? null)}
+          name={name}
+          avatarUrl={item.self ? account?.avatarUrl : item.actor?.avatarUrl}
+          createdAt={item.createdAt}
+          detail={
+            isInReview(item)
+              ? `${actionText(t, item)} · ${t("topicComments.inReview")}`
+              : actionText(t, item)
+          }
+          testID={`feed-${item.id}-actor`}
+        />
+        {heart && isEvent ? <TimelineHeart {...heart} /> : null}
+      </View>
+      {item.kind === "memberJoined" ? null : (
+        <View style={[styles.body, actions === null && styles.bodyLast]}>
+          <FeedContent item={item} />
+          {actions}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The side padding of `ListRow` and `SharedGameRow`, so the head starts
-  // where the content under it does.
+  row: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
   head: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
   },
-  actor: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-    borderRadius: borderRadius.md,
-  },
-  names: {
-    flex: 1,
-  },
-  name: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.semibold,
-    lineHeight: COMMENT_SIZES.nameLine,
-  },
-  detail: {
-    fontSize: fontSize.sm,
-    lineHeight: COMMENT_SIZES.dateLine,
-  },
-  sentence: {
-    minHeight: touchTarget.actionSize,
-    paddingHorizontal: spacing.md,
+  body: {
+    paddingLeft: TIMELINE_INDENT,
     paddingTop: spacing.xs,
+  },
+  // The room the line of buttons would leave under the card.
+  bodyLast: {
     paddingBottom: spacing.sm,
-  },
-  place: {
-    fontSize: fontSize.md,
-    lineHeight: COMMENT_SIZES.nameLine,
-    fontWeight: fontWeight.medium,
-  },
-  like: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
-    minHeight: touchTarget.actionSize,
-    minWidth: touchTarget.actionSize,
-    paddingHorizontal: spacing.sm,
-    borderRadius: borderRadius.full,
-  },
-  likeCount: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    fontVariant: ["tabular-nums"],
   },
 });

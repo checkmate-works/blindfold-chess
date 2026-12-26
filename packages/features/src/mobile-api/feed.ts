@@ -6,8 +6,10 @@
  *
  * An item carries what every kind has in common (who, when, whether it is the
  * viewer's own) and, per kind, the summary that kind's own list already
- * sends. No content type is defined here, so the app reads an item with the
- * checks and the row components it has for those lists.
+ * sends, so the app reads an item with the checks it has for those lists. The
+ * `MobileFeed…` types add to a summary only what the timeline draws and that
+ * list does not. Every such field is optional: a server older than the field
+ * leaves it out, and the app then draws the item without it.
  *
  * `actor` is sent on the viewer's own items too. Other routes send `null` for
  * the author there, because a row that says "You" needs no name; an item of
@@ -32,25 +34,46 @@ import type {
   MobileTopicPost,
 } from "./index";
 
+/** A post, with what draws the board of an opening it is under. */
+export type MobileFeedTopicPost = MobileTopicPost & {
+  /** The position the opening reaches; absent for a post under a square. */
+  openingFen?: string;
+};
+
+/** A published game, with the position it ended in. */
+export type MobileFeedSharedGame = MobileSharedGameSummary & {
+  /** Absent when the stored moves cannot be replayed to the end. */
+  finalFen?: string;
+};
+
+export type MobileFeedChunk = MobileChunkSummary & { commentCount?: number };
+
+/** A problem, with its like and how many comments its page has. */
+export type MobileFeedProblem = MobileTitledPositionSummary &
+  Partial<MobileLikeState> & { commentCount?: number };
+
 export type MobileFeedItem = {
-  /** The feed row's id: what a like on a rank update or an arrival names. */
+  /**
+   * The feed row's id: what a like on a problem, a rank update or an arrival
+   * names.
+   */
   id: string;
   createdAt: string;
   /** Null only on the viewer's own item, when their profile is private. */
   actor: MobileLeaderboardPlayer | null;
   self: boolean;
 } & (
-  | { kind: "topicPost"; post: MobileTopicPost }
-  | { kind: "sharedGame"; game: MobileSharedGameSummary }
+  | { kind: "topicPost"; post: MobileFeedTopicPost }
+  | { kind: "sharedGame"; game: MobileFeedSharedGame }
   | {
       kind: "chunk";
       event: "created" | "published";
-      chunk: MobileChunkSummary;
+      chunk: MobileFeedChunk;
     }
   | {
       kind: "problem";
       problemType: "puzzle" | "memoryPosition";
-      problem: MobileTitledPositionSummary;
+      problem: MobileFeedProblem;
     }
   | { kind: "article"; article: MobileMemberArticleSummary }
   | ({

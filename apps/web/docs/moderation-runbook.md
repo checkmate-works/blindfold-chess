@@ -405,8 +405,8 @@ through reports.
 
 The app shows other members in ten places only: the leaderboards (each
 challenge board, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
-position-memory problem, the comments under an announcement, the posts
-under a square or an opening with the replies to them, the player's
+position-memory problem with the comments under it, the comments under an
+announcement, the posts under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's
 profile, which each of the other nine opens when its member is tapped, the
 chunks with their comments and the edit requests for the viewer's own chunk, a
@@ -455,7 +455,11 @@ does not say whom the member follows or who follows them, so the button adds
 no kind of content either. The timeline adds none: a post, a published game, a
 chunk or an article is on it as on that kind's own list, under the same
 conditions, and a problem only when an operator featured it or it is the
-viewer's own, so another member's problem that is not featured is not there. A
+viewer's own, so another member's problem that is not featured is not there.
+What it adds to those lists is nothing a member wrote: the position a game
+ended in, the operator's position of an opening, and how many comments a chunk
+and a problem have (those whose text passed the check). The comments under a
+featured problem, or the viewer's own, are sent as an announcement's are. A
 leaderboard rank update and an arrival ("joined") show the three kinds of the
 leaderboards alone, beside the board and the rank or nothing more. Everything
 else the app shows is the member's own or curated by the operator (the featured problems
@@ -471,7 +475,7 @@ is filtered, and reports alone do not count as filtering.
 | Username                                                       | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                                                                                                                                    | Ban                                                           |
 | Display name                                                   | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                                                                                                                         | Reset profile                                                 |
 | Avatar                                                         | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                                                                                                                              | Reset profile                                                 |
-| Announcement comment text                                      | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                                                                                                                           | Remove content                                                |
+| Announcement or problem comment text                           | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                                                                                                                           | Remove content                                                |
 | Published game title and description                           | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check")                                                                                                          | Remove content (takes the game down)                          |
 | Game comment text                                              | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                                                                                                                           | Remove content                                                |
 | Bio                                                            | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                                                                                                                            | Reset profile                                                 |
@@ -480,7 +484,7 @@ is filtered, and reports alone do not count as filtering.
 | Chunk title and description                                    | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
 | Chunk edit request text                                        | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | A request cannot be reported or removed: ban its author       |
 | Member article title, excerpt and body                         | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
-| Topic post text, under a square or an opening, and its replies | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A post under any other kind of topic has no route and no screen                                                                                                 | Remove content                                                |
+| Topic post text, under a square or an opening, and its replies | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A comment under a problem or a chunk is the same kind of row, under the same rules                                                                              | Remove content                                                |
 | Topic post attachments: a position and a game's moves          | The server sends only what it validated itself: a FEN it parsed as a legal position, and a game's starting position and main line, which it replayed (`src/lib/mobile-api/post-attachments.ts`). No text of the member's is in either. Everything else of an attachment is not sent                                                                                                                                                                                                                                  | Remove content (takes the post down, its attachments with it) |
 
 - **Where members report and block:** beside the name on a member's profile,
@@ -488,20 +492,21 @@ is filtered, and reports alone do not count as filtering.
   Block (`/api/mobile/v1/blocks`). On a comment under an announcement or on a
   published game, ⋯ opens the same sheet: Report names the comment (target
   type `topic_post` or `game_comment`), Block names its author. A post under
-  a square or an opening, in every list that shows it and on its own page,
+  a square or an opening, in every list of posts and on its own page,
   and each reply to it, has the same ⋯: Report names the post or the reply
   (target type `topic_post`), Block its author. So does the ⋯
   on the author line of a published game's page, where Report names the game
   (target type `game`), and the ⋯ on the author line of a member's article,
   where Report names the article (target type `article`), and the ⋯ on the
   author line of a chunk's page, where Report names the chunk (target type
-  `chunk`); a comment under a chunk has the ⋯ of an announcement's. On an
+  `chunk`); a comment under a chunk or a problem has the ⋯ of an
+  announcement's. On an
   edit request, the ⋯ beside its sender reports the member (target type
   `user`), since a request is not a report target, and the chunk's author
-  stops being sent that member's requests while the report is open. On the
-  home screen's timeline, a post under a square or an opening has its ⋯ on
-  the row; every other row has none, and is reported and blocked from the page
-  of what it shows, or from the profile its member's name opens. A leaderboard row, a featured problem's author, a row
+  stops being sent that member's requests while the report is open. No row of
+  the home screen's timeline has a ⋯, a post under a square or an opening
+  included: each is reported and blocked from the page of what it shows, or
+  from the profile its member's name opens. A leaderboard row, a featured problem's author, a row
   of a list of published games and a notification have no ⋯: they show the
   member (a game's row, its title and description too), and tapping the name
   opens the profile, or the game's row its page. The blocked members are
@@ -539,8 +544,8 @@ is filtered, and reports alone do not count as filtering.
   rank update it earned. The viewer's own items are there as on each list:
   their post, chunk and article at once, marked "In review", their published
   game once the check has passed it. A member who turns off appearing on the
-  leaderboards keeps the rank updates already posted, as on the web. A rank
-  update and an arrival can be liked from the timeline
+  leaderboards keeps the rank updates already posted, as on the web. A problem,
+  a rank update and an arrival can be liked from the timeline
   (`POST` / `DELETE /api/mobile/v1/feed/[id]/like`), and only while it would
   show them.
 - **Who sees a featured problem's author in the app:** the same members
@@ -579,6 +584,14 @@ is filtered, and reports alone do not count as filtering.
   through the blocked-word list again and, since the verdict is bound to the
   text, is unchecked until the next run of the cron; a comment that is not
   the member's own, or not one of this announcement, answers as not found.
+- **Who sees and writes comments under a problem in the app:** the same
+  members, under the same rules (`/api/mobile/v1/puzzles/[id]/comments`,
+  `.../position-memory/[id]/comments` and the routes under them), and only
+  where the app shows the problem: a featured one, or the member's own. A
+  puzzle's comment that its author marked as containing the solution is drawn
+  covered until it is tapped, attachments included; the author sets the mark
+  in the app too. The mark is no moderation: a solution posted without it is
+  not a reason to remove a comment by itself.
 - **Who sees and writes chunks in the app:** only a signed-in member with a
   username (`/api/mobile/v1/chunks` and the routes under it; a signed-out
   player gets the sign-up offer and no chunk). The lists, a chunk's page,
@@ -619,9 +632,9 @@ is filtered, and reports alone do not count as filtering.
   an embed. For those the app is told only that the comment has an
   attachment it cannot show. The app posts no attachment.
 - **The comment routes are built for any topic**
-  (`src/lib/mobile-api/topic-comment-routes.ts`): an announcement's comments
-  and the replies under a post of a square or an opening are their two
-  users, and the conditions above are theirs, not the announcement's. A
+  (`src/lib/mobile-api/topic-comment-routes.ts`): the comments under an
+  announcement, a chunk and a problem, and the replies under a post of a
+  square or an opening, are their users, and the conditions above are theirs, not the announcement's. A
   topic gets its routes only once its row is in the table above and the app
   has a screen for it.
 - **Who sees the posts under squares and openings in the app:** the same
@@ -708,7 +721,7 @@ is filtered, and reports alone do not count as filtering.
   for a screen with two tabs that asks for each on its own: the operators'
   announcements (`GET /api/mobile/v1/notifications?kinds=announcement`,
   which only mark what is unread in the public list of announcements) and
-  what is addressed to the player (`?kinds=member,game,topic,chunk`), the
+  what is addressed to the player (`?kinds=member,game,topic,chunk,problem`), the
   only one that shows other members. Signed-out players have the bell too,
   but it opens the public announcements alone: no other member appears
   there, and the app does not call this endpoint. Of
@@ -719,8 +732,12 @@ is filtered, and reports alone do not count as filtering.
   announcement), and, in the `game` group, a comment on their published
   game, a reply to or a like on their comment on a published game, and a
   like on their published game (each opens the game, at the comment's
-  move). A notification is not sent, nor counted in the bell's dot,
-  when its member cannot be named (a private or deleted profile, no
+  move), and, in the `problem` group, a like or a comment on their problem
+  and a reply to or a like on their comment under one (each opens the
+  problem, and is sent only while the problem, and the comment if there is
+  one, are ones the app shows the player, so a comment's not before the text
+  check has passed it). A notification is not sent, nor counted in the bell's
+  dot, when its member cannot be named (a private or deleted profile, no
   username, suspended) or is in a block relationship with the viewer. A
   `game` notification is also not sent while the game, or the comment or
   its parent, is one the app would not show the player (the rules above;

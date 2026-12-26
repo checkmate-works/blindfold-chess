@@ -362,3 +362,41 @@ describe("commentErrorKey", () => {
     );
   });
 });
+
+describe("the spoiler mark", () => {
+  const PUZZLE = { path: "/puzzles/z1/comments", hasSpoilers: true };
+
+  it("is read when the server sends it, and absent otherwise", async () => {
+    api.mockResolvedValue(
+      json({ comments: [{ ...COMMENT, spoiler: true }, OWN] }),
+    );
+    const comments = await fetchTopicComments(PUZZLE);
+    expect(comments).toEqual([
+      { ...COMMENT, ...READ, spoiler: true },
+      { ...OWN, ...READ },
+    ]);
+  });
+
+  it("is sent with a new comment and an edit, off as well as on", async () => {
+    api.mockImplementation(async () => json({ id: "c9" }, 201));
+    await postTopicComment(PUZZLE, "Qh7#", undefined, true);
+    await editTopicComment(PUZZLE, "c9", "nice", false);
+    expect(api.mock.calls.map(([, init]) => init)).toEqual([
+      expect.objectContaining({ body: { body: "Qh7#", spoiler: true } }),
+      expect.objectContaining({ body: { body: "nice", spoiler: false } }),
+    ]);
+  });
+
+  it("is not sent under a topic without such comments", async () => {
+    api.mockImplementation(async () => json({ id: "c9" }, 201));
+    await postTopicComment(
+      { path: "/chunks/a/comments" },
+      "hi",
+      undefined,
+      true,
+    );
+    expect(api.mock.calls[0]?.[1]).toEqual(
+      expect.objectContaining({ body: { body: "hi" } }),
+    );
+  });
+});

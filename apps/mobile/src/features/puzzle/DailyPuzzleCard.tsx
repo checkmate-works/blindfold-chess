@@ -27,14 +27,18 @@ import { usePuzzleList } from "./use-puzzle-list";
 const BOARD_SIZE = 128;
 
 /**
- * The home tab's "Daily Puzzle" — the web dashboard's card of the same name:
+ * On no screen for now: it was taken off home when the timeline became all of
+ * a member's home, and is kept for the place it is to get next. The puzzle
+ * list draws the same card from its own read (`DailyPuzzleContent`).
+ *
+ * The "Daily Puzzle" — the web dashboard's card of the same name:
  * the day's board on the left, the caption, the puzzle's title and side to
  * move, and a button into the puzzle's page (`practice/puzzle/[id]`, the
  * same page the puzzle list opens).
  *
  * The puzzle is the one `GET /puzzles` names as `daily`, so the app and the
- * web show the same puzzle on the same day. It is read again whenever the
- * home tab comes into focus, since the server's pick changes at the UTC
+ * web show the same puzzle on the same day. It is read again whenever its
+ * tab comes into focus, since the server's pick changes at the UTC
  * date's turn and the tab can stay mounted across it.
  *
  * The last good answer is kept on the device (`usePuzzleList`), so the card
@@ -45,7 +49,7 @@ const BOARD_SIZE = 128;
  * Renders nothing when the request fails with nothing kept, or when the
  * server has no daily puzzle (an empty pool) — the web's card also simply
  * vanishes then. A card that says "could not load" would only stand between
- * the player and the rest of home; the puzzle list in the practice tab is
+ * the player and the rest of the tab; the puzzle list in the practice tab is
  * where a failed load is reported.
  */
 export function DailyPuzzleCard() {

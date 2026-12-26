@@ -63,28 +63,16 @@ export function InReviewBadge({ testID }: { testID?: string }) {
  * for a published game's row. The board is the position alone: the arrows
  * and circles are drawn on the page, where the board is large enough to
  * read them.
- *
- * `showAuthor` is `false` where the author is already named above the row
- * (an item of the home timeline): the line under the title is then the
- * status alone.
  */
-export function ChunkRow({
-  chunk,
-  showAuthor = true,
-}: {
-  chunk: ChunkSummary;
-  showAuthor?: boolean;
-}) {
+export function ChunkRow({ chunk }: { chunk: ChunkSummary }) {
   const { t } = useTranslation();
   const router = useRouter();
   const inReview = chunk.self && !chunk.checked;
   const status = chunkStatusLabel(t, chunk.status);
-  const subtitle = showAuthor
-    ? t("chunks.list.rowDetail", {
-        status,
-        author: chunkAuthorName(t, chunk),
-      })
-    : status;
+  const subtitle = t("chunks.list.rowDetail", {
+    status,
+    author: chunkAuthorName(t, chunk),
+  });
   return (
     <ListRow
       leading={<BoardThumb fen={chunk.representativeFen} />}
