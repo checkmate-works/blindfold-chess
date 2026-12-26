@@ -114,7 +114,7 @@ describe('GameMoveContributions', () => {
   it('offers two separate CTAs — one wrapping the comment form, one the chunk picker', () => {
     renderPanel();
     const commentCta = screen.getByTestId('cta-comments.joinConversation');
-    const chunkCta = screen.getByTestId('cta-chunks.suggest');
+    const chunkCta = screen.getByTestId('cta-suggest');
     expect(within(commentCta).getByTestId('comment-form')).toBeInTheDocument();
     expect(within(chunkCta).getByTestId('chunk-picker')).toBeInTheDocument();
   });

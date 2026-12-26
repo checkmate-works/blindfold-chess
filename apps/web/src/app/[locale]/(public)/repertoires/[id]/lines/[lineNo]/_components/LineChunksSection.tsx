@@ -1,19 +1,13 @@
 'use client';
 
-import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { FaBrain } from 'react-icons/fa';
 
-import { groupChunkLinksBySuggester } from '@/lib/chunks/group-chunk-links';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { RepertoireChunkItem } from '@/lib/db/repertoire-chunks';
 
-import { JoinConversationToggle } from '@/app/[locale]/(public)/topics/_components/JoinConversationToggle';
 import { SectionTitle } from '@/app/[locale]/_components';
-import { ChunkLinkCard } from '@/app/[locale]/_components/chunk-links/ChunkLinkCard';
-import { ChunkPicker } from '@/app/[locale]/_components/chunk-links/ChunkPicker';
-import { StagedChunkCard } from '@/app/[locale]/_components/chunk-links/StagedChunkCard';
-import { buildChunkLinkCardLabels } from '@/app/[locale]/_components/chunk-links/chunk-link-card-labels';
+import { ChunkLinkList } from '@/app/[locale]/_components/chunk-links/ChunkLinkList';
+import { ChunkSuggestToggle } from '@/app/[locale]/_components/chunk-links/ChunkSuggestToggle';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import type { LineChunksUser } from '../_hooks/use-repertoire-chunk-links';
@@ -55,7 +49,6 @@ export function LineChunksSection({
   locale,
 }: Props) {
   const t = useTranslations('Repertoires.chunks');
-  const tCommon = useTranslations('Common');
   const links = useRepertoireChunkLinks({
     repertoireId,
     lineNo,
@@ -69,75 +62,22 @@ export function LineChunksSection({
     <section className="space-y-4">
       <SectionTitle>{t('title')}</SectionTitle>
 
-      <JoinConversationToggle
+      <ChunkSuggestToggle
         count={links.items.length}
-        joinLabel={t('suggest')}
-        icon={<FaBrain aria-hidden="true" className="text-muted-foreground" />}
-      >
-        <div className="space-y-3">
-          <ChunkPicker
-            availableChunks={availableChunks}
-            linkedChunkIds={links.excludedChunkIds}
-            disabled={links.submitting}
-            onSelect={links.stage}
-            labels={{
-              placeholder: t('placeholder'),
-              noResults: t('noResults'),
-              moreItemsHint: (count: number) => t('moreItemsHint', { count }),
-              draft: t('draftBadge'),
-            }}
-          />
-
-          {links.staged.length > 0 && (
-            <>
-              <ul className="space-y-2">
-                {links.staged.map((c) => (
-                  <StagedChunkCard
-                    key={c.id}
-                    slug={c.slug}
-                    title={c.label}
-                    description={c.description}
-                    representativeFen={c.representativeFen}
-                    badge={c.status === 'draft' ? t('draftBadge') : t('badge')}
-                    locale={locale}
-                    onRemove={() => links.unstage(c.id)}
-                    removeLabel={t('remove', { title: c.label })}
-                  />
-                ))}
-              </ul>
-              {links.error && <p className="text-sm text-destructive">{links.error}</p>}
-              <Button
-                variant="primary"
-                fullWidth
-                onClick={links.handleSubmit}
-                disabled={links.submitting}
-                loading={links.submitting}
-              >
-                {links.submitting ? t('submitting') : t('submit', { count: links.staged.length })}
-              </Button>
-            </>
-          )}
-          {links.staged.length === 0 && links.error && (
-            <p className="text-sm text-destructive">{links.error}</p>
-          )}
-        </div>
-      </JoinConversationToggle>
+        availableChunks={availableChunks}
+        staging={links}
+        t={t}
+        locale={locale}
+      />
 
       {links.items.length > 0 ? (
-        <ul className="space-y-6">
-          {groupChunkLinksBySuggester(links.items).map((group) => (
-            <ChunkLinkCard
-              key={group[0].id}
-              items={group}
-              badge={t('badge')}
-              draftBadge={t('draftBadge')}
-              locale={locale}
-              canRemove={links.canRemove}
-              onRemove={(item) => links.handleRemoveSaved(item.id)}
-              labels={buildChunkLinkCardLabels(t, tCommon)}
-            />
-          ))}
-        </ul>
+        <ChunkLinkList
+          items={links.items}
+          canRemove={links.canRemove}
+          onRemove={links.handleRemoveSaved}
+          t={t}
+          locale={locale}
+        />
       ) : (
         <p className="text-muted-foreground">{t('empty')}</p>
       )}
