@@ -1,8 +1,7 @@
 import { validateMoveSequence } from '@blindfold-chess/features/chess-core';
 import { plyFromMoveNumber } from '@blindfold-chess/features/chess-core/move-numbering';
-
-import type { CandidateToken, LabelContext } from '@/lib/move-references/tokenizer';
-import { collectCandidates } from '@/lib/move-references/tokenizer';
+import type { CandidateToken, LabelContext } from '@blindfold-chess/features/move-references';
+import { collectCandidates } from '@blindfold-chess/features/move-references';
 
 import { parseFenMeta } from '@/app/[locale]/(public)/games/play/_lib/fen-utils';
 
@@ -11,7 +10,7 @@ import { parseFenMeta } from '@/app/[locale]/(public)/games/play/_lib/fen-utils'
  * (e.g. "Bxa7 b6" or "1. e4 e5") that were verified legal from a single base
  * position and can be replayed from it.
  *
- * Unlike the game-comment references (`comment-move-references.ts`), a move
+ * Unlike the game-comment references (`parseCommentMoveReferences`), a move
  * number here does not LOCATE anything: a chunk comment is written against ONE
  * position (the chunk's representative FEN), so every run branches from that
  * FEN. A "N." / "N..." anchor is still accepted as a run opener — commenters

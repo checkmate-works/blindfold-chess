@@ -39,6 +39,7 @@ const PURE_BARRELS = [
   "dojo-journey/index.ts",
   "challenge-attempt/index.ts",
   "challenge-records/index.ts",
+  "move-references/index.ts",
   "openings/index.ts",
   "puzzle/index.ts",
   "recall/index.ts",

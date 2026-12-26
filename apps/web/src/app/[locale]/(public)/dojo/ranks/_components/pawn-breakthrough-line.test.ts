@@ -1,7 +1,6 @@
 import { BREAKTHROUGH_LINE, PAWN_BREAKTHROUGH_FEN } from '@blindfold-chess/features/dojo-guides';
+import { parseCommentMoveReferences } from '@blindfold-chess/features/move-references';
 import { describe, expect, it } from 'vitest';
-
-import { parseCommentMoveReferences } from '@/app/[locale]/(public)/games/shared/[id]/_lib/comment-move-references';
 
 /**
  * `parseCommentMoveReferences` silently truncates a run at its first illegal

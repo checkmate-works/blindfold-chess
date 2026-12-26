@@ -1,8 +1,7 @@
-import { replayMoves, validateMoveSequence } from '@blindfold-chess/features/chess-core';
-import { plyFromMoveNumber } from '@blindfold-chess/features/chess-core/move-numbering';
-import { parseFenMeta } from '@blindfold-chess/features/game-play';
-
-import { collectCandidates } from '@/lib/move-references/tokenizer';
+import { replayMoves, validateMoveSequence } from "../chess-core";
+import { plyFromMoveNumber } from "../chess-core/move-numbering";
+import { parseFenMeta } from "../game-play/fen-utils";
+import { collectCandidates } from "./tokenizer";
 
 /**
  * A slice of comment text: either plain text or a run of PGN-style move
@@ -10,8 +9,20 @@ import { collectCandidates } from '@/lib/move-references/tokenizer';
  * game's actual moves and can be replayed from `basePly`.
  */
 export type CommentTextSegment =
-  | { type: 'text'; value: string }
-  | { type: 'moveRef'; raw: string; basePly: number; sans: string[]; baseFen: string };
+  { type: "text"; value: string } | CommentMoveReference;
+
+/** A verified run of moves in a comment, and the position it branches from. */
+export type CommentMoveReference = {
+  type: "moveRef";
+  /** The run exactly as the comment writes it, line breaks included. */
+  raw: string;
+  /** 0-based ply `sans[0]` would occupy in the game's own move list. */
+  basePly: number;
+  /** The run's moves, legal one after another from `baseFen`; never empty. */
+  sans: string[];
+  /** The game's position before `sans[0]`, with its own move counter. */
+  baseFen: string;
+};
 
 /**
  * A run-opening "N." / "N..." label. The lookbehind confines matches to word
@@ -24,7 +35,7 @@ export type CommentTextSegment =
  * on zero-padded numbers ("08." would count 2 dots and read as a black move).
  *
  * The SAN shape test, the trailing-glyph tolerance and the interleaved-label
- * agreement check all live in `@/lib/move-references/tokenizer`, shared with
+ * agreement check all live in `tokenizer.ts`, shared with
  * the single-position parser.
  */
 const ANCHOR_RE = /(?<=^|[\s([{'"「『（、。])(\d+)(\.{1,3})/g;
@@ -46,7 +57,7 @@ const ANCHOR_RE = /(?<=^|[\s([{'"「『（、。])(\d+)(\.{1,3})/g;
 export function parseCommentMoveReferences(
   text: string,
   moves: readonly string[],
-  startingFen: string | null
+  startingFen: string | null | undefined,
 ): CommentTextSegment[] {
   const segments: CommentTextSegment[] = [];
   const { startsAsBlack, startMoveNumber } = parseFenMeta(startingFen);
@@ -65,7 +76,12 @@ export function parseCommentMoveReferences(
     const moveNumber = parseInt(match[1], 10);
     const isWhiteMove = match[2].length === 1;
 
-    const basePly = plyFromMoveNumber(moveNumber, isWhiteMove, startsAsBlack, startMoveNumber);
+    const basePly = plyFromMoveNumber(
+      moveNumber,
+      isWhiteMove,
+      startsAsBlack,
+      startMoveNumber,
+    );
     if (basePly < 0 || basePly > moves.length) continue;
 
     const tokens = collectCandidates(text, match.index + match[0].length, {
@@ -83,16 +99,16 @@ export function parseCommentMoveReferences(
 
     const { validMoves } = validateMoveSequence(
       baseFen,
-      tokens.map((t) => t.san)
+      tokens.map((t) => t.san),
     );
     if (validMoves.length === 0) continue;
 
     const rawEnd = tokens[validMoves.length - 1].endOffset;
     if (match.index > cursor) {
-      segments.push({ type: 'text', value: text.slice(cursor, match.index) });
+      segments.push({ type: "text", value: text.slice(cursor, match.index) });
     }
     segments.push({
-      type: 'moveRef',
+      type: "moveRef",
       raw: text.slice(match.index, rawEnd),
       basePly,
       sans: validMoves,
@@ -102,7 +118,7 @@ export function parseCommentMoveReferences(
   }
 
   if (cursor < text.length) {
-    segments.push({ type: 'text', value: text.slice(cursor) });
+    segments.push({ type: "text", value: text.slice(cursor) });
   }
 
   return segments;
