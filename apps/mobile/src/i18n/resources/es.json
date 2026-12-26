@@ -2739,8 +2739,26 @@
       "descriptionDescription": "Necesaria para publicar. Opcional mientras pides sugerencias.",
       "descriptionPlaceholder": "Cuándo aparece el patrón y por qué funciona",
       "boardLabel": "Posición representativa",
-      "boardDescription": "Coloca las piezas que muestran el patrón. No hacen falta reyes. Las flechas y los círculos se pueden añadir en la web.",
-      "boardMarksKept": "Las flechas y los círculos dibujados en la web se conservan; se pueden cambiar allí.",
+      "boardDescription": "Coloca las piezas que muestran el patrón. No hacen falta reyes. Las flechas y los círculos pueden señalar lo importante.",
+      "marks": {
+        "tools": {
+          "pieces": "Piezas",
+          "arrow": "Flecha",
+          "circle": "Círculo"
+        },
+        "color": "Color",
+        "colors": {
+          "green": "Verde",
+          "red": "Rojo",
+          "yellow": "Amarillo",
+          "blue": "Azul"
+        },
+        "circleHint": "Toca una casilla para rodearla con un círculo. Tócala de nuevo con el mismo color para quitarlo.",
+        "arrowStartHint": "Toca la casilla donde empieza la flecha. Si dibujas la misma flecha otra vez, se quita.",
+        "arrowEndHint": "Desde {{square}}: toca la casilla a la que apunta la flecha.",
+        "removeAll": "Quitar todas las flechas y círculos",
+        "restore": "Deshacer"
+      },
       "feedbackTitle": "¿Sobre qué quieres sugerencias?",
       "feedbackFooter": "La página del chunk indica a los demás miembros sobre cuáles quieres sugerencias.",
       "feedbackTopics": {

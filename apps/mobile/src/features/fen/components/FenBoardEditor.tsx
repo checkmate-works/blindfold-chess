@@ -137,6 +137,9 @@ export function FenEditorPalette({
   );
 }
 
+/** The widest a board that is edited gets, in points. */
+export const FEN_EDITOR_BOARD_MAX_SIZE = 448;
+
 type FenEditorBoardProps = {
   fen: string;
   onFenChange: (fen: string) => void;
@@ -163,7 +166,7 @@ export function FenEditorBoard({
       onSquarePress={(square) =>
         onFenChange(applyBoardTap(fen, square, selected))
       }
-      maxSize={448}
+      maxSize={FEN_EDITOR_BOARD_MAX_SIZE}
     />
   );
 }
@@ -206,42 +209,58 @@ function Palette({
   const { colors } = useTheme();
 
   return (
+    <PaletteBox label={label}>
+      <PaletteKey
+        selected={selected === null}
+        onPress={() => onSelect(null)}
+        accessibilityLabel={t("fen.session.removePiece")}
+      >
+        <Text style={[styles.remove, { color: colors.foreground }]}>×</Text>
+      </PaletteKey>
+      {pieces.map((piece) => {
+        const lower = piece.toLowerCase();
+        return (
+          <PaletteKey
+            key={piece}
+            selected={piece === selected}
+            onPress={() => onSelect(piece)}
+            accessibilityLabel={t(`fen.pieceNames.${piece}`)}
+          >
+            <ChessPieceIcon
+              type={lower as PieceType}
+              color={(piece === lower ? "b" : "w") as PieceColor}
+              size={32}
+            />
+          </PaletteKey>
+        );
+      })}
+    </PaletteBox>
+  );
+}
+
+/** A labelled, framed row of {@link PaletteKey}s: what a tap on the board uses. */
+export function PaletteBox({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
     <View style={styles.palette}>
       <Text style={[styles.paletteLabel, { color: colors.mutedForeground }]}>
         {label}
       </Text>
       <View style={[styles.paletteRow, { borderColor: colors.border }]}>
-        <PaletteKey
-          selected={selected === null}
-          onPress={() => onSelect(null)}
-          accessibilityLabel={t("fen.session.removePiece")}
-        >
-          <Text style={[styles.remove, { color: colors.foreground }]}>×</Text>
-        </PaletteKey>
-        {pieces.map((piece) => {
-          const lower = piece.toLowerCase();
-          return (
-            <PaletteKey
-              key={piece}
-              selected={piece === selected}
-              onPress={() => onSelect(piece)}
-              accessibilityLabel={t(`fen.pieceNames.${piece}`)}
-            >
-              <ChessPieceIcon
-                type={lower as PieceType}
-                color={(piece === lower ? "b" : "w") as PieceColor}
-                size={32}
-              />
-            </PaletteKey>
-          );
-        })}
+        {children}
       </View>
     </View>
   );
 }
 
 /** One palette key: the web's `rounded border-2`, `border-foreground bg-foreground/10` when picked. */
-function PaletteKey({
+export function PaletteKey({
   selected,
   onPress,
   accessibilityLabel,
