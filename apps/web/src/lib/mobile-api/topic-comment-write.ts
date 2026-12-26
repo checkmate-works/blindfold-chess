@@ -25,6 +25,7 @@
  * module never decides whether a topic may be written to.
  */
 import type {
+  MobileReplyPermission,
   MobileTopicCommentEditRequest,
   MobileTopicCommentRequest,
 } from '@blindfold-chess/features/mobile-api';
@@ -55,7 +56,7 @@ import { type MobileCommentTopic, isMobileTopicCommentShown } from './topic-comm
  */
 export type MobileWritableTopic = Omit<CreatePostParams, 'formData'> & {
   /** What the web's form for this surface sends as `replyPermission`. */
-  replyPermission: 'everyone' | 'followers' | 'nobody';
+  replyPermission: MobileReplyPermission;
   /**
    * Set when the thread is the replies under one top-level post of the topic
    * (`MobileCommentTopic.threadRootId`): every comment written to it is then

@@ -1,13 +1,11 @@
-export const OPENING_CATEGORIES = [
-  'open',
-  'semi-open',
-  'closed',
-  'indian',
-  'flank',
-  'other',
-] as const;
+import {
+  MOBILE_OPENING_CATEGORIES,
+  type MobileOpeningCategory,
+} from '@blindfold-chess/features/mobile-api';
 
-export type OpeningCategory = (typeof OPENING_CATEGORIES)[number];
+export const OPENING_CATEGORIES = MOBILE_OPENING_CATEGORIES;
+
+export type OpeningCategory = MobileOpeningCategory;
 
 /**
  * Classify an ECO code into an opening category.

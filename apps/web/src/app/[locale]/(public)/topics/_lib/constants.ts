@@ -1,4 +1,7 @@
-export const VALID_REPLY_PERMISSIONS = ['everyone', 'followers', 'nobody'] as const;
+import { MOBILE_REPLY_PERMISSIONS } from '@blindfold-chess/features/mobile-api';
+
+/** Who may reply in a post's thread; the app offers the same choice. */
+export const VALID_REPLY_PERMISSIONS = MOBILE_REPLY_PERMISSIONS;
 
 /**
  * Topic types supported by `topic_posts.topicType`. The polymorphic
