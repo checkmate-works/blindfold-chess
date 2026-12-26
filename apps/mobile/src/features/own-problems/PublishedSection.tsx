@@ -34,8 +34,9 @@ const NO_COUNT = "–";
  * shows no error; it leaves the last counts, or a dash. They are read again
  * on every focus, as a game may just have been published or withdrawn.
  *
- * Drafts are left out until the app can open one (GitHub issue #211), and
- * posts under topics because the app has no topics.
+ * Drafts have no row here: a puzzle's are opened from the list its row leads
+ * to (`OwnProblemsList`). Posts under topics are left out because the app has
+ * no topics.
  */
 export function PublishedSection() {
   const { t } = useTranslation();
