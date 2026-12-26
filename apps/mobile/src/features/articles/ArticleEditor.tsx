@@ -3,6 +3,8 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { MEMBER_ARTICLE_TITLE_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
+
 import {
   Button,
   Card,
@@ -20,7 +22,6 @@ import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
 import { parseArticleMarkdown } from "./article-markdown";
 import {
-  ARTICLE_TITLE_MAX_LENGTH,
   OWN_ARTICLE_TERMS_REQUIRED,
   type OwnArticle,
   createOwnArticle,
@@ -340,7 +341,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
               value={title}
               onChangeText={setTitle}
               placeholder={t("articles.write.titlePlaceholder")}
-              maxLength={ARTICLE_TITLE_MAX_LENGTH}
+              maxLength={MEMBER_ARTICLE_TITLE_MAX_LENGTH}
               editable={idle}
               testID="article-editor-title"
             />

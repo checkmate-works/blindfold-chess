@@ -1375,6 +1375,12 @@ export type MobileMemberArticle = MobileMemberArticleSummary & {
 };
 
 /**
+ * The most a member article's title may hold, in characters once trimmed.
+ * The server refuses a longer one; the forms stop at it.
+ */
+export const MEMBER_ARTICLE_TITLE_MAX_LENGTH = 120;
+
+/**
  * Where a member's own article stands: `removed` is one a moderator took
  * down, which its author can still open and delete but no longer save or
  * publish.

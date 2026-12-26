@@ -1,3 +1,5 @@
+import { MEMBER_ARTICLE_TITLE_MAX_LENGTH } from '@blindfold-chess/features/mobile-api';
+
 /**
  * Member Articles (会員記事) — the constants shared by the schema, the domain
  * layer under `src/lib/articles/` and the screens that read it.
@@ -39,7 +41,7 @@ export const ARTICLE_STATUS_REMOVED = 'removed';
 export const ARTICLE_FEED_ENTITY_TYPE = 'article';
 
 /** Longest member-article title, in characters after trimming. */
-export const MEMBER_ARTICLE_TITLE_MAX = 120;
+export const MEMBER_ARTICLE_TITLE_MAX = MEMBER_ARTICLE_TITLE_MAX_LENGTH;
 
 /** Longest member-article body, counted in characters of its plain text. */
 export const MEMBER_ARTICLE_TEXT_MAX = 50_000;

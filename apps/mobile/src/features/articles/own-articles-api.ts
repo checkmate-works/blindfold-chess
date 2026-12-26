@@ -176,9 +176,6 @@ export function deleteOwnArticle(id: string) {
   return write(encodeURIComponent(id), "DELETE");
 }
 
-/** The longest title the server takes (`MEMBER_ARTICLE_TITLE_MAX` on the web). */
-export const ARTICLE_TITLE_MAX_LENGTH = 120;
-
 /** The server's refusal of a member who has not accepted the current terms, as this API sends it. */
 export const OWN_ARTICLE_TERMS_REQUIRED = "termsAcceptanceRequired";
 
