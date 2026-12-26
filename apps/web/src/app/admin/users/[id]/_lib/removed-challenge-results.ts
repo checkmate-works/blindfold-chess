@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import 'server-only';
 
 import { challengeResults, db, moderationActions } from '@/lib/db';
+import { challengeResultRowColumns } from '@/lib/db/challenge-result-columns';
 import type { DbTxOrDb } from '@/lib/db/types';
 
 /**
@@ -84,16 +85,7 @@ export async function fetchRemovedChallengeResults(
   executor: DbTxOrDb = db
 ): Promise<RemovedChallengeResult[]> {
   const rows = await executor
-    .select({
-      id: challengeResults.id,
-      menuType: challengeResults.menuType,
-      leaderboardKey: challengeResults.leaderboardKey,
-      score: challengeResults.score,
-      incorrectAnswers: challengeResults.incorrectAnswers,
-      timeTaken: challengeResults.timeTaken,
-      createdAt: challengeResults.createdAt,
-      deletedAt: challengeResults.deletedAt,
-    })
+    .select({ ...challengeResultRowColumns, deletedAt: challengeResults.deletedAt })
     .from(challengeResults)
     .where(and(eq(challengeResults.userId, userId), isNotNull(challengeResults.deletedAt)))
     .orderBy(desc(challengeResults.deletedAt));

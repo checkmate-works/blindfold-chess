@@ -2,6 +2,7 @@ import type { PeriodRange } from '@blindfold-chess/features/utils';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 
 import { db } from '@/lib/db';
+import { challengeResultRowColumns } from '@/lib/db/challenge-result-columns';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
 import { CHALLENGE_MENU_TYPES } from '@/lib/db/practice-menu-types';
@@ -23,15 +24,7 @@ export function querySessionsByRange(userId: string, menuType: string | null, ra
   conditions.push(lt(challengeResults.createdAt, range.end));
 
   return db
-    .select({
-      id: challengeResults.id,
-      menuType: challengeResults.menuType,
-      leaderboardKey: challengeResults.leaderboardKey,
-      score: challengeResults.score,
-      incorrectAnswers: challengeResults.incorrectAnswers,
-      timeTaken: challengeResults.timeTaken,
-      createdAt: challengeResults.createdAt,
-    })
+    .select(challengeResultRowColumns)
     .from(challengeResults)
     .where(and(...conditions))
     .orderBy(desc(challengeResults.createdAt));

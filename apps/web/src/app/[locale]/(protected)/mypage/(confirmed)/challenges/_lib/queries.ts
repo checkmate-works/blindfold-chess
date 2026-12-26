@@ -1,6 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 
 import { db } from '@/lib/db';
+import { challengeResultRowColumns } from '@/lib/db/challenge-result-columns';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
 import { countRows } from '@/lib/db/list-query';
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
@@ -44,15 +45,7 @@ export async function getChallengeResultsPaginated(
   const { totalPages, offset } = resolvePagination(page, totalCount, PAGE_SIZE);
 
   const items = await db
-    .select({
-      id: challengeResults.id,
-      menuType: challengeResults.menuType,
-      leaderboardKey: challengeResults.leaderboardKey,
-      score: challengeResults.score,
-      incorrectAnswers: challengeResults.incorrectAnswers,
-      timeTaken: challengeResults.timeTaken,
-      createdAt: challengeResults.createdAt,
-    })
+    .select(challengeResultRowColumns)
     .from(challengeResults)
     .where(whereClause)
     .orderBy(desc(challengeResults.createdAt))
