@@ -26,7 +26,8 @@ const NOTICES = {
  * Shows the notice another screen (or a row on this one) posted to
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
  * ended", a saved game or several deleted (with Undo) or not, signed out, the account
- * deleted, a game published, its published text saved or withdrawn.
+ * deleted, a game published, its published text saved or withdrawn, a
+ * puzzle's draft kept or deleted, a puzzle published.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the play tab, the saved games and
@@ -164,5 +165,11 @@ function messageFor(
       return t("chunks.notices.editRequestSent");
     case "topicPostDeleted":
       return t("topics.post.deletedNotice");
+    case "puzzleDraftSaved":
+      return t("puzzleCompose.notice.draftSaved");
+    case "puzzleDraftDeleted":
+      return t("puzzleCompose.notice.draftDeleted");
+    case "puzzlePublished":
+      return t("puzzleCompose.notice.published");
   }
 }

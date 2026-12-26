@@ -101,7 +101,31 @@ export type ScreenNoticeKind =
   | { readonly kind: "chunkDeleted" }
   | { readonly kind: "chunkEditRequestSent" }
   /** The viewer deleted their own post under a topic (after its confirmation). */
-  | { readonly kind: "topicPostDeleted" };
+  | { readonly kind: "topicPostDeleted" }
+  /**
+   * The player left the screens that write a puzzle, and what they had
+   * written stays as a draft. Those screens have no save button: a draft is
+   * created by itself a few seconds after there is something to keep, and
+   * saved by itself from then on, because an unsaved form would be lost when
+   * the phone ends the app in the background. Leaving therefore asks
+   * nothing either (nothing is lost, so there is nothing to confirm), and
+   * this line, on the screen the player lands on, is what tells them the
+   * work was kept. Not posted when they left with nothing written: no draft
+   * was made then.
+   */
+  | { readonly kind: "puzzleDraftSaved" }
+  /**
+   * A draft of a puzzle was deleted. The line carries no Undo: the server
+   * deletes the draft for good and keeps nothing to bring back.
+   */
+  | { readonly kind: "puzzleDraftDeleted" }
+  /**
+   * A puzzle was published from the last of the screens that write one.
+   * They are all taken off the stack and the puzzle's own page takes their
+   * place, so that Back does not return to an emptied form; the line, on
+   * that page, says that what they are looking at is now published.
+   */
+  | { readonly kind: "puzzlePublished" };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 
