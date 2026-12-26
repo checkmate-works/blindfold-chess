@@ -20,8 +20,8 @@ export function AdminSidebarNav({ groups }: { groups: AdminNavGroup[] }) {
   const pathname = usePathname();
 
   // A link is active on its own page and on any descendant (e.g. /admin/users
-  // stays active on /admin/users/[id]). When a descendant has a link of its
-  // own (/admin/users/stats under /admin/users), only the most specific match
+  // stays active on /admin/users/[id]). Should a descendant have a link of its
+  // own, only the most specific match
   // lights up, so exactly one entry ever reads as "you are here". The
   // dashboard root isn't highlighted for every /admin/* route: besides itself
   // it covers only /admin/kpi/*, the pages reached from it.

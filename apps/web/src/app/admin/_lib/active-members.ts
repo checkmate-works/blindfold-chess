@@ -5,8 +5,8 @@
 import { type TimeZoneDays, summarizeTimeZoneCountries } from '@blindfold-chess/features/streak';
 import type { CountryCode } from '@blindfold-chess/types';
 
-import { CONTINENTS, type Continent, continentOf } from './continents';
 import { type MetricSeries, type PeriodRange, posterSeries } from './kpi-math';
+import { type MemberLocations, locateMembers } from './member-locations';
 
 /**
  * A day on which a member was active, with the time zone that places them:
@@ -79,21 +79,6 @@ export function activeMemberSeries(
   };
 }
 
-export type CountryMembers = { country: CountryCode; count: number };
-export type ContinentMembers = { continent: Continent; count: number };
-
-export type ActiveMemberLocations = {
-  /** Countries with at least one active member, most members first. */
-  countries: CountryMembers[];
-  /** Every continent, most members first; those with none have a count of 0. */
-  continents: ContinentMembers[];
-  /**
-   * Members with no country: they never practised, so no time zone is known,
-   * or only in zones without one, such as `Etc/UTC`.
-   */
-  withoutCountry: number;
-};
-
 /**
  * The country each member active in `period` is counted in: that of most of
  * their active days in the period (the more recent one on a tie), or null
@@ -129,32 +114,14 @@ export function placeActiveMembers(
 /**
  * Where the members active in `period` are. Each member counts once
  * ({@link placeActiveMembers}), so the countries and the members without one
- * add up to the period's active members even when somebody travels.
+ * add up to the period's active members even when somebody travels. Without a
+ * country are those who never practised, so that no time zone is known, or
+ * only in zones without one, such as `Etc/UTC`.
  */
 export function locateActiveMembers(
   rows: readonly ActivityDay[],
   period: PeriodRange
-): ActiveMemberLocations {
-  const byCountry = new Map<CountryCode, number>();
-  const byContinent = new Map<Continent, number>(CONTINENTS.map((c) => [c, 0]));
-  let withoutCountry = 0;
-  for (const country of placeActiveMembers(rows, period).values()) {
-    if (country === null) {
-      withoutCountry += 1;
-      continue;
-    }
-    const continent = continentOf(country);
-    byCountry.set(country, (byCountry.get(country) ?? 0) + 1);
-    byContinent.set(continent, (byContinent.get(continent) ?? 0) + 1);
-  }
-
-  return {
-    countries: [...byCountry]
-      .map(([country, count]) => ({ country, count }))
-      .sort((a, b) => b.count - a.count || (a.country < b.country ? -1 : 1)),
-    continents: [...byContinent]
-      .map(([continent, count]) => ({ continent, count }))
-      .sort((a, b) => b.count - a.count),
-    withoutCountry,
-  };
+): MemberLocations {
+  const places = placeActiveMembers(rows, period).values();
+  return locateMembers([...places].map((country) => ({ country, count: 1 })));
 }

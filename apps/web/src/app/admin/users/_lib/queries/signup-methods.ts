@@ -1,11 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 
-import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../signup-method';
-
-export type SignupMethodStat = {
-  method: SignupMethod;
-  count: number;
-};
+import type { SignupMethod } from '../signup-method';
 
 /**
  * Classify a Supabase auth user's signup provider into one of four buckets:
@@ -34,27 +29,4 @@ export function getSignupMethod(user: User): SignupMethod {
   if (provider === 'apple') return 'apple';
   if (provider === 'email') return 'email';
   return 'unknown';
-}
-
-/**
- * Aggregate user counts grouped by signup method (google / apple / email /
- * unknown).
- *
- * Always returns every bucket in `SIGNUP_METHOD_ORDER`'s order,
- * even when a bucket is empty, so the chart is stable across renders.
- *
- * Pure function — takes the already-fetched population and computes stats.
- */
-export function aggregateSignupMethodStats(users: User[]): SignupMethodStat[] {
-  const countMap = new Map<SignupMethod, number>();
-  for (const method of SIGNUP_METHOD_ORDER) countMap.set(method, 0);
-  for (const user of users) {
-    const method = getSignupMethod(user);
-    countMap.set(method, (countMap.get(method) ?? 0) + 1);
-  }
-
-  return SIGNUP_METHOD_ORDER.map((method) => ({
-    method,
-    count: countMap.get(method) ?? 0,
-  }));
 }

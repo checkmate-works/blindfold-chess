@@ -237,8 +237,8 @@ export type NewChallengeBestScore = typeof challengeBestScores.$inferInsert;
  *
  * @design `platform` — where the attempt was started
  *
- * Recorded to count each platform's share of challenges (the admin page
- * `/admin/challenge-results/stats`). Every row has a value; "not known" is
+ * Recorded to count each platform's share of challenges (the admin
+ * dashboard, `/admin?kpi=challenges`). Every row has a value; "not known" is
  * spelled out as a value saying how much is known, never NULL and never a
  * guess:
  *  - `web`: started through the web app's Server Action.

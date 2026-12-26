@@ -8,7 +8,7 @@ import { countryName } from '@/app/admin/_lib/country-name';
 
 import { countryCodeToFlag } from '@/lib/countries';
 
-import type { CountryMembers } from '../_lib/active-members';
+import type { CountryMembers } from '../_lib/member-locations';
 import {
   BORDERS_PATH,
   COUNTRY_POINTS,
@@ -36,7 +36,7 @@ const MIN_RADIUS = 5;
 const HIT_RADIUS = 12;
 
 /**
- * Active members on a world map, one circle per country, its area in
+ * Members on a world map, one circle per country, its area in
  * proportion to the members there.
  *
  * Circles rather than coloured countries: shading gives Russia and Canada
@@ -49,7 +49,7 @@ const HIT_RADIUS = 12;
  * links, so the circles are for the pointer only and stay out of the tab
  * order.
  */
-export function ActiveMemberMap({ countries, label, membersLabel }: Props) {
+export function MemberMap({ countries, label, membersLabel }: Props) {
   const [hovered, setHovered] = useState<CountryMembers | null>(null);
   const max = countries[0]?.count ?? 1;
   const radiusOf = ({ count }: CountryMembers) =>

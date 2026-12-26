@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ActiveMemberMap } from './ActiveMemberMap';
+import { MemberMap } from './MemberMap';
 
 const COUNTRIES = [
   { country: 'US', count: 400, href: '/us' },
@@ -10,11 +10,10 @@ const COUNTRIES = [
 ] as const;
 
 function renderMap() {
-  return render(<ActiveMemberMap countries={COUNTRIES} label="Map" membersLabel="active" />)
-    .container;
+  return render(<MemberMap countries={COUNTRIES} label="Map" membersLabel="active" />).container;
 }
 
-describe('ActiveMemberMap', () => {
+describe('MemberMap', () => {
   it('scales circles by area and keeps a single member visible', () => {
     const container = renderMap();
     // The first circle of a country is its pointer target, the second the mark.

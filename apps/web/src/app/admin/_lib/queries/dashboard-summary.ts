@@ -13,6 +13,7 @@ import { ALL_REGIONS } from '../active-region';
 import { type BucketCount, type PeriodRange, countByBucket } from '../kpi-math';
 import { getActiveMemberIds } from './active-members';
 import { getAllAuthUsers } from './auth-users';
+import { type ChallengePlatformCounts, getChallengePlatformTotals } from './challenge-attempts';
 import {
   CONSENT_DECISIONS,
   LIKER_KINDS,
@@ -48,6 +49,8 @@ export type DashboardSummary = {
       /** Only the kinds that have been liked, as `likes.target_type` spells them. */
       byTarget: BucketCount[];
     };
+    /** Challenge attempts per platform. */
+    challenges: ChallengePlatformCounts[];
   };
   users: {
     total: number;
@@ -144,6 +147,7 @@ export async function getDashboardSummary(recent: PeriodRange): Promise<Dashboar
     activeSupporters,
     everSupporters,
     consentTotals,
+    challenges,
   ] = await Promise.all([
     getAllAuthUsers().then(describeSignups),
     getActiveMemberIds({ period: recent, region: ALL_REGIONS }),
@@ -153,6 +157,7 @@ export async function getDashboardSummary(recent: PeriodRange): Promise<Dashboar
     countActiveSupporters(),
     countEverSupporters(),
     getConsentTotals(),
+    getChallengePlatformTotals(),
   ]);
 
   const accounts = <K extends string>(bucketOf: (signup: (typeof signups)[number]) => K | null) =>
@@ -182,6 +187,7 @@ export async function getDashboardSummary(recent: PeriodRange): Promise<Dashboar
           likeCounts.map((row) => ({ bucket: row.targetType, count: row.count }))
         ),
       },
+      challenges,
     },
     users: {
       total: signups.length,

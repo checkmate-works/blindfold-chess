@@ -1,15 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
-import { countryCodeToFlag } from '@/lib/countries';
-
 import { type ActiveRegion, NO_COUNTRY, activeMembersHref } from '../_lib/active-region';
-import { countryName } from '../_lib/country-name';
 import type { PeriodRange } from '../_lib/kpi-math';
 import type { ActiveMembersOverview } from '../_lib/queries';
-import { ActiveMemberMap } from './ActiveMemberMap';
+import { MembersByPlace } from './MembersByPlace';
 import { MetricHelpButton } from './MetricHelpButton';
-import { RankedCountList } from './RankedCountList';
 
 type Props = Pick<ActiveMembersOverview, 'locations' | 'recordsSince'> & { period: PeriodRange };
 
@@ -21,7 +17,7 @@ type Props = Pick<ActiveMembersOverview, 'locations' | 'recordsSince'> & { perio
  */
 export async function ActiveMembersByLocation({ locations, recordsSince, period }: Props) {
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
-  const { countries, continents, withoutCountry } = locations;
+  const { countries, withoutCountry } = locations;
   const hrefOf = (region: ActiveRegion) => activeMembersHref({ period, region });
 
   return (
@@ -43,53 +39,22 @@ export async function ActiveMembersByLocation({ locations, recordsSince, period 
         {t('dashboardKpi.countriesReached', { count: countries.length })}
         {recordsSince && ` · ${t('dashboardKpi.recordedSince', { date: recordsSince })}`}
       </p>
-      <ActiveMemberMap
-        countries={countries.map((entry) => ({ ...entry, href: hrefOf(entry.country) }))}
-        label={t('dashboardKpi.mapLabel')}
+      <MembersByPlace
+        t={t}
+        locations={locations}
+        countryHref={hrefOf}
+        continentHref={hrefOf}
+        mapLabel={t('dashboardKpi.mapLabel')}
         membersLabel={t('dashboardKpi.mapMembers')}
+        noDataLabel={t('dashboardKpi.noData')}
       />
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="min-w-0">
-          <h3 className="mb-3 text-sm font-semibold">{t('dashboardKpi.byContinent')}</h3>
-          <RankedCountList
-            rows={continents.map(({ continent, count }) => ({
-              key: continent,
-              label: t(`dashboardKpi.continents.${continent}`),
-              count,
-              href: count > 0 ? hrefOf(continent) : undefined,
-            }))}
-          />
-        </div>
-        <div className="min-w-0">
-          <h3 className="mb-3 text-sm font-semibold">{t('dashboardKpi.byCountry')}</h3>
-          {countries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('dashboardKpi.noData')}</p>
-          ) : (
-            <div
-              className="max-h-80 overflow-y-auto pr-2"
-              tabIndex={0}
-              role="region"
-              aria-label={t('dashboardKpi.byCountry')}
-            >
-              <RankedCountList
-                rows={countries.map(({ country, count }) => ({
-                  key: country,
-                  label: `${countryCodeToFlag(country)} ${countryName(country)}`,
-                  count,
-                  href: hrefOf(country),
-                }))}
-              />
-            </div>
-          )}
-          {withoutCountry > 0 && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              <Link href={hrefOf(NO_COUNTRY)} className="underline underline-offset-4">
-                {t('dashboardKpi.withoutCountry', { count: withoutCountry })}
-              </Link>
-            </p>
-          )}
-        </div>
-      </div>
+      {withoutCountry > 0 && (
+        <p className="mt-4 text-xs text-muted-foreground">
+          <Link href={hrefOf(NO_COUNTRY)} className="underline underline-offset-4">
+            {t('dashboardKpi.withoutCountry', { count: withoutCountry })}
+          </Link>
+        </p>
+      )}
     </section>
   );
 }
