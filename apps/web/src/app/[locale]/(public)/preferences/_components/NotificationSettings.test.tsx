@@ -15,6 +15,9 @@ const mockSetNotificationMute = vi.fn();
 
 vi.mock('../_actions', () => ({
   getNotificationMutes: (...args: unknown[]) => mockGetNotificationMutes(...args),
+}));
+
+vi.mock('@/app/[locale]/_actions/setNotificationMute', () => ({
   setNotificationMute: (...args: unknown[]) => mockSetNotificationMute(...args),
 }));
 

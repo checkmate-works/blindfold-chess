@@ -14,9 +14,10 @@ import { formatLocalDate } from '@/lib/i18n/format-date';
 import { isMutableNotificationType } from '@/lib/notifications/mutable-types';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
+import { setNotificationMute } from '@/app/[locale]/_actions/setNotificationMute';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 
-import { markAsRead, setNotificationMute } from '../_actions';
+import { markAsRead } from '../_actions';
 import { buildNotificationLink } from '../_lib/notification-link';
 import { buildNotificationMessage } from '../_lib/notification-message';
 import type { NotificationWithActor } from '../_lib/queries';

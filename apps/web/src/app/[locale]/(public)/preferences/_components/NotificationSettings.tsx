@@ -7,13 +7,14 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { MUTABLE_NOTIFICATION_TYPES } from '@/lib/notifications/mutable-types';
 import type { MutableNotificationType } from '@/lib/notifications/mutable-types';
 
+import { setNotificationMute } from '@/app/[locale]/_actions/setNotificationMute';
 import { Skeleton } from '@/app/[locale]/_components/Skeleton';
 import {
   toggleKnobClass,
   toggleTrackClass,
 } from '@/app/[locale]/_components/toggle-switch-classes';
 
-import { getNotificationMutes, setNotificationMute } from '../_actions';
+import { getNotificationMutes } from '../_actions';
 
 /**
  * Shaped identically to the real `<li>` rows below (same `py-3` height, same
