@@ -3,7 +3,11 @@ import type {
   MobileLeaderboardPlayer,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import {
+  isNumberedPage,
+  isPageWithMore,
+  isRecord,
+} from "../../auth/json-guards";
 import { readMobileJson, requestMobileJson } from "../../auth/read-mobile-json";
 import type { MdBlock } from "../learn/markdown";
 import { readArticleBlocks } from "./article-blocks";
@@ -151,12 +155,7 @@ export async function fetchArticlePage(
   });
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.items) ||
-    typeof body.page !== "number" ||
-    typeof body.totalPages !== "number"
-  ) {
+  if (!isNumberedPage(body, "items")) {
     return "failed";
   }
   return {
@@ -267,12 +266,7 @@ export async function fetchMemberArticlesPage(
   );
   if ("error" in result) return result.status === 404 ? "notFound" : "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.articles) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "articles")) {
     return "failed";
   }
   return {

@@ -4,7 +4,11 @@ import type {
   MobileAnnouncementSummary,
 } from "@blindfold-chess/features/mobile-api";
 
-import { hasOptionalLikeCount, isRecord } from "../../auth/json-guards";
+import {
+  hasOptionalLikeCount,
+  isNumberedPage,
+  isRecord,
+} from "../../auth/json-guards";
 import {
   readMobileJson,
   readMobileRecordOrNotFound,
@@ -60,12 +64,7 @@ export async function fetchAnnouncementPage(
   });
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.items) ||
-    typeof body.page !== "number" ||
-    typeof body.totalPages !== "number"
-  ) {
+  if (!isNumberedPage(body, "items")) {
     return "failed";
   }
   return {
@@ -77,13 +76,7 @@ export async function fetchAnnouncementPage(
 
 /** Whether `v` is a `fetchAnnouncementPage` answer: for the copy kept on the device. */
 export function isAnnouncementPage(v: unknown): v is AnnouncementPage {
-  return (
-    isRecord(v) &&
-    Array.isArray(v.items) &&
-    v.items.every(isSummary) &&
-    typeof v.page === "number" &&
-    typeof v.totalPages === "number"
-  );
+  return isNumberedPage(v, "items") && v.items.every(isSummary);
 }
 
 /**

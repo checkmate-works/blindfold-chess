@@ -11,7 +11,7 @@ import {
   type MobileTopicPostSort,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import { isPageWithMore, isRecord } from "../../auth/json-guards";
 import {
   readMobileJson,
   readMobileRecordOrNotFound,
@@ -188,12 +188,7 @@ export async function fetchTopicPosts(
     return "failed";
   }
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.posts) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "posts")) {
     return "failed";
   }
   return {

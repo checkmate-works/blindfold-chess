@@ -26,7 +26,11 @@ import {
   type MobileChunkWritten,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
+import {
+  isPageWithMore,
+  isRecord,
+  parseMobilePlayer,
+} from "../../auth/json-guards";
 import {
   readMobileJson,
   readMobileRecordOrNotFound,
@@ -194,12 +198,7 @@ async function readPage(path: string): Promise<ChunksPage | "failed"> {
   const result = await readMobileJson(path);
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.chunks) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "chunks")) {
     return "failed";
   }
   return {

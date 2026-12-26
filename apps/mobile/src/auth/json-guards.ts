@@ -16,6 +16,35 @@ export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }
 
+/**
+ * A page of a list that says whether another follows it: the rows under
+ * `key`, the page's number and `hasMore`. The rows are left `unknown`, for
+ * the caller to read one by one, so that one it cannot draw is dropped
+ * without failing the page.
+ */
+export function isPageWithMore<K extends string>(
+  body: unknown,
+  key: K,
+): body is Record<string, unknown> &
+  Record<K, unknown[]> & { page: number; hasMore: boolean } {
+  return isPageOf(body, key) && typeof body.hasMore === "boolean";
+}
+
+/** {@link isPageWithMore} for a list that says how many pages it has. */
+export function isNumberedPage<K extends string>(
+  body: unknown,
+  key: K,
+): body is Record<string, unknown> &
+  Record<K, unknown[]> & { page: number; totalPages: number } {
+  return isPageOf(body, key) && typeof body.totalPages === "number";
+}
+
+function isPageOf(body: unknown, key: string): body is Record<string, unknown> {
+  return (
+    isRecord(body) && Array.isArray(body[key]) && typeof body.page === "number"
+  );
+}
+
 /** The `{ id, title, fen }` card the puzzle and memory-position lists send. */
 export function isTitledPositionSummary(
   v: unknown,

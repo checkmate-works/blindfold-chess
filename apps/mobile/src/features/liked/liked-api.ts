@@ -4,7 +4,11 @@ import {
   type MobileLikedProblemsPage,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord, isTitledPositionSummary } from "../../auth/json-guards";
+import {
+  isPageWithMore,
+  isRecord,
+  isTitledPositionSummary,
+} from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 export const LIKED_KINDS = MOBILE_LIKED_KINDS;
@@ -19,12 +23,7 @@ async function fetchLikedProblems(
   const result = await readMobileJson(`${path}?page=${page}`);
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.problems) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "problems")) {
     return "failed";
   }
   return {

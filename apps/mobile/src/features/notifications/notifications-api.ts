@@ -6,7 +6,11 @@ import type {
   MobileNotificationPage,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
+import {
+  isNumberedPage,
+  isRecord,
+  parseMobilePlayer,
+} from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 /**
@@ -190,13 +194,7 @@ export async function fetchNotificationPage(
   const result = await readMobileJson(`/notifications?${query}`);
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.items) ||
-    typeof body.page !== "number" ||
-    typeof body.totalPages !== "number" ||
-    typeof body.unreadCount !== "number"
-  ) {
+  if (!isNumberedPage(body, "items") || typeof body.unreadCount !== "number") {
     return "failed";
   }
   return {
