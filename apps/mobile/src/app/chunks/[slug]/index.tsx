@@ -53,6 +53,7 @@ import {
 import { TopicComments } from "../../../features/topic-comments/TopicComments";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
+import { formatLocalDate } from "../../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -221,7 +222,7 @@ function ChunkPage({
   const authorName = chunkAuthorName(t, chunk);
   const selfAvatarUrl = viewerAvatarUrl(auth);
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
-  const date = new Date(chunk.createdAt).toLocaleDateString(i18n.language);
+  const date = formatLocalDate(chunk.createdAt, i18n.language);
   const isDraft = chunk.status === "draft";
 
   // Once the chunk is reported, its author blocked or the chunk deleted, it

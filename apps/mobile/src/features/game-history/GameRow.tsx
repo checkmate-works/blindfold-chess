@@ -11,6 +11,7 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 
 import { ListIcon, ListRow } from "../../components";
 import { postScreenNotice } from "../../navigation/screen-notice";
+import { formatLocalDate } from "../../lib/format-local-date";
 import { fontWeight, useTheme } from "../../theme";
 import { playedMoveCount } from "../ai-game/lib/start-params";
 import { deleteSavedGame, type SavedGame } from "./game-history";
@@ -101,7 +102,7 @@ export function GameRow({
       total: game.moves.length,
       setupPlies: game.setupPlies,
     }),
-    date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
+    date: formatLocalDate(game.finishedAt, i18n.language),
   });
 
   const label = `${resultText} · ${sideText}, ${subtitle}`;

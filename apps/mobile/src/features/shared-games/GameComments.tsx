@@ -30,6 +30,7 @@ import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -599,7 +600,7 @@ function CommentLine({
   const author = comment.author;
   const name = authorName(t, comment);
   const avatarUrl = author ? author.avatarUrl : viewerAvatarUrl(auth);
-  const date = new Date(comment.createdAt).toLocaleDateString(i18n.language);
+  const date = formatLocalDate(comment.createdAt, i18n.language);
   const inReview = comment.self && !comment.checked;
   const meta = [
     date,

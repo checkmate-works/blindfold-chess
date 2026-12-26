@@ -43,6 +43,7 @@ import {
 import { notifySharedGamesChanged } from "../../../features/shared-games/use-shared-games";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
+import { formatLocalDate } from "../../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -225,7 +226,7 @@ function SharedGameReview({
   const author = game.author;
   const selfAvatarUrl = viewerAvatarUrl(auth);
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
-  const date = new Date(game.createdAt).toLocaleDateString(i18n.language);
+  const date = formatLocalDate(game.createdAt, i18n.language);
   const comments = useGameComments({
     game: {
       id: game.id,

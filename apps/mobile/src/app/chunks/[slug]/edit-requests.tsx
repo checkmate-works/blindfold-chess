@@ -31,6 +31,7 @@ import {
   type ModeratedPlayer,
 } from "../../../features/moderation";
 import { memberName } from "../../../lib/member-name";
+import { formatLocalDate } from "../../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -250,7 +251,7 @@ function EditRequestCard({
   const proposer = request.proposer;
   const name = proposer ? memberName(proposer) : t("leaderboard.you");
   const avatarUrl = proposer ? proposer.avatarUrl : viewerAvatarUrl(auth);
-  const date = new Date(request.createdAt).toLocaleDateString(i18n.language);
+  const date = formatLocalDate(request.createdAt, i18n.language);
   const part = (label: string, text: string | null, testID: string) =>
     text === null ? null : (
       <View style={styles.part}>

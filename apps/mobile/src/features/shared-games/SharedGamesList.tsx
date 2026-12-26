@@ -12,6 +12,7 @@ import {
   ListRow,
   ListSection,
 } from "../../components";
+import { formatLocalDate } from "../../lib/format-local-date";
 import { spacing, useTheme } from "../../theme";
 import { AccountOfferCard } from "../account/AccountOfferCard";
 import { playedMoveCount } from "../ai-game/lib/start-params";
@@ -277,7 +278,7 @@ function PublishableGameRow({
       total: game.moves.length,
       setupPlies: game.setupPlies,
     }),
-    date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
+    date: formatLocalDate(game.finishedAt, i18n.language),
   });
   return (
     <ListRow

@@ -20,6 +20,7 @@ import {
 import { LIST_FOOTNOTE_LINE } from "../../components/Skeleton";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 import { openWebPage } from "../../lib/web-pages";
+import { formatLocalDate } from "../../lib/format-local-date";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import {
   OWN_PROBLEM_ROUTES,
@@ -87,7 +88,7 @@ function OwnProblemRow({
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const date = new Date(problem.createdAt).toLocaleDateString(i18n.language);
+  const date = formatLocalDate(problem.createdAt, i18n.language);
   const side = isBlackToMoveFromFen(problem.fen)
     ? t("puzzle.blackToMove")
     : t("puzzle.whiteToMove");
