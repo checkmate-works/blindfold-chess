@@ -1,13 +1,5 @@
-import type { NextResponse } from 'next/server';
-
-import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
-import { findMobileMemberId } from '@/lib/mobile-api/member-profile';
-import {
-  mobileError,
-  mobileJson,
-  mobilePreflight,
-  withMobileErrors,
-} from '@/lib/mobile-api/response';
+import { memberListRoute } from '@/lib/mobile-api/member-list-route';
+import { mobilePreflight } from '@/lib/mobile-api/response';
 import { listMobileTopicPostsByAuthor, mobileTopicLocale } from '@/lib/mobile-api/topic-posts';
 import { parsePageParam } from '@/lib/pagination';
 
@@ -24,26 +16,11 @@ export const dynamic = 'force-dynamic';
  * The same guard as the profile it is listed on and as the member's games:
  * 404 `notFound` for every member whose profile the viewer may not be shown.
  */
-export function GET(
-  request: Request,
-  { params }: { params: Promise<{ username: string }> }
-): Promise<NextResponse> {
-  return withMobileErrors('members/[username]/posts', async () => {
-    const auth = await authorizeMobileMember(request);
-    if (!auth.ok) return auth.response;
-
-    const { username } = await params;
-    const memberId = await findMobileMemberId(auth.user.id, username);
-    if (memberId === null) return mobileError('notFound', 404);
-
-    const query = new URL(request.url).searchParams;
-    return mobileJson(
-      await listMobileTopicPostsByAuthor(auth.user.id, memberId, {
-        page: parsePageParam(query.get('page')),
-        locale: mobileTopicLocale(query.get('locale')),
-      })
-    );
-  });
-}
+export const GET = memberListRoute('members/[username]/posts', (viewerId, memberId, query) =>
+  listMobileTopicPostsByAuthor(viewerId, memberId, {
+    page: parsePageParam(query.get('page')),
+    locale: mobileTopicLocale(query.get('locale')),
+  })
+);
 
 export const OPTIONS = mobilePreflight;

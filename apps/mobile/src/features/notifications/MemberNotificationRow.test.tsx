@@ -31,8 +31,8 @@ const openRootScreen = vi.fn();
 vi.mock("../../navigation/use-open-root-screen", () => ({
   useOpenRootScreen: () => openRootScreen,
 }));
-vi.mock("../announcements/announcements-api", () => ({
-  formatAnnouncementDate: () => "Dec 1",
+vi.mock("../../lib/format-local-date", () => ({
+  formatLocalDate: () => "Dec 1",
 }));
 vi.mock("../leaderboard/leaderboard-route", () => ({
   boardTitle: (_t: unknown, module: string, key: string) => `${module}/${key}`,

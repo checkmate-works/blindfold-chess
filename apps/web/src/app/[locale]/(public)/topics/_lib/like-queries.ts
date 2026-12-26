@@ -12,6 +12,7 @@ import {
   topicPosts,
 } from '@/lib/db';
 
+import { POST_TOPIC_TYPES } from './constants';
 import { attachProfilePostMeta } from './post-meta';
 import { ratingSelect } from './shared';
 import type { ProfilePostWithReplyMeta } from './shared';
@@ -28,7 +29,7 @@ export async function getLikedPostCountByUser(userId: string): Promise<number> {
       and(
         eq(likes.userId, userId),
         eq(likes.targetType, 'topic_post'),
-        inArray(topicPosts.topicType, ['square', 'opening']),
+        inArray(topicPosts.topicType, POST_TOPIC_TYPES),
         isNull(topicPosts.deletedAt)
       )
     );
@@ -63,7 +64,7 @@ export async function getLikedPostsByUser(
       and(
         eq(likes.userId, userId),
         eq(likes.targetType, 'topic_post'),
-        inArray(topicPosts.topicType, ['square', 'opening']),
+        inArray(topicPosts.topicType, POST_TOPIC_TYPES),
         isNull(topicPosts.deletedAt)
       )
     )

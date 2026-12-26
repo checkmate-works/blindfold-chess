@@ -24,7 +24,10 @@ import {
   isString,
   parseEncodedJson,
 } from '@blindfold-chess/features/common';
-import type { FenProblemResultEntry } from '@blindfold-chess/features/fen-practice';
+import type {
+  FenDetailedStats,
+  FenProblemResultEntry,
+} from '@blindfold-chess/features/fen-practice';
 
 export interface SerializedResultItem {
   f: string;
@@ -64,28 +67,16 @@ export type SessionCompletePayload = {
 /** One problem of the session as the result page lists it. */
 export type ParsedResultItem = FenProblemResultEntry;
 
-export interface ParsedStats {
-  correctPieces: number;
-  totalPieces: number;
-  incorrectPieces: number;
-  missingPieces: number;
-  extraPieces: number;
+export type ParsedStats = FenDetailedStats & {
   /**
    * Total player mistakes across submitted problems (sum of incorrect +
    * missing + extra). Defaults to 0 when absent from the payload
    * (backward compat with pre-mistakes-tracking URLs).
    */
   mistakes: number;
-}
-
-export type ProblemResultContext = {
-  accuracy: number;
-  correctPieces: number;
-  totalPieces: number;
-  incorrectPieces: number;
-  missingPieces: number;
-  extraPieces: number;
 };
+
+export type ProblemResultContext = FenDetailedStats & { accuracy: number };
 
 /**
  * Build the per-problem serialized result list from the XState machine's

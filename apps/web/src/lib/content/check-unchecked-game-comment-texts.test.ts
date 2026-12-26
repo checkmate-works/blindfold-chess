@@ -1,7 +1,4 @@
 import * as Sentry from '@sentry/nextjs';
-import { type SQL } from 'drizzle-orm';
-import { PgDialect } from 'drizzle-orm/pg-core';
-import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkText } from '@/lib/content/text-check';
@@ -14,135 +11,49 @@ import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { captureError } from '@/lib/sentry/capture-error';
 
 import {
+  type FakeCheckedRow,
+  type createFakeCheckQueue,
+  sha256Hex,
+} from './__test-support__/fake-check-queue';
+import {
   checkGameCommentTextNow,
   checkUncheckedGameCommentTexts,
 } from './check-unchecked-game-comment-texts';
 
 /**
- * The run against an in-memory `game_comments` table joined to its games.
- * The fake select applies the queue's condition in JS (a live comment on a
- * public, live game whose recorded hash is not the SHA-256 of its body, and
- * that has not failed within the back-off, narrowed to one id when the
- * predicate names one) and records the real Drizzle predicate, which the
- * queue test asserts on; the fake UPDATE applies only when both the id and
- * the judged body it binds match the row. The back-off, stopping and budget
- * rules are `judgeTextQueue`'s and are covered by the post job's tests; what
- * Postgres does with the hash by the `.db.test.ts` beside this file.
+ * The run against an in-memory `game_comments` table joined to its games
+ * (`fake-check-queue.ts`).
+ * The back-off, stopping and budget rules are `judgeTextQueue`'s and are
+ * covered by the post job's tests.
  */
 
-type CommentRow = {
-  id: string;
+type CommentRow = FakeCheckedRow & {
   body: string;
   deletedAt: Date | null;
   game: { status: string; deletedAt: Date | null };
-  contentCheckHash: string | null;
-  contentCheckVerdict: string | null;
-  contentCheckCategories: string[] | null;
-  contentCheckFailedAt: Date | null;
 };
 
 const RETRY_AFTER_MS = TEXT_CHECK_RETRY_AFTER_HOURS * 60 * 60 * 1000;
-/** The queue predicate binds `status` and the back-off hours before the one-row id narrowing. */
-const QUEUE_PARAM_COUNT = 2;
 
-const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
-
-const state: {
-  comments: CommentRow[];
-  selectCalls: number;
-  selectWhere: string;
-  selectJoin: string;
-  selectError: Error | null;
-  orderBy: string[];
-  limit: number | undefined;
-  updateSets: Record<string, unknown>[];
-} = {
-  comments: [],
-  selectCalls: 0,
-  selectWhere: '',
-  selectJoin: '',
-  selectError: null,
-  orderBy: [],
-  limit: undefined,
-  updateSets: [],
-};
-
-const dialect = new PgDialect();
+const fake = vi.hoisted(() => ({
+  queue: undefined as unknown as ReturnType<typeof createFakeCheckQueue<CommentRow>>,
+}));
+const queue = () => fake.queue;
 
 const notifyAdmins = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
 
 vi.mock('@/lib/db', async () => {
-  const fakeDb = {
-    transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(fakeDb),
-    select: () => ({
-      from: () => ({
-        innerJoin: (_table: unknown, on: SQL) => {
-          state.selectJoin = dialect.sqlToQuery(on).sql;
-          return {
-            where: (predicate: SQL) => {
-              const query = dialect.sqlToQuery(predicate);
-              state.selectWhere = query.sql;
-              const onlyId = query.sql.includes(`"game_comments"."id" = $${QUEUE_PARAM_COUNT + 1}`)
-                ? query.params[QUEUE_PARAM_COUNT]
-                : undefined;
-              return {
-                orderBy: (...columns: SQL[]) => {
-                  state.orderBy = columns.map((c) => dialect.sqlToQuery(c).sql);
-                  return {
-                    limit: (n: number) => {
-                      state.selectCalls++;
-                      state.limit = n;
-                      if (state.selectError) return Promise.reject(state.selectError);
-                      return Promise.resolve(
-                        state.comments
-                          .filter(
-                            (c) =>
-                              (onlyId === undefined || c.id === onlyId) &&
-                              c.deletedAt === null &&
-                              c.game.deletedAt === null &&
-                              c.game.status === 'public' &&
-                              c.contentCheckHash !== sha256(c.body) &&
-                              (c.contentCheckFailedAt === null ||
-                                c.contentCheckFailedAt.getTime() < Date.now() - RETRY_AFTER_MS)
-                          )
-                          .slice(0, n)
-                          .map((c) => ({ id: c.id, text: c.body }))
-                      );
-                    },
-                  };
-                },
-              };
-            },
-          };
-        },
-      }),
-    }),
-    update: () => ({
-      set: (values: Record<string, unknown>) => ({
-        where: (predicate: SQL) => {
-          state.updateSets.push(values);
-          const { params } = dialect.sqlToQuery(predicate);
-          const [id, text] = params;
-          const hit = state.comments.filter((c) => c.id === id && c.body === text);
-          for (const c of hit) {
-            if ('contentCheckVerdict' in values) {
-              c.contentCheckHash = sha256(c.body);
-              c.contentCheckVerdict = values.contentCheckVerdict as string;
-              c.contentCheckCategories = values.contentCheckCategories as string[] | null;
-            }
-            if ('contentCheckFailedAt' in values) {
-              c.contentCheckFailedAt = values.contentCheckFailedAt === null ? null : new Date();
-            }
-          }
-          return Object.assign(Promise.resolve(), {
-            returning: () => Promise.resolve(hit.map((c) => ({ id: c.id }))),
-          });
-        },
-      }),
-    }),
-  };
-  return { ...(await actualDbSchema()), db: fakeDb };
+  const { createFakeCheckQueue: create } = await import('./__test-support__/fake-check-queue');
+  fake.queue = create<CommentRow>({
+    idColumnSql: '"game_comments"."id"',
+    judgedText: (comment) => comment.body,
+    inPopulation: (comment) =>
+      comment.deletedAt === null &&
+      comment.game.deletedAt === null &&
+      comment.game.status === 'public',
+  });
+  return { ...(await actualDbSchema()), db: fake.queue.db };
 });
 
 vi.mock('@/lib/content/text-check', () => ({
@@ -166,7 +77,7 @@ function addComment(id: string, overrides: Partial<CommentRow> = {}): CommentRow
     contentCheckFailedAt: null,
     ...overrides,
   };
-  state.comments.push(row);
+  queue().rows.push(row);
   return row;
 }
 
@@ -174,14 +85,7 @@ const BODY_HASH_SQL = `encode(sha256(convert_to("game_comments"."body", 'UTF8'))
 const UPDATED_AT_UNCHANGED_SQL = '"game_comments"."updated_at"';
 
 function resetState(): void {
-  state.comments = [];
-  state.selectCalls = 0;
-  state.selectWhere = '';
-  state.selectJoin = '';
-  state.selectError = null;
-  state.orderBy = [];
-  state.limit = undefined;
-  state.updateSets = [];
+  queue().reset();
   check.mockReset();
   notifyAdmins.mockReset();
   vi.mocked(captureError).mockReset();
@@ -193,7 +97,7 @@ describe('checkUncheckedGameCommentTexts', () => {
 
   it('ends after the one query when no comment is unchecked', async () => {
     const c = addComment('checked');
-    c.contentCheckHash = sha256(c.body);
+    c.contentCheckHash = sha256Hex(c.body);
     c.contentCheckVerdict = 'passed';
 
     expect(await checkUncheckedGameCommentTexts()).toEqual({
@@ -202,7 +106,7 @@ describe('checkUncheckedGameCommentTexts', () => {
       flagged: 0,
       failed: 0,
     });
-    expect(state.selectCalls).toBe(1);
+    expect(queue().selectCalls).toBe(1);
     expect(check).not.toHaveBeenCalled();
   });
 
@@ -218,10 +122,10 @@ describe('checkUncheckedGameCommentTexts', () => {
     });
     expect(check).toHaveBeenCalledWith('Nice Ruy Lopez');
     expect(row).toMatchObject({
-      contentCheckHash: sha256('Nice Ruy Lopez'),
+      contentCheckHash: sha256Hex('Nice Ruy Lopez'),
       contentCheckVerdict: 'passed',
     });
-    const set = state.updateSets[0]!;
+    const set = queue().updateSets[0]!;
     // The check columns, and `updated_at` set to itself: a moved
     // `updated_at` would label the comment "(edited)".
     expect(Object.keys(set).sort()).toEqual([
@@ -231,8 +135,8 @@ describe('checkUncheckedGameCommentTexts', () => {
       'contentCheckVerdict',
       'updatedAt',
     ]);
-    expect(dialect.sqlToQuery(set.contentCheckHash as SQL).sql).toBe(BODY_HASH_SQL);
-    expect(dialect.sqlToQuery(set.updatedAt as SQL).sql).toBe(UPDATED_AT_UNCHANGED_SQL);
+    expect(queue().render(set.contentCheckHash)).toBe(BODY_HASH_SQL);
+    expect(queue().render(set.updatedAt)).toBe(UPDATED_AT_UNCHANGED_SQL);
     expect(notifyAdmins).not.toHaveBeenCalled();
   });
 
@@ -296,14 +200,14 @@ describe('checkUncheckedGameCommentTexts', () => {
 
   it('re-checks a comment whose verdict was recorded for an earlier body', async () => {
     const row = addComment('c1', { body: 'old body' });
-    row.contentCheckHash = sha256(row.body);
+    row.contentCheckHash = sha256Hex(row.body);
     row.contentCheckVerdict = 'passed';
     row.body = 'edited body';
     check.mockResolvedValue({ verdict: 'flagged', categories: ['HATE'] });
 
     expect(await checkUncheckedGameCommentTexts()).toMatchObject({ checked: 1, flagged: 1 });
     expect(check).toHaveBeenCalledWith('edited body');
-    expect(row.contentCheckHash).toBe(sha256('edited body'));
+    expect(row.contentCheckHash).toBe(sha256Hex('edited body'));
   });
 
   it('marks a comment the check failed on with the failure time only, keeping updated_at, and warns with counts only', async () => {
@@ -313,9 +217,9 @@ describe('checkUncheckedGameCommentTexts', () => {
     expect(await checkUncheckedGameCommentTexts()).toMatchObject({ checked: 1, failed: 1 });
     expect(row.contentCheckFailedAt).toBeInstanceOf(Date);
     expect(row.contentCheckVerdict).toBeNull();
-    const set = state.updateSets[0]!;
+    const set = queue().updateSets[0]!;
     expect(Object.keys(set).sort()).toEqual(['contentCheckFailedAt', 'updatedAt']);
-    expect(dialect.sqlToQuery(set.updatedAt as SQL).sql).toBe(UPDATED_AT_UNCHANGED_SQL);
+    expect(queue().render(set.updatedAt)).toBe(UPDATED_AT_UNCHANGED_SQL);
     expect(Sentry.captureMessage).toHaveBeenCalledWith('game-comment-text-check-cron-failed', {
       level: 'warning',
       extra: { failed: 1, checked: 1 },
@@ -337,18 +241,21 @@ describe('checkUncheckedGameCommentTexts', () => {
   it('queues live comments on public, live games whose verdict is not for the current body, oldest first', async () => {
     await checkUncheckedGameCommentTexts();
 
-    expect(state.selectJoin).toBe('"games"."id" = "game_comments"."game_id"');
+    expect(queue().selectJoin).toBe('"games"."id" = "game_comments"."game_id"');
     // A deleted comment, and any comment on a deleted or non-public game, is not judged.
-    expect(state.selectWhere).toContain('"game_comments"."deleted_at" is null');
-    expect(state.selectWhere).toContain('"games"."deleted_at" is null');
-    expect(state.selectWhere).toContain('"games"."status" = $1');
-    expect(state.selectWhere).toContain(
+    expect(queue().selectWhere).toContain('"game_comments"."deleted_at" is null');
+    expect(queue().selectWhere).toContain('"games"."deleted_at" is null');
+    expect(queue().selectWhere).toContain('"games"."status" = $1');
+    expect(queue().selectWhere).toContain(
       `"game_comments"."content_check_hash" IS DISTINCT FROM ${BODY_HASH_SQL}`
     );
-    expect(state.selectWhere).toContain(
+    expect(queue().selectWhere).toContain(
       '("game_comments"."content_check_failed_at" IS NULL OR "game_comments"."content_check_failed_at" < now() - make_interval(hours => $2))'
     );
-    expect(state.orderBy).toEqual(['"game_comments"."created_at" asc', '"game_comments"."id" asc']);
+    expect(queue().orderBy).toEqual([
+      '"game_comments"."created_at" asc',
+      '"game_comments"."id" asc',
+    ]);
   });
 
   it('leaves out deleted comments and comments on games that are deleted or not public', async () => {
@@ -368,7 +275,7 @@ describe('checkUncheckedGameCommentTexts', () => {
 
     const report = await checkUncheckedGameCommentTexts();
 
-    expect(state.limit).toBe(TEXT_CHECK_BATCH_SIZE);
+    expect(queue().limit).toBe(TEXT_CHECK_BATCH_SIZE);
     expect(report.checked).toBe(TEXT_CHECK_BATCH_SIZE);
   });
 });
@@ -385,29 +292,27 @@ describe('checkGameCommentTextNow', () => {
 
     expect(check.mock.calls).toEqual([['Try Nf3 here']]);
     expect(row).toMatchObject({
-      contentCheckHash: sha256('Try Nf3 here'),
+      contentCheckHash: sha256Hex('Try Nf3 here'),
       contentCheckVerdict: 'passed',
     });
-    expect(state.comments[0]!.contentCheckVerdict).toBeNull();
-    expect(dialect.sqlToQuery(state.updateSets[0]!.updatedAt as SQL).sql).toBe(
-      UPDATED_AT_UNCHANGED_SQL
-    );
+    expect(queue().rows[0]!.contentCheckVerdict).toBeNull();
+    expect(queue().render(queue().updateSets[0]!.updatedAt)).toBe(UPDATED_AT_UNCHANGED_SQL);
   });
 
   it("reads the comment through the cron's queue condition, so a deleted, hidden or already judged comment is left alone", async () => {
     addComment('deleted', { deletedAt: new Date() });
     addComment('on-private-game', { game: { status: 'private', deletedAt: null } });
     const judged = addComment('judged');
-    judged.contentCheckHash = sha256(judged.body);
+    judged.contentCheckHash = sha256Hex(judged.body);
     judged.contentCheckVerdict = 'passed';
 
     for (const id of ['deleted', 'on-private-game', 'judged']) await checkGameCommentTextNow(id);
 
     expect(check).not.toHaveBeenCalled();
-    expect(state.selectWhere).toContain('"game_comments"."deleted_at" is null');
-    expect(state.selectWhere).toContain('"games"."status" = $1');
-    expect(state.selectWhere).toContain('"game_comments"."content_check_hash" IS DISTINCT FROM');
-    expect(state.selectWhere).toContain('"game_comments"."id" = $3');
+    expect(queue().selectWhere).toContain('"game_comments"."deleted_at" is null');
+    expect(queue().selectWhere).toContain('"games"."status" = $1');
+    expect(queue().selectWhere).toContain('"game_comments"."content_check_hash" IS DISTINCT FROM');
+    expect(queue().selectWhere).toContain('"game_comments"."id" = $3');
   });
 
   it('records flagged with the same admin notification as the cron', async () => {
@@ -416,7 +321,7 @@ describe('checkGameCommentTextNow', () => {
 
     await checkGameCommentTextNow('c1');
 
-    expect(state.comments[0]).toMatchObject({
+    expect(queue().rows[0]).toMatchObject({
       contentCheckVerdict: 'flagged',
       contentCheckCategories: ['INSULTS'],
     });
@@ -437,7 +342,7 @@ describe('checkGameCommentTextNow', () => {
 
   it('never throws: a database error is reported and nothing is written', async () => {
     const row = addComment('c1');
-    state.selectError = new Error('connection reset');
+    queue().selectError = new Error('connection reset');
 
     await expect(checkGameCommentTextNow('c1')).resolves.toBeUndefined();
 

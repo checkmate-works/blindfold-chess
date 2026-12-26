@@ -1,9 +1,15 @@
 import type {
   MobileArticleSummary,
   MobileLeaderboardPlayer,
+  MobileMemberArticleSummary,
+  MobileMemberArticlesPage,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import {
+  isNumberedPage,
+  isPageWithMore,
+  isRecord,
+} from "../../auth/json-guards";
 import { readMobileJson, requestMobileJson } from "../../auth/read-mobile-json";
 import type { MdBlock } from "../learn/markdown";
 import { readArticleBlocks } from "./article-blocks";
@@ -37,21 +43,8 @@ export type Article = ArticleSummary & {
   body: ArticleBody;
 };
 
-/** A row of a member's list of articles (`MobileMemberArticleSummary`). */
-export type MemberArticleSummary = {
-  slug: string;
-  title: string;
-  excerpt: string | null;
-  publishedAt: string;
-  self: boolean;
-  checked: boolean;
-};
-
-export type MemberArticlesPage = {
-  articles: MemberArticleSummary[];
-  page: number;
-  hasMore: boolean;
-};
+export type MemberArticleSummary = MobileMemberArticleSummary;
+export type MemberArticlesPage = MobileMemberArticlesPage;
 
 /** One member article (`MobileMemberArticle`), its body read. */
 export type MemberArticle = MemberArticleSummary & {
@@ -151,12 +144,7 @@ export async function fetchArticlePage(
   });
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.items) ||
-    typeof body.page !== "number" ||
-    typeof body.totalPages !== "number"
-  ) {
+  if (!isNumberedPage(body, "items")) {
     return "failed";
   }
   return {
@@ -267,12 +255,7 @@ export async function fetchMemberArticlesPage(
   );
   if ("error" in result) return result.status === 404 ? "notFound" : "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.articles) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "articles")) {
     return "failed";
   }
   return {
@@ -283,13 +266,4 @@ export async function fetchMemberArticlesPage(
     page: body.page,
     hasMore: body.hasMore,
   };
-}
-
-/** An article's publication date in the app's language ("Nov 28, 2026"). */
-export function formatArticleDate(iso: string, language: string): string {
-  return new Date(iso).toLocaleDateString(language, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }

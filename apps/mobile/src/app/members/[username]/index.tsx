@@ -1,11 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +8,7 @@ import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { MoreButton } from "../../../components/MoreButton";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { MemberArticlesSection } from "../../../features/articles/MemberArticlesSection";
 import {
   useMemberArticles,
@@ -118,7 +113,6 @@ import {
 export default function MemberProfileScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const mayMeetMembers = hasUsername(auth);
   const { state } = useFetchedRecord(
@@ -168,18 +162,7 @@ export default function MemberProfileScreen() {
           onActions={setActionsFor}
         />
       ) : (
-        <View style={styles.center}>
-          {message === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text
-              style={[styles.message, { color: colors.foreground }]}
-              testID="member-profile-message"
-            >
-              {message}
-            </Text>
-          )}
-        </View>
+        <ScreenMessage message={message} testID="member-profile-message" />
       )}
       <PlayerActionsSheet
         player={actionsFor}
@@ -341,16 +324,6 @@ function ProfileBody({
 const AVATAR_SIZE = 64;
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
-  },
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,

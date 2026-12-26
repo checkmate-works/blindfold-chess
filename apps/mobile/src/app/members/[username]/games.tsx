@@ -1,11 +1,12 @@
 import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Screen } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { ModerationSnackbar } from "../../../features/moderation";
 import {
   SharedGamesRows,
@@ -15,7 +16,7 @@ import {
   useSharedGames,
   type SharedGamesSource,
 } from "../../../features/shared-games/use-shared-games";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 
 /**
  * Member's published games (メンバーの公開対局): every game one member
@@ -43,7 +44,6 @@ import { fontSize, spacing, useTheme } from "../../../theme";
 export default function MemberGamesScreen() {
   const { username = "" } = useLocalSearchParams<{ username: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const isMember = hasUsername(auth);
   const source = useMemo<SharedGamesSource>(
@@ -57,14 +57,7 @@ export default function MemberGamesScreen() {
   return (
     <Screen edges={["bottom"]}>
       {message !== null ? (
-        <View style={styles.center}>
-          <Text
-            style={[styles.message, { color: colors.foreground }]}
-            testID="member-games-message"
-          >
-            {message}
-          </Text>
-        </View>
+        <ScreenMessage message={message} testID="member-games-message" />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           {auth.status === "loading" ? null : !isMember ||
@@ -88,15 +81,5 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
 });

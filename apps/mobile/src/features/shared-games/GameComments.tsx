@@ -8,7 +8,6 @@ import {
 } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -20,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
 
+import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { Button, ListRow, ListSection } from "../../components";
 import {
@@ -30,6 +30,7 @@ import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -41,6 +42,8 @@ import {
 import { showAuthPrompt } from "../account/auth-prompt";
 import type { HiddenComments } from "../topic-comments/comment-thread";
 import type { ReviewView } from "../game-history/GameReview";
+import { LikePill } from "../likes/LikePill";
+import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
 import { CommentComposer, type ComposerIntent } from "./CommentComposer";
@@ -191,7 +194,6 @@ export function useGameComments({
   const [attempt, setAttempt] = useState(0);
   const [hidden, setHidden] = useState<HiddenComments>(NOTHING_HIDDEN);
   const [intent, setIntent] = useState<ComposerIntent | null>(null);
-  const [liking, setLiking] = useState<ReadonlySet<string>>(new Set());
 
   // Read on every focus: a block or a deletion made elsewhere shows at the
   // next look. A failed reading keeps the list already shown.
@@ -255,8 +257,8 @@ export function useGameComments({
         : prev,
     );
 
+  const pressLike = useLikePress();
   const like = (comment: GameComment) => {
-    if (liking.has(comment.id)) return;
     if (auth.status !== "signedIn") {
       showAuthPrompt("signedOut", t, router);
       return;
@@ -265,31 +267,16 @@ export function useGameComments({
       showAuthPrompt("username", t, router);
       return;
     }
-    const want = !comment.liked;
-    const setLike = (liked: boolean, likeCount: number) =>
-      update((comments) =>
-        comments.map((c) =>
-          c.id === comment.id ? { ...c, liked, likeCount } : c,
+    pressLike(
+      comment,
+      (want) => likeGameComment(gameId, comment.id, want),
+      (liked, likeCount) =>
+        update((comments) =>
+          comments.map((c) =>
+            c.id === comment.id ? { ...c, liked, likeCount } : c,
+          ),
         ),
-      );
-    setLike(want, Math.max(0, comment.likeCount + (want ? 1 : -1)));
-    setLiking((s) => new Set(s).add(comment.id));
-    void likeGameComment(gameId, comment.id, want).then((result) => {
-      setLiking((s) => {
-        const next = new Set(s);
-        next.delete(comment.id);
-        return next;
-      });
-      if (typeof result !== "string") {
-        setLike(result.liked, result.likeCount);
-        return;
-      }
-      setLike(comment.liked, comment.likeCount);
-      if (result === "signedOut") showAuthPrompt("signedOut", t, router);
-      else if (result === "profileRequired") {
-        showAuthPrompt("username", t, router);
-      } else Alert.alert(t("likes.failed"));
-    });
+    );
   };
 
   const remove = async (comment: GameComment): Promise<string | null> => {
@@ -612,12 +599,8 @@ function CommentLine({
   const focused = lines.focusedId === comment.id;
   const author = comment.author;
   const name = authorName(t, comment);
-  const avatarUrl = author
-    ? author.avatarUrl
-    : auth.status === "signedIn"
-      ? auth.account?.avatarUrl
-      : null;
-  const date = new Date(comment.createdAt).toLocaleDateString(i18n.language);
+  const avatarUrl = author ? author.avatarUrl : viewerAvatarUrl(auth);
+  const date = formatLocalDate(comment.createdAt, i18n.language);
   const inReview = comment.self && !comment.checked;
   const meta = [
     date,
@@ -626,12 +609,6 @@ function CommentLine({
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
-  const likeLabel = t(
-    comment.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-    {
-      count: comment.likeCount,
-    },
-  );
 
   return (
     <View
@@ -715,35 +692,14 @@ function CommentLine({
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
-        <Pressable
+        <LikePill
+          liked={comment.liked}
+          likeCount={comment.likeCount}
           onPress={() => lines.onLike(comment)}
-          accessibilityRole="button"
-          accessibilityLabel={likeLabel}
-          accessibilityState={{ selected: comment.liked }}
           testID={`${testID}-like`}
-          style={({ pressed }) => [
-            styles.action,
-            {
-              backgroundColor:
-                comment.liked || pressed ? colors.likeTint : "transparent",
-            },
-          ]}
-        >
-          <Ionicons
-            name={comment.liked ? "heart" : "heart-outline"}
-            size={18}
-            color={comment.liked ? colors.like : colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.actionLabel,
-              styles.count,
-              { color: comment.liked ? colors.like : colors.mutedForeground },
-            ]}
-          >
-            {comment.likeCount}
-          </Text>
-        </Pressable>
+          style={styles.action}
+          countStyle={[styles.actionLabel, styles.count]}
+        />
         <Pressable
           onPress={() => lines.onReply(comment, name)}
           accessibilityRole="button"

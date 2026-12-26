@@ -91,3 +91,18 @@ export async function writeMobileRecord(
     ? { body: result.body }
     : { error: "serverError" };
 }
+
+/**
+ * POSTs a new record to a route that answers with its `id`: that id, or the
+ * code of the refusal. A 2xx without an id is a `serverError`.
+ */
+export async function createMobileRecord(
+  path: string,
+  body: MobileApiInit["body"],
+): Promise<{ readonly id: string } | { readonly error: string }> {
+  const result = await writeMobileRecord(path, { method: "POST", body });
+  if ("error" in result) return result;
+  return typeof result.body.id === "string"
+    ? { id: result.body.id }
+    : { error: "serverError" };
+}

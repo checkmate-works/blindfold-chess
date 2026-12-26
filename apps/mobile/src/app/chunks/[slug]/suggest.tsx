@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ import { TERMS_REQUIRED_ERROR } from "../../../features/shared-games/publish-api
 import { useTermsGate } from "../../../features/shared-games/use-terms-gate";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
 import { postScreenNotice } from "../../../navigation/screen-notice";
+import { useMountedRef } from "../../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -95,13 +96,7 @@ function SuggestForm({ chunk }: { chunk: ChunkDetail }) {
   const terms = useTermsGate(true);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FormProblem | null>(null);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const mounted = useMountedRef();
 
   if (terms.status === "checking") return <ChunkFormSkeleton />;
 

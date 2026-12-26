@@ -1,7 +1,4 @@
 import * as Sentry from '@sentry/nextjs';
-import { type SQL } from 'drizzle-orm';
-import { PgDialect } from 'drizzle-orm/pg-core';
-import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkText } from '@/lib/content/text-check';
@@ -13,130 +10,47 @@ import {
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { captureError } from '@/lib/sentry/capture-error';
 
+import {
+  type FakeCheckedRow,
+  type createFakeCheckQueue,
+  sha256Hex,
+} from './__test-support__/fake-check-queue';
 import { checkGameTextNow, checkUncheckedGameTexts } from './check-unchecked-game-texts';
 
 /**
- * The run against an in-memory `games` table. The fake select applies the
- * queue's condition in JS (a public, live game with an author whose recorded
- * hash is not the SHA-256 of its title and description, and that has not
- * failed within the back-off, narrowed to one id when the predicate names
- * one) and records the real Drizzle predicate, which
- * the queue test asserts on; the fake UPDATE applies only when both the id
- * and the judged text it binds match the row. The back-off, stopping and
- * budget rules are `judgeTextQueue`'s and are covered by the post job's
- * tests; what Postgres does with the hash by the `.db.test.ts` beside this
- * file.
+ * The run against an in-memory `games` table (`fake-check-queue.ts`).
+ * The back-off, stopping and budget rules are `judgeTextQueue`'s and are
+ * covered by the post job's tests.
  */
 
-type GameRow = {
-  id: string;
+type GameRow = FakeCheckedRow & {
   authorId: string | null;
   title: string;
   description: string | null;
   status: string;
   deletedAt: Date | null;
-  contentCheckHash: string | null;
-  contentCheckVerdict: string | null;
-  contentCheckCategories: string[] | null;
-  contentCheckFailedAt: Date | null;
 };
 
 const RETRY_AFTER_MS = TEXT_CHECK_RETRY_AFTER_HOURS * 60 * 60 * 1000;
-/** The queue predicate binds `status` and the back-off hours before the one-row id narrowing. */
-const QUEUE_PARAM_COUNT = 2;
 
 const judgedText = (g: GameRow): string => `${g.title}\n${g.description ?? ''}`;
-const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
-
-const state: {
-  games: GameRow[];
-  selectCalls: number;
-  selectWhere: string;
-  selectError: Error | null;
-  orderBy: string[];
-  limit: number | undefined;
-  updateSets: Record<string, unknown>[];
-} = {
-  games: [],
-  selectCalls: 0,
-  selectWhere: '',
-  selectError: null,
-  orderBy: [],
-  limit: undefined,
-  updateSets: [],
-};
-
-const dialect = new PgDialect();
+const fake = vi.hoisted(() => ({
+  queue: undefined as unknown as ReturnType<typeof createFakeCheckQueue<GameRow>>,
+}));
+const queue = () => fake.queue;
 
 const notifyAdmins = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
 
 vi.mock('@/lib/db', async () => {
-  const fakeDb = {
-    transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(fakeDb),
-    select: () => ({
-      from: () => ({
-        where: (predicate: SQL) => {
-          const query = dialect.sqlToQuery(predicate);
-          state.selectWhere = query.sql;
-          const onlyId = query.sql.includes(`"games"."id" = $${QUEUE_PARAM_COUNT + 1}`)
-            ? query.params[QUEUE_PARAM_COUNT]
-            : undefined;
-          return {
-            orderBy: (...columns: SQL[]) => {
-              state.orderBy = columns.map((c) => dialect.sqlToQuery(c).sql);
-              return {
-                limit: (n: number) => {
-                  state.selectCalls++;
-                  state.limit = n;
-                  if (state.selectError) return Promise.reject(state.selectError);
-                  return Promise.resolve(
-                    state.games
-                      .filter(
-                        (g) =>
-                          (onlyId === undefined || g.id === onlyId) &&
-                          g.deletedAt === null &&
-                          g.status === 'public' &&
-                          g.authorId !== null &&
-                          g.contentCheckHash !== sha256(judgedText(g)) &&
-                          (g.contentCheckFailedAt === null ||
-                            g.contentCheckFailedAt.getTime() < Date.now() - RETRY_AFTER_MS)
-                      )
-                      .slice(0, n)
-                      .map((g) => ({ id: g.id, text: judgedText(g) }))
-                  );
-                },
-              };
-            },
-          };
-        },
-      }),
-    }),
-    update: () => ({
-      set: (values: Record<string, unknown>) => ({
-        where: (predicate: SQL) => {
-          state.updateSets.push(values);
-          const { params } = dialect.sqlToQuery(predicate);
-          const [id, text] = params;
-          const hit = state.games.filter((g) => g.id === id && judgedText(g) === text);
-          for (const g of hit) {
-            if ('contentCheckVerdict' in values) {
-              g.contentCheckHash = sha256(judgedText(g));
-              g.contentCheckVerdict = values.contentCheckVerdict as string;
-              g.contentCheckCategories = values.contentCheckCategories as string[] | null;
-            }
-            if ('contentCheckFailedAt' in values) {
-              g.contentCheckFailedAt = values.contentCheckFailedAt === null ? null : new Date();
-            }
-          }
-          return Object.assign(Promise.resolve(), {
-            returning: () => Promise.resolve(hit.map((g) => ({ id: g.id }))),
-          });
-        },
-      }),
-    }),
-  };
-  return { ...(await actualDbSchema()), db: fakeDb };
+  const { createFakeCheckQueue: create } = await import('./__test-support__/fake-check-queue');
+  fake.queue = create<GameRow>({
+    idColumnSql: '"games"."id"',
+    judgedText: (game) => judgedText(game),
+    inPopulation: (game) =>
+      game.deletedAt === null && game.status === 'public' && game.authorId !== null,
+  });
+  return { ...(await actualDbSchema()), db: fake.queue.db };
 });
 
 vi.mock('@/lib/content/text-check', () => ({
@@ -162,7 +76,7 @@ function addGame(id: string, overrides: Partial<GameRow> = {}): GameRow {
     contentCheckFailedAt: null,
     ...overrides,
   };
-  state.games.push(row);
+  queue().rows.push(row);
   return row;
 }
 
@@ -171,13 +85,7 @@ const GAME_TEXT_HASH_SQL = `encode(sha256(convert_to(${GAME_TEXT_SQL}, 'UTF8')),
 
 describe('checkUncheckedGameTexts', () => {
   beforeEach(() => {
-    state.games = [];
-    state.selectCalls = 0;
-    state.selectWhere = '';
-    state.selectError = null;
-    state.orderBy = [];
-    state.limit = undefined;
-    state.updateSets = [];
+    queue().reset();
     check.mockReset();
     notifyAdmins.mockReset();
     vi.mocked(Sentry.captureMessage).mockReset();
@@ -185,7 +93,7 @@ describe('checkUncheckedGameTexts', () => {
 
   it('ends after the one query when no game is unchecked', async () => {
     const g = addGame('checked');
-    g.contentCheckHash = sha256(judgedText(g));
+    g.contentCheckHash = sha256Hex(judgedText(g));
     g.contentCheckVerdict = 'passed';
 
     expect(await checkUncheckedGameTexts()).toEqual({
@@ -194,7 +102,7 @@ describe('checkUncheckedGameTexts', () => {
       flagged: 0,
       failed: 0,
     });
-    expect(state.selectCalls).toBe(1);
+    expect(queue().selectCalls).toBe(1);
     expect(check).not.toHaveBeenCalled();
   });
 
@@ -210,10 +118,10 @@ describe('checkUncheckedGameTexts', () => {
     });
     expect(check).toHaveBeenCalledWith('My best game\nRuy Lopez');
     expect(row).toMatchObject({
-      contentCheckHash: sha256('My best game\nRuy Lopez'),
+      contentCheckHash: sha256Hex('My best game\nRuy Lopez'),
       contentCheckVerdict: 'passed',
     });
-    const set = state.updateSets[0]!;
+    const set = queue().updateSets[0]!;
     // Only the check columns: recording a verdict changes nothing else on the game.
     expect(Object.keys(set).sort()).toEqual([
       'contentCheckCategories',
@@ -221,7 +129,7 @@ describe('checkUncheckedGameTexts', () => {
       'contentCheckHash',
       'contentCheckVerdict',
     ]);
-    expect(dialect.sqlToQuery(set.contentCheckHash as SQL).sql).toBe(GAME_TEXT_HASH_SQL);
+    expect(queue().render(set.contentCheckHash)).toBe(GAME_TEXT_HASH_SQL);
     expect(notifyAdmins).not.toHaveBeenCalled();
   });
 
@@ -296,14 +204,14 @@ describe('checkUncheckedGameTexts', () => {
 
   it('re-checks a game whose verdict was recorded for an earlier title', async () => {
     const row = addGame('g1', { title: 'old title' });
-    row.contentCheckHash = sha256(judgedText(row));
+    row.contentCheckHash = sha256Hex(judgedText(row));
     row.contentCheckVerdict = 'passed';
     row.title = 'new title';
     check.mockResolvedValue({ verdict: 'flagged', categories: ['HATE'] });
 
     expect(await checkUncheckedGameTexts()).toMatchObject({ checked: 1, flagged: 1 });
     expect(check).toHaveBeenCalledWith(`new title\n${row.description}`);
-    expect(row.contentCheckHash).toBe(sha256(judgedText(row)));
+    expect(row.contentCheckHash).toBe(sha256Hex(judgedText(row)));
   });
 
   it('marks a game the check failed on with the failure time only, and warns with counts only', async () => {
@@ -313,7 +221,7 @@ describe('checkUncheckedGameTexts', () => {
     expect(await checkUncheckedGameTexts()).toMatchObject({ checked: 1, failed: 1 });
     expect(row.contentCheckFailedAt).toBeInstanceOf(Date);
     expect(row.contentCheckVerdict).toBeNull();
-    expect(Object.keys(state.updateSets[0]!)).toEqual(['contentCheckFailedAt']);
+    expect(Object.keys(queue().updateSets[0]!)).toEqual(['contentCheckFailedAt']);
     expect(Sentry.captureMessage).toHaveBeenCalledWith('game-text-check-cron-failed', {
       level: 'warning',
       extra: { failed: 1, checked: 1 },
@@ -336,17 +244,17 @@ describe('checkUncheckedGameTexts', () => {
     await checkUncheckedGameTexts();
 
     // `publiclyVisible()`: an unlisted or deleted game is not judged.
-    expect(state.selectWhere).toContain('"games"."deleted_at" is null');
-    expect(state.selectWhere).toContain('"games"."status" = $1');
+    expect(queue().selectWhere).toContain('"games"."deleted_at" is null');
+    expect(queue().selectWhere).toContain('"games"."status" = $1');
     // An account-less game is never shown in the app, so it is not judged.
-    expect(state.selectWhere).toContain('"games"."author_id" is not null');
-    expect(state.selectWhere).toContain(
+    expect(queue().selectWhere).toContain('"games"."author_id" is not null');
+    expect(queue().selectWhere).toContain(
       `"games"."content_check_hash" IS DISTINCT FROM ${GAME_TEXT_HASH_SQL}`
     );
-    expect(state.selectWhere).toContain(
+    expect(queue().selectWhere).toContain(
       '("games"."content_check_failed_at" IS NULL OR "games"."content_check_failed_at" < now() - make_interval(hours => $2))'
     );
-    expect(state.orderBy).toEqual(['"games"."created_at" asc', '"games"."id" asc']);
+    expect(queue().orderBy).toEqual(['"games"."created_at" asc', '"games"."id" asc']);
   });
 
   it(`takes at most ${TEXT_CHECK_BATCH_SIZE} games per run`, async () => {
@@ -355,18 +263,14 @@ describe('checkUncheckedGameTexts', () => {
 
     const report = await checkUncheckedGameTexts();
 
-    expect(state.limit).toBe(TEXT_CHECK_BATCH_SIZE);
+    expect(queue().limit).toBe(TEXT_CHECK_BATCH_SIZE);
     expect(report.checked).toBe(TEXT_CHECK_BATCH_SIZE);
   });
 });
 
 describe('checkGameTextNow', () => {
   beforeEach(() => {
-    state.games = [];
-    state.selectCalls = 0;
-    state.selectWhere = '';
-    state.selectError = null;
-    state.updateSets = [];
+    queue().reset();
     check.mockReset();
     notifyAdmins.mockReset();
     vi.mocked(captureError).mockReset();
@@ -382,10 +286,10 @@ describe('checkGameTextNow', () => {
 
     expect(check.mock.calls).toEqual([['Just published\nSicilian']]);
     expect(row).toMatchObject({
-      contentCheckHash: sha256('Just published\nSicilian'),
+      contentCheckHash: sha256Hex('Just published\nSicilian'),
       contentCheckVerdict: 'passed',
     });
-    expect(state.games[0]!.contentCheckVerdict).toBeNull();
+    expect(queue().rows[0]!.contentCheckVerdict).toBeNull();
   });
 
   it("reads the game through the cron's queue condition, so a deleted, non-public, account-less or already judged game is left alone", async () => {
@@ -393,16 +297,16 @@ describe('checkGameTextNow', () => {
     addGame('unlisted', { status: 'private' });
     addGame('anonymous', { authorId: null });
     const judged = addGame('judged');
-    judged.contentCheckHash = sha256(judgedText(judged));
+    judged.contentCheckHash = sha256Hex(judgedText(judged));
     judged.contentCheckVerdict = 'passed';
 
     for (const id of ['deleted', 'unlisted', 'anonymous', 'judged']) await checkGameTextNow(id);
 
     expect(check).not.toHaveBeenCalled();
-    expect(state.selectWhere).toContain('"games"."deleted_at" is null');
-    expect(state.selectWhere).toContain('"games"."author_id" is not null');
-    expect(state.selectWhere).toContain(`"games"."content_check_hash" IS DISTINCT FROM`);
-    expect(state.selectWhere).toContain('"games"."id" = $3');
+    expect(queue().selectWhere).toContain('"games"."deleted_at" is null');
+    expect(queue().selectWhere).toContain('"games"."author_id" is not null');
+    expect(queue().selectWhere).toContain(`"games"."content_check_hash" IS DISTINCT FROM`);
+    expect(queue().selectWhere).toContain('"games"."id" = $3');
   });
 
   it('records flagged with the same admin notification as the cron', async () => {
@@ -411,7 +315,7 @@ describe('checkGameTextNow', () => {
 
     await checkGameTextNow('g1');
 
-    expect(state.games[0]).toMatchObject({
+    expect(queue().rows[0]).toMatchObject({
       contentCheckVerdict: 'flagged',
       contentCheckCategories: ['INSULTS'],
     });
@@ -430,7 +334,7 @@ describe('checkGameTextNow', () => {
 
   it('never throws: a database error is reported and nothing is written', async () => {
     const row = addGame('g1');
-    state.selectError = new Error('connection reset');
+    queue().selectError = new Error('connection reset');
 
     await expect(checkGameTextNow('g1')).resolves.toBeUndefined();
 

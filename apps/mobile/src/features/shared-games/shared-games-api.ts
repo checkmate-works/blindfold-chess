@@ -14,7 +14,11 @@ import {
 } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
-import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
+import {
+  isPageWithMore,
+  isRecord,
+  parseMobilePlayer,
+} from "../../auth/json-guards";
 import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
 import { WEB_ORIGIN } from "../../lib/web-pages";
 
@@ -178,12 +182,7 @@ async function readPage(
   }
   if (!response.ok) return "failed";
   const body: unknown = await response.json().catch(() => undefined);
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.games) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "games")) {
     return "failed";
   }
   return {

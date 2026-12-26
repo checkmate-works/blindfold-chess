@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { hasUsername } from "../../auth/membership";
+import { hasUsername, viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { ListIcon, ListRow, ListSection } from "../../components";
 import {
@@ -13,10 +13,11 @@ import {
 } from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
-import { showAuthPrompt } from "../account/auth-prompt";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
+import { LikePill } from "../likes/LikePill";
+import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -128,12 +129,10 @@ export function TopicComments({
   canWrite = true,
 }: Props) {
   const { t } = useTranslation();
-  const router = useRouter();
   const auth = useAuth();
   const mayMeetMembers = hasUsername(auth);
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
   const topicKey = commentTopicKey(topic);
   const { path, query } = topic;
 
@@ -145,8 +144,6 @@ export function TopicComments({
     request: string;
     comments: TopicComment[] | "failed";
   } | null>(null);
-  // The comments whose like is on its way: a second press waits for it.
-  const [liking, setLiking] = useState<ReadonlySet<string>>(() => new Set());
 
   useFocusEffect(
     useCallback(() => {
@@ -162,39 +159,23 @@ export function TopicComments({
     }, [request, path, query, refreshKey]),
   );
 
-  const like = (comment: TopicComment) => {
-    if (liking.has(comment.id)) return;
-    const setLike = (liked: boolean, likeCount: number) =>
-      setAnswer((prev) =>
-        prev && Array.isArray(prev.comments)
-          ? {
-              ...prev,
-              comments: prev.comments.map((c) =>
-                c.id === comment.id ? { ...c, liked, likeCount } : c,
-              ),
-            }
-          : prev,
-      );
-    const want = !comment.liked;
-    setLike(want, Math.max(0, comment.likeCount + (want ? 1 : -1)));
-    setLiking((ids) => new Set(ids).add(comment.id));
-    void likeTopicComment(topic, comment.id, want).then((result) => {
-      setLiking((ids) => {
-        const next = new Set(ids);
-        next.delete(comment.id);
-        return next;
-      });
-      if (typeof result !== "string") {
-        setLike(result.liked, result.likeCount);
-        return;
-      }
-      setLike(comment.liked, comment.likeCount);
-      if (result === "signedOut") showAuthPrompt("signedOut", t, router);
-      else if (result === "profileRequired") {
-        showAuthPrompt("username", t, router);
-      } else Alert.alert(t("likes.failed"));
-    });
-  };
+  const pressLike = useLikePress();
+  const like = (comment: TopicComment) =>
+    pressLike(
+      comment,
+      (want) => likeTopicComment(topic, comment.id, want),
+      (liked, likeCount) =>
+        setAnswer((prev) =>
+          prev && Array.isArray(prev.comments)
+            ? {
+                ...prev,
+                comments: prev.comments.map((c) =>
+                  c.id === comment.id ? { ...c, liked, likeCount } : c,
+                ),
+              }
+            : prev,
+        ),
+    );
 
   if (request === null) return null;
 
@@ -273,7 +254,7 @@ function CommentRow({
   const author = comment.author;
   const name = author ? memberName(author) : selfName;
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
-  const date = formatAnnouncementDate(comment.createdAt, i18n.language);
+  const date = formatLocalDate(comment.createdAt, i18n.language);
   const inReview = comment.self && !comment.checked;
   const meta = [
     date,
@@ -282,10 +263,6 @@ function CommentRow({
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
-  const likeLabel = t(
-    comment.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-    { count: comment.likeCount },
-  );
   const testID = `topic-comment-${comment.id}`;
 
   return (
@@ -358,35 +335,14 @@ function CommentRow({
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
-        <Pressable
+        <LikePill
+          liked={comment.liked}
+          likeCount={comment.likeCount}
           onPress={() => onLike(comment)}
-          accessibilityRole="button"
-          accessibilityLabel={likeLabel}
-          accessibilityState={{ selected: comment.liked }}
           testID={`${testID}-like`}
-          style={({ pressed }) => [
-            styles.action,
-            {
-              backgroundColor:
-                comment.liked || pressed ? colors.likeTint : "transparent",
-            },
-          ]}
-        >
-          <Ionicons
-            name={comment.liked ? "heart" : "heart-outline"}
-            size={18}
-            color={comment.liked ? colors.like : colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.actionLabel,
-              styles.count,
-              { color: comment.liked ? colors.like : colors.mutedForeground },
-            ]}
-          >
-            {comment.likeCount}
-          </Text>
-        </Pressable>
+          style={styles.action}
+          countStyle={styles.count}
+        />
         {canReply ? (
           <Pressable
             onPress={() =>

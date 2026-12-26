@@ -8,6 +8,20 @@ export type HiddenComments = {
   readonly reportedIds: ReadonlySet<string>;
 };
 
+/** Whether the viewer took `content` off the list themselves on this screen. */
+export function isHiddenHere(
+  content: {
+    readonly id: string;
+    readonly author: { readonly userId: string } | null;
+  },
+  { blockedUserIds, reportedIds }: HiddenComments,
+): boolean {
+  return (
+    reportedIds.has(content.id) ||
+    (content.author !== null && blockedUserIds.has(content.author.userId))
+  );
+}
+
 /**
  * The comments to draw once the viewer's blocks and reports made on this
  * screen are applied, in the order the server sent them.
@@ -21,13 +35,8 @@ export type HiddenComments = {
  */
 export function visibleComments<
   C extends Pick<TopicComment, "id" | "threadId" | "author">,
->(
-  comments: readonly C[],
-  { blockedUserIds, reportedIds }: HiddenComments,
-): C[] {
-  const isHidden = (comment: C) =>
-    reportedIds.has(comment.id) ||
-    (comment.author !== null && blockedUserIds.has(comment.author.userId));
+>(comments: readonly C[], hidden: HiddenComments): C[] {
+  const isHidden = (comment: C) => isHiddenHere(comment, hidden);
   const hiddenThreads = new Set(
     comments.filter((c) => c.threadId === null && isHidden(c)).map((c) => c.id),
   );

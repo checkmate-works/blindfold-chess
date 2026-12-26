@@ -6,6 +6,7 @@ import type {
 
 import { isRecord } from "../../auth/json-guards";
 import {
+  createMobileRecord,
   requestMobileJson,
   writeMobileRecord,
 } from "../../auth/read-mobile-json";
@@ -134,14 +135,7 @@ export async function createOwnArticle(
   draft: ArticleDraft,
   locale: string,
 ): Promise<{ id: string } | OwnArticleFailure> {
-  const result = await writeMobileRecord("/my-articles", {
-    method: "POST",
-    body: requestOf(draft, locale),
-  });
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
+  return createMobileRecord("/my-articles", requestOf(draft, locale));
 }
 
 async function write(
@@ -175,9 +169,6 @@ export function unpublishOwnArticle(id: string) {
 export function deleteOwnArticle(id: string) {
   return write(encodeURIComponent(id), "DELETE");
 }
-
-/** The longest title the server takes (`MEMBER_ARTICLE_TITLE_MAX` on the web). */
-export const ARTICLE_TITLE_MAX_LENGTH = 120;
 
 /** The server's refusal of a member who has not accepted the current terms, as this API sends it. */
 export const OWN_ARTICLE_TERMS_REQUIRED = "termsAcceptanceRequired";

@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { hasUsername } from "../../auth/membership";
+import { hasUsername, viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
@@ -81,8 +81,7 @@ export function useProblemByline(
   const auth = useAuth();
   const mayMeetMembers = hasUsername(auth);
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
 
   // What was asked for (the route and the viewer) and its answer; an answer
   // for another problem or another account is not this line's.

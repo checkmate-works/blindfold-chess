@@ -1,3 +1,4 @@
+import type { FenProblemResultEntry } from '@blindfold-chess/features/fen-practice';
 import type { FenDetailedStats } from '@blindfold-chess/features/fen-practice';
 
 // Simple score stats - for features with just correct/incorrect (coordinate-quiz, legal-moves, etc.)
@@ -45,16 +46,5 @@ export type PracticeCompleteLabels = {
   relatedLearning?: string;
 };
 
-export type ProblemResult = {
-  fen: string;
-  recreatedFen: string;
-  isBlackToMove: boolean;
-  accuracy: number;
-  correctPieces: number;
-  totalPieces: number;
-  incorrectPieces: number;
-  missingPieces: number;
-  extraPieces: number;
-  originalIndex: number;
-  skipped?: boolean;
-};
+/** One problem as the result page lists it; `skipped` may be left out. */
+export type ProblemResult = Omit<FenProblemResultEntry, 'skipped'> & { skipped?: boolean };

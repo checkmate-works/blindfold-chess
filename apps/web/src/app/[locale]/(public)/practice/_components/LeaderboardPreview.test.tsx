@@ -7,9 +7,7 @@ import { LeaderboardPreview } from './LeaderboardPreview';
 
 vi.mock('@/i18n/use-safe-translations');
 
-vi.mock('@/app/[locale]/_components', () => ({
-  SectionTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
-}));
+vi.mock('@/app/[locale]/_components');
 
 vi.mock('@/app/[locale]/(public)/leaderboard/_components/LeaderboardTableHeader', () => ({
   LeaderboardTableHeader: () => (

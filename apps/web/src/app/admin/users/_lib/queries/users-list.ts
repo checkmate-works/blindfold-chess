@@ -9,7 +9,7 @@ import type { SignupPlatform } from '@/lib/users/signup-platform';
 
 import { type ActiveMemberEngagement, compareEngagement } from '../../../_lib/active-engagement';
 import { DEFAULT_ENGAGEMENT_SORT, type EngagementSort } from '../engagement-sort';
-import type { AdminUserFilters } from '../filters';
+import { type AdminUserFilters, hasUserFilter } from '../filters';
 import { type CountryStat, aggregateCountryStats } from './country-stats';
 import { type LevelStat, aggregateLevelStats } from './level-stats';
 import {
@@ -67,17 +67,7 @@ export async function fetchUsersPageData(
   filters: AdminUserFilters,
   sort: EngagementSort = DEFAULT_ENGAGEMENT_SORT
 ): Promise<UsersPageData> {
-  const {
-    statusFilter,
-    countryFilter,
-    rankFilter,
-    levelFilter,
-    streakFilter,
-    providerFilter,
-    platformFilter,
-    activeFilter,
-    usernameFilter,
-  } = filters;
+  const { activeFilter } = filters;
   let users: User[];
   let currentPage: number;
   let totalPages: number;
@@ -85,18 +75,7 @@ export async function fetchUsersPageData(
   let profileMap: Map<string, Profile>;
   const engagementMap = new Map<string, ActiveMemberEngagement>();
 
-  const hasFilter =
-    statusFilter ||
-    countryFilter ||
-    rankFilter ||
-    levelFilter ||
-    streakFilter ||
-    providerFilter ||
-    platformFilter ||
-    activeFilter ||
-    usernameFilter;
-
-  if (hasFilter) {
+  if (hasUserFilter(filters)) {
     const {
       filteredUsers,
       profileMap: allProfileMap,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useMountedRef } from "../../lib/use-mounted-ref";
 import { readTermsAcceptance } from "../account/terms-acceptance";
 import { acceptTerms, TERMS_REQUIRED_ERROR } from "./publish-api";
 
@@ -37,13 +38,7 @@ type TermsState =
 export function useTermsGate(open: boolean) {
   const [terms, setTerms] = useState<TermsState>({ kind: "checking" });
   const [agreed, setAgreed] = useState(false);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const mounted = useMountedRef();
 
   const read = useCallback(async () => {
     const answer = await readTermsAcceptance();
@@ -54,7 +49,7 @@ export function useTermsGate(open: boolean) {
         ? { kind: "accepted" }
         : { kind: "required", version: answer.currentVersion },
     );
-  }, []);
+  }, [mounted]);
   const started = useRef(false);
   useEffect(() => {
     if (!open || started.current) return;

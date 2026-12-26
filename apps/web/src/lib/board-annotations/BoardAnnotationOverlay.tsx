@@ -1,6 +1,7 @@
 import { getSquareVisualCell } from '@/app/_components/chess/board-coords';
+import { boardAnnotationColors } from '@blindfold-chess/ui';
 
-import type { AnnotationColor, Arrow, BoardAnnotations, Circle } from './types';
+import type { Arrow, BoardAnnotations, Circle } from './types';
 
 const SVG_SIZE = 80; // 10 units per square
 const SQ = 10;
@@ -12,13 +13,6 @@ const ARROW_START_OFFSET = 1.0; // pull start out of source square center toward
 
 const CIRCLE_RADIUS = 4.5;
 const CIRCLE_STROKE_WIDTH = 0.8;
-
-const COLOR_HEX: Record<AnnotationColor, string> = {
-  green: '#15781b',
-  red: '#882020',
-  yellow: '#e68f00',
-  blue: '#003088',
-};
 
 const ARROW_OPACITY = 0.85;
 const CIRCLE_OPACITY = 0.9;
@@ -59,7 +53,7 @@ function arrowPath(arrow: Arrow, flipped: boolean): string | null {
 function ArrowShape({ arrow, flipped }: { arrow: Arrow; flipped: boolean }) {
   const d = arrowPath(arrow, flipped);
   if (!d) return null;
-  const color = COLOR_HEX[arrow.color];
+  const color = boardAnnotationColors[arrow.color];
   return (
     <path
       d={d}
@@ -75,7 +69,7 @@ function ArrowShape({ arrow, flipped }: { arrow: Arrow; flipped: boolean }) {
 
 function CircleShape({ circle, flipped }: { circle: Circle; flipped: boolean }) {
   const { cx, cy } = squareCenter(circle.square, flipped);
-  const color = COLOR_HEX[circle.color];
+  const color = boardAnnotationColors[circle.color];
   return (
     <circle
       cx={cx}

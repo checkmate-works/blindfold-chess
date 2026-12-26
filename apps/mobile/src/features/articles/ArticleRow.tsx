@@ -1,12 +1,9 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { formatLocalDate } from "../../lib/format-local-date";
 import { ListRow } from "../../components";
-import {
-  formatArticleDate,
-  type ArticleSummary,
-  type MemberArticleSummary,
-} from "./articles-api";
+import { type ArticleSummary, type MemberArticleSummary } from "./articles-api";
 
 /**
  * One editorial article in a `ListSection`: the title, the date under it,
@@ -19,7 +16,7 @@ export function ArticleRow({ article }: { article: ArticleSummary }) {
     <ListRow
       testID={`article-${article.slug}`}
       title={article.title}
-      subtitle={formatArticleDate(article.publishedAt, i18n.language)}
+      subtitle={formatLocalDate(article.publishedAt, i18n.language)}
       value={article.pinned ? t("articles.pinned") : undefined}
       onPress={() =>
         router.push({
@@ -49,7 +46,7 @@ export function MemberArticleRow({
     <ListRow
       testID={`member-article-${article.slug}`}
       title={article.title}
-      subtitle={formatArticleDate(article.publishedAt, i18n.language)}
+      subtitle={formatLocalDate(article.publishedAt, i18n.language)}
       value={
         article.self && !article.checked ? t("articles.inReview") : undefined
       }

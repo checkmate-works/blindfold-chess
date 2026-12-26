@@ -120,80 +120,40 @@ export function AnnouncementPreviewForm({
       <fieldset>
         <legend className="text-sm font-medium mb-2">{labels.status}</legend>
         <div className="flex items-center gap-3">
-          <label
-            className={`flex-1 rounded-lg border px-4 py-2.5 text-sm cursor-pointer text-center transition-colors ${
-              status === 'draft'
-                ? 'border-primary bg-primary/10 text-foreground'
-                : 'border-border bg-card text-foreground hover:border-primary/50'
-            }`}
-          >
-            <input
-              type="radio"
-              name="status"
-              value="draft"
-              checked={status === 'draft'}
-              onChange={(e) => handleStatusChange(e.target.value)}
-              className="sr-only"
-            />
-            {labels.draft}
-          </label>
-          <label
-            className={`flex-1 rounded-lg border px-4 py-2.5 text-sm cursor-pointer text-center transition-colors ${
-              status === 'published'
-                ? 'border-primary bg-primary/10 text-foreground'
-                : 'border-border bg-card text-foreground hover:border-primary/50'
-            }`}
-          >
-            <input
-              type="radio"
-              name="status"
-              value="published"
-              checked={status === 'published'}
-              onChange={(e) => handleStatusChange(e.target.value)}
-              className="sr-only"
-            />
-            {labels.published}
-          </label>
+          <RadioCard
+            name="status"
+            value="draft"
+            checked={status === 'draft'}
+            onSelect={handleStatusChange}
+            label={labels.draft}
+          />
+          <RadioCard
+            name="status"
+            value="published"
+            checked={status === 'published'}
+            onSelect={handleStatusChange}
+            label={labels.published}
+          />
         </div>
       </fieldset>
 
       <fieldset>
         <legend className="text-sm font-medium mb-2">{labels.visibility}</legend>
         <div className="flex items-center gap-3">
-          <label
-            className={`flex-1 rounded-lg border px-4 py-2.5 text-sm cursor-pointer text-center transition-colors ${
-              visibility === 'public'
-                ? 'border-primary bg-primary/10 text-foreground'
-                : 'border-border bg-card text-foreground hover:border-primary/50'
-            }`}
-          >
-            <input
-              type="radio"
-              name="visibility"
-              value="public"
-              checked={visibility === 'public'}
-              onChange={(e) => setVisibility(e.target.value)}
-              className="sr-only"
-            />
-            {labels.public}
-          </label>
-          <label
-            className={`flex-1 rounded-lg border px-4 py-2.5 text-sm cursor-pointer text-center transition-colors ${
-              visibility === 'members_only'
-                ? 'border-primary bg-primary/10 text-foreground'
-                : 'border-border bg-card text-foreground hover:border-primary/50'
-            }`}
-          >
-            <input
-              type="radio"
-              name="visibility"
-              value="members_only"
-              checked={visibility === 'members_only'}
-              onChange={(e) => setVisibility(e.target.value)}
-              className="sr-only"
-            />
-            {labels.members}
-          </label>
+          <RadioCard
+            name="visibility"
+            value="public"
+            checked={visibility === 'public'}
+            onSelect={setVisibility}
+            label={labels.public}
+          />
+          <RadioCard
+            name="visibility"
+            value="members_only"
+            checked={visibility === 'members_only'}
+            onSelect={setVisibility}
+            label={labels.members}
+          />
         </div>
       </fieldset>
 
@@ -266,5 +226,40 @@ export function AnnouncementPreviewForm({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** One choice of a group, drawn as a card around its hidden radio button. */
+function RadioCard({
+  name,
+  value,
+  checked,
+  onSelect,
+  label,
+}: {
+  name: string;
+  value: string;
+  checked: boolean;
+  onSelect: (value: string) => void;
+  label: string;
+}) {
+  return (
+    <label
+      className={`flex-1 rounded-lg border px-4 py-2.5 text-sm cursor-pointer text-center transition-colors ${
+        checked
+          ? 'border-primary bg-primary/10 text-foreground'
+          : 'border-border bg-card text-foreground hover:border-primary/50'
+      }`}
+    >
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={(e) => onSelect(e.target.value)}
+        className="sr-only"
+      />
+      {label}
+    </label>
   );
 }

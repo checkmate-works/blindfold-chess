@@ -26,9 +26,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 // Stub MiniBoard so the FEN preview does not pull in the chess-piece icon stack.
-vi.mock('@/lib/positions/ui/MiniBoard', () => ({
-  MiniBoard: ({ fen }: { fen: string }) => <div data-testid="mini-board" data-fen={fen} />,
-}));
+vi.mock('@/lib/positions/ui/MiniBoard');
 
 // Image normalization has its own unit tests; here we only exercise the
 // 2-step upload routing, so stub it to an identity pass-through. This also

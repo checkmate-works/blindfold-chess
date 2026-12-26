@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  type ReactNode,
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { type ReactNode, createContext, useContext } from 'react';
 
 import type { RankSlug } from '@blindfold-chess/features/dojo-ranks';
 
@@ -17,7 +10,8 @@ import {
   type PracticeListProgress,
   getPracticeListProgress,
 } from '@/app/[locale]/(public)/practice/_actions/getPracticeListProgress';
-import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
+import { useIsHydrated } from '@/app/[locale]/_hooks/use-is-hydrated';
+import { useViewerRead } from '@/app/[locale]/_hooks/use-viewer-read';
 
 /** What the practice list knows of its viewer, and what its cards can ask of it. */
 type PracticeViewer = {
@@ -47,37 +41,7 @@ export function PracticeViewerProvider({
   readonly openRankSheet: (rank: RankSlug) => void;
   readonly children: ReactNode;
 }) {
-  const { user, isLoading } = useAuth();
-  const userId = user?.id;
-  const [fetched, setFetched] = useState<{
-    readonly userId: string;
-    readonly value: PracticeListProgress | null;
-  }>();
-
-  useEffect(() => {
-    if (userId === undefined) return;
-    let cancelled = false;
-    getPracticeListProgress()
-      .then((value) => {
-        if (!cancelled) setFetched({ userId, value });
-      })
-      // A failed read leaves the cards as a guest's: no mark is better than
-      // a wrong one, and nothing else on the list depends on it.
-      .catch(() => {
-        if (!cancelled) setFetched({ userId, value: null });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
-  const standing = isLoading
-    ? undefined
-    : userId === undefined
-      ? null
-      : fetched?.userId === userId
-        ? fetched.value
-        : undefined;
+  const standing = useViewerRead(getPracticeListProgress);
 
   return (
     <PracticeViewerContext.Provider value={{ standing, openRankSheet }}>
@@ -96,14 +60,6 @@ export function usePracticeViewer(): PracticeViewer | null {
 }
 
 /**
- * `useSyncExternalStore` with a constant store: `false` for the server render
- * and for every hydration render, `true` for any render after that.
- */
-const subscribeToNothing = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
-/**
  * The viewer's rank and progress for a part to draw, as `standing` on
  * {@link usePracticeViewer}, but `undefined` while the part is hydrating.
  *
@@ -118,7 +74,7 @@ const getServerSnapshot = () => false;
  */
 export function usePracticeStanding(): PracticeListProgress | null | undefined {
   const standing = usePracticeViewer()?.standing;
-  const hydrated = useSyncExternalStore(subscribeToNothing, getClientSnapshot, getServerSnapshot);
+  const hydrated = useIsHydrated();
   return hydrated ? standing : undefined;
 }
 

@@ -1,4 +1,5 @@
 import { sharedGameMovePath } from '@/lib/games/shared-game-path';
+import { getPositionKindDetailPath } from '@/lib/positions/kind';
 import { getPositionDetailPath } from '@/lib/positions/routes';
 
 import {
@@ -53,7 +54,7 @@ function resolvePositionLinkFromMetadata(id: string, metadata: PositionMetadata)
     return getPositionDetailPath(positionType, id);
   }
   // Unknown / missing positionType — preserve legacy behavior.
-  return `/practice/position-memory/${id}`;
+  return getPositionKindDetailPath('memory', id);
 }
 
 /**
@@ -109,7 +110,7 @@ export function buildNotificationLink(
         if (isPositionMetadata(notification.metadata)) {
           return resolvePositionLinkFromMetadata(notification.targetId, notification.metadata);
         }
-        return `/practice/position-memory/${notification.targetId}`;
+        return getPositionKindDetailPath('memory', notification.targetId);
       }
       return null;
 
@@ -124,7 +125,7 @@ export function buildNotificationLink(
         if (isPositionMetadata(notification.metadata)) {
           return resolvePositionLinkFromMetadata(notification.targetId, notification.metadata);
         }
-        return `/practice/puzzle/${notification.targetId}`;
+        return getPositionKindDetailPath('puzzle', notification.targetId);
       }
       return null;
 
@@ -268,7 +269,7 @@ function buildEngagementLink(notification: NotificationWithActor): string | null
       );
     }
     if (notification.targetId) {
-      return `/practice/position-memory/${notification.targetId}`;
+      return getPositionKindDetailPath('memory', notification.targetId);
     }
   }
   if (isPostMetadata(notification.metadata)) {

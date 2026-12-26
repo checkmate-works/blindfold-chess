@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { Button, ListRow, ListSection } from "../../components";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
@@ -62,8 +63,7 @@ export function RankedList<E extends RankedRowEntry>({
 
   // The viewer's own row draws the account's avatar as this device holds it:
   // the server sends that row without a player (`RankedPlayerRow`).
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
   // The offer only when the device agrees the account lacks something;
   // otherwise `RecordCtaCard` draws nothing, and the failure is said.
   const offersAccount =

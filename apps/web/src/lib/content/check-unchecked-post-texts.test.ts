@@ -1,13 +1,15 @@
 import * as Sentry from '@sentry/nextjs';
-import { type SQL } from 'drizzle-orm';
-import { PgDialect } from 'drizzle-orm/pg-core';
-import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TextCheckBudgetExhaustedError, checkText } from '@/lib/content/text-check';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { captureError } from '@/lib/sentry/capture-error';
 
+import {
+  type FakeCheckedRow,
+  type createFakeCheckQueue,
+  sha256Hex,
+} from './__test-support__/fake-check-queue';
 import {
   UNCHECKED_POST_TEXT_BATCH_SIZE,
   UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES,
@@ -16,114 +18,35 @@ import {
 } from './check-unchecked-post-texts';
 
 /**
- * The run against an in-memory `topic_posts` table. The fake select applies
- * the queue's condition in JS (a row whose recorded hash is not the SHA-256
- * of its text, and that has not failed within the back-off); the fake
- * UPDATE (of a verdict or of a failure) renders the real Drizzle predicate and
- * applies it only when both the id and the text it binds match the row,
+ * The run against an in-memory `topic_posts` table (`fake-check-queue.ts`).
+ * Its fake UPDATE applies only while the row still holds the judged text,
  * which is what lets the edited-while-judged case be observed rather than
- * asserted on the SQL text. What Postgres actually does with the hash is
- * covered by the `.db.test.ts` beside this file.
+ * asserted on the SQL text.
  */
 
-type PostRow = {
-  id: string;
+type PostRow = FakeCheckedRow & {
   content: string;
-  contentCheckHash: string | null;
-  contentCheckVerdict: string | null;
-  contentCheckCategories: string[] | null;
-  contentCheckFailedAt: Date | null;
   deletedAt: Date | null;
 };
 
 const RETRY_AFTER_MS = UNCHECKED_POST_TEXT_RETRY_AFTER_HOURS * 60 * 60 * 1000;
 
-const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
-
-const state: {
-  posts: PostRow[];
-  selectCalls: number;
-  selectWhere: string;
-  orderBy: string[];
-  limit: number | undefined;
-  updateSets: Record<string, unknown>[];
-} = {
-  posts: [],
-  selectCalls: 0,
-  selectWhere: '',
-  orderBy: [],
-  limit: undefined,
-  updateSets: [],
-};
-
-const dialect = new PgDialect();
+const fake = vi.hoisted(() => ({
+  queue: undefined as unknown as ReturnType<typeof createFakeCheckQueue<PostRow>>,
+}));
+const queue = () => fake.queue;
 
 const notifyAdmins = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/admin-notifications/notify', () => ({ notifyAdmins }));
 
 vi.mock('@/lib/db', async () => {
-  const fakeDb = {
-    // A verdict and its notification share a transaction; the fake runs the
-    // callback against the same in-memory table.
-    transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(fakeDb),
-    select: () => ({
-      from: () => ({
-        where: (predicate: SQL) => {
-          state.selectWhere = dialect.sqlToQuery(predicate).sql;
-          return {
-            orderBy: (...columns: SQL[]) => {
-              state.orderBy = columns.map((c) => dialect.sqlToQuery(c).sql);
-              return {
-                limit: (n: number) => {
-                  state.selectCalls++;
-                  state.limit = n;
-                  return Promise.resolve(
-                    state.posts
-                      .filter(
-                        (p) =>
-                          p.deletedAt === null &&
-                          p.contentCheckHash !== sha256(p.content) &&
-                          (p.contentCheckFailedAt === null ||
-                            p.contentCheckFailedAt.getTime() < Date.now() - RETRY_AFTER_MS)
-                      )
-                      .slice(0, n)
-                      .map((p) => ({ id: p.id, text: p.content }))
-                  );
-                },
-              };
-            },
-          };
-        },
-      }),
-    }),
-    update: () => ({
-      set: (values: Record<string, unknown>) => ({
-        where: (predicate: SQL) => {
-          state.updateSets.push(values);
-          const { params } = dialect.sqlToQuery(predicate);
-          const [id, content] = params;
-          const hit = state.posts.filter((p) => p.id === id && p.content === content);
-          for (const p of hit) {
-            if ('contentCheckVerdict' in values) {
-              // The real SET computes the hash of the row's text in Postgres.
-              p.contentCheckHash = sha256(p.content);
-              p.contentCheckVerdict = values.contentCheckVerdict as string;
-              p.contentCheckCategories = values.contentCheckCategories as string[] | null;
-            }
-            if ('contentCheckFailedAt' in values) {
-              // `null`, or Postgres' `now()`.
-              p.contentCheckFailedAt = values.contentCheckFailedAt === null ? null : new Date();
-            }
-          }
-          // Awaited as is for a failure, through `returning` for a verdict.
-          return Object.assign(Promise.resolve(), {
-            returning: () => Promise.resolve(hit.map((p) => ({ id: p.id }))),
-          });
-        },
-      }),
-    }),
-  };
-  return { ...(await actualDbSchema()), db: fakeDb };
+  const { createFakeCheckQueue: create } = await import('./__test-support__/fake-check-queue');
+  fake.queue = create<PostRow>({
+    idColumnSql: '"topic_posts"."id"',
+    judgedText: (post) => post.content,
+    inPopulation: (post) => post.deletedAt === null,
+  });
+  return { ...(await actualDbSchema()), db: fake.queue.db };
 });
 
 // Mocked whole: the real check reaches the budget table and the service.
@@ -147,18 +70,13 @@ function addPost(id: string, overrides: Partial<PostRow> = {}): PostRow {
     deletedAt: null,
     ...overrides,
   };
-  state.posts.push(row);
+  queue().rows.push(row);
   return row;
 }
 
 describe('checkUncheckedPostTexts', () => {
   beforeEach(() => {
-    state.posts = [];
-    state.selectCalls = 0;
-    state.selectWhere = '';
-    state.orderBy = [];
-    state.limit = undefined;
-    state.updateSets = [];
+    queue().reset();
     check.mockReset();
     vi.mocked(captureError).mockReset();
     vi.mocked(Sentry.captureMessage).mockReset();
@@ -167,7 +85,7 @@ describe('checkUncheckedPostTexts', () => {
   it('ends after the one query when no post is unchecked', async () => {
     addPost('checked', {
       content: 'hello',
-      contentCheckHash: sha256('hello'),
+      contentCheckHash: sha256Hex('hello'),
       contentCheckVerdict: 'passed',
     });
 
@@ -177,7 +95,7 @@ describe('checkUncheckedPostTexts', () => {
       flagged: 0,
       failed: 0,
     });
-    expect(state.selectCalls).toBe(1);
+    expect(queue().selectCalls).toBe(1);
     expect(check).not.toHaveBeenCalled();
     expect(Sentry.captureMessage).not.toHaveBeenCalled();
   });
@@ -194,15 +112,15 @@ describe('checkUncheckedPostTexts', () => {
     });
     expect(check).toHaveBeenCalledWith('text of p1');
     expect(row).toMatchObject({
-      contentCheckHash: sha256(row.content),
+      contentCheckHash: sha256Hex(row.content),
       contentCheckVerdict: 'passed',
     });
-    const set = state.updateSets[0]!;
-    expect(dialect.sqlToQuery(set.contentCheckHash as SQL).sql).toBe(
+    const set = queue().updateSets[0]!;
+    expect(queue().render(set.contentCheckHash)).toBe(
       `encode(sha256(convert_to("topic_posts"."content", 'UTF8')), 'hex')`
     );
     expect(set.updatedAt).not.toBeInstanceOf(Date);
-    expect(dialect.sqlToQuery(set.updatedAt as SQL).sql).toBe('"topic_posts"."updated_at"');
+    expect(queue().render(set.updatedAt)).toBe('"topic_posts"."updated_at"');
     expect(Sentry.captureMessage).not.toHaveBeenCalled();
   });
 
@@ -270,7 +188,7 @@ describe('checkUncheckedPostTexts', () => {
   it('re-checks a post whose verdict was recorded for an earlier text', async () => {
     const row = addPost('p1', {
       content: 'edited text',
-      contentCheckHash: sha256('original text'),
+      contentCheckHash: sha256Hex('original text'),
       contentCheckVerdict: 'passed',
     });
     check.mockResolvedValue({ verdict: 'flagged', categories: ['HATE'] });
@@ -279,7 +197,7 @@ describe('checkUncheckedPostTexts', () => {
 
     expect(check).toHaveBeenCalledWith('edited text');
     expect(row).toMatchObject({
-      contentCheckHash: sha256('edited text'),
+      contentCheckHash: sha256Hex('edited text'),
       contentCheckVerdict: 'flagged',
     });
   });
@@ -355,9 +273,9 @@ describe('checkUncheckedPostTexts', () => {
 
     expect(failing.contentCheckFailedAt).toBeInstanceOf(Date);
     expect(failing.contentCheckVerdict).toBeNull();
-    const set = state.updateSets[0]!;
-    expect(dialect.sqlToQuery(set.contentCheckFailedAt as SQL).sql).toBe('now()');
-    expect(dialect.sqlToQuery(set.updatedAt as SQL).sql).toBe('"topic_posts"."updated_at"');
+    const set = queue().updateSets[0]!;
+    expect(queue().render(set.contentCheckFailedAt)).toBe('now()');
+    expect(queue().render(set.updatedAt)).toBe('"topic_posts"."updated_at"');
     expect(set).not.toHaveProperty('contentCheckVerdict');
 
     // The next run skips it and finds nothing else.
@@ -397,7 +315,7 @@ describe('checkUncheckedPostTexts', () => {
 
     await checkUncheckedPostTexts();
 
-    expect(state.updateSets[0]).toMatchObject({ contentCheckFailedAt: null });
+    expect(queue().updateSets[0]).toMatchObject({ contentCheckFailedAt: null });
     expect(row).toMatchObject({ contentCheckVerdict: 'flagged', contentCheckFailedAt: null });
   });
 
@@ -412,7 +330,11 @@ describe('checkUncheckedPostTexts', () => {
       failed: UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES,
     });
     expect(check).toHaveBeenCalledTimes(UNCHECKED_POST_TEXT_MAX_CONSECUTIVE_FAILURES);
-    expect(state.posts.slice(3).every((p) => p.contentCheckFailedAt === null)).toBe(true);
+    expect(
+      queue()
+        .rows.slice(3)
+        .every((p) => p.contentCheckFailedAt === null)
+    ).toBe(true);
     expect(captureError).toHaveBeenCalledTimes(1);
     expect(Sentry.captureMessage).toHaveBeenCalledWith('text-check-cron-failed', {
       level: 'warning',
@@ -442,15 +364,15 @@ describe('checkUncheckedPostTexts', () => {
   it('queues live posts whose verdict is not for the current text, oldest first', async () => {
     await checkUncheckedPostTexts();
 
-    expect(state.selectWhere).toContain('"topic_posts"."deleted_at" is null');
-    expect(state.selectWhere).toContain(
+    expect(queue().selectWhere).toContain('"topic_posts"."deleted_at" is null');
+    expect(queue().selectWhere).toContain(
       `"topic_posts"."content_check_hash" IS DISTINCT FROM encode(sha256(convert_to("topic_posts"."content", 'UTF8')), 'hex')`
     );
-    expect(state.selectWhere).toContain(
+    expect(queue().selectWhere).toContain(
       '("topic_posts"."content_check_failed_at" IS NULL OR "topic_posts"."content_check_failed_at" < now() - make_interval(hours => $1))'
     );
-    expect(state.selectWhere).not.toContain('topic_type');
-    expect(state.orderBy).toEqual(['"topic_posts"."created_at" asc', '"topic_posts"."id" asc']);
+    expect(queue().selectWhere).not.toContain('topic_type');
+    expect(queue().orderBy).toEqual(['"topic_posts"."created_at" asc', '"topic_posts"."id" asc']);
   });
 
   it(`takes at most ${UNCHECKED_POST_TEXT_BATCH_SIZE} rows per run`, async () => {
@@ -459,7 +381,7 @@ describe('checkUncheckedPostTexts', () => {
 
     const report = await checkUncheckedPostTexts();
 
-    expect(state.limit).toBe(UNCHECKED_POST_TEXT_BATCH_SIZE);
+    expect(queue().limit).toBe(UNCHECKED_POST_TEXT_BATCH_SIZE);
     expect(report.checked).toBe(UNCHECKED_POST_TEXT_BATCH_SIZE);
   });
 });

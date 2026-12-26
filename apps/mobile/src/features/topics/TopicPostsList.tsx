@@ -1,20 +1,21 @@
 import { useMemo, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { useAuth } from "../../auth/use-auth";
-import { Button, Card, ListRow, ListSection } from "../../components";
+import { ListRow, ListSection } from "../../components";
 import { CommentSkeleton } from "../../components/CommentSkeleton";
 import { postScreenNotice } from "../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
-import { showAuthPrompt } from "../account/auth-prompt";
+import { spacing } from "../../theme";
+import { AccountOfferCard } from "../account/AccountOfferCard";
+import { useLikePress } from "../likes/use-like-press";
 import {
   ModerationSnackbar,
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../moderation";
+import { LoadMoreRow } from "./LoadMoreRow";
 import { TopicPostCard } from "./TopicPostCard";
 import { visibleTopicPosts } from "./visible-topic-posts";
 import {
@@ -80,31 +81,6 @@ export function useTopicPostsController(): TopicPostsController {
   );
 }
 
-/**
- * Likes or unlikes `post` at once and puts it right from the server's
- * answer through `setLike`; a failure puts it back and says so. The like's
- * route has no toggle, so the press goes away from the heart that was
- * drawn. Resolves when the server has answered.
- */
-export async function pressTopicPostLike(
-  post: TopicPost,
-  setLike: (postId: string, liked: boolean, likeCount: number) => void,
-  t: ReturnType<typeof useTranslation>["t"],
-  router: ReturnType<typeof useRouter>,
-): Promise<void> {
-  const want = !post.liked;
-  setLike(post.id, want, Math.max(0, post.likeCount + (want ? 1 : -1)));
-  const result = await likeTopicPost(post, want);
-  if (typeof result !== "string") {
-    setLike(post.id, result.liked, result.likeCount);
-    return;
-  }
-  setLike(post.id, post.liked, post.likeCount);
-  if (result === "signedOut") showAuthPrompt("signedOut", t, router);
-  else if (result === "profileRequired") showAuthPrompt("username", t, router);
-  else Alert.alert(t("likes.failed"));
-}
-
 type RowsProps = {
   list: TopicPostsList;
   controller: TopicPostsController;
@@ -139,20 +115,13 @@ export function TopicPostRows({
   const { t } = useTranslation();
   const router = useRouter();
   const { state } = list;
-  // The posts whose like is on its way: a second press waits for it.
-  const [liking, setLiking] = useState<ReadonlySet<string>>(() => new Set());
-
-  const like = (post: TopicPost) => {
-    if (liking.has(post.id)) return;
-    setLiking((ids) => new Set(ids).add(post.id));
-    void pressTopicPostLike(post, list.setLike, t, router).then(() =>
-      setLiking((ids) => {
-        const next = new Set(ids);
-        next.delete(post.id);
-        return next;
-      }),
+  const pressLike = useLikePress();
+  const like = (post: TopicPost) =>
+    pressLike(
+      post,
+      (want) => likeTopicPost(post, want),
+      (liked, likeCount) => list.setLike(post.id, liked, likeCount),
     );
-  };
 
   if (state.status === "loading") {
     return (
@@ -208,17 +177,9 @@ export function TopicPostRows({
         ))
       )}
       {limit === undefined && state.hasMore ? (
-        <ListRow
+        <LoadMoreRow
           key="more"
-          title={
-            state.more === "loading"
-              ? t("records.loading")
-              : state.more === "failed"
-                ? t("sharedGames.list.loadMoreFailed")
-                : t("sharedGames.list.loadMore")
-          }
-          accessory="none"
-          disabled={state.more === "loading"}
+          more={state.more}
           onPress={list.loadMore}
           testID="topic-posts-more"
         />
@@ -278,49 +239,13 @@ export function TopicPostOverlays({
  */
 export function TopicPostsSignUpOffer() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const { colors } = useTheme();
-  const needsUsername = useAuth().status === "signedIn";
-
   return (
-    <Card style={styles.offer}>
-      <Text
-        style={[styles.offerMessage, { color: colors.foreground }]}
-        testID="topic-posts-offer"
-      >
-        {needsUsername
-          ? t("topics.usernameMessage")
-          : t("topics.signUpMessage")}
-      </Text>
-      <View style={styles.offerActions}>
-        {needsUsername ? (
-          <Button
-            title={t("recordCta.usernameButton")}
-            size="lg"
-            fullWidth
-            onPress={() => router.push("/setup-username")}
-            testID="topic-posts-username-cta"
-          />
-        ) : (
-          <>
-            <Button
-              title={t("recordCta.signUpButton")}
-              size="lg"
-              fullWidth
-              onPress={() => router.push("/sign-up")}
-              testID="topic-posts-sign-up-cta"
-            />
-            <Button
-              title={t("recordCta.signIn")}
-              variant="ghost"
-              size="sm"
-              onPress={() => router.push("/sign-in")}
-              testID="topic-posts-sign-in-cta"
-            />
-          </>
-        )}
-      </View>
-    </Card>
+    <AccountOfferCard
+      signUpMessage={t("topics.signUpMessage")}
+      usernameMessage={t("topics.usernameMessage")}
+      testIDPrefix="topic-posts"
+      messageTestID="topic-posts-offer"
+    />
   );
 }
 
@@ -329,17 +254,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     gap: spacing.xs,
-  },
-  offer: {
-    gap: spacing.md,
-  },
-  offerMessage: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    fontWeight: fontWeight.semibold,
-  },
-  offerActions: {
-    gap: spacing.xs,
-    alignItems: "center",
   },
 });

@@ -1,21 +1,16 @@
 'use client';
 
-import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { Side } from '@blindfold-chess/types';
-import { FaBrain } from 'react-icons/fa';
 
 import type { AiReviewMomentComment, ReviewMoment } from '@/lib/ai-review/types';
-import { groupChunkLinksBySuggester } from '@/lib/chunks/group-chunk-links';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { GameChunkItem } from '@/lib/db/game-chunks';
 import type { GameCommentItem } from '@/lib/db/game-comments';
 
 import { JoinConversationToggle } from '@/app/[locale]/(public)/topics/_components/JoinConversationToggle';
-import { ChunkLinkCard } from '@/app/[locale]/_components/chunk-links/ChunkLinkCard';
-import { ChunkPicker } from '@/app/[locale]/_components/chunk-links/ChunkPicker';
-import { StagedChunkCard } from '@/app/[locale]/_components/chunk-links/StagedChunkCard';
-import { buildChunkLinkCardLabels } from '@/app/[locale]/_components/chunk-links/chunk-link-card-labels';
+import { ChunkLinkList } from '@/app/[locale]/_components/chunk-links/ChunkLinkList';
+import { ChunkSuggestToggle } from '@/app/[locale]/_components/chunk-links/ChunkSuggestToggle';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { useGameChunkLinks } from '../_hooks/use-game-chunk-links';
@@ -96,7 +91,6 @@ export function GameMoveContributions({
 }: Props) {
   const t = useTranslations('sharedGames');
   const tChunks = useTranslations('sharedGames.chunks');
-  const tCommon = useTranslations('Common');
   const currentUserId = currentUser?.id;
 
   const thread = useGameCommentThread({ gameId, currentPly, comments, currentUser });
@@ -142,61 +136,13 @@ export function GameMoveContributions({
         </JoinConversationToggle>
 
         {currentPly !== null && (
-          <JoinConversationToggle
+          <ChunkSuggestToggle
             count={links.forPly.length}
-            joinLabel={t('chunks.suggest')}
-            icon={<FaBrain aria-hidden="true" className="text-muted-foreground" />}
-          >
-            <div className="space-y-3">
-              <ChunkPicker
-                availableChunks={availableChunks}
-                linkedChunkIds={links.excludedChunkIds}
-                disabled={links.submitting}
-                onSelect={links.stage}
-                labels={{
-                  placeholder: t('chunks.placeholder'),
-                  noResults: t('chunks.noResults'),
-                  moreItemsHint: (count: number) => t('chunks.moreItemsHint', { count }),
-                  draft: t('chunks.draftBadge'),
-                }}
-              />
-
-              {links.staged.length > 0 && (
-                <>
-                  <ul className="space-y-2">
-                    {links.staged.map((c) => (
-                      <StagedChunkCard
-                        key={c.id}
-                        slug={c.slug}
-                        title={c.label}
-                        description={c.description}
-                        representativeFen={c.representativeFen}
-                        badge={c.status === 'draft' ? t('chunks.draftBadge') : t('chunks.badge')}
-                        locale={locale}
-                        onRemove={() => links.unstage(c.id)}
-                        removeLabel={t('chunks.remove', { title: c.label })}
-                      />
-                    ))}
-                  </ul>
-                  {links.error && <p className="text-sm text-destructive">{links.error}</p>}
-                  <Button
-                    variant="primary"
-                    fullWidth
-                    onClick={links.handleSubmit}
-                    disabled={links.submitting}
-                    loading={links.submitting}
-                  >
-                    {links.submitting
-                      ? t('chunks.submitting')
-                      : t('chunks.submit', { count: links.staged.length })}
-                  </Button>
-                </>
-              )}
-              {links.staged.length === 0 && links.error && (
-                <p className="text-sm text-destructive">{links.error}</p>
-              )}
-            </div>
-          </JoinConversationToggle>
+            availableChunks={availableChunks}
+            staging={links}
+            t={tChunks}
+            locale={locale}
+          />
         )}
       </div>
 
@@ -238,20 +184,13 @@ export function GameMoveContributions({
           idiom so they read on the same axis as the advice thread. Consecutive
           links by the same suggester collapse into one card. */}
       {links.forPly.length > 0 && (
-        <ul className="space-y-6">
-          {groupChunkLinksBySuggester(links.forPly).map((group) => (
-            <ChunkLinkCard
-              key={group[0].id}
-              items={group}
-              badge={tChunks('badge')}
-              draftBadge={tChunks('draftBadge')}
-              locale={locale}
-              canRemove={links.canRemove}
-              onRemove={(item) => links.handleRemoveSaved(item.id)}
-              labels={buildChunkLinkCardLabels(tChunks, tCommon)}
-            />
-          ))}
-        </ul>
+        <ChunkLinkList
+          items={links.forPly}
+          canRemove={links.canRemove}
+          onRemove={links.handleRemoveSaved}
+          t={tChunks}
+          locale={locale}
+        />
       )}
     </div>
   );

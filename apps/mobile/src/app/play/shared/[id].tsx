@@ -8,7 +8,7 @@ import {
 } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername } from "../../../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
@@ -43,6 +43,7 @@ import {
 import { notifySharedGamesChanged } from "../../../features/shared-games/use-shared-games";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
+import { formatLocalDate } from "../../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -223,10 +224,9 @@ function SharedGameReview({
   const reported = useRef(false);
   const left = useRef(false);
   const author = game.author;
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
-  const date = new Date(game.createdAt).toLocaleDateString(i18n.language);
+  const date = formatLocalDate(game.createdAt, i18n.language);
   const comments = useGameComments({
     game: {
       id: game.id,

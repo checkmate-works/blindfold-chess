@@ -1,15 +1,9 @@
 'use client';
 
-import {
-  type ReactNode,
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { type ReactNode, createContext, useContext } from 'react';
 
-import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
+import { useIsHydrated } from '@/app/[locale]/_hooks/use-is-hydrated';
+import { useViewerRead } from '@/app/[locale]/_hooks/use-viewer-read';
 
 import {
   type GuideReadingByRank,
@@ -31,48 +25,10 @@ const GuideReadingContext = createContext<GuideReading>(undefined);
  * nothing.
  */
 export function GuideReadingProvider({ children }: { readonly children: ReactNode }) {
-  const { user, isLoading } = useAuth();
-  const userId = user?.id;
-  const [fetched, setFetched] = useState<{
-    readonly userId: string;
-    readonly value: GuideReadingByRank | null;
-  }>();
-
-  useEffect(() => {
-    if (userId === undefined) return;
-    let cancelled = false;
-    getGuideReadingProgress()
-      .then((value) => {
-        if (!cancelled) setFetched({ userId, value });
-      })
-      // A failed read leaves the rows as a guest's: no count is better than
-      // a wrong one, and the row still opens its guide.
-      .catch(() => {
-        if (!cancelled) setFetched({ userId, value: null });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
-  const reading: GuideReading = isLoading
-    ? undefined
-    : userId === undefined
-      ? null
-      : fetched?.userId === userId
-        ? fetched.value
-        : undefined;
+  const reading: GuideReading = useViewerRead(getGuideReadingProgress);
 
   return <GuideReadingContext.Provider value={reading}>{children}</GuideReadingContext.Provider>;
 }
-
-/**
- * `useSyncExternalStore` with a constant store: `false` for the server render
- * and for every hydration render, `true` for any render after that.
- */
-const subscribeToNothing = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
 
 /**
  * The viewer's guide reading for a row to draw, as the provider holds it,
@@ -82,6 +38,6 @@ const getServerSnapshot = () => false;
  */
 export function useGuideReading(): GuideReading {
   const reading = useContext(GuideReadingContext);
-  const hydrated = useSyncExternalStore(subscribeToNothing, getClientSnapshot, getServerSnapshot);
+  const hydrated = useIsHydrated();
   return hydrated ? reading : undefined;
 }

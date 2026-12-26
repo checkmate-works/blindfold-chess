@@ -272,9 +272,9 @@ export const chessColors = {
 
 /**
  * The four colours of an arrow or a circle a member draws over a board (a
- * chunk's representative position): lichess's default brushes, which the
- * web's `BoardAnnotationOverlay` draws with too. The same in both modes, as
- * the board under them is. JS-only; read directly by mobile.
+ * chunk's representative position): lichess's default brushes. The same in
+ * both modes, as the board under them is. JS-only; both apps read it
+ * directly.
  */
 export const boardAnnotationColors = {
   green: "#15781b",

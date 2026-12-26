@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+
+import { MEMBER_ARTICLE_TITLE_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
 
 import {
   Button,
@@ -13,6 +15,7 @@ import {
   Snackbar,
   TextField,
 } from "../../components";
+import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { MarkdownBlocks } from "../learn/MarkdownView";
@@ -20,7 +23,6 @@ import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
 import { parseArticleMarkdown } from "./article-markdown";
 import {
-  ARTICLE_TITLE_MAX_LENGTH,
   OWN_ARTICLE_TERMS_REQUIRED,
   type OwnArticle,
   createOwnArticle,
@@ -87,13 +89,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
   const [notice, setNotice] = useState<Notice | null>(null);
   /** What the server last took, to tell whether there is anything to save. */
   const [clean, setClean] = useState({ title: "", source: "" });
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const mounted = useMountedRef();
 
   useEffect(() => {
     if (articleId === null) return;
@@ -340,7 +336,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
               value={title}
               onChangeText={setTitle}
               placeholder={t("articles.write.titlePlaceholder")}
-              maxLength={ARTICLE_TITLE_MAX_LENGTH}
+              maxLength={MEMBER_ARTICLE_TITLE_MAX_LENGTH}
               editable={idle}
               testID="article-editor-title"
             />

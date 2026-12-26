@@ -26,7 +26,6 @@ import {
 // games are sent.
 const state = vi.hoisted(() => ({ db: undefined as unknown, blockedIds: [] as string[] }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: string) => `topics.openings.names.${key}`,
 }));

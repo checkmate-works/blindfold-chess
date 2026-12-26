@@ -1,13 +1,5 @@
-import type { NextResponse } from 'next/server';
-
-import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
-import { findMobileMemberId } from '@/lib/mobile-api/member-profile';
-import {
-  mobileError,
-  mobileJson,
-  mobilePreflight,
-  withMobileErrors,
-} from '@/lib/mobile-api/response';
+import { memberListRoute } from '@/lib/mobile-api/member-list-route';
+import { mobilePreflight } from '@/lib/mobile-api/response';
 import {
   listMobileSharedGamesByAuthor,
   mobileSharedGamesLocale,
@@ -32,26 +24,11 @@ export const dynamic = 'force-dynamic';
  * 404 is why this is a route under the member and not an `?author=` of the
  * shared list, which has no member to be missing.
  */
-export function GET(
-  request: Request,
-  { params }: { params: Promise<{ username: string }> }
-): Promise<NextResponse> {
-  return withMobileErrors('members/[username]/games', async () => {
-    const auth = await authorizeMobileMember(request);
-    if (!auth.ok) return auth.response;
-
-    const { username } = await params;
-    const memberId = await findMobileMemberId(auth.user.id, username);
-    if (memberId === null) return mobileError('notFound', 404);
-
-    const query = new URL(request.url).searchParams;
-    return mobileJson(
-      await listMobileSharedGamesByAuthor(auth.user.id, memberId, {
-        page: parsePageParam(query.get('page')),
-        locale: mobileSharedGamesLocale(query.get('locale')),
-      })
-    );
-  });
-}
+export const GET = memberListRoute('members/[username]/games', (viewerId, memberId, query) =>
+  listMobileSharedGamesByAuthor(viewerId, memberId, {
+    page: parsePageParam(query.get('page')),
+    locale: mobileSharedGamesLocale(query.get('locale')),
+  })
+);
 
 export const OPTIONS = mobilePreflight;

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { formatShare } from '../_lib/kpi-math';
+import { ShareBar } from './ShareBar';
 
 type Row = {
   key: string;
@@ -42,15 +43,7 @@ export function RankedCountList({ rows, shareOf }: { rows: Row[]; shareOf?: numb
               {row.label}
             </span>
           )}
-          <span className="h-2 rounded-sm bg-secondary" aria-hidden="true">
-            <span
-              className="block h-2 rounded-sm"
-              style={{
-                width: `${(row.count / max) * 100}%`,
-                backgroundColor: 'var(--color-chart-1)',
-              }}
-            />
-          </span>
+          <ShareBar percent={(row.count / max) * 100} />
           <span className="text-right font-medium tabular-nums">
             {row.count.toLocaleString('en')}
           </span>

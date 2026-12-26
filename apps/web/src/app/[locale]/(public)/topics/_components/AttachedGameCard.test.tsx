@@ -19,9 +19,7 @@ vi.mock('next-intl');
 // MiniBoard pulls in chess-pieces / icons / GamePreferencesContext, none of
 // which are relevant here. Stub it to a marker div so we can assert
 // "thumbnail rendered" without exercising the chessboard rendering stack.
-vi.mock('@/lib/positions/ui/MiniBoard', () => ({
-  MiniBoard: ({ fen }: { fen: string }) => <div data-testid="mini-board" data-fen={fen} />,
-}));
+vi.mock('@/lib/positions/ui/MiniBoard');
 
 // next/dynamic returns a stub that simply renders a placeholder. The lazy
 // chess-core load is irrelevant for the structural / a11y / DOM tests

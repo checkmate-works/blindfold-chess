@@ -1,19 +1,13 @@
 import { useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
 
-import {
-  BottomSheet,
-  Button,
-  FormError,
-  ListIcon,
-  ListRow,
-  ListSection,
-  TextField,
-} from "../../components";
-import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
+import { BottomSheet, Button, FormError, TextField } from "../../components";
+import { OwnContentActions } from "../../components/OwnContentActions";
+import { confirmDelete } from "../../lib/confirm-delete";
+import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
@@ -180,35 +174,32 @@ export function TopicCommentComposerSheet({
     onClose();
   };
 
-  const confirmDelete = (comment: TopicComment) => {
+  const askToDelete = (comment: TopicComment) => {
     if (busy) return;
-    Alert.alert(
-      t("topicComments.deleteConfirm.title"),
-      t("topicComments.deleteConfirm.message"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("topicComments.deleteConfirm.confirm"),
-          style: "destructive",
-          onPress: () => {
-            setBusy(true);
-            setError(null);
-            void deleteTopicComment(topic, comment.id).then((result) => {
-              setBusy(false);
-              if ("error" in result) {
-                setError(
-                  result.error === "offline"
-                    ? t("topicComments.errors.offline")
-                    : t("topicComments.deleteFailed"),
-                );
-                return;
-              }
-              onChanged();
-              onClose();
-            });
-          },
-        },
-      ],
+    confirmDelete(
+      t,
+      {
+        title: t("topicComments.deleteConfirm.title"),
+        message: t("topicComments.deleteConfirm.message"),
+        confirm: t("topicComments.deleteConfirm.confirm"),
+      },
+      () => {
+        setBusy(true);
+        setError(null);
+        void deleteTopicComment(topic, comment.id).then((result) => {
+          setBusy(false);
+          if ("error" in result) {
+            setError(
+              result.error === "offline"
+                ? t("topicComments.errors.offline")
+                : t("topicComments.deleteFailed"),
+            );
+            return;
+          }
+          onChanged();
+          onClose();
+        });
+      },
     );
   };
 
@@ -245,33 +236,19 @@ export function TopicCommentComposerSheet({
       }
     >
       {shown?.kind === "own" ? (
-        <View style={styles.form}>
-          <ListSection>
-            <ListRow
-              title={t("topicComments.edit")}
-              leading={<ListIcon ionicon="create-outline" />}
-              onPress={() => {
-                setShown({ kind: "edit", comment: shown.comment });
-                setError(null);
-              }}
-              disabled={busy}
-              testID="comment-own-edit"
-            />
-            <ListRow
-              title={t("topicComments.delete")}
-              leading={
-                <ListIcon ionicon="trash-outline" tint={feedbackColors.error} />
-              }
-              accessory="none"
-              onPress={() => confirmDelete(shown.comment)}
-              disabled={busy}
-              testID="comment-own-delete"
-            />
-          </ListSection>
-          {error !== null && (
-            <FormError message={error} testID="comment-error" />
-          )}
-        </View>
+        <OwnContentActions
+          editLabel={t("topicComments.edit")}
+          deleteLabel={t("topicComments.delete")}
+          onEdit={() => {
+            setShown({ kind: "edit", comment: shown.comment });
+            setError(null);
+          }}
+          onDelete={() => askToDelete(shown.comment)}
+          busy={busy}
+          error={error}
+          testIDPrefix="comment-own"
+          errorTestID="comment-error"
+        />
       ) : (
         <View style={styles.form}>
           <TextField

@@ -26,8 +26,13 @@ import {
   type MobileChunkWritten,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import {
+  isPageWithMore,
+  isRecord,
+  parseMobilePlayer,
+} from "../../auth/json-guards";
+import {
+  createMobileRecord,
   readMobileJson,
   readMobileRecordOrNotFound,
   requestMobileJson,
@@ -194,12 +199,7 @@ async function readPage(path: string): Promise<ChunksPage | "failed"> {
   const result = await readMobileJson(path);
   if ("error" in result) return "failed";
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.chunks) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "chunks")) {
     return "failed";
   }
   return {
@@ -563,14 +563,7 @@ export async function submitChunkEditRequest(
   slug: string,
   submit: MobileChunkEditRequestSubmit,
 ): Promise<{ readonly id: string } | ChunkFailure> {
-  const result = await writeMobileRecord(`${chunkPath(slug)}/edit-requests`, {
-    method: "POST",
-    body: submit,
-  });
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
+  return createMobileRecord(`${chunkPath(slug)}/edit-requests`, submit);
 }
 
 /**

@@ -1,14 +1,9 @@
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Screen } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { SquarePickerBoard } from "../../../features/topics/SquarePickerBoard";
 import {
   TopicPostOverlays,
@@ -20,7 +15,7 @@ import {
 } from "../../../features/topics/TopicPostsSection";
 import { isSquareName } from "../../../features/topics/topics-api";
 import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 
 /** The widest the picture of where the square is gets, in points. */
 const LOCATOR_BOARD_SIZE = 240;
@@ -40,7 +35,6 @@ const LOCATOR_BOARD_SIZE = 240;
 export default function SquareTopicScreen() {
   const { square = "" } = useLocalSearchParams<{ square: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const valid = isSquareName(square);
   const controller = useTopicPostsController();
   const section = useTopicPostsSection("squares", valid ? square : "");
@@ -57,14 +51,7 @@ export default function SquareTopicScreen() {
         }}
       />
       {gone ? (
-        <View style={styles.center}>
-          <Text
-            style={[styles.message, { color: colors.foreground }]}
-            testID="topic-message"
-          >
-            {t("topics.notFound")}
-          </Text>
-        </View>
+        <ScreenMessage message={t("topics.notFound")} testID="topic-message" />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -95,15 +82,5 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
 });

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -10,6 +9,7 @@ import { BoardThumb, ListRow } from "../../components";
 import { COMMENT_SIZES } from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -18,10 +18,10 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { MemberArticleRow } from "../articles/ArticleRow";
 import { ChunkRow } from "../chunks/ChunkRow";
 import { boardTitle } from "../leaderboard/leaderboard-route";
+import { LikePill } from "../likes/LikePill";
 import { MemberLink } from "../members/MemberLink";
 import { SharedGameRow } from "../shared-games/SharedGameRow";
 import { TopicPostCard } from "../topics/TopicPostCard";
@@ -134,45 +134,6 @@ function FeedContent({ item }: { item: ContentItem }) {
       );
     }
   }
-}
-
-/** The heart of a rank update or an arrival, as a topic post draws its own. */
-function LikeHeart({
-  item,
-  onPress,
-}: {
-  item: LikableFeedItem;
-  onPress: () => void;
-}) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  const tint = item.liked ? colors.like : colors.mutedForeground;
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t(
-        item.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-        { count: item.likeCount },
-      )}
-      accessibilityState={{ selected: item.liked }}
-      testID={`feed-${item.id}-like`}
-      style={({ pressed }) => [
-        styles.like,
-        {
-          backgroundColor:
-            item.liked || pressed ? colors.likeTint : "transparent",
-        },
-      ]}
-    >
-      <Ionicons
-        name={item.liked ? "heart" : "heart-outline"}
-        size={18}
-        color={tint}
-      />
-      <Text style={[styles.likeCount, { color: tint }]}>{item.likeCount}</Text>
-    </Pressable>
-  );
 }
 
 /**
@@ -320,7 +281,7 @@ export function FeedRow({ item, controller, onLike }: Props) {
     );
   }
 
-  const sentence = `${actionText(t, item)} · ${formatAnnouncementDate(
+  const sentence = `${actionText(t, item)} · ${formatLocalDate(
     item.createdAt,
     i18n.language,
   )}`;
@@ -330,7 +291,14 @@ export function FeedRow({ item, controller, onLike }: Props) {
     head = (
       <>
         <ActorLine item={item} />
-        <LikeHeart item={item} onPress={() => onLike(item)} />
+        <LikePill
+          liked={item.liked}
+          likeCount={item.likeCount}
+          onPress={() => onLike(item)}
+          testID={`feed-${item.id}-like`}
+          style={styles.like}
+          countStyle={styles.likeCount}
+        />
       </>
     );
     body = <EventSentence item={item} sentence={sentence} />;

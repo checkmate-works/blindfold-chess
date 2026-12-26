@@ -1,6 +1,6 @@
 import { enumerateLines, parsePgnTree } from '@blindfold-chess/features/chess-core';
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
-import { utf8ByteLength } from '@blindfold-chess/features/common';
+import { isSide, utf8ByteLength } from '@blindfold-chess/features/common';
 import type { Side } from '@blindfold-chess/types';
 
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
@@ -8,6 +8,7 @@ import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import { isEmptyBoardAnnotations } from '@/lib/board-annotations/types';
 
 import { pgnOfLegalMoves } from './pgn-of-legal-moves';
+import { withRootFenHeader } from './root-fen-header';
 import type { RepertoireVisibility } from './visibility';
 import { isRepertoireVisibility } from './visibility';
 
@@ -137,14 +138,7 @@ export function validateRepertoireLineEdit(input: RepertoireLineEditInput): Vali
   if (!pgn) return { ok: false, error: 'pgnRequired' };
   if (utf8ByteLength(pgn) > REPERTOIRE_PGN_MAX_BYTES) return { ok: false, error: 'pgnTooLarge' };
 
-  // Non-standard-start lines store their PGN with a [FEN] header (see
-  // generatePgn), and that text prefills the editor — so only prepend the root
-  // header when the moves don't already carry one, to avoid a double header.
-  const hasFenHeader = /\[FEN\b/i.test(pgn);
-  const fullPgn =
-    input.startingFen && !hasFenHeader
-      ? `[FEN "${input.startingFen}"]\n[SetUp "1"]\n\n${pgn}`
-      : pgn;
+  const fullPgn = withRootFenHeader(pgn, input.startingFen);
 
   // The failure names the offending move; this result type carries only a
   // code, so the form re-derives the location with `diagnosePgn`. Widening
@@ -178,7 +172,7 @@ export function validateRepertoireDetails(input: {
   const name = input.name?.trim() ?? '';
   if (!name) return { ok: false, error: 'nameRequired' };
   if (name.length > REPERTOIRE_NAME_MAX) return { ok: false, error: 'nameTooLong' };
-  if (input.side !== 'white' && input.side !== 'black') {
+  if (!isSide(input.side)) {
     return { ok: false, error: 'invalidSide' };
   }
   const description = input.description?.trim() || null;

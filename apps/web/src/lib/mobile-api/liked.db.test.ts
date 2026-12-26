@@ -18,7 +18,6 @@ const state = vi.hoisted(() => ({
   postLikedAt: undefined as Date | undefined,
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('./shared-games', () => ({ latestLikedSharedGameAt: async () => state.gameLikedAt }));
 vi.mock('./chunks', () => ({ latestLikedChunkAt: async () => state.chunkLikedAt }));
 vi.mock('./topic-posts', () => ({ latestLikedTopicPostAt: async () => state.postLikedAt }));

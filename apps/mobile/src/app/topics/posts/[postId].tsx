@@ -1,11 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
@@ -13,6 +7,8 @@ import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
 import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
+import { useLikePress } from "../../../features/likes/use-like-press";
 import {
   ModerationSnackbar,
   PlayerActionsSheet,
@@ -25,12 +21,10 @@ import {
   TopicPostComposerSheet,
   type PostComposeTarget,
 } from "../../../features/topics/TopicPostComposerSheet";
-import {
-  pressTopicPostLike,
-  TopicPostsSignUpOffer,
-} from "../../../features/topics/TopicPostsList";
+import { TopicPostsSignUpOffer } from "../../../features/topics/TopicPostsList";
 import {
   fetchTopicPost,
+  likeTopicPost,
   postThreadTopic,
   type TopicPost,
 } from "../../../features/topics/topics-api";
@@ -107,7 +101,6 @@ export default function TopicPostScreen() {
     liked: boolean;
     likeCount: number;
   } | null>(null);
-  const liking = useRef(false);
   const comments = useTopicCommentsController();
   const [composing, setComposing] = useState<PostComposeTarget | null>(null);
   const left = useRef(false);
@@ -136,18 +129,13 @@ export default function TopicPostScreen() {
     else router.replace("/topics");
   };
 
-  const pressLike = (target: TopicPost) => {
-    if (liking.current) return;
-    liking.current = true;
-    void pressTopicPostLike(
+  const pressLike = useLikePress();
+  const likePost = (target: TopicPost) =>
+    pressLike(
       target,
-      (id, liked, likeCount) => setLike({ id, liked, likeCount }),
-      t,
-      router,
-    ).then(() => {
-      liking.current = false;
-    });
-  };
+      (want) => likeTopicPost(target, want),
+      (liked, likeCount) => setLike({ id: target.id, liked, likeCount }),
+    );
 
   const openTopic = (of: TopicPost) =>
     of.topicKind === "squares"
@@ -178,20 +166,16 @@ export default function TopicPostScreen() {
           <TopicPostsSignUpOffer />
         </View>
       ) : post === null || loaded === null ? (
-        <View style={styles.center}>
-          {state === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text
-              style={[styles.message, { color: colors.foreground }]}
-              testID="topic-post-message"
-            >
-              {state === "notFound"
+        <ScreenMessage
+          message={
+            state === null
+              ? null
+              : state === "notFound"
                 ? t("topics.post.notFound")
-                : t("topics.loadFailed")}
-            </Text>
-          )}
-        </View>
+                : t("topics.loadFailed")
+          }
+          testID="topic-post-message"
+        />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           <ListSection>
@@ -199,7 +183,7 @@ export default function TopicPostScreen() {
               post={post}
               onActions={comments.list.onActions}
               onOwn={(own) => setComposing({ kind: "own", post: own })}
-              onLike={pressLike}
+              onLike={likePost}
             />
             <ListRow
               title={
@@ -274,16 +258,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
   note: {
     fontSize: fontSize.sm,

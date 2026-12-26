@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { UnreadDot } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { memberName } from "../../lib/member-name";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { boardTitle } from "../leaderboard/leaderboard-route";
 import { MemberLink } from "../members/MemberLink";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -79,7 +79,7 @@ export function MemberNotificationRow({
   const message = isChunkNotification(notification)
     ? t(`chunks.notifications.${notification.kind}`, { name })
     : t(`notifications.member.${notification.kind}`, { name });
-  const date = formatAnnouncementDate(notification.createdAt, i18n.language);
+  const date = formatLocalDate(notification.createdAt, i18n.language);
   // A game notification names no more than its sentence does: the server
   // sends the game's id, not its title, and the game it opens says the rest.
   const about =

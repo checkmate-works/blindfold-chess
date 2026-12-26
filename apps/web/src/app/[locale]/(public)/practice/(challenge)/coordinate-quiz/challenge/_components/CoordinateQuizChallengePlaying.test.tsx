@@ -6,9 +6,7 @@ import { CoordinateQuizChallengePlaying } from './CoordinateQuizChallengePlaying
 
 vi.mock('@/i18n/use-safe-translations');
 vi.mock('@/i18n/routing');
-vi.mock('@/app/[locale]/_contexts/GamePreferencesContext', () => ({
-  useGamePreferences: () => ({ preferences: { boardTheme: 'monotone' }, isLoaded: true }),
-}));
+vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
 describe('CoordinateQuizChallengePlaying board', () => {
   // With the starting position on the board, the 32 squares of ranks 1, 2, 7

@@ -49,10 +49,6 @@ vi.mock('@/lib/db', async () => ({
   },
 }));
 
-vi.mock('next/cache', () => ({
-  unstable_cache: (fn: () => unknown) => fn,
-}));
-
 const { getProfileByUsername, findLiveProfileIdByUsername, getBlockTargetByUsername } =
   await import('./queries');
 

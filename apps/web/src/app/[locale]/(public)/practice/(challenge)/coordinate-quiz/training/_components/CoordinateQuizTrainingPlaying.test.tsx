@@ -6,9 +6,7 @@ import { CoordinateQuizTrainingPlaying } from './CoordinateQuizTrainingPlaying';
 
 vi.mock('@/i18n/use-safe-translations');
 vi.mock('@/i18n/routing');
-vi.mock('@/app/[locale]/_contexts/GamePreferencesContext', () => ({
-  useGamePreferences: () => ({ preferences: { boardTheme: 'monotone' }, isLoaded: true }),
-}));
+vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
 function renderPlaying(overrides: Partial<Parameters<typeof CoordinateQuizTrainingPlaying>[0]>) {
   return render(

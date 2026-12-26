@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation';
 import { getOptionalUser } from '@/lib/auth';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
+import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { PageLayout, UserCard } from '@/app/[locale]/_components';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
@@ -73,7 +74,7 @@ export default async function FollowersPage({ params, searchParams }: Props) {
     offset,
   });
 
-  const displayName = profile.displayName || username;
+  const displayName = resolveAuthorName(profile, { fallback: username });
 
   const buildHref = buildPageHref(`/${locale}/u/${username}/followers`);
 

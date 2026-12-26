@@ -3,9 +3,8 @@
 import type { StreakSettings } from '@blindfold-chess/features/streak';
 
 import { getAuthenticatedUser } from '@/lib/auth';
-import { isMutableNotificationType } from '@/lib/notifications/mutable-types';
 import type { MutableNotificationType } from '@/lib/notifications/mutable-types';
-import { getMutedNotificationTypes, setNotificationTypeMuted } from '@/lib/notifications/mutes';
+import { getMutedNotificationTypes } from '@/lib/notifications/mutes';
 import { readStreakSettings, writeStreakDisplay } from '@/lib/streak/preferences';
 import { readLeaderboardHidden, writeLeaderboardHidden } from '@/lib/users/leaderboard-visibility';
 import { isProfileVisibility } from '@/lib/users/profile-visibility';
@@ -18,16 +17,6 @@ import {
 export async function getNotificationMutes(): Promise<MutableNotificationType[]> {
   const user = await getAuthenticatedUser();
   return getMutedNotificationTypes(user.id);
-}
-
-export async function setNotificationMute(type: string, muted: boolean): Promise<void> {
-  const user = await getAuthenticatedUser();
-  // Defensive runtime check: this action is callable directly over the
-  // network, so a caller could send a `type` outside the union despite the
-  // client only ever offering MUTABLE_NOTIFICATION_TYPES as toggles.
-  if (!isMutableNotificationType(type)) return;
-
-  await setNotificationTypeMuted(user.id, type, muted);
 }
 
 /** Whether the signed-in user has opted out of public leaderboards. */

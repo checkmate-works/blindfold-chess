@@ -39,6 +39,11 @@ export const EMPTY_ADMIN_USER_FILTERS: AdminUserFilters = {
   usernameFilter: '',
 };
 
+/** Whether any filter is set. */
+export function hasUserFilter(filters: AdminUserFilters): boolean {
+  return Object.values(filters).some(Boolean);
+}
+
 /**
  * Build the `/admin/users?...` URL for a given filter set and page number.
  * Empty filter values are omitted from the resulting query string so the

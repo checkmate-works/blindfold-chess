@@ -1,20 +1,20 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername } from "../../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import {
   BottomSheet,
-  Button,
-  Card,
   FilterChips,
   ListIcon,
   ListRow,
   ListSection,
 } from "../../components";
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import { formatLocalDate } from "../../lib/format-local-date";
+import { spacing, useTheme } from "../../theme";
+import { AccountOfferCard } from "../account/AccountOfferCard";
 import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "../game-history/game-history";
 import { SideMark } from "../game-history/SideMark";
@@ -70,8 +70,7 @@ export function SharedGamesList() {
     [sort],
   );
   const list = useSharedGames(source, isMember);
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
 
   if (auth.status === "unavailable") return null;
   if (auth.status === "loading") {
@@ -279,7 +278,7 @@ function PublishableGameRow({
       total: game.moves.length,
       setupPlies: game.setupPlies,
     }),
-    date: new Date(game.finishedAt).toLocaleDateString(i18n.language),
+    date: formatLocalDate(game.finishedAt, i18n.language),
   });
   return (
     <ListRow
@@ -310,47 +309,14 @@ export function SharedGamesSignUpOffer({
   messages?: { readonly signUp: string; readonly username: string };
 } = {}) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const { colors } = useTheme();
-  const auth = useAuth();
-  const needsUsername = auth.status === "signedIn";
-
   return (
-    <Card style={styles.offer}>
-      <Text style={[styles.offerMessage, { color: colors.foreground }]}>
-        {needsUsername
-          ? (messages?.username ?? t("sharedGames.list.usernameMessage"))
-          : (messages?.signUp ?? t("sharedGames.list.signUpMessage"))}
-      </Text>
-      <View style={styles.offerActions}>
-        {needsUsername ? (
-          <Button
-            title={t("recordCta.usernameButton")}
-            size="lg"
-            fullWidth
-            onPress={() => router.push("/setup-username")}
-            testID="shared-games-username-cta"
-          />
-        ) : (
-          <>
-            <Button
-              title={t("recordCta.signUpButton")}
-              size="lg"
-              fullWidth
-              onPress={() => router.push("/sign-up")}
-              testID="shared-games-sign-up-cta"
-            />
-            <Button
-              title={t("recordCta.signIn")}
-              variant="ghost"
-              size="sm"
-              onPress={() => router.push("/sign-in")}
-              testID="shared-games-sign-in-cta"
-            />
-          </>
-        )}
-      </View>
-    </Card>
+    <AccountOfferCard
+      signUpMessage={messages?.signUp ?? t("sharedGames.list.signUpMessage")}
+      usernameMessage={
+        messages?.username ?? t("sharedGames.list.usernameMessage")
+      }
+      testIDPrefix="shared-games"
+    />
   );
 }
 
@@ -362,17 +328,5 @@ const styles = StyleSheet.create({
   // edges and line up with the content at rest (`FilterChips`).
   chips: {
     marginHorizontal: -spacing.md,
-  },
-  offer: {
-    gap: spacing.md,
-  },
-  offerMessage: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    fontWeight: fontWeight.semibold,
-  },
-  offerActions: {
-    gap: spacing.xs,
-    alignItems: "center",
   },
 });

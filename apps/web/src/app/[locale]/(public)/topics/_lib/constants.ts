@@ -1,4 +1,7 @@
-export const VALID_REPLY_PERMISSIONS = ['everyone', 'followers', 'nobody'] as const;
+import { MOBILE_REPLY_PERMISSIONS } from '@blindfold-chess/features/mobile-api';
+
+/** Who may reply in a post's thread; the app offers the same choice. */
+export const VALID_REPLY_PERMISSIONS = MOBILE_REPLY_PERMISSIONS;
 
 /**
  * Topic types supported by `topic_posts.topicType`. The polymorphic
@@ -35,3 +38,10 @@ export type TopicType =
   | 'repertoire'
   | 'repertoire_move'
   | 'announcement';
+
+/**
+ * The topics under which a member writes posts in their own right: each has
+ * a page, and a profile lists them with the posts the member liked. Under
+ * every other type a post is a comment on the thing the topic is about.
+ */
+export const POST_TOPIC_TYPES = ['square', 'opening'] as const satisfies readonly TopicType[];

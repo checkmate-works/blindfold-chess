@@ -9,6 +9,7 @@ import { AdminUserLink } from './AdminUserLink';
 import { DeltaBadge } from './DeltaBadge';
 import { MetricHelpButton } from './MetricHelpButton';
 import { RankedCountList } from './RankedCountList';
+import { ShareBar } from './ShareBar';
 
 type Props = { engagement: ActiveEngagementOverview; period: PeriodRange };
 
@@ -168,15 +169,7 @@ function FrequencyList({
           className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_3rem_4.5rem] items-center gap-3 text-sm"
         >
           <span className="truncate">{row.label}</span>
-          <span className="h-2 rounded-sm bg-secondary" aria-hidden="true">
-            <span
-              className="block h-2 rounded-sm"
-              style={{
-                width: `${members === 0 ? 0 : (row.total / members) * 100}%`,
-                backgroundColor: 'var(--color-chart-1)',
-              }}
-            />
-          </span>
+          <ShareBar percent={members === 0 ? 0 : (row.total / members) * 100} />
           <span className="text-right font-medium tabular-nums">
             {row.total.toLocaleString('en')}
           </span>

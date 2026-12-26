@@ -1,17 +1,13 @@
-import { useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
-import type { TFunction } from "i18next";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ListRow, ListSection } from "../../components";
 import { CommentSkeleton } from "../../components/CommentSkeleton";
 import { spacing } from "../../theme";
-import { showAuthPrompt } from "../account/auth-prompt";
-import {
-  pressTopicPostLike,
-  type TopicPostsController,
-} from "../topics/TopicPostsList";
+import { useLikePress } from "../likes/use-like-press";
+import { LoadMoreRow } from "../topics/LoadMoreRow";
+import { likeTopicPost } from "../topics/topics-api";
+import type { TopicPostsController } from "../topics/TopicPostsList";
 import { FeedRow } from "./FeedRow";
 import { likeFeedItem, type FeedItem, type LikableFeedItem } from "./feed-api";
 import type { UseFeed } from "./use-feed";
@@ -34,30 +30,6 @@ export function visibleFeedItems(
     }
     return item.kind !== "topicPost" || !hidden.reportedIds.has(item.post.id);
   });
-}
-
-/**
- * Likes or unlikes a rank update or an arrival at once and puts it right
- * from the server's answer; a failure puts it back and says so, as
- * `pressTopicPostLike` does for a post. Resolves when the server answered.
- */
-async function pressFeedItemLike(
-  item: LikableFeedItem,
-  setLike: UseFeed["setLike"],
-  t: TFunction,
-  router: ReturnType<typeof useRouter>,
-): Promise<void> {
-  const want = !item.liked;
-  setLike(item.id, want, Math.max(0, item.likeCount + (want ? 1 : -1)));
-  const result = await likeFeedItem(item.id, want);
-  if (typeof result !== "string") {
-    setLike(item.id, result.liked, result.likeCount);
-    return;
-  }
-  setLike(item.id, item.liked, item.likeCount);
-  if (result === "signedOut") showAuthPrompt("signedOut", t, router);
-  else if (result === "profileRequired") showAuthPrompt("username", t, router);
-  else Alert.alert(t("likes.failed"));
 }
 
 /**
@@ -94,32 +66,20 @@ export function FeedSection({
   controller: TopicPostsController;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const { state } = feed;
-  // The items whose like is on its way: a second press waits for it.
-  const [liking, setLiking] = useState<ReadonlySet<string>>(() => new Set());
-
+  const pressLike = useLikePress();
   const like = (
     item: Extract<FeedItem, { kind: "topicPost" }> | LikableFeedItem,
   ) => {
-    if (liking.has(item.id)) return;
-    setLiking((ids) => new Set(ids).add(item.id));
-    const pressed =
-      item.kind === "topicPost"
-        ? pressTopicPostLike(
-            item.post,
-            (_postId, liked, likeCount) =>
-              feed.setLike(item.id, liked, likeCount),
-            t,
-            router,
-          )
-        : pressFeedItemLike(item, feed.setLike, t, router);
-    void pressed.then(() =>
-      setLiking((ids) => {
-        const next = new Set(ids);
-        next.delete(item.id);
-        return next;
-      }),
+    // A post's like is the post's own, wherever the post is drawn.
+    const { liked, likeCount } = item.kind === "topicPost" ? item.post : item;
+    pressLike(
+      { id: item.id, liked, likeCount },
+      (want) =>
+        item.kind === "topicPost"
+          ? likeTopicPost(item.post, want)
+          : likeFeedItem(item.id, want),
+      (nowLiked, count) => feed.setLike(item.id, nowLiked, count),
     );
   };
 
@@ -164,17 +124,9 @@ export function FeedSection({
         ))
       )}
       {state.hasMore ? (
-        <ListRow
+        <LoadMoreRow
           key="more"
-          title={
-            state.more === "loading"
-              ? t("records.loading")
-              : state.more === "failed"
-                ? t("sharedGames.list.loadMoreFailed")
-                : t("sharedGames.list.loadMore")
-          }
-          accessory="none"
-          disabled={state.more === "loading"}
+          more={state.more}
           onPress={feed.loadMore}
           testID="feed-more"
         />

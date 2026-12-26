@@ -1,6 +1,6 @@
 import { and, count, eq, isNotNull, min, sql, sum } from 'drizzle-orm';
 
-import type { ConsentDecision } from '@/lib/consent/consent-cookie';
+import { CONSENT_DECISIONS, type ConsentDecision } from '@/lib/consent/consent-cookie';
 import { consentAnswerCounts, db, likes, profiles, subscriptions } from '@/lib/db';
 
 import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../../users/_lib/signup-method';
@@ -14,13 +14,7 @@ import { type BucketCount, type PeriodRange, countByBucket } from '../kpi-math';
 import { getActiveMemberIds } from './active-members';
 import { getAllAuthUsers } from './auth-users';
 import { type ChallengePlatformCounts, getChallengePlatformTotals } from './challenge-attempts';
-import {
-  CONSENT_DECISIONS,
-  LIKER_KINDS,
-  type LikerKind,
-  fromVisitorExpr,
-  likerKindOf,
-} from './dashboard-overview';
+import { LIKER_KINDS, type LikerKind, fromVisitorExpr, likerKindOf } from './dashboard-overview';
 import { describeSignups } from './signups';
 import { UGC_SOURCES, type UgcSource, liveConditions } from './ugc-aggregation';
 

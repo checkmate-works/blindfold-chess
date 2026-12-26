@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { countPlayerMoves, parseFenMeta } from "./fen-utils";
+import {
+  formatNumberedMoves,
+  countPlayerMoves,
+  parseFenMeta,
+} from "./fen-utils";
 
 describe("parseFenMeta", () => {
   describe("startsAsBlack", () => {
@@ -117,5 +121,30 @@ describe("countPlayerMoves", () => {
   it("should return 0 for negative index", () => {
     // upToIndex < 0 means no moves to count
     expect(countPlayerMoves(-1, "white")).toBe(0);
+  });
+});
+
+describe("formatNumberedMoves", () => {
+  it("numbers a game from the standard position like a score sheet", () => {
+    expect(formatNumberedMoves(["e4", "e5", "Nf3"], null)).toBe(
+      "1. e4 e5 2. Nf3",
+    );
+  });
+
+  it("opens with the three-dot form when Black moves first, from the position's counter", () => {
+    expect(
+      formatNumberedMoves(
+        ["Kg7", "Qh5", "Kf6"],
+        "6k1/8/8/8/8/8/8/K6Q b - - 3 12",
+      ),
+    ).toBe("12... Kg7 13. Qh5 Kf6");
+  });
+
+  it("reads a position without its counter as move 1", () => {
+    expect(formatNumberedMoves(["Ka2"], "8/8/8/8/8/8/8/K6k w")).toBe("1. Ka2");
+  });
+
+  it("is empty for a game without moves", () => {
+    expect(formatNumberedMoves([], null)).toBe("");
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,13 +11,12 @@ import {
   BottomSheet,
   Button,
   FormError,
-  ListIcon,
-  ListRow,
-  ListSection,
   OptionsField,
   TextField,
 } from "../../components";
-import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
+import { OwnContentActions } from "../../components/OwnContentActions";
+import { confirmDelete } from "../../lib/confirm-delete";
+import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
@@ -215,35 +214,32 @@ export function TopicPostComposerSheet({
     onClose();
   };
 
-  const confirmDelete = (post: TopicPost) => {
+  const askToDelete = (post: TopicPost) => {
     if (busy) return;
-    Alert.alert(
-      t("topics.post.deleteConfirm.title"),
-      t("topics.post.deleteConfirm.message"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("topics.post.deleteConfirm.confirm"),
-          style: "destructive",
-          onPress: () => {
-            setBusy(true);
-            setError(null);
-            void deleteTopicPost(post).then((result) => {
-              setBusy(false);
-              if ("error" in result) {
-                setError(
-                  result.error === "offline"
-                    ? t("topics.errors.offline")
-                    : t("topics.post.deleteFailed"),
-                );
-                return;
-              }
-              onClose();
-              onDeleted(post);
-            });
-          },
-        },
-      ],
+    confirmDelete(
+      t,
+      {
+        title: t("topics.post.deleteConfirm.title"),
+        message: t("topics.post.deleteConfirm.message"),
+        confirm: t("topics.post.deleteConfirm.confirm"),
+      },
+      () => {
+        setBusy(true);
+        setError(null);
+        void deleteTopicPost(post).then((result) => {
+          setBusy(false);
+          if ("error" in result) {
+            setError(
+              result.error === "offline"
+                ? t("topics.errors.offline")
+                : t("topics.post.deleteFailed"),
+            );
+            return;
+          }
+          onClose();
+          onDeleted(post);
+        });
+      },
     );
   };
 
@@ -278,33 +274,19 @@ export function TopicPostComposerSheet({
       }
     >
       {shown?.kind === "own" ? (
-        <View style={styles.form}>
-          <ListSection>
-            <ListRow
-              title={t("topicComments.edit")}
-              leading={<ListIcon ionicon="create-outline" />}
-              onPress={() => {
-                setShown({ kind: "edit", post: shown.post });
-                setError(null);
-              }}
-              disabled={busy}
-              testID="topic-post-own-edit"
-            />
-            <ListRow
-              title={t("topicComments.delete")}
-              leading={
-                <ListIcon ionicon="trash-outline" tint={feedbackColors.error} />
-              }
-              accessory="none"
-              onPress={() => confirmDelete(shown.post)}
-              disabled={busy}
-              testID="topic-post-own-delete"
-            />
-          </ListSection>
-          {error !== null && (
-            <FormError message={error} testID="topic-post-error" />
-          )}
-        </View>
+        <OwnContentActions
+          editLabel={t("topicComments.edit")}
+          deleteLabel={t("topicComments.delete")}
+          onEdit={() => {
+            setShown({ kind: "edit", post: shown.post });
+            setError(null);
+          }}
+          onDelete={() => askToDelete(shown.post)}
+          busy={busy}
+          error={error}
+          testIDPrefix="topic-post-own"
+          errorTestID="topic-post-error"
+        />
       ) : (
         <View style={styles.form}>
           <TextField

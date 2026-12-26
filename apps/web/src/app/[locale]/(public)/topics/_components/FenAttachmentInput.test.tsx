@@ -5,9 +5,7 @@ import { FenAttachmentInput } from './FenAttachmentInput';
 import type { FenAttachmentMode } from './FenAttachmentInput';
 import type { ValidationStatus } from './attachment-validation-status';
 
-vi.mock('@/lib/positions/ui/MiniBoard', () => ({
-  MiniBoard: ({ fen }: { fen: string }) => <div data-testid="mini-board" data-fen={fen} />,
-}));
+vi.mock('@/lib/positions/ui/MiniBoard');
 
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 

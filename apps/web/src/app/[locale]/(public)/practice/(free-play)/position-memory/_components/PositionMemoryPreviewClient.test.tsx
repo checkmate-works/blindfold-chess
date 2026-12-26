@@ -33,9 +33,7 @@ vi.mock('@/i18n/routing', () => {
 vi.mock('@/i18n/use-safe-translations');
 vi.mock('next-navigation-guard');
 vi.mock('@/app/_components');
-vi.mock('@/app/[locale]/_components', () => ({
-  SectionTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
-}));
+vi.mock('@/app/[locale]/_components');
 vi.mock('@/app/[locale]/_components/ConfirmationModal');
 vi.mock('@/app/[locale]/_components/Modal', () => ({
   Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>

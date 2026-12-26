@@ -10,7 +10,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
-import { mayHaveUsername } from "../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../auth/membership";
 import { useAuth } from "../auth/use-auth";
 import {
   BoardThumb,
@@ -218,9 +218,7 @@ export default function LikedScreen() {
               <SharedGamesRows
                 list={games}
                 emptyTitle={t("liked.empty.sharedGame")}
-                selfAvatarUrl={
-                  auth.status === "signedIn" ? auth.account?.avatarUrl : null
-                }
+                selfAvatarUrl={viewerAvatarUrl(auth)}
               />
             )}
             <Text style={[styles.note, { color: colors.mutedForeground }]}>

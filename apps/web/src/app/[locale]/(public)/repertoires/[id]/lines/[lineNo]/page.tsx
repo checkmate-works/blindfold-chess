@@ -20,6 +20,7 @@ import type { ChunkOption } from '@/lib/chunks/types';
 import { getCommentUserProfile } from '@/lib/db/game-comments';
 import { listRepertoireChunks } from '@/lib/db/repertoire-chunks';
 import type { RepertoireChunkItem } from '@/lib/db/repertoire-chunks';
+import { isEditedSinceCreation } from '@/lib/edited-since-creation';
 import { getAnnotationsForRepertoire } from '@/lib/repertoires/annotation-queries';
 import { lineFallbackTitle } from '@/lib/repertoires/line-display-name';
 import { pgnOfLegalMoves } from '@/lib/repertoires/pgn-of-legal-moves';
@@ -260,7 +261,7 @@ export default async function RepertoireLineDetailPage({ params, searchParams }:
         createdByLabel={t('detail.createdBy')}
         locale={locale}
         createdAt={line.createdAt}
-        edited={line.updatedAt.getTime() - line.createdAt.getTime() > 1000}
+        edited={isEditedSinceCreation(line)}
         editedLabel={t('detail.edited')}
         menu={
           isOwner ? (

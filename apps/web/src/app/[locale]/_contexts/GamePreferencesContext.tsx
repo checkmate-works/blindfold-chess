@@ -1,14 +1,6 @@
 'use client';
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
@@ -16,6 +8,8 @@ import {
   type GamePreferences,
   type PerGamePreferences,
 } from '@blindfold-chess/features/game-preferences';
+
+import { useIsHydrated } from '@/app/[locale]/_hooks/use-is-hydrated';
 
 import {
   loadStoredPreferences,
@@ -163,22 +157,6 @@ export function GamePreferencesProvider({ children }: { children: React.ReactNod
   return (
     <GamePreferencesContext.Provider value={value}>{children}</GamePreferencesContext.Provider>
   );
-}
-
-/**
- * `useSyncExternalStore` with a constant store: `false` for the server render
- * and for every hydration render, `true` for any render after that. React
- * uses `getServerSnapshot` whenever the fiber being rendered is hydrating,
- * and after committing the hydration it compares that snapshot with
- * `getSnapshot()` and forces a re-render when they differ. That forced
- * re-render is a normal update, so it patches the DOM.
- */
-const subscribeToNothing = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
-function useIsHydrated(): boolean {
-  return useSyncExternalStore(subscribeToNothing, getClientSnapshot, getServerSnapshot);
 }
 
 /**

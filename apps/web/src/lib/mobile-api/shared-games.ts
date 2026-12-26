@@ -98,6 +98,7 @@ import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_
 
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
+import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /** Games per page of the list and of `mine`. */
@@ -415,15 +416,6 @@ async function toPage(
   };
 }
 
-/** SQL: the viewer's like on the game of the outer query. */
-function viewerLikeOnGameSql(viewerId: string): SQL {
-  return and(
-    eq(likes.userId, viewerId),
-    eq(likes.targetType, GAME_LIKE_TARGET),
-    eq(likes.targetId, games.id)
-  ) as SQL;
-}
-
 /**
  * Reads one page of the games `viewerId` may be shown, newest or best first by
  * `orderBy`. `where` narrows it further, to one author's games or to those the
@@ -517,7 +509,7 @@ export async function listLikedMobileSharedGames(
   viewerId: string,
   options: { page: number; locale: string }
 ): Promise<MobileSharedGamesPage> {
-  const like = viewerLikeOnGameSql(viewerId);
+  const like = viewerLikeSql(viewerId, GAME_LIKE_TARGET, games.id);
   const likedAt = db.select({ at: likes.createdAt }).from(likes).where(like);
   return readPage(viewerId, {
     ownGames: 'any',
@@ -533,7 +525,7 @@ export async function latestLikedSharedGameAt(viewerId: string): Promise<Date | 
   const [row] = await db
     .select({ at: likes.createdAt })
     .from(likes)
-    .innerJoin(games, viewerLikeOnGameSql(viewerId))
+    .innerJoin(games, viewerLikeSql(viewerId, GAME_LIKE_TARGET, games.id))
     .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
     .where(shownToViewerSql(viewerId, blockedIds, 'any'))
     .orderBy(desc(likes.createdAt))

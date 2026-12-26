@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -12,6 +11,7 @@ import {
   type LikeState,
   type LikeTarget,
 } from "./likes-api";
+import { showLikeFailure } from "./use-like-press";
 
 export type UseLike = {
   /**
@@ -137,12 +137,18 @@ export function useLike(target: LikeTarget, pageCount?: number): UseLike {
         return;
       }
       setState(before);
-      if (result === "signedOut") showAuthPrompt("signedOut", t, router);
-      else if (result === "profileRequired") {
-        showAuthPrompt("username", t, router);
-      } else Alert.alert(t("likes.failed"));
+      showLikeFailure(result, t, router);
     });
-  }, [pending, signedIn, firstRead, auth.status, auth.account, state, t, router]);
+  }, [
+    pending,
+    signedIn,
+    firstRead,
+    auth.status,
+    auth.account,
+    state,
+    t,
+    router,
+  ]);
 
   const count = state?.likeCount ?? pageCount;
   return {

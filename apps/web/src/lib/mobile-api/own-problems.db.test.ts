@@ -17,7 +17,6 @@ import { loadMobileProblemAuthor } from './problem-author';
 // the tables in the local Supabase.
 const state = vi.hoisted(() => ({ db: undefined as unknown }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('@/lib/moderation/block', () => ({ getBlockedUserIds: async () => [] }));
 // Which chunks are the member's own is the chunks suite's subject.
 vi.mock('./chunks', () => ({ countOwnMobileChunks: async () => 3 }));

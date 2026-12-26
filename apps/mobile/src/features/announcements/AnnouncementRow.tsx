@@ -1,11 +1,9 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { formatLocalDate } from "../../lib/format-local-date";
 import { ListRow, UnreadDot } from "../../components";
-import {
-  formatAnnouncementDate,
-  type AnnouncementSummary,
-} from "./announcements-api";
+import { type AnnouncementSummary } from "./announcements-api";
 
 /**
  * One announcement in a `ListSection`: the title, the date under it, and
@@ -27,7 +25,7 @@ export function AnnouncementRow({
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const testID = `announcement-${announcement.slug}`;
-  const date = formatAnnouncementDate(announcement.publishedAt, i18n.language);
+  const date = formatLocalDate(announcement.publishedAt, i18n.language);
   const pinned = announcement.pinned ? t("announcements.pinned") : undefined;
   return (
     <ListRow

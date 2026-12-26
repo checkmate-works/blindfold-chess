@@ -28,7 +28,6 @@ const state = vi.hoisted(() => ({
   limited: false,
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: string) =>
     key === 'sicilian-defense' ? 'シシリアン' : `topics.openings.names.${key}`,

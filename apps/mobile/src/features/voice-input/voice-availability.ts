@@ -39,6 +39,7 @@ import { useSyncExternalStore } from "react";
 import { requireOptionalNativeModule } from "expo";
 import { Platform } from "react-native";
 
+import { createListeners } from "../../lib/listeners";
 import { getSpeechRecognizer, voiceSupport } from "./speech-recognizer";
 
 /**
@@ -108,7 +109,7 @@ let fixed: Fixed | undefined;
 let hasMicrophone = true;
 let probeStarted = false;
 let learnedUnavailable = false;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function readFixed(): Fixed {
   if (fixed) return fixed;
@@ -120,10 +121,6 @@ function readFixed(): Fixed {
       (getSpeechRecognizer()?.supportsOnDeviceRecognition() ?? true),
   };
   return fixed;
-}
-
-function emit() {
-  listeners.forEach((listener) => listener());
 }
 
 /**
@@ -153,7 +150,7 @@ function probeMicrophone() {
       (present) => {
         if (present !== false || !hasMicrophone) return;
         hasMicrophone = false;
-        emit();
+        listeners.notify();
       },
       () => {},
     );
@@ -173,11 +170,9 @@ function getSnapshot(): VoiceAvailability {
 }
 
 function subscribe(listener: () => void) {
-  listeners.add(listener);
+  const unsubscribe = listeners.subscribe(listener);
   probeMicrophone();
-  return () => {
-    listeners.delete(listener);
-  };
+  return unsubscribe;
 }
 
 /**
@@ -205,7 +200,7 @@ export function useVoiceAvailability(): VoiceAvailability {
 export function reportVoiceUnavailable(): void {
   if (learnedUnavailable) return;
   learnedUnavailable = true;
-  emit();
+  listeners.notify();
 }
 
 /**
@@ -217,7 +212,7 @@ export function reportVoiceUnavailable(): void {
 export function retryVoice(): void {
   if (!learnedUnavailable) return;
   learnedUnavailable = false;
-  emit();
+  listeners.notify();
 }
 
 /** Forgets everything read or learned, so each test starts as an app start. */

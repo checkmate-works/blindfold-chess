@@ -8,7 +8,6 @@ import {
   toMobileAnnouncementPage,
 } from './announcements';
 
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 /** The rows the next `db.select(...).from(...).where(...)` answers. */
 let selected: unknown[] = [];
 vi.mock('@/lib/db', () => ({

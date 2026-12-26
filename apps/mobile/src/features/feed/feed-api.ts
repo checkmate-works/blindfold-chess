@@ -2,6 +2,7 @@ import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-a
 
 import { callMobileApi } from "../../auth/api-client";
 import {
+  isPageWithMore,
   isRecord,
   isTitledPositionSummary,
   parseMobilePlayer,
@@ -209,12 +210,7 @@ export async function fetchFeedPage(
   if (response.status === 401 || response.status === 403) return "signUp";
   if (!response.ok) return "failed";
   const body: unknown = await response.json().catch(() => undefined);
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.items) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "items")) {
     return "failed";
   }
   return {

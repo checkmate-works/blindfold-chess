@@ -5,6 +5,7 @@ import {
   type ConsentDecision,
   consentCookieAssignment,
   consentCookieErasure,
+  isConsentDecision,
   readConsentDecision,
 } from './consent-cookie';
 import { CONSENT_CHANGED_EVENT } from './consent-events';
@@ -20,7 +21,7 @@ import { CONSENT_CHANGED_EVENT } from './consent-events';
 export function currentConsentDecision(): ConsentDecision | null {
   if (typeof document === 'undefined') return null;
   const value = document.documentElement.getAttribute(CONSENT_ATTRIBUTE);
-  return value === 'granted' || value === 'denied' ? value : null;
+  return value !== null && isConsentDecision(value) ? value : null;
 }
 
 /**

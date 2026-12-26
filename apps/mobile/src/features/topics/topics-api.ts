@@ -11,12 +11,12 @@ import {
   type MobileTopicPostSort,
 } from "@blindfold-chess/features/mobile-api";
 
-import { isRecord } from "../../auth/json-guards";
+import { isPageWithMore, isRecord } from "../../auth/json-guards";
 import {
+  createMobileRecord,
   readMobileJson,
   readMobileRecordOrNotFound,
   requestMobileJson,
-  writeMobileRecord,
 } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
@@ -188,12 +188,7 @@ export async function fetchTopicPosts(
     return "failed";
   }
   const body = result.body;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.posts) ||
-    typeof body.page !== "number" ||
-    typeof body.hasMore !== "boolean"
-  ) {
+  if (!isPageWithMore(body, "posts")) {
     return "failed";
   }
   return {
@@ -242,14 +237,10 @@ export async function createTopicPost(
   locale: string,
   request: MobileTopicPostRequest,
 ): Promise<{ readonly id: string } | TopicPostFailure> {
-  const result = await writeMobileRecord(
+  return createMobileRecord(
     `${topicPath(kind, key)}?locale=${encodeURIComponent(locale)}`,
-    { method: "POST", body: request },
+    request,
   );
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
 }
 
 function postUrl(post: TopicPostRef, suffix = ""): string {

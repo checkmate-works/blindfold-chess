@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import type { PeriodTotals } from '../_lib/kpi-math';
 import { DeltaBadge } from './DeltaBadge';
+import { ShareBar } from './ShareBar';
 
 export type KpiBreakdownRow = PeriodTotals & {
   key: string;
@@ -45,15 +46,7 @@ export function KpiBreakdownList({ rows, noComparisonLabel, noDataLabel }: Props
           ) : (
             <span className="truncate text-muted-foreground">{row.label}</span>
           )}
-          <span className="h-2 rounded-sm bg-secondary" aria-hidden="true">
-            <span
-              className="block h-2 rounded-sm"
-              style={{
-                width: `${(row.total / max) * 100}%`,
-                backgroundColor: 'var(--color-chart-1)',
-              }}
-            />
-          </span>
+          <ShareBar percent={(row.total / max) * 100} />
           <span className="text-right font-medium tabular-nums">
             {row.total.toLocaleString('en')}
           </span>

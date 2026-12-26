@@ -5,8 +5,10 @@ import { useTranslation } from "react-i18next";
 import { COMMENT_SIZES } from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
+import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -15,7 +17,7 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
+import { LikePill } from "../likes/LikePill";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
 import { PostAttachmentView } from "../post-attachments/PostAttachmentView";
@@ -84,14 +86,10 @@ export function TopicPostCard({
   const auth = useAuth();
   const author = post.author;
   const name = author ? memberName(author) : t("leaderboard.you");
-  const avatarUrl = author
-    ? author.avatarUrl
-    : auth.status === "signedIn"
-      ? auth.account?.avatarUrl
-      : null;
+  const avatarUrl = author ? author.avatarUrl : viewerAvatarUrl(auth);
   const inReview = post.self && !post.checked;
   const meta = [
-    formatAnnouncementDate(post.createdAt, i18n.language),
+    formatLocalDate(post.createdAt, i18n.language),
     post.edited ? t("topicComments.edited") : null,
     inReview ? t("topicComments.inReview") : null,
   ]
@@ -218,37 +216,14 @@ export function TopicPostCard({
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
-        <Pressable
+        <LikePill
+          liked={post.liked}
+          likeCount={post.likeCount}
           onPress={() => onLike(post)}
-          accessibilityRole="button"
-          accessibilityLabel={t(
-            post.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-            { count: post.likeCount },
-          )}
-          accessibilityState={{ selected: post.liked }}
           testID={`${testID}-like`}
-          style={({ pressed }) => [
-            styles.action,
-            {
-              backgroundColor:
-                post.liked || pressed ? colors.likeTint : "transparent",
-            },
-          ]}
-        >
-          <Ionicons
-            name={post.liked ? "heart" : "heart-outline"}
-            size={18}
-            color={post.liked ? colors.like : colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.count,
-              { color: post.liked ? colors.like : colors.mutedForeground },
-            ]}
-          >
-            {post.likeCount}
-          </Text>
-        </Pressable>
+          style={styles.action}
+          countStyle={styles.count}
+        />
         <Pressable
           onPress={onOpen}
           disabled={!onOpen}
