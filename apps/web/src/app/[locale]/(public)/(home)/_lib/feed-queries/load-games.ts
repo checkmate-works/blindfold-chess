@@ -1,4 +1,3 @@
-import { getStartingFen } from '@blindfold-chess/features/chess-core';
 import { and, inArray } from 'drizzle-orm';
 
 import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
@@ -6,7 +5,7 @@ import { SOCIAL_AUTHOR_COLUMNS, db, games, presentableProfileJoinOn, profiles } 
 import { publiclyVisible } from '@/lib/db/games-visibility';
 import { EMPTY_LIKE_META, GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getGameCommentMetaMap } from '@/lib/db/reply-meta-queries';
-import { playSettingsToThumbnailDisplay } from '@/lib/games/play-settings-thumbnail';
+import { finalFenOf } from '@/lib/games/final-fen';
 import { toSocialAuthorProfile } from '@/lib/users/author-profile';
 
 import type { GameFeedData } from '../types';
@@ -14,11 +13,8 @@ import type { GameFeedData } from '../types';
 /**
  * Bulk-load the `game` entities referenced by a slice of feed rows, plus their
  * per-viewer like meta (`target_type = 'game'`) and comment meta (`game_comments`
- * keyed by `game_id`). The thumbnail FEN is the opening position (`startingFen`,
- * or the standard start), with the game's start-of-game blindfold settings folded
- * into `thumbnailDisplay` so the card previews how it was played (ghosts / stones
- * / single colour) rather than an identical opening board. Only `public`,
- * non-deleted games are returned — a game
+ * keyed by `game_id`). `moves` is read only to replay the game to its final
+ * position and is not returned. Only `public`, non-deleted games are returned — a game
  * the author later set private (planned) or soft-deleted silently drops out of
  * the feed, matching the deleted-entity handling the other loaders use.
  */
@@ -34,7 +30,7 @@ export async function loadGamesForFeed(
       id: games.id,
       title: games.title,
       startingFen: games.startingFen,
-      playSettings: games.playSettings,
+      moves: games.moves,
       playerColor: games.playerColor,
       result: games.result,
       createdAt: games.createdAt,
@@ -55,8 +51,8 @@ export async function loadGamesForFeed(
     map.set(row.id, {
       id: row.id,
       title: row.title,
-      fen: row.startingFen ?? getStartingFen(),
-      thumbnailDisplay: playSettingsToThumbnailDisplay(row.playSettings, row.playerColor),
+      finalFen: finalFenOf(row) ?? null,
+      playerColor: row.playerColor,
       result: row.result,
       createdAt: row.createdAt.toISOString(),
       author: toSocialAuthorProfile(row.author),

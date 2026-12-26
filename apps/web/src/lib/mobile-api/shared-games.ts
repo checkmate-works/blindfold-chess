@@ -62,7 +62,6 @@ import { getTranslations } from 'next-intl/server';
 
 import { DEFAULT_LOCALE } from '@/config';
 import type { PlayerResult } from '@blindfold-chess/features/ai-game';
-import { replayMoves } from '@blindfold-chess/features/chess-core';
 import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileFeedSharedGame,
@@ -92,6 +91,7 @@ import {
   likes,
   profiles,
 } from '@/lib/db/schema';
+import { finalFenOf } from '@/lib/games/final-fen';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { detectGameOpening } from '@/lib/openings/detect-game-opening';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -459,22 +459,6 @@ export async function listMobileSharedGames(
     page: options.page,
     locale: options.locale,
   });
-}
-
-/** The position after the last of `moves`, or `undefined` when one of them cannot be played. */
-export function finalFenOf(game: {
-  moves: string[];
-  startingFen: string | null;
-}): string | undefined {
-  try {
-    const positions = replayMoves(game.moves, game.startingFen ?? undefined);
-    // The replay stops at the first illegal move, and where it stopped is not
-    // where the game ended.
-    return positions.length === game.moves.length + 1 ? positions.at(-1)?.fen : undefined;
-  } catch {
-    // An invalid starting position.
-    return undefined;
-  }
 }
 
 /**

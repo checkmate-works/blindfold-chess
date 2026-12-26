@@ -46,12 +46,16 @@ export const GameFeedCard = memo(function GameFeedCard({
       href={href}
       locale={locale}
       thumbnail={
-        <BoardThumbnail
-          fen={data.fen}
-          className="w-full h-full"
-          boardTheme={preferences.boardTheme}
-          displaySettings={data.thumbnailDisplay}
-        />
+        // Every piece is drawn, however the game was played: with some of
+        // them hidden or as stones, the final position would not be readable.
+        data.finalFen === null ? null : (
+          <BoardThumbnail
+            fen={data.finalFen}
+            flipped={data.playerColor === 'black'}
+            className="w-full h-full"
+            boardTheme={preferences.boardTheme}
+          />
+        )
       }
       author={<CardAuthorAvatar author={data.author} displayName={displayName} locale={locale} />}
       permalink={
