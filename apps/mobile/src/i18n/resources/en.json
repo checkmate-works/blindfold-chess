@@ -1353,6 +1353,8 @@
       "showPgn": "Show PGN",
       "hidePgn": "Hide PGN",
       "flipBoard": "Flip board",
+      "revealPieces": "Reveal the position",
+      "showAsPlayed": "Show as it was played",
       "startPosition": "Starting position",
       "statsTitle": "How you played",
       "notRecorded": "Not recorded for this game",
