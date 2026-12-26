@@ -68,9 +68,7 @@ vi.mock('@/app/_components');
 
 // SectionTitle comes from a per-locale barrel that may also touch server-only
 // via sibling exports. Stub the single symbol we consume.
-vi.mock('@/app/[locale]/_components', () => ({
-  SectionTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
-}));
+vi.mock('@/app/[locale]/_components');
 
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 

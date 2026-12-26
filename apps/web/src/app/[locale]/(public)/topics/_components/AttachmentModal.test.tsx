@@ -4,9 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AttachmentModal } from './AttachmentModal';
 import type { AggregatedAttachmentMode } from './AttachmentModal';
 
-vi.mock('@/lib/positions/ui/MiniBoard', () => ({
-  MiniBoard: ({ fen }: { fen: string }) => <div data-testid="mini-board" data-fen={fen} />,
-}));
+vi.mock('@/lib/positions/ui/MiniBoard');
 
 // Image normalization has its own unit tests; here we only exercise the
 // tab/apply flow, so stub it to an identity pass-through. This also keeps the

@@ -8,12 +8,7 @@ import { PositionFormFields } from './PositionFormFields';
 
 vi.mock('@/i18n/use-safe-translations');
 
-vi.mock('@/app/[locale]/_contexts/GamePreferencesContext', () => ({
-  useGamePreferences: () => ({
-    preferences: { boardTheme: 'monotone' },
-    isLoaded: true,
-  }),
-}));
+vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_components/EditableChessBoard');
 

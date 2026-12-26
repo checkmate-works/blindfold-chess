@@ -50,9 +50,7 @@ vi.mock('next-navigation-guard');
 
 vi.mock('@/app/_components');
 
-vi.mock('@/app/[locale]/_components', () => ({
-  SectionTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
-}));
+vi.mock('@/app/[locale]/_components');
 
 const POSITION_ID = '11111111-1111-1111-1111-111111111111';
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

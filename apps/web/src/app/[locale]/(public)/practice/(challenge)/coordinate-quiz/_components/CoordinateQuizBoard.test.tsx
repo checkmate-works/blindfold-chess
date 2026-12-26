@@ -4,9 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CoordinateQuizBoard } from './CoordinateQuizBoard';
 
-vi.mock('@/app/[locale]/_contexts/GamePreferencesContext', () => ({
-  useGamePreferences: () => ({ preferences: { boardTheme: 'monotone' }, isLoaded: true }),
-}));
+vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
 /** The piece drawn on a square, as "wk" / "bp", or null for an empty square. */
 function pieceOn(square: string): string | null {

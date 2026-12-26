@@ -8,9 +8,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
-vi.mock('@/lib/positions/ui/MiniBoard', () => ({
-  MiniBoard: ({ fen }: { fen: string }) => <div data-testid="mini-board" data-fen={fen} />,
-}));
+vi.mock('@/lib/positions/ui/MiniBoard');
 
 const PGN_SAMPLE = '[Event "Test"]\n[White "A"]\n[Black "B"]\n\n1. e4 e5';
 

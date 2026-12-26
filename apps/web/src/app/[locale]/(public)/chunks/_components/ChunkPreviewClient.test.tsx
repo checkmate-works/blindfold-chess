@@ -15,9 +15,7 @@ vi.mock('@/_hooks/useUnsavedChanges', () => ({
 
 vi.mock('@/app/_components');
 
-vi.mock('@/app/[locale]/_components', () => ({
-  SectionTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
-}));
+vi.mock('@/app/[locale]/_components');
 
 vi.mock('@/lib/positions/ui/ThemedBoardThumbnail', () => ({
   ThemedBoardThumbnail: () => <div data-testid="board" />,
