@@ -16,6 +16,7 @@ import {
 } from "../../components";
 import { OwnContentActions } from "../../components/OwnContentActions";
 import { confirmDelete } from "../../lib/confirm-delete";
+import { useSheetTarget } from "../../lib/use-sheet-target";
 import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { useTermsGate } from "../shared-games/use-terms-gate";
@@ -115,17 +116,7 @@ export function TopicPostComposerSheet({
   const [edits, setEdits] = useState<Readonly<Record<string, string>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // What the sheet shows stays drawn while it slides away after `target`
-  // is unset; Edit replaces it without the screen's doing.
-  const [openedFor, setOpenedFor] = useState(target);
-  const [shown, setShown] = useState(target);
-  if (target !== openedFor) {
-    setOpenedFor(target);
-    if (target !== null) {
-      setShown(target);
-      setError(null);
-    }
-  }
+  const [shown, setShown] = useSheetTarget(target, () => setError(null));
   const terms = useTermsGate(target !== null);
 
   const isOpening =
