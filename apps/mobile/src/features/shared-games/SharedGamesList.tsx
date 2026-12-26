@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername } from "../../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import {
   BottomSheet,
@@ -69,8 +69,7 @@ export function SharedGamesList() {
     [sort],
   );
   const list = useSharedGames(source, isMember);
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
 
   if (auth.status === "unavailable") return null;
   if (auth.status === "loading") {

@@ -15,7 +15,7 @@ import {
 } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername } from "../../../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import {
   BoardThumb,
@@ -219,8 +219,7 @@ function ChunkPage({
 
   const author = chunk.author;
   const authorName = chunkAuthorName(t, chunk);
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
   const date = new Date(chunk.createdAt).toLocaleDateString(i18n.language);
   const isDraft = chunk.status === "draft";

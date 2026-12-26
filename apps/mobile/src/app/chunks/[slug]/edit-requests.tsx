@@ -4,7 +4,7 @@ import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { MobileChunkEditRequestAction } from "@blindfold-chess/features/mobile-api";
 
-import { mayHaveUsername } from "../../../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import {
   Button,
@@ -249,11 +249,7 @@ function EditRequestCard({
   const auth = useAuth();
   const proposer = request.proposer;
   const name = proposer ? memberName(proposer) : t("leaderboard.you");
-  const avatarUrl = proposer
-    ? proposer.avatarUrl
-    : auth.status === "signedIn"
-      ? auth.account?.avatarUrl
-      : null;
+  const avatarUrl = proposer ? proposer.avatarUrl : viewerAvatarUrl(auth);
   const date = new Date(request.createdAt).toLocaleDateString(i18n.language);
   const part = (label: string, text: string | null, testID: string) =>
     text === null ? null : (

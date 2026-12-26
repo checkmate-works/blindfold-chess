@@ -16,3 +16,15 @@ export function hasUsername({ status, account }: AuthState): boolean {
 export function mayHaveUsername({ status, account }: AuthState): boolean {
   return status === "signedIn" && account?.username !== null;
 }
+
+/**
+ * The signed-in account's own picture, for what the server sends without an
+ * author because the viewer wrote it. `undefined` until the account has
+ * loaded, `null` when signed out.
+ */
+export function viewerAvatarUrl({
+  status,
+  account,
+}: AuthState): string | null | undefined {
+  return status === "signedIn" ? account?.avatarUrl : null;
+}

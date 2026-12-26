@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { COMMENT_SIZES } from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
+import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { memberName } from "../../lib/member-name";
 import { formatLocalDate } from "../../lib/format-local-date";
@@ -85,11 +86,7 @@ export function TopicPostCard({
   const auth = useAuth();
   const author = post.author;
   const name = author ? memberName(author) : t("leaderboard.you");
-  const avatarUrl = author
-    ? author.avatarUrl
-    : auth.status === "signedIn"
-      ? auth.account?.avatarUrl
-      : null;
+  const avatarUrl = author ? author.avatarUrl : viewerAvatarUrl(auth);
   const inReview = post.self && !post.checked;
   const meta = [
     formatLocalDate(post.createdAt, i18n.language),

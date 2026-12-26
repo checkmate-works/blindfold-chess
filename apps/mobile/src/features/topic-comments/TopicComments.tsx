@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { hasUsername } from "../../auth/membership";
+import { hasUsername, viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { ListIcon, ListRow, ListSection } from "../../components";
 import {
@@ -132,8 +132,7 @@ export function TopicComments({
   const auth = useAuth();
   const mayMeetMembers = hasUsername(auth);
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
   const topicKey = commentTopicKey(topic);
   const { path, query } = topic;
 

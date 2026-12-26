@@ -8,7 +8,7 @@ import {
 } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername } from "../../../auth/membership";
+import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
@@ -223,8 +223,7 @@ function SharedGameReview({
   const reported = useRef(false);
   const left = useRef(false);
   const author = game.author;
-  const selfAvatarUrl =
-    auth.status === "signedIn" ? auth.account?.avatarUrl : null;
+  const selfAvatarUrl = viewerAvatarUrl(auth);
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
   const date = new Date(game.createdAt).toLocaleDateString(i18n.language);
   const comments = useGameComments({

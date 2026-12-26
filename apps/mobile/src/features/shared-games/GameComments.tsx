@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
 
+import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { Button, ListRow, ListSection } from "../../components";
 import {
@@ -597,11 +598,7 @@ function CommentLine({
   const focused = lines.focusedId === comment.id;
   const author = comment.author;
   const name = authorName(t, comment);
-  const avatarUrl = author
-    ? author.avatarUrl
-    : auth.status === "signedIn"
-      ? auth.account?.avatarUrl
-      : null;
+  const avatarUrl = author ? author.avatarUrl : viewerAvatarUrl(auth);
   const date = new Date(comment.createdAt).toLocaleDateString(i18n.language);
   const inReview = comment.self && !comment.checked;
   const meta = [
