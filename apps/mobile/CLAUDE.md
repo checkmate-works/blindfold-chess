@@ -11,7 +11,7 @@ end).
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
   equivalent.
-- **Other members appear in ten places:** the leaderboards (each
+- **Other members appear in eleven places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
@@ -33,10 +33,13 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  nine open through `MemberLink` when a member is tapped, the chunks
+  ten open through `MemberLink` when a member is tapped, the chunks
   (`app/chunks/`: the list, a chunk's page with the comments on it, those
   the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
-  own chunk, `app/chunks/[slug]/edit-requests.tsx`), a member's
+  own chunk, `app/chunks/[slug]/edit-requests.tsx`), the chunks a puzzle
+  being written can be tagged with
+  (`app/practice/puzzle/compose/chunks.tsx`: title and board only, under the
+  chunk list's rules, each row leading to the chunk's page), a member's
   article (`app/articles/[slug].tsx`, reached from the profile's article
   section, `features/articles/MemberArticlesSection.tsx`, from
   `app/members/[username]/articles.tsx` and from an `/articles/<slug>`
@@ -154,7 +157,9 @@ end).
   accepted and rejected, all through the web's own cores, so the rules are
   the web's (a published chunk is locked; a slug changes only before that).
   The app has no tool for the arrows and circles: an edit from it sends none
-  and the server keeps what the web drew. A member the
+  and the server keeps what the web drew. Puzzles are drafted and published
+  in the app (`app/practice/puzzle/compose/`); a published one is edited and
+  deleted on the web. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
   upload for an article's image, and through the web's own create, save,
@@ -350,6 +355,12 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   position-memory problems): `features/own-problems/PublishedSection.tsx`,
   `OwnProblemsList.tsx`; the server side
   `apps/web/src/lib/mobile-api/own-problems.ts` and `offered-problem.ts`
+- Writing a puzzle (three steps, the drafts):
+  `app/practice/puzzle/compose/position.tsx`, then
+  `features/puzzle-compose/compose-session.ts` (the puzzle being written, its
+  automatic saving and publishing) and `app/practice/puzzle/drafts.tsx`; the
+  server side `apps/web/src/lib/position-drafts/`, and for the themes and
+  chunks it is tagged with `apps/web/src/lib/mobile-api/position-tags.ts`
 - What the viewer has liked: `app/liked.tsx`, `features/liked/liked-api.ts`;
   the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
   `shared-games.ts`. The list itself, shared with the viewer's own problems:
