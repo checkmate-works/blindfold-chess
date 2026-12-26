@@ -21,7 +21,8 @@ type Props = {
  * as long as the report is open: a notice and a "show" button stand in for
  * the content until the viewer chooses to see it again.
  *
- * Only posts, replies and game comments in a thread are wrapped. Seeing an
+ * Only posts, replies and game comments in a thread, and the suggestions in a
+ * chunk's list, are wrapped. Seeing an
  * offensive comment vanish right after reporting it is what app reviewers
  * check for, and a member's open reports are few enough to ride along on the
  * session read (`useAuth().reportedTargetKeys`, from

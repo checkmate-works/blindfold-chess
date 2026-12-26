@@ -482,7 +482,7 @@ is filtered, and reports alone do not count as filtering.
 | Flair                                                          | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                                                                                                                          | Reset profile                                                 |
 | External account names                                         | None                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Not shown in the app                                          |
 | Chunk title and description                                    | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
-| Chunk edit request text                                        | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | A request cannot be reported or removed: ban its author       |
+| Chunk edit request text                                        | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | Remove content (takes the request off every list)             |
 | Member article title, excerpt and body                         | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
 | Topic post text, under a square or an opening, and its replies | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A comment under a problem or a chunk is the same kind of row, under the same rules                                                                              | Remove content                                                |
 | Topic post attachments: a position and a game's moves          | The server sends only what it validated itself: a FEN it parsed as a legal position, and a game's starting position and main line, which it replayed (`src/lib/mobile-api/post-attachments.ts`). No text of the member's is in either. Everything else of an attachment is not sent                                                                                                                                                                                                                                  | Remove content (takes the post down, its attachments with it) |
@@ -501,9 +501,12 @@ is filtered, and reports alone do not count as filtering.
   author line of a chunk's page, where Report names the chunk (target type
   `chunk`); a comment under a chunk or a problem has the ⋯ of an
   announcement's. On an
-  edit request, the ⋯ beside its sender reports the member (target type
-  `user`), since a request is not a report target, and the chunk's author
-  stops being sent that member's requests while the report is open. No row of
+  edit request, the ⋯ beside its sender reports the request (target type
+  `chunk_edit_request`), and the chunk's author stops being sent that request
+  while the report is open. App versions from before that target type report
+  the sender (`user`), which hides all of the sender's requests from the
+  author. The web's list of a chunk's suggestions has the same ⋯ for every
+  visitor. No row of
   the home screen's timeline has a ⋯, a post under a square or an opening
   included: each is reported and blocked from the page of what it shows, or
   from the profile its member's name opens. A leaderboard row, a featured problem's author, a row
@@ -805,12 +808,13 @@ to its tabs. None of this is a report: it has no deadline, and flagged
 content stays on the web and out of the app until someone decides.
 
 Read the content and what it was flagged for, then use one of the two
-buttons (a chunk edit request has only Allow). Both require a reason, which
+buttons. Both require a reason, which
 goes to the audit log.
 
 | Button                                       | When                | What it does                                                                                                                                                                                                                                         |
 | -------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Remove (posts, games, game comments, chunks) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game`, `delete_game_comment` or `delete_chunk`                                                                                                |
+| Remove (chunk edit requests)                 | It breaks the rules | Takes the request off every list, whatever its status; the row stays with status `removed`. Text already accepted into the chunk stays there. Logged as `remove_chunk_edit_request`                                                                  |
 | Take down (member articles)                  | It breaks the rules | Hides the article from everyone but its author, who can no longer edit or publish it and can still delete it, as Remove content on a report of it does. Logged as `remove_article`                                                                   |
 | Reset profile (avatars, bios)                | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                                                                                                   |
 | Allow                                        | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app may show it. Logged as `allow_flagged_content`, with the content and what it was flagged for (of a long article, its first 5,000 characters and the hash of the whole text) |
@@ -820,13 +824,10 @@ goes to the audit log.
   and writes nothing: reload and read it again. An allowed text or avatar that
   is changed later is checked again like any other.
 - **To ban the author**, follow the author's name to the user page.
-- **A chunk edit request has no Remove.** Nothing removes a request today,
-  for a moderator or anyone else: its proposer can withdraw it and the
-  chunk's owner can reject it, and either way it stays in the list on the
-  draft chunk's page with its text. For a request that breaks the rules, ban
-  its author from the user page, and delete the chunk only when the chunk
-  itself is the problem. The request stays on the Chunk edit requests tab
-  until the chunk is published or deleted, which ends its being shown.
+- **Removing a chunk edit request leaves the chunk as it is.** If the request
+  was already accepted, its text is the chunk's now: remove the chunk when that
+  text breaks the rules. The proposer may send another request for the same
+  chunk; a ban is what stops that.
 - **Removing here closes no report.** When the same content was also
   reported, close the report at `/admin/reports` with Mark handled.
 

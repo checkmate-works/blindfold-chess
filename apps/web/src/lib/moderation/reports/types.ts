@@ -42,6 +42,16 @@ export type { ReportReason } from '@blindfold-chess/features/mobile-api';
  * the evidence the report was resolved against. The entry link sits on the
  * article's public page.
  *
+ * `chunk_edit_request` is a suggestion for a draft chunk: its proposed title
+ * and description and the proposer's reason. Reporting the proposer (`user`)
+ * instead gave the moderators no text to judge and no remedy but a ban, and
+ * hid every request of that member from the reporter. "Remove content" sets
+ * the request's status to `removed` (audit action
+ * `remove_chunk_edit_request`), which takes it out of every list while
+ * keeping the row. The entries are the "⋯" on a request in the chunk's list,
+ * on the web and in the app. Edit requests for a puzzle or a position are not
+ * reportable: nothing removes one yet.
+ *
  * Adding a target needs all of the following, in this order:
  *  1. A way for an admin to remove or neutralise it, logged to the moderation
  *     audit trail (`ModerationActionType`).
@@ -66,6 +76,7 @@ export const REPORT_TARGET_TYPES = [
   'position',
   'game',
   'article',
+  'chunk_edit_request',
 ] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 

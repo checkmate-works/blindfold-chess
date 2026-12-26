@@ -8,6 +8,7 @@ import { deleteChunk } from '@/app/admin/chunks/_actions/deleteChunk';
 import { removeMemberArticle } from '@/app/admin/member-articles/_actions/removeMemberArticle';
 import { deleteGameAdmin } from '@/app/admin/reports/_actions/deleteGameAdmin';
 import { deleteGameCommentAdmin } from '@/app/admin/reports/_actions/deleteGameCommentAdmin';
+import { removeChunkEditRequestAdmin } from '@/app/admin/reports/_actions/removeChunkEditRequestAdmin';
 import { resetProfileContentAdmin } from '@/app/admin/reports/_actions/resetProfileContentAdmin';
 import { deletePostAdmin } from '@/app/admin/users/_actions/deletePostAdmin';
 
@@ -44,16 +45,11 @@ const COMMON_LABELS = {
  * article list's own action: its status becomes `removed` and the row stays,
  * so it is the one kind whose button does not say the content is deleted.
  *
- * A chunk edit request has no entry. No admin action removes one, and none
- * was added for this queue: a request is not deleted by anyone today (its
- * proposer withdraws it and the chunk's owner rejects it, and either way it
- * stays listed with its text), so a moderator's removal would be a new kind
- * of write with an audit action of its own. Until one exists the request can
- * be allowed here, and what is left for a bad one is the author's user page
- * (a ban) and the chunk's page, both linked from the row.
+ * A chunk edit request's row stays too, with status `removed`, but it leaves
+ * every list, its proposer's included, so its button says it is deleted.
  */
 const REMOVE_ACTIONS: Record<
-  Exclude<FlaggedContentKind, 'chunk_edit_request'>,
+  FlaggedContentKind,
   (id: string, reason: string) => Promise<ActionResult>
 > = {
   avatar: resetProfileContentAdmin,
@@ -62,11 +58,12 @@ const REMOVE_ACTIONS: Record<
   game: deleteGameAdmin,
   game_comment: deleteGameCommentAdmin,
   chunk: deleteChunk,
+  chunk_edit_request: removeChunkEditRequestAdmin,
   article: removeMemberArticle,
 };
 
 /** The Remove button's wording, by what removing does to the kind. */
-function removeLabels(kind: Exclude<FlaggedContentKind, 'chunk_edit_request'>) {
+function removeLabels(kind: FlaggedContentKind) {
   if (kind === 'avatar' || kind === 'bio') {
     return {
       button: 'Reset profile',
@@ -97,13 +94,12 @@ function removeLabels(kind: Exclude<FlaggedContentKind, 'chunk_edit_request'>) {
 }
 
 /**
- * The two decisions about one flagged item (for a chunk edit request, the
- * one: see {@link REMOVE_ACTIONS}). The page refreshes after either, so the
- * item leaves the list and the tabs' counts follow.
+ * The two decisions about one flagged item. The page refreshes after either,
+ * so the item leaves the list and the tabs' counts follow.
  */
 export function FlaggedItemActions({ kind, id, version }: Props) {
   const router = useRouter();
-  const remove = kind === 'chunk_edit_request' ? null : { kind, ...removeLabels(kind) };
+  const remove = removeLabels(kind);
 
   function refreshOnSuccess(action: (reason: string) => Promise<ActionResult>) {
     return async (reason: string) => {
@@ -115,22 +111,20 @@ export function FlaggedItemActions({ kind, id, version }: Props) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      {remove && (
-        <ReasonConfirmButton
-          reasonId={`flagged-remove-${kind}-${id}`}
-          labels={{
-            ...COMMON_LABELS,
-            reasonPlaceholder: 'What was wrong...',
-            button: remove.button,
-            title: remove.title,
-            confirm: remove.confirm,
-            confirming: remove.confirming,
-          }}
-          action={refreshOnSuccess((reason) => REMOVE_ACTIONS[remove.kind](id, reason))}
-        >
-          <p className="text-sm text-muted-foreground mb-4">{remove.explanation}</p>
-        </ReasonConfirmButton>
-      )}
+      <ReasonConfirmButton
+        reasonId={`flagged-remove-${kind}-${id}`}
+        labels={{
+          ...COMMON_LABELS,
+          reasonPlaceholder: 'What was wrong...',
+          button: remove.button,
+          title: remove.title,
+          confirm: remove.confirm,
+          confirming: remove.confirming,
+        }}
+        action={refreshOnSuccess((reason) => REMOVE_ACTIONS[kind](id, reason))}
+      >
+        <p className="text-sm text-muted-foreground mb-4">{remove.explanation}</p>
+      </ReasonConfirmButton>
 
       <ReasonConfirmButton
         reasonId={`flagged-allow-${kind}-${id}`}

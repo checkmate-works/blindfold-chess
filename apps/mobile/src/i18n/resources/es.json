@@ -2828,6 +2828,10 @@
           "message": "No se puede deshacer. Después puedes enviar otra.",
           "confirm": "Retirar"
         }
+      },
+      "report": {
+        "title": "Denunciar la sugerencia de {{name}}",
+        "description": "El texto de la sugerencia llega a los moderadores con tu denuncia."
       }
     },
     "report": {

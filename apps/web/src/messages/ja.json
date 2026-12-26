@@ -7237,7 +7237,8 @@
       "chunk": "チャンク",
       "position": "問題・局面",
       "game": "公開対局（題名と説明）",
-      "article": "記事"
+      "article": "記事",
+      "chunk_edit_request": "チャンクの編集リクエスト"
     },
     "preview": {
       "empty": "（本文なし）"

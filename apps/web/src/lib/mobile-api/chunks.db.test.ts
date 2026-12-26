@@ -155,7 +155,7 @@ async function editRequest(
 }
 
 async function report(
-  targetType: 'chunk' | 'user',
+  targetType: 'chunk' | 'chunk_edit_request' | 'user',
   targetId: string,
   status: 'open' | 'dismissed' = 'open'
 ): Promise<void> {
@@ -384,6 +384,9 @@ describe('mobile chunks in PostgreSQL', () => {
       const blocked = await member('blocked');
       await editRequest(own.id, blocked);
       state.blockedIds = [blocked];
+      await editRequest(own.id, await member('removed'), { status: 'removed' });
+      const reportedRequest = await editRequest(own.id, await member('rude'));
+      await report('chunk_edit_request', reportedRequest);
       const reportedMember = await member('reported');
       const fromReported = await editRequest(own.id, reportedMember);
       await report('user', reportedMember);
@@ -414,6 +417,9 @@ describe('mobile chunks in PostgreSQL', () => {
         error: 'notFound',
         status: 404,
       });
+      expect(await resolveMobileChunkEditRequest(viewer, shown, reportedRequest, 'accept')).toEqual(
+        { error: 'notFound', status: 404 }
+      );
       expect(state.resolved).toEqual([]);
       await resolveMobileChunkEditRequest(viewer, shown, fine, 'accept');
       expect(state.resolved).toEqual([[viewer, { requestId: fine, action: 'accept' }]]);

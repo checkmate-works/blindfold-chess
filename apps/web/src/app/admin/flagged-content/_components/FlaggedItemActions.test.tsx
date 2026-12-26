@@ -14,11 +14,15 @@ const mocks = vi.hoisted(() => ({
   deleteGame: vi.fn(),
   deleteGameComment: vi.fn(),
   deleteChunk: vi.fn(),
+  removeChunkEditRequest: vi.fn(),
   removeArticle: vi.fn(),
   allow: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
+vi.mock('@/app/admin/reports/_actions/removeChunkEditRequestAdmin', () => ({
+  removeChunkEditRequestAdmin: mocks.removeChunkEditRequest,
+}));
 vi.mock('@/app/admin/reports/_actions/resetProfileContentAdmin', () => ({
   resetProfileContentAdmin: mocks.resetProfile,
 }));
@@ -83,6 +87,7 @@ describe('FlaggedItemActions', () => {
     ['game', 'Remove', mocks.deleteGame],
     ['game_comment', 'Remove', mocks.deleteGameComment],
     ['chunk', 'Remove', mocks.deleteChunk],
+    ['chunk_edit_request', 'Remove', mocks.removeChunkEditRequest],
     ['article', 'Take down', mocks.removeArticle],
   ] as const)('takes a flagged %s down with "%s" and refreshes', async (kind, button, action) => {
     decide(kind, button);
@@ -90,22 +95,6 @@ describe('FlaggedItemActions', () => {
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith(ID, 'because');
     expect(mocks.allow).not.toHaveBeenCalled();
-  });
-
-  it('offers only Allow for a chunk edit request, which nothing removes', async () => {
-    render(<FlaggedItemActions kind="chunk_edit_request" id={ID} version="v1" />);
-    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Allow']);
-    cleanup();
-
-    decide('chunk_edit_request', 'Allow');
-
-    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
-    expect(mocks.allow).toHaveBeenCalledExactlyOnceWith({
-      kind: 'chunk_edit_request',
-      id: ID,
-      version: 'v1',
-      reason: 'because',
-    });
   });
 
   it('allows the version that is on screen and refreshes', async () => {

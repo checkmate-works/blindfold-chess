@@ -227,12 +227,13 @@ describe('checkUncheckedChunkEditRequestTexts', () => {
     expect(where).toContain(
       `exists (select 1 from "chunks" where "chunks"."id" = "chunk_edit_requests"."chunk_id" and "chunks"."deleted_at" is null and "chunks"."status" = 'draft')`
     );
-    expect(where).not.toContain('"chunk_edit_requests"."status"');
+    // The one status left out is a moderator's removal, which no list shows.
+    expect(where).toContain('"chunk_edit_requests"."status" <> $1');
     expect(where).toContain(
       `"chunk_edit_requests"."content_check_hash" IS DISTINCT FROM ${REQUEST_TEXT_HASH_SQL}`
     );
     expect(where).toContain(
-      '("chunk_edit_requests"."content_check_failed_at" IS NULL OR "chunk_edit_requests"."content_check_failed_at" < now() - make_interval(hours => $1))'
+      '("chunk_edit_requests"."content_check_failed_at" IS NULL OR "chunk_edit_requests"."content_check_failed_at" < now() - make_interval(hours => $2))'
     );
     expect(queue().orderBy).toEqual([
       '"chunk_edit_requests"."created_at" asc',
@@ -269,7 +270,7 @@ describe('checkChunkEditRequestTextNow', () => {
       contentCheckVerdict: 'passed',
     });
     expect(older.contentCheckVerdict).toBeNull();
-    expect(queue().selectWhere).toContain('"chunk_edit_requests"."id" = $2');
+    expect(queue().selectWhere).toContain('"chunk_edit_requests"."id" = $3');
   });
 
   it("reads the request through the cron's queue condition, so one on a published or deleted chunk, without a proposer, or already judged is left alone", async () => {

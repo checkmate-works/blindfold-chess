@@ -963,7 +963,8 @@ export type MobileReportRequest = {
     | "chunk"
     | "position"
     | "game"
-    | "article";
+    | "article"
+    | "chunk_edit_request";
   targetId: string;
   reason: ReportReason;
   /**
