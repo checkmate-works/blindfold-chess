@@ -11,7 +11,6 @@ import { MiniBoard } from '@/lib/positions/ui/MiniBoard';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { PostFooter } from '@/app/[locale]/(public)/topics/_components/PostFooter';
-import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import type { ProfilePostWithReplyMeta } from '@/app/[locale]/(public)/topics/_lib/shared';
 import { RatingDisplay } from '@/app/[locale]/(public)/topics/openings/[slug]/_components/RatingDisplay';
 import { toggleLike as toggleLikeOpening } from '@/app/[locale]/(public)/topics/openings/[slug]/posts/[postId]/_actions/toggleLike';
@@ -20,6 +19,7 @@ import { toggleLike as toggleLikeSquare } from '@/app/[locale]/(public)/topics/s
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { CardTimePermalink } from '@/app/[locale]/_components/CardTimePermalink';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
 import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -99,16 +99,13 @@ export const TopicPostCard = memo(function TopicPostCard({
       }
       author={<CardAuthorAvatar author={post.author} displayName={displayName} locale={locale} />}
       permalink={
-        <HoverPrefetchIntlLink
+        <CardTimePermalink
           href={href}
           locale={locale}
-          className={CARD_PERMALINK_CLASSES}
+          createdAt={post.createdAt}
+          justNowLabel={justNowLabel}
           aria-label={tTopics('permalinkAriaLabel')}
-        >
-          <time dateTime={post.createdAt.toISOString()}>
-            {formatRelativeTime(new Date(post.createdAt), locale, justNowLabel)}
-          </time>
-        </HoverPrefetchIntlLink>
+        />
       }
       footer={
         <PostFooter
