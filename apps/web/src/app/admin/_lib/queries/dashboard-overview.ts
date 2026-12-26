@@ -6,7 +6,8 @@ import {
   type ChallengeAttemptPlatform,
 } from '@/lib/challenge/attempt-platform';
 import { CONSENT_DECISIONS, type ConsentDecision } from '@/lib/consent/consent-cookie';
-import { consentAnswerCounts, db, likes, profiles } from '@/lib/db';
+import { CONSENT_REGIMES, type ConsentRegime } from '@/lib/consent/consent-regime';
+import { consentAnswerCounts, consentBannerViews, db, likes, profiles } from '@/lib/db';
 import { utcDateSql } from '@/lib/db/utc-date-sql';
 
 import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../../users/_lib/signup-method';
@@ -106,8 +107,21 @@ export type DashboardOverview = {
     posterSource: BucketTotals<UgcSource['name']>[];
     /** Challenge attempts by the platform they were started on. */
     challengePlatform: BucketTotals<ChallengeAttemptPlatform>[];
-    /** Answers to the cookie banner by which button was pressed. */
+    /**
+     * Answers to the cookie banner by which button was pressed, where the
+     * banner asks before analytics load. The consent rate is a share of these.
+     */
     consentDecision: BucketTotals<ConsentDecision>[];
+    /**
+     * Presses on the banner where it is a notice and analytics load without
+     * an answer: `granted` acknowledged it, `denied` turned analytics off.
+     */
+    consentNoticeDecision: BucketTotals<ConsentDecision>[];
+    /**
+     * Page loads that showed the banner to a visitor who had not answered, by
+     * what the banner was: the question (`opt_in`) or the notice (`opt_out`).
+     */
+    consentViews: BucketTotals<ConsentRegime>[];
   };
 };
 
@@ -169,8 +183,14 @@ async function getNewSupportersByDate(start: Date, end: Date): Promise<Map<strin
   return new Map(rows.map((r) => [r.date, r.count]));
 }
 
-/** Answers to the cookie banner per UTC day, which is how they are stored. */
-async function getConsentAnswerDays(range: PeriodRange): Promise<BucketDay<ConsentDecision>[]> {
+/**
+ * Answers to the cookie banner per UTC day, which is how they are stored,
+ * apart for each regime: a press under one is not the same act as under the
+ * other.
+ */
+async function getConsentAnswerDays(
+  range: PeriodRange
+): Promise<Record<ConsentRegime, BucketDay<ConsentDecision>[]>> {
   const rows = await db
     .select()
     .from(consentAnswerCounts)
@@ -180,11 +200,22 @@ async function getConsentAnswerDays(range: PeriodRange): Promise<BucketDay<Conse
         lte(consentAnswerCounts.day, range.endDate)
       )
     );
-  return rows.map((r) => ({
-    bucket: r.decision as ConsentDecision,
-    date: r.day,
-    count: r.answers,
-  }));
+  const ofRegime = (regime: ConsentRegime) =>
+    rows
+      .filter((r) => r.regime === regime)
+      .map((r) => ({ bucket: r.decision as ConsentDecision, date: r.day, count: r.answers }));
+  return { opt_in: ofRegime('opt_in'), opt_out: ofRegime('opt_out') };
+}
+
+/** Views of the cookie banner per UTC day and regime. */
+async function getConsentViewDays(range: PeriodRange): Promise<BucketDay<ConsentRegime>[]> {
+  const rows = await db
+    .select()
+    .from(consentBannerViews)
+    .where(
+      and(gte(consentBannerViews.day, range.startDate), lte(consentBannerViews.day, range.endDate))
+    );
+  return rows.map((r) => ({ bucket: r.regime as ConsentRegime, date: r.day, count: r.views }));
 }
 
 /** Total the per-day counts of several buckets into one count per day. */
@@ -228,6 +259,7 @@ export async function getDashboardOverview(
     posterDaysBySource,
     newSupporters,
     consentAnswerDays,
+    consentViewDays,
     challengeDays,
   ] = await Promise.all([
     getAllAuthUsers(),
@@ -236,6 +268,7 @@ export async function getDashboardOverview(
     Promise.all(UGC_SOURCES.map((source) => getSourcePosterDays(source, start, end))),
     getNewSupportersByDate(start, end),
     getConsentAnswerDays({ startDate: previous.startDate, endDate: period.endDate }),
+    getConsentViewDays({ startDate: previous.startDate, endDate: period.endDate }),
     getChallengeAttemptDays(start, end),
   ]);
 
@@ -297,7 +330,7 @@ export async function getDashboardOverview(
       likes: seriesFromCounts(countsByDate(likeTargetDays), period, previous),
       challenges: seriesFromCounts(countsByDate(challengeStarts), period, previous),
       newSupporters: seriesFromCounts(newSupporters, period, previous),
-      consentAnswers: seriesFromCounts(countsByDate(consentAnswerDays), period, previous),
+      consentAnswers: seriesFromCounts(countsByDate(consentAnswerDays.opt_in), period, previous),
     },
     activePosters: {
       total: activePosters.total,
@@ -327,7 +360,14 @@ export async function getDashboardOverview(
       ),
       ugcSource: totalsBySource((i) => seriesFromCounts(postCountsBySource[i], period, previous)),
       likeTarget: bucketTotals(likeTargetDays, period, previous),
-      consentDecision: bucketTotals(consentAnswerDays, period, previous, CONSENT_DECISIONS),
+      consentDecision: bucketTotals(consentAnswerDays.opt_in, period, previous, CONSENT_DECISIONS),
+      consentNoticeDecision: bucketTotals(
+        consentAnswerDays.opt_out,
+        period,
+        previous,
+        CONSENT_DECISIONS
+      ),
+      consentViews: bucketTotals(consentViewDays, period, previous, CONSENT_REGIMES),
       challengePlatform: bucketTotals(
         challengeStarts,
         period,

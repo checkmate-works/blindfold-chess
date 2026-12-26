@@ -2,6 +2,7 @@ import type { ServerTranslator } from '@/i18n/translator';
 
 import type { ChallengeAttemptPlatform } from '@/lib/challenge/attempt-platform';
 import type { ConsentDecision } from '@/lib/consent/consent-cookie';
+import type { ConsentRegime } from '@/lib/consent/consent-regime';
 
 import type { SignupProgress } from '../users/_lib/signup-progress';
 import type { LikerKind } from './queries/dashboard-overview';
@@ -19,6 +20,8 @@ export function buildKpiNames(t: ServerTranslator): {
   /** `likes.target_type` is free text in the database: a new kind has no name yet. */
   likeTarget: Partial<Record<string, string>>;
   consentDecision: Record<ConsentDecision, string>;
+  consentNoticeDecision: Record<ConsentDecision, string>;
+  consentRegime: Record<ConsentRegime, string>;
 } {
   return {
     progress: {
@@ -52,6 +55,14 @@ export function buildKpiNames(t: ServerTranslator): {
     consentDecision: {
       granted: t('dashboardKpi.consentDecisionNames.granted'),
       denied: t('dashboardKpi.consentDecisionNames.denied'),
+    },
+    consentNoticeDecision: {
+      granted: t('dashboardKpi.consentNoticeDecisionNames.granted'),
+      denied: t('dashboardKpi.consentNoticeDecisionNames.denied'),
+    },
+    consentRegime: {
+      opt_in: t('dashboardKpi.consentRegimeNames.opt_in'),
+      opt_out: t('dashboardKpi.consentRegimeNames.opt_out'),
     },
   };
 }

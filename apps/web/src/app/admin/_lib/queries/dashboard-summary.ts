@@ -1,7 +1,15 @@
 import { and, count, eq, isNotNull, min, sql, sum } from 'drizzle-orm';
 
 import { CONSENT_DECISIONS, type ConsentDecision } from '@/lib/consent/consent-cookie';
-import { consentAnswerCounts, db, likes, profiles, subscriptions } from '@/lib/db';
+import type { ConsentRegime } from '@/lib/consent/consent-regime';
+import {
+  consentAnswerCounts,
+  consentBannerViews,
+  db,
+  likes,
+  profiles,
+  subscriptions,
+} from '@/lib/db';
 
 import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../../users/_lib/signup-method';
 import {
@@ -60,11 +68,23 @@ export type DashboardSummary = {
     ever: number;
   };
   consent: {
+    /** Answers where the banner asks before analytics load. */
     byDecision: BucketCount<ConsentDecision>[];
     /** The first day an answer was counted, or null when none has been. */
     since: string | null;
+    /**
+     * What became of the banners shown, for each regime. Counted from
+     * `viewsSince`, which is later than `since`: the answers here are only
+     * those given from that day on, so that they are a share of the views.
+     */
+    reach: Record<ConsentRegime, ConsentReach>;
+    /** The first day a view was counted, or null when none has been. */
+    viewsSince: string | null;
   };
 };
+
+/** Banner views under one regime and the answers given since views are counted. */
+export type ConsentReach = { views: number; granted: number; denied: number };
 
 /** Every live row of a source, whenever it was created. */
 async function countLiveRows(source: UgcSource): Promise<number> {
@@ -116,19 +136,48 @@ async function countEverSupporters(): Promise<number> {
   return row?.total ?? 0;
 }
 
-async function getConsentTotals(): Promise<
-  { decision: string; answers: number; since: string | null }[]
-> {
+type ConsentAnswerTotal = {
+  regime: string;
+  decision: string;
+  answers: number;
+  /** Those of `answers` given since the first banner view was counted. */
+  answersSinceViews: number;
+  since: string | null;
+};
+
+async function getConsentAnswerTotals(): Promise<ConsentAnswerTotal[]> {
   const c = consentAnswerCounts;
+  const firstViewDay = db.select({ day: min(consentBannerViews.day) }).from(consentBannerViews);
   return db
     .select({
+      regime: c.regime,
       decision: c.decision,
       answers: sum(c.answers).mapWith(Number),
+      answersSinceViews:
+        sql<number>`coalesce(sum(${c.answers}) filter (where ${c.day} >= (${firstViewDay})), 0)`.mapWith(
+          Number
+        ),
       since: min(c.day),
     })
     .from(c)
-    .groupBy(c.decision);
+    .groupBy(c.regime, c.decision);
 }
+
+async function getConsentViewTotals(): Promise<
+  { regime: string; views: number; since: string | null }[]
+> {
+  const v = consentBannerViews;
+  return db
+    .select({ regime: v.regime, views: sum(v.views).mapWith(Number), since: min(v.day) })
+    .from(v)
+    .groupBy(v.regime);
+}
+
+const earliest = (days: readonly (string | null)[]) =>
+  days.reduce<string | null>(
+    (first, day) => (day !== null && (first === null || day < first) ? day : first),
+    null
+  );
 
 /** `recent` is the range {@link DashboardSummary} counts active members over. */
 export async function getDashboardSummary(recent: PeriodRange): Promise<DashboardSummary> {
@@ -140,7 +189,8 @@ export async function getDashboardSummary(recent: PeriodRange): Promise<Dashboar
     likeCounts,
     activeSupporters,
     everSupporters,
-    consentTotals,
+    consentAnswerTotals,
+    consentViewTotals,
     challenges,
   ] = await Promise.all([
     getAllAuthUsers().then(describeSignups),
@@ -150,9 +200,22 @@ export async function getDashboardSummary(recent: PeriodRange): Promise<Dashboar
     getLikeCounts(),
     countActiveSupporters(),
     countEverSupporters(),
-    getConsentTotals(),
+    getConsentAnswerTotals(),
+    getConsentViewTotals(),
     getChallengePlatformTotals(),
   ]);
+
+  const askedAnswers = consentAnswerTotals.filter((row) => row.regime === 'opt_in');
+  const reachOf = (regime: ConsentRegime): ConsentReach => {
+    const since = (decision: ConsentDecision) =>
+      consentAnswerTotals.find((row) => row.regime === regime && row.decision === decision)
+        ?.answersSinceViews ?? 0;
+    return {
+      views: consentViewTotals.find((row) => row.regime === regime)?.views ?? 0,
+      granted: since('granted'),
+      denied: since('denied'),
+    };
+  };
 
   const accounts = <K extends string>(bucketOf: (signup: (typeof signups)[number]) => K | null) =>
     signups.flatMap((signup) => {
@@ -201,16 +264,15 @@ export async function getDashboardSummary(recent: PeriodRange): Promise<Dashboar
     supporters: { active: activeSupporters, ever: everSupporters },
     consent: {
       byDecision: countByBucket(
-        consentTotals.map((row) => ({
+        askedAnswers.map((row) => ({
           bucket: row.decision as ConsentDecision,
           count: row.answers,
         })),
         CONSENT_DECISIONS
       ),
-      since: consentTotals.reduce<string | null>(
-        (first, { since }) => (since !== null && (first === null || since < first) ? since : first),
-        null
-      ),
+      since: earliest(askedAnswers.map((row) => row.since)),
+      reach: { opt_in: reachOf('opt_in'), opt_out: reachOf('opt_out') },
+      viewsSince: earliest(consentViewTotals.map((row) => row.since)),
     },
   };
 }

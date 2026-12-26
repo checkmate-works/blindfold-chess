@@ -109,26 +109,84 @@ describe('getDashboardSummary', () => {
     expect(getActiveMemberIds).toHaveBeenCalledWith({ period: recent, region: 'all' });
   });
 
-  it('dates the consent count from its first answer', async () => {
+  it('dates the consent count from its first answer where visitors are asked', async () => {
     const { consentAnswerCounts } = await import('@/lib/db');
     rowsByTable.set(consentAnswerCounts, [
-      { decision: 'granted', answers: 5, since: '2026-12-27' },
-      { decision: 'denied', answers: 3, since: '2026-12-26' },
+      {
+        regime: 'opt_in',
+        decision: 'granted',
+        answers: 5,
+        answersSinceViews: 0,
+        since: '2026-12-27',
+      },
+      {
+        regime: 'opt_in',
+        decision: 'denied',
+        answers: 3,
+        answersSinceViews: 0,
+        since: '2026-12-26',
+      },
+      {
+        regime: 'opt_out',
+        decision: 'denied',
+        answers: 9,
+        answersSinceViews: 0,
+        since: '2026-12-20',
+      },
     ]);
 
     const { consent } = await getDashboardSummary(recent);
 
-    expect(consent).toEqual({
-      byDecision: [
-        { bucket: 'granted', count: 5 },
-        { bucket: 'denied', count: 3 },
-      ],
-      since: '2026-12-26',
+    expect(consent.byDecision).toEqual([
+      { bucket: 'granted', count: 5 },
+      { bucket: 'denied', count: 3 },
+    ]);
+    expect(consent.since).toBe('2026-12-26');
+    expect(consent.viewsSince).toBeNull();
+  });
+
+  it('sets the banner views of each regime beside the answers given since views are counted', async () => {
+    const { consentAnswerCounts, consentBannerViews } = await import('@/lib/db');
+    rowsByTable.set(consentAnswerCounts, [
+      {
+        regime: 'opt_in',
+        decision: 'granted',
+        answers: 50,
+        answersSinceViews: 6,
+        since: '2026-12-25',
+      },
+      {
+        regime: 'opt_in',
+        decision: 'denied',
+        answers: 20,
+        answersSinceViews: 2,
+        since: '2026-12-25',
+      },
+      {
+        regime: 'opt_out',
+        decision: 'denied',
+        answers: 3,
+        answersSinceViews: 3,
+        since: '2026-12-28',
+      },
+    ]);
+    rowsByTable.set(consentBannerViews, [
+      { regime: 'opt_in', views: 20, since: '2026-12-29' },
+      { regime: 'opt_out', views: 90, since: '2026-12-28' },
+    ]);
+
+    const { consent } = await getDashboardSummary(recent);
+
+    expect(consent.reach).toEqual({
+      opt_in: { views: 20, granted: 6, denied: 2 },
+      opt_out: { views: 90, granted: 0, denied: 3 },
     });
+    expect(consent.viewsSince).toBe('2026-12-28');
   });
 
   it('says that no answer has been counted rather than a date', async () => {
     const { consent } = await getDashboardSummary(recent);
     expect(consent.since).toBeNull();
+    expect(consent.reach.opt_in).toEqual({ views: 0, granted: 0, denied: 0 });
   });
 });
