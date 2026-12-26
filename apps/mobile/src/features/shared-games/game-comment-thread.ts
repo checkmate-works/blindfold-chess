@@ -1,4 +1,7 @@
-import type { HiddenComments } from "../topic-comments/comment-thread";
+import {
+  isHiddenHere,
+  type HiddenComments,
+} from "../topic-comments/comment-thread";
 import type { GameComment } from "./game-comments-api";
 
 /**
@@ -65,14 +68,11 @@ export function boardPlyOfCommentPly(ply: CommentPly): number {
  */
 export function visibleGameComments(
   comments: readonly GameComment[],
-  { blockedUserIds, reportedIds }: HiddenComments,
+  hidden: HiddenComments,
 ): GameComment[] {
-  const isHidden = (comment: GameComment) =>
-    reportedIds.has(comment.id) ||
-    (comment.author !== null && blockedUserIds.has(comment.author.userId));
   return withoutSubtrees(
     comments,
-    comments.filter(isHidden).map((c) => c.id),
+    comments.filter((c) => isHiddenHere(c, hidden)).map((c) => c.id),
   );
 }
 
