@@ -3,7 +3,6 @@
 import { memo } from 'react';
 
 import { MedalMark, TrophyMark, isMedalRank } from '@/app/_components/ToneIcons';
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { resolveAuthorName } from '@/lib/users/display-name';
@@ -18,6 +17,7 @@ import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { toggleRankUpdateLikeAction } from '../_actions/rankUpdateLike';
@@ -107,11 +107,11 @@ export const ChallengeRankUpdateCard = memo(function ChallengeRankUpdateCard({
       thumbnailClassName="flex items-center justify-center"
       author={<CardAuthorAvatar author={data.actor} displayName={displayName} locale={locale} />}
       permalink={
-        <Link href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
+        <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
           <time dateTime={createdAt}>
             {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
           </time>
-        </Link>
+        </HoverPrefetchIntlLink>
       }
       footer={
         <div className="flex items-center gap-4 mt-3 pt-3 border-t border-border">

@@ -7,13 +7,13 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/app/_components';
-import { Link } from '@/i18n/routing';
 import { encodeFenToBase64Url } from '@blindfold-chess/features/chess-core/fen';
 import { FaBrain, FaPlay, FaPlusCircle } from 'react-icons/fa';
 
 import { createPositionDetailPage } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-detail-page';
 import { PUZZLE_ROUTE } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-route-pages';
 import { Divider } from '@/app/[locale]/_components';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ASIDE_SECONDARY_BUTTON_CLASS } from '../../_components/PositionDetailLayout';
@@ -47,11 +47,11 @@ async function PuzzlePlaySection({
 
   return (
     <div className="pt-2">
-      <Link href={`/practice/puzzle/${positionId}/session`}>
+      <HoverPrefetchIntlLink href={`/practice/puzzle/${positionId}/session`}>
         <Button asChild variant="primary" size="lg" icon={<FaPlay />} fullWidth>
           {t('detail.startSolving')}
         </Button>
-      </Link>
+      </HoverPrefetchIntlLink>
 
       <div className="my-6 mx-auto flex w-4/5 items-center gap-4">
         <Divider className="flex-1" />
@@ -60,7 +60,9 @@ async function PuzzlePlaySection({
       </div>
 
       <div className="flex flex-col gap-3">
-        <Link href={`/practice/position-memory/custom/${encodeFenToBase64Url(fen)}`}>
+        <HoverPrefetchIntlLink
+          href={`/practice/position-memory/custom/${encodeFenToBase64Url(fen)}`}
+        >
           <Button
             asChild
             variant="secondary"
@@ -71,8 +73,8 @@ async function PuzzlePlaySection({
           >
             {t('detail.memorizeOnly')}
           </Button>
-        </Link>
-        <Link href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
+        </HoverPrefetchIntlLink>
+        <HoverPrefetchIntlLink href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
           <Button
             asChild
             variant="secondary"
@@ -83,7 +85,7 @@ async function PuzzlePlaySection({
           >
             {tPlay('newGameFromHere')}
           </Button>
-        </Link>
+        </HoverPrefetchIntlLink>
       </div>
     </div>
   );

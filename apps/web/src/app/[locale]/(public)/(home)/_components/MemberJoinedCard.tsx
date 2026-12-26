@@ -2,7 +2,6 @@
 
 import { memo } from 'react';
 
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { NewMemberIcon } from '@blindfold-chess/icons';
 import { AiOutlineHeart } from 'react-icons/ai';
@@ -22,6 +21,7 @@ import {
   engagementIconClass,
 } from '@/app/[locale]/_components/EngagementCounter';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
@@ -79,11 +79,11 @@ export const MemberJoinedCard = memo(function MemberJoinedCard({
         author={<CardAuthorAvatar author={data.member} displayName={displayName} locale={locale} />}
         permalink={
           href ? (
-            <Link href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
+            <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
               <time dateTime={createdAt}>
                 {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
               </time>
-            </Link>
+            </HoverPrefetchIntlLink>
           ) : null
         }
         footer={
