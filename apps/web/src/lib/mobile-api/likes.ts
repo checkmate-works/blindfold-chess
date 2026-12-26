@@ -7,7 +7,7 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import { authorizeMobileRequest, readBearerToken } from './auth';
 import { authorizeMobileMember } from './member-auth';
-import { mobileError, mobileJson } from './response';
+import { mobileError, mobileJson, mobilePreflight, withMobileErrors } from './response';
 
 /**
  * Likes in the app: the heart on a featured problem's page and result and on
@@ -51,4 +51,47 @@ export function likeToggleResponse(result: MobileLikeState | { error: string }):
     return mobileError(result.error, result.error === 'notFound' ? 404 : 403);
   }
   return mobileJson({ liked: result.liked, likeCount: result.likeCount });
+}
+
+type LikeHandler<Params> = (
+  request: Request,
+  context: { params: Promise<Params> }
+) => Promise<NextResponse>;
+
+/**
+ * `POST` and `DELETE` of a like's route: set and clear the signed-in member's
+ * like (200 `{ liked, likeCount }`). Each names the state it wants rather
+ * than toggling it, so a request sent again after a lost answer cannot turn
+ * the like the other way.
+ *
+ * The guard is {@link authorizeLiker} for every one of them: 401 signed out,
+ * 403 `banned` / `profileRequired`, 429 past the like rate limit. It runs
+ * before `setLike`, which finds the liked thing and writes. `setLike` answers
+ * `{ error: 'notFound' }` (404) for anything the app would not show the
+ * member, so the route does not tell a hidden item from a missing one.
+ */
+export function likeRoutes<Params>(
+  label: string,
+  setLike: (like: {
+    userId: string;
+    params: Params;
+    liked: boolean;
+    request: Request;
+  }) => Promise<MobileLikeState | { error: string }>
+): {
+  POST: LikeHandler<Params>;
+  DELETE: LikeHandler<Params>;
+  OPTIONS: typeof mobilePreflight;
+} {
+  const handler =
+    (liked: boolean): LikeHandler<Params> =>
+    (request, { params }) =>
+      withMobileErrors(label, async () => {
+        const liker = await authorizeLiker(request);
+        if (!liker.ok) return liker.response;
+        return likeToggleResponse(
+          await setLike({ userId: liker.userId, params: await params, liked, request })
+        );
+      });
+  return { POST: handler(true), DELETE: handler(false), OPTIONS: mobilePreflight };
 }

@@ -32,7 +32,7 @@ import 'server-only';
 
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
-import { authorizeLiker, likeToggleResponse } from './likes';
+import { likeRoutes } from './likes';
 import { authorizeMobileMember } from './member-auth';
 import {
   mobileError,
@@ -177,25 +177,10 @@ export function topicCommentLikeRoutes<TopicParams>(
   DELETE: Handler<TopicParams & CommentParams>;
   OPTIONS: typeof mobilePreflight;
 } {
-  const setLike =
-    (liked: boolean): Handler<TopicParams & CommentParams> =>
-    (request, { params }) =>
-      withMobileErrors(label, async () => {
-        const liker = await authorizeLiker(request);
-        if (!liker.ok) return liker.response;
-
-        const routeParams = await params;
-        const topic = await resolve(request, routeParams, liker.userId);
-        if (!topic) return mobileError('notFound', 404);
-
-        return likeToggleResponse(
-          await setMobileTopicCommentLike(
-            liker.userId,
-            commentTopicOf(topic),
-            routeParams.commentId,
-            liked
-          )
-        );
-      });
-  return { POST: setLike(true), DELETE: setLike(false), OPTIONS: mobilePreflight };
+  return likeRoutes(label, async ({ userId, params, liked, request }) => {
+    const topic = await resolve(request, params, userId);
+    return topic
+      ? setMobileTopicCommentLike(userId, commentTopicOf(topic), params.commentId, liked)
+      : { error: 'notFound' };
+  });
 }
