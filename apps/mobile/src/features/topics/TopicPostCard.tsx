@@ -16,6 +16,7 @@ import {
   useTheme,
 } from "../../theme";
 import { formatAnnouncementDate } from "../announcements/announcements-api";
+import { LikePill } from "../likes/LikePill";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
 import { PostAttachmentView } from "../post-attachments/PostAttachmentView";
@@ -218,37 +219,14 @@ export function TopicPostCard({
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
-        <Pressable
+        <LikePill
+          liked={post.liked}
+          likeCount={post.likeCount}
           onPress={() => onLike(post)}
-          accessibilityRole="button"
-          accessibilityLabel={t(
-            post.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-            { count: post.likeCount },
-          )}
-          accessibilityState={{ selected: post.liked }}
           testID={`${testID}-like`}
-          style={({ pressed }) => [
-            styles.action,
-            {
-              backgroundColor:
-                post.liked || pressed ? colors.likeTint : "transparent",
-            },
-          ]}
-        >
-          <Ionicons
-            name={post.liked ? "heart" : "heart-outline"}
-            size={18}
-            color={post.liked ? colors.like : colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.count,
-              { color: post.liked ? colors.like : colors.mutedForeground },
-            ]}
-          >
-            {post.likeCount}
-          </Text>
-        </Pressable>
+          style={styles.action}
+          countStyle={styles.count}
+        />
         <Pressable
           onPress={onOpen}
           disabled={!onOpen}

@@ -1,0 +1,65 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import {
+  Pressable,
+  Text,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { useTheme } from "../../theme";
+
+type Props = {
+  readonly liked: boolean;
+  readonly likeCount: number;
+  readonly onPress: () => void;
+  readonly testID: string;
+  /**
+   * The button's box. The caller's own, so the heart has the shape of the
+   * buttons beside it.
+   */
+  readonly style: StyleProp<ViewStyle>;
+  readonly countStyle: StyleProp<TextStyle>;
+};
+
+/**
+ * The heart and its count under a comment, a post or an event of the
+ * timeline: filled, and on a tint, once the viewer has liked it. It holds no
+ * state; `useLikePress` does what a press asks for.
+ */
+export function LikePill({
+  liked,
+  likeCount,
+  onPress,
+  testID,
+  style,
+  countStyle,
+}: Props) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const tint = liked ? colors.like : colors.mutedForeground;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t(
+        liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
+        { count: likeCount },
+      )}
+      accessibilityState={{ selected: liked }}
+      testID={testID}
+      style={({ pressed }) => [
+        style,
+        { backgroundColor: liked || pressed ? colors.likeTint : "transparent" },
+      ]}
+    >
+      <Ionicons
+        name={liked ? "heart" : "heart-outline"}
+        size={18}
+        color={tint}
+      />
+      <Text style={[countStyle, { color: tint }]}>{likeCount}</Text>
+    </Pressable>
+  );
+}

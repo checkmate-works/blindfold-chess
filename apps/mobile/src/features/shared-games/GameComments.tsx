@@ -40,6 +40,7 @@ import {
 import { showAuthPrompt } from "../account/auth-prompt";
 import type { HiddenComments } from "../topic-comments/comment-thread";
 import type { ReviewView } from "../game-history/GameReview";
+import { LikePill } from "../likes/LikePill";
 import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
@@ -610,12 +611,6 @@ function CommentLine({
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
-  const likeLabel = t(
-    comment.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-    {
-      count: comment.likeCount,
-    },
-  );
 
   return (
     <View
@@ -699,35 +694,14 @@ function CommentLine({
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
-        <Pressable
+        <LikePill
+          liked={comment.liked}
+          likeCount={comment.likeCount}
           onPress={() => lines.onLike(comment)}
-          accessibilityRole="button"
-          accessibilityLabel={likeLabel}
-          accessibilityState={{ selected: comment.liked }}
           testID={`${testID}-like`}
-          style={({ pressed }) => [
-            styles.action,
-            {
-              backgroundColor:
-                comment.liked || pressed ? colors.likeTint : "transparent",
-            },
-          ]}
-        >
-          <Ionicons
-            name={comment.liked ? "heart" : "heart-outline"}
-            size={18}
-            color={comment.liked ? colors.like : colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.actionLabel,
-              styles.count,
-              { color: comment.liked ? colors.like : colors.mutedForeground },
-            ]}
-          >
-            {comment.likeCount}
-          </Text>
-        </Pressable>
+          style={styles.action}
+          countStyle={[styles.actionLabel, styles.count]}
+        />
         <Pressable
           onPress={() => lines.onReply(comment, name)}
           accessibilityRole="button"

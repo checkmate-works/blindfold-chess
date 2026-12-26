@@ -14,6 +14,7 @@ import {
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { formatAnnouncementDate } from "../announcements/announcements-api";
+import { LikePill } from "../likes/LikePill";
 import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import { memberName } from "../../lib/member-name";
@@ -263,10 +264,6 @@ function CommentRow({
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
-  const likeLabel = t(
-    comment.liked ? "likes.unlikeWithCount" : "likes.likeWithCount",
-    { count: comment.likeCount },
-  );
   const testID = `topic-comment-${comment.id}`;
 
   return (
@@ -339,35 +336,14 @@ function CommentRow({
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
-        <Pressable
+        <LikePill
+          liked={comment.liked}
+          likeCount={comment.likeCount}
           onPress={() => onLike(comment)}
-          accessibilityRole="button"
-          accessibilityLabel={likeLabel}
-          accessibilityState={{ selected: comment.liked }}
           testID={`${testID}-like`}
-          style={({ pressed }) => [
-            styles.action,
-            {
-              backgroundColor:
-                comment.liked || pressed ? colors.likeTint : "transparent",
-            },
-          ]}
-        >
-          <Ionicons
-            name={comment.liked ? "heart" : "heart-outline"}
-            size={18}
-            color={comment.liked ? colors.like : colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.actionLabel,
-              styles.count,
-              { color: comment.liked ? colors.like : colors.mutedForeground },
-            ]}
-          >
-            {comment.likeCount}
-          </Text>
-        </Pressable>
+          style={styles.action}
+          countStyle={styles.count}
+        />
         {canReply ? (
           <Pressable
             onPress={() =>
