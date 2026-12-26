@@ -1,4 +1,5 @@
 import type {
+  MobileArticlePage,
   MobileArticleSummary,
   MobileLeaderboardPlayer,
   MobileMemberArticleSummary,
@@ -22,11 +23,7 @@ import { readArticleBlocks } from "./article-blocks";
 
 export type ArticleSummary = MobileArticleSummary;
 
-export type ArticlePage = {
-  items: ArticleSummary[];
-  page: number;
-  totalPages: number;
-};
+export type ArticlePage = MobileArticlePage;
 
 /**
  * An article's body as the screen draws it: Markdown source for
