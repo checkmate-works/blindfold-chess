@@ -208,6 +208,7 @@ it("covers a comment that contains the solution, attachments included, until it 
         onActions={vi.fn()}
         onCompose={vi.fn()}
         refreshKey={0}
+        scrollIntoView={vi.fn()}
       />,
     );
   });

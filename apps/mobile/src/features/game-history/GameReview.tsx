@@ -1,16 +1,9 @@
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ScrollView,
   StyleSheet,
   Text,
   View,
-  type ScrollViewInstance,
   type ViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -56,6 +49,7 @@ import type { ReviewedGame } from "./reviewed-game";
 import { SideMark } from "./SideMark";
 import { useAutoReplay } from "../recall/hooks/useAutoReplay";
 import { useContentWidth } from "../../layout";
+import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { HeaderIconButton } from "../../navigation/HeaderIconButton";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 
@@ -124,18 +118,10 @@ export type ReviewView = {
    * the board, often far below.
    */
   readonly showPly: (ply: number) => void;
-  /**
-   * Scrolls the page by as little as brings `view` (drawn inside a slot)
-   * wholly into sight, a margin clear of the edges, or its top to the top
-   * when it is taller than the screen: a link to one comment opens the page
-   * on it, and the least scroll keeps as much of the board above it in
-   * sight as the screen allows. Does nothing for `null` or a view that
-   * cannot be measured against the page.
-   */
+  /** Brings `view`, drawn inside a slot, into sight ({@link useScrollIntoView}). */
   readonly scrollIntoView: (view: ViewInstance | null) => void;
 };
 
-const SCROLL_INTO_VIEW_MARGIN = spacing.md;
 /** `ListSection`'s own gap between its heading and its panel. */
 const LIST_SECTION_TITLE_GAP = 12;
 
@@ -208,8 +194,7 @@ export function GameReview({
     });
   }, [navigation, t]);
   const [pgnShown, setPgnShown] = useState(false);
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrollViewportHeight = useRef(0);
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
 
   const logsByMoveIndex = useMemo(
     () =>
@@ -235,20 +220,6 @@ export function GameReview({
     goTo(target);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
-  const scrollIntoView = (target: ViewInstance | null) => {
-    const scrollView = scrollRef.current;
-    const content = scrollView?.getInnerViewRef();
-    if (!target || !scrollView || !content) return;
-    target.measureLayout(content, (_x, top, _width, height) => {
-      const fromTop = top - SCROLL_INTO_VIEW_MARGIN;
-      const fromBottom =
-        top + height + SCROLL_INTO_VIEW_MARGIN - scrollViewportHeight.current;
-      scrollView.scrollTo({
-        y: Math.max(0, Math.min(fromTop, fromBottom)),
-        animated: true,
-      });
-    });
-  };
   const view: ReviewView = { ply, showPly, scrollIntoView };
   const hasComments =
     commentedMoveIndexes !== undefined && commentedMoveIndexes.size > 0;
@@ -262,9 +233,7 @@ export function GameReview({
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.content}
-          onLayout={(event) => {
-            scrollViewportHeight.current = event.nativeEvent.layout.height;
-          }}
+          onLayout={onScrollViewLayout}
         >
           <ReviewBoard
             position={positions[ply] ?? positions[0]}

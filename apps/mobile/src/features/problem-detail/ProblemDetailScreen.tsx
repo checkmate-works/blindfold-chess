@@ -12,6 +12,7 @@ import type { MobileMemoryPosition } from "@blindfold-chess/features/mobile-api"
 
 import { BottomBar, Screen, SectionTitle } from "../../components";
 import type { useFetchedRecord } from "../../lib/use-fetched-record";
+import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { useHelpSheet } from "../help/ScreenHelp";
 import { OwnProblemWebSection } from "../own-problems/OwnProblemWebSection";
@@ -76,6 +77,7 @@ export function ProblemDetailScreen({
   const { i18n } = useTranslation();
   const { colors } = useTheme();
   const comments = useTopicCommentsController();
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const id = loaded?.id;
   const commentTopic = useMemo(
     () =>
@@ -112,7 +114,11 @@ export function ProblemDetailScreen({
       ) : (
         <>
           <View style={styles.scrolling}>
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView
+              ref={scrollRef}
+              contentContainerStyle={styles.content}
+              onLayout={onScrollViewLayout}
+            >
               {detailBoard.board}
               {byline.row}
               {loaded.description ? (
@@ -132,7 +138,11 @@ export function ProblemDetailScreen({
                 <OwnProblemWebSection kind={kind} id={loaded.id} />
               ) : null}
               {commentTopic ? (
-                <TopicComments topic={commentTopic} {...comments.list} />
+                <TopicComments
+                  topic={commentTopic}
+                  {...comments.list}
+                  scrollIntoView={scrollIntoView}
+                />
               ) : null}
             </ScrollView>
             <TopicCommentOverlays topic={commentTopic} controller={comments} />

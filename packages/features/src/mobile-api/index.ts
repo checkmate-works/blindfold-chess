@@ -240,6 +240,15 @@ type MobileNotificationBase = {
  *   the problem `problemId`. Sent only while the problem, and the comment if
  *   there is one, are ones the app would show the player; `title` is the
  *   problem's, and no comment's text is in the notification.
+ *
+ * The kinds about a comment in a topic's thread (`comment…`, `post…` and
+ * `chunkComment…`) carry its id as `commentId`, so that the page opens on it:
+ * the actor's comment, or for a like the player's own. It is absent where
+ * the page itself is what the notification is about (a like on a post, a
+ * followed member's new post, a like on a chunk, an edit request) and where
+ * the comment is not known. It says which comment, not that the page has it:
+ * the comment may be one the app does not show the player (deleted, not
+ * checked yet, its author blocked).
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -264,6 +273,8 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       slug: string;
       title: string;
+      /** The comment under the announcement it is about. */
+      commentId?: string;
     })
   | (MobileNotificationBase & {
       kind: "gameComment" | "gameCommentReply" | "gameCommentLike";
@@ -289,6 +300,8 @@ export type MobileNotification =
       topicKey: string;
       /** The top-level post it opens. */
       postId: string;
+      /** The reply in the post's thread it is about. */
+      commentId?: string;
     })
   | (MobileNotificationBase & {
       kind:
@@ -302,6 +315,8 @@ export type MobileNotification =
       /** The chunk it opens (`GET /chunks/<slug>`). */
       slug: string;
       title: string;
+      /** The comment under the chunk it is about (`chunkComment…` only). */
+      commentId?: string;
     })
   | (MobileNotificationBase & {
       kind:

@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Pressable,
@@ -31,6 +24,7 @@ import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import { formatLocalDate } from "../../lib/format-local-date";
+import { useOpenedOnComment } from "../../lib/use-opened-on-comment";
 import {
   borderRadius,
   fontSize,
@@ -92,13 +86,6 @@ export type GameCommentsParts = {
   /** `PlayerActionsSheet` reported a comment: it goes at once. */
   readonly onReported: (commentId: string) => void;
 };
-
-/**
- * How long the comment a link opened on stays highlighted: long enough to
- * find it once the scroll has settled, short enough not to read as a state
- * the comment is in.
- */
-const FOCUS_HIGHLIGHT_MS = 2500;
 
 const NOTHING_HIDDEN: HiddenComments = {
   blockedUserIds: new Set(),
@@ -228,22 +215,10 @@ export function useGameComments({
     () => (Array.isArray(visible) ? threadsByPly(visible) : new Map()),
     [visible],
   );
-  // The comment the page was opened on, while it is highlighted: from the
-  // reading that has it until the highlight's time is up.
-  const [focusEnded, setFocusEnded] = useState(false);
-  const focusedId =
-    !focusEnded &&
-    focusCommentId !== undefined &&
-    Array.isArray(visible) &&
-    visible.some((c) => c.id === focusCommentId)
-      ? focusCommentId
-      : null;
-  useEffect(() => {
-    if (focusedId === null) return;
-    const timer = setTimeout(() => setFocusEnded(true), FOCUS_HIGHLIGHT_MS);
-    return () => clearTimeout(timer);
-  }, [focusedId]);
-  const revealed = useRef(false);
+  const { focusedId, revealOnce } = useOpenedOnComment(
+    focusCommentId,
+    Array.isArray(visible) ? visible : null,
+  );
   const commentedMoveIndexes = useMemo(
     () =>
       new Set([...threads.keys()].filter((ply): ply is number => ply !== null)),
@@ -311,11 +286,7 @@ export function useGameComments({
         lines={lines}
         ply={commentPlyOfBoardPly(view.ply)}
         onWrite={(ply, title) => setIntent({ kind: "new", ply, title })}
-        onFocusedLayout={(line) => {
-          if (revealed.current) return;
-          revealed.current = true;
-          view.scrollIntoView(line);
-        }}
+        onFocusedLayout={(line) => revealOnce(line, view.scrollIntoView)}
       />
     ),
     belowMoves: (view) => (

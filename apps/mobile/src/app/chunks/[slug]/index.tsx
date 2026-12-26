@@ -54,6 +54,7 @@ import { TopicComments } from "../../../features/topic-comments/TopicComments";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { formatLocalDate } from "../../../lib/format-local-date";
+import { useScrollIntoView } from "../../../lib/use-scroll-into-view";
 import {
   borderRadius,
   fontSize,
@@ -96,9 +97,16 @@ import {
  * or looks at the one they sent. Settling locks the chunk for good and
  * deleting cannot be undone, so each asks first; an edit request is closed
  * by either.
+ *
+ * A notification about a comment opens the page as `?comment=<id>`, with the
+ * comment scrolled into sight and highlighted for a moment.
  */
 export default function ChunkScreen() {
-  const params = useLocalSearchParams<{ slug: string; title?: string }>();
+  const params = useLocalSearchParams<{
+    slug: string;
+    title?: string;
+    comment?: string;
+  }>();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -191,7 +199,13 @@ export default function ChunkScreen() {
       </Screen>
     );
   }
-  return <ChunkPage chunk={result} reload={() => setAttempt((n) => n + 1)} />;
+  return (
+    <ChunkPage
+      chunk={result}
+      reload={() => setAttempt((n) => n + 1)}
+      focusCommentId={params.comment}
+    />
+  );
 }
 
 /** The screen's side padding, which the board's width is taken from. */
@@ -200,16 +214,20 @@ const SIDE_PADDING = spacing.md;
 function ChunkPage({
   chunk,
   reload,
+  focusCommentId,
 }: {
   chunk: ChunkDetail;
   /** Reads the chunk again, after a change made on the page itself. */
   reload: () => void;
+  /** The comment a notification opened the page on. */
+  focusCommentId: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const auth = useAuth();
   const comments = useTopicCommentsController();
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const commentTopic = useMemo(
     () => chunkCommentTopic(chunk.slug, i18n.language),
     [chunk.slug, i18n.language],
@@ -329,7 +347,11 @@ function ChunkPage({
   return (
     <Screen edges={["bottom"]}>
       <Stack.Screen options={{ title: chunk.title }} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        onLayout={onScrollViewLayout}
+      >
         <View style={styles.board}>
           <ChunkBoard
             fen={chunk.representativeFen}
@@ -557,7 +579,12 @@ function ChunkPage({
           </ListSection>
         ) : null}
 
-        <TopicComments topic={commentTopic} {...comments.list} />
+        <TopicComments
+          topic={commentTopic}
+          {...comments.list}
+          focusCommentId={focusCommentId}
+          scrollIntoView={scrollIntoView}
+        />
       </ScrollView>
       <TopicCommentOverlays
         topic={commentTopic}

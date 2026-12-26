@@ -73,15 +73,19 @@ const TABS: readonly NotificationTab[] = ["personal", "announcements"];
  * on their leaderboard entry, the announcement for a like on or a reply to
  * their comment under it, and the published game for what was done to it or
  * to the player's comment on it, and is marked read by its id as it opens.
- * A notification about a comment on a game opens the game on the comment's
- * move with the comment scrolled into view and briefly highlighted; when
- * the comment is no longer there to show (deleted, not yet through the text
- * check, its author blocked since) the game opens on that move all the
- * same. A like on the game opens the game. What was done to the player's
+ * A like on the game opens the game. What was done to the player's
  * post under a square or an opening, or in its thread, and a new post by a
  * member they follow, open the post's page. What was done to the player's
- * chunk or problem, or to their comment under one, opens that page. Each
- * row turns read here at once rather than waiting for a reload; an unread
+ * chunk or problem, or to their comment under one, opens that page.
+ *
+ * Whatever page it opens, a notification about a comment there opens it with
+ * the comment scrolled into view and briefly highlighted (a game, on the
+ * comment's move), except a problem's page, which opens at its top. When the
+ * comment is no longer there to show (deleted, not yet through the text
+ * check, its author blocked since) the page opens at its top, and a game on
+ * that move, all the same.
+ *
+ * Each row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
  *
  * Report and Block for a notification's member are on their profile, which
@@ -136,7 +140,11 @@ export default function NotificationsScreen() {
         unread.markRead(notification.slug);
         router.push({
           pathname: "/announcements/[slug]",
-          params: { slug: notification.slug, title: notification.title },
+          params: {
+            slug: notification.slug,
+            title: notification.title,
+            ...commentParam(notification),
+          },
         });
         return;
       case "gameComment":
@@ -160,7 +168,11 @@ export default function NotificationsScreen() {
       case "chunkEditRequestAccepted":
         router.push({
           pathname: "/chunks/[slug]",
-          params: { slug: notification.slug, title: notification.title },
+          params: {
+            slug: notification.slug,
+            title: notification.title,
+            ...commentParam(notification),
+          },
         });
         return;
       case "chunkEditRequest":
@@ -197,6 +209,7 @@ export default function NotificationsScreen() {
             postId: notification.postId,
             kind: notification.topicKind,
             key: notification.topicKey,
+            ...commentParam(notification),
           },
         });
         return;
@@ -283,6 +296,13 @@ export default function NotificationsScreen() {
       <ModerationSnackbar />
     </Screen>
   );
+}
+
+/** The param that opens a page on the comment a notification is about, if it names one. */
+function commentParam({ commentId }: { commentId?: string }): {
+  comment?: string;
+} {
+  return commentId === undefined ? {} : { comment: commentId };
 }
 
 /**
