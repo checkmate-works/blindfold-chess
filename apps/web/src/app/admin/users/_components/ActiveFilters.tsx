@@ -4,7 +4,7 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
 import { countryCodeToFlag } from '@/lib/countries';
 
-import type { AdminUserFilters } from '../_lib/filters';
+import { type AdminUserFilters, hasUserFilter } from '../_lib/filters';
 
 type Props = AdminUserFilters & {
   rankNames: Record<string, string>;
@@ -36,15 +36,6 @@ const STATUS_LABEL_KEYS: Record<string, keyof Props['labels']> = {
 };
 
 export function ActiveFilters({
-  statusFilter,
-  countryFilter,
-  rankFilter,
-  levelFilter,
-  streakFilter,
-  providerFilter,
-  platformFilter,
-  activeFilter,
-  usernameFilter,
   rankNames,
   levelNames,
   streakNames,
@@ -52,7 +43,19 @@ export function ActiveFilters({
   platformNames,
   activeName,
   labels,
+  ...filters
 }: Props) {
+  const {
+    statusFilter,
+    countryFilter,
+    rankFilter,
+    levelFilter,
+    streakFilter,
+    providerFilter,
+    platformFilter,
+    activeFilter,
+    usernameFilter,
+  } = filters;
   const [, setParams] = useQueryStates({
     status: parseAsString.withDefault(''),
     country: parseAsString.withDefault(''),
@@ -66,17 +69,7 @@ export function ActiveFilters({
     page: parseAsInteger.withDefault(1),
   });
 
-  const hasAnyFilter =
-    statusFilter ||
-    countryFilter ||
-    rankFilter ||
-    levelFilter ||
-    streakFilter ||
-    providerFilter ||
-    platformFilter ||
-    activeFilter ||
-    usernameFilter;
-  if (!hasAnyFilter) return null;
+  if (!hasUserFilter(filters)) return null;
 
   const clearOne = (
     key:
