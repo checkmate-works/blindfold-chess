@@ -1,6 +1,8 @@
 import type {
   MobileArticleSummary,
   MobileLeaderboardPlayer,
+  MobileMemberArticleSummary,
+  MobileMemberArticlesPage,
 } from "@blindfold-chess/features/mobile-api";
 
 import {
@@ -41,21 +43,8 @@ export type Article = ArticleSummary & {
   body: ArticleBody;
 };
 
-/** A row of a member's list of articles (`MobileMemberArticleSummary`). */
-export type MemberArticleSummary = {
-  slug: string;
-  title: string;
-  excerpt: string | null;
-  publishedAt: string;
-  self: boolean;
-  checked: boolean;
-};
-
-export type MemberArticlesPage = {
-  articles: MemberArticleSummary[];
-  page: number;
-  hasMore: boolean;
-};
+export type MemberArticleSummary = MobileMemberArticleSummary;
+export type MemberArticlesPage = MobileMemberArticlesPage;
 
 /** One member article (`MobileMemberArticle`), its body read. */
 export type MemberArticle = MemberArticleSummary & {
