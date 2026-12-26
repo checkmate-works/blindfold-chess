@@ -61,7 +61,7 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * the two lists agree on what done looks like.
  *
  * @flow
- * 1. Opened from the rank's exam requirements in the dojo or on the home tab
+ * 1. Opened from the rank's exam requirements or next step in the dojo
  * 2. A problem row → its page → its session → its result (verdict,
  *    recorded or not)
  * 3. A pass's "Back to the exam" returns here, past the problem's page;

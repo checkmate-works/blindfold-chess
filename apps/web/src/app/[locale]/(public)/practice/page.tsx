@@ -7,10 +7,11 @@
  * and the free-play drills (`PracticeList`). The two apps list the modules
  * in one shared order (`PRACTICE_LIST_ORDER`).
  *
- * Holds the module list and nothing else, as the app's practice tab does.
- * Today's puzzle and the links on to the dojo and the leaderboard used to
- * frame it; they went so the two apps show the same screen, and the
- * puzzle is reached from the home screen instead.
+ * Opens with one row into the dojo that carries the next goal
+ * (`DojoEntry`), then the module list, as the app's practice tab does.
+ * Today's puzzle and a link to the leaderboard used to frame the list; they
+ * went so the two apps show the same screen, and the puzzle is reached from
+ * the home screen instead.
  *
  * Until 2026-12 the list was narrowed by difficulty band (beginner to
  * expert, and introduction) instead of by rank. The rank is what the dojo
@@ -36,6 +37,7 @@ import { JsonLd, generateItemListSchema } from '@/lib/seo/jsonld';
 import { RankGoalCard } from '@/app/[locale]/(public)/dojo/_components/RankGoalCard';
 import { PracticeList } from '@/app/[locale]/(public)/practice/_components/PracticeList';
 import { RankStandingPill } from '@/app/[locale]/(public)/practice/_components/RankStandingPill';
+import { buildDojoEntryContent } from '@/app/[locale]/(public)/practice/_lib/dojo-entry-content';
 import { PRACTICE_CATALOG } from '@/app/[locale]/(public)/practice/_lib/practice-catalog';
 import { buildPracticeCards } from '@/app/[locale]/(public)/practice/_lib/practice-catalog-cards';
 import {
@@ -105,6 +107,7 @@ export default async function PracticePage({ params }: Props) {
         breadcrumb={[{ label: t('navigation.practice') }]}
       >
         <PracticeList
+          dojo={await buildDojoEntryContent(locale)}
           items={items}
           ranks={filterRanks.map((slug) => ({
             slug,

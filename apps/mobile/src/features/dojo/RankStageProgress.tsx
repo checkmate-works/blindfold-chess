@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 import {
   currentStage,
   type RankJourney,
+  type StageCount,
 } from "@blindfold-chess/features/dojo-journey";
 
 import {
@@ -20,13 +21,14 @@ import { DoneMark } from "../../components";
 import { beltColors } from "./belt";
 import { openTab, stageTarget } from "./stage-target";
 
-type StageCount = RankJourney["stages"][number];
-
 /**
  * A stage's value: "n / N", except an exam of one requirement, which is
  * passed or not and reads as such.
  */
-function stageValue({ stage, done, total }: StageCount, t: TFunction): string {
+export function stageValue(
+  { stage, done, total }: StageCount,
+  t: TFunction,
+): string {
   if (stage === "exam" && total === 1) {
     return t(done === 1 ? "dojo.stageExamPassed" : "dojo.stageExamNotPassed");
   }

@@ -6694,6 +6694,15 @@
     "signInNote": "An account is needed to record your rank.",
     "signInLink": "Sign in",
     "nextGoal": "Next goal",
+    "entry": {
+      "goal": "Next goal: {rank}",
+      "allAchieved": "{rank} · Every rank earned"
+    },
+    "nextStep": {
+      "guideStart": "Read the guide",
+      "guideContinue": "Continue the guide",
+      "challenge": "Try {challengeName}"
+    },
     "status": {
       "achieved": "Earned",
       "next": "Next",
@@ -6733,7 +6742,7 @@
       },
       "goal": {
         "title": "Next goal",
-        "description": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Select one to open that stage."
+        "description": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Select one to open that stage. The button below them goes straight to your next step."
       },
       "requirements": {
         "title": "Requirements",

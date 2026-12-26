@@ -1,11 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getPracticeListProgress } from '@/app/[locale]/(public)/practice/_actions/getPracticeListProgress';
+
+import type { DojoEntryContent } from './DojoEntry';
 import { PracticeList, type PracticeListItem } from './PracticeList';
 import { PracticeRankBadge } from './PracticeRankBadge';
 
 const mockReplace = vi.fn();
 let query = '';
+let mockAuth: { user: { id: string } | null; isLoading: boolean };
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: mockReplace }),
@@ -14,7 +18,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
-  useAuth: () => ({ user: null, isLoading: false }),
+  useAuth: () => mockAuth,
 }));
 
 vi.mock('@/app/[locale]/(public)/practice/_actions/getPracticeListProgress', () => ({
@@ -38,9 +42,29 @@ const items: PracticeListItem[] = [
   { key: 'puzzle', rank: '2kyu', challenge: false, card: <p>Puzzle</p> },
 ];
 
+const dojo: DojoEntryContent = {
+  href: '/en/dojo',
+  title: 'Dojo',
+  goals: {
+    '5kyu': 'Next goal: 5th Kyū',
+    '4kyu': 'Next goal: 4th Kyū',
+    '3kyu': 'Next goal: 3rd Kyū',
+    '2kyu': 'Next goal: 2nd Kyū',
+    '1kyu': 'Next goal: 1st Kyū',
+    '1dan': 'Next goal: 1st Dan',
+  },
+  allAchieved: '1st Dan · Every rank earned',
+  stages: { learn: 'Learn', practice: 'Practice', exam: 'Exam' },
+  count: '{done} / {total}',
+  examPassed: 'Passed',
+  examNotPassed: 'Not yet',
+  guestStage: { stage: 'learn', done: 0, total: 5 },
+};
+
 function renderList() {
   return render(
     <PracticeList
+      dojo={dojo}
       items={items}
       ranks={[
         { slug: '5kyu', label: '5th Kyū' },
@@ -65,6 +89,7 @@ function renderList() {
 describe('PracticeList', () => {
   beforeEach(() => {
     query = '';
+    mockAuth = { user: null, isLoading: false };
     mockReplace.mockClear();
   });
 
@@ -132,5 +157,40 @@ describe('PracticeList', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'All' }));
     expect(mockReplace).toHaveBeenLastCalledWith('/en/practice', { scroll: false });
+  });
+
+  describe("the dojo's row", () => {
+    const signIn = (standing: Awaited<ReturnType<typeof getPracticeListProgress>>) => {
+      mockAuth = { user: { id: 'u1' }, isLoading: false };
+      vi.mocked(getPracticeListProgress).mockResolvedValue(standing);
+    };
+
+    it('leads a guest to the dojo with the first rank as the goal, over the list', () => {
+      renderList();
+
+      const row = screen.getByTestId('practice-dojo');
+      expect(row).toHaveAttribute('href', '/en/dojo');
+      expect(row).toHaveTextContent('Next goal: 5th Kyū · Learn 0 / 5');
+      const title = screen.getByRole('heading', { level: 2, name: 'Practice Modules' });
+      expect(row.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("shows a player's own next goal, and no other rank's before it is read", async () => {
+      signIn({ highest: '1kyu', progress: {}, nextStage: { stage: 'exam', done: 0, total: 1 } });
+      renderList();
+
+      const row = screen.getByTestId('practice-dojo');
+      expect(row).toHaveTextContent(/^Dojo$/);
+      await waitFor(() => expect(row).toHaveTextContent('Next goal: 1st Dan · Exam Not yet'));
+    });
+
+    it('still leads to the dojo once every rank is held', async () => {
+      signIn({ highest: '1dan', progress: {}, nextStage: null });
+      renderList();
+
+      const row = screen.getByTestId('practice-dojo');
+      await waitFor(() => expect(row).toHaveTextContent('1st Dan · Every rank earned'));
+      expect(row).toHaveAttribute('href', '/en/dojo');
+    });
   });
 });

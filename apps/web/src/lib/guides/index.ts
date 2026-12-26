@@ -43,6 +43,7 @@ export {
   buildGuideCanonicalPath,
   buildGuidePath,
   buildGuidePathRelative,
+  buildGuideStepHref,
 } from './buildGuidePath';
 
 // -- Route enumeration (sitemap + generateStaticParams) --

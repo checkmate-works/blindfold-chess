@@ -38,8 +38,6 @@
   "home": {
     "title": "Xadrez às Cegas",
     "welcome": "Bem-vindo de volta!",
-    "nextRankTitle": "Próximo objetivo",
-    "allAchievedBody": "Você tem o 1º Dan. Continue afiando contra o motor.",
     "vsAi": {
       "title": "VS IA",
       "startGame": "Iniciar VS IA",
@@ -48,12 +46,6 @@
       "allGames": "Todas as partidas",
       "recent": "Recente",
       "detail": "Nível {{level}} · {{moves}} lances"
-    },
-    "nextStep": {
-      "guideStart": "Ler o guia",
-      "guideContinue": "Continuar o guia",
-      "challenge": "Experimente {{challengeName}}",
-      "choosePractice": "Escolher um treino por conta própria"
     }
   },
   "feed": {
@@ -1844,6 +1836,15 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} de {{total}}",
     "nextRank": "Próximo objetivo",
+    "entry": {
+      "goal": "Próximo objetivo: {{rank}}",
+      "allAchieved": "{{rank}} · Todas as graduações conquistadas"
+    },
+    "nextStep": {
+      "guideStart": "Ler o guia",
+      "guideContinue": "Continuar o guia",
+      "challenge": "Experimente {{challengeName}}"
+    },
     "rankUp": {
       "openNext": "Ver o próximo objetivo"
     },
@@ -2207,7 +2208,7 @@
       },
       "goal": {
         "title": "Próximo objetivo",
-        "body": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Toque em uma etapa para abrir a lista dela."
+        "body": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Toque em uma etapa para abrir a lista dela. O botão abaixo delas leva direto ao próximo passo."
       },
       "requirements": {
         "title": "Requisitos",

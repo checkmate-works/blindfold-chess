@@ -21,7 +21,7 @@ import { beltColors } from "./belt";
 /**
  * One rank as a card: a band in its belt colour along the top, the badge,
  * the rank's name with its standing, and what the rank certifies. The dojo
- * puts the next goal in one, the home tab puts it there with its buttons
+ * puts the next goal in one, with its stages and the button to the next step
  * (`children`), and the rank screen opens with one.
  *
  * The frame is a 1px `colors.panelBorder`, like the app's other panels; the
@@ -86,14 +86,10 @@ export function RankGoalCard({
 /**
  * The card's placeholder, for a screen that leads with the next rank while
  * the rank is not known yet: the same frame, with bars where the badge, the
- * caption, the rank's name, the criteria and the stage row go, and with
- * `withActions` the next-step button and the link under it (`NextRankCard`).
+ * caption, the rank's name, the criteria, the stage row and the next-step
+ * button (`NextStepButton`) go.
  */
-export function RankGoalCardSkeleton({
-  withActions = false,
-}: {
-  readonly withActions?: boolean;
-}) {
+export function RankGoalCardSkeleton() {
   const { colors } = useTheme();
   return (
     <View
@@ -115,19 +111,10 @@ export function RankGoalCardSkeleton({
       </View>
       {/* RankStageProgress: two lines of text in an 8pt-padded row. */}
       <SkeletonBlock height={55} radius={borderRadius.md} />
-      {withActions && (
-        <View style={styles.skeletonActions}>
-          <SkeletonBlock
-            height={controlSize.md.minHeight}
-            radius={borderRadius.button}
-          />
-          <SkeletonText
-            width={140}
-            lineHeight={controlSize.sm.minHeight}
-            style={styles.skeletonLink}
-          />
-        </View>
-      )}
+      <SkeletonBlock
+        height={controlSize.md.minHeight}
+        radius={borderRadius.button}
+      />
     </View>
   );
 }
@@ -184,13 +171,6 @@ const styles = StyleSheet.create({
   criteria: {
     fontSize: fontSize.sm,
     lineHeight: 21,
-  },
-  // NextRankCard's actions: the belt button, then the centred link.
-  skeletonActions: {
-    gap: spacing.xs,
-  },
-  skeletonLink: {
-    alignSelf: "center",
   },
   pill: {
     borderRadius: borderRadius.full,

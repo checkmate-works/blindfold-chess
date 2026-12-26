@@ -7,6 +7,10 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FilterChips } from '@/app/_components/FilterChips';
 import { type RankSlug, isRankSlug } from '@blindfold-chess/features/dojo-ranks';
 
+import {
+  DojoEntry,
+  type DojoEntryContent,
+} from '@/app/[locale]/(public)/practice/_components/DojoEntry';
 import { RankSheet } from '@/app/[locale]/(public)/practice/_components/RankSheet';
 import { PracticeViewerProvider } from '@/app/[locale]/(public)/practice/_components/practice-viewer';
 import { PRACTICE_RANK_PARAM } from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
@@ -24,6 +28,8 @@ export type PracticeListItem = {
 };
 
 type Props = {
+  /** The dojo's row over the list. */
+  readonly dojo: DojoEntryContent;
   readonly items: readonly PracticeListItem[];
   /** The ranks that get a chip, lowest first, each with its name. */
   readonly ranks: readonly { readonly slug: RankSlug; readonly label: string }[];
@@ -61,7 +67,7 @@ function FilteredList({
   challengeHeading,
   freePlayHeading,
   selected,
-}: Omit<ListProps, 'rankSheet'>) {
+}: Omit<ListProps, 'rankSheet' | 'dojo'>) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -129,8 +135,9 @@ function FilterFromQuery(props: Props) {
 /**
  * The practice list, as the app's practice tab draws it: chips that narrow
  * it to one rank, over the timed challenges and the free-play drills in a
- * section each. Unlike the app's tab, it opens with a section title over the
- * chips, which is how every page's main panel on the web opens.
+ * section each. Over them is the way into the dojo (`DojoEntry`), outside the
+ * filter, and unlike the app's tab a section title heads the chips, as on the
+ * web's other pages.
  *
  * @description
  * The chips are "All" and then only the ranks at least one practice belongs
@@ -154,15 +161,18 @@ function FilterFromQuery(props: Props) {
  * every practice module rather than a skeleton.
  */
 export function PracticeList(props: Props) {
-  const { rankSheet } = props;
+  const { rankSheet, dojo } = props;
   // The rank whose introduction is open, if any.
   const [sheetRank, setSheetRank] = useState<RankSlug>();
 
   return (
     <PracticeViewerProvider openRankSheet={setSheetRank}>
-      <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
-        <FilterFromQuery {...props} />
-      </Suspense>
+      <div className="space-y-6">
+        <DojoEntry content={dojo} />
+        <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
+          <FilterFromQuery {...props} />
+        </Suspense>
+      </div>
       <RankSheet
         slug={sheetRank}
         cards={rankSheet.cards}

@@ -5,8 +5,8 @@
  * The belt ladder from 無級 to 初段, laid out as the mobile app's dojo tab
  * so a player sees the same screen in both: the current rank over the
  * ladder, the next goal with how far each of its stages is (learn,
- * practice, exam), its requirements, then every rank as one row of the road
- * to black belt. The page's frame (header, title, breadcrumb, footer) is the
+ * practice, exam) and a button to the next step, its requirements, then every
+ * rank as one row of the road to black belt. The page's frame (header, title, breadcrumb, footer) is the
  * web's own; what sits inside it follows the app.
  *
  * The rank is the viewer's highest one; signed out there is none, so the goal
@@ -24,12 +24,14 @@
  * prompt: games are published here, so it stays, right under the ladder.
  *
  * @flow
- * 1. A requirement row opens where it is met (the challenge, the exam
+ * 1. The next goal's button opens the first thing not done yet: the guide at
+ *    its first unread page, a challenge, or a requirement
+ * 2. A requirement row opens where it is met (the challenge, the exam
  *    problem, the game setup)
- * 2. A rank row, or the rank's segment of the ladder, opens the rank's page
- * 3. A stage cell of the next goal opens that stage's list: the guide index,
+ * 3. A rank row, or the rank's segment of the ladder, opens the rank's page
+ * 4. A stage cell of the next goal opens that stage's list: the guide index,
  *    the practice list, the rank's page with its requirements
- * 4. The title's "?" walks through the ladder, the next goal, its
+ * 5. The title's "?" walks through the ladder, the next goal, its
  *    requirements and the road to black belt
  */
 import type { Metadata } from 'next';
@@ -52,6 +54,7 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocalePageProps } from '@/app/[locale]/_lib/types';
 
 import { DojoRankLadder } from './_components/DojoRankLadder';
+import { NextStepButton } from './_components/NextStepButton';
 import { RankGoalCard } from './_components/RankGoalCard';
 import { RankJourneyList } from './_components/RankJourneyList';
 import { RankRequirementList } from './_components/RankRequirementList';
@@ -139,6 +142,7 @@ export default async function DojoPage({ params }: LocalePageProps) {
             {next && journey ? (
               <RankGoalCard locale={locale} slug={next} eyebrow={t('nextGoal')}>
                 <RankStageProgress locale={locale} journey={journey} />
+                <NextStepButton locale={locale} journey={journey} />
               </RankGoalCard>
             ) : (
               <RankGoalCard locale={locale} slug="1dan" achieved>

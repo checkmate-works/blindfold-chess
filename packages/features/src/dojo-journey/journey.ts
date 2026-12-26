@@ -84,13 +84,20 @@ export type JourneyInput = {
   guidePageCounts: Readonly<Partial<Record<RankSlug, number>>>;
 };
 
+/** How many steps of one stage are done, and how many it has. */
+export type StageCount = {
+  readonly stage: JourneyStage;
+  readonly done: number;
+  readonly total: number;
+};
+
 export type RankJourney = {
   rank: EarnedRankSlug;
   standing: RankStanding;
   /** Every step, learn first, then practice, then exam. */
   steps: readonly JourneyStep[];
   /** Done and total per stage, in stage order. A stage with no steps is left out. */
-  stages: readonly { stage: JourneyStage; done: number; total: number }[];
+  stages: readonly StageCount[];
 };
 
 /**
@@ -276,4 +283,16 @@ export function firstUndoneStep(journey: RankJourney): JourneyStep | undefined {
 /** The stage of {@link firstUndoneStep}, or undefined when every step is done. */
 export function currentStage(journey: RankJourney): JourneyStage | undefined {
   return firstUndoneStep(journey)?.stage;
+}
+
+/**
+ * The count of {@link currentStage}, for a line that sums the journey up in
+ * one stage ("Learn 2 / 5"). Undefined when every step is done, which for a
+ * rank not held yet means the server has not granted it.
+ */
+export function currentStageCount(
+  journey: RankJourney,
+): StageCount | undefined {
+  const current = currentStage(journey);
+  return journey.stages.find(({ stage }) => stage === current);
 }

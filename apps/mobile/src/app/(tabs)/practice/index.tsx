@@ -21,6 +21,7 @@ import {
 } from "../../../features/practice-list/rank-filter";
 import { MOBILE_PRACTICE_MODULES } from "../../../navigation/practice-modules";
 import type { MobilePracticeModule } from "../../../navigation/practice-modules";
+import { DojoEntry } from "../../../features/practice-list/DojoEntry";
 import { PracticeCard } from "../../../features/practice-list/PracticeCard";
 import { PracticeCardSection } from "../../../features/practice-list/PracticeCardSection";
 import { RankSheet } from "../../../features/practice-list/RankSheet";
@@ -46,6 +47,11 @@ const ALL = "all";
  * above them.
  *
  * @description
+ * Over the chips is the way into the dojo (`DojoEntry`), one row with the
+ * next goal on it: the practices are the steps of the ranks, so this is
+ * where a player asks what to practise next. It is outside the filter and
+ * stays whatever chip is on.
+ *
  * The chips are "All" and then only the ranks at least one of the app's
  * practices belongs to (today mukyu, 5kyu, 4kyu, 3kyu, 2kyu), lowest first.
  * 1kyu and 1dan get no chip: their requirements are AI games, which have no
@@ -68,7 +74,7 @@ const ALL = "all";
 export default function PracticeIndex() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { journeyOf } = useDojoJourney();
+  const { highest, nextJourney, rankKnown, journeyOf } = useDojoJourney();
   const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
   const [selected, setSelected] = useState<RankSlug | typeof ALL>(ALL);
   // The rank whose introduction is open, and the last one opened, which
@@ -132,6 +138,11 @@ export default function PracticeIndex() {
           slug={sheetRank}
           lastSlug={lastSheetRank}
           onClose={() => setSheetRank(undefined)}
+        />
+        <DojoEntry
+          highest={highest}
+          nextJourney={nextJourney}
+          rankKnown={rankKnown}
         />
         <View style={styles.filter}>
           <FilterChips

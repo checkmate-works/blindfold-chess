@@ -6694,6 +6694,15 @@
     "signInNote": "段級位を記録するにはアカウントが必要です。",
     "signInLink": "ログイン",
     "nextGoal": "次の目標",
+    "entry": {
+      "goal": "次の目標 {rank}",
+      "allAchieved": "{rank} · すべて達成"
+    },
+    "nextStep": {
+      "guideStart": "教本を読む",
+      "guideContinue": "教本の続きを読む",
+      "challenge": "{challengeName}に挑戦する"
+    },
     "status": {
       "achieved": "取得済み",
       "next": "次の目標",
@@ -6733,7 +6742,7 @@
       },
       "goal": {
         "title": "次の目標",
-        "description": "次に目指す段級位と、その進み具合です。「学ぶ」「練習する」「試験」の順に進めます。それぞれを選ぶと、その段階の一覧が開きます。"
+        "description": "次に目指す段級位と、その進み具合です。「学ぶ」「練習する」「試験」の順に進めます。それぞれを選ぶと、その段階の一覧が開きます。下のボタンで、次にやることへすぐに進めます。"
       },
       "requirements": {
         "title": "昇級条件",
