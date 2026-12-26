@@ -14,6 +14,7 @@ import {
   toLineFormAnnotationInputs,
 } from '@/lib/repertoires/annotation-queries';
 import { getRepertoireForViewer, listChaptersForRepertoire } from '@/lib/repertoires/queries';
+import { withRootFenHeader } from '@/lib/repertoires/root-fen-header';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
@@ -54,10 +55,7 @@ export default async function NewRepertoireLinePage({ params, searchParams }: Pr
   // parser (and the addLine validator) key on when it isn't already there.
   const sp = await searchParams;
   const rawPgn = typeof sp.pgn === 'string' ? sp.pgn.trim() : '';
-  const initialPgn =
-    rawPgn && repertoire.startingFen && !/\[FEN\b/i.test(rawPgn)
-      ? `[FEN "${repertoire.startingFen}"]\n[SetUp "1"]\n\n${rawPgn}`
-      : rawPgn;
+  const initialPgn = rawPgn && withRootFenHeader(rawPgn, repertoire.startingFen);
 
   // Existing notes / markup: positions the new line shares with existing
   // lines (the matched prefix) show what's already written there. Fetched
