@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { HoverPrefetchIntlLink } from './HoverPrefetchIntlLink';
 import { HoverPrefetchLink } from './HoverPrefetchLink';
 
 // Surface the `prefetch` prop as a DOM attribute so the strategy Next would
@@ -18,6 +19,28 @@ vi.mock('next/link', () => ({
     [key: string]: unknown;
   }) => (
     <a href={href} data-prefetch={String(prefetch)} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+// Stands in for next-intl's Link: the locale prefix it adds is what tells the
+// two components apart.
+vi.mock('@/i18n/routing', () => ({
+  Link: ({
+    href,
+    locale,
+    prefetch,
+    children,
+    ...props
+  }: {
+    href: string;
+    locale?: string;
+    prefetch?: boolean | null;
+    children: React.ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={`/${locale}${href}`} data-prefetch={String(prefetch)} {...props}>
       {children}
     </a>
   ),
@@ -67,5 +90,35 @@ describe('HoverPrefetchLink', () => {
 
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
     expect(onTouchStart).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HoverPrefetchIntlLink', () => {
+  it('goes through the locale-aware Link without prefetching on render', () => {
+    render(
+      <HoverPrefetchIntlLink href="/chunks" locale="ja">
+        Chunks
+      </HoverPrefetchIntlLink>
+    );
+    const link = screen.getByRole('link');
+
+    expect(link).toHaveAttribute('href', '/ja/chunks');
+    expect(link).toHaveAttribute('data-prefetch', 'false');
+  });
+
+  it.each([
+    ['hover', fireEvent.mouseEnter],
+    ['touch', fireEvent.touchStart],
+  ])('restores the default strategy on %s', (_name, showIntent) => {
+    render(
+      <HoverPrefetchIntlLink href="/chunks" locale="ja">
+        Chunks
+      </HoverPrefetchIntlLink>
+    );
+    const link = screen.getByRole('link');
+
+    showIntent(link);
+
+    expect(link).toHaveAttribute('data-prefetch', 'null');
   });
 });
