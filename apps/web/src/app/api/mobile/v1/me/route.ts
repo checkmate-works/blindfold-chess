@@ -4,8 +4,7 @@ import { eq } from 'drizzle-orm';
 
 import { db } from '@/lib/db';
 import { userExp } from '@/lib/db/schema';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 import { isUserBanned } from '@/lib/moderation/ban';
@@ -40,11 +39,11 @@ export async function GET(request: Request) {
   return withMobileErrors('me', async () => {
     const auth = await authorizeMobileRequest(request, { allowBanned: true });
     if (!auth.ok) return auth.response;
-    const [profile, banned, totalExp, achieved] = await Promise.all([
+    const [profile, banned, totalExp, highestRank] = await Promise.all([
       getViewerProfile(auth.user.id),
       isUserBanned(auth.user.id),
       readTotalExp(auth.user.id),
-      getAchievedSlugsForUser(auth.user.id),
+      getHighestRank(auth.user.id),
     ]);
     const body: MobileMeResponse = {
       userId: auth.user.id,
@@ -56,7 +55,7 @@ export async function GET(request: Request) {
       banned,
       totalExp,
       level: getLevel(totalExp),
-      highestRank: resolveHighestAchievedSlug(achieved),
+      highestRank,
     };
     return mobileJson(body);
   });

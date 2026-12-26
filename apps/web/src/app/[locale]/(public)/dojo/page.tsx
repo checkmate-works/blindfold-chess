@@ -41,9 +41,8 @@ import { buildRankJourney } from '@blindfold-chess/features/dojo-journey';
 import { nextRankSlug } from '@blindfold-chess/features/dojo-ranks';
 
 import { getOptionalUser } from '@/lib/auth';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { getJourneyInput } from '@/lib/dojo/journey-input';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
 
 import { PublishNudgeBanner } from '@/app/[locale]/(public)/games/_components/PublishNudgeBanner';
 import { HelpTourButton, PageLayout } from '@/app/[locale]/_components';
@@ -79,9 +78,7 @@ export default async function DojoPage({ params }: LocalePageProps) {
     getOptionalUser(),
   ]);
 
-  const highest = user
-    ? (resolveHighestAchievedSlug(await getAchievedSlugsForUser(user.id)) ?? undefined)
-    : undefined;
+  const highest = user ? ((await getHighestRank(user.id)) ?? undefined) : undefined;
   const next = nextRankSlug(highest);
   const journey = next
     ? buildRankJourney(next, await getJourneyInput(user?.id, highest))
