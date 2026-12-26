@@ -1,5 +1,9 @@
 import { computeMoveNumber } from '@blindfold-chess/features/chess-core/move-numbering';
-import { appliedPliesAt, parseFenMeta } from '@blindfold-chess/features/game-play';
+import {
+  appliedPliesAt,
+  formatNumberedMoves,
+  parseFenMeta,
+} from '@blindfold-chess/features/game-play';
 import type { Side } from '@blindfold-chess/types';
 
 import { getPlayerMoveIndices } from '@/app/[locale]/(public)/games/play/_lib/move-ops-alignment';
@@ -98,19 +102,7 @@ export function formatSetupMovesLine(
 ): string | null {
   const plies = Math.min(setupPlies, moves.length);
   if (plies <= 0) return null;
-  const { startsAsBlack, startMoveNumber } = parseFenMeta(startingFen);
-  const parts: string[] = [];
-  for (let ply = 0; ply < plies; ply++) {
-    const { moveNumber, isWhiteMove } = computeMoveNumber(ply, startsAsBlack, startMoveNumber);
-    if (isWhiteMove) {
-      parts.push(`${moveNumber}. ${moves[ply]}`);
-    } else if (ply === 0) {
-      parts.push(`${moveNumber}... ${moves[ply]}`);
-    } else {
-      parts.push(moves[ply]);
-    }
-  }
-  return parts.join(' ');
+  return formatNumberedMoves(moves.slice(0, plies), startingFen);
 }
 
 /**

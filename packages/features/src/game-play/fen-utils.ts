@@ -2,7 +2,11 @@ import {
   fullmoveNumberFromFen,
   isBlackToMoveFromFen,
 } from "../chess-core/fen-pure";
-import { sideAtPly } from "../chess-core/move-numbering";
+import {
+  computeMoveNumber,
+  formatMoveAnchor,
+  sideAtPly,
+} from "../chess-core/move-numbering";
 import type { Side } from "@blindfold-chess/types";
 
 /**
@@ -31,6 +35,35 @@ export function getMovingSide(
   startingFen?: string | null,
 ): Side {
   return sideAtPly(moveIndex, parseFenMeta(startingFen).startsAsBlack);
+}
+
+/**
+ * Moves as one line of text, numbered as a score sheet is:
+ * `1. e4 e5 2. Nf3`. From a position with Black to move the line opens with
+ * the three-dot form (`12... Kg7 13. Qh5`), and the numbers go on from that
+ * position's move counter.
+ *
+ * @param startingFen - The position the moves start from; `null` for the
+ *   standard one. A FEN without its side or counter reads as White to move
+ *   at move 1.
+ */
+export function formatNumberedMoves(
+  moves: readonly string[],
+  startingFen: string | null | undefined,
+): string {
+  const { startsAsBlack, startMoveNumber } = parseFenMeta(startingFen);
+  return moves
+    .map((san, index) => {
+      const { moveNumber, isWhiteMove } = computeMoveNumber(
+        index,
+        startsAsBlack,
+        startMoveNumber,
+      );
+      return isWhiteMove || index === 0
+        ? `${formatMoveAnchor(moveNumber, isWhiteMove)} ${san}`
+        : san;
+    })
+    .join(" ");
 }
 
 /**

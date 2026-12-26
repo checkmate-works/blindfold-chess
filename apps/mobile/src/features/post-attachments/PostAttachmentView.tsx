@@ -1,11 +1,12 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+
+import { formatNumberedMoves } from "@blindfold-chess/features/game-play";
 import type { MobilePostAttachments } from "@blindfold-chess/features/mobile-api";
 
 import { StaticBoard } from "../../components/StaticBoard";
 import { useFenSquares } from "../../components/use-fen-squares";
 import { fontSize, fontWeight, monoFont, spacing, useTheme } from "../../theme";
-import { gameMoveText } from "./move-text";
 
 /** The widest an attached board is drawn, in points. */
 const ATTACHED_BOARD_SIZE = 220;
@@ -70,7 +71,7 @@ export function PostAttachmentView({
               style={[styles.moves, { color: colors.foreground }]}
               testID={`${testID}-moves`}
             >
-              {gameMoveText(game.startingFen, game.moves)}
+              {formatNumberedMoves(game.moves, game.startingFen)}
             </Text>
           ) : null}
         </View>

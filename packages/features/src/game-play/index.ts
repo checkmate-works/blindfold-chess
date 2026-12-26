@@ -3,7 +3,12 @@
 // move ordering and navigation state, and SAN input completion. No React, no
 // DOM, no chess.js.
 export { appliedPliesAt } from "./applied-plies";
-export { countPlayerMoves, getMovingSide, parseFenMeta } from "./fen-utils";
+export {
+  countPlayerMoves,
+  formatNumberedMoves,
+  getMovingSide,
+  parseFenMeta,
+} from "./fen-utils";
 export { findLastAiMoveNotation } from "./find-last-ai-move-label";
 export { formatChangeLogMoveLabel } from "./format-change-log-move-label";
 export type { LabeledMove } from "./move-list-labels";
