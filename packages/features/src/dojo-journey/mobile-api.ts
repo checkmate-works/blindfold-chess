@@ -10,11 +10,12 @@
  */
 
 import { isPlainObject, isStringArray } from "../common/utils";
+import type { ChallengeBestScore } from "./journey";
 
 /** The player's dojo record: ranks held, best challenge scores, completed step keys. */
 export type MobileDojoResponse = {
   achievedRanks: string[];
-  bestScores: { menuType: string; leaderboardKey: string; score: number }[];
+  bestScores: ChallengeBestScore[];
   completedSteps: string[];
 };
 

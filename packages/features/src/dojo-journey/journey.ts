@@ -64,6 +64,13 @@ export type JourneyStep =
       bestScore?: number;
     };
 
+/** A player's best score on one challenge leaderboard. */
+export type ChallengeBestScore = {
+  readonly menuType: string;
+  readonly leaderboardKey: string;
+  readonly score: number;
+};
+
 /** What a player has finished, as read from the server or the device. */
 export type JourneyInput = {
   /** The server's highest rank for the player; undefined when signed out. */
@@ -72,11 +79,7 @@ export type JourneyInput = {
   completedSteps: ReadonlySet<string>;
   /** {@link challengeKey}s the player has finished at least once. */
   attemptedChallenges: ReadonlySet<string>;
-  bestScores: readonly {
-    menuType: string;
-    leaderboardKey: string;
-    score: number;
-  }[];
+  bestScores: readonly ChallengeBestScore[];
   /** How many pages each rank's guide has; a missing rank has none. */
   guidePageCounts: Readonly<Partial<Record<RankSlug, number>>>;
 };
