@@ -288,22 +288,8 @@ function summaryColumns(viewerId: string) {
   };
 }
 
-type SummaryQueryRow = {
-  id: string;
-  title: string;
-  description: string | null;
-  createdAt: Date;
-  playerColor: Side;
-  result: PlayerResult;
-  engineKind: string;
-  engineElo: number;
-  moveCount: number;
-  setupPlies: number | null;
-  cleanRate: number | null;
-  authorId: string | null;
-  username: string | null;
-  displayName: string | null;
-  checkedAvatarUrl: string | null;
+/** A {@link SharedGameSummaryRow} as the columns come back, before {@link toSummaryRow} reads them. */
+type SummaryQueryRow = Omit<SharedGameSummaryRow, 'banned' | 'textPassed' | 'reportedByViewer'> & {
   bannedAt: Date | null;
   textPassed: boolean | null;
   reportedByViewer: unknown;
