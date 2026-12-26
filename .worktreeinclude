@@ -8,6 +8,11 @@
 # here were made, and why they lacked .env.local). For those, the PostToolUse
 # hook scripts/claude-worktree/seed.mjs applies this file by the same rule.
 #
+# MUST NOT start an entry with "/". Orca reads this file too, but takes such a
+# line for an absolute path and skips it without telling anyone (verified
+# 2026-12-26, Orca 1.4.322). A path with a slash in it is anchored to the
+# root anyway, so Claude Code reads both spellings the same way.
+#
 # MUST NOT list .claude/settings.local.json (or any local permission
 # override): a copy would keep a permission alive inside the worktree after
 # it is revoked in the main checkout — revocation never propagates to copies.
@@ -34,12 +39,12 @@
 # the dev server runs on a port other than 3100. Leave the copy as it is and
 # override the value in the environment, which Next.js puts ahead of
 # .env.local: `pnpm --filter web dev:3101` does that for port 3101.
-/apps/web/.env.local
+apps/web/.env.local
 
 # Engine binaries copied out of node_modules by `pnpm copy-stockfish` (the
 # web prebuild runs it too). Regenerable after `pnpm install`, but copying
 # the ready-made files spares every worktree that setup step.
-/apps/web/public/stockfish.js
-/apps/web/public/stockfish.wasm
-/apps/mobile/assets/stockfish/stockfish.js.bin
-/apps/mobile/assets/stockfish/stockfish.wasm
+apps/web/public/stockfish.js
+apps/web/public/stockfish.wasm
+apps/mobile/assets/stockfish/stockfish.js.bin
+apps/mobile/assets/stockfish/stockfish.wasm
