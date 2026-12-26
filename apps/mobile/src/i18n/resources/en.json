@@ -2739,8 +2739,26 @@
       "descriptionDescription": "Needed to publish. Optional while you ask for feedback.",
       "descriptionPlaceholder": "When the pattern appears and why it works",
       "boardLabel": "Representative position",
-      "boardDescription": "Place the pieces that show the pattern. Kings are not required. Arrows and circles can be added on the web.",
-      "boardMarksKept": "Arrows and circles drawn on the web are kept; they can be changed there.",
+      "boardDescription": "Place the pieces that show the pattern. Kings are not required. Arrows and circles can point out what matters.",
+      "marks": {
+        "tools": {
+          "pieces": "Pieces",
+          "arrow": "Arrow",
+          "circle": "Circle"
+        },
+        "color": "Color",
+        "colors": {
+          "green": "Green",
+          "red": "Red",
+          "yellow": "Yellow",
+          "blue": "Blue"
+        },
+        "circleHint": "Tap a square to circle it. Tap again in the same color to remove it.",
+        "arrowStartHint": "Tap the square the arrow starts from. Drawing the same arrow again removes it.",
+        "arrowEndHint": "From {{square}}: tap the square the arrow points to.",
+        "removeAll": "Remove all arrows and circles",
+        "restore": "Undo removal"
+      },
       "feedbackTitle": "What would you like suggestions on?",
       "feedbackFooter": "The chunk's page tells other members which of these you would like suggestions on.",
       "feedbackTopics": {

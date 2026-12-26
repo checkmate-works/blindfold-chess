@@ -16,6 +16,7 @@ const PURE_BARRELS = [
   "position-draft/index.ts",
   "position-memory/index.ts",
   "mobile-api/index.ts",
+  "board-annotations/index.ts",
   "board-symmetry/index.ts",
   "coordinate-quiz/index.ts",
   "diagonal-quiz/index.ts",

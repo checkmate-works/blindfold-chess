@@ -1,21 +1,17 @@
-import type { Square } from '@blindfold-chess/types';
+import { ANNOTATION_COLORS } from '@blindfold-chess/features/board-annotations';
+import type {
+  AnnotationColor,
+  Arrow,
+  BoardAnnotations,
+  Circle,
+} from '@blindfold-chess/features/board-annotations';
 
-export const ANNOTATION_COLORS = ['green', 'red', 'yellow', 'blue'] as const;
-export type AnnotationColor = (typeof ANNOTATION_COLORS)[number];
-
-export type Arrow = {
-  from: Square;
-  to: Square;
-  color: AnnotationColor;
-};
-
-export type Circle = {
-  square: Square;
-  color: AnnotationColor;
-};
+export { ANNOTATION_COLORS };
+export type { AnnotationColor, Arrow, Circle };
 
 /**
- * Display-only board annotations (drawn over a FEN-rendered board).
+ * Display-only board annotations (drawn over a FEN-rendered board), as this
+ * app stores them.
  *
  * Persisted as JSONB inline on tables that own a single board to annotate
  * (`chunks.annotations`, `glossary_term_positions.annotations`). The shape is
@@ -29,10 +25,7 @@ export type Circle = {
  * helpers between this shape and `%cal` / `%csl` strings live in
  * `./pgn-codec.ts`.
  */
-export type BoardAnnotations = {
-  arrows: Arrow[];
-  circles: Circle[];
-};
+export type { BoardAnnotations };
 
 export const EMPTY_BOARD_ANNOTATIONS: BoardAnnotations = Object.freeze({
   arrows: Object.freeze([]) as unknown as Arrow[],

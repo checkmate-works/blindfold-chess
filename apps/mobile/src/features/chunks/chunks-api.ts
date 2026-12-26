@@ -1,3 +1,4 @@
+import { ANNOTATION_COLORS } from "@blindfold-chess/features/board-annotations";
 import {
   isNonNegativeInteger,
   isSquare,
@@ -8,7 +9,6 @@ import {
   CHUNK_SLUG_MAX_LENGTH,
   CHUNK_SLUG_PATTERN,
   CHUNK_TITLE_MAX_LENGTH,
-  MOBILE_ANNOTATION_COLORS,
   MOBILE_CHUNK_FEEDBACK_TOPICS,
   MOBILE_CHUNK_FILTERS,
   MOBILE_CHUNK_STATUSES,
@@ -74,8 +74,7 @@ export const CHUNK_FEEDBACK_TOPICS = MOBILE_CHUNK_FEEDBACK_TOPICS;
 
 const NO_ANNOTATIONS: BoardAnnotations = { arrows: [], circles: [] };
 
-const isColor = (v: unknown) =>
-  MOBILE_ANNOTATION_COLORS.find((color) => color === v);
+const isColor = (v: unknown) => ANNOTATION_COLORS.find((color) => color === v);
 
 /**
  * The marks of an answer's board. One that is not of the expected shape (a
@@ -295,6 +294,7 @@ export type ChunkDraft = {
   readonly slug: string;
   readonly description: string;
   readonly representativeFen: string;
+  readonly annotations: BoardAnnotations;
   readonly feedbackTopics: readonly ChunkFeedbackTopic[];
 };
 
@@ -363,6 +363,7 @@ export async function createChunk(
 ): Promise<MobileChunkWritten | ChunkFailure> {
   const body: MobileChunkWriteRequest = {
     ...writeRequestOf(draft),
+    annotations: draft.annotations,
     status: publish ? "published" : "draft",
   };
   return asWritten(
@@ -374,17 +375,26 @@ export async function createChunk(
  * Saves the viewer's own chunk while it is open to suggestions
  * (`PATCH /chunks/<slug>`); a different slug in the draft renames it, and
  * the answer says where it now is. `cannotEditPublished` once it is
- * settled. The board's arrows and circles are not sent, which keeps the
- * ones drawn on the web.
+ * settled.
+ *
+ * `loadedAnnotations` are the marks the draft started from. While the draft
+ * still holds that very object nobody touched them, and they are left out,
+ * which keeps the stored ones: a mark this version could not read
+ * (`asBoardAnnotations`) is then not lost to an edit of the title.
  */
 export async function updateChunk(
   slug: string,
   draft: ChunkDraft,
+  loadedAnnotations: BoardAnnotations,
 ): Promise<MobileChunkWritten | ChunkFailure> {
+  const body = writeRequestOf(draft);
   const written = asWritten(
     await writeMobileRecord(chunkPath(slug), {
       method: "PATCH",
-      body: writeRequestOf(draft),
+      body:
+        draft.annotations === loadedAnnotations
+          ? body
+          : { ...body, annotations: draft.annotations },
     }),
   );
   if (!("error" in written) && written.slug !== slug) {

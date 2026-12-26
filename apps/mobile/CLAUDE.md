@@ -155,8 +155,8 @@ end).
   (`features/chunks/ChunkForm.tsx`), and edit requests sent, withdrawn,
   accepted and rejected, all through the web's own cores, so the rules are
   the web's (a published chunk is locked; a slug changes only before that).
-  The app has no tool for the arrows and circles: an edit from it sends none
-  and the server keeps what the web drew. A member the
+  An edit that did not touch the arrows and circles sends none, and the
+  server keeps the stored ones. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
   upload for an article's image, and through the web's own create, save,
@@ -357,8 +357,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `shared-games.ts`. The list itself, shared with the viewer's own problems:
   `features/problem-list/`
 - Chunks (the list, a chunk's page, writing one, edit requests):
-  `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx` and
-  `ChunkBoard.tsx` (the board with its arrows and circles); the server side
+  `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx`,
+  `ChunkBoardEditor.tsx` (the form's board, where the arrows and circles are
+  drawn) and `ChunkBoard.tsx` (the board of a page); the server side
   `apps/web/src/lib/mobile-api/chunks.ts`, `chunk-writes.ts` and
   `chunk-edit-requests.ts`, over the web's cores in
   `apps/web/src/lib/db/user-chunk-mutations.ts` and

@@ -2739,8 +2739,26 @@
       "descriptionDescription": "Necessária para publicar. Opcional enquanto você pede sugestões.",
       "descriptionPlaceholder": "Quando o padrão aparece e por que funciona",
       "boardLabel": "Posição representativa",
-      "boardDescription": "Coloque as peças que mostram o padrão. Os reis não são obrigatórios. Setas e círculos podem ser adicionados na web.",
-      "boardMarksKept": "As setas e os círculos desenhados na web são mantidos; podem ser alterados lá.",
+      "boardDescription": "Coloque as peças que mostram o padrão. Os reis não são obrigatórios. Setas e círculos podem destacar o que importa.",
+      "marks": {
+        "tools": {
+          "pieces": "Peças",
+          "arrow": "Seta",
+          "circle": "Círculo"
+        },
+        "color": "Cor",
+        "colors": {
+          "green": "Verde",
+          "red": "Vermelho",
+          "yellow": "Amarelo",
+          "blue": "Azul"
+        },
+        "circleHint": "Toque em uma casa para marcá-la com um círculo. Toque de novo com a mesma cor para removê-lo.",
+        "arrowStartHint": "Toque na casa onde a seta começa. Desenhar a mesma seta de novo a remove.",
+        "arrowEndHint": "De {{square}}: toque na casa para onde a seta aponta.",
+        "removeAll": "Remover todas as setas e círculos",
+        "restore": "Desfazer"
+      },
       "feedbackTitle": "Sobre o que você quer sugestões?",
       "feedbackFooter": "A página do chunk informa aos outros membros sobre quais itens você quer sugestões.",
       "feedbackTopics": {

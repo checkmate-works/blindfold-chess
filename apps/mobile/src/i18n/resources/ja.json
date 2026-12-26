@@ -2739,8 +2739,26 @@
       "descriptionDescription": "公開するには必要です。提案を募集する間は空でもかまいません。",
       "descriptionPlaceholder": "どんな局面で現れ、なぜ効くのか",
       "boardLabel": "代表局面",
-      "boardDescription": "パターンが分かるように駒を置きます。キングはなくてもかまいません。矢印と丸はウェブで付けられます。",
-      "boardMarksKept": "ウェブで付けた矢印と丸はそのまま残ります。変更はウェブで行えます。",
+      "boardDescription": "パターンが分かるように駒を置きます。キングはなくてもかまいません。矢印と丸で要点を示せます。",
+      "marks": {
+        "tools": {
+          "pieces": "駒",
+          "arrow": "矢印",
+          "circle": "丸"
+        },
+        "color": "色",
+        "colors": {
+          "green": "緑",
+          "red": "赤",
+          "yellow": "黄",
+          "blue": "青"
+        },
+        "circleHint": "マスをタップすると丸が付きます。同じ色でもう一度タップすると消えます。",
+        "arrowStartHint": "矢印の始点のマスをタップします。同じ矢印をもう一度描くと消えます。",
+        "arrowEndHint": "{{square}} から: 矢印の終点のマスをタップします。",
+        "removeAll": "矢印と丸をすべて消す",
+        "restore": "消した矢印と丸を戻す"
+      },
       "feedbackTitle": "どの項目に意見が欲しいですか？",
       "feedbackFooter": "選んだ項目は、意見を募集していることがチャンクのページに表示されます。",
       "feedbackTopics": {

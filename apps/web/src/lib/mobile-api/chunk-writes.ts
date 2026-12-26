@@ -8,11 +8,12 @@
  * needs a description, a slug stays reserved for good, a deletion rejects
  * the pending edit requests.
  *
- * @design The board's arrows and circles are never written
- * The app has no tool to draw them, so no request carries them, and the
- * core leaves a column it is not given as it is: an edit from the app keeps
- * the marks drawn on the web. They stay even when the edit moves the pieces
- * under them, which the app's form says.
+ * @design The board's arrows and circles are written only when sent
+ * An edit that did not touch them leaves them out, and the core leaves a
+ * column it is not given as it is, so the stored marks survive an edit by a
+ * version of the app that cannot draw them. Sent, they replace the stored
+ * ones whole. They belong to squares, not to pieces, so they stay when an
+ * edit moves the pieces under them, as on the web.
  *
  * @design A chunk is named by its slug, and found only when it is the
  * member's own
@@ -20,6 +21,7 @@
  * missing, deleted or someone else's is `notFound` alike, so a write route
  * cannot tell a member that another member's hidden chunk exists.
  */
+import { isPlainObject } from '@blindfold-chess/features/common';
 import {
   CHUNK_DESCRIPTION_MAX_LENGTH,
   CHUNK_SLUG_MAX_LENGTH,
@@ -30,6 +32,8 @@ import {
 } from '@blindfold-chess/features/mobile-api';
 import 'server-only';
 
+import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
+import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import {
   createChunkForUser,
   deleteChunkForUser,
@@ -80,9 +84,26 @@ type ValidWrite = {
   slug: string | undefined;
   description: string | null;
   representativeFen: string;
+  annotations: BoardAnnotations | undefined;
   feedbackTopics: ChunkFeedbackTopic[] | undefined;
   status: 'draft' | 'published';
 };
+
+/**
+ * The marks of a request, or `null` when one of them is not a mark. The
+ * rules for a mark are `parseBoardAnnotations`', which drops what breaks
+ * them. That suits reading a stored row; here the marks replace the stored
+ * ones, so a request that would lose any is refused instead.
+ */
+function readAnnotations(value: unknown): BoardAnnotations | null {
+  if (!isPlainObject(value)) return null;
+  const { arrows, circles } = value;
+  if (!Array.isArray(arrows) || !Array.isArray(circles)) return null;
+  const parsed = parseBoardAnnotations({ arrows, circles });
+  return parsed.arrows.length === arrows.length && parsed.circles.length === circles.length
+    ? parsed
+    : null;
+}
 
 /**
  * The body of a create or an edit, or the refusal for what the app's form
@@ -124,6 +145,13 @@ export function readChunkWriteRequest(
     }
   }
 
+  let annotations: BoardAnnotations | undefined;
+  if (input.annotations !== undefined) {
+    const read = readAnnotations(input.annotations);
+    if (read === null) return { error: 'invalidInput', status: 400 };
+    annotations = read;
+  }
+
   let feedbackTopics: ChunkFeedbackTopic[] | undefined;
   if (input.feedbackTopics !== undefined) {
     const parsed = parseFeedbackTopics(input.feedbackTopics);
@@ -140,6 +168,7 @@ export function readChunkWriteRequest(
     slug,
     description,
     representativeFen: input.representativeFen,
+    annotations,
     feedbackTopics,
     status: input.status ?? 'draft',
   };
@@ -160,6 +189,7 @@ export async function createMobileChunk(
     slug: write.slug,
     description: write.description,
     representativeFen: write.representativeFen,
+    annotations: write.annotations,
     status: write.status,
     feedbackTopics: write.feedbackTopics ?? [],
     userId,
@@ -190,6 +220,7 @@ export async function updateMobileChunk(
     slug: write.slug,
     description: write.description,
     representativeFen: write.representativeFen,
+    annotations: write.annotations,
     feedbackTopics: write.feedbackTopics,
     userId,
   });

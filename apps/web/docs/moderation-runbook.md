@@ -601,9 +601,9 @@ is filtered, and reports alone do not count as filtering.
   Server Actions call (`src/lib/db/user-chunk-mutations.ts`,
   `src/lib/chunk-edit-requests/mutations.ts`), so the terms acceptance, the
   rate limits, the text check and the rules (a published chunk is locked, a
-  blocked member cannot propose) are the web's. The app cannot draw arrows
-  and circles: an edit from it leaves the ones drawn on the web as they
-  are. Notifications about chunks are a group of their own (`chunk` in
+  blocked member cannot propose) are the web's. An edit that does not
+  touch the arrows and circles leaves the stored ones as they are.
+  Notifications about chunks are a group of their own (`chunk` in
   `?kinds=`), so a version of the app from before these screens is not sent
   them.
 - **Who writes articles in the app:** the members the web lets write them

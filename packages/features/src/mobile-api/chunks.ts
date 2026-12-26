@@ -12,8 +12,7 @@
  * The rules are in the module TSDoc of the server's
  * `apps/web/src/lib/mobile-api/chunks.ts`.
  */
-import type { Square } from "@blindfold-chess/types";
-
+import type { BoardAnnotations } from "../board-annotations/types";
 import type { MobileLeaderboardPlayer, MobileSharedGameSummary } from "./index";
 
 /** The most a chunk's title may hold, in characters once trimmed. */
@@ -50,24 +49,12 @@ export const MOBILE_CHUNK_FEEDBACK_TOPICS = ["title", "description"] as const;
 export type MobileChunkFeedbackTopic =
   (typeof MOBILE_CHUNK_FEEDBACK_TOPICS)[number];
 
-/** The four colours a mark on the board may have. */
-export const MOBILE_ANNOTATION_COLORS = [
-  "green",
-  "red",
-  "yellow",
-  "blue",
-] as const;
-export type MobileAnnotationColor = (typeof MOBILE_ANNOTATION_COLORS)[number];
-
 /**
  * The arrows and circles drawn over a chunk's board. The server sends only
  * marks it validated (squares on the board, a colour of the four), so the
  * app draws them as given. They hold no text.
  */
-export type MobileBoardAnnotations = {
-  arrows: { from: Square; to: Square; color: MobileAnnotationColor }[];
-  circles: { square: Square; color: MobileAnnotationColor }[];
-};
+export type MobileBoardAnnotations = BoardAnnotations;
 
 /** One chunk as a list shows it. */
 export type MobileChunkSummary = {
@@ -133,9 +120,6 @@ export type MobileChunkDetail = MobileChunkSummary & {
 
 /**
  * `POST /chunks` (create) and `PATCH /chunks/<slug>` (edit a draft).
- *
- * The board's arrows and circles are not in it: the app cannot draw them
- * yet, and leaving them out keeps the ones drawn on the web.
  */
 export type MobileChunkWriteRequest = {
   title: string;
@@ -143,6 +127,11 @@ export type MobileChunkWriteRequest = {
   slug?: string;
   description?: string | null;
   representativeFen: string;
+  /**
+   * Every arrow and circle on the board, replacing the ones stored. Left
+   * out, an edit keeps those and a new chunk has none.
+   */
+  annotations?: MobileBoardAnnotations;
   /** Left out, an edit keeps the topics it has. */
   feedbackTopics?: MobileChunkFeedbackTopic[];
   /** Create only: `published` skips the draft stage. Defaults to `draft`. */

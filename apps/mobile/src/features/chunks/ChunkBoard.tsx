@@ -8,11 +8,9 @@ export const CHUNK_BOARD_MAX_SIZE = 360;
 
 /**
  * A chunk's representative position from White's side, with the arrows and
- * circles its author drew over it on the web. The position may hold no
- * kings: it illustrates a pattern, it is not a game.
- *
- * The marks are only drawn here. The app has no tool to draw them yet, and
- * an edit made in the app leaves them as they are (`updateChunk`).
+ * circles its author drew over it. The position may hold no kings: it
+ * illustrates a pattern, it is not a game. The board they are drawn on is
+ * the form's `ChunkBoardEditor`.
  */
 export function ChunkBoard({
   fen,
