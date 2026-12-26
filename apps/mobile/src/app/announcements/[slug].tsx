@@ -12,10 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
-import {
-  fetchAnnouncement,
-  formatAnnouncementDate,
-} from "../../features/announcements/announcements-api";
+import { fetchAnnouncement } from "../../features/announcements/announcements-api";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LikeToggle } from "../../features/likes/LikeButton";
 import { markNotificationsRead } from "../../features/notifications/notifications-api";
@@ -25,6 +22,7 @@ import {
 } from "../../features/topic-comments/TopicCommentOverlays";
 import { TopicComments } from "../../features/topic-comments/TopicComments";
 import { announcementCommentTopic } from "../../features/topic-comments/topic-comments-api";
+import { formatLocalDate } from "../../lib/format-local-date";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 
 /**
@@ -100,7 +98,7 @@ export default function AnnouncementScreen() {
             {loaded.title}
           </Text>
           <Text style={[styles.date, { color: colors.mutedForeground }]}>
-            {formatAnnouncementDate(loaded.publishedAt, i18n.language)}
+            {formatLocalDate(loaded.publishedAt, i18n.language)}
           </Text>
           <MarkdownView source={loaded.content} />
           <View style={styles.like}>

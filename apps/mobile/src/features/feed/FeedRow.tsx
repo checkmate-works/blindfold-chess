@@ -9,6 +9,7 @@ import { BoardThumb, ListRow } from "../../components";
 import { COMMENT_SIZES } from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -17,7 +18,6 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { MemberArticleRow } from "../articles/ArticleRow";
 import { ChunkRow } from "../chunks/ChunkRow";
 import { boardTitle } from "../leaderboard/leaderboard-route";
@@ -281,7 +281,7 @@ export function FeedRow({ item, controller, onLike }: Props) {
     );
   }
 
-  const sentence = `${actionText(t, item)} · ${formatAnnouncementDate(
+  const sentence = `${actionText(t, item)} · ${formatLocalDate(
     item.createdAt,
     i18n.language,
   )}`;

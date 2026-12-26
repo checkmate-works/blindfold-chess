@@ -278,12 +278,3 @@ export async function fetchMemberArticlesPage(
     hasMore: body.hasMore,
   };
 }
-
-/** An article's publication date in the app's language ("Nov 28, 2026"). */
-export function formatArticleDate(iso: string, language: string): string {
-  return new Date(iso).toLocaleDateString(language, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}

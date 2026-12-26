@@ -12,7 +12,6 @@ import { ScreenMessage } from "../../components/ScreenMessage";
 import { ArticleBody } from "../../features/articles/ArticleBody";
 import { ArticleSignUpOffer } from "../../features/articles/ArticleSignUpOffer";
 import {
-  formatArticleDate,
   type Article,
   type MemberArticle,
 } from "../../features/articles/articles-api";
@@ -29,6 +28,7 @@ import {
   type ModeratedPlayer,
 } from "../../features/moderation";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -176,7 +176,7 @@ function EditorialArticle({
         {article.title}
       </Text>
       <Text style={[styles.date, { color: colors.mutedForeground }]}>
-        {formatArticleDate(article.publishedAt, language)}
+        {formatLocalDate(article.publishedAt, language)}
       </Text>
       {article.locale !== language ? (
         <Text
@@ -205,7 +205,7 @@ function MemberArticleBody({
   const { colors } = useTheme();
   const author = article.author;
   const authorName = author ? memberName(author) : "";
-  const date = formatArticleDate(article.publishedAt, i18n.language);
+  const date = formatLocalDate(article.publishedAt, i18n.language);
 
   return (
     <ScrollView contentContainerStyle={styles.content} testID="article-body">

@@ -7,6 +7,7 @@ import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
 import { useAuth } from "../../auth/use-auth";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -15,7 +16,6 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { LikePill } from "../likes/LikePill";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
@@ -92,7 +92,7 @@ export function TopicPostCard({
       : null;
   const inReview = post.self && !post.checked;
   const meta = [
-    formatAnnouncementDate(post.createdAt, i18n.language),
+    formatLocalDate(post.createdAt, i18n.language),
     post.edited ? t("topicComments.edited") : null,
     inReview ? t("topicComments.inReview") : null,
   ]

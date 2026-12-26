@@ -136,7 +136,9 @@ vi.mock("./MemberNotificationRow", () => ({
 }));
 vi.mock("../announcements/announcements-api", () => ({
   fetchAnnouncementPage: vi.fn(),
-  formatAnnouncementDate: () => "Dec 1",
+}));
+vi.mock("../../lib/format-local-date", () => ({
+  formatLocalDate: () => "Dec 1",
 }));
 vi.mock("./notifications-api", () => ({
   fetchNotificationPage: vi.fn(),

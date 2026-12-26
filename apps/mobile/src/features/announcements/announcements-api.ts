@@ -97,12 +97,3 @@ export async function fetchAnnouncement(
     { anonymous: true },
   );
 }
-
-/** The announcement's publication date in the app's language ("Nov 28, 2026"). */
-export function formatAnnouncementDate(iso: string, language: string): string {
-  return new Date(iso).toLocaleDateString(language, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}

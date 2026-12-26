@@ -13,11 +13,11 @@ import {
 } from "../../components/CommentSkeleton";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
-import { formatAnnouncementDate } from "../announcements/announcements-api";
 import { LikePill } from "../likes/LikePill";
 import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import { memberName } from "../../lib/member-name";
+import { formatLocalDate } from "../../lib/format-local-date";
 import {
   borderRadius,
   fontSize,
@@ -255,7 +255,7 @@ function CommentRow({
   const author = comment.author;
   const name = author ? memberName(author) : selfName;
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
-  const date = formatAnnouncementDate(comment.createdAt, i18n.language);
+  const date = formatLocalDate(comment.createdAt, i18n.language);
   const inReview = comment.self && !comment.checked;
   const meta = [
     date,

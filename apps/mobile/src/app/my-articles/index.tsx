@@ -10,13 +10,13 @@ import {
   Screen,
   SkeletonListSection,
 } from "../../components";
-import { formatArticleDate } from "../../features/articles/articles-api";
 import {
   type OwnArticleSummary,
   type OwnArticles,
   fetchOwnArticles,
 } from "../../features/articles/own-articles-api";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
+import { formatLocalDate } from "../../lib/format-local-date";
 import { fontSize, spacing, useTheme } from "../../theme";
 
 /** Placeholder rows while the list loads. */
@@ -112,7 +112,7 @@ function OwnArticleRow({ article }: { article: OwnArticleSummary }) {
     <ListRow
       testID={`my-article-${article.id}`}
       title={article.title}
-      subtitle={formatArticleDate(article.updatedAt, i18n.language)}
+      subtitle={formatLocalDate(article.updatedAt, i18n.language)}
       // articles.write.status.{draft,published,inReview,removed}
       value={t(`articles.write.status.${status}`)}
       onPress={() =>
