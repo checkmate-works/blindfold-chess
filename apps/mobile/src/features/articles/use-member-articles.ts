@@ -45,7 +45,8 @@ export function useMemberArticles(
   });
   const [loadingMore, setLoadingMore] = useState(false);
   // Only the newest read may write: an answer for an earlier focus or
-  // another member is dropped.
+  // another member is dropped, and so is a "Load more" sent under a list that
+  // a refresh has replaced since.
   const generation = useRef(0);
 
   useFocusEffect(
@@ -54,6 +55,12 @@ export function useMemberArticles(
       const current = ++generation.current;
       void fetchMemberArticlesPage(username, 1).then((result) => {
         if (generation.current !== current) return;
+        // This answer replaces the list, so a "Load more" still on its way is
+        // dropped when it comes. It cannot clear `loadingMore` itself then,
+        // as a newer one may be under way: it is cleared here, or the row
+        // would stay disabled for as long as the screen is mounted.
+        generation.current += 1;
+        setLoadingMore(false);
         setState(
           typeof result === "string"
             ? { status: result }
