@@ -12,21 +12,25 @@ import { IS_LOCAL_DEV } from '@/config';
  * `GoogleScripts` to decide whether Google Analytics may load at all. Nothing
  * on the server needs to know who decided what, because there is no
  * server-side consent record to keep: the site runs GA4 only, and for GA4
- * alone "do not load the script until the visitor says yes" is the entire
+ * alone "do not load the script against the visitor's choice" is the entire
  * obligation. The server only counts how many answers of each kind a day
  * brings, with nothing about who gave them (`consent_answer_counts`).
  *
  * Flow:
- *   1. No cookie = no answer yet. The banner shows; GA does not load.
+ *   1. No cookie = no answer yet. The banner shows. Whether Google Analytics
+ *      loads meanwhile depends on the visitor's regime
+ *      (`./consent-regime.ts`): not where a yes is required first, yes where
+ *      a notice is enough.
  *   2. The banner's buttons write `granted` / `denied` and set the attribute
- *      in the same click, so GA mounts without a reload.
+ *      in the same click.
  *   3. On every later load the bootstrap script in `<head>` reads the cookie
  *      and sets the attribute before first paint, which both hides the banner
- *      (via the inline CSS rule in the layout) and lets GA mount.
+ *      (via the inline CSS rule in the layout) and settles the analytics gate.
  *
  * `denied` and "no answer" are deliberately different states: the first hides
- * the banner, the second shows it. Erasing the cookie is therefore how the
- * footer's "Cookie settings" link brings the banner back.
+ * the banner, the second shows it. The footer's "Cookie settings" link shows
+ * the banner again without touching the cookie, and the next press of a
+ * button overwrites it.
  */
 export const CONSENT_COOKIE_NAME = 'bfc_consent';
 
@@ -141,13 +145,4 @@ export function consentCookieAssignment(decision: ConsentDecision): string {
     `; path=${path}; max-age=${maxAge}; SameSite=${sameSite === 'lax' ? 'Lax' : sameSite}` +
     (secure ? '; Secure' : '')
   );
-}
-
-/**
- * The assignment that erases the cookie, returning the visitor to "no answer
- * yet" so the banner shows again. `path` must match the one the cookie was
- * written with or the browser expires a different cookie and keeps this one.
- */
-export function consentCookieErasure(): string {
-  return `${CONSENT_COOKIE_NAME}=; path=${consentCookieOptions().path}; max-age=0`;
 }

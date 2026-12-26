@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { currentConsentDecision } from './consent-client';
+import { currentConsentDecision, isAnalyticsAllowed } from './consent-client';
 import type { ConsentDecision } from './consent-cookie';
 import { CONSENT_CHANGED_EVENT } from './consent-events';
 
@@ -25,4 +25,25 @@ export function useConsentDecision(): ConsentDecision | null {
   }, []);
 
   return decision;
+}
+
+/**
+ * Subscribe to whether Google Analytics may run: the visitor agreed, or is
+ * in a notice-only region and has not refused.
+ *
+ * `false` during SSR and the first client render, for the same reason
+ * {@link useConsentDecision} starts at `null`: the regime and the answer are
+ * both on `<html>`, which only the browser has.
+ */
+export function useAnalyticsAllowed(): boolean {
+  const [allowed, setAllowed] = useState(false);
+
+  useEffect(() => {
+    const read = () => setAllowed(isAnalyticsAllowed());
+    read();
+    window.addEventListener(CONSENT_CHANGED_EVENT, read);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, read);
+  }, []);
+
+  return allowed;
 }

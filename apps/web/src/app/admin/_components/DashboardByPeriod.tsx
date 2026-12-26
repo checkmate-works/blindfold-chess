@@ -234,6 +234,20 @@ export async function DashboardByPeriod({
             (row) => ({ ...row, lowerIsBetter: row.key === 'denied' })
           ),
         },
+        {
+          key: 'consent-views',
+          title: t('dashboardKpi.consentViews'),
+          rows: toRows(breakdowns.consentViews, names.consentRegime, () => undefined),
+        },
+        {
+          key: 'consent-notice-decision',
+          title: t('dashboardKpi.consentNoticeByDecision'),
+          rows: toRows(
+            breakdowns.consentNoticeDecision,
+            names.consentNoticeDecision,
+            () => undefined
+          ).map((row) => ({ ...row, lowerIsBetter: row.key === 'denied' })),
+        },
       ],
     },
     newSupporters: {
