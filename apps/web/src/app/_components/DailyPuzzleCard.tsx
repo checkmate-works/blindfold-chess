@@ -1,10 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
-import { Link } from '@/i18n/routing';
-
 import { getDailyPuzzle } from '@/lib/positions/queries';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { SectionTitle } from '@/app/[locale]/_components/SectionTitle';
 
 import { Button } from './Button';
@@ -67,11 +66,11 @@ export async function DailyPuzzleCard({ locale, variant = 'full' }: Props) {
               </div>
               <div className="flex-1 min-w-0 p-4 flex flex-col justify-center gap-3">
                 <h4 className="text-base font-bold text-foreground line-clamp-2">{puzzle.title}</h4>
-                <Link href={href} locale={locale} className="self-end">
+                <HoverPrefetchIntlLink href={href} locale={locale} className="self-end">
                   <Button variant="primary" size="sm" className="rounded-full">
                     {action}
                   </Button>
-                </Link>
+                </HoverPrefetchIntlLink>
               </div>
             </div>
           </div>
@@ -99,11 +98,11 @@ export async function DailyPuzzleCard({ locale, variant = 'full' }: Props) {
             )}
           </div>
           <div className="flex justify-end">
-            <Link href={href} locale={locale}>
+            <HoverPrefetchIntlLink href={href} locale={locale}>
               <Button variant="primary" size="sm" className="rounded-full px-6">
                 {action}
               </Button>
-            </Link>
+            </HoverPrefetchIntlLink>
           </div>
         </div>
       </div>
