@@ -3,7 +3,6 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { getStartingFen } from '@blindfold-chess/features/chess-core';
 
@@ -22,6 +21,7 @@ import { LinkedText } from '@/app/[locale]/_components';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { TopicSquareBoard } from './TopicSquareBoard';
@@ -99,7 +99,7 @@ export const TopicPostCard = memo(function TopicPostCard({
       }
       author={<CardAuthorAvatar author={post.author} displayName={displayName} locale={locale} />}
       permalink={
-        <Link
+        <HoverPrefetchIntlLink
           href={href}
           locale={locale}
           className={CARD_PERMALINK_CLASSES}
@@ -108,7 +108,7 @@ export const TopicPostCard = memo(function TopicPostCard({
           <time dateTime={post.createdAt.toISOString()}>
             {formatRelativeTime(new Date(post.createdAt), locale, justNowLabel)}
           </time>
-        </Link>
+        </HoverPrefetchIntlLink>
       }
       footer={
         <PostFooter
@@ -132,25 +132,25 @@ export const TopicPostCard = memo(function TopicPostCard({
           // text is the relative timestamp on the permalink, which is
           // a weak signal for the destination.
           post.openingName && (
-            <Link
+            <HoverPrefetchIntlLink
               href={href}
               locale={locale}
               className="inline-flex items-center self-start px-1.5 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground hover:bg-muted/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {post.openingName}
-            </Link>
+            </HoverPrefetchIntlLink>
           )
         : // Square posts use the algebraic-notation key (e.g. "e4") as
           // the badge. Same Link treatment applies — the square name
           // is meaningful anchor text for crawlers.
           post.topicKey && (
-            <Link
+            <HoverPrefetchIntlLink
               href={href}
               locale={locale}
               className="inline-flex items-center self-start px-1.5 py-0.5 rounded text-xs font-mono font-semibold bg-muted text-muted-foreground hover:bg-muted/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {post.topicKey}
-            </Link>
+            </HoverPrefetchIntlLink>
           )}
       {isOpening && post.rating && (
         <div className="mb-1">
@@ -164,13 +164,13 @@ export const TopicPostCard = memo(function TopicPostCard({
         <LinkedText text={contentPreview} locale={locale} />
       </p>
       {isTruncated && (
-        <Link
+        <HoverPrefetchIntlLink
           href={href}
           locale={locale}
           className={`${CARD_PERMALINK_CLASSES} text-sm text-link-primary`}
         >
           {showMoreLabel}
-        </Link>
+        </HoverPrefetchIntlLink>
       )}
       {attachment && <div className="mt-3">{attachment}</div>}
     </ActivityCard>

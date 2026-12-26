@@ -1,40 +1,22 @@
+import { Children, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection } from "../../components";
-import { CommentSkeleton } from "../../components/CommentSkeleton";
-import { spacing } from "../../theme";
+import { ListRow } from "../../components";
+import { useTheme } from "../../theme";
 import { useLikePress } from "../likes/use-like-press";
 import { LoadMoreRow } from "../topics/LoadMoreRow";
-import { likeTopicPost } from "../topics/topics-api";
-import type { TopicPostsController } from "../topics/TopicPostsList";
+import { likeOf, sendLikeOf, type LikedFeedItem } from "./feed-item-like";
 import { FeedRow } from "./FeedRow";
-import { likeFeedItem, type FeedItem, type LikableFeedItem } from "./feed-api";
+import { FeedRowSkeleton } from "./FeedRowSkeleton";
 import type { UseFeed } from "./use-feed";
 
 /** Placeholder items while the timeline first loads. */
-const SKELETON_ITEMS = 3;
-
-/**
- * The items left once what the viewer blocked or reported on this screen is
- * taken off: every item of a blocked member, whatever its kind, and a
- * reported post.
- */
-export function visibleFeedItems(
-  items: readonly FeedItem[],
-  hidden: Pick<TopicPostsController, "blockedUserIds" | "reportedIds">,
-): FeedItem[] {
-  return items.filter((item) => {
-    if (item.actor && hidden.blockedUserIds.has(item.actor.userId)) {
-      return false;
-    }
-    return item.kind !== "topicPost" || !hidden.reportedIds.has(item.post.id);
-  });
-}
+const SKELETON_ITEMS = 5;
 
 /**
  * Home Timeline (タイムライン): what members posted, shared and achieved,
- * newest first, as home's last section.
+ * newest first, which is the whole of a member's home.
  *
  * @description
  * For members only: a player who is signed out, has no username yet or is
@@ -42,6 +24,10 @@ export function visibleFeedItems(
  * members is closed to them. Home then draws the announcements in its place
  * and no offer to sign up over it, because the card above
  * (`RecordCtaCard`) already makes that offer.
+ *
+ * The items run from edge to edge with a line between them, in no panel and
+ * under no title: the tab's header names the screen, and there is nothing
+ * else on it to tell the timeline from.
  *
  * Until the first answer it holds its room with rows of an item's shape.
  * A failure with nothing to show is one row that tries again when pressed.
@@ -54,31 +40,19 @@ export function visibleFeedItems(
  * none that may be shown and still be followed by another, so "nothing here
  * yet" is said only when there is no more to read.
  *
- * What the viewer blocks or reports goes at once rather than at the next
- * reading. The sheets for that are `TopicPostOverlays`, which the screen
- * draws outside its scroll view, fed by the same `controller`.
+ * Nothing is blocked or reported here but on the pages the items open, and
+ * the timeline is read again when home comes back into focus, without what
+ * the viewer has hidden meanwhile.
  */
-export function FeedSection({
-  feed,
-  controller,
-}: {
-  feed: UseFeed;
-  controller: TopicPostsController;
-}) {
+export function FeedSection({ feed }: { feed: UseFeed }) {
   const { t } = useTranslation();
   const { state } = feed;
   const pressLike = useLikePress();
-  const like = (
-    item: Extract<FeedItem, { kind: "topicPost" }> | LikableFeedItem,
-  ) => {
-    // A post's like is the post's own, wherever the post is drawn.
-    const { liked, likeCount } = item.kind === "topicPost" ? item.post : item;
+  const like = (item: LikedFeedItem) => {
+    const { liked, likeCount } = likeOf(item);
     pressLike(
       { id: item.id, liked, likeCount },
-      (want) =>
-        item.kind === "topicPost"
-          ? likeTopicPost(item.post, want)
-          : likeFeedItem(item.id, want),
+      (want) => sendLikeOf(item, want),
       (nowLiked, count) => feed.setLike(item.id, nowLiked, count),
     );
   };
@@ -86,18 +60,16 @@ export function FeedSection({
   if (state.status === "signUp") return null;
   if (state.status === "loading") {
     return (
-      <ListSection title={t("feed.title")}>
+      <Timeline>
         {Array.from({ length: SKELETON_ITEMS }, (_, i) => (
-          <View key={i} style={styles.skeleton} testID="feed-skeleton">
-            <CommentSkeleton index={i} />
-          </View>
+          <FeedRowSkeleton key={i} index={i} />
         ))}
-      </ListSection>
+      </Timeline>
     );
   }
   if (state.status === "failed") {
     return (
-      <ListSection title={t("feed.title")}>
+      <Timeline>
         <ListRow
           title={t("feed.loadFailed")}
           subtitle={t("sharedGames.list.tapToRetry")}
@@ -105,23 +77,16 @@ export function FeedSection({
           onPress={() => void feed.reload()}
           testID="feed-failed"
         />
-      </ListSection>
+      </Timeline>
     );
   }
-  const items = visibleFeedItems(state.items, controller);
+  const { items } = state;
   return (
-    <ListSection title={t("feed.title")}>
+    <Timeline>
       {items.length === 0 && !state.hasMore ? (
         <ListRow title={t("feed.empty")} testID="feed-empty" />
       ) : (
-        items.map((item) => (
-          <FeedRow
-            key={item.id}
-            item={item}
-            controller={controller}
-            onLike={like}
-          />
-        ))
+        items.map((item) => <FeedRow key={item.id} item={item} onLike={like} />)
       )}
       {state.hasMore ? (
         <LoadMoreRow
@@ -131,15 +96,24 @@ export function FeedSection({
           testID="feed-more"
         />
       ) : null}
-    </ListSection>
+    </Timeline>
+  );
+}
+
+/** The items, a line under each, as wide as the screen's column. */
+function Timeline({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return Children.map(children, (child) =>
+    child === null ? null : (
+      <View style={[styles.item, { borderBottomColor: colors.rowSeparator }]}>
+        {child}
+      </View>
+    ),
   );
 }
 
 const styles = StyleSheet.create({
-  // A row's own padding, so the items arrive in the placeholders' place.
-  skeleton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.xs,
+  item: {
+    borderBottomWidth: 1,
   },
 });

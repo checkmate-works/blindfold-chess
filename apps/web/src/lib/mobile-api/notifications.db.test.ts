@@ -75,6 +75,10 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE topic_posts (LIKE public.topic_posts INCLUDING ALL)`;
     await client`CREATE TABLE chunks (LIKE public.chunks INCLUDING ALL)`;
     await client`CREATE TABLE chunk_edit_requests (LIKE public.chunk_edit_requests INCLUDING ALL)`;
+    // The list reads the title of the problem a comment is under.
+    await client`CREATE TABLE positions (LIKE public.positions INCLUDING ALL)`;
+    await client`CREATE TABLE featured_puzzles (LIKE public.featured_puzzles INCLUDING ALL)`;
+    await client`CREATE TABLE featured_memory_positions (LIKE public.featured_memory_positions INCLUDING ALL)`;
     for (const table of [
       'games',
       'game_comments',
@@ -91,7 +95,7 @@ describe('mobile notifications in PostgreSQL', () => {
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, topic_posts, chunks, chunk_edit_requests`;
+    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, topic_posts, chunks, chunk_edit_requests, positions, featured_puzzles, featured_memory_positions`;
     state.blockedIds = [];
   });
   afterAll(async () => {
@@ -646,6 +650,183 @@ describe('mobile notifications in PostgreSQL', () => {
         const page = await listMobileNotifications(userId, 'en', 1, CHUNKS);
         expect(page.items.map((item) => item.kind)).toEqual(['chunkLike']);
         expect(await getMobileUnreadNotificationCount(userId, CHUNKS)).toBe(1);
+      });
+    });
+
+    describe('on problems and the comments under them', () => {
+      const PROBLEMS = ['announcement', 'member', 'problem'] as const;
+
+      async function problem(
+        authorId: string,
+        type: 'puzzle' | 'memory',
+        extra: { featured?: boolean; deleted?: boolean } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO positions (id, user_id, title, fen, type, deleted_at)
+          VALUES (${id}, ${authorId}, ${`The ${type}`}, '8/8/8/8/8/8/8/K1k5 w - - 0 1', ${type},
+                  ${extra.deleted ? '2026-12-01T00:00:00Z' : null})`;
+        if (extra.featured) {
+          const table = type === 'puzzle' ? 'featured_puzzles' : 'featured_memory_positions';
+          await client`INSERT INTO ${client(table)} (position_id) VALUES (${id})`;
+        }
+        return id;
+      }
+
+      type Thread = { topicType: 'position_puzzle' | 'position_memory'; topicKey: string };
+      const puzzleThread = (topicKey: string): Thread => ({
+        topicType: 'position_puzzle',
+        topicKey,
+      });
+
+      async function comment(
+        thread: Thread,
+        authorId: string,
+        extra: { root?: string; passed?: boolean; deleted?: boolean } = {}
+      ): Promise<string> {
+        const id = randomUUID();
+        await client`
+          INSERT INTO topic_posts (id, user_id, topic_type, topic_key, parent_id, root_post_id,
+                                   content, deleted_at, content_check_verdict, content_check_hash)
+          VALUES (${id}, ${authorId}, ${thread.topicType}, ${thread.topicKey},
+                  ${extra.root ?? null}, ${extra.root ?? null}, 'Text',
+                  ${extra.deleted ? '2026-12-01T00:00:00Z' : null},
+                  ${extra.passed === false ? null : 'passed'},
+                  encode(sha256(convert_to('Text', 'UTF8')), 'hex'))`;
+        return id;
+      }
+
+      async function about(
+        actorId: string,
+        type: string,
+        targetId: string,
+        metadata: Record<string, unknown>,
+        targetType = 'topic_post'
+      ): Promise<void> {
+        await client`
+          INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata)
+          VALUES (${userId}, ${actorId}, ${type}, ${targetType}, ${targetId},
+                  ${JSON.stringify(metadata)}::jsonb)`;
+      }
+
+      const list = async () => (await listMobileNotifications(userId, 'en', 1, PROBLEMS)).items;
+
+      it("lists a comment on the player's problem, a reply and a like, and only to an app that asks", async () => {
+        const bob = await member('bob');
+        // The player's own problem needs no featuring, and their own comment
+        // no check.
+        const own = await problem(userId, 'memory');
+        const ownThread: Thread = { topicType: 'position_memory', topicKey: own };
+        const bobs = await problem(bob, 'puzzle', { featured: true });
+        const mine = await comment(puzzleThread(bobs), userId, { passed: false });
+        const reply = await comment(puzzleThread(bobs), bob, { root: mine });
+        await about(bob, 'new_comment_on_topic', await comment(ownThread, bob), { ...ownThread });
+        await about(bob, 'reply', mine, { ...puzzleThread(bobs), replyId: reply });
+        await about(bob, 'like', mine, { ...puzzleThread(bobs) });
+
+        const items = await list();
+        expect(items).toHaveLength(3);
+        expect(items).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'problemComment',
+              problemType: 'memoryPosition',
+              problemId: own,
+              title: 'The memory',
+            }),
+            expect.objectContaining({
+              kind: 'problemCommentReply',
+              problemType: 'puzzle',
+              problemId: bobs,
+              title: 'The puzzle',
+            }),
+            expect.objectContaining({ kind: 'problemCommentLike', problemId: bobs }),
+          ])
+        );
+        expect(await getMobileUnreadNotificationCount(userId, PROBLEMS)).toBe(3);
+
+        const older = ['announcement', 'member', 'game', 'topic', 'chunk'] as const;
+        expect((await listMobileNotifications(userId, 'en', 1, older)).items).toEqual([]);
+        expect(await getMobileUnreadNotificationCount(userId, older)).toBe(0);
+      });
+
+      it("lists a like on the player's problem of either kind while the problem is live", async () => {
+        const bob = await member('bob');
+        const carol = await member('carol');
+        const puzzle = await problem(userId, 'puzzle');
+        const memory = await problem(userId, 'memory');
+        const gone = await problem(userId, 'puzzle', { deleted: true });
+        await about(
+          bob,
+          'like',
+          puzzle,
+          { positionId: puzzle, positionType: 'puzzle' },
+          'position'
+        );
+        // The kind is the problem's own, whether or not the row names it.
+        await about(bob, 'like', memory, { positionId: memory }, 'position');
+        await about(bob, 'like', gone, { positionId: gone, positionType: 'puzzle' }, 'position');
+        await about(bob, 'like', randomUUID(), {}, 'position');
+        await about(bob, 'new_position', puzzle, { positionId: puzzle }, 'position');
+        await about(carol, 'like', puzzle, { positionId: puzzle }, 'position');
+        state.blockedIds = [carol];
+
+        const items = await list();
+        expect(items).toHaveLength(2);
+        expect(items).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'problemLike',
+              problemType: 'puzzle',
+              problemId: puzzle,
+              title: 'The puzzle',
+            }),
+            expect.objectContaining({
+              kind: 'problemLike',
+              problemType: 'memoryPosition',
+              problemId: memory,
+              title: 'The memory',
+            }),
+          ])
+        );
+        expect(await getMobileUnreadNotificationCount(userId, PROBLEMS)).toBe(2);
+        expect(await getMobileUnreadNotificationCount(userId, ['member', 'game', 'topic'])).toBe(0);
+      });
+
+      it('waits for the text check of the comment or the reply', async () => {
+        const bob = await member('bob');
+        const own = puzzleThread(await problem(userId, 'puzzle'));
+        const mine = await comment(own, userId);
+        const unchecked = await comment(own, bob, { passed: false });
+        const uncheckedReply = await comment(own, bob, { root: mine, passed: false });
+        await about(bob, 'new_comment_on_topic', unchecked, own);
+        await about(bob, 'reply', mine, { ...own, replyId: uncheckedReply });
+        expect(await list()).toEqual([]);
+
+        await client`UPDATE topic_posts SET content_check_verdict = 'passed'`;
+        expect((await list()).map((item) => item.kind).sort()).toEqual([
+          'problemComment',
+          'problemCommentReply',
+        ]);
+      });
+
+      it('leaves out a problem the app does not offer the player, a comment that is gone and a blocked member', async () => {
+        const bob = await member('bob');
+        const carol = await member('carol');
+        const notFeatured = puzzleThread(await problem(bob, 'puzzle'));
+        const gone = puzzleThread(await problem(userId, 'puzzle', { deleted: true }));
+        const own = puzzleThread(await problem(userId, 'puzzle'));
+        const mine = await comment(own, userId);
+        await about(bob, 'like', await comment(notFeatured, userId), notFeatured);
+        await about(bob, 'like', await comment(gone, userId), gone);
+        await about(bob, 'like', await comment(own, userId, { deleted: true }), own);
+        await about(bob, 'like', mine, { ...own, topicType: 'position_memory' });
+        await about(bob, 'like', mine, { ...own, topicKey: 'not-a-uuid' });
+        await about(carol, 'like', mine, own);
+        state.blockedIds = [carol];
+
+        expect(await list()).toEqual([]);
+        expect(await getMobileUnreadNotificationCount(userId, PROBLEMS)).toBe(0);
       });
     });
 

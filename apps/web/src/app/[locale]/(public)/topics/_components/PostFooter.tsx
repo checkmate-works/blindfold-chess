@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FaRegComment } from 'react-icons/fa';
 
@@ -15,6 +14,7 @@ import {
   engagementIconClass,
 } from '@/app/[locale]/_components/EngagementCounter';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 
 import type { ToggleLikeAction } from '../_lib/action-types';
 import { LikeButton } from './LikeButton';
@@ -80,14 +80,14 @@ export function PostFooter({
       />
 
       {postHref ? (
-        <Link
+        <HoverPrefetchIntlLink
           href={postHref}
           locale={locale}
           aria-label={tTopics('replyAriaLabel')}
           className="flex items-center text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
         >
           {replyIcon}
-        </Link>
+        </HoverPrefetchIntlLink>
       ) : (
         <div className="flex items-center text-muted-foreground">{replyIcon}</div>
       )}

@@ -73,8 +73,9 @@ const INITIAL_STATE: SheetState = {
  * avatar opens the profile, whose report names the same target, the member.
  * A row of a list of published games has none either: tapping it opens the
  * game's page, which shows the listed title and description and has the
- * "⋯". App Store Guideline 1.2 asks for a way to report and to block, not
- * for an entry on every line.
+ * "⋯". Nor has any item of the home timeline, a post included: the post's
+ * page, one tap away, has it. App Store Guideline 1.2 asks for a way to
+ * report and to block, not for an entry on every line.
  *
  * A comment and a game's page keep their own "⋯" because the report then
  * names that comment or game: the moderators receive its text as evidence,

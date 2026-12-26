@@ -37,7 +37,11 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
-vi.mock('@/lib/openings/master-queries', () => ({ getOpenings: async () => [] }));
+vi.mock('@/lib/openings/master-queries', () => ({
+  getOpenings: async () => [
+    { slug: 'sicilian', name: 'Sicilian Defense', fen: 'the opening position' },
+  ],
+}));
 vi.mock('@/lib/openings/detect-game-opening', () => ({ detectGameOpening: async () => null }));
 vi.mock('./post-attachments', () => ({ loadMobilePostAttachments: async () => new Map() }));
 vi.mock('@/lib/security/rate-limit', () => ({}));
@@ -320,6 +324,65 @@ describe('the mobile home timeline in PostgreSQL', () => {
     for (const item of items) expect(item).toMatchObject({ actor, self: false });
   });
 
+  it('sends the board of each content: the final position, the opening', async () => {
+    const square = await WRITTEN.topicPost(author);
+    const opening = await WRITTEN.topicPost(author);
+    await client`
+      UPDATE topic_posts SET topic_type = 'opening', topic_key = 'sicilian'
+      WHERE id = ${opening.entityId}`;
+    const game = await WRITTEN.sharedGame(author);
+    const broken = await WRITTEN.sharedGame(author);
+    await client`
+      UPDATE games SET moves = ${JSON.stringify(['e4', 'e4'])}::jsonb WHERE id = ${broken.entityId}`;
+
+    const { items } = await read();
+
+    expect(items.map((item) => item.id)).toEqual([
+      broken.itemId,
+      game.itemId,
+      opening.itemId,
+      square.itemId,
+    ]);
+    const [brokenItem, gameItem, openingItem, squareItem] = items;
+    expect(gameItem).toMatchObject({
+      game: { finalFen: expect.stringMatching(/^rnbqkbnr\/pppppppp\/8\/8\/4P3\//) },
+    });
+    expect(brokenItem).not.toHaveProperty('game.finalFen');
+    expect(openingItem).toMatchObject({ post: { openingFen: 'the opening position' } });
+    expect(squareItem).not.toHaveProperty('post.openingFen');
+  });
+
+  it('counts the checked, live comments of a chunk and of a problem, replies included', async () => {
+    const chunk = await WRITTEN.chunk(author);
+    const slug = `chunk-${chunk.entityId}`;
+    const puzzle = await problem(author);
+    const memory = await problem(author, { type: 'memory' });
+    const comment = async (topicType: string, topicKey: string, verdict: Verdict = 'passed') => {
+      const { entityId, itemId } = await WRITTEN.topicPost(author, verdict);
+      await client`DELETE FROM feed_items WHERE id = ${itemId}`;
+      await client`
+        UPDATE topic_posts SET topic_type = ${topicType}, topic_key = ${topicKey}
+        WHERE id = ${entityId}`;
+      return entityId;
+    };
+    const parent = await comment('chunk', slug);
+    const reply = await comment('chunk', slug);
+    await client`
+      UPDATE topic_posts SET parent_id = ${parent}, root_post_id = ${parent} WHERE id = ${reply}`;
+    await comment('chunk', slug, null);
+    const deleted = await comment('chunk', slug);
+    await client`UPDATE topic_posts SET deleted_at = now() WHERE id = ${deleted}`;
+    await comment('position_puzzle', puzzle.entityId);
+    // Another kind's topic of the same key is another thread.
+    await comment('position_puzzle', memory.entityId);
+
+    expect((await read()).items).toMatchObject([
+      { id: memory.itemId, problem: { commentCount: 0 } },
+      { id: puzzle.itemId, problem: { commentCount: 1 } },
+      { id: chunk.itemId, chunk: { commentCount: 2 } },
+    ]);
+  });
+
   it('is an empty last page when nothing was ever posted', async () => {
     expect(await read()).toEqual({ items: [], page: 1, hasMore: false });
   });
@@ -538,6 +601,22 @@ describe('the mobile home timeline in PostgreSQL', () => {
       ]);
     });
 
+    it("sets a problem's own like, and notifies its author as the web does", async () => {
+      const { entityId, itemId } = await problem(author);
+
+      expect(await setLike(itemId, true)).toEqual({ liked: true, likeCount: 1 });
+      expect(await setLike(itemId, true)).toEqual({ liked: true, likeCount: 1 });
+      expect((await read()).items).toMatchObject([{ problem: { liked: true, likeCount: 1 } }]);
+      expect(await client`SELECT target_type, target_id FROM likes`).toEqual([
+        { target_type: 'position', target_id: entityId },
+      ]);
+      expect(state.notified).toMatchObject([
+        { userId: author, targetId: entityId, metadata: { positionType: 'puzzle' } },
+      ]);
+
+      expect(await setLike(itemId, false)).toEqual({ liked: false, likeCount: 0 });
+    });
+
     it('writes nothing for an item deleted since it was read', async () => {
       const id = await joined(author);
       const item = await readLikeableFeedItem(viewer, id);
@@ -552,8 +631,9 @@ describe('the mobile home timeline in PostgreSQL', () => {
       const banned = await profile(randomUUID(), 'banned', { banned: true });
       const hidden = await joined(banned);
       const post = await WRITTEN.topicPost(author);
+      const unfeatured = await problem(author, { featured: false });
       const blocked = await joined(author);
-      const ids = [removed, hidden, post.itemId, randomUUID(), 'not-a-uuid'];
+      const ids = [removed, hidden, post.itemId, unfeatured.itemId, randomUUID(), 'not-a-uuid'];
 
       for (const id of ids) expect(await readLikeableFeedItem(viewer, id)).toBeNull();
       expect(await readLikeableFeedItem(viewer, blocked)).not.toBeNull();

@@ -152,12 +152,34 @@ export async function toggleLike(target: LikeTarget): Promise<LikeWriteResult> {
     }
     method = liked ? "DELETE" : "POST";
   }
+  return sendLike(target, method);
+}
+
+/** Writes the like of `target` and remembers what the server confirmed. */
+async function sendLike(
+  target: LikeTarget,
+  method: "POST" | "DELETE",
+): Promise<LikeWriteResult> {
   likeWrites += 1;
   const state = await writeLike(likePath(target), method);
+  const key = setLikeKey(target);
   if (typeof state !== "string" && key !== null) {
     sharedGameLikes.set(key, state.liked);
   }
   return state;
+}
+
+/**
+ * Likes (`liked` true) or unlikes a published game or a chunk from a row that
+ * was sent its like, so the row says which way the press goes and nothing is
+ * read first. The content's own page then starts from the same answer. Only
+ * these two: a problem's or an announcement's route toggles.
+ */
+export function setContentLike(
+  target: Extract<LikeTarget, { kind: "sharedGame" | "chunk" }>,
+  liked: boolean,
+): Promise<LikeWriteResult> {
+  return sendLike(target, liked ? "POST" : "DELETE");
 }
 
 /**

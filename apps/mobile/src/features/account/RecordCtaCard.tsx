@@ -11,7 +11,7 @@ import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 export type RecordCtaPlacement = "home" | "mypage";
 
 /**
- * The way into an account: on the home tab under the next-rank card, and on
+ * The way into an account: at the top of the home tab, and on
  * mypage in place of the records a player without an account does not have.
  *
  * Signing in is optional and the app has no standing sign-in button a guest

@@ -5,7 +5,7 @@ import type { MobileAccount } from "./account";
 
 /**
  * The last account `/me` answered, kept on the device so that the screens
- * drawn from it (home's next-rank card, mypage, the dojo) open with the
+ * drawn from it (mypage, the dojo) open with the
  * player's own rank and name on a cold start instead of a guest's view that
  * changes once the request answers.
  *

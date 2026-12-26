@@ -73,7 +73,8 @@ export function MemberNotificationRow({
   const name = memberName(actor);
   // notifications.member.{follow,joinLike,rankUpdateLike,commentLike,commentReply,
   //   gameComment,gameCommentReply,gameCommentLike,gameLike,
-  //   postComment,postReply,postLike,followedPost}, and for a chunk
+  //   postComment,postReply,postLike,followedPost,
+  //   problemComment,problemCommentReply,problemCommentLike,problemLike}, and for a chunk
   // chunks.notifications.{chunkComment,chunkCommentReply,chunkCommentLike,
   //   chunkLike,chunkEditRequest,chunkEditRequestAccepted}
   const message = isChunkNotification(notification)
@@ -86,9 +87,9 @@ export function MemberNotificationRow({
     notification.kind === "rankUpdateLike"
       ? boardTitle(t, notification.module, notification.leaderboardKey)
       : "title" in notification
-        ? // An announcement's title is the operators'; a chunk's is its
-          // author's, sent only for a chunk the viewer is shown, and drawn
-          // as plain text.
+        ? // An announcement's title is the operators'; a chunk's or a
+          // problem's is its author's, sent only for one the viewer is
+          // shown, and drawn as plain text.
           notification.title
         : null;
   const detail = about === null ? date : `${about} · ${date}`;

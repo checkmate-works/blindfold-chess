@@ -36,6 +36,9 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * A chunk's page is another, so the `chunk` group is drawn too: a comment, a
  * like or an edit request on the player's chunk, a reply to or a like of
  * their comment under one, and their own edit request accepted.
+ * A problem's page has its comments, so the `problem` group is drawn: a
+ * like or a comment on the player's problem, a reply to or a like on their
+ * comment under one. Each opens the problem.
  *
  * Every call names the groups it is about (`?kinds=`), among those this
  * version draws: the server
@@ -69,7 +72,7 @@ export type NotificationTab = "personal" | "announcements";
 /** The groups this version of the app draws, by the tab they belong to. */
 const TAB_GROUPS: Record<NotificationTab, readonly MobileNotificationGroup[]> =
   {
-    personal: ["member", "game", "topic", "chunk"],
+    personal: ["member", "game", "topic", "chunk", "problem"],
     announcements: ["announcement"],
   };
 
@@ -158,6 +161,23 @@ export function readNotification(v: unknown): AppNotification | undefined {
             slug: v.slug,
             title: v.title,
             ...comment,
+          }
+        : undefined;
+    case "problemComment":
+    case "problemCommentReply":
+    case "problemCommentLike":
+    case "problemLike":
+      return (v.problemType === "puzzle" ||
+        v.problemType === "memoryPosition") &&
+        typeof v.problemId === "string" &&
+        typeof v.title === "string"
+        ? {
+            ...base,
+            kind: v.kind,
+            actor,
+            problemType: v.problemType,
+            problemId: v.problemId,
+            title: v.title,
           }
         : undefined;
     case "gameLike":

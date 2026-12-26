@@ -57,10 +57,8 @@ function page(number: number, ids: string[], hasMore = false): FeedPage {
   return { items: ids.map(joined), page: number, hasMore };
 }
 
-const blocks = { blockedUserIds: new Set<string>(), onUnblocked: vi.fn() };
-
 function renderFeed(enabled = true) {
-  return renderHook(({ on }) => useFeed(on, blocks), {
+  return renderHook(({ on }) => useFeed(on), {
     initialProps: { on: enabled },
   });
 }
@@ -98,8 +96,6 @@ beforeEach(() => {
   resetFeedForTests();
   auth.current = signedInAs("viewer");
   language.current = "en";
-  blocks.blockedUserIds = new Set();
-  blocks.onUnblocked.mockReset();
 });
 
 describe("useFeed", () => {
@@ -263,26 +259,37 @@ describe("useFeed", () => {
     expect(idsOf(result)).toEqual(["new"]);
   });
 
-  it("changes the like of an arrival and of a topic post, by the item's id", async () => {
+  it("changes the like of an arrival, a topic post and a problem, by the item's id", async () => {
     const post = {
       ...joined("f1"),
       kind: "topicPost",
       post: { id: "p1", liked: false, likeCount: 0 },
     } as unknown as FeedItem;
+    const problem: FeedItem = {
+      ...joined("f3"),
+      kind: "problem",
+      problemType: "puzzle",
+      problem: { id: "z1", title: "Mate", fen: "", commentCount: 2 },
+    };
     fetchPage.mockResolvedValueOnce({
-      items: [post, joined("f2")],
+      items: [post, joined("f2"), problem],
       page: 1,
       hasMore: false,
     });
     const { result } = renderFeed();
-    await waitFor(() => expect(idsOf(result)).toEqual(["f1", "f2"]));
+    await waitFor(() => expect(idsOf(result)).toEqual(["f1", "f2", "f3"]));
 
     act(() => result.current.setLike("f1", true, 1));
+    act(() => result.current.setLike("f3", true, 9));
     act(() => result.current.setLike("f2", true, 5));
     expect(result.current.state).toMatchObject({
       items: [
         { id: "f1", post: { id: "p1", liked: true, likeCount: 1 } },
         { id: "f2", liked: true, likeCount: 5 },
+        {
+          id: "f3",
+          problem: { commentCount: 2, like: { liked: true, likeCount: 9 } },
+        },
       ],
     });
   });
@@ -300,22 +307,5 @@ describe("useFeed", () => {
     expect(result.current.state).toMatchObject({
       items: [{ id: "a", liked: true, likeCount: 1 }],
     });
-  });
-
-  it("lets a blocked member go once a refresh begun after the block has answered", async () => {
-    fetchPage.mockResolvedValueOnce(page(1, ["a"]));
-    const { result, rerender } = renderFeed();
-    await waitFor(() => expect(idsOf(result)).toEqual(["a"]));
-    expect(blocks.onUnblocked).not.toHaveBeenCalled();
-
-    blocks.blockedUserIds = new Set(["u2"]);
-    rerender({ on: true });
-    fetchPage.mockResolvedValueOnce("failed");
-    await act(() => result.current.reload());
-    expect(blocks.onUnblocked).not.toHaveBeenCalled();
-
-    fetchPage.mockResolvedValueOnce(page(1, []));
-    await act(() => result.current.reload());
-    expect(blocks.onUnblocked).toHaveBeenCalledExactlyOnceWith("u2");
   });
 });

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Link } from '@/i18n/routing';
 import type { BlindfoldDisplaySettings } from '@blindfold-chess/features/board-display';
 
 import { truncateContent } from '@/lib/content/truncate-content';
@@ -17,6 +16,8 @@ import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
+
+import { HoverPrefetchIntlLink } from './HoverPrefetchIntlLink';
 
 /**
  * Excerpt budget for the card's description line. The paragraph it lands in is
@@ -182,11 +183,11 @@ export function CatalogListCard({
         />
       }
       permalink={
-        <Link href={detailHref} locale={locale} className={CARD_PERMALINK_CLASSES}>
+        <HoverPrefetchIntlLink href={detailHref} locale={locale} className={CARD_PERMALINK_CLASSES}>
           <time dateTime={createdAt.toISOString()}>
             {formatRelativeTime(createdAt, locale, justNowLabel)}
           </time>
-        </Link>
+        </HoverPrefetchIntlLink>
       }
       footer={
         <>
@@ -206,9 +207,13 @@ export function CatalogListCard({
     >
       <div className="flex items-center gap-2 mt-2 min-w-0">
         <h3 className="font-medium text-foreground truncate">
-          <Link href={detailHref} locale={locale} className={CARD_PERMALINK_CLASSES}>
+          <HoverPrefetchIntlLink
+            href={detailHref}
+            locale={locale}
+            className={CARD_PERMALINK_CLASSES}
+          >
             {title}
-          </Link>
+          </HoverPrefetchIntlLink>
         </h3>
         {badge}
       </div>

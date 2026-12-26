@@ -2,7 +2,7 @@ import { useCachedResource } from "../../lib/cached-resource";
 import { fetchPuzzleList, isPuzzleList } from "./puzzles-api";
 
 /**
- * `GET /puzzles` (the Daily Puzzle and the featured set) for home's card and
+ * `GET /puzzles` (the Daily Puzzle and the featured set) for `DailyPuzzleCard` and
  * the puzzle list, through one cached read: both show the last good answer
  * at once and refresh it on focus, and whichever screen read last leaves
  * the answer ready for the other (`useCachedResource`).

@@ -4,10 +4,11 @@ import type { ReactNode } from 'react';
 
 import Image from 'next/image';
 
-import { Link, useRouter } from '@/i18n/routing';
+import { useRouter } from '@/i18n/routing';
 
 import { countryCodeToFlag } from '@/lib/countries';
 
+import { HoverPrefetchIntlLink } from './HoverPrefetchIntlLink';
 import { SupporterBadge } from './SupporterBadge';
 
 /**
@@ -127,14 +128,14 @@ export function UserAvatar({
     }
     if (asLink) {
       return (
-        <Link
+        <HoverPrefetchIntlLink
           href={profileHref}
           locale={locale}
           aria-label={displayName}
           className="hover:opacity-80 transition-opacity flex-shrink-0"
         >
           {avatarImage}
-        </Link>
+        </HoverPrefetchIntlLink>
       );
     }
     return (
@@ -185,13 +186,13 @@ export function UserAvatar({
     }
     if (asLink) {
       return (
-        <Link
+        <HoverPrefetchIntlLink
           href={profileHref}
           locale={locale}
           className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity"
         >
           {inner}
-        </Link>
+        </HoverPrefetchIntlLink>
       );
     }
     return (
@@ -228,23 +229,23 @@ export function UserAvatar({
   if (asLink) {
     return (
       <div className="flex items-start gap-3">
-        <Link
+        <HoverPrefetchIntlLink
           href={profileHref}
           locale={locale}
           className="hover:opacity-80 transition-opacity flex-shrink-0"
         >
           {avatarImage}
-        </Link>
+        </HoverPrefetchIntlLink>
         <div className="flex-1 min-w-0">
           <span className="inline-flex items-center">
-            <Link
+            <HoverPrefetchIntlLink
               href={profileHref}
               locale={locale}
               // oxlint-disable-next-line ban/hover-underline -- byline: the avatar beside the name is the affordance; hover is a pointer nicety
               className="font-medium text-foreground hover:underline"
             >
               {displayName}
-            </Link>
+            </HoverPrefetchIntlLink>
             {flairAndCountry}
           </span>
           {children}

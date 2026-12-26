@@ -97,6 +97,7 @@ function row(overrides: Partial<TopicCommentRow> = {}): TopicCommentRow {
     checkedAvatarUrl: 'https://storage.test/checked.webp',
     banned: false,
     textPassed: true,
+    isSpoiler: false,
     ...overrides,
   };
 }
@@ -104,6 +105,17 @@ function row(overrides: Partial<TopicCommentRow> = {}): TopicCommentRow {
 const ids = (comments: { id: string }[]) => comments.map((comment) => comment.id);
 
 describe('toMobileTopicComments', () => {
+  it('marks only a comment its author said contains the solution', () => {
+    const [plain, spoiler] = toMobileTopicComments(
+      [row(), row({ id: 'c2', createdAt: at(1), updatedAt: at(1), isSpoiler: true })],
+      VIEWER,
+      [],
+      []
+    );
+    expect(plain).not.toHaveProperty('spoiler');
+    expect(spoiler).toMatchObject({ id: 'c2', spoiler: true });
+  });
+
   it("names another member's comment by id, the two names and the checked avatar only", () => {
     const extra = {
       ...row({ createdAt: at(0), updatedAt: at(0) }),

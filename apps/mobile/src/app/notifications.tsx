@@ -24,6 +24,7 @@ import {
   type NotificationList,
 } from "../features/notifications/use-notification-list";
 import { useUnreadAnnouncements } from "../features/notifications/use-unread-announcements";
+import { problemPage } from "../features/problem-detail/problem-page";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../theme";
@@ -74,14 +75,15 @@ const TABS: readonly NotificationTab[] = ["personal", "announcements"];
  * to the player's comment on it, and is marked read by its id as it opens.
  * A like on the game opens the game. What was done to the player's
  * post under a square or an opening, or in its thread, and a new post by a
- * member they follow, open the post's page; what was done to their chunk, or
- * in its thread, opens the chunk's.
+ * member they follow, open the post's page. What was done to the player's
+ * chunk or problem, or to their comment under one, opens that page.
  *
  * Whatever page it opens, a notification about a comment there opens it with
  * the comment scrolled into view and briefly highlighted (a game, on the
- * comment's move). When the comment is no longer there to show (deleted, not
- * yet through the text check, its author blocked since) the page opens at
- * its top, and a game on that move, all the same.
+ * comment's move), except a problem's page, which opens at its top. When the
+ * comment is no longer there to show (deleted, not yet through the text
+ * check, its author blocked since) the page opens at its top, and a game on
+ * that move, all the same.
  *
  * Each row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
@@ -178,6 +180,18 @@ export default function NotificationsScreen() {
           pathname: "/chunks/[slug]/edit-requests",
           params: { slug: notification.slug },
         });
+        return;
+      case "problemComment":
+      case "problemCommentReply":
+      case "problemCommentLike":
+      case "problemLike":
+        router.push(
+          problemPage(
+            notification.problemType,
+            notification.problemId,
+            notification.title,
+          ),
+        );
         return;
       case "gameLike":
         router.push({

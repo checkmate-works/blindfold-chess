@@ -38,7 +38,7 @@ beforeEach(() => {
 
 describe("fetchNotificationPage", () => {
   it.each([
-    ["personal", "member,game,topic,chunk"],
+    ["personal", "member,game,topic,chunk,problem"],
     ["announcements", "announcement"],
   ] as const)(
     "asks for the page of the %s tab's kinds, in the app's language",
@@ -277,6 +277,41 @@ describe("fetchNotificationPage", () => {
     });
   });
 
+  it("reads what was done to a problem or in its comments, with the problem it opens", async () => {
+    const items = [
+      "problemComment",
+      "problemCommentReply",
+      "problemCommentLike",
+      "problemLike",
+    ].map((kind, i) => ({
+      ...base,
+      id: `z-${i}`,
+      kind,
+      actor,
+      problemType: i === 0 ? "memoryPosition" : "puzzle",
+      problemId: "p1",
+      title: "Mate in two",
+    }));
+    api.mockResolvedValue(
+      json({
+        items: [
+          ...items,
+          { ...items[0], id: "z-8", problemType: "study" },
+          { ...items[0], id: "z-9", problemId: undefined },
+        ],
+        page: 1,
+        totalPages: 1,
+        unreadCount: 0,
+      }),
+    );
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toEqual({
+      items,
+      page: 1,
+      totalPages: 1,
+      unreadCount: 0,
+    });
+  });
+
   it("draws an actor without a checked avatar with none", async () => {
     const { avatarUrl: _omitted, ...withoutAvatar } = actor;
     api.mockResolvedValue(
@@ -318,7 +353,7 @@ describe("fetchUnreadNotificationCount", () => {
     api.mockResolvedValue(json({ unreadCount: 4 }));
     await expect(fetchUnreadNotificationCount()).resolves.toBe(4);
     expect(api).toHaveBeenCalledWith(
-      "/notifications/unread-count?kinds=announcement,member,game,topic,chunk",
+      "/notifications/unread-count?kinds=announcement,member,game,topic,chunk,problem",
     );
   });
 
@@ -333,8 +368,8 @@ describe("fetchUnreadNotificationCount", () => {
 describe("markNotificationsRead", () => {
   it.each([
     [{ slug: "app-release" }, "announcement", { slug: "app-release" }],
-    [{ id: "n-2" }, "member,game,topic,chunk", { id: "n-2" }],
-    [{ all: "personal" }, "member,game,topic,chunk", { all: true }],
+    [{ id: "n-2" }, "member,game,topic,chunk,problem", { id: "n-2" }],
+    [{ all: "personal" }, "member,game,topic,chunk,problem", { all: true }],
     [{ all: "announcements" }, "announcement", { all: true }],
   ] as const)(
     "posts %o to its own tab's kinds and reads the count left there",

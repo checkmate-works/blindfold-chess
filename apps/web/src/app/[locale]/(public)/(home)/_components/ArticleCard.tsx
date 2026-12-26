@@ -2,7 +2,6 @@
 
 import { memo } from 'react';
 
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FiFileText } from 'react-icons/fi';
 
@@ -11,6 +10,7 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import type { ArticleFeedData } from '../_lib/types';
@@ -53,11 +53,11 @@ export const ArticleCard = memo(function ArticleCard({
       thumbnailClassName="flex items-center justify-center"
       author={<CardAuthorAvatar author={data.author} displayName={displayName} locale={locale} />}
       permalink={
-        <Link href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
+        <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
           <time dateTime={createdAt}>
             {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
           </time>
-        </Link>
+        </HoverPrefetchIntlLink>
       }
     >
       <p className="text-sm text-foreground mt-1">{t('articlePublished')}</p>

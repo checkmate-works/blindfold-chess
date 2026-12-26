@@ -1,10 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/app/_components';
-import { Link } from '@/i18n/routing';
 import { FaPlusCircle } from 'react-icons/fa';
 
 import { Divider, SectionTitle } from '@/app/[locale]/_components';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ASIDE_SECONDARY_BUTTON_CLASS } from '../../_components/PositionDetailLayout';
@@ -46,7 +46,7 @@ export async function PositionMemoryPlaySection({
       </div>
 
       <div className="flex flex-col gap-3">
-        <Link href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
+        <HoverPrefetchIntlLink href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
           <Button
             asChild
             variant="secondary"
@@ -57,7 +57,7 @@ export async function PositionMemoryPlaySection({
           >
             {tPlay('newGameFromHere')}
           </Button>
-        </Link>
+        </HoverPrefetchIntlLink>
       </div>
     </>
   );

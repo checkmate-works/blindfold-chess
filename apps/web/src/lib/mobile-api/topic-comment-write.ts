@@ -64,6 +64,12 @@ export type MobileWritableTopic = Omit<CreatePostParams, 'formData'> & {
    * resolver has already checked that the post is one the member is shown.
    */
   threadRootId?: string;
+  /**
+   * The topic's comments may give a solution away, so the writer's spoiler
+   * mark is stored. Unset, the mark a request carries is ignored, as the web
+   * shows its checkbox under a puzzle only.
+   */
+  hasSpoilers?: true;
 };
 
 /** The thread a {@link MobileWritableTopic} writes to. */
@@ -75,12 +81,17 @@ export function commentTopicOf(topic: MobileWritableTopic): MobileCommentTopic {
   };
 }
 
+/** The spoiler mark of a request, left out unless it is a boolean. */
+function readSpoiler(spoiler: unknown): { spoiler?: boolean } {
+  return typeof spoiler === 'boolean' ? { spoiler } : {};
+}
+
 /** The body of a create request, or `null` when it is not of that shape. */
 export function readCommentRequest(body: unknown): MobileTopicCommentRequest | null {
   if (typeof body !== 'object' || body === null) return null;
-  const { body: text, replyTo } = body as Record<string, unknown>;
+  const { body: text, replyTo, spoiler } = body as Record<string, unknown>;
   if (typeof text !== 'string') return null;
-  if (replyTo === undefined || replyTo === null) return { body: text };
+  if (replyTo === undefined || replyTo === null) return { body: text, ...readSpoiler(spoiler) };
   if (typeof replyTo !== 'object') return null;
   const { threadId, commentId } = replyTo as Record<string, unknown>;
   if (
@@ -91,14 +102,14 @@ export function readCommentRequest(body: unknown): MobileTopicCommentRequest | n
   ) {
     return null;
   }
-  return { body: text, replyTo: { threadId, commentId } };
+  return { body: text, replyTo: { threadId, commentId }, ...readSpoiler(spoiler) };
 }
 
 /** The body of an edit request, or `null` when it is not of that shape. */
 export function readCommentEditRequest(body: unknown): MobileTopicCommentEditRequest | null {
   if (typeof body !== 'object' || body === null) return null;
-  const { body: text } = body as Record<string, unknown>;
-  return typeof text === 'string' ? { body: text } : null;
+  const { body: text, spoiler } = body as Record<string, unknown>;
+  return typeof text === 'string' ? { body: text, ...readSpoiler(spoiler) } : null;
 }
 
 /** A refusal as the route answers it: the app's error code and its HTTP status. */
@@ -155,10 +166,16 @@ export async function createMobileTopicComment(
   formData.set('replyPermission', topic.replyPermission);
 
   const authorize = async () => ({ user: { id: authorId } });
-  const { replyPermission: _replyPermission, threadRootId, ...postParams } = topic;
+  const {
+    replyPermission: _replyPermission,
+    threadRootId,
+    hasSpoilers = false,
+    ...postParams
+  } = topic;
+  const spoiler = hasSpoilers ? { isSpoiler: request.spoiler === true } : {};
 
   if (!request.replyTo && threadRootId === undefined) {
-    const result = await insertPost({ ...postParams, formData }, authorize);
+    const result = await insertPost({ ...postParams, ...spoiler, formData }, authorize);
     return 'error' in result ? toCommentRefusal(result.error) : { id: result.postId };
   }
 
@@ -188,6 +205,7 @@ export async function createMobileTopicComment(
       topicKey: topic.topicKey,
       urlSegment: topic.urlSegment,
       validateTopic: topic.validateTopic,
+      ...spoiler,
       formData,
     },
     authorize
@@ -211,9 +229,12 @@ export async function editMobileTopicComment(
   const result = await editTopicPostForUser(
     authorId,
     commentId,
-    // No `isSpoilerChecked`: the app has no spoiler switch, so an edit from
-    // it never changes the flag.
-    { content: request.body },
+    // The mark stays as it is when the request carries none, and
+    // `editTopicPostForUser` changes it on a puzzle's comment only.
+    {
+      content: request.body,
+      ...(request.spoiler !== undefined ? { isSpoilerChecked: request.spoiler } : {}),
+    },
     topic
   );
   return 'error' in result ? toCommentRefusal(result.error) : { success: true };
