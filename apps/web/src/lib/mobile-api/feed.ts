@@ -78,6 +78,7 @@ import type {
   MobileFeedTopicPost,
   MobileLikeState,
   MobileMemberArticleSummary,
+  MobileProblemKind,
 } from '@blindfold-chess/features/mobile-api';
 import { type SQL, and, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
@@ -144,7 +145,7 @@ export type FeedRow = {
 };
 
 type FeedProblem = {
-  problemType: 'puzzle' | 'memoryPosition';
+  problemType: MobileProblemKind;
   problem: MobileFeedProblem;
 };
 

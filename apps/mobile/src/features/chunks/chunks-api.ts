@@ -12,6 +12,7 @@ import {
   MOBILE_CHUNK_FEEDBACK_TOPICS,
   MOBILE_CHUNK_FILTERS,
   MOBILE_CHUNK_STATUSES,
+  isMobileProblemKind,
   type MobileBoardAnnotations,
   type MobileChunkDetail,
   type MobileChunkEditRequest,
@@ -152,7 +153,7 @@ function asChunkProblem(value: unknown): ChunkProblem | null {
   const { id, kind, title, fen } = value;
   if (
     typeof id !== "string" ||
-    (kind !== "puzzle" && kind !== "memoryPosition") ||
+    !isMobileProblemKind(kind) ||
     typeof title !== "string" ||
     typeof fen !== "string"
   ) {

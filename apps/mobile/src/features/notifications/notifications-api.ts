@@ -1,5 +1,8 @@
 import { isNonNegativeInteger } from "@blindfold-chess/features/common";
-import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
+import {
+  MOBILE_TOPIC_KINDS,
+  isMobileProblemKind,
+} from "@blindfold-chess/features/mobile-api";
 import type {
   MobileNotification,
   MobileNotificationGroup,
@@ -167,8 +170,7 @@ export function readNotification(v: unknown): AppNotification | undefined {
     case "problemCommentReply":
     case "problemCommentLike":
     case "problemLike":
-      return (v.problemType === "puzzle" ||
-        v.problemType === "memoryPosition") &&
+      return isMobileProblemKind(v.problemType) &&
         typeof v.problemId === "string" &&
         typeof v.title === "string"
         ? {

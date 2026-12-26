@@ -14,6 +14,7 @@
  */
 import type { BoardAnnotations } from "../board-annotations/types";
 import type { MobileLeaderboardPlayer, MobileSharedGameSummary } from "./index";
+import type { MobileProblemKind } from "./problem-kinds";
 
 /** The most a chunk's title may hold, in characters once trimmed. */
 export const CHUNK_TITLE_MAX_LENGTH = 255;
@@ -93,7 +94,7 @@ export type MobileChunksPage = {
 /** A problem that links the chunk, among those the app offers the viewer. */
 export type MobileChunkProblem = {
   id: string;
-  kind: "puzzle" | "memoryPosition";
+  kind: MobileProblemKind;
   title: string;
   fen: string;
 };
