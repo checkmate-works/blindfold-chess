@@ -33,13 +33,15 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  ten open through `MemberLink` when a member is tapped, the chunks
+  ten open through `MemberLink` when a member is tapped (the chunk picker
+  below only through the chunk's page), the chunks
   (`app/chunks/`: the list, a chunk's page with the comments on it, those
   the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
   own chunk, `app/chunks/[slug]/edit-requests.tsx`), the chunks a puzzle
   being written can be tagged with
-  (`app/practice/puzzle/compose/chunks.tsx`: title and board only, under the
-  chunk list's rules, each row leading to the chunk's page), a member's
+  (`app/practice/puzzle/compose/chunks.tsx`: title, board, status and the
+  author's name, under the chunk list's rules; the description is sent but
+  not drawn, and a button on each row opens the chunk's page), a member's
   article (`app/articles/[slug].tsx`, reached from the profile's article
   section, `features/articles/MemberArticlesSection.tsx`, from
   `app/members/[username]/articles.tsx` and from an `/articles/<slug>`

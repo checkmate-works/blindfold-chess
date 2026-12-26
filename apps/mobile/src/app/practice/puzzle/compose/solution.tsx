@@ -82,12 +82,21 @@ export default function PuzzleSolutionStep() {
 
   // Checked for as long as the screen is in front, not only on arrival: the
   // server's version taken after a conflict brings its own position. Behind
-  // another screen it waits, as the replace would take that screen away.
+  // another screen it waits, as going back would take that screen away.
+  //
+  // `dismissTo` closes this screen onto the position step under it, or takes
+  // this one's place when there is none. `replace` would put a second
+  // position step on top of the first, and since a position step ends the
+  // session when it is removed, Back from the second would uncover a first
+  // with no puzzle to draw: an empty screen. `dismissTo` finds the step by
+  // its route name, so one opened with a `draft` is found too; it loses that
+  // parameter, which it reads only when it opens, and shows the session's
+  // position.
   const unusable =
     state !== null && composePositionProblem(state.payload.fen) !== null;
   useEffect(() => {
     if (unusable && focused)
-      router.replace("/practice/puzzle/compose/position");
+      router.dismissTo("/practice/puzzle/compose/position");
   }, [unusable, focused, router]);
 
   if (state === null || unusable) {
