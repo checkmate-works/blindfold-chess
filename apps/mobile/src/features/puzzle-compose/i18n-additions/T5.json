@@ -1,0 +1,34 @@
+{
+  "puzzleCompose.solution.empty": {
+    "en": "Enter the first move on the board or the keypad",
+    "ja": "盤かキーパッドで最初の手を入れてください"
+  },
+  "puzzleCompose.solution.countLabel": {
+    "en": "{{moves}} of {{max}} moves",
+    "ja": "{{max}} 手中 {{moves}} 手"
+  },
+  "puzzleCompose.solution.takeBack": {
+    "en": "Take back one move",
+    "ja": "1 手戻す"
+  },
+  "puzzleCompose.solution.takenBack": {
+    "en": "Took back {{move}}",
+    "ja": "{{move}} を取り消しました"
+  },
+  "puzzleCompose.solution.notes": {
+    "en": "Notes",
+    "ja": "メモ"
+  },
+  "puzzleCompose.solution.end.checkmate": {
+    "en": "Ends in checkmate",
+    "ja": "チェックメイトで終わりです"
+  },
+  "puzzleCompose.solution.end.noMoves": {
+    "en": "No legal moves left",
+    "ja": "これ以上指せる手がありません"
+  },
+  "puzzleCompose.solution.end.full": {
+    "en": "Reached {{max}} moves",
+    "ja": "{{max}} 手に達しました"
+  }
+}
