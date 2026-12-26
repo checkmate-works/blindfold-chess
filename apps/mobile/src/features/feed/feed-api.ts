@@ -50,7 +50,7 @@ export type FeedProblem = {
   readonly fen: string;
   /** Absent from a server older than a problem's like on the timeline. */
   readonly like?: LikeState;
-  /** The web's comments: the app has no screen for them. */
+  /** How many comments its page has; absent from a server older than the count. */
   readonly commentCount?: number;
 };
 
