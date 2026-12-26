@@ -112,6 +112,8 @@ export type GameReviewProps = {
 export type ReviewView = {
   /** The ply on the board: 0 for the start, n after the n-th move. */
   readonly ply: number;
+  /** Whether the board is turned to show Black at the bottom. */
+  readonly flipped: boolean;
   /**
    * Shows `ply` on the board and scrolls the page back up to the board, as
    * a change in the settings record does: the slot that calls it is below
@@ -220,7 +222,7 @@ export function GameReview({
     goTo(target);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
-  const view: ReviewView = { ply, showPly, scrollIntoView };
+  const view: ReviewView = { ply, flipped, showPly, scrollIntoView };
   const hasComments =
     commentedMoveIndexes !== undefined && commentedMoveIndexes.size > 0;
   const commentMark: MoveMark | undefined = hasComments

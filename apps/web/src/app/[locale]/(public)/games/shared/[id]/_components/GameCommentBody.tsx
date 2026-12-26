@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from 'react';
 
+import type { CommentMoveReference } from '@blindfold-chess/features/move-references';
+import { parseCommentMoveReferences } from '@blindfold-chess/features/move-references';
 import type { Side } from '@blindfold-chess/types';
 
 import { MoveSegmentText } from '@/app/[locale]/_components/MoveSegmentText';
 
-import type { CommentTextSegment } from '../_lib/comment-move-references';
-import { parseCommentMoveReferences } from '../_lib/comment-move-references';
 import { MoveReferencePreviewModal } from './MoveReferencePreviewModal';
 
 type Props = {
@@ -27,9 +27,7 @@ type Props = {
  * that (possibly hypothetical) branch.
  */
 export function GameCommentBody({ text, locale, moves, startingFen, playerColor }: Props) {
-  const [openRef, setOpenRef] = useState<Extract<CommentTextSegment, { type: 'moveRef' }> | null>(
-    null
-  );
+  const [openRef, setOpenRef] = useState<CommentMoveReference | null>(null);
 
   // Parsing replays the game with chess.js, so gate it behind a memo — the
   // thread re-renders on every optimistic update / navigation step, and the

@@ -1,4 +1,4 @@
-import { computeMoveNumber } from '@blindfold-chess/features/chess-core/move-numbering';
+import { computeMoveNumber } from "../chess-core/move-numbering";
 
 /**
  * Shared tokenizer for the app's two move-reference parsers — the one that
@@ -25,7 +25,8 @@ import { computeMoveNumber } from '@blindfold-chess/features/chess-core/move-num
  * Note this is deliberately permissive about what may OPEN a run — each parser
  * applies its own opener rule before extending with this.
  */
-export const SAN_RE = /^(?:O-O-O|O-O|(?:[KQRBN])?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?$/;
+export const SAN_RE =
+  /^(?:O-O-O|O-O|(?:[KQRBN])?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?$/;
 
 /** A word that is nothing but a "N." / "N..." move-number label. */
 export const BARE_ANCHOR_RE = /^(\d+)(\.{1,3})$/;
@@ -69,14 +70,16 @@ export function labelAgrees(
   digits: string,
   dots: string,
   ctx: LabelContext,
-  collected: number
+  collected: number,
 ): boolean {
   const { moveNumber, isWhiteMove } = computeMoveNumber(
     ctx.basePly + collected,
     ctx.startsAsBlack,
-    ctx.startMoveNumber
+    ctx.startMoveNumber,
   );
-  return parseInt(digits, 10) === moveNumber && (dots.length === 1) === isWhiteMove;
+  return (
+    parseInt(digits, 10) === moveNumber && (dots.length === 1) === isWhiteMove
+  );
 }
 
 /**
@@ -96,7 +99,7 @@ export function collectCandidates(
   text: string,
   startOffset: number,
   ctx: LabelContext,
-  collected = 0
+  collected = 0,
 ): CandidateToken[] {
   const tokens: CandidateToken[] = [];
   let cursor = startOffset;
@@ -120,14 +123,21 @@ export function collectCandidates(
     }
 
     const glued = LEADING_ANCHOR_RE.exec(word);
-    if (glued && !labelAgrees(glued[1], glued[2], ctx, collected + tokens.length)) break;
+    if (
+      glued &&
+      !labelAgrees(glued[1], glued[2], ctx, collected + tokens.length)
+    )
+      break;
     const sanOffsetWithinWord = glued ? glued[0].length : 0;
     const sanCandidate = glued ? word.slice(glued[0].length) : word;
-    const stripped = sanCandidate.replace(TRAILING_GLYPHS_RE, '');
+    const stripped = sanCandidate.replace(TRAILING_GLYPHS_RE, "");
 
     if (!stripped || !SAN_RE.test(stripped)) break;
 
-    tokens.push({ san: stripped, endOffset: wordStart + sanOffsetWithinWord + stripped.length });
+    tokens.push({
+      san: stripped,
+      endOffset: wordStart + sanOffsetWithinWord + stripped.length,
+    });
     cursor = wordStart + word.length;
   }
 

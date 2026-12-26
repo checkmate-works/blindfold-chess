@@ -100,7 +100,9 @@ end).
   failed; other members get it once the check has passed it, while the
   viewer's own comes unchecked to them alone (`self`, `checked: false`,
   shown "In review"). Either comment is drawn as plain text: no Markdown, no
-  link detection, so an address a member wrote cannot be tapped. The profile
+  link detection, so an address a member wrote cannot be tapped (a line of
+  moves legal in the published game can, `GameCommentBody`: it opens a board
+  inside the app). The profile
   adds
   the bio (sent once the text check has passed its current text, drawn as
   plain text), the flair (one emoji of the allow-list, `isAllowedFlair`), the

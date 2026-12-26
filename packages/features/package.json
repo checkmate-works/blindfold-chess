@@ -51,6 +51,7 @@
     "./linkify": "./src/linkify/index.ts",
     "./locale": "./src/locale/index.ts",
     "./mobile-api": "./src/mobile-api/index.ts",
+    "./move-references": "./src/move-references/index.ts",
     "./openings": "./src/openings/index.ts",
     "./position-draft": "./src/position-draft/index.ts",
     "./position-memory": "./src/position-memory/index.ts",
