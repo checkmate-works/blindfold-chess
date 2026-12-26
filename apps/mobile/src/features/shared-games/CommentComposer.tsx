@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
 
-import {
-  BottomSheet,
-  Button,
-  FormError,
-  ListIcon,
-  ListRow,
-  ListSection,
-  TextField,
-} from "../../components";
+import { BottomSheet, Button, FormError, TextField } from "../../components";
+import { OwnContentActions } from "../../components/OwnContentActions";
+import { confirmDelete } from "../../lib/confirm-delete";
 import { TermsAgreementField } from "../account/TermsAgreementField";
-import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
+import { fontSize, spacing, useTheme } from "../../theme";
 import type { CommentPly } from "./game-comment-thread";
 import {
   createGameComment,
@@ -168,28 +162,25 @@ export function CommentComposer({
     onClose();
   };
 
-  const confirmDelete = (comment: GameComment) => {
+  const askToDelete = (comment: GameComment) => {
     if (busy) return;
-    Alert.alert(
-      t("sharedGames.comments.deleteConfirm.title"),
-      t("sharedGames.comments.deleteConfirm.message"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("sharedGames.comments.deleteConfirm.confirm"),
-          style: "destructive",
-          onPress: () => {
-            setBusy(true);
-            setProblem(null);
-            void onDelete(comment).then((code) => {
-              if (!mounted.current) return;
-              setBusy(false);
-              if (code === null) onClose();
-              else setProblem(t(gameCommentErrorKey(code)));
-            });
-          },
-        },
-      ],
+    confirmDelete(
+      t,
+      {
+        title: t("sharedGames.comments.deleteConfirm.title"),
+        message: t("sharedGames.comments.deleteConfirm.message"),
+        confirm: t("sharedGames.comments.deleteConfirm.confirm"),
+      },
+      () => {
+        setBusy(true);
+        setProblem(null);
+        void onDelete(comment).then((code) => {
+          if (!mounted.current) return;
+          setBusy(false);
+          if (code === null) onClose();
+          else setProblem(t(gameCommentErrorKey(code)));
+        });
+      },
     );
   };
 
@@ -232,34 +223,20 @@ export function CommentComposer({
       }
     >
       {shown?.kind === "own" ? (
-        <View style={styles.form}>
-          <ListSection>
-            <ListRow
-              title={t("sharedGames.comments.edit")}
-              leading={<ListIcon ionicon="create-outline" />}
-              onPress={() => {
-                setShown({ kind: "edit", comment: shown.comment });
-                setText(shown.comment.body);
-                setProblem(null);
-              }}
-              disabled={busy}
-              testID="comment-own-edit"
-            />
-            <ListRow
-              title={t("sharedGames.comments.delete")}
-              leading={
-                <ListIcon ionicon="trash-outline" tint={feedbackColors.error} />
-              }
-              accessory="none"
-              onPress={() => confirmDelete(shown.comment)}
-              disabled={busy}
-              testID="comment-own-delete"
-            />
-          </ListSection>
-          {problem !== null && (
-            <FormError message={problem} testID="comment-composer-error" />
-          )}
-        </View>
+        <OwnContentActions
+          editLabel={t("sharedGames.comments.edit")}
+          deleteLabel={t("sharedGames.comments.delete")}
+          onEdit={() => {
+            setShown({ kind: "edit", comment: shown.comment });
+            setText(shown.comment.body);
+            setProblem(null);
+          }}
+          onDelete={() => askToDelete(shown.comment)}
+          busy={busy}
+          error={problem}
+          testIDPrefix="comment-own"
+          errorTestID="comment-composer-error"
+        />
       ) : (
         <View style={styles.form}>
           <TextField
