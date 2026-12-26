@@ -161,9 +161,9 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `chunk`: what another member did to the player's chunk, to their comment
  *   under one or to their edit request (the `chunk…` kinds). Its own group
  *   for the same reason as `game`.
- * - `problem`: what another member did in the comments under a problem, the
- *   player's own or one they commented on (the `problem…` kinds). Its own
- *   group for the same reason as `game`.
+ * - `problem`: what another member did to the player's problem or in the
+ *   comments under a problem, theirs or one they commented on (the
+ *   `problem…` kinds). Its own group for the same reason as `game`.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
@@ -236,8 +236,9 @@ type MobileNotificationBase = {
  * - `problemComment`: the actor commented on the player's problem;
  *   `problemCommentReply`: the actor replied in the thread of the player's
  *   comment under a problem; `problemCommentLike`: the actor liked that
- *   comment. Each opens the problem `problemId`. Sent only while the problem
- *   and the comment are ones the app would show the player; `title` is the
+ *   comment; `problemLike`: the actor liked the player's problem. Each opens
+ *   the problem `problemId`. Sent only while the problem, and the comment if
+ *   there is one, are ones the app would show the player; `title` is the
  *   problem's, and no comment's text is in the notification.
  */
 export type MobileNotification =
@@ -303,7 +304,11 @@ export type MobileNotification =
       title: string;
     })
   | (MobileNotificationBase & {
-      kind: "problemComment" | "problemCommentReply" | "problemCommentLike";
+      kind:
+        | "problemComment"
+        | "problemCommentReply"
+        | "problemCommentLike"
+        | "problemLike";
       actor: MobileLeaderboardPlayer;
       problemType: "puzzle" | "memoryPosition";
       /** The problem it opens (`GET /puzzles/<id>`, `/position-memory/<id>`). */

@@ -732,11 +732,12 @@ is filtered, and reports alone do not count as filtering.
   announcement), and, in the `game` group, a comment on their published
   game, a reply to or a like on their comment on a published game, and a
   like on their published game (each opens the game, at the comment's
-  move), and, in the `problem` group, a comment on their problem and a reply
-  to or a like on their comment under one (each opens the problem, and is
-  sent only while the problem and the comment are ones the app shows the
-  player, so not before the text check has passed the comment). A notification is not sent, nor counted in the bell's dot,
-  when its member cannot be named (a private or deleted profile, no
+  move), and, in the `problem` group, a like or a comment on their problem
+  and a reply to or a like on their comment under one (each opens the
+  problem, and is sent only while the problem, and the comment if there is
+  one, are ones the app shows the player, so a comment's not before the text
+  check has passed it). A notification is not sent, nor counted in the bell's
+  dot, when its member cannot be named (a private or deleted profile, no
   username, suspended) or is in a block relationship with the viewer. A
   `game` notification is also not sent while the game, or the comment or
   its parent, is one the app would not show the player (the rules above;

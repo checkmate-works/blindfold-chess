@@ -232,11 +232,12 @@ describe("fetchNotificationPage", () => {
     });
   });
 
-  it("reads what was done in a problem's comments, with the problem it opens", async () => {
+  it("reads what was done to a problem or in its comments, with the problem it opens", async () => {
     const items = [
       "problemComment",
       "problemCommentReply",
       "problemCommentLike",
+      "problemLike",
     ].map((kind, i) => ({
       ...base,
       id: `z-${i}`,

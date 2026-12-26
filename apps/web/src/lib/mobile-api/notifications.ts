@@ -43,11 +43,8 @@ import { MEMBER_JOINED_LIKE_TARGET } from '@/lib/feed-items/member-joined';
 import { RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { resolvePagination } from '@/lib/pagination';
-import {
-  POSITION_KIND_CONFIG,
-  type PositionKind,
-  getPositionKindForTopicType,
-} from '@/lib/positions/kind';
+import { POSITION_KIND_CONFIG, type PositionKind, isPositionKind } from '@/lib/positions/kind';
+import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
@@ -78,8 +75,7 @@ import { viewerOpenReportSql } from './viewer-open-report';
  *   app can open: a follow and a like on the player's arrival card (both open
  *   the actor's profile), a like on their leaderboard rank-update card (opens
  *   the board), a like on or a reply to their comment under a public
- *   announcement (opens the announcement). A like on a problem, a
- *   fork, an edit request and the rest lead to pages the app does not have.
+ *   announcement (opens the announcement). A fork, an edit request and the rest lead to pages the app does not have.
  * - **`game`**: what another member did to the player's published game or
  *   to their comment on one: a comment on their game, a reply to or a like
  *   on their comment, and a like on the game itself ({@link gameKinds}).
@@ -124,17 +120,17 @@ import { viewerOpenReportSql } from './viewer-open-report';
  *   So a followed member's new post reaches the bell once its text has
  *   passed, not before. The rows carry ids, never a post's text.
  *
- * - **`problem`**: what another member did in the comments under a problem
- *   ({@link problemKinds}): a comment on the player's problem, and a reply to
- *   or a like on their comment under one. Each opens the problem. A group of
- *   its own for the reason `game` is one.
+ * - **`problem`**: what another member did to the player's problem or in the
+ *   comments under one ({@link problemKinds}): a like or a comment on the
+ *   player's problem, and a reply to or a like on their comment under a
+ *   problem. Each opens the problem. A group of its own for the reason `game`
+ *   is one.
  *
  *   A `problem` row is sent only while the problem is one the app offers the
- *   player (`offeredProblemsSql`), and, as for `topic`, only while the
- *   comment it is about and the top of its thread are ones the app would show
- *   them, so a reply reaches the bell once its text has passed. A like on the
- *   problem itself is not sent. The rows carry the problem's id and title,
- *   never a comment's text.
+ *   player (`offeredProblemsSql`), and, as for `topic`, a row about a comment
+ *   only while the comment and the top of its thread are ones the app would
+ *   show them, so a reply reaches the bell once its text has passed. The rows
+ *   carry the problem's id and title, never a comment's text.
  *
  * A member notification shows its actor the way a leaderboard row shows a
  * player, under the same three conditions App Store Guideline 1.2 asks of
@@ -413,12 +409,14 @@ const PROBLEM_KINDS = Object.keys(POSITION_KIND_CONFIG) as readonly PositionKind
 const PROBLEM_TOPIC_TYPES = PROBLEM_KINDS.map((kind) => POSITION_KIND_CONFIG[kind].topicType);
 
 /**
- * SQL: the id of the problem whose comments a row is about, from its
- * metadata; `NULL` for any other row and for anything that is not a UUID, so
- * a malformed row matches no problem instead of failing the query.
+ * SQL: the id of the problem a row is about: the target of a like on the
+ * problem itself, and for a comment under it the topic key in the metadata.
+ * `NULL` for any other row and for a key that is not a UUID, so a malformed
+ * row matches no problem instead of failing the query.
  */
 function notifiedProblemId(): SQL<string | null> {
   return sql<string | null>`(case
+    when ${notifications.targetType} = ${POSITION_LIKE_TARGET} then ${notifications.targetId}
     when ${notifications.targetType} = 'topic_post'
       and ${inArray(metadataText('topicType'), PROBLEM_TOPIC_TYPES)}
       and ${metadataText('topicKey')} ~* '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'
@@ -426,16 +424,15 @@ function notifiedProblemId(): SQL<string | null> {
 }
 
 /**
- * What happened in the comments under a problem, while the problem, the
- * comment and the top of its thread are ones the app would show `userId`. A
- * reply's row targets the top of the thread and names the reply in its
- * metadata; the other two target the comment itself.
+ * What happened to a problem or in the comments under one, while the problem,
+ * the comment and the top of its thread are ones the app would show `userId`.
+ * A reply's row targets the top of the thread and names the reply in its
+ * metadata; the other two about a comment target the comment itself.
  */
 function problemKinds(userId: string, blockedIds: readonly string[]): SQL {
   const commentId = sql`(case when ${notifications.type} = 'reply' then ${notifiedReplyIdSql} else ${notifications.targetId} end)`;
   return and(
     nameableMemberSql(notifications.actorId, blockedIds),
-    inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
     exists(
       db
         .select({ one: sql`1` })
@@ -446,7 +443,10 @@ function problemKinds(userId: string, blockedIds: readonly string[]): SQL {
             or(
               ...PROBLEM_KINDS.map((kind) =>
                 and(
-                  eq(metadataText('topicType'), POSITION_KIND_CONFIG[kind].topicType),
+                  or(
+                    eq(notifications.targetType, POSITION_LIKE_TARGET),
+                    eq(metadataText('topicType'), POSITION_KIND_CONFIG[kind].topicType)
+                  ),
                   offeredProblemsSql(kind, userId)
                 )
               )
@@ -454,8 +454,15 @@ function problemKinds(userId: string, blockedIds: readonly string[]): SQL {
           )
         )
     ),
-    shownPostWhere(userId, blockedIds, notifiedThreadRootSql, isNull(topicPosts.parentId)),
-    shownPostWhere(userId, blockedIds, commentId)
+    or(
+      and(eq(notifications.type, 'like'), eq(notifications.targetType, POSITION_LIKE_TARGET)),
+      and(
+        inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
+        eq(notifications.targetType, 'topic_post'),
+        shownPostWhere(userId, blockedIds, notifiedThreadRootSql, isNull(topicPosts.parentId)),
+        shownPostWhere(userId, blockedIds, commentId)
+      )
+    )
   ) as SQL;
 }
 
@@ -561,8 +568,11 @@ export type MobileNotificationRow = {
   chunkSlug: string | null;
   /** That chunk's title. */
   chunkTitle: string | null;
-  /** The title of the problem a `problem` row's comment is under ({@link notifiedProblemId}). */
+  /** The problem a `problem` row is about ({@link notifiedProblemId}). */
+  problemId: string | null;
   problemTitle: string | null;
+  /** Its `positions.type`: a like's metadata may not say which kind it is. */
+  problemType: string | null;
   /** The top-level post of the thread a `topic_post` row's post is in. */
   postThreadRootId: string | null;
   actorId: string | null;
@@ -627,17 +637,15 @@ export function toMobileNotification(
     if (kind === undefined) return undefined;
     return { ...base, kind, actor, slug: row.chunkSlug, title: row.chunkTitle };
   }
-  if (row.targetType === 'topic_post' && row.problemTitle !== null) {
-    const kind = PROBLEM_COMMENT_KINDS[row.type];
-    const problemKind = getPositionKindForTopicType(readString(row.metadata, 'topicType') ?? '');
-    const problemId = readString(row.metadata, 'topicKey');
-    if (kind === undefined || problemKind === null || problemId === null) return undefined;
+  if (row.problemId !== null && row.problemTitle !== null && row.problemType !== null) {
+    const kind = problemKindOf(row);
+    if (kind === undefined || !isPositionKind(row.problemType)) return undefined;
     return {
       ...base,
       kind,
       actor,
-      problemType: problemKind === 'puzzle' ? 'puzzle' : 'memoryPosition',
-      problemId,
+      problemType: row.problemType === 'puzzle' ? 'puzzle' : 'memoryPosition',
+      problemId: row.problemId,
       title: row.problemTitle,
     };
   }
@@ -715,6 +723,11 @@ const PROBLEM_COMMENT_KINDS: Readonly<
   like: 'problemCommentLike',
 };
 
+function problemKindOf(row: Pick<MobileNotificationRow, 'type' | 'targetType'>) {
+  if (row.targetType === 'topic_post') return PROBLEM_COMMENT_KINDS[row.type];
+  return row.targetType === POSITION_LIKE_TARGET && row.type === 'like' ? 'problemLike' : undefined;
+}
+
 /** The app's kind for each notification type on a post under a square or an opening. */
 const TOPIC_POST_KINDS: Readonly<
   Record<string, 'postComment' | 'postReply' | 'postLike' | 'followedPost' | undefined>
@@ -791,9 +804,9 @@ export async function listMobileNotifications(
       chunkTitle: sql<
         string | null
       >`(select c.title from chunks c where c.id = ${notifiedChunkId()})`,
-      problemTitle: sql<
-        string | null
-      >`(select p.title from positions p where p.id = ${notifiedProblemId()})`,
+      problemId: positions.id,
+      problemTitle: positions.title,
+      problemType: positions.type,
       postThreadRootId: sql<
         string | null
       >`case when ${notifications.targetType} = 'topic_post' then ${notifiedThreadRootSql} end`,
@@ -804,6 +817,7 @@ export async function listMobileNotifications(
     })
     .from(notifications)
     .leftJoin(profiles, presentableProfileJoinOn(notifications.actorId))
+    .leftJoin(positions, eq(positions.id, notifiedProblemId()))
     .where(where)
     .orderBy(desc(notifications.createdAt), desc(notifications.id))
     .limit(PAGE_SIZE)

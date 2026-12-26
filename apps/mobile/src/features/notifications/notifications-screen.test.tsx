@@ -285,13 +285,13 @@ describe("signed in", () => {
     });
   });
 
-  it("opens the problem whose comments a notification is about", async () => {
+  it("opens the problem a notification is about", async () => {
     const on = (
       id: string,
       problemType: "puzzle" | "memoryPosition",
     ): AppNotification => ({
       id,
-      kind: "problemCommentReply",
+      kind: problemType === "puzzle" ? "problemCommentReply" : "problemLike",
       actor: {
         userId: "u2",
         username: "bob",

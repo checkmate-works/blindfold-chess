@@ -37,8 +37,8 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * like or an edit request on the player's chunk, a reply to or a like of
  * their comment under one, and their own edit request accepted.
  * A problem's page has its comments, so the `problem` group is drawn: a
- * comment on the player's problem, a reply to or a like on their comment
- * under one. Each opens the problem.
+ * like or a comment on the player's problem, a reply to or a like on their
+ * comment under one. Each opens the problem.
  *
  * Every call names the groups it is about (`?kinds=`), among those this
  * version draws: the server
@@ -148,6 +148,7 @@ export function readNotification(v: unknown): AppNotification | undefined {
     case "problemComment":
     case "problemCommentReply":
     case "problemCommentLike":
+    case "problemLike":
       return (v.problemType === "puzzle" ||
         v.problemType === "memoryPosition") &&
         typeof v.problemId === "string" &&

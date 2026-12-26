@@ -159,7 +159,8 @@
       "followedPost": "{{name}} escribió una publicación nueva",
       "problemComment": "{{name}} comentó en tu problema",
       "problemCommentReply": "{{name}} respondió a tu comentario en un problema",
-      "problemCommentLike": "A {{name}} le gustó tu comentario en un problema"
+      "problemCommentLike": "A {{name}} le gustó tu comentario en un problema",
+      "problemLike": "A {{name}} le gustó tu problema"
     }
   },
   "recordCta": {

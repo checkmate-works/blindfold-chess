@@ -159,7 +159,8 @@
       "followedPost": "{{name}} wrote a new post",
       "problemComment": "{{name}} commented on your problem",
       "problemCommentReply": "{{name}} replied to your comment on a problem",
-      "problemCommentLike": "{{name}} liked your comment on a problem"
+      "problemCommentLike": "{{name}} liked your comment on a problem",
+      "problemLike": "{{name}} liked your problem"
     }
   },
   "recordCta": {

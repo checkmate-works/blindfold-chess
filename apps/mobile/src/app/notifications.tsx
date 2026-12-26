@@ -172,6 +172,7 @@ export default function NotificationsScreen() {
       case "problemComment":
       case "problemCommentReply":
       case "problemCommentLike":
+      case "problemLike":
         router.push(
           problemPage(
             notification.problemType,

@@ -646,7 +646,7 @@ describe('mobile notifications in PostgreSQL', () => {
       });
     });
 
-    describe('on the comments under a problem', () => {
+    describe('on problems and the comments under them', () => {
       const PROBLEMS = ['announcement', 'member', 'problem'] as const;
 
       async function problem(
@@ -693,11 +693,12 @@ describe('mobile notifications in PostgreSQL', () => {
         actorId: string,
         type: string,
         targetId: string,
-        metadata: Record<string, unknown>
+        metadata: Record<string, unknown>,
+        targetType = 'topic_post'
       ): Promise<void> {
         await client`
           INSERT INTO notifications (user_id, actor_id, type, target_type, target_id, metadata)
-          VALUES (${userId}, ${actorId}, ${type}, 'topic_post', ${targetId},
+          VALUES (${userId}, ${actorId}, ${type}, ${targetType}, ${targetId},
                   ${JSON.stringify(metadata)}::jsonb)`;
       }
 
@@ -740,6 +741,49 @@ describe('mobile notifications in PostgreSQL', () => {
         const older = ['announcement', 'member', 'game', 'topic', 'chunk'] as const;
         expect((await listMobileNotifications(userId, 'en', 1, older)).items).toEqual([]);
         expect(await getMobileUnreadNotificationCount(userId, older)).toBe(0);
+      });
+
+      it("lists a like on the player's problem of either kind while the problem is live", async () => {
+        const bob = await member('bob');
+        const carol = await member('carol');
+        const puzzle = await problem(userId, 'puzzle');
+        const memory = await problem(userId, 'memory');
+        const gone = await problem(userId, 'puzzle', { deleted: true });
+        await about(
+          bob,
+          'like',
+          puzzle,
+          { positionId: puzzle, positionType: 'puzzle' },
+          'position'
+        );
+        // The kind is the problem's own, whether or not the row names it.
+        await about(bob, 'like', memory, { positionId: memory }, 'position');
+        await about(bob, 'like', gone, { positionId: gone, positionType: 'puzzle' }, 'position');
+        await about(bob, 'like', randomUUID(), {}, 'position');
+        await about(bob, 'new_position', puzzle, { positionId: puzzle }, 'position');
+        await about(carol, 'like', puzzle, { positionId: puzzle }, 'position');
+        state.blockedIds = [carol];
+
+        const items = await list();
+        expect(items).toHaveLength(2);
+        expect(items).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'problemLike',
+              problemType: 'puzzle',
+              problemId: puzzle,
+              title: 'The puzzle',
+            }),
+            expect.objectContaining({
+              kind: 'problemLike',
+              problemType: 'memoryPosition',
+              problemId: memory,
+              title: 'The memory',
+            }),
+          ])
+        );
+        expect(await getMobileUnreadNotificationCount(userId, PROBLEMS)).toBe(2);
+        expect(await getMobileUnreadNotificationCount(userId, ['member', 'game', 'topic'])).toBe(0);
       });
 
       it('waits for the text check of the comment or the reply', async () => {

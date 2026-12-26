@@ -59,7 +59,9 @@ describe('toMobileNotification', () => {
     commentPly: null,
     chunkSlug: null,
     chunkTitle: null,
+    problemId: null,
     problemTitle: null,
+    problemType: null,
   };
   const titles = new Map([['notice', 'Notice']]);
 
@@ -115,7 +117,9 @@ describe('toMobileNotification under a square or an opening', () => {
     postThreadRootId: 'thread-top',
     chunkSlug: null,
     chunkTitle: null,
+    problemId: null,
     problemTitle: null,
+    problemType: null,
     actorId: 'u-2',
     actorUsername: 'bob',
     actorDisplayName: 'Bob',
@@ -171,7 +175,9 @@ describe('toMobileNotification on a published game', () => {
     commentPly: 7,
     chunkSlug: null,
     chunkTitle: null,
+    problemId: null,
     problemTitle: null,
+    problemType: null,
   };
   const none = new Map<string, string>();
 
@@ -296,7 +302,9 @@ describe('toMobileNotification on a chunk', () => {
     postThreadRootId: null,
     chunkSlug: 'rook-battery',
     chunkTitle: 'Rook battery',
+    problemId: null,
     problemTitle: null,
+    problemType: null,
   };
 
   it.each([
@@ -332,7 +340,7 @@ describe('toMobileNotification on a chunk', () => {
   });
 });
 
-describe('toMobileNotification on a comment under a problem', () => {
+describe('toMobileNotification on a problem', () => {
   const base: MobileNotificationRow = {
     id: 'n-4',
     type: 'reply',
@@ -352,15 +360,18 @@ describe('toMobileNotification on a comment under a problem', () => {
     postThreadRootId: 'c-1',
     chunkSlug: null,
     chunkTitle: null,
+    problemId: 'z-1',
     problemTitle: 'Mate in two',
+    problemType: 'puzzle',
   };
 
   it.each([
-    ['new_comment_on_topic', 'problemComment'],
-    ['reply', 'problemCommentReply'],
-    ['like', 'problemCommentLike'],
-  ])('sends a %s as %s, with the problem it opens only', (type, kind) => {
-    expect(toMobileNotification({ ...base, type }, new Map())).toEqual({
+    ['new_comment_on_topic', 'topic_post', 'problemComment'],
+    ['reply', 'topic_post', 'problemCommentReply'],
+    ['like', 'topic_post', 'problemCommentLike'],
+    ['like', 'position', 'problemLike'],
+  ])('sends a %s on a %s as %s, with the problem it opens only', (type, targetType, kind) => {
+    expect(toMobileNotification({ ...base, type, targetType }, new Map())).toEqual({
       id: 'n-4',
       createdAt: '2026-12-01T00:00:00.000Z',
       read: false,
@@ -373,11 +384,14 @@ describe('toMobileNotification on a comment under a problem', () => {
   });
 
   it('tells a position-memory problem apart, and sends no other type', () => {
-    const metadata = { topicType: 'position_memory', topicKey: 'm-1' };
-    expect(toMobileNotification({ ...base, metadata }, new Map())).toMatchObject({
+    expect(toMobileNotification({ ...base, problemType: 'memory' }, new Map())).toMatchObject({
       problemType: 'memoryPosition',
-      problemId: 'm-1',
+      problemId: 'z-1',
     });
+    expect(toMobileNotification({ ...base, problemType: 'sequence' }, new Map())).toBeUndefined();
     expect(toMobileNotification({ ...base, type: 'new_post' }, new Map())).toBeUndefined();
+    expect(
+      toMobileNotification({ ...base, type: 'new_position', targetType: 'position' }, new Map())
+    ).toBeUndefined();
   });
 });
