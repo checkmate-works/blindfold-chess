@@ -135,6 +135,33 @@ function RootStack({ isDark }: { isDark: boolean }) {
           options={{ title: t("ownProblems.puzzle.title") }}
         />
         <Stack.Screen
+          name="practice/puzzle/drafts"
+          options={{ title: t("puzzleCompose.drafts.title") }}
+        />
+        {/* Writing a puzzle: three steps, each its own route so that the
+          system's Back moves between them, and the two pickers the last
+          step opens. */}
+        <Stack.Screen
+          name="practice/puzzle/compose/position"
+          options={{ title: t("puzzleCompose.steps.position") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/compose/solution"
+          options={{ title: t("puzzleCompose.steps.solution") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/compose/details"
+          options={{ title: t("puzzleCompose.steps.details") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/compose/themes"
+          options={{ title: t("puzzleCompose.tags.themes") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/compose/chunks"
+          options={{ title: t("puzzleCompose.tags.chunks") }}
+        />
+        <Stack.Screen
           name="practice/position-memory/mine"
           options={{ title: t("ownProblems.memoryPosition.title") }}
         />

@@ -1,0 +1,92 @@
+{
+  "puzzleCompose.entry.title": { "en": "Your puzzles", "ja": "あなたのパズル" },
+  "puzzleCompose.entry.create": {
+    "en": "Create a puzzle",
+    "ja": "パズルを作る"
+  },
+  "puzzleCompose.entry.createDescription": {
+    "en": "Set up a position and enter its solution",
+    "ja": "局面を並べて正解手順を入力する"
+  },
+  "puzzleCompose.entry.drafts": { "en": "Drafts", "ja": "下書き" },
+  "puzzleCompose.entry.published": {
+    "en": "Published puzzles",
+    "ja": "公開したパズル"
+  },
+  "puzzleCompose.drafts.title": {
+    "en": "Puzzle drafts",
+    "ja": "パズルの下書き"
+  },
+  "puzzleCompose.drafts.untitled": {
+    "en": "Untitled puzzle",
+    "ja": "無題のパズル"
+  },
+  "puzzleCompose.drafts.empty": {
+    "en": "No drafts yet",
+    "ja": "下書きはまだありません"
+  },
+  "puzzleCompose.drafts.full": {
+    "en": "You can keep up to {{limit}} drafts. Delete ones you no longer need.",
+    "ja": "下書きは {{limit}} 件までです。不要な下書きを削除してください。"
+  },
+  "puzzleCompose.drafts.total": {
+    "en": "Drafts: {{total}} of {{limit}}",
+    "ja": "下書き {{total}} 件（上限 {{limit}} 件）"
+  },
+  "puzzleCompose.drafts.memoryOnWeb": {
+    "en": "Including Position Memory drafts: {{number}}. Open them on the website.",
+    "ja": "うち {{number}} 件はポジションの記憶の下書きです。Web で開けます。"
+  },
+  "puzzleCompose.drafts.unreadable.newerVersion": {
+    "en": "Update the app to open it",
+    "ja": "アプリを更新すると開けます"
+  },
+  "puzzleCompose.drafts.unreadable.invalid": {
+    "en": "Can't be opened in this app",
+    "ja": "このアプリでは開けません"
+  },
+  "puzzleCompose.drafts.actionsFor": {
+    "en": "Actions for {{title}}",
+    "ja": "{{title}} の操作"
+  },
+  "puzzleCompose.drafts.open": { "en": "Open", "ja": "開く" },
+  "puzzleCompose.drafts.delete": { "en": "Delete", "ja": "削除" },
+  "puzzleCompose.drafts.deleteConfirm.title": {
+    "en": "Delete this draft?",
+    "ja": "この下書きを削除しますか？"
+  },
+  "puzzleCompose.drafts.deleteConfirm.message": {
+    "en": "You can't undo this.",
+    "ja": "削除すると元に戻せません。"
+  },
+  "puzzleCompose.steps.position": {
+    "en": "Position · 1/3",
+    "ja": "局面 · 1/3"
+  },
+  "puzzleCompose.steps.solution": {
+    "en": "Solution · 2/3",
+    "ja": "正解手順 · 2/3"
+  },
+  "puzzleCompose.steps.details": {
+    "en": "Details · 3/3",
+    "ja": "仕上げ · 3/3"
+  },
+  "puzzleCompose.tags.themes": { "en": "Themes", "ja": "テーマ" },
+  "puzzleCompose.tags.chunks": { "en": "Chunks", "ja": "チャンク" },
+  "ownProblems.puzzle.emptyMessage": {
+    "en": "Puzzles you create and publish appear here.",
+    "ja": "作成して公開したパズルがここに並びます。"
+  },
+  "ownProblems.puzzle.create": {
+    "en": "Create a puzzle",
+    "ja": "パズルを作る"
+  },
+  "ownProblems.puzzle.footer": {
+    "en": "Edit and delete published puzzles on the website.",
+    "ja": "公開したパズルの編集と削除は Web で行えます。"
+  },
+  "puzzle.moreOnWeb": {
+    "en": "Everyone's puzzles are on the website.",
+    "ja": "みんなが作ったパズルの一覧はWebサイトで利用できます。"
+  }
+}
