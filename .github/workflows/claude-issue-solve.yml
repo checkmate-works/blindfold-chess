@@ -228,7 +228,6 @@ jobs:
           # scripts/ (the root one) is protected because the protected
           # configuration only points at it: .husky/pre-push runs
           # scripts/check.mjs, .claude/settings.json runs
-          # scripts/claude-worktree/seed.mjs after every Bash call and
           # scripts/claude-cloud/session-start.sh at session start, and the
           # root package.json's check:* scripts run scripts/check.mjs. Guarding
           # the hook files but not what they execute would let a merged change

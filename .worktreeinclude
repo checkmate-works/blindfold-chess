@@ -4,9 +4,9 @@
 # says why it is needed and what must change after the copy.
 #
 # Claude Code does not read this file for a worktree an agent makes with a
-# plain `git worktree add` (verified 2026-12-20: that is how most worktrees
-# here were made, and why they lacked .env.local). For those, the PostToolUse
-# hook scripts/claude-worktree/seed.mjs applies this file by the same rule.
+# plain `git worktree add`. The maintainer's user-level Claude Code hook
+# (worktree-seed) covers those by the same rule; without it, copy the files
+# by hand.
 #
 # MUST NOT start an entry with "/". Orca reads this file too, but takes such a
 # line for an absolute path and skips it without telling anyone (verified
