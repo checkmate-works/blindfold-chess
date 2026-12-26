@@ -31,34 +31,45 @@ Use the official [Resend integration for Supabase](https://supabase.com/partners
 
 > **Tip:** For details on maximizing email deliverability, see the Resend blog post: [How to configure Supabase to send emails from your domain](https://resend.com/blog/how-to-configure-supabase-to-send-emails-from-your-domain).
 
-## 3. Set Up Email Templates in Supabase Dashboard
+## 3. Set Up Email Templates
 
-The email templates defined in the local `config.toml` (under `[auth.email.template.*]`) and the HTML files in `supabase/templates/` are **only used for local development**. They do **not** automatically sync to the production Supabase project.
+The email templates defined in the local `config.toml` (under `[auth.email.template.*]`) and the HTML files in `supabase/templates/` are **only used for local development**. They do **not** automatically sync to the production Supabase project: `pnpm --filter web email:push` sends them, on the first setup and again after every change to a subject or a template.
 
-To use the same branded templates in production:
+It covers three emails, which the Dashboard lists under **Authentication** > **Email** > **Templates**:
 
-1. In Supabase Dashboard, go to **Authentication** > **Email** > **Templates** tab
-2. For each template type, copy the HTML content from the corresponding local file:
+| Template type            | Local file                             |
+| ------------------------ | -------------------------------------- |
+| **Confirm signup**       | `supabase/templates/confirmation.html` |
+| **Reset password**       | `supabase/templates/recovery.html`     |
+| **Change email address** | `supabase/templates/email_change.html` |
 
-   | Template type            | Local file                             | Subject line                                 |
-   | ------------------------ | -------------------------------------- | -------------------------------------------- |
-   | **Confirm signup**       | `supabase/templates/confirmation.html` | `Confirm your Shingan Chess account`         |
-   | **Reset password**       | `supabase/templates/recovery.html`     | `Reset your Shingan Chess password`          |
-   | **Change email address** | `supabase/templates/email_change.html` | `Confirm your email change on Shingan Chess` |
+1. Create a [personal access token](https://supabase.com/dashboard/account/tokens) with a short expiry. If the form offers scopes, limit it to the production project with **Auth Config**: Read-write and **Project Settings**: Read-write (updating the auth config needs both; the dry run alone needs only Auth Config: Read). Revoke it when you are done.
+2. Put the token and the production project ref (the subdomain of its Supabase URL) in the environment. `read -s` keeps the token out of the shell history:
 
-3. For each template:
-   - Set the **Subject** to the value listed above
-   - Replace the **Body** with the full HTML content from the local file
-   - Ensure template variables (e.g., `{{ .SiteURL }}`, `{{ .TokenHash }}`, `{{ .NewEmail }}`) are preserved exactly as-is
-4. Click **Save** for each template
+   ```bash
+   read -rs SUPABASE_ACCESS_TOKEN && export SUPABASE_ACCESS_TOKEN
+   export SUPABASE_PROJECT_REF=<reference-id>
+   ```
+
+3. Dry run. It prints the subjects and bodies that differ and writes nothing:
+
+   ```bash
+   pnpm --filter web email:push
+   ```
+
+4. If the differences are the ones you expect, send them. Only the three subjects and three bodies are written, and the command fails unless production then returns exactly what was sent:
+
+   ```bash
+   pnpm --filter web email:push --apply
+   ```
+
+> **⚠️ Do not use `supabase config push` for this.** It replaces the whole hosted auth config with `config.toml`, including local-only values such as `site_url = "http://chess.localhost:3100"` and the redirect allow list, which breaks production sign-in and the links in these emails.
 
 All three links have the form `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=...` rather than `{{ .ConfirmationURL }}`. `ConfirmationURL` comes back as a PKCE `?code=`, which only the browser that started the flow can exchange, so a link opened on another device (a phone's mail app) would fail. `token_hash` is verified by `/auth/callback` on any device.
 
-Opening a link does not use it: `/auth/callback` keeps the token in a cookie and shows `/email-link`, and the token is verified when the visitor presses that page's button (why: `src/lib/users/email-link.ts`). A recovery email still built from `{{ .ConfirmationURL }}` works through the same page, but only in the browser that asked for it. To check which template production sends, look at the Auth logs after a reset: a `GET /verify` followed by a `/token` call with `grant_type=pkce` means the dashboard template is still the default.
+Opening a link does not use it: `/auth/callback` keeps the token in a cookie and shows `/email-link`, and the token is verified when the visitor presses that page's button (why: `src/lib/users/email-link.ts`). A recovery email still built from `{{ .ConfirmationURL }}` works through the same page, but only in the browser that asked for it. To check which template production sends, look at the Auth logs after a reset: a `GET /verify` followed by a `/token` call with `grant_type=pkce` means the production template is still the default.
 
-The confirmation email for a sign-up started in the mobile app also shows the 6-digit `{{ .Token }}`, which the app verifies itself to finish sign-up without leaving it. The mobile sign-up API sets `signup_client` in the user metadata, and the template shows the code only under `{{ if .Data.signup_client }}`, so web sign-ups get the link alone. Until the dashboard template has that block, app users get no code and have to confirm with the link.
-
-> **Important:** If you update the local template files in the future, remember to manually copy the changes to the Supabase Dashboard as well. There is no automatic synchronization.
+The confirmation email for a sign-up started in the mobile app also shows the 6-digit `{{ .Token }}`, which the app verifies itself to finish sign-up without leaving it. The mobile sign-up API sets `signup_client` in the user metadata, and the template shows the code only under `{{ if .Data.signup_client }}`, so web sign-ups get the link alone. Until the production template has that block, app users get no code and have to confirm with the link.
 
 ## 4. Testing and Verification
 
@@ -84,4 +95,4 @@ After completing the setup:
 | Emails not arriving             | Sender domain not verified in Resend              | Check domain verification status at resend.com/domains |
 | Emails landing in spam          | Missing or incorrect DNS records (SPF/DKIM/DMARC) | Re-verify DNS records in Resend dashboard              |
 | "Invalid sender" error          | Sender email domain doesn't match verified domain | Update sender email to use verified domain             |
-| Template variables not rendered | Template variables modified or missing            | Ensure `{{ .TokenHash }}` etc. are copied exactly      |
+| Template variables not rendered | Template variables modified or missing            | Run `pnpm --filter web email:push` and check the diff  |

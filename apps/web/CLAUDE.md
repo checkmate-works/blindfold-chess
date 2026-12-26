@@ -32,6 +32,21 @@ tops, articles) are SSG/ISR, and nothing warns when one turns dynamic.
     path in `src/proxy.ts`. Keep `src/lib/security/static-content-paths.ts`
     in sync with the build's `●` routes.
 
+## Auth email templates in production
+
+`supabase/config.toml` and `supabase/templates/` reach the local stack only;
+nothing warns when production still sends the old email.
+
+- After changing a template or a subject, `pnpm --filter web email:push`
+  prints what differs in production, and `--apply` sends it. Both need
+  `SUPABASE_ACCESS_TOKEN` (a personal access token) and
+  `SUPABASE_PROJECT_REF`; without them, tell the user the command is due.
+  `--apply` changes production, so it needs the user's yes.
+- **Never `supabase config push`.** It replaces the hosted auth config with
+  all of `config.toml`, including the local-only `site_url`
+  (`http://chess.localhost:3100`) and redirect allow list, which breaks
+  production sign-in and every link in these emails.
+
 ## Conventions
 
 - **URL naming:** plural for a browsable collection (`/posts`, `/games`),
