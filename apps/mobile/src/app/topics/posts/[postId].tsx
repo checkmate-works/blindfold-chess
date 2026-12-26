@@ -13,6 +13,7 @@ import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
 import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
+import { useLikePress } from "../../../features/likes/use-like-press";
 import {
   ModerationSnackbar,
   PlayerActionsSheet,
@@ -25,12 +26,10 @@ import {
   TopicPostComposerSheet,
   type PostComposeTarget,
 } from "../../../features/topics/TopicPostComposerSheet";
-import {
-  pressTopicPostLike,
-  TopicPostsSignUpOffer,
-} from "../../../features/topics/TopicPostsList";
+import { TopicPostsSignUpOffer } from "../../../features/topics/TopicPostsList";
 import {
   fetchTopicPost,
+  likeTopicPost,
   postThreadTopic,
   type TopicPost,
 } from "../../../features/topics/topics-api";
@@ -107,7 +106,6 @@ export default function TopicPostScreen() {
     liked: boolean;
     likeCount: number;
   } | null>(null);
-  const liking = useRef(false);
   const comments = useTopicCommentsController();
   const [composing, setComposing] = useState<PostComposeTarget | null>(null);
   const left = useRef(false);
@@ -136,18 +134,13 @@ export default function TopicPostScreen() {
     else router.replace("/topics");
   };
 
-  const pressLike = (target: TopicPost) => {
-    if (liking.current) return;
-    liking.current = true;
-    void pressTopicPostLike(
+  const pressLike = useLikePress();
+  const likePost = (target: TopicPost) =>
+    pressLike(
       target,
-      (id, liked, likeCount) => setLike({ id, liked, likeCount }),
-      t,
-      router,
-    ).then(() => {
-      liking.current = false;
-    });
-  };
+      (want) => likeTopicPost(target, want),
+      (liked, likeCount) => setLike({ id: target.id, liked, likeCount }),
+    );
 
   const openTopic = (of: TopicPost) =>
     of.topicKind === "squares"
@@ -199,7 +192,7 @@ export default function TopicPostScreen() {
               post={post}
               onActions={comments.list.onActions}
               onOwn={(own) => setComposing({ kind: "own", post: own })}
-              onLike={pressLike}
+              onLike={likePost}
             />
             <ListRow
               title={

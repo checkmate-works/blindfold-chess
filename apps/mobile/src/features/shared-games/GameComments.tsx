@@ -8,7 +8,6 @@ import {
 } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -41,6 +40,7 @@ import {
 import { showAuthPrompt } from "../account/auth-prompt";
 import type { HiddenComments } from "../topic-comments/comment-thread";
 import type { ReviewView } from "../game-history/GameReview";
+import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
 import { CommentComposer, type ComposerIntent } from "./CommentComposer";
@@ -191,7 +191,6 @@ export function useGameComments({
   const [attempt, setAttempt] = useState(0);
   const [hidden, setHidden] = useState<HiddenComments>(NOTHING_HIDDEN);
   const [intent, setIntent] = useState<ComposerIntent | null>(null);
-  const [liking, setLiking] = useState<ReadonlySet<string>>(new Set());
 
   // Read on every focus: a block or a deletion made elsewhere shows at the
   // next look. A failed reading keeps the list already shown.
@@ -255,8 +254,8 @@ export function useGameComments({
         : prev,
     );
 
+  const pressLike = useLikePress();
   const like = (comment: GameComment) => {
-    if (liking.has(comment.id)) return;
     if (auth.status !== "signedIn") {
       showAuthPrompt("signedOut", t, router);
       return;
@@ -265,31 +264,16 @@ export function useGameComments({
       showAuthPrompt("username", t, router);
       return;
     }
-    const want = !comment.liked;
-    const setLike = (liked: boolean, likeCount: number) =>
-      update((comments) =>
-        comments.map((c) =>
-          c.id === comment.id ? { ...c, liked, likeCount } : c,
+    pressLike(
+      comment,
+      (want) => likeGameComment(gameId, comment.id, want),
+      (liked, likeCount) =>
+        update((comments) =>
+          comments.map((c) =>
+            c.id === comment.id ? { ...c, liked, likeCount } : c,
+          ),
         ),
-      );
-    setLike(want, Math.max(0, comment.likeCount + (want ? 1 : -1)));
-    setLiking((s) => new Set(s).add(comment.id));
-    void likeGameComment(gameId, comment.id, want).then((result) => {
-      setLiking((s) => {
-        const next = new Set(s);
-        next.delete(comment.id);
-        return next;
-      });
-      if (typeof result !== "string") {
-        setLike(result.liked, result.likeCount);
-        return;
-      }
-      setLike(comment.liked, comment.likeCount);
-      if (result === "signedOut") showAuthPrompt("signedOut", t, router);
-      else if (result === "profileRequired") {
-        showAuthPrompt("username", t, router);
-      } else Alert.alert(t("likes.failed"));
-    });
+    );
   };
 
   const remove = async (comment: GameComment): Promise<string | null> => {
