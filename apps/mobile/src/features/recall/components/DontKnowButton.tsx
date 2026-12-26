@@ -1,14 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useEffect, useRef } from "react";
-import {
-  AccessibilityInfo,
-  Animated,
-  Pressable,
-  StyleSheet,
-} from "react-native";
+import { Animated, Pressable, StyleSheet } from "react-native";
 
 import { DONT_KNOW_PROMPT_THRESHOLD } from "@blindfold-chess/features/recall";
 
+import { usePopOnRise } from "../../../lib/use-pop-on-rise";
 import { borderRadius, touchTarget, useTheme } from "../../../theme";
 
 /**
@@ -32,7 +27,6 @@ type Props = {
 
 /** How far the glyph grows when it fills in, and back. */
 const POP_SCALE = 1.35;
-const POP_MS = 140;
 
 /** The filled disc drawn behind the glyph once it is emphasized. */
 const DISC_SIZE = 32;
@@ -60,33 +54,7 @@ const DISC_SIZE = 32;
  */
 export function DontKnowButton({ label, emphasized, onPress, testID }: Props) {
   const { colors } = useTheme();
-  const scale = useRef(new Animated.Value(1)).current;
-  const wasEmphasized = useRef(emphasized);
-
-  useEffect(() => {
-    const turned = emphasized && !wasEmphasized.current;
-    wasEmphasized.current = emphasized;
-    if (!turned) return;
-    let cancelled = false;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (reduce || cancelled) return;
-      Animated.sequence([
-        Animated.timing(scale, {
-          toValue: POP_SCALE,
-          duration: POP_MS,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scale, {
-          toValue: 1,
-          friction: 4,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [emphasized, scale]);
+  const scale = usePopOnRise(emphasized, POP_SCALE);
 
   return (
     <Pressable

@@ -1,7 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useEffect, useRef, type RefObject } from "react";
+import { type RefObject } from "react";
 import {
-  AccessibilityInfo,
   Animated,
   Pressable,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
 } from "react-native";
 
 import { UnreadDot } from "../components/UnreadDot";
+import { usePopOnRise } from "../lib/use-pop-on-rise";
 import { useTheme, touchTarget, borderRadius } from "../theme";
 
 type Props = {
@@ -39,7 +39,6 @@ type Props = {
 
 /** How far the glyph grows when the button turns active, and back. */
 const POP_SCALE = 1.3;
-const POP_MS = 140;
 
 /**
  * An icon button for the native header's trailing slot (help, share, …).
@@ -74,33 +73,7 @@ export function HeaderIconButton({
   spotlightTarget,
 }: Props) {
   const { colors } = useTheme();
-  const scale = useRef(new Animated.Value(1)).current;
-  const wasActive = useRef(active);
-
-  useEffect(() => {
-    const turnedActive = active && !wasActive.current;
-    wasActive.current = active;
-    if (!turnedActive) return;
-    let cancelled = false;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (reduce || cancelled) return;
-      Animated.sequence([
-        Animated.timing(scale, {
-          toValue: POP_SCALE,
-          duration: POP_MS,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scale, {
-          toValue: 1,
-          friction: 4,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [active, scale]);
+  const scale = usePopOnRise(active, POP_SCALE);
 
   return (
     <Pressable
