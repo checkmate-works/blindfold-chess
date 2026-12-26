@@ -42,8 +42,7 @@ end).
   link; the list of articles, `app/articles/index.tsx`, has the operator's
   only, which signed-out players read too), and the home timeline
   (`features/feed/FeedSection.tsx`: the posts, games, chunks, problems and
-  articles above, each under its own list's rules and drawn by its own
-  list's row, and a member's new place on a leaderboard or their arrival,
+  articles above, each under its own list's rules, and a member's new place on a leaderboard or their arrival,
   which show only the member). The server sends another
   member's article only once the text check has passed its current title,
   excerpt and body, only by an author the app can name, never one the

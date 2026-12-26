@@ -27,13 +27,13 @@ import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
 const FEATURED_SKELETON_ROWS = 4;
 
 /**
- * Puzzles (the web's `/practice/puzzle`): the Daily Puzzle, drawn as the
- * same card as on home (`DailyPuzzleContent`), and the featured set the
+ * Puzzles (the web's `/practice/puzzle`): the Daily Puzzle, drawn as a
+ * card (`DailyPuzzleContent`), and the featured set the
  * operators picked, each row led by its position as the web's list cards
  * are. The app does not list the user-submitted pool, so it shows no
  * unmoderated user content.
  *
- * The list is the same cached read as home's card (`usePuzzleList`): the
+ * The list is a cached read (`usePuzzleList`): the
  * last good answer is drawn at once and refreshed on focus. Before any
  * answer is known, the card and the rows are drawn as placeholders of their
  * own shape, so the list does not jump from one line to a full screen.

@@ -75,12 +75,6 @@ type FeedItemContent =
 /** One item of the timeline (`MobileFeedItem`), its content read. */
 export type FeedItem = FeedItemBase & FeedItemContent;
 
-/** The items that carry a like of their own. */
-export type LikableFeedItem = Extract<
-  FeedItem,
-  { kind: "rankUpdate" | "memberJoined" }
->;
-
 export type FeedPage = {
   readonly items: FeedItem[];
   readonly page: number;

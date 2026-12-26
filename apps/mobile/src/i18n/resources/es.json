@@ -48,7 +48,6 @@
     }
   },
   "feed": {
-    "title": "Cronología",
     "empty": "Todavía no hay nada.",
     "loadFailed": "No se pudo cargar la cronología.",
     "actions": {
@@ -62,7 +61,13 @@
       "joined": "Se registró"
     },
     "rank": "#{{rank}}",
-    "rankChange": "#{{previous}} → #{{rank}}"
+    "rankChange": "#{{previous}} → #{{rank}}",
+    "age": {
+      "now": "ahora",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    }
   },
   "announcements": {
     "title": "Anuncios",
@@ -2156,10 +2161,6 @@
   },
   "tour": {
     "home": {
-      "goal": {
-        "title": "Próximo objetivo",
-        "body": "En la parte superior de Inicio verás el rango al que aspirar y qué hacer ahora para conseguirlo. Si dudas, empieza por su botón."
-      },
       "tabs": {
         "title": "Las pestañas",
         "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."

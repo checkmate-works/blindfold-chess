@@ -39,7 +39,7 @@ export type UseFeed = {
   readonly reload: () => Promise<void>;
   /**
    * Puts the new like of the item `itemId` in the rows at once: a rank
-   * update's or an arrival's own, or that of the post a `topicPost` holds.
+   * update's or an arrival's own, or that of the post, game or chunk it holds.
    */
   readonly setLike: (itemId: string, liked: boolean, likeCount: number) => void;
 };
@@ -99,6 +99,10 @@ function withLike(item: FeedItem, liked: boolean, likeCount: number): FeedItem {
   switch (item.kind) {
     case "topicPost":
       return { ...item, post: { ...item.post, liked, likeCount } };
+    case "sharedGame":
+      return { ...item, game: { ...item.game, liked, likeCount } };
+    case "chunk":
+      return { ...item, chunk: { ...item.chunk, liked, likeCount } };
     case "rankUpdate":
     case "memberJoined":
       return { ...item, liked, likeCount };

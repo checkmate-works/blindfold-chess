@@ -48,7 +48,6 @@
     }
   },
   "feed": {
-    "title": "Timeline",
     "empty": "Nothing here yet.",
     "loadFailed": "Couldn't load the timeline.",
     "actions": {
@@ -62,7 +61,13 @@
       "joined": "Signed up"
     },
     "rank": "#{{rank}}",
-    "rankChange": "#{{previous}} → #{{rank}}"
+    "rankChange": "#{{previous}} → #{{rank}}",
+    "age": {
+      "now": "now",
+      "minutes": "{{n}}m",
+      "hours": "{{n}}h",
+      "days": "{{n}}d"
+    }
   },
   "announcements": {
     "title": "Announcements",
@@ -2156,10 +2161,6 @@
   },
   "tour": {
     "home": {
-      "goal": {
-        "title": "Next goal",
-        "body": "The top of Home shows the rank to aim for next and what to do now to get there. When in doubt, start from its button."
-      },
       "tabs": {
         "title": "The tabs",
         "body": "Dojo shows the road to black belt and the guides to read, Play starts a game against the AI, and Practice lets you pick each exercise."

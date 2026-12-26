@@ -9,7 +9,6 @@ import {
   DOJO_JOURNEY_TARGET,
   DOJO_LADDER_TARGET,
   DOJO_REQUIREMENTS_TARGET,
-  HOME_GOAL_TARGET,
   SCREEN_TOUR_TARGETS,
   SCREEN_TOURS,
   screenTourPages,
@@ -38,7 +37,7 @@ describe("screen tours", () => {
   });
 
   it("builds a page's texts from its tour and name", () => {
-    expect(screenTourPages((key) => key, "home")[1]).toEqual({
+    expect(screenTourPages((key) => key, "home")[0]).toEqual({
       key: "home.tabs",
       title: "tour.home.tabs.title",
       body: "tour.home.tabs.body",
@@ -47,12 +46,11 @@ describe("screen tours", () => {
 });
 
 describe("screen tour spotlight targets", () => {
-  it("points home's goal page at the top card and leaves the native tabs untargeted, mypage tab included", () => {
+  it("leaves home's pages, which are about the native tabs, untargeted", () => {
     const pages = screenTourPages((key) => key, "home");
     expect(
       Object.fromEntries(pages.map((page) => [page.key, page.spotlight])),
     ).toEqual({
-      "home.goal": HOME_GOAL_TARGET,
       "home.tabs": undefined,
       "home.account": undefined,
     });

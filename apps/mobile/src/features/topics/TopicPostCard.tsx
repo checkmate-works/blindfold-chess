@@ -17,6 +17,8 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
+import { TimelineActions } from "../feed/TimelineActions";
+import { TIMELINE_INDENT, TimelineHead } from "../feed/TimelineHead";
 import { LikePill } from "../likes/LikePill";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
@@ -47,6 +49,13 @@ type Props = {
   showTopic?: boolean;
   /** Off on a member's own list, where every row has the same author. */
   showAuthor?: boolean;
+  /**
+   * Draws it in the home timeline's shape: the head every item there has,
+   * the topic on its second line, and the rest beside the avatar's column.
+   * `name` is the author's as the timeline's other items give it, the
+   * viewer's own included, where a list of posts says "You".
+   */
+  timeline?: { readonly name: string };
 };
 
 /**
@@ -80,6 +89,7 @@ export function TopicPostCard({
   onLike,
   showTopic = false,
   showAuthor = true,
+  timeline,
 }: Props) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -88,13 +98,13 @@ export function TopicPostCard({
   const name = author ? memberName(author) : t("leaderboard.you");
   const avatarUrl = author ? author.avatarUrl : viewerAvatarUrl(auth);
   const inReview = post.self && !post.checked;
-  const meta = [
-    formatLocalDate(post.createdAt, i18n.language),
+  const marks = [
     post.edited ? t("topicComments.edited") : null,
     inReview ? t("topicComments.inReview") : null,
-  ]
-    .filter((part): part is string => part !== null)
-    .join(" · ");
+  ].filter((part): part is string => part !== null);
+  const meta = [formatLocalDate(post.createdAt, i18n.language), ...marks].join(
+    " · ",
+  );
   const topicLabel =
     post.topicKind === "squares"
       ? t("topics.squareTopic", { square: post.topicKey })
@@ -124,7 +134,7 @@ export function TopicPostCard({
 
   const text = (
     <View style={styles.text}>
-      {showTopic ? (
+      {showTopic && !timeline ? (
         <Text
           style={[styles.topic, { color: colors.mutedForeground }]}
           testID={`${testID}-topic`}
@@ -145,6 +155,70 @@ export function TopicPostCard({
       ) : null}
     </View>
   );
+
+  const body = onOpen ? (
+    <Pressable
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityHint={t("topics.post.open")}
+      testID={`${testID}-open`}
+      style={({ pressed }) => [
+        styles.open,
+        pressed && { backgroundColor: colors.muted },
+      ]}
+    >
+      {text}
+    </Pressable>
+  ) : (
+    text
+  );
+  const attachments = post.attachments ? (
+    <PostAttachmentView
+      attachments={post.attachments}
+      testID={`${testID}-attachment`}
+    />
+  ) : null;
+
+  if (timeline) {
+    return (
+      <View testID={testID}>
+        <View style={styles.header}>
+          <TimelineHead
+            username={author ? author.username : null}
+            name={timeline.name}
+            avatarUrl={avatarUrl}
+            createdAt={post.createdAt}
+            detail={[topicLabel, ...marks].join(" · ")}
+            testID={`${testID}-author`}
+            detailTestID={inReview ? `${testID}-in-review` : undefined}
+          />
+          {more}
+        </View>
+        <View style={styles.beside}>
+          {body}
+          {attachments}
+          <TimelineActions
+            heart={{
+              liked: post.liked,
+              likeCount: post.likeCount,
+              onPress: () => onLike(post),
+              testID: `${testID}-like`,
+            }}
+            comments={
+              onOpen && {
+                count: post.replyCount,
+                accessibilityLabel: t("topics.post.replies", {
+                  count: post.replyCount,
+                }),
+                onPress: onOpen,
+                testID: `${testID}-replies`,
+              }
+            }
+          />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.card} testID={testID}>
@@ -191,28 +265,8 @@ export function TopicPostCard({
         )}
         {more}
       </View>
-      {onOpen ? (
-        <Pressable
-          onPress={onOpen}
-          accessibilityRole="button"
-          accessibilityHint={t("topics.post.open")}
-          testID={`${testID}-open`}
-          style={({ pressed }) => [
-            styles.open,
-            pressed && { backgroundColor: colors.muted },
-          ]}
-        >
-          {text}
-        </Pressable>
-      ) : (
-        text
-      )}
-      {post.attachments ? (
-        <PostAttachmentView
-          attachments={post.attachments}
-          testID={`${testID}-attachment`}
-        />
-      ) : null}
+      {body}
+      {attachments}
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>
@@ -280,6 +334,9 @@ const styles = StyleSheet.create({
   date: {
     fontSize: fontSize.sm,
     lineHeight: COMMENT_SIZES.dateLine,
+  },
+  beside: {
+    paddingLeft: TIMELINE_INDENT,
   },
   open: {
     borderRadius: borderRadius.md,

@@ -48,7 +48,6 @@
     }
   },
   "feed": {
-    "title": "Cronologia",
     "empty": "Ainda não há nada.",
     "loadFailed": "Não foi possível carregar a cronologia.",
     "actions": {
@@ -62,7 +61,13 @@
       "joined": "Se cadastrou"
     },
     "rank": "#{{rank}}",
-    "rankChange": "#{{previous}} → #{{rank}}"
+    "rankChange": "#{{previous}} → #{{rank}}",
+    "age": {
+      "now": "agora",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "days": "{{n}} d"
+    }
   },
   "announcements": {
     "title": "Anúncios",
@@ -2156,10 +2161,6 @@
   },
   "tour": {
     "home": {
-      "goal": {
-        "title": "Próximo objetivo",
-        "body": "No topo do Início aparecem a próxima faixa a buscar e o que fazer agora para chegar lá. Na dúvida, comece pelo botão dali."
-      },
       "tabs": {
         "title": "As abas",
         "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Jogar inicia uma partida contra a IA e Prática deixa você escolher cada exercício."
