@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { playSettingsToThumbnailDisplay } from "@blindfold-chess/features/game-record";
 import { truncateContent } from "@blindfold-chess/features/utils";
 import { isMedalRank } from "@blindfold-chess/icons";
 
@@ -190,7 +191,7 @@ function contentOf(t: TFunction, item: FeedItem): Content {
       };
     }
     case "sharedGame": {
-      const { game, finalFen } = item;
+      const { game, finalFen, playSettings } = item;
       const action = t("feed.actions.sharedGame");
       return {
         thumbnail:
@@ -198,6 +199,10 @@ function contentOf(t: TFunction, item: FeedItem): Content {
             <PositionThumbnail
               fen={finalFen}
               flipped={game.playerColor === "black"}
+              display={playSettingsToThumbnailDisplay(
+                playSettings,
+                game.playerColor,
+              )}
             />
           ),
         lines: (

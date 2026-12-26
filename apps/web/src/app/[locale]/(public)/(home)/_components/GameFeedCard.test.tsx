@@ -8,8 +8,21 @@ vi.mock('@/app/[locale]/_contexts/GamePreferencesContext', () => ({
   useGamePreferences: () => ({ preferences: { boardTheme: 'chesscom' } }),
 }));
 vi.mock('@/lib/positions/ui/BoardThumbnail', () => ({
-  BoardThumbnail: ({ fen, flipped }: { fen: string; flipped?: boolean }) => (
-    <div data-testid="board-thumbnail" data-fen={fen} data-flipped={String(flipped)} />
+  BoardThumbnail: ({
+    fen,
+    flipped,
+    displaySettings,
+  }: {
+    fen: string;
+    flipped?: boolean;
+    displaySettings?: unknown;
+  }) => (
+    <div
+      data-testid="board-thumbnail"
+      data-fen={fen}
+      data-flipped={String(flipped)}
+      data-display={JSON.stringify(displaySettings)}
+    />
   ),
 }));
 vi.mock('@/i18n/use-safe-translations');
@@ -29,6 +42,7 @@ function renderCard(overrides: Partial<GameFeedData> = {}) {
     id: 'game-1',
     title: 'Queen sac',
     finalFen: FINAL_FEN,
+    thumbnailDisplay: null,
     playerColor: 'white',
     result: 'win',
     createdAt: '2025-01-15T10:00:00.000Z',
@@ -51,6 +65,23 @@ describe('GameFeedCard', () => {
     expect(screen.getByTestId('board-thumbnail').dataset).toMatchObject({
       fen: FINAL_FEN,
       flipped,
+    });
+  });
+
+  it('draws the final position the way the game was played', () => {
+    const thumbnailDisplay = {
+      ownColor: 'w',
+      showOwnPieces: false,
+      showOpponentPieces: false,
+      pieceShapeMode: 'normal',
+      pieceColors: 'normal',
+      pawnHideMode: 'none',
+      hiddenPieceStyle: 'ghost',
+    } as const;
+    renderCard({ thumbnailDisplay });
+    expect(screen.getByTestId('board-thumbnail').dataset).toMatchObject({
+      fen: FINAL_FEN,
+      display: JSON.stringify(thumbnailDisplay),
     });
   });
 

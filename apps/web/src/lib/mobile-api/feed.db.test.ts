@@ -324,7 +324,7 @@ describe('the mobile home timeline in PostgreSQL', () => {
     for (const item of items) expect(item).toMatchObject({ actor, self: false });
   });
 
-  it('sends the board of each content: the final position, the opening', async () => {
+  it('sends the board of each content: the final position and how it was played, the opening', async () => {
     const square = await WRITTEN.topicPost(author);
     const opening = await WRITTEN.topicPost(author);
     await client`
@@ -334,6 +334,10 @@ describe('the mobile home timeline in PostgreSQL', () => {
     const broken = await WRITTEN.sharedGame(author);
     await client`
       UPDATE games SET moves = ${JSON.stringify(['e4', 'e4'])}::jsonb WHERE id = ${broken.entityId}`;
+
+    await client`
+      UPDATE games SET play_settings = ${JSON.stringify({ boardVisibility: 'never' })}::jsonb
+      WHERE id = ${game.entityId}`;
 
     const { items } = await read();
 
@@ -345,9 +349,13 @@ describe('the mobile home timeline in PostgreSQL', () => {
     ]);
     const [brokenItem, gameItem, openingItem, squareItem] = items;
     expect(gameItem).toMatchObject({
-      game: { finalFen: expect.stringMatching(/^rnbqkbnr\/pppppppp\/8\/8\/4P3\//) },
+      game: {
+        finalFen: expect.stringMatching(/^rnbqkbnr\/pppppppp\/8\/8\/4P3\//),
+        playSettings: { boardVisibility: 'never' },
+      },
     });
     expect(brokenItem).not.toHaveProperty('game.finalFen');
+    expect(brokenItem).not.toHaveProperty('game.playSettings');
     expect(openingItem).toMatchObject({ post: { openingFen: 'the opening position' } });
     expect(squareItem).not.toHaveProperty('post.openingFen');
   });

@@ -32,6 +32,7 @@
  * `true` when the user's first-ever score for a leaderboard key is recorded;
  * `false` when an existing best score is surpassed.
  */
+import type { BlindfoldDisplaySettings } from '@blindfold-chess/features/board-display';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 
 import type { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
@@ -137,6 +138,12 @@ export type GameFeedData = {
   title: string;
   /** Null when the stored moves cannot be replayed to the end. */
   finalFen: string | null;
+  /**
+   * How the game was played, drawn on the final position: hidden pieces as
+   * ghosts, stones, a single colour. Null for a legacy or fully-sighted game
+   * (plain thumbnail). See `playSettingsToThumbnailDisplay`.
+   */
+  thumbnailDisplay: BlindfoldDisplaySettings | null;
   /** The side the author played, which the thumbnail is seen from. */
   playerColor: Side;
   result: FinalGameOutcome;

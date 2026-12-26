@@ -61,12 +61,18 @@ vi.mock("../../components/StaticBoard", () => ({
     flipped,
     renderOverlay,
   }: {
-    renderSquare: { fen: string } | ((square: string) => ReactNode);
+    renderSquare:
+      { fen: string; display?: unknown } | ((square: string) => ReactNode);
     flipped?: boolean;
     renderOverlay?: (size: number) => ReactNode;
   }) => (
     <i
       data-board={typeof renderSquare === "function" ? "" : renderSquare.fen}
+      data-display={
+        typeof renderSquare === "function"
+          ? ""
+          : JSON.stringify(renderSquare.display)
+      }
       data-flipped={flipped ? "yes" : "no"}
       data-marked={
         typeof renderSquare === "function"
@@ -79,7 +85,7 @@ vi.mock("../../components/StaticBoard", () => ({
   ),
 }));
 vi.mock("../../components/use-fen-squares", () => ({
-  useFenSquares: (fen: string) => ({ fen }),
+  useFenSquares: (fen: string, display?: unknown) => ({ fen, display }),
 }));
 vi.mock("../chunks/BoardAnnotationLayer", () => ({
   BoardAnnotationLayer: ({
@@ -686,6 +692,26 @@ describe("the boards", () => {
     screen.getByTestId(testID).querySelector<HTMLElement>("[data-board]");
   const AFTER_BLACK = "8/8/8/8/8/8/8/K6k w - - 0 3";
   const AFTER_WHITE = "8/8/8/8/8/8/8/K6k b - - 0 3";
+
+  it("draws a game's final position the way it was played", async () => {
+    const playSettings = {
+      boardVisibility: "never",
+      showOwnPieces: true,
+      showOpponentPieces: true,
+      pieceShapeMode: "normal",
+      pieceColors: "normal",
+      pawnHideMode: "none",
+    } as const;
+    await renderHome([{ ...GAME, finalFen: FEN, playSettings }]);
+    const drawn = board("feed-game")?.dataset;
+    expect(drawn?.board).toBe(FEN);
+    // A hidden board: both sides' pieces as ghosts.
+    expect(JSON.parse(drawn?.display ?? "")).toMatchObject({
+      showOwnPieces: false,
+      showOpponentPieces: false,
+      hiddenPieceStyle: "ghost",
+    });
+  });
 
   it("shows a game's final position from the player's side", async () => {
     const black = { ...GAME.game, id: "g2", playerColor: "black" as const };

@@ -29,6 +29,14 @@ const row = (id: string, moves: string[]) => ({
   title: 'A game',
   startingFen: null,
   moves,
+  playSettings: {
+    boardVisibility: 'never',
+    showOwnPieces: true,
+    showOpponentPieces: true,
+    pieceShapeMode: 'normal',
+    pieceColors: 'normal',
+    pawnHideMode: 'none',
+  },
   playerColor: 'black',
   result: 'win',
   createdAt: new Date('2026-12-01T00:00:00Z'),
@@ -44,6 +52,13 @@ describe('loadGamesForFeed', () => {
     expect(map.get('played')).toMatchObject({
       finalFen: expect.stringMatching(/^rnbqkbnr\/pppp1ppp\/8\/4p3\/4P3\//),
       playerColor: 'black',
+      // The board was hidden, so both sides' pieces are drawn as ghosts.
+      thumbnailDisplay: {
+        ownColor: 'b',
+        showOwnPieces: false,
+        showOpponentPieces: false,
+        hiddenPieceStyle: 'ghost',
+      },
     });
     expect(map.get('played')).not.toHaveProperty('moves');
     expect(map.get('broken')?.finalFen).toBeNull();

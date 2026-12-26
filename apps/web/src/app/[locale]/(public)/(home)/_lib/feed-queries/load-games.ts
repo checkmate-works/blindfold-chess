@@ -6,6 +6,7 @@ import { publiclyVisible } from '@/lib/db/games-visibility';
 import { EMPTY_LIKE_META, GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, getGameCommentMetaMap } from '@/lib/db/reply-meta-queries';
 import { finalFenOf } from '@/lib/games/final-fen';
+import { playSettingsToThumbnailDisplay } from '@/lib/games/play-settings-thumbnail';
 import { toSocialAuthorProfile } from '@/lib/users/author-profile';
 
 import type { GameFeedData } from '../types';
@@ -14,7 +15,9 @@ import type { GameFeedData } from '../types';
  * Bulk-load the `game` entities referenced by a slice of feed rows, plus their
  * per-viewer like meta (`target_type = 'game'`) and comment meta (`game_comments`
  * keyed by `game_id`). `moves` is read only to replay the game to its final
- * position and is not returned. Only `public`, non-deleted games are returned — a game
+ * position and is not returned; the start-of-game blindfold settings are folded
+ * into `thumbnailDisplay`, so the card shows that position as it was played
+ * (ghosts / stones / single colour). Only `public`, non-deleted games are returned — a game
  * the author later set private (planned) or soft-deleted silently drops out of
  * the feed, matching the deleted-entity handling the other loaders use.
  */
@@ -31,6 +34,7 @@ export async function loadGamesForFeed(
       title: games.title,
       startingFen: games.startingFen,
       moves: games.moves,
+      playSettings: games.playSettings,
       playerColor: games.playerColor,
       result: games.result,
       createdAt: games.createdAt,
@@ -52,6 +56,7 @@ export async function loadGamesForFeed(
       id: row.id,
       title: row.title,
       finalFen: finalFenOf(row) ?? null,
+      thumbnailDisplay: playSettingsToThumbnailDisplay(row.playSettings, row.playerColor),
       playerColor: row.playerColor,
       result: row.result,
       createdAt: row.createdAt.toISOString(),

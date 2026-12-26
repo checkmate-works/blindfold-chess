@@ -294,6 +294,7 @@ describe('FeedCard', () => {
         id: 'game-1',
         title: 'Stockfish Lv 5 — Win',
         finalFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        thumbnailDisplay: null,
         playerColor: 'white',
         result: 'win',
         createdAt: '2025-01-15T10:00:00.000Z',

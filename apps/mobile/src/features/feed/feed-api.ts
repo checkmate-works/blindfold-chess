@@ -1,4 +1,8 @@
 import { isNonNegativeInteger } from "@blindfold-chess/features/common";
+import {
+  normalizePlaySettings,
+  type GamePlaySettings,
+} from "@blindfold-chess/features/game-record";
 import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi } from "../../auth/api-client";
@@ -66,6 +70,8 @@ type FeedItemContent =
       readonly game: SharedGameSummary;
       /** Absent when the server could not replay it, or is older than it. */
       readonly finalFen?: string;
+      /** Absent when the game has none that can be read, or the server is older. */
+      readonly playSettings?: GamePlaySettings;
     }
   | {
       readonly kind: "chunk";
@@ -117,6 +123,16 @@ function optionalText<K extends string>(
     : {};
 }
 
+/** How the game was played, or nothing: the board is then drawn plain. */
+function optionalPlaySettings(v: unknown): {
+  readonly playSettings?: GamePlaySettings;
+} {
+  const playSettings = isRecord(v)
+    ? normalizePlaySettings(v.playSettings)
+    : null;
+  return playSettings ? { playSettings } : {};
+}
+
 /** The count, or nothing: no figure is drawn then, rather than a 0 not known to be true. */
 function optionalCommentCount(v: unknown): { readonly commentCount?: number } {
   return isRecord(v) && isNonNegativeInteger(v.commentCount)
@@ -144,6 +160,7 @@ function asContent(v: Record<string, unknown>): FeedItemContent | null {
           kind: "sharedGame",
           game,
           ...optionalText(v.game, "finalFen"),
+          ...optionalPlaySettings(v.game),
         }
       );
     }
