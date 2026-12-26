@@ -6,7 +6,7 @@ import { combineConditions, countRows } from '@/lib/db/list-query';
 import type { Profile, TopicPost } from '@/lib/db/schema';
 import { getPaginationParams } from '@/lib/pagination';
 
-import { resolveUserFilter } from '../../_lib/resolve-user-filter';
+import { userFilterCondition } from '../../_lib/resolve-user-filter';
 
 export type AdminTopicPostsPageData = {
   posts: TopicPost[];
@@ -46,14 +46,8 @@ export async function getAdminTopicPostsPageData({
     conditions.push(isNotNull(topicPosts.deletedAt));
   }
 
-  let filteredUserIds: string[] | null = null;
-
   if (userFilter) {
-    const resolved = await resolveUserFilter(adminClient, userFilter);
-    filteredUserIds = resolved.matchingIds;
-    if (resolved.matchingIds.length > 0) {
-      conditions.push(inArray(topicPosts.userId, resolved.matchingIds));
-    }
+    conditions.push(await userFilterCondition(adminClient, userFilter, topicPosts.userId));
   }
 
   const whereClause = combineConditions(conditions);
@@ -61,16 +55,13 @@ export async function getAdminTopicPostsPageData({
   const totalCount = await countRows(topicPosts, whereClause);
   const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
 
-  const posts =
-    filteredUserIds?.length === 0
-      ? []
-      : await db
-          .select()
-          .from(topicPosts)
-          .where(whereClause)
-          .orderBy(desc(topicPosts.createdAt))
-          .limit(limit)
-          .offset(offset);
+  const posts = await db
+    .select()
+    .from(topicPosts)
+    .where(whereClause)
+    .orderBy(desc(topicPosts.createdAt))
+    .limit(limit)
+    .offset(offset);
 
   // Anonymised posts (author purged) carry user_id = NULL and have no profile
   // to resolve — drop them before the lookups.
