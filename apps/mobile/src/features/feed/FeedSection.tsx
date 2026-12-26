@@ -100,12 +100,16 @@ export function FeedSection({ feed }: { feed: UseFeed }) {
   );
 }
 
-/** The items, a line under each, as wide as the screen's column. */
+/**
+ * The items, a line under each, as wide as the screen's column. The line is
+ * the web's (`border`) and not the paler one of a panel's rows, because each
+ * item has a line of its own over its footer, which it must not be weaker than.
+ */
 function Timeline({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   return Children.map(children, (child) =>
     child === null ? null : (
-      <View style={[styles.item, { borderBottomColor: colors.rowSeparator }]}>
+      <View style={[styles.item, { borderBottomColor: colors.border }]}>
         {child}
       </View>
     ),

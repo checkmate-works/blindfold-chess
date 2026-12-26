@@ -54,7 +54,7 @@
       "topicPost": "投稿しました",
       "sharedGame": "対局を公開しました",
       "problem": "問題を投稿しました",
-      "chunkCreated": "チャンクを投稿しました",
+      "chunkCreated": "チャンクの下書きを投稿しました",
       "chunkPublished": "チャンクを公開しました",
       "article": "記事を公開しました",
       "rankEntered": "リーダーボードにランクイン",
@@ -65,10 +65,18 @@
     "rankChange": "{{previous}}位 → {{rank}}位",
     "age": {
       "now": "たった今",
-      "minutes": "{{n}}分",
-      "hours": "{{n}}時間",
-      "days": "{{n}}日"
-    }
+      "minutes_one": "{{count}}分前",
+      "minutes_other": "{{count}}分前",
+      "hours_one": "{{count}}時間前",
+      "hours_other": "{{count}}時間前",
+      "days_one": "{{count}}日前",
+      "days_other": "{{count}}日前",
+      "months_one": "{{count}}か月前",
+      "months_other": "{{count}}か月前",
+      "years_one": "{{count}}年前",
+      "years_other": "{{count}}年前"
+    },
+    "showMore": "さらに表示"
   },
   "announcements": {
     "title": "お知らせ",

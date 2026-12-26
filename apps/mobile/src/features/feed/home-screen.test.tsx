@@ -54,23 +54,25 @@ vi.mock("../../auth/supabase-client", () => ({
 }));
 vi.mock("../../lib/web-pages", () => ({ WEB_ORIGIN: "https://example.com" }));
 vi.mock("../../layout", () => ({ contentColumn: {}, wideContentColumn: {} }));
-// Draws what a test asks of a board: its position, side, marks and tint.
+// Draws what a test asks of a board: its position, side, marks and ringed square.
 vi.mock("../../components/StaticBoard", () => ({
   StaticBoard: ({
     renderSquare,
     flipped,
     renderOverlay,
-    squareTint,
   }: {
-    renderSquare?: { fen: string };
+    renderSquare: { fen: string } | ((square: string) => ReactNode);
     flipped?: boolean;
     renderOverlay?: (size: number) => ReactNode;
-    squareTint?: (square: string) => string | undefined;
   }) => (
     <i
-      data-board={renderSquare?.fen ?? ""}
+      data-board={typeof renderSquare === "function" ? "" : renderSquare.fen}
       data-flipped={flipped ? "yes" : "no"}
-      data-marked={["e4", "e5"].filter((sq) => squareTint?.(sq)).join()}
+      data-marked={
+        typeof renderSquare === "function"
+          ? ["e4", "e5"].filter((square) => renderSquare(square)).join()
+          : ""
+      }
     >
       {renderOverlay?.(96)}
     </i>
@@ -86,6 +88,18 @@ vi.mock("../chunks/BoardAnnotationLayer", () => ({
     annotations: { arrows: unknown[] };
   }) => <b data-arrows={annotations.arrows.length} />,
 }));
+vi.mock("../guides/visual-aids/GuideBoard", () => ({ GUIDE_COLORS: {} }));
+vi.mock("../../components/ToneMarks", () => ({
+  MedalMark: ({ rank }: { rank: number }) => <i data-medal={rank} />,
+  TrophyMark: () => null,
+}));
+vi.mock("@blindfold-chess/icons", () => ({
+  ChessPieceIcon: ({ type }: { type: string }) => <i data-icon={type} />,
+  NewMemberIcon: () => null,
+  PracticeIcon: ({ name }: { name: string }) => <i data-icon={name} />,
+  isMedalRank: (rank: number) => rank <= 3,
+  isPracticeIconName: (name: string) => name === "square_colors",
+}));
 vi.mock("../../theme", () => ({
   useTheme: () => ({ colors: {} }),
   withAlpha: () => "tint",
@@ -96,6 +110,7 @@ vi.mock("../../theme", () => ({
   touchTarget: {},
 }));
 vi.mock("../../components", () => ({
+  STATIC_BOARD_RADIUS: 6,
   BoardThumb: () => null,
   Button: () => null,
   Card: () => null,
@@ -130,30 +145,16 @@ vi.mock("../../components", () => ({
     </button>
   ),
 }));
-vi.mock("../../components/CommentSkeleton", () => ({ COMMENT_SIZES: {} }));
 vi.mock("../../components/MemberAvatar", () => ({
   MemberAvatar: ({ url }: { url?: string | null }) => (
     <i data-avatar={url ?? ""} />
   ),
-}));
-vi.mock("../../components/MoreButton", () => ({
-  MoreButton: ({
-    onPress,
-    testID,
-  }: {
-    onPress: () => void;
-    testID: string;
-  }) => <button data-testid={testID} onClick={onPress} />,
 }));
 vi.mock("../../navigation/use-open-root-screen", () => ({
   useOpenRootScreen: () => push,
 }));
 vi.mock("../../navigation/ScreenNoticeSnackbar", () => ({
   ScreenNoticeSnackbar: () => <div data-testid="screen-notice" />,
-}));
-vi.mock("../game-history/SideMark", () => ({ SideMark: () => null }));
-vi.mock("../post-attachments/PostAttachmentView", () => ({
-  PostAttachmentView: () => null,
 }));
 vi.mock("../topics/OpeningRating", () => ({ OpeningRatingLine: () => null }));
 vi.mock("../moderation", () => ({
@@ -410,21 +411,6 @@ describe("the timeline's rows", () => {
       },
     ],
     [
-      "the square of a topic post",
-      POST,
-      "topic-post-p1-topic",
-      { pathname: "/topics/squares/[square]", params: { square: "e4" } },
-    ],
-    [
-      "the opening of a topic post",
-      OPENING_POST,
-      "topic-post-p2-topic",
-      {
-        pathname: "/topics/openings/[slug]",
-        params: { slug: "sicilian", name: "Sicilian Defense" },
-      },
-    ],
-    [
       "a game",
       GAME,
       "feed-game-g1",
@@ -475,6 +461,12 @@ describe("the timeline's rows", () => {
         params: { module: "square_colors", key: "default" },
       },
     ],
+    [
+      "an arrival",
+      JOINED,
+      "feed-joined-open",
+      { pathname: "/members/[username]", params: { username: "alice" } },
+    ],
   ])("opens what %s is about", async (_, item, testID, target) => {
     await renderHome([item]);
     press(testID);
@@ -485,7 +477,7 @@ describe("the timeline's rows", () => {
     "opens the member's profile from the name ($kind)",
     async (item) => {
       await renderHome([item]);
-      press(`feed-${item.id}-actor`);
+      press(`feed-${item.id}-author`);
       expect(push).toHaveBeenCalledExactlyOnceWith({
         pathname: "/members/[username]",
         params: { username: "alice" },
@@ -498,25 +490,73 @@ describe("the timeline's rows", () => {
       { ...PUZZLE, self: true, actor: null },
       { ...JOINED, self: true, actor: { ...ALICE, displayName: "Myself" } },
     ]);
-    const own = screen.getByTestId("feed-puzzle-actor");
+    const own = screen.getByTestId("feed-puzzle-author");
     expect(own.tagName).toBe("DIV");
     expect(own.textContent).toContain("me");
     expect(own.querySelector("i")?.dataset.avatar).toBe(
       "https://example.com/me.png",
     );
-    const joined = screen.getByTestId("feed-joined-actor");
+    const joined = screen.getByTestId("feed-joined-author");
     expect(joined.textContent).toContain("Myself");
     fireEvent.click(own);
     fireEvent.click(joined);
+    expect(screen.queryByTestId("feed-joined-open")).toBeNull();
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("names the author once, in the head, and what was made in the card", async () => {
+  it("names the author once, and what was made under what they did", async () => {
     await renderHome([CHUNK, GAME]);
     expect(screen.getAllByText("Alice")).toHaveLength(2);
-    expect(screen.getByTestId("feed-chunk-castled-king").textContent).toBe(
-      "Castled kingchunks.status.draft",
+    expect(screen.getByTestId("feed-chunk").textContent).toMatch(
+      /^Alicefeed\.age\..*feed\.actions\.chunkCreatedCastled king1$/,
     );
+  });
+
+  it("says a card once to a screen reader, in the button that opens it", async () => {
+    await renderHome([RANK, { ...JOINED, self: true }]);
+    expect(
+      screen.getByTestId("feed-rank-board").getAttribute("aria-label"),
+    ).toMatch(
+      /^Alice, square_colors\/default, feed\.actions\.rankImproved, feed\.rankChange \{"previous":5,"rank":2\}, feed\.age\./,
+    );
+    const hidden = (text: string) =>
+      screen.getByText(text).closest('[aria-hidden="true"]');
+    expect(hidden("feed.actions.rankImproved")).not.toBeNull();
+    // Nothing opens the viewer's own arrival, so its texts are read as they are.
+    expect(hidden("feed.actions.joined")).toBeNull();
+  });
+
+  it("lets a press on a card's texts and board through to its button", async () => {
+    await renderHome([
+      { ...GAME, finalFen: FEN },
+      { ...PUZZLE, self: true, actor: null },
+    ]);
+    const through = (element: Element | null) =>
+      element
+        ?.closest("[data-pointer-events]")
+        ?.getAttribute("data-pointer-events");
+    const card = screen.getByTestId("feed-game");
+    expect(through(screen.getByText("Queen sac"))).toBe("none");
+    expect(through(card.querySelector("[data-board]"))).toBe("none");
+    expect(through(screen.getByTestId("feed-game-like"))).toBe("box-none");
+    expect(through(screen.getByTestId("feed-game-author"))).toBe("box-none");
+    // The viewer's own name links nowhere, so it is no hole in the card.
+    expect(through(screen.getByTestId("feed-puzzle-author"))).toBe("none");
+  });
+
+  it("leaves a problem's title, which may give the solution away, off its card", async () => {
+    await renderHome([PUZZLE]);
+    const card = screen.getByTestId("feed-puzzle");
+    expect(card.textContent).not.toContain("Mate in two");
+    expect(card.innerHTML).not.toContain("Mate in two");
+  });
+
+  it("offers the rest of a long post", async () => {
+    const post = { ...POST.post, id: "long", body: "a".repeat(201) };
+    await renderHome([POST, { ...POST, id: "long", post }]);
+    const text = (id: string) => screen.getByTestId(id).textContent;
+    expect(text("topic-post-p1")).not.toContain("feed.showMore");
+    expect(text("topic-post-long")).toContain("feed.showMore");
   });
 
   it("names the viewer on their own post as on their other items", async () => {
@@ -532,8 +572,8 @@ describe("the timeline's rows", () => {
     const chunk = { ...CHUNK.chunk, self: true, checked: false };
     await renderHome([{ ...CHUNK, self: true, chunk }, PUZZLE]);
     const text = (id: string) => screen.getByTestId(id).textContent;
-    expect(text("feed-chunk-actor")).toContain("topicComments.inReview");
-    expect(text("feed-puzzle-actor")).not.toContain("topicComments.inReview");
+    expect(text("feed-chunk")).toContain("topicComments.inReview");
+    expect(text("feed-puzzle")).not.toContain("topicComments.inReview");
   });
 
   it("opens a game from its comments, and draws none a server did not count", async () => {
@@ -588,14 +628,51 @@ describe("the timeline's rows", () => {
       { ...RANK, id: "rank2", previousRank: null },
     ]);
     const text = (id: string) => screen.getByTestId(id).textContent;
-    expect(text("feed-chunk-actor")).toContain("feed.actions.chunkCreated");
-    expect(text("feed-chunk2-actor")).toContain("feed.actions.chunkPublished");
-    expect(text("feed-rank-actor")).toContain("feed.actions.rankImproved");
-    expect(text("feed-rank-board")).toContain(
-      'square_colors/default · feed.rankChange {"previous":5,"rank":2}',
-    );
-    expect(text("feed-rank2-actor")).toContain("feed.actions.rankEntered");
-    expect(text("feed-rank2-board")).toContain('feed.rank {"rank":2}');
+    expect(text("feed-chunk")).toContain("feed.actions.chunkCreated");
+    expect(text("feed-chunk2")).toContain("feed.actions.chunkPublished");
+    expect(text("feed-rank")).toContain("feed.actions.rankImproved");
+    expect(text("feed-rank2")).toContain("feed.actions.rankEntered");
+    expect(
+      screen.getByTestId("feed-rank2-board").getAttribute("aria-label"),
+    ).toContain('feed.rank {"rank":2}');
+  });
+
+  it("marks a rank with a medal, then its number, then nothing", async () => {
+    const likeless = { ...RANK, likeCount: 0 };
+    await renderHome([
+      { ...likeless, id: "r3", rank: 3 },
+      { ...likeless, id: "r10", rank: 10 },
+      { ...likeless, id: "r11", rank: 11 },
+    ]);
+    const card = (id: string) => screen.getByTestId(`feed-${id}`);
+    expect(card("r3").querySelector("[data-medal='3']")).not.toBeNull();
+    expect(card("r10").textContent).toMatch(/rankImproved10$/);
+    expect(card("r11").textContent).toMatch(/rankImproved$/);
+  });
+
+  it("draws the piece a leaderboard is about, or its practice's icon", async () => {
+    await renderHome([
+      RANK,
+      {
+        ...RANK,
+        id: "knight",
+        module: "legal_moves",
+        leaderboardKey: "knight",
+      },
+    ]);
+    const icon = (id: string) =>
+      screen.getByTestId(id).querySelector<HTMLElement>("[data-icon]")?.dataset
+        .icon;
+    expect(icon("feed-rank")).toBe("square_colors");
+    expect(icon("feed-knight")).toBe("n");
+  });
+
+  it("draws a count only when there is something to count", async () => {
+    await renderHome([
+      { ...CHUNK, commentCount: 0, chunk: { ...CHUNK.chunk, likeCount: 0 } },
+    ]);
+    expect(screen.getByTestId("feed-chunk-like").textContent).toBe("");
+    expect(screen.getByTestId("feed-chunk-comments").textContent).toBe("");
   });
 
   it("puts no button inside another", async () => {
@@ -616,16 +693,16 @@ describe("the boards", () => {
       { ...GAME, finalFen: FEN },
       { ...GAME, id: "game2", game: black, finalFen: FEN },
     ]);
-    expect(board("feed-game-g1")?.dataset).toMatchObject({
+    expect(board("feed-game")?.dataset).toMatchObject({
       board: FEN,
       flipped: "no",
     });
-    expect(board("feed-game-g2")?.dataset.flipped).toBe("yes");
+    expect(board("feed-game2")?.dataset.flipped).toBe("yes");
   });
 
   it("shows no board for a game sent without its final position", async () => {
     await renderHome([GAME]);
-    expect(board("feed-game-g1")).toBeNull();
+    expect(board("feed-game")).toBeNull();
   });
 
   it("draws a chunk's arrows over its position", async () => {
@@ -634,14 +711,14 @@ describe("the boards", () => {
       circles: [],
     };
     await renderHome([{ ...CHUNK, chunk: { ...CHUNK.chunk, annotations } }]);
-    const drawn = board("feed-chunk-castled-king");
+    const drawn = board("feed-chunk");
     expect(drawn?.dataset.board).toBe(FEN);
     expect(drawn?.querySelector("b")?.dataset.arrows).toBe("1");
   });
 
   it("marks a post's square on an empty board", async () => {
     await renderHome([POST]);
-    expect(board("topic-post-p1-topic")?.dataset).toMatchObject({
+    expect(board("topic-post-p1")?.dataset).toMatchObject({
       board: "",
       marked: "e4",
     });
@@ -652,7 +729,7 @@ describe("the boards", () => {
     ["White's", AFTER_WHITE, "no"],
   ])("shows %s opening from that side", async (_, openingFen, flipped) => {
     await renderHome([{ ...OPENING_POST, openingFen }]);
-    expect(board("topic-post-p2-topic")?.dataset).toMatchObject({
+    expect(board("topic-post-p2")?.dataset).toMatchObject({
       board: openingFen,
       flipped,
     });
