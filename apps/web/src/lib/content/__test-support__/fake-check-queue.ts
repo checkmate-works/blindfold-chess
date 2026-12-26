@@ -59,6 +59,8 @@ export function createFakeCheckQueue<Row extends FakeCheckedRow>(
     selectCalls: 0,
     /** The last select's WHERE, rendered. */
     selectWhere: '',
+    /** The last select's INNER JOIN condition, rendered; empty without a join. */
+    selectJoin: '',
     /** When set, the next selects reject with it. */
     selectError: null as Error | null,
     orderBy: [] as string[],
@@ -71,6 +73,7 @@ export function createFakeCheckQueue<Row extends FakeCheckedRow>(
       queue.rows = [];
       queue.selectCalls = 0;
       queue.selectWhere = '';
+      queue.selectJoin = '';
       queue.selectError = null;
       queue.orderBy = [];
       queue.limit = undefined;
@@ -90,40 +93,46 @@ export function createFakeCheckQueue<Row extends FakeCheckedRow>(
     return (row) => row.id === id;
   }
 
+  const where = (predicate: SQL) => {
+    const query = dialect.sqlToQuery(predicate);
+    queue.selectWhere = query.sql;
+    const narrowed = narrowingOf(query);
+    return {
+      orderBy: (...columns: SQL[]) => {
+        queue.orderBy = columns.map((column) => dialect.sqlToQuery(column).sql);
+        return {
+          limit: (n: number) => {
+            queue.selectCalls++;
+            queue.limit = n;
+            if (queue.selectError) return Promise.reject(queue.selectError);
+            return Promise.resolve(
+              queue.rows
+                .filter(
+                  (row) =>
+                    narrowed(row) &&
+                    options.inPopulation(row) &&
+                    row.contentCheckHash !== sha256Hex(options.judgedText(row)) &&
+                    (row.contentCheckFailedAt === null ||
+                      row.contentCheckFailedAt.getTime() < Date.now() - RETRY_AFTER_MS)
+                )
+                .slice(0, n)
+                .map((row) => ({ id: row.id, text: options.judgedText(row) }))
+            );
+          },
+        };
+      },
+    };
+  };
+
   const fakeDb = {
     transaction: <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(fakeDb),
     select: () => ({
       from: () => ({
-        where: (predicate: SQL) => {
-          const query = dialect.sqlToQuery(predicate);
-          queue.selectWhere = query.sql;
-          const narrowed = narrowingOf(query);
-          return {
-            orderBy: (...columns: SQL[]) => {
-              queue.orderBy = columns.map((column) => dialect.sqlToQuery(column).sql);
-              return {
-                limit: (n: number) => {
-                  queue.selectCalls++;
-                  queue.limit = n;
-                  if (queue.selectError) return Promise.reject(queue.selectError);
-                  return Promise.resolve(
-                    queue.rows
-                      .filter(
-                        (row) =>
-                          narrowed(row) &&
-                          options.inPopulation(row) &&
-                          row.contentCheckHash !== sha256Hex(options.judgedText(row)) &&
-                          (row.contentCheckFailedAt === null ||
-                            row.contentCheckFailedAt.getTime() < Date.now() - RETRY_AFTER_MS)
-                      )
-                      .slice(0, n)
-                      .map((row) => ({ id: row.id, text: options.judgedText(row) }))
-                  );
-                },
-              };
-            },
-          };
+        innerJoin: (_table: unknown, on: SQL) => {
+          queue.selectJoin = dialect.sqlToQuery(on).sql;
+          return { where };
         },
+        where,
       }),
     }),
     update: () => ({
