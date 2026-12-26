@@ -1,5 +1,6 @@
 import { isValidSkillLevel } from '@blindfold-chess/features/ai-game';
 import { isSide } from '@blindfold-chess/features/common';
+import { MOVE_INPUT_MODES } from '@blindfold-chess/features/game-preferences';
 import { isOperationTotals, isUndoneMoveLog } from '@blindfold-chess/features/game-record';
 import { PAWN_HIDE_MODES, PIECE_COLOR_MODES, PIECE_SHAPE_MODES } from '@blindfold-chess/types';
 
@@ -41,7 +42,7 @@ const ENTRY_VALUE_CHECKS = {
   pieceColors: bothMembersOf(PIECE_COLOR_MODES),
   pawnHideMode: bothMembersOf(PAWN_HIDE_MODES),
   boardVisibility: (from, to) => isBoardVisibility(from) && isBoardVisibility(to),
-  moveInputMode: bothMembersOf(['text', 'select', 'button']),
+  moveInputMode: bothMembersOf(MOVE_INPUT_MODES),
   aiReplyDuration: (from, to) => isAiReplyDuration(from) && isAiReplyDuration(to),
 } as const satisfies Record<PreferenceChangeLogEntry['key'], EntryValueCheck>;
 
