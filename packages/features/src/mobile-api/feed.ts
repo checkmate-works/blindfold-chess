@@ -33,6 +33,7 @@ import type {
   MobileTitledPositionSummary,
   MobileTopicPost,
 } from "./index";
+import type { MobileProblemKind } from "./problem-kinds";
 
 /** A post, with what draws the board of an opening it is under. */
 export type MobileFeedTopicPost = MobileTopicPost & {
@@ -78,7 +79,7 @@ export type MobileFeedItem = {
     }
   | {
       kind: "problem";
-      problemType: "puzzle" | "memoryPosition";
+      problemType: MobileProblemKind;
       problem: MobileFeedProblem;
     }
   | { kind: "article"; article: MobileMemberArticleSummary }

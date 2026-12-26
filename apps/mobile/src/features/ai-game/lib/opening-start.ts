@@ -1,7 +1,7 @@
 import {
   getFenAfterMoves,
   getStartingFen,
-  isBlackToMoveFromFen,
+  isBlackOpening,
   parsePgn,
 } from "@blindfold-chess/features/chess-core";
 import type { ChessOpeningSeed } from "@blindfold-chess/features/openings";
@@ -36,7 +36,7 @@ export function openingSetupParams(
   const after = getFenAfterMoves(getStartingFen(), moves);
   return {
     ...encodeStartParams({ moves }),
-    color: isBlackToMoveFromFen(after) ? "white" : "black",
+    color: isBlackOpening(after) ? "black" : "white",
   };
 }
 

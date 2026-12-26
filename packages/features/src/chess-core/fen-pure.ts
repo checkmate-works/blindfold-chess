@@ -209,6 +209,15 @@ export function isBlackToMoveFromFen(fen: string): boolean {
 }
 
 /**
+ * Whether the opening that leads to `fen` is Black's: White is to move, so
+ * Black's move completed it. Such an opening is shown from Black's side and
+ * played on as Black.
+ */
+export function isBlackOpening(fen: string): boolean {
+  return !isBlackToMoveFromFen(fen);
+}
+
+/**
  * Return `fen` with its side-to-move field set to `side`. The writing
  * counterpart of {@link isBlackToMoveFromFen}, and tolerant in the same way:
  * a FEN with fewer than the two leading fields (placement + side) comes back

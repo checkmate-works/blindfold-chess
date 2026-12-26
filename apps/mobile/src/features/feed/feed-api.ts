@@ -3,7 +3,11 @@ import {
   normalizePlaySettings,
   type GamePlaySettings,
 } from "@blindfold-chess/features/game-record";
-import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
+import {
+  isMobileProblemKind,
+  type MobileLeaderboardPlayer,
+  type MobileProblemKind,
+} from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi } from "../../auth/api-client";
 import {
@@ -82,7 +86,7 @@ type FeedItemContent =
     }
   | {
       readonly kind: "problem";
-      readonly problemType: "puzzle" | "memoryPosition";
+      readonly problemType: MobileProblemKind;
       readonly problem: FeedProblem;
     }
   | { readonly kind: "article"; readonly article: MemberArticleSummary }
@@ -180,7 +184,7 @@ function asContent(v: Record<string, unknown>): FeedItemContent | null {
       const { problem, problemType } = v;
       if (
         !isTitledPositionSummary(problem) ||
-        (problemType !== "puzzle" && problemType !== "memoryPosition")
+        !isMobileProblemKind(problemType)
       ) {
         return null;
       }

@@ -10,6 +10,7 @@ import {
   ListSection,
 } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
+import { useSheetTarget } from "../../lib/use-sheet-target";
 import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
 import { blockWithUndo, type ModeratedPlayer } from "./block-actions";
 import { sendReport, type ReportTarget } from "./moderation-api";
@@ -138,18 +139,9 @@ export function PlayerActionsSheet({
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
 
-  // The member stays on the sheet while it slides away after `player` turns
-  // null; a new opening starts again from the actions.
-  const [openedFor, setOpenedFor] = useState(player);
-  const [shown, setShown] = useState(player);
+  // A new opening starts again from the actions.
   const [state, setState] = useState(INITIAL_STATE);
-  if (player !== openedFor) {
-    setOpenedFor(player);
-    if (player) {
-      setShown(player);
-      setState(INITIAL_STATE);
-    }
-  }
+  const [shown] = useSheetTarget(player, () => setState(INITIAL_STATE));
   const update = (patch: Partial<SheetState>) =>
     setState((s) => ({ ...s, ...patch }));
 

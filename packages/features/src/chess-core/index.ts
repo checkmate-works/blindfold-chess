@@ -23,6 +23,7 @@ export {
   fenToBoardFlat,
   boardFlatToFen,
   getTurnFromFen,
+  isBlackOpening,
   isBlackToMoveFromFen,
   withSideToMove,
   fullmoveNumberFromFen,

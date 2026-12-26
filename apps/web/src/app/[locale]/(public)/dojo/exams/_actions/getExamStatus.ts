@@ -8,8 +8,7 @@ import {
 } from '@blindfold-chess/features/dojo-journey';
 
 import { getOptionalUser } from '@/lib/auth';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { getCompletedSteps } from '@/lib/dojo/step-completions';
 
 import type { ExamStatus } from '../_lib/types';
@@ -26,12 +25,12 @@ export async function getExamStatus(rank: string): Promise<ExamStatus> {
   const exam = examRankOf(rank);
   if (!exam) return { signedIn: true, solved: [], eligible: false };
 
-  const [completed, achieved] = await Promise.all([
+  const [completed, highest] = await Promise.all([
     getCompletedSteps(user.id),
-    getAchievedSlugsForUser(user.id),
+    getHighestRank(user.id),
   ]);
   const completedSet = new Set(completed);
   const solved = examProblemKinds(exam).filter((kind) => completedSet.has(examStepKey(exam, kind)));
-  const eligible = isExamEligible(exam, resolveHighestAchievedSlug(achieved) ?? undefined);
+  const eligible = isExamEligible(exam, highest ?? undefined);
   return { signedIn: true, solved, eligible };
 }

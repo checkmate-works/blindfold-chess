@@ -9,6 +9,7 @@ import {
   parseMobileDojoExamResponse,
   parseMobileDojoResponse,
   parseMobileDojoStepsResponse,
+  type ChallengeBestScore,
   type ExamAnswer,
   type MobileDojoExamResponse,
   type MobileDojoStepsResponse,
@@ -19,17 +20,10 @@ import {
   type MobileReadFailure,
 } from "../../auth/read-mobile-json";
 
-/** The user's best score on one challenge leaderboard. */
-export type BestScore = {
-  readonly menuType: string;
-  readonly leaderboardKey: string;
-  readonly score: number;
-};
-
 export type DojoProgress = {
   /** The ranks the account holds, as granted (not the ladder below the top). */
   readonly achievedRanks: readonly RankSlug[];
-  readonly bestScores: readonly BestScore[];
+  readonly bestScores: readonly ChallengeBestScore[];
   /** Step keys (`guide:…`, `exam:…`) the server has recorded for the user. */
   readonly completedSteps: readonly string[];
 };

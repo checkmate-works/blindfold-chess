@@ -10,9 +10,11 @@ import type {
 } from "../position-draft/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
 import type { StreakDisplay, StreakSettings } from "../streak/types";
+import { MOBILE_PROBLEM_KINDS, type MobileProblemKind } from "./problem-kinds";
 
 export * from "./chunks";
 export * from "./feed";
+export * from "./problem-kinds";
 
 /**
  * Response bodies of the web app's mobile API (`/api/mobile/v1/*`), shared
@@ -88,8 +90,7 @@ export type MobileLikedProblemsPage = {
 
 /** The kinds of liked content the app lists. */
 export const MOBILE_LIKED_KINDS = [
-  "puzzle",
-  "memoryPosition",
+  ...MOBILE_PROBLEM_KINDS,
   "sharedGame",
   "topicPost",
   "chunk",
@@ -325,7 +326,7 @@ export type MobileNotification =
         | "problemCommentLike"
         | "problemLike";
       actor: MobileLeaderboardPlayer;
-      problemType: "puzzle" | "memoryPosition";
+      problemType: MobileProblemKind;
       /** The problem it opens (`GET /puzzles/<id>`, `/position-memory/<id>`). */
       problemId: string;
       title: string;

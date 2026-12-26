@@ -351,6 +351,9 @@ describe("commentErrorKey", () => {
     expect(commentErrorKey("rateLimited")).toBe(
       "topicComments.errors.rateLimited",
     );
+    expect(commentErrorKey("termsVersionMismatch")).toBe(
+      "topicComments.errors.termsAcceptanceRequired",
+    );
     expect(commentErrorKey("termsAcceptanceRequired")).toBe(
       "topicComments.errors.termsAcceptanceRequired",
     );

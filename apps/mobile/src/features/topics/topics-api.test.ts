@@ -305,6 +305,9 @@ describe("topicPostErrorKey", () => {
     expect(topicPostErrorKey("contentOrRatingRequired")).toBe(
       "topics.errors.contentOrRatingRequired",
     );
+    expect(topicPostErrorKey("termsVersionMismatch")).toBe(
+      "topics.errors.termsAcceptanceRequired",
+    );
     expect(topicPostErrorKey("banned")).toBe("topics.errors.generic");
   });
 });

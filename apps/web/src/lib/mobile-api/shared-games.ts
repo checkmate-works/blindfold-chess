@@ -81,7 +81,7 @@ import { publiclyVisible } from '@/lib/db/games-visibility';
 import { toggleEntityLikeForUser } from '@/lib/db/like-actions';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
 import { GAME_LIKE_TARGET, getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
   gameChunks,
   gameCommentTextPassedSql,
@@ -99,7 +99,7 @@ import { UUID_RE } from '@/lib/validations/uuid';
 import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 
 import { isNameableMember, nameableMemberSql } from './nameable-member';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
 
@@ -280,10 +280,7 @@ function summaryColumns(viewerId: string) {
     setupPlies: games.setupPlies,
     cleanRate: games.cleanRate,
     authorId: games.authorId,
-    username: profiles.username,
-    displayName: profiles.displayName,
-    checkedAvatarUrl: checkedAvatarUrlOrNull(),
-    bannedAt: profiles.bannedAt,
+    ...mobilePlayerColumns(),
     textPassed: gameTextPassedSql(),
     reportedByViewer: viewerOpenReportSql(viewerId, 'game', games.id),
     moves: games.moves,
@@ -291,22 +288,8 @@ function summaryColumns(viewerId: string) {
   };
 }
 
-type SummaryQueryRow = {
-  id: string;
-  title: string;
-  description: string | null;
-  createdAt: Date;
-  playerColor: Side;
-  result: PlayerResult;
-  engineKind: string;
-  engineElo: number;
-  moveCount: number;
-  setupPlies: number | null;
-  cleanRate: number | null;
-  authorId: string | null;
-  username: string | null;
-  displayName: string | null;
-  checkedAvatarUrl: string | null;
+/** A {@link SharedGameSummaryRow} as the columns come back, before {@link toSummaryRow} reads them. */
+type SummaryQueryRow = Omit<SharedGameSummaryRow, 'banned' | 'textPassed' | 'reportedByViewer'> & {
   bannedAt: Date | null;
   textPassed: boolean | null;
   reportedByViewer: unknown;

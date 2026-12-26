@@ -24,13 +24,11 @@
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 
 import { formatMovesToPgn } from '@blindfold-chess/features/chess-core';
 
-import { getOptionalUser } from '@/lib/auth';
 import { lineFallbackTitle, lineMovesPreview } from '@/lib/repertoires/line-display-name';
-import { getRepertoireForViewer, listChaptersForRepertoire } from '@/lib/repertoires/queries';
+import { listChaptersForRepertoire } from '@/lib/repertoires/queries';
 import { replayRepertoireLine } from '@/lib/repertoires/replay-line';
 
 import { HelpTourButton, PageLayout, SectionTitle } from '@/app/[locale]/_components';
@@ -38,6 +36,7 @@ import type { HelpStep } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { loadOwnedRepertoire } from '../_lib/load-owned-repertoire';
 import type { ArrangeRow, LineOrderRow } from './_components/LineOrderList';
 import { LineOrderList } from './_components/LineOrderList';
 
@@ -66,13 +65,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RepertoireLinesPage({ params }: Props) {
   const { locale, id } = await params;
-  const t = await getTranslations({ locale, namespace: 'Repertoires' });
-  const currentUser = await getOptionalUser();
-
-  const data = await getRepertoireForViewer(id, currentUser?.id ?? null);
-  // Reordering is owner-only — don't even reveal the page to others.
-  if (!data || !data.isOwner) notFound();
-  const { repertoire, lines } = data;
+  const [t, { repertoire, lines }] = await Promise.all([
+    getTranslations({ locale, namespace: 'Repertoires' }),
+    loadOwnedRepertoire(id),
+  ]);
   const chapters = await listChaptersForRepertoire(id);
 
   const lineRows = new Map<string | null, LineOrderRow[]>();

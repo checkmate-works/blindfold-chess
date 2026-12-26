@@ -9,8 +9,7 @@ import type { RankSlug } from '@/lib/db/data/ranks';
 import { countGamesByAuthorId } from '@/lib/db/games-read';
 import { countRows } from '@/lib/db/list-query';
 import { profilePresentable } from '@/lib/db/profile-not-deleted';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { hasBlocked } from '@/lib/moderation/block';
 import { countPositions } from '@/lib/positions/queries';
 
@@ -79,7 +78,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
     problemsCount,
     gamesCount,
     articlesCount,
-    achievedSlugs,
+    rankSlug,
   ] = await Promise.all([
     countRows(
       userFollows,
@@ -90,7 +89,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
     countPositions({ userId: profileId }),
     countGamesByAuthorId(profileId),
     countPublishedMemberArticlesByAuthor(profileId),
-    getAchievedSlugsForUser(profileId),
+    getHighestRank(profileId),
   ]);
 
   return {
@@ -100,7 +99,7 @@ async function loadPublicProfileStats(profileId: string): Promise<PublicProfileS
     problemsCount,
     gamesCount,
     articlesCount,
-    rankSlug: resolveHighestAchievedSlug(achievedSlugs),
+    rankSlug,
   };
 }
 

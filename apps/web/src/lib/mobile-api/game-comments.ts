@@ -69,14 +69,14 @@ import 'server-only';
 import { db } from '@/lib/db';
 import { GAME_COMMENT_LIKE_TARGET } from '@/lib/db/game-comments';
 import { type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import { gameCommentTextPassedSql, gameComments, profiles } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 import { shownThreadsInOrder } from './comment-threads';
 import { isNameableMember, nameableMemberSql } from './nameable-member';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { isMobileSharedGameShown } from './shared-games';
 import { viewerOpenReportSql } from './viewer-open-report';
 
@@ -212,10 +212,7 @@ export async function readShownGameComments(
         body: gameComments.body,
         createdAt: gameComments.createdAt,
         updatedAt: gameComments.updatedAt,
-        username: profiles.username,
-        displayName: profiles.displayName,
-        checkedAvatarUrl: checkedAvatarUrlOrNull(),
-        bannedAt: profiles.bannedAt,
+        ...mobilePlayerColumns(),
         textPassed: gameCommentTextPassedSql(),
         reportedByViewer: viewerOpenReportSql(viewerId, 'game_comment', gameComments.id),
       })

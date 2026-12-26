@@ -13,12 +13,10 @@ import {
   moduleToSlug,
 } from '@/app/[locale]/(public)/leaderboard/_lib/types';
 import { LikeButton } from '@/app/[locale]/(public)/topics/_components/LikeButton';
-import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { CardTimePermalink } from '@/app/[locale]/_components/CardTimePermalink';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
-import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
-import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { toggleRankUpdateLikeAction } from '../_actions/rankUpdateLike';
 import type { ChallengeRankUpdateData } from '../_lib/types';
@@ -107,11 +105,12 @@ export const ChallengeRankUpdateCard = memo(function ChallengeRankUpdateCard({
       thumbnailClassName="flex items-center justify-center"
       author={<CardAuthorAvatar author={data.actor} displayName={displayName} locale={locale} />}
       permalink={
-        <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
-          <time dateTime={createdAt}>
-            {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
-          </time>
-        </HoverPrefetchIntlLink>
+        <CardTimePermalink
+          href={href}
+          locale={locale}
+          createdAt={createdAt}
+          justNowLabel={justNowLabel}
+        />
       }
       footer={
         <div className="flex items-center gap-4 mt-3 pt-3 border-t border-border">

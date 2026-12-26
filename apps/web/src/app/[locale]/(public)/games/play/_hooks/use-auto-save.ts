@@ -17,35 +17,13 @@ import { writeSessionItem } from '@/lib/storage/session-storage';
 import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 import { isViewingFinishedGame } from '../_lib/auto-save-policy';
+import { type GameDataRefs, snapshotGameData } from '../_lib/game-data-refs';
 import { persistGameSnapshot } from '../_lib/persist-game-snapshot';
 import { SESSION_STORAGE_KEYS } from '../_lib/session-storage-keys';
 import { useAutoSaveEvents } from './use-auto-save-events';
 import { useInitialSave } from './use-initial-save';
 import { useLatestRefs } from './use-latest-refs';
 import { useSaveTrigger } from './use-save-trigger';
-
-/**
- * Refs that track the latest game data values for use in async callbacks.
- */
-export type GameDataRefs = {
-  moves: React.RefObject<AlgebraicNotation[]>;
-  status: React.RefObject<GameOutcome>;
-  playerColor: React.RefObject<Side>;
-  engineConfig: React.RefObject<EngineConfig>;
-  startingFen: React.RefObject<string | undefined>;
-  setupPlies: React.RefObject<number | undefined>;
-  /**
-   * Initial per-game preferences snapshot. Immutable for the life of the
-   * game once captured at game start — see {@link Game.gamePreferences}.
-   * Mid-game edits do NOT mutate this ref; they accumulate in
-   * `preferenceChangeLog` and are folded on top at render time.
-   */
-  gamePreferences: React.RefObject<PerGamePreferences | undefined>;
-  preferenceChangeLog: React.RefObject<PreferenceChangeLogEntry[] | undefined>;
-  operationLogs: React.RefObject<MoveOperationLog[] | undefined>;
-  operationTotals: React.RefObject<OperationTotals | undefined>;
-  undoneLogs: React.RefObject<UndoneMoveLog[] | undefined>;
-};
 
 /** Options accepted by the {@link useAutoSave} save function. */
 export type SaveGameOptions = {
@@ -210,20 +188,7 @@ export function useAutoSave({
       if (!silent) setIsSaving(true);
 
       try {
-        const currentMoves = gameDataRefs.moves.current;
-        const gameData = {
-          moves: currentMoves,
-          playerColor: gameDataRefs.playerColor.current,
-          engineConfig: gameDataRefs.engineConfig.current,
-          status: currentStatus,
-          startingFen: gameDataRefs.startingFen.current,
-          setupPlies: gameDataRefs.setupPlies.current,
-          gamePreferences: gameDataRefs.gamePreferences.current,
-          preferenceChangeLog: gameDataRefs.preferenceChangeLog.current,
-          operationLogs: gameDataRefs.operationLogs.current,
-          operationTotals: gameDataRefs.operationTotals.current,
-          undoneLogs: gameDataRefs.undoneLogs.current,
-        };
+        const gameData = snapshotGameData(gameDataRefs);
 
         const gameIdFromRef = currentGameIdRef.current;
         const persisted = await persistGameSnapshot(gameRepository, gameData, {
@@ -251,7 +216,7 @@ export function useAutoSave({
           if (!silent) setCurrentGameId(savedGameId);
         }
 
-        lastSavedMovesLength.current = currentMoves.length;
+        lastSavedMovesLength.current = gameData.moves.length;
         lastSavedStatus.current = currentStatus;
         hasPendingChanges.current = false;
         if (isInitialSyncSave.current) {

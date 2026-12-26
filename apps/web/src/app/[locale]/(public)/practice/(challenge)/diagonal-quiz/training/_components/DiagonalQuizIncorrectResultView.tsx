@@ -1,6 +1,6 @@
 'use client';
 
-import { normalizeDiagonal } from '@blindfold-chess/features/diagonal-quiz';
+import { scoreDiagonalAnswer } from '@blindfold-chess/features/diagonal-quiz';
 import type { Square } from '@blindfold-chess/types';
 
 import { DiagonalAnswerComparison } from '../../_components/DiagonalAnswerComparison';
@@ -31,9 +31,11 @@ export function DiagonalQuizIncorrectResultView({
   onNextAfterIncorrect,
   onEndTraining,
 }: Props) {
-  const isDiagonalCorrect = normalizeDiagonal(userDiagonal) === normalizeDiagonal(correctDiagonal);
-  const isAntiDiagonalCorrect =
-    normalizeDiagonal(userAntiDiagonal) === normalizeDiagonal(correctAntiDiagonal);
+  const { isDiagonalCorrect, isAntiDiagonalCorrect } = scoreDiagonalAnswer(
+    question,
+    userDiagonal,
+    userAntiDiagonal
+  );
 
   return (
     <DiagonalQuizResultLayout
