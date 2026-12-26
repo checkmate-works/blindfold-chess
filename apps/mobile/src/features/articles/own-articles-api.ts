@@ -6,6 +6,7 @@ import type {
 
 import { isRecord } from "../../auth/json-guards";
 import {
+  createMobileRecord,
   requestMobileJson,
   writeMobileRecord,
 } from "../../auth/read-mobile-json";
@@ -134,14 +135,7 @@ export async function createOwnArticle(
   draft: ArticleDraft,
   locale: string,
 ): Promise<{ id: string } | OwnArticleFailure> {
-  const result = await writeMobileRecord("/my-articles", {
-    method: "POST",
-    body: requestOf(draft, locale),
-  });
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
+  return createMobileRecord("/my-articles", requestOf(draft, locale));
 }
 
 async function write(

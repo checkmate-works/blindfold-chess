@@ -32,6 +32,7 @@ import {
   parseMobilePlayer,
 } from "../../auth/json-guards";
 import {
+  createMobileRecord,
   readMobileJson,
   readMobileRecordOrNotFound,
   requestMobileJson,
@@ -562,14 +563,7 @@ export async function submitChunkEditRequest(
   slug: string,
   submit: MobileChunkEditRequestSubmit,
 ): Promise<{ readonly id: string } | ChunkFailure> {
-  const result = await writeMobileRecord(`${chunkPath(slug)}/edit-requests`, {
-    method: "POST",
-    body: submit,
-  });
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
+  return createMobileRecord(`${chunkPath(slug)}/edit-requests`, submit);
 }
 
 /**

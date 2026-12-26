@@ -13,10 +13,10 @@ import {
 
 import { isPageWithMore, isRecord } from "../../auth/json-guards";
 import {
+  createMobileRecord,
   readMobileJson,
   readMobileRecordOrNotFound,
   requestMobileJson,
-  writeMobileRecord,
 } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
@@ -237,14 +237,10 @@ export async function createTopicPost(
   locale: string,
   request: MobileTopicPostRequest,
 ): Promise<{ readonly id: string } | TopicPostFailure> {
-  const result = await writeMobileRecord(
+  return createMobileRecord(
     `${topicPath(kind, key)}?locale=${encodeURIComponent(locale)}`,
-    { method: "POST", body: request },
+    request,
   );
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
 }
 
 function postUrl(post: TopicPostRef, suffix = ""): string {

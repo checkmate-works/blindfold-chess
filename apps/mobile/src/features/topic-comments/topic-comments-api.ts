@@ -8,9 +8,9 @@ import type {
 
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import {
+  createMobileRecord,
   readMobileJson,
   requestMobileJson,
-  writeMobileRecord,
 } from "../../auth/read-mobile-json";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 
@@ -213,14 +213,7 @@ export async function postTopicComment(
     body,
     ...(replyTo ? { replyTo } : {}),
   };
-  const result = await writeMobileRecord(topicUrl(topic), {
-    method: "POST",
-    body: request,
-  });
-  if ("error" in result) return result;
-  return typeof result.body.id === "string"
-    ? { id: result.body.id }
-    : { error: "serverError" };
+  return createMobileRecord(topicUrl(topic), request);
 }
 
 /**
