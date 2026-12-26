@@ -3,6 +3,7 @@
 import { FilterChips, PieceSelector } from '@/app/_components';
 import type { PieceSelection } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { DASHBOARD_PERIODS } from '@blindfold-chess/features/challenge-records';
 import { PracticeIcon } from '@blindfold-chess/icons';
 import type { BoardOrientation } from '@blindfold-chess/types';
 
@@ -13,14 +14,6 @@ import { BoardOrientationSelector } from '@/app/[locale]/(public)/practice/(chal
 import { ORIENTATION_FILTER_MENUS, PIECE_FILTER_MENUS } from '../_lib/keyed-menus';
 import type { DatePeriod } from '../_lib/period-utils';
 import { selectClassName } from '../_lib/ui-constants';
-
-// Period selection is intentionally restricted to a few fixed ranges.
-// Rationale:
-// (1) Old data is not a useful reference point for measuring practice progress.
-// (2) We plan to run periodic data cleanup, so long-term data retention is not
-//     an assumption of this UI.
-
-const DATE_PERIODS: DatePeriod[] = ['thisWeek', 'lastWeek', 'thisMonth', 'lastMonth'];
 
 type MenuOption = {
   value: ChallengeMenuType;
@@ -59,9 +52,9 @@ export function DashboardFilters({
           be many, keep a select. The app's records screen splits them, and
           draws the chips, the same way. */}
       <FilterChips<DatePeriod>
-        options={DATE_PERIODS.map((period) => ({
+        options={DASHBOARD_PERIODS.map((period) => ({
           value: period,
-          // Mypage.periods.<DatePeriod>: Mypage.periods.thisWeek, Mypage.periods.lastWeek, Mypage.periods.thisMonth, Mypage.periods.lastMonth (DATE_PERIODS)
+          // Mypage.periods.<DatePeriod>: Mypage.periods.thisWeek, Mypage.periods.lastWeek, Mypage.periods.thisMonth, Mypage.periods.lastMonth (DASHBOARD_PERIODS)
           label: t(`periods.${period}`),
         }))}
         selected={selectedPeriod}
