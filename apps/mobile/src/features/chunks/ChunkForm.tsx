@@ -21,7 +21,6 @@ import { ASCII_KEYBOARD_TYPE } from "../../lib/ascii-keyboard";
 import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
-import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
 import { ChunkBoardEditor } from "./ChunkBoardEditor";
 import {
@@ -159,9 +158,7 @@ export function ChunkForm({
     }
     const code = await onSubmit(draft, publish);
     if (!mounted.current || code === null) return;
-    // The terms gate reads the current version again on its own code.
-    if (code === "termsAcceptanceRequired")
-      terms.onRefused(TERMS_REQUIRED_ERROR);
+    terms.onRefused(code);
     fail(code);
   };
 

@@ -18,7 +18,6 @@ import { OwnContentActions } from "../../components/OwnContentActions";
 import { confirmDelete } from "../../lib/confirm-delete";
 import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
-import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
 import { OpeningRatingField } from "./OpeningRating";
 import {
@@ -158,15 +157,7 @@ export function TopicPostComposerSheet({
     const termsError = await terms.ensureAccepted();
     if (termsError !== null) {
       setBusy(false);
-      setError(
-        t(
-          topicPostErrorKey(
-            termsError === "termsVersionMismatch"
-              ? "termsAcceptanceRequired"
-              : termsError,
-          ),
-        ),
-      );
+      setError(t(topicPostErrorKey(termsError)));
       return;
     }
     const result =
@@ -191,9 +182,7 @@ export function TopicPostComposerSheet({
           );
     setBusy(false);
     if ("error" in result) {
-      if (result.error === "termsAcceptanceRequired") {
-        terms.onRefused(TERMS_REQUIRED_ERROR);
-      }
+      terms.onRefused(result.error);
       // topics.errors.{contentRequired,contentOrRatingRequired,
       // contentTooLong,inappropriateContent,termsAcceptanceRequired,
       // rateLimited,commentNotFound,notFound,offline,generic}

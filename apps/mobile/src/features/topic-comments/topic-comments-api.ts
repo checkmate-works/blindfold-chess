@@ -310,6 +310,9 @@ export type CommentErrorKey =
  * followRequired,rateLimited,commentNotFound,notFound,offline,generic}.
  */
 export function commentErrorKey(code: string): CommentErrorKey {
-  const known = COMMENT_ERRORS_WITH_WORDS.find((c) => c === code);
+  // A terms version that changed under the form asks for the same thing.
+  const said =
+    code === "termsVersionMismatch" ? "termsAcceptanceRequired" : code;
+  const known = COMMENT_ERRORS_WITH_WORDS.find((c) => c === said);
   return `topicComments.errors.${known ?? "generic"}`;
 }

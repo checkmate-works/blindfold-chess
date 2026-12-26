@@ -19,11 +19,9 @@ import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { MarkdownBlocks } from "../learn/MarkdownView";
-import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
 import { parseArticleMarkdown } from "./article-markdown";
 import {
-  OWN_ARTICLE_TERMS_REQUIRED,
   type OwnArticle,
   createOwnArticle,
   deleteOwnArticle,
@@ -163,8 +161,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
   const editable = loaded.source !== null && !removed;
 
   const fail = (code: string) => {
-    if (code === OWN_ARTICLE_TERMS_REQUIRED)
-      terms.onRefused(TERMS_REQUIRED_ERROR);
+    terms.onRefused(code);
     // articles.write.errors.{invalidTitle,invalidContent,notAvailable,
     // termsRequired,removed,notFound,rateLimited,signedOut,forbidden,
     // offline,generic}

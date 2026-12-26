@@ -20,7 +20,6 @@ import {
   submitChunkEditRequest,
   type ChunkDetail,
 } from "../../../features/chunks/chunks-api";
-import { TERMS_REQUIRED_ERROR } from "../../../features/shared-games/publish-api";
 import { useTermsGate } from "../../../features/shared-games/use-terms-gate";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
 import { postScreenNotice } from "../../../navigation/screen-notice";
@@ -134,9 +133,7 @@ function SuggestForm({ chunk }: { chunk: ChunkDetail }) {
     const sent = await submitChunkEditRequest(chunk.slug, request);
     if (!mounted.current) return;
     if ("error" in sent) {
-      if (sent.error === "termsAcceptanceRequired") {
-        terms.onRefused(TERMS_REQUIRED_ERROR);
-      }
+      terms.onRefused(sent.error);
       fail(sent.error);
       return;
     }
