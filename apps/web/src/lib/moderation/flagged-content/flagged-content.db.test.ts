@@ -508,6 +508,8 @@ describe('flagged content in PostgreSQL', () => {
       status: 'published',
     });
     await insertEditRequest(published, text);
+    const removed = await insertEditRequest(draft, text);
+    await client`UPDATE chunk_edit_requests SET status = 'removed' WHERE id = ${removed}`;
     const proposerGone = await insertEditRequest(draft, text);
     await client`UPDATE chunk_edit_requests SET proposer_id = NULL WHERE id = ${proposerGone}`;
     // A resolved request stays in the list on a draft chunk's page, so it stays checked.

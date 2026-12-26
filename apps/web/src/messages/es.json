@@ -7237,7 +7237,8 @@
       "chunk": "Chunk",
       "position": "Problema o posición",
       "game": "Partida compartida (título y descripción)",
-      "article": "Artículo"
+      "article": "Artículo",
+      "chunk_edit_request": "Sugerencia de edición de un chunk"
     },
     "preview": {
       "empty": "(sin texto)"

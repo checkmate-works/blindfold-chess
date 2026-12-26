@@ -453,7 +453,9 @@ export const chunkEditRequests = pgTable(
     comment: text('comment'),
     /**
      * Lifecycle: `pending` (default), `accepted`, `rejected`,
-     * `withdrawn`. See @design above for transitions.
+     * `withdrawn`. See @design above for transitions. `removed` is a
+     * moderator's: from any of the four, listed nowhere, the row kept as
+     * evidence (`CHUNK_EDIT_REQUEST_STATUS_REMOVED`).
      */
     status: varchar('status', { length: 20 }).notNull().default('pending'),
     /** Set when the request leaves `pending`. */

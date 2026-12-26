@@ -2819,6 +2819,10 @@
           "message": "This can't be undone. You can send another afterwards.",
           "confirm": "Withdraw"
         }
+      },
+      "report": {
+        "title": "Report {{name}}'s suggestion",
+        "description": "The suggestion's text goes to the moderators with your report."
       }
     },
     "report": {

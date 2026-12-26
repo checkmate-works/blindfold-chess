@@ -2819,6 +2819,10 @@
           "message": "Não é possível desfazer. Depois você pode enviar outra.",
           "confirm": "Retirar"
         }
+      },
+      "report": {
+        "title": "Denunciar a sugestão de {{name}}",
+        "description": "O texto da sugestão vai para os moderadores com a sua denúncia."
       }
     },
     "report": {

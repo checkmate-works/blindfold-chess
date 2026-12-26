@@ -14,6 +14,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  ne,
   not,
   or,
   sql,
@@ -21,6 +22,7 @@ import {
 import { alias } from 'drizzle-orm/pg-core';
 import 'server-only';
 
+import { CHUNK_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/chunk-edit-requests/constants';
 import {
   announcements,
   chunkEditRequestTextPassedSql,
@@ -347,9 +349,9 @@ function shownPostWhere(
 
 /**
  * An edit request sent for the player's chunk, while it is one the app lists
- * to them: its text passed the check and they have no open report on its
- * sender (the sender is the row's actor, whose own conditions `chunkKinds`
- * applies).
+ * to them: its text passed the check, no moderator removed it, and they have
+ * no open report on it or on its sender (the sender is the row's actor, whose
+ * own conditions `chunkKinds` applies).
  */
 function chunkEditRequestSubmittedKind(userId: string): SQL {
   return and(
@@ -362,7 +364,9 @@ function chunkEditRequestSubmittedKind(userId: string): SQL {
         .where(
           and(
             eq(chunkEditRequests.id, notifications.targetId),
+            ne(chunkEditRequests.status, CHUNK_EDIT_REQUEST_STATUS_REMOVED),
             chunkEditRequestTextPassedSql(),
+            sql`not ${viewerOpenReportSql(userId, 'chunk_edit_request', chunkEditRequests.id)}`,
             sql`not ${viewerOpenReportSql(userId, 'user', chunkEditRequests.proposerId)}`
           )
         )

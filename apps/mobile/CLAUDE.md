@@ -67,8 +67,8 @@ end).
   `checked: false`, shown "In review"). An edit request shows its proposer
   the same way, plus the title, the description and the reason they
   proposed, once the text check has passed the three, and only to the
-  chunk's author (the proposer sees their own, nobody else sees any); one by
-  a member the author has an open report on is not sent. All of it is drawn
+  chunk's author (the proposer sees their own, nobody else sees any); one
+  the author has an open report on, itself or its proposer, is not sent. All of it is drawn
   as plain text. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
@@ -128,8 +128,7 @@ end).
   member's article (it names the article; Block, its author), on the author
   line of a chunk's page (it names the chunk; Block, its author), on each
   comment under a chunk or a problem, as under an announcement, and on the proposer line
-  of an edit request (it names the member, since a request is not something
-  the web lets anyone report or remove; Block, the member). A ranking row, a problem's
+  of an edit request (it names the request; Block, its proposer). A ranking row, a problem's
   author line, a row of a list of games and a notification's row have no
   "⋯": they show the name and avatar (a game's row, its title and
   description too), and tapping the name opens the profile, or the row the

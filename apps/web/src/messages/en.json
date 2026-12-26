@@ -7237,7 +7237,8 @@
       "chunk": "Chunk",
       "position": "Puzzle or position",
       "game": "Shared game (title and description)",
-      "article": "Article"
+      "article": "Article",
+      "chunk_edit_request": "Edit suggestion for a chunk"
     },
     "preview": {
       "empty": "(no text)"

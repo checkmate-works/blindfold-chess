@@ -25,6 +25,7 @@ import { banUser } from '../../users/_actions/banUser';
 import { deletePostAdmin } from '../../users/_actions/deletePostAdmin';
 import { deleteGameAdmin } from './deleteGameAdmin';
 import { deleteGameCommentAdmin } from './deleteGameCommentAdmin';
+import { removeChunkEditRequestAdmin } from './removeChunkEditRequestAdmin';
 import { resetProfileContentAdmin } from './resetProfileContentAdmin';
 
 /**
@@ -34,7 +35,8 @@ import { resetProfileContentAdmin } from './resetProfileContentAdmin';
  * - `remove`: soft-delete the content through the admin removal that already
  *   exists for its type (for a `game`, taking the published game down, which
  *   is what removes its reported title and description; for a member
- *   `article`, setting its status to `removed`). Not for `user`.
+ *   `article` or a `chunk_edit_request`, setting its status to `removed`).
+ *   Not for `user`.
  * - `reset_profile`: clear a reported profile's public fields. `user` only.
  * - `ban`: ban the content's author, or the reported user.
  * - `handled`: remove nothing and close as actioned; for content the author
@@ -273,6 +275,8 @@ async function removeContent(
       });
       return removed.ok ? 'removed' : 'removalFailed';
     }
+    case 'chunk_edit_request':
+      return outcome(await removeChunkEditRequestAdmin(targetId, reason));
     case 'chunk':
       return outcome(await deleteChunk(targetId));
     case 'position': {
