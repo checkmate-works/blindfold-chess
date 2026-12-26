@@ -21,6 +21,12 @@ type Props = {
    */
   readonly style: StyleProp<ViewStyle>;
   readonly countStyle: StyleProp<TextStyle>;
+  /**
+   * `pill` (the default) lies on a tint once liked, and always shows its
+   * count. `plain`, the timeline's, is the web's heart: larger, on no tint,
+   * coloured by itself alone, and with no count while there is none.
+   */
+  readonly appearance?: "pill" | "plain";
 };
 
 /**
@@ -35,9 +41,11 @@ export function LikePill({
   testID,
   style,
   countStyle,
+  appearance = "pill",
 }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const plain = appearance === "plain";
   const tint = liked ? colors.like : colors.mutedForeground;
   return (
     <Pressable
@@ -51,15 +59,24 @@ export function LikePill({
       testID={testID}
       style={({ pressed }) => [
         style,
-        { backgroundColor: liked || pressed ? colors.likeTint : "transparent" },
+        {
+          backgroundColor:
+            pressed || (liked && !plain) ? colors.likeTint : "transparent",
+        },
       ]}
     >
       <Ionicons
         name={liked ? "heart" : "heart-outline"}
-        size={18}
+        size={plain ? 20 : 18}
         color={tint}
       />
-      <Text style={[countStyle, { color: tint }]}>{likeCount}</Text>
+      {plain && likeCount === 0 ? null : (
+        <Text
+          style={[countStyle, { color: plain ? colors.mutedForeground : tint }]}
+        >
+          {likeCount}
+        </Text>
+      )}
     </Pressable>
   );
 }

@@ -54,7 +54,7 @@
       "topicPost": "Posted",
       "sharedGame": "Shared a game",
       "problem": "Posted a new problem",
-      "chunkCreated": "Posted a chunk",
+      "chunkCreated": "Posted a chunk draft",
       "chunkPublished": "Published a chunk",
       "article": "Published an article",
       "rankEntered": "Entered the leaderboard",
@@ -64,11 +64,19 @@
     "rank": "#{{rank}}",
     "rankChange": "#{{previous}} → #{{rank}}",
     "age": {
-      "now": "now",
-      "minutes": "{{n}}m",
-      "hours": "{{n}}h",
-      "days": "{{n}}d"
-    }
+      "now": "just now",
+      "minutes_one": "{{count}} minute ago",
+      "minutes_other": "{{count}} minutes ago",
+      "hours_one": "{{count}} hour ago",
+      "hours_other": "{{count}} hours ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago",
+      "months_one": "{{count}} month ago",
+      "months_other": "{{count}} months ago",
+      "years_one": "{{count}} year ago",
+      "years_other": "{{count}} years ago"
+    },
+    "showMore": "Show more"
   },
   "announcements": {
     "title": "Announcements",

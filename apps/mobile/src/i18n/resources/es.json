@@ -54,7 +54,7 @@
       "topicPost": "Publicó",
       "sharedGame": "Compartió una partida",
       "problem": "Publicó un nuevo problema",
-      "chunkCreated": "Compartió un chunk",
+      "chunkCreated": "Publicó un borrador de chunk",
       "chunkPublished": "Publicó un chunk",
       "article": "Publicó un artículo",
       "rankEntered": "Entró en la clasificación",
@@ -64,11 +64,19 @@
     "rank": "#{{rank}}",
     "rankChange": "#{{previous}} → #{{rank}}",
     "age": {
-      "now": "ahora",
-      "minutes": "{{n}} min",
-      "hours": "{{n}} h",
-      "days": "{{n}} d"
-    }
+      "now": "ahora mismo",
+      "minutes_one": "hace {{count}} minuto",
+      "minutes_other": "hace {{count}} minutos",
+      "hours_one": "hace {{count}} hora",
+      "hours_other": "hace {{count}} horas",
+      "days_one": "hace {{count}} día",
+      "days_other": "hace {{count}} días",
+      "months_one": "hace {{count}} mes",
+      "months_other": "hace {{count}} meses",
+      "years_one": "hace {{count}} año",
+      "years_other": "hace {{count}} años"
+    },
+    "showMore": "Mostrar más"
   },
   "announcements": {
     "title": "Anuncios",
