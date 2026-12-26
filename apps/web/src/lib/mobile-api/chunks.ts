@@ -86,6 +86,7 @@ import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 import { listMobileSharedGamesLinkingChunk } from './shared-games';
+import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /** Chunks per page of every list here. */
@@ -316,15 +317,6 @@ export function countOwnMobileChunks(viewerId: string): Promise<number> {
   return countRows(chunks, and(eq(chunks.userId, viewerId), isNull(chunks.deletedAt)));
 }
 
-/** SQL: the viewer's like on the chunk of the outer query. */
-function viewerLikeOnChunkSql(viewerId: string): SQL {
-  return and(
-    eq(likes.userId, viewerId),
-    eq(likes.targetType, CHUNK_LIKE_TARGET),
-    eq(likes.targetId, chunks.id)
-  ) as SQL;
-}
-
 /**
  * One page of the chunks the viewer liked, the latest like first. A chunk
  * they may no longer be shown (deleted, reported by them, its author
@@ -334,7 +326,7 @@ export function listLikedMobileChunks(viewerId: string, page: number): Promise<M
   const likedAt = db
     .select({ at: likes.createdAt })
     .from(likes)
-    .where(viewerLikeOnChunkSql(viewerId));
+    .where(viewerLikeSql(viewerId, CHUNK_LIKE_TARGET, chunks.id));
   return readPage(viewerId, {
     where: exists(likedAt),
     orderBy: [sql`(${likedAt}) desc`, desc(chunks.id)],
@@ -348,7 +340,7 @@ export async function latestLikedChunkAt(viewerId: string): Promise<Date | undef
   const [row] = await db
     .select({ at: likes.createdAt })
     .from(likes)
-    .innerJoin(chunks, viewerLikeOnChunkSql(viewerId))
+    .innerJoin(chunks, viewerLikeSql(viewerId, CHUNK_LIKE_TARGET, chunks.id))
     .leftJoin(profiles, presentableProfileJoinOn(chunks.userId))
     .where(chunkShownToViewerSql(viewerId, blockedIds))
     .orderBy(desc(likes.createdAt))

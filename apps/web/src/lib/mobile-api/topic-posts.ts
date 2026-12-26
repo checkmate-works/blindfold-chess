@@ -81,6 +81,7 @@ import { isValidOpeningSlugFormat } from '@/app/[locale]/(public)/topics/opening
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 import { type MobilePostAttachmentMap, loadMobilePostAttachments } from './post-attachments';
+import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /** Posts per page of every list here. */
@@ -511,15 +512,6 @@ export function listMobileTopicPostsByAuthor(
   });
 }
 
-/** SQL: the viewer's like on the post of the outer query. */
-function viewerLikeOnPostSql(viewerId: string): SQL {
-  return and(
-    eq(likes.userId, viewerId),
-    eq(likes.targetType, TOPIC_POST_LIKE_TARGET),
-    eq(likes.targetId, topicPosts.id)
-  ) as SQL;
-}
-
 /**
  * One page of the posts the viewer liked, the latest like first. Top-level
  * posts only: a liked reply has no row of its own in the app. The rules are
@@ -533,7 +525,7 @@ export function listLikedMobileTopicPosts(
   const likedAt = db
     .select({ at: likes.createdAt })
     .from(likes)
-    .where(viewerLikeOnPostSql(viewerId));
+    .where(viewerLikeSql(viewerId, TOPIC_POST_LIKE_TARGET, topicPosts.id));
   return readPage(viewerId, {
     where: exists(likedAt),
     orderBy: [sql`(${likedAt}) desc`, desc(topicPosts.id)],
@@ -547,7 +539,7 @@ export async function latestLikedTopicPostAt(viewerId: string): Promise<Date | u
   const [row] = await db
     .select({ at: likes.createdAt })
     .from(likes)
-    .innerJoin(topicPosts, viewerLikeOnPostSql(viewerId))
+    .innerJoin(topicPosts, viewerLikeSql(viewerId, TOPIC_POST_LIKE_TARGET, topicPosts.id))
     .leftJoin(profiles, presentableProfileJoinOn(topicPosts.userId))
     .where(shownPostSql(viewerId, blockedIds))
     .orderBy(desc(likes.createdAt))
