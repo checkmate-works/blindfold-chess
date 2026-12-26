@@ -8,7 +8,7 @@ import { BoardFrame, Button } from '@/app/_components';
 import { BOARD_RADIUS_EXPAND_ON_MOBILE } from '@/app/_components/chess/BoardFrame';
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { parsePgn } from '@blindfold-chess/features/chess-core';
+import { isBlackOpening, parsePgn } from '@blindfold-chess/features/chess-core';
 import { FaPlusCircle } from 'react-icons/fa';
 
 import { MiniBoard } from '@/lib/positions/ui/MiniBoard';
@@ -18,8 +18,6 @@ import { MoveNavigationRow } from '@/app/[locale]/(public)/games/play/_component
 import { useBoardFlip } from '@/app/[locale]/(public)/games/play/_hooks/use-board-flip';
 import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
 import { usePgnReplay } from '@/app/[locale]/_hooks/use-pgn-replay';
-
-import { isBlackOpening } from '../_lib/openings';
 
 type Props = {
   fen: string;

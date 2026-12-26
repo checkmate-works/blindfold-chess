@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { isBlackOpening } from "@blindfold-chess/features/chess-core/fen";
 import { playSettingsToThumbnailDisplay } from "@blindfold-chess/features/game-record";
 import { truncateContent } from "@blindfold-chess/features/utils";
 import { isMedalRank } from "@blindfold-chess/icons";
@@ -158,11 +159,9 @@ function contentOf(t: TFunction, item: FeedItem): Content {
         thumbnail: isSquare ? (
           <SquareThumbnail square={post.topicKey} />
         ) : openingFen === undefined ? null : (
-          // From Black's side when Black is the one who chose the opening:
-          // White is then to move, since Black's move completed it.
           <PositionThumbnail
             fen={openingFen}
-            flipped={openingFen.split(" ")[1] === "w"}
+            flipped={isBlackOpening(openingFen)}
           />
         ),
         lines: (

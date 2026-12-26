@@ -4,7 +4,7 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { getStartingFen } from '@blindfold-chess/features/chess-core';
+import { getStartingFen, isBlackOpening } from '@blindfold-chess/features/chess-core';
 
 import { truncateContent } from '@/lib/content/truncate-content';
 import { MiniBoard } from '@/lib/positions/ui/MiniBoard';
@@ -14,7 +14,6 @@ import { PostFooter } from '@/app/[locale]/(public)/topics/_components/PostFoote
 import type { ProfilePostWithReplyMeta } from '@/app/[locale]/(public)/topics/_lib/shared';
 import { RatingDisplay } from '@/app/[locale]/(public)/topics/openings/[slug]/_components/RatingDisplay';
 import { toggleLike as toggleLikeOpening } from '@/app/[locale]/(public)/topics/openings/[slug]/posts/[postId]/_actions/toggleLike';
-import { isBlackOpening } from '@/app/[locale]/(public)/topics/openings/_lib/openings';
 import { toggleLike as toggleLikeSquare } from '@/app/[locale]/(public)/topics/squares/[square]/posts/[postId]/_actions/toggleLike';
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';

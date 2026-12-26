@@ -11,6 +11,7 @@ import {
   fenToPlacements,
   fullmoveNumberFromFen,
   getTurnFromFen,
+  isBlackOpening,
   isBlackToMoveFromFen,
   movesToLichessUrl,
   squareToBoardIndex,
@@ -47,6 +48,28 @@ describe("isBlackToMoveFromFen", () => {
 
   it("treats a FEN with no side-to-move field as white to move", () => {
     expect(isBlackToMoveFromFen("8/8/8/8/8/8/8/8")).toBe(false);
+  });
+});
+
+describe("isBlackOpening", () => {
+  it("is Black's when Black's move completed it (1.e4 e5)", () => {
+    expect(
+      isBlackOpening(
+        "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      ),
+    ).toBe(true);
+  });
+
+  it("is White's when White's move completed it (1.e4 c5 2.Nf3)", () => {
+    expect(
+      isBlackOpening(
+        "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      ),
+    ).toBe(false);
+  });
+
+  it("reads the position before any move as Black's", () => {
+    expect(isBlackOpening(STARTING_FEN)).toBe(true);
   });
 });
 
