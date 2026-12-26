@@ -1,0 +1,46 @@
+{
+  "puzzleCompose.notice.draftSaved": {
+    "en": "Saved to drafts",
+    "ja": "下書きに保存しました"
+  },
+  "puzzleCompose.notice.draftDeleted": {
+    "en": "Draft deleted",
+    "ja": "下書きを削除しました"
+  },
+  "puzzleCompose.notice.published": {
+    "en": "Puzzle published",
+    "ja": "パズルを公開しました"
+  },
+  "puzzleCompose.status.saving": {
+    "en": "Saving…",
+    "ja": "保存中…"
+  },
+  "puzzleCompose.status.saved": {
+    "en": "Saved to drafts",
+    "ja": "下書きに保存済み"
+  },
+  "puzzleCompose.status.pendingLocal": {
+    "en": "You're offline. Saved on this device",
+    "ja": "オフラインです。この端末に保存しました"
+  },
+  "puzzleCompose.status.conflict": {
+    "en": "Updated on another device",
+    "ja": "別の端末で更新されています"
+  },
+  "puzzleCompose.status.error": {
+    "en": "Couldn't save",
+    "ja": "保存できませんでした"
+  },
+  "puzzleCompose.status.retry": {
+    "en": "Retry",
+    "ja": "再試行"
+  },
+  "puzzleCompose.signUp.signUpMessage": {
+    "en": "Sign up free to create and publish puzzles",
+    "ja": "無料登録すると、パズルを作って公開できます"
+  },
+  "puzzleCompose.signUp.usernameMessage": {
+    "en": "Choose a username to create and publish puzzles",
+    "ja": "ユーザー名を決めると、パズルを作って公開できます"
+  }
+}
