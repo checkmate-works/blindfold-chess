@@ -133,13 +133,15 @@ function sourceKeyOf(source: SharedGamesSource): string {
 }
 
 /**
- * Reads pages 1 to `pages` again, one after another, into one list. The
- * first page's failure is the answer; a later page's ends the list where it
- * got to, which keeps "Load more" for the rest.
+ * Reads page 1 and on again, one after another, into one list, until
+ * `pagesShown()` are read; it is asked again after each page, so one added by
+ * "Load more" meanwhile is read as well rather than cut off. The first page's
+ * failure is the answer; a later page's ends the list where it got to, which
+ * keeps "Load more" for the rest.
  */
 async function fetchPages(
   source: SharedGamesSource,
-  pages: number,
+  pagesShown: () => number,
   locale: string,
 ): Promise<Loaded | SharedGamesFailure> {
   const first = await fetchPage(source, 1, locale);
@@ -151,7 +153,7 @@ async function fetchPages(
     hasMore: first.hasMore,
     more: "idle",
   };
-  while (loaded.page < pages && loaded.hasMore) {
+  while (loaded.page < pagesShown() && loaded.hasMore) {
     const next = await fetchPage(source, loaded.page + 1, locale);
     if (typeof next === "string") break;
     loaded = {
@@ -178,7 +180,9 @@ export type UseSharedGames = {
  * {@link notifySharedGamesChanged} says something changed; then a page more
  * at a time from "Load more". A refresh reads as many pages as are shown,
  * so returning from a game deep in the list does not cut it back to the
- * first page, and keeps what is shown when it fails.
+ * first page, and keeps what is shown when it fails. Refreshes overlap (a
+ * block and its Undo in quick succession): the newest one begun is the one
+ * drawn, whichever answers last.
  *
  * `enabled` false (signed out, the side not shown) asks for nothing.
  */
@@ -203,6 +207,10 @@ export function useSharedGames(
 
   const latest = useRef({ key, source, locale, state });
   latest.current = { key, source, locale, state };
+  // Counts the refreshes: only the newest one's answer is drawn, and a "Load
+  // more" sent before it began is dropped, as it may hold what a block or a
+  // report has taken away since.
+  const reading = useRef(0);
 
   const update = useCallback(
     (forKey: string, next: (prev: SharedGamesState) => SharedGamesState) => {
@@ -223,9 +231,15 @@ export function useSharedGames(
       source: forSource,
       locale: forLocale,
     } = latest.current;
-    const shown = latest.current.state;
-    const pages = shown.status === "loaded" ? shown.page : 1;
-    const result = await fetchPages(forSource, pages, forLocale);
+    const mine = ++reading.current;
+    const pagesShown = () => {
+      const now = latest.current;
+      return now.key === forKey && now.state.status === "loaded"
+        ? now.state.page
+        : 1;
+    };
+    const result = await fetchPages(forSource, pagesShown, forLocale);
+    if (mine !== reading.current) return;
     update(forKey, (prev) => {
       if (typeof result !== "string") return result;
       if (result !== "failed") return { status: result };
@@ -257,13 +271,20 @@ export function useSharedGames(
     const shown = latest.current.state;
     if (shown.status !== "loaded" || !shown.hasMore || shown.more === "loading")
       return;
+    const page = shown.page + 1;
+    const mine = reading.current;
     update(forKey, (prev) =>
       prev.status === "loaded" ? { ...prev, more: "loading" } : prev,
     );
-    void fetchPage(forSource, shown.page + 1, forLocale).then((next) => {
+    void fetchPage(forSource, page, forLocale).then((next) => {
       update(forKey, (prev) => {
         if (prev.status !== "loaded") return prev;
+        // A refresh began after this page was asked for: its answer decides,
+        // even over "notFound", which a block undone since may have caused.
+        if (mine !== reading.current) return { ...prev, more: "idle" };
         if (next === "notFound") return { status: "notFound" };
+        // The list was replaced by one this page does not follow.
+        if (prev.page !== page - 1) return { ...prev, more: "idle" };
         if (typeof next === "string") return { ...prev, more: "failed" };
         return {
           ...prev,
