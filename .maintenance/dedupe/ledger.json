@@ -1,13 +1,13 @@
 {
   "schema": 2,
   "kind": "dedupe",
-  "nextId": 196,
-  "nextFindingId": 14,
-  "nextKeptId": 26,
+  "nextId": 222,
+  "nextFindingId": 19,
+  "nextKeptId": 32,
   "scan": {
-    "lastFullScanAt": "2026-12-26T11:56:06+09:00",
-    "lastFullScanCommit": "cb00fd9195d419f150173054358220162694655c",
-    "lastScanCommit": "cb00fd9195d419f150173054358220162694655c"
+    "lastFullScanAt": "2026-12-26T21:15:43+09:00",
+    "lastFullScanCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
+    "lastScanCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20"
   },
   "reconciledPrs": [198, 205],
   "declinedStreak": 0,
@@ -146,7 +146,7 @@
       "title": "PositionMemorySettings is declared separately on web and mobile with different field names",
       "lens": 4,
       "priority": "medium",
-      "status": "needs-decision",
+      "status": "declined",
       "locations": [
         "apps/web/src/app/[locale]/(public)/practice/(free-play)/position-memory/_hooks/use-position-memory-settings.ts:15",
         "apps/mobile/src/features/position-memory/settings.ts:29"
@@ -154,13 +154,13 @@
       "plan": "Decide one field name; move the type and defaults into @blindfold-chess/features/position-memory, keep storage keys per platform",
       "impact": "about 6 files; persisted settings need a migration or a read-side mapping",
       "createdRun": "2026-12-04",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-26",
       "attempts": 0,
       "branch": null,
       "commit": null,
       "pr": null,
       "issue": 202,
-      "reason": "見送りを推奨: 初期値・範囲・表示方法の型は共有済みで、残るのは2項目の型だけ。揃えるには保存済み設定の移行か読み替えが要り、減る重複に見合わない。issue #202 を not planned で閉じると却下として確定する"
+      "reason": "issue #202 was closed as not planned"
     },
     {
       "id": "D-0008",
@@ -3901,7 +3901,7 @@
       "title": "Mobile optimistic like press and its in-flight id set are written per list",
       "lens": 1,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/topics/TopicPostsList.tsx:89",
         "apps/mobile/src/features/feed/FeedSection.tsx:44",
@@ -3926,7 +3926,7 @@
       "title": "Mobile paged-response envelope check is repeated per API module",
       "lens": 3,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/liked/liked-api.ts:22",
         "apps/mobile/src/features/own-problems/own-problems-api.ts:53",
@@ -3957,7 +3957,7 @@
       "title": "Mobile screens repeat the centred message / spinner block and its styles",
       "lens": 1,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/app/members/[username]/index.tsx:171",
         "apps/mobile/src/app/members/[username]/games.tsx:60",
@@ -3986,7 +3986,7 @@
       "title": "Mobile like routes (POST sets, DELETE unsets) repeat authorize, find, set and respond",
       "lens": 3,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/api/mobile/v1/chunks/[slug]/like/route.ts:1",
         "apps/web/src/app/api/mobile/v1/games/shared/[id]/like/route.ts:1",
@@ -4012,7 +4012,7 @@
       "title": "The topic types whose posts are member posts are listed per query",
       "lens": 2,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/topics/_lib/user-post-queries.ts:23",
         "apps/web/src/app/[locale]/(public)/topics/_lib/user-post-queries.ts:44",
@@ -4038,7 +4038,7 @@
       "title": "Mobile like pill (heart and count) is drawn per row component",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/topic-comments/TopicComments.tsx:368",
         "apps/mobile/src/features/shared-games/GameComments.tsx:725",
@@ -4063,7 +4063,7 @@
       "title": "Mobile members-only sign-up offer card is written three times",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/shared-games/SharedGamesList.tsx:302",
         "apps/mobile/src/features/topics/TopicPostsList.tsx:279",
@@ -4087,7 +4087,7 @@
       "title": "Mobile composer sheets repeat the own-content edit/delete panel and the delete confirmation",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/shared-games/CommentComposer.tsx:171",
         "apps/mobile/src/features/topic-comments/TopicCommentComposerSheet.tsx:183",
@@ -4111,7 +4111,7 @@
       "title": "formatArticleDate and formatAnnouncementDate are the same function",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/articles/articles-api.ts:289",
         "apps/mobile/src/features/announcements/announcements-api.ts:109"
@@ -4134,7 +4134,7 @@
       "title": "Mobile redeclares the member article list types that features/mobile-api owns",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/articles/articles-api.ts:41",
         "apps/mobile/src/features/articles/articles-api.ts:50",
@@ -4159,7 +4159,7 @@
       "title": "Mobile forms repeat the mounted ref and its effect",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/app/chunks/[slug]/suggest.tsx:98",
         "apps/mobile/src/features/articles/ArticleEditor.tsx:90",
@@ -4186,7 +4186,7 @@
       "title": "Mobile create calls repeat reading the new id from the response",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/topics/topics-api.ts:250",
         "apps/mobile/src/features/topic-comments/topic-comments-api.ts:221",
@@ -4211,7 +4211,7 @@
       "title": "The one-second tolerance behind the edited mark is written per page",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/repertoires/[id]/page.tsx:226",
         "apps/web/src/app/[locale]/(public)/repertoires/[id]/lines/[lineNo]/page.tsx:263",
@@ -4236,7 +4236,7 @@
       "title": "Web redeclares lists that features/mobile-api owns and no test ties",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/edit-requests/shared.ts:35",
         "apps/web/src/lib/edit-requests/shared.ts:55",
@@ -4265,7 +4265,7 @@
       "title": "Member article title limit is declared on web and on mobile",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/articles/constants.ts:42",
         "apps/mobile/src/features/articles/own-articles-api.ts:180"
@@ -4288,7 +4288,7 @@
       "title": "Stored-game validator spells the move input modes instead of MOVE_INPUT_MODES",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/games/stored-game-validator.ts:44",
         "packages/features/src/game-preferences/values.ts:16"
@@ -4311,7 +4311,7 @@
       "title": "Dashboard periods are declared on web beside DASHBOARD_PERIODS",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/challenges/_components/DashboardFilters.tsx:22",
         "packages/features/src/challenge-records/periods.ts:9"
@@ -4334,7 +4334,7 @@
       "title": "Web declares its own FEN problem result types beside features/fen-practice",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/practice/_lib/practice-complete-types.ts:48",
         "apps/web/src/app/[locale]/(public)/practice/(free-play)/position-memory/_lib/result-serde.ts:67",
@@ -4360,7 +4360,7 @@
       "title": "Numbered movetext line from a set-up position is built on web and on mobile",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/post-attachments/move-text.ts:16",
         "apps/web/src/app/[locale]/(public)/games/shared/[id]/_lib/replay-derivations.ts:94"
@@ -4383,7 +4383,7 @@
       "title": "Server action setNotificationMute is copied verbatim",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/notifications/_actions/index.ts:52",
         "apps/web/src/app/[locale]/(public)/preferences/_actions/index.ts:23"
@@ -4406,7 +4406,7 @@
       "title": "The viewer-like-on-this-row SQL is written per mobile list",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/mobile-api/chunks.ts:319",
         "apps/web/src/lib/mobile-api/shared-games.ts:418",
@@ -4430,7 +4430,7 @@
       "title": "Web keeps its own hex table for board annotation colours",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/board-annotations/BoardAnnotationOverlay.tsx:16",
         "packages/ui/src/theme/colors.ts:279"
@@ -4453,7 +4453,7 @@
       "title": "Chunk-suggestion composer and linked-chunk list are copied between shared games and repertoire lines",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/games/shared/[id]/_components/GameMoveContributions.tsx:145",
         "apps/web/src/app/[locale]/(public)/games/shared/[id]/_components/GameMoveContributions.tsx:240",
@@ -4478,7 +4478,7 @@
       "title": "Viewer read after hydration and the hydrated flag are written per provider",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/learn/_components/guide-reading.tsx:33",
         "apps/web/src/app/[locale]/(public)/practice/_components/practice-viewer.tsx:50",
@@ -4504,7 +4504,7 @@
       "title": "Pop animation when a flag turns on is copied between two mobile header buttons",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/recall/components/DontKnowButton.tsx:63",
         "apps/mobile/src/navigation/HeaderIconButton.tsx:77"
@@ -4527,7 +4527,7 @@
       "title": "Web prepends the FEN header of a non-standard start by hand in two places",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/repertoires/validation.ts:143",
         "apps/web/src/app/[locale]/(public)/repertoires/[id]/lines/new/page.tsx:57"
@@ -4574,7 +4574,7 @@
       "title": "Mobile picks the viewer avatar URL from auth state in eleven places",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/app/liked.tsx:222",
         "apps/mobile/src/app/chunks/[slug]/index.tsx:223",
@@ -4606,7 +4606,7 @@
       "title": "Mobile hidden-by-my-block-or-report predicate is written per list",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/topic-comments/comment-thread.ts:22",
         "apps/mobile/src/features/shared-games/game-comment-thread.ts:66",
@@ -4631,7 +4631,7 @@
       "title": "Small mobile repeats: Load more row in feed and topic posts, LoadResult spelled out",
       "lens": 1,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/feed/FeedSection.tsx:168",
         "apps/mobile/src/features/topics/TopicPostsList.tsx:212",
@@ -4680,7 +4680,7 @@
       "title": "Admin share bar is drawn in three lists",
       "lens": 1,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/_components/KpiBreakdownList.tsx:48",
         "apps/web/src/app/admin/_components/ActiveMembersEngagement.tsx:171",
@@ -4728,7 +4728,7 @@
       "title": "Mobile member sub-routes repeat authorize, find member and 404",
       "lens": 3,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/api/mobile/v1/members/[username]/posts/route.ts:1",
         "apps/web/src/app/api/mobile/v1/members/[username]/games/route.ts:1",
@@ -4753,7 +4753,7 @@
       "title": "Profile pages bypass resolveAuthorName",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/u/[username]/page.tsx:85",
         "apps/web/src/app/[locale]/(public)/u/[username]/followers/page.tsx:76",
@@ -4803,7 +4803,7 @@
       "title": "UTC calendar-day SQL is written in six queries",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/_lib/queries/dashboard-overview.ts:122",
         "apps/web/src/app/admin/_lib/queries/dashboard-overview.ts:146",
@@ -4830,7 +4830,7 @@
       "title": "Consent decision values are listed in the cookie module, the client and an admin query",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/consent/consent-cookie.ts:57",
         "apps/web/src/lib/consent/consent-client.ts:23",
@@ -4854,7 +4854,7 @@
       "title": "New copies bypass existing helpers: isPlainObject, isSide, createListeners, position paths",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/articles/article-markdown.ts:612",
         "apps/web/src/lib/repertoires/validation.ts:181",
@@ -4880,7 +4880,7 @@
       "title": "Admin small repeats: any-user-filter chain (2) and announcement radio card (4)",
       "lens": 1,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/users/_components/ActiveFilters.tsx:70",
         "apps/web/src/app/admin/users/_lib/queries/users-list.ts:90",
@@ -4904,7 +4904,7 @@
       "title": "Challenge result list columns are selected in three queries",
       "lens": 4,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/queries.ts:47",
         "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/challenges/_lib/dashboard-queries.ts:26",
@@ -4928,7 +4928,7 @@
       "title": "Text-check tests hand-write the queue table that fake-check-queue provides",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/content/check-unchecked-game-texts.test.ts:1",
         "apps/web/src/lib/content/check-unchecked-game-comment-texts.test.ts:1",
@@ -4952,7 +4952,7 @@
       "title": "Tests redeclare the global next/cache stub",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/articles/_lib/public-article-columns.test.ts:25",
         "apps/web/src/app/[locale]/(public)/u/[username]/_lib/queries.test.ts:52",
@@ -4978,7 +4978,7 @@
       "title": "Component and action tests repeat MiniBoard (6), SectionTitle (8), getChunkBySlug (9) and monotone preference (5) stubs",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/chunks/[slug]/_actions/createChunkPost.test.ts:54",
         "apps/web/src/app/[locale]/(public)/chunks/[slug]/_actions/toggleChunkLike.test.ts:66",
@@ -5030,7 +5030,7 @@
       "title": "Mobile shows dates in numeric form on seven screens and short-month form elsewhere",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/app/chunks/[slug]/index.tsx:225",
         "apps/mobile/src/app/chunks/[slug]/edit-requests.tsx:257",
@@ -5052,6 +5052,678 @@
       "reason": "人が承認: 日本以外で月を文字で書くのが一般的なら文字を含む形、という条件。CLDR と W3C の指針で確かめ、短い月名の形に統一。日本語も年月日の形でよいと確認済み",
       "sitesBefore": 7,
       "sitesAfter": 1
+    },
+    {
+      "id": "D-0196",
+      "title": "Relative-time steps are written on web and mobile, and web says 0 years at 360-364 days",
+      "lens": 2,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/topics/_lib/relative-time.ts:23",
+        "apps/mobile/src/lib/format-timeline-age.ts:23"
+      ],
+      "plan": "Pure age-to-unit function in packages/features; each app keeps its wording; 2 -> 1",
+      "impact": "4 files; both sides tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "10f47faf6150fd46ead8ef856f1c9dceb5240ed2",
+      "pr": null,
+      "issue": null,
+      "reason": "人が表で承認: web の経過 360〜364 日の表示を「11 か月前」に揃える",
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0197",
+      "title": "Author columns the mobile API may show are spelled in eight selects",
+      "lens": 4,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/mobile-api/topic-comments.ts:256",
+        "apps/web/src/lib/mobile-api/topic-posts.ts:234",
+        "apps/web/src/lib/mobile-api/chunks.ts:201",
+        "apps/web/src/lib/mobile-api/game-comments.ts:215",
+        "apps/web/src/lib/mobile-api/shared-games.ts:283",
+        "apps/web/src/lib/mobile-api/member-articles.ts:158",
+        "apps/web/src/lib/mobile-api/feed.ts:474",
+        "apps/web/src/lib/mobile-api/problem-author.ts:92"
+      ],
+      "plan": "mobilePlayerColumns() in lib/mobile-api/player.ts, spread in each select; 8 -> 1",
+      "impact": "9 files; db tests on most",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "aed85e2b2056af2bd645c82fb44289f912f65738",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 8,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0198",
+      "title": "Web diagonal training grades answers without scoreDiagonalAnswer",
+      "lens": 2,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/diagonal-quiz/training/_components/DiagonalQuizTrainingSession.tsx:45",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/diagonal-quiz/training/_components/DiagonalQuizIncorrectResultView.tsx:34",
+        "packages/features/src/diagonal-quiz/logic.ts:164"
+      ],
+      "plan": "Call scoreDiagonalAnswer, whose TSDoc already says the training screens use it; 3 -> 1",
+      "impact": "2 files; the package function is tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "c738c669bcc2dd6ccdf73b7a1d711c1c3ea2d3f0",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0199",
+      "title": "Five mobile forms translate the second terms-required code for useTermsGate",
+      "lens": 3,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/features/topic-comments/TopicCommentComposerSheet.tsx:175",
+        "apps/mobile/src/features/topics/TopicPostComposerSheet.tsx:194",
+        "apps/mobile/src/features/chunks/ChunkForm.tsx:163",
+        "apps/mobile/src/app/chunks/[slug]/suggest.tsx:137",
+        "apps/mobile/src/features/articles/ArticleEditor.tsx:166",
+        "apps/mobile/src/features/shared-games/use-terms-gate.ts:72"
+      ],
+      "plan": "onRefused accepts both codes; the termsVersionMismatch wording alias of the two composers moves into their error-key maps; 5 -> 1",
+      "impact": "7-8 files; the forms have no direct tests",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "715cf49d3c740c14dd9c1ab1413a8c82a6b4c277",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 5,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0200",
+      "title": "Feed and list cards build the relative-time permalink by hand",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/(home)/_components/ArticleCard.tsx:56",
+        "apps/web/src/app/[locale]/(public)/(home)/_components/ChallengeRankUpdateCard.tsx:110",
+        "apps/web/src/app/[locale]/(public)/(home)/_components/MemberJoinedCard.tsx:82",
+        "apps/web/src/app/[locale]/(public)/(home)/_components/GameFeedCard.tsx:61",
+        "apps/web/src/app/[locale]/(public)/(home)/_components/TopicPostCard.tsx:108",
+        "apps/web/src/app/[locale]/(public)/topics/_components/BaseTopicPostCard.tsx:155",
+        "apps/web/src/app/[locale]/_components/CatalogListCard.tsx:186"
+      ],
+      "plan": "CardTimePermalink component in [locale]/_components; 7 -> 1",
+      "impact": "8 files; most cards tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "b1c705b9aa94cb54a05a103589ee365c4433600d",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 7,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0201",
+      "title": "Mobile sheets keep drawing their last target while closing with the same state pair",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/features/shared-games/CommentComposer.tsx:102",
+        "apps/mobile/src/features/topic-comments/TopicCommentComposerSheet.tsx:118",
+        "apps/mobile/src/features/topics/TopicPostComposerSheet.tsx:121",
+        "apps/mobile/src/features/moderation/PlayerActionsSheet.tsx:143"
+      ],
+      "plan": "useSheetTarget(target, onOpen) in lib; 4 -> 1. MoveReferenceSheet resets nothing and stays",
+      "impact": "5 files; only PlayerActionsSheet tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "21ec7c61209c84d34b5c3cf064cce13296e31b72",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 4,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0202",
+      "title": "Which side plays an opening is decided apart from isBlackOpening on mobile",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/topics/openings/_lib/openings.ts:26",
+        "apps/mobile/src/features/feed/FeedRow.tsx:165",
+        "apps/mobile/src/features/ai-game/lib/opening-start.ts:39"
+      ],
+      "plan": "Move isBlackOpening to features/chess-core/fen; 3 -> 1",
+      "impact": "about 8 files with the web imports; opening-start tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "2065c504f0c23261b05c0630a84519c337a35691",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0203",
+      "title": "Admin lists resolve the user filter, add the condition and skip an empty match three times",
+      "lens": 3,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/activity-log/_lib/queries.ts:51",
+        "apps/web/src/app/admin/topic_posts/_lib/getAdminTopicPostsPageData.ts:49",
+        "apps/web/src/app/admin/audit-log/page.tsx:64"
+      ],
+      "plan": "Helper beside resolveUserFilter returning the condition, false when nobody matches; 3 -> 1",
+      "impact": "4 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "c54e0d30896cc86480d58bac6b5198df94d5a288",
+      "pr": null,
+      "issue": null,
+      "reason": "人が表で承認: 一致するユーザーがいないときはページ数も 0 件分にする",
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0204",
+      "title": "The highest rank a user holds, and their journeys, are loaded per caller",
+      "lens": 3,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/learn/_actions/getGuideReadingProgress.ts:32",
+        "apps/web/src/app/[locale]/(public)/practice/_actions/getPracticeListProgress.ts:43",
+        "apps/web/src/app/[locale]/(public)/dojo/page.tsx:83",
+        "apps/web/src/lib/dojo/exam.ts:83",
+        "apps/web/src/app/api/mobile/v1/dojo/exams/[rank]/[problem]/route.ts:53"
+      ],
+      "plan": "getHighestRank(userId) in lib/dojo; 5 -> 1, and one journeys loader for the first two",
+      "impact": "6 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "7930410409107bc8b19f330d36f54bd6705fa56c",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 9,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0205",
+      "title": "Total Exp of one user is read with the same query in three places",
+      "lens": 3,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/db/get-user-level.ts:17",
+        "apps/web/src/app/api/mobile/v1/me/route.ts:14",
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/_lib/getMypageDashboardData.ts:16"
+      ],
+      "plan": "getUserTotalExp beside getUserLevel; 3 -> 1. get-exp-info-by-source falls back to the event amount and stays",
+      "impact": "3 files; get-user-level tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "cf86c0b36141eb18e202bfe0727f8a08865a01ae",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0206",
+      "title": "Owner-only repertoire pages repeat the viewer load and 404",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/repertoires/[id]/edit/page.tsx:53",
+        "apps/web/src/app/[locale]/(public)/repertoires/[id]/lines/page.tsx:72",
+        "apps/web/src/app/[locale]/(public)/repertoires/[id]/lines/new/page.tsx:47"
+      ],
+      "plan": "loadOwnedRepertoire(id) in repertoires/[id]/_lib; 3 -> 1. The line edit page loads another record and stays",
+      "impact": "4 files; pages untested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "6a2631f3b40a19217f4ce1b21edbfd318babbc50",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0207",
+      "title": "The two featured problem kinds have no shared name in the mobile API",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "packages/features/src/mobile-api/chunks.ts:96",
+        "packages/features/src/mobile-api/feed.ts:81",
+        "packages/features/src/mobile-api/index.ts:328",
+        "apps/web/src/lib/mobile-api/feed.ts:147",
+        "apps/mobile/src/features/feed/feed-api.ts:85",
+        "apps/mobile/src/features/feed/feed-api.ts:183",
+        "apps/mobile/src/features/problem-author/problem-author-api.ts:8",
+        "apps/mobile/src/features/chunks/chunks-api.ts:155",
+        "apps/mobile/src/features/notifications/notifications-api.ts:170"
+      ],
+      "plan": "MOBILE_PROBLEM_KINDS, its type and guard in features/mobile-api; 9 -> 1",
+      "impact": "8 files; api modules tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "1614f55392a7714926d994d6253bbb6effde4c4c",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 9,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0208",
+      "title": "The dojo best-score row is typed four times",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "packages/features/src/dojo-journey/mobile-api.ts:17",
+        "packages/features/src/dojo-journey/journey.ts:75",
+        "apps/web/src/lib/dojo/journey-input.ts:33",
+        "apps/mobile/src/features/dojo/dojo-api.ts:23"
+      ],
+      "plan": "Export ChallengeBestScore from features/dojo-journey; 4 -> 1 (left over from D-0113)",
+      "impact": "4 files; type-checked",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "d126fff2c2f377af2a49cb0470cd6b5097fb1541",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 4,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0209",
+      "title": "Auto-save and initial save list the game snapshot's fields separately",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/games/play/_hooks/use-auto-save.ts:215",
+        "apps/web/src/app/[locale]/(public)/games/play/_hooks/use-initial-save.ts:47"
+      ],
+      "plan": "snapshotGameData(refs) beside GameDataRefs; 2 -> 1",
+      "impact": "2 files; use-auto-save tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "e739d4f8826b6dce67dd7aa7dea0b68a635828d7",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0210",
+      "title": "Board annotation proportions and arrow outline are written on web and mobile",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/board-annotations/BoardAnnotationOverlay.tsx:9",
+        "apps/mobile/src/features/chunks/BoardAnnotationLayer.tsx:14"
+      ],
+      "plan": "Proportions and outline function in features/board-annotations, in units per square; 2 -> 1",
+      "impact": "3-4 files; mobile tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "3f0fdb91c9384b1c9104ebbdfb6c3b92418de93d",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0211",
+      "title": "Mobile redeclares MobileOwnArticles and MobileArticlePage",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/features/articles/own-articles-api.ts:39",
+        "apps/mobile/src/features/articles/articles-api.ts:25"
+      ],
+      "plan": "Alias the shared types; 4 -> 2",
+      "impact": "2 files; type-checked",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "5d92bea431afbb169d05be71dacfbeceb6972ad3",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 4,
+      "sitesAfter": 2
+    },
+    {
+      "id": "D-0212",
+      "title": "SummaryQueryRow repeats the fields of SharedGameSummaryRow",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/mobile-api/shared-games.ts:122",
+        "apps/web/src/lib/mobile-api/shared-games.ts:294"
+      ],
+      "plan": "Omit the three differing fields and intersect; 2 -> 1",
+      "impact": "1 file; db test",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": "worktree-dedupe-2026-12-26b",
+      "commit": "9e9f608da4e4bc25a2fc2717ab1585293ce5e8ca",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0213",
+      "title": "Two mobile composers list the refusals given before anything is stored",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/topic-comments/TopicCommentComposerSheet.tsx:348",
+        "apps/mobile/src/features/topics/TopicPostComposerSheet.tsx:374"
+      ],
+      "plan": "Shared base set, each adds its own codes; 2 -> 1",
+      "impact": "3 files; untested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0214",
+      "title": "Keyboard and voice help derive practice tasks and starts alike",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/ai-game/keyboard-help/examples.ts:139",
+        "apps/mobile/src/features/voice-input/help-examples.ts:115"
+      ],
+      "plan": "Generic function over the pages; 2 -> 1",
+      "impact": "3 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0215",
+      "title": "ButtonInput and MoveInputDock wire the notation input alike",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/ai-game/components/ButtonInput.tsx:129",
+        "apps/mobile/src/features/move-input/MoveInputDock.tsx:225"
+      ],
+      "plan": "useEditableNotationInput; 2 -> 1",
+      "impact": "3 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0216",
+      "title": "Web reads written twice: opening options, opening posts, interview answers",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/games/new/opening/page.tsx:60",
+        "apps/web/src/app/[locale]/(public)/interview/[questionKey]/page.tsx:96",
+        "apps/web/src/app/[locale]/(public)/topics/openings/_lib/queries.ts:73",
+        "apps/web/src/app/[locale]/(public)/topics/openings/_lib/queries.ts:119",
+        "apps/web/src/app/[locale]/(public)/interview/_lib/queries.ts:24",
+        "apps/web/src/app/[locale]/(public)/interview/[questionKey]/_lib/queries.ts:19"
+      ],
+      "plan": "One mapper and two select builders; 6 -> 3",
+      "impact": "6 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0217",
+      "title": "Activity, records and game-result responses have no shared mobile API type",
+      "lens": 4,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/_lib/getExpHeatmapData.ts:11",
+        "apps/mobile/src/features/activity/activity-api.ts:11",
+        "apps/web/src/app/api/mobile/v1/records/results/route.ts:47",
+        "apps/mobile/src/features/records/records-api.ts:160",
+        "apps/mobile/src/features/records/records-api.ts:206",
+        "apps/web/src/app/api/mobile/v1/games/results/route.ts:52",
+        "apps/mobile/src/features/ai-game/game-result-api.ts:26"
+      ],
+      "plan": "Response types in features/mobile-api used by both sides; 8 -> 4, lines grow slightly",
+      "impact": "about 9 files; api modules tested",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0218",
+      "title": "Small values written twice: recovery URL, email rate-limit test, tweet id, Apple secret TTL, UUID in SQL, script locales and term type",
+      "lens": 2,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/account/_actions/requestPasswordSetup.ts:47",
+        "apps/web/src/app/[locale]/(public)/forgot-password/_actions/forgotPassword.ts:64",
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/account/_actions/requestEmailChange.ts:56",
+        "apps/web/src/lib/articles/content-validation.ts:52",
+        "apps/web/src/lib/mobile-api/article-blocks.ts:41",
+        "apps/web/scripts/apple-client-secret.ts:22",
+        "apps/web/src/lib/mobile-api/notifications.ts:330",
+        "apps/web/src/lib/mobile-api/notifications.ts:426",
+        "apps/mobile/scripts/bundle-guides.ts:46",
+        "apps/mobile/scripts/bundle-glossary.ts:15"
+      ],
+      "plan": "Import the existing definition or export one; each 2 -> 1",
+      "impact": "about 12 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0219",
+      "title": "Supabase auth config is requested by hand in the template script and the secret rotation",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/scripts/push-email-templates.ts:40",
+        "apps/web/src/lib/apple/secret-rotation.ts:74",
+        "apps/web/src/lib/apple/secret-rotation.ts:114"
+      ],
+      "plan": "Request function returning the Response, wording stays with callers; 3 -> 1",
+      "impact": "3 files",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0220",
+      "title": "Six web challenge and training tests check package functions, not their components",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/board-symmetry/challenge/_components/BoardSymmetryChallenge.test.ts:7",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/board-symmetry/training/_components/BoardSymmetryTrainingSession.test.ts:6",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/square-colors/challenge/_components/SquareColorsChallenge.test.ts:10",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/square-colors/training/_components/SquareColorsTrainingSession.test.ts:8",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/coordinate-quiz/challenge/_components/CoordinateQuizChallenge.test.ts:5",
+        "apps/web/src/app/[locale]/(public)/practice/(challenge)/coordinate-quiz/training/_components/CoordinateQuizTrainingSession.test.ts:5"
+      ],
+      "plan": "Delete them; move the cases features/coordinate-quiz lacks; 6 -> 0",
+      "impact": "7 files, tests only",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "id": "D-0221",
+      "title": "Test helpers copied between files: move log, Sentry messages, stripComments, GIF game, form labels, parseTree, storage doubles, upload request, featured db double",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/games/play/_components/MoveOpsDetail.test.tsx:17",
+        "apps/web/src/app/[locale]/(public)/games/play/_lib/move-ops-alignment.test.ts:9",
+        "apps/web/src/app/[locale]/(public)/games/shared/[id]/_components/ReviewMovePositionPanel.test.tsx:36",
+        "apps/web/src/lib/content/text-check.test.ts:68",
+        "apps/web/src/lib/content/text-check-budget.test.ts:78",
+        "apps/web/src/lib/users/avatar-check.test.ts:66",
+        "apps/web/src/lib/db/profile-presentability.test.ts:34",
+        "apps/web/src/lib/db/leaderboard-visibility.test.ts:22",
+        "apps/web/src/lib/db/challenge-results-live-reads.test.ts:65",
+        "apps/web/src/lib/games/gif/build-game-frames.test.ts:7",
+        "apps/web/src/lib/games/gif/preview-frames.test.ts:7",
+        "apps/web/src/app/admin/announcements/_components/AnnouncementForm.test.tsx:41",
+        "apps/web/src/app/admin/announcements/_components/EditAnnouncementForm.test.tsx:31",
+        "packages/features/src/chess-core/__tests__/pgn-tree.test.ts:12",
+        "packages/features/src/chess-core/__tests__/pgn-tree-shapes.test.ts:63",
+        "packages/features/src/chess-core/__tests__/line-match.test.ts:7",
+        "apps/web/src/lib/storage/StorageAvailabilityProvider.test.tsx:27",
+        "apps/web/src/lib/storage/useStorageAvailability.test.tsx:33",
+        "apps/web/src/app/admin/positions/memory/_actions/setMemoryPositionFeatured.test.ts:22",
+        "apps/web/src/app/admin/positions/puzzle/_actions/setPuzzleFeatured.test.ts:23"
+      ],
+      "plan": "One __test-support__ module per helper; about 20 -> 8",
+      "impact": "about 28 files, tests only",
+      "createdRun": "2026-12-26",
+      "updatedRun": "2026-12-26",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
     }
   ],
   "findings": [
@@ -5168,6 +5840,51 @@
       "title": "Suspended viewers get different failures per mobile list",
       "location": "apps/mobile/src/features/shared-games/shared-games-api.ts:58",
       "note": "A 403 for a suspended account becomes signUp in the feed and topic lists but failed in shared games. Read in code; the feed TSDoc documents its choice",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-26"
+    },
+    {
+      "id": "F-0014",
+      "title": "Accepting a position edit request ignores that it stopped being pending",
+      "location": "apps/web/src/lib/position-edit-requests/mutations.ts:249",
+      "note": "The status UPDATE's row count is not checked, so a request withdrawn or resolved after the first read is still applied and reported as success. 391a3d110 fixed the same on the chunk side. Read in code, not reproduced",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-26"
+    },
+    {
+      "id": "F-0015",
+      "title": "Mobile opening list and detail boards are always drawn from White's side",
+      "location": "apps/mobile/src/features/topics/OpeningRow.tsx:17",
+      "note": "The web's cards and detail and the app's own feed turn the board for openings Black plays. OpeningLineBoard is the same. Read in code",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-26"
+    },
+    {
+      "id": "F-0016",
+      "title": "Mobile BoardThumb never turns the board for Black to move",
+      "location": "apps/mobile/src/components/BoardThumb.tsx:16",
+      "note": "The web's BoardThumbnail defaults to the side to move, and BoardThumb's TSDoc says it matches the web's list cards. Read in code",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-26"
+    },
+    {
+      "id": "F-0017",
+      "title": "OpeningSearch does not match ECO codes",
+      "location": "apps/web/src/app/[locale]/_components/OpeningSearch.tsx:28",
+      "note": "OpeningMultiSelect and the app's searchOpenings match the code as well. Read in code; may be intended",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-26"
+    },
+    {
+      "id": "F-0018",
+      "title": "Mobile does not open article links with an upper-case scheme or spaces",
+      "location": "apps/mobile/src/features/learn/link-target.ts:40",
+      "note": "The web accepts and links them (classifyLinkTarget trims and parses). Whether the editor ever stores such a link was not checked",
       "status": "open",
       "issue": null,
       "createdRun": "2026-12-26"
@@ -5559,6 +6276,101 @@
       "status": "active",
       "decidedRun": "2026-12-26",
       "decidedCommit": "cb00fd9195d419f150173054358220162694655c",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0026",
+      "title": "Mobile writes end by turning a success into { ok: true }",
+      "lens": 3,
+      "locations": [
+        "apps/mobile/src/features/chunks/chunks-api.ts:418",
+        "apps/mobile/src/features/topics/topics-api.ts:265",
+        "apps/mobile/src/features/shared-games/publish-api.ts:186",
+        "apps/mobile/src/features/articles/own-articles-api.ts:150"
+      ],
+      "reason": "One line per call; a shared writer would need the per-call codes that count as already deleted",
+      "status": "active",
+      "decidedRun": "2026-12-26",
+      "decidedCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0027",
+      "title": "Chunk draft checks run in the same order in the web form, the mobile route and the app",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/chunks/_lib/chunk-form-validation.ts:62",
+        "apps/web/src/lib/mobile-api/chunk-writes.ts:113",
+        "apps/mobile/src/features/chunks/chunks-api.ts:310"
+      ],
+      "reason": "The limits and the slug pattern are shared or tested equal; the form adds field and values and the route interleaves type checks, so a shared function would be mapped back at each site",
+      "status": "active",
+      "decidedRun": "2026-12-26",
+      "decidedCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0028",
+      "title": "ProfileVisibility is declared on web and mobile",
+      "lens": 4,
+      "locations": [
+        "apps/web/src/lib/users/profile-visibility.ts:55",
+        "apps/mobile/src/auth/account.ts:117"
+      ],
+      "reason": "The app's type is the values this build can show, as its comment says; a value added on the server must stay unknown to it",
+      "status": "active",
+      "decidedRun": "2026-12-26",
+      "decidedCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0029",
+      "title": "Posts and comments compare updatedAt and createdAt strictly for the edited mark",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/lib/mobile-api/topic-comments.ts:190",
+        "apps/web/src/lib/mobile-api/game-comments.ts:167",
+        "apps/web/src/lib/mobile-api/topic-posts.ts:324",
+        "apps/web/src/app/[locale]/(public)/games/shared/[id]/_components/GameCommentNode.tsx:66"
+      ],
+      "reason": "One comparison without a tolerance; D-0162 kept it apart from isEditedSinceCreation, and a second similar helper invites the wrong one",
+      "status": "active",
+      "decidedRun": "2026-12-26",
+      "decidedCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0030",
+      "title": "Publish and edit forms of a shared game map error codes to words",
+      "lens": 3,
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/games/shared/[id]/edit/_components/EditGameClient.tsx:107",
+        "apps/web/src/app/[locale]/(public)/games/shared/new/_components/PublishGameClient.tsx:118"
+      ],
+      "reason": "Two sites that share two codes and differ in the rest (forbidden, rateLimited, generic)",
+      "status": "active",
+      "decidedRun": "2026-12-26",
+      "decidedCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0031",
+      "title": "Chunk and position edit requests are resolved by two functions",
+      "lens": 3,
+      "locations": [
+        "apps/web/src/lib/chunk-edit-requests/mutations.ts:214",
+        "apps/web/src/lib/position-edit-requests/mutations.ts:181"
+      ],
+      "reason": "The position side snapshots linked tags and has no draft state; one function would take a hook per difference. The missing pending check is a finding, not a reason to merge",
+      "status": "active",
+      "decidedRun": "2026-12-26",
+      "decidedCommit": "a7b85e2e26d5455ddc829c9ac879e617ec244c20",
       "expiredRun": null,
       "expiredReason": null
     }
