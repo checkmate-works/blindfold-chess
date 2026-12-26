@@ -1353,6 +1353,8 @@
       "showPgn": "PGNを表示",
       "hidePgn": "PGNを隠す",
       "flipBoard": "盤を反転",
+      "revealPieces": "盤面をすべて表示",
+      "showAsPlayed": "対局中の見え方に戻す",
       "startPosition": "開始局面",
       "statsTitle": "対局の内容",
       "notRecorded": "この対局では記録されていません",

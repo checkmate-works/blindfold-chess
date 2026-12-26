@@ -1353,6 +1353,8 @@
       "showPgn": "Mostrar PGN",
       "hidePgn": "Ocultar PGN",
       "flipBoard": "Girar o tabuleiro",
+      "revealPieces": "Mostrar toda a posição",
+      "showAsPlayed": "Ver como foi jogada",
       "startPosition": "Posição inicial",
       "statsTitle": "Como você jogou",
       "notRecorded": "Não registrado nesta partida",
