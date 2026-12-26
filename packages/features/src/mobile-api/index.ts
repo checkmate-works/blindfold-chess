@@ -161,6 +161,9 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `chunk`: what another member did to the player's chunk, to their comment
  *   under one or to their edit request (the `chunk…` kinds). Its own group
  *   for the same reason as `game`.
+ * - `problem`: what another member did in the comments under a problem, the
+ *   player's own or one they commented on (the `problem…` kinds). Its own
+ *   group for the same reason as `game`.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
@@ -168,6 +171,7 @@ export const MOBILE_NOTIFICATION_GROUPS = [
   "game",
   "topic",
   "chunk",
+  "problem",
 ] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
@@ -229,6 +233,12 @@ type MobileNotificationBase = {
  *   (`chunkEditRequest`, its edit requests). Sent only while the chunk is
  *   one the app would show the player; `title` is the chunk's, and no
  *   comment's or request's text is in the notification.
+ * - `problemComment`: the actor commented on the player's problem;
+ *   `problemCommentReply`: the actor replied in the thread of the player's
+ *   comment under a problem; `problemCommentLike`: the actor liked that
+ *   comment. Each opens the problem `problemId`. Sent only while the problem
+ *   and the comment are ones the app would show the player; `title` is the
+ *   problem's, and no comment's text is in the notification.
  */
 export type MobileNotification =
   | (MobileNotificationBase & {
@@ -290,6 +300,14 @@ export type MobileNotification =
       actor: MobileLeaderboardPlayer;
       /** The chunk it opens (`GET /chunks/<slug>`). */
       slug: string;
+      title: string;
+    })
+  | (MobileNotificationBase & {
+      kind: "problemComment" | "problemCommentReply" | "problemCommentLike";
+      actor: MobileLeaderboardPlayer;
+      problemType: "puzzle" | "memoryPosition";
+      /** The problem it opens (`GET /puzzles/<id>`, `/position-memory/<id>`). */
+      problemId: string;
       title: string;
     });
 

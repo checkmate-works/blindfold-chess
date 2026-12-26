@@ -591,8 +591,7 @@ is filtered, and reports alone do not count as filtering.
   puzzle's comment that its author marked as containing the solution is drawn
   covered until it is tapped, attachments included; the author sets the mark
   in the app too. The mark is no moderation: a solution posted without it is
-  not a reason to remove a comment by itself. The app has no notification for
-  these comments yet, so its member learns of a reply on the web only.
+  not a reason to remove a comment by itself.
 - **Who sees and writes chunks in the app:** only a signed-in member with a
   username (`/api/mobile/v1/chunks` and the routes under it; a signed-out
   player gets the sign-up offer and no chunk). The lists, a chunk's page,
@@ -722,7 +721,7 @@ is filtered, and reports alone do not count as filtering.
   for a screen with two tabs that asks for each on its own: the operators'
   announcements (`GET /api/mobile/v1/notifications?kinds=announcement`,
   which only mark what is unread in the public list of announcements) and
-  what is addressed to the player (`?kinds=member,game,topic,chunk`), the
+  what is addressed to the player (`?kinds=member,game,topic,chunk,problem`), the
   only one that shows other members. Signed-out players have the bell too,
   but it opens the public announcements alone: no other member appears
   there, and the app does not call this endpoint. Of
@@ -733,7 +732,10 @@ is filtered, and reports alone do not count as filtering.
   announcement), and, in the `game` group, a comment on their published
   game, a reply to or a like on their comment on a published game, and a
   like on their published game (each opens the game, at the comment's
-  move). A notification is not sent, nor counted in the bell's dot,
+  move), and, in the `problem` group, a comment on their problem and a reply
+  to or a like on their comment under one (each opens the problem, and is
+  sent only while the problem and the comment are ones the app shows the
+  player, so not before the text check has passed the comment). A notification is not sent, nor counted in the bell's dot,
   when its member cannot be named (a private or deleted profile, no
   username, suspended) or is in a block relationship with the viewer. A
   `game` notification is also not sent while the game, or the comment or

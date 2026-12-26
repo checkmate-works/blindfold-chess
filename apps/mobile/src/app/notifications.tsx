@@ -24,6 +24,7 @@ import {
   type NotificationList,
 } from "../features/notifications/use-notification-list";
 import { useUnreadAnnouncements } from "../features/notifications/use-unread-announcements";
+import { problemPage } from "../features/problem-detail/problem-page";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../theme";
@@ -78,7 +79,8 @@ const TABS: readonly NotificationTab[] = ["personal", "announcements"];
  * check, its author blocked since) the game opens on that move all the
  * same. A like on the game opens the game. What was done to the player's
  * post under a square or an opening, or in its thread, and a new post by a
- * member they follow, open the post's page. Each
+ * member they follow, open the post's page. What was done to the player's
+ * chunk or problem, or to their comment under one, opens that page. Each
  * row turns read here at once rather than waiting for a reload; an unread
  * row carries the bell's dot at its trailing edge.
  *
@@ -166,6 +168,17 @@ export default function NotificationsScreen() {
           pathname: "/chunks/[slug]/edit-requests",
           params: { slug: notification.slug },
         });
+        return;
+      case "problemComment":
+      case "problemCommentReply":
+      case "problemCommentLike":
+        router.push(
+          problemPage(
+            notification.problemType,
+            notification.problemId,
+            notification.title,
+          ),
+        );
         return;
       case "gameLike":
         router.push({

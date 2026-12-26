@@ -285,6 +285,36 @@ describe("signed in", () => {
     });
   });
 
+  it("opens the problem whose comments a notification is about", async () => {
+    const on = (
+      id: string,
+      problemType: "puzzle" | "memoryPosition",
+    ): AppNotification => ({
+      id,
+      kind: "problemCommentReply",
+      actor: {
+        userId: "u2",
+        username: "bob",
+        displayName: null,
+        avatarUrl: null,
+      },
+      createdAt: at,
+      read: false,
+      problemType,
+      problemId: "p1",
+      title: "Mate in two",
+    });
+    serve([on("n-3", "puzzle"), on("n-4", "memoryPosition")], []);
+    await renderScreen();
+    await press("notification-n-3");
+    await press("notification-n-4");
+    const params = { id: "p1", title: "Mate in two" };
+    expect(push.mock.calls).toEqual([
+      [{ pathname: "/practice/puzzle/[id]", params }],
+      [{ pathname: "/practice/position-memory/[id]", params }],
+    ]);
+  });
+
   it("marks all as read on the tab on screen only", async () => {
     await renderScreen();
     await press(MARK_ALL);

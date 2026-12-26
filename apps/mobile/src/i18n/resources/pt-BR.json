@@ -156,7 +156,10 @@
       "postComment": "{{name}} respondeu à sua publicação",
       "postReply": "{{name}} respondeu à sua resposta",
       "postLike": "{{name}} curtiu sua publicação",
-      "followedPost": "{{name}} escreveu uma nova publicação"
+      "followedPost": "{{name}} escreveu uma nova publicação",
+      "problemComment": "{{name}} comentou no seu problema",
+      "problemCommentReply": "{{name}} respondeu ao seu comentário em um problema",
+      "problemCommentLike": "{{name}} curtiu seu comentário em um problema"
     }
   },
   "recordCta": {

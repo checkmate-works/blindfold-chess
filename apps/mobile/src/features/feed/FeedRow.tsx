@@ -12,6 +12,7 @@ import { playedMoveCount } from "../ai-game/lib/start-params";
 import { chunkStatusLabel } from "../chunks/ChunkRow";
 import { SideMark } from "../game-history/SideMark";
 import { boardTitle } from "../leaderboard/leaderboard-route";
+import { problemPage } from "../problem-detail/problem-page";
 import { sharedGameOpponent } from "../shared-games/SharedGameRow";
 import { TopicPostCard } from "../topics/TopicPostCard";
 import {
@@ -148,7 +149,15 @@ function FeedContent({ item }: { item: EventItem }) {
         <TimelineCard
           board={{ fen }}
           title={title}
-          onPress={() => router.push(problemPage(item))}
+          onPress={() =>
+            router.push(
+              problemPage(
+                item.problemType,
+                item.problem.id,
+                item.problem.title,
+              ),
+            )
+          }
           testID={`feed-problem-${id}`}
         />
       );
@@ -229,20 +238,6 @@ function PostTopic({ item, label }: { item: PostItem; label: string }) {
   );
 }
 
-/** The page of a problem, which its card and its comments both open. */
-function problemPage({
-  problemType,
-  problem: { id, title },
-}: Extract<EventItem, { kind: "problem" }>) {
-  return {
-    pathname:
-      problemType === "puzzle"
-        ? ("/practice/puzzle/[id]" as const)
-        : ("/practice/position-memory/[id]" as const),
-    params: { id, title },
-  };
-}
-
 type Comments = ComponentProps<typeof TimelineActions>["comments"];
 
 /** The comments of what the item shows, or nothing when the server sent no count. */
@@ -277,7 +272,9 @@ function useComments(item: EventItem): Comments {
     }
     case "problem":
       return comments(item.problem.commentCount, () =>
-        router.push(problemPage(item)),
+        router.push(
+          problemPage(item.problemType, item.problem.id, item.problem.title),
+        ),
       );
     default:
       return undefined;

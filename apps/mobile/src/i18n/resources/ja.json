@@ -156,7 +156,10 @@
       "postComment": "{{name}} があなたの投稿に返信しました",
       "postReply": "{{name}} があなたの返信に返信しました",
       "postLike": "{{name}} があなたの投稿にいいねしました",
-      "followedPost": "{{name}} が新しい投稿をしました"
+      "followedPost": "{{name}} が新しい投稿をしました",
+      "problemComment": "{{name}} があなたの問題にコメントしました",
+      "problemCommentReply": "{{name}} が問題でのあなたのコメントに返信しました",
+      "problemCommentLike": "{{name}} が問題でのあなたのコメントにいいねしました"
     }
   },
   "recordCta": {

@@ -25,7 +25,7 @@ end).
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
   follow, a like, a reply, a comment on the player's published game or
   post, a followed member's new post, or a comment, a like or an edit
-  request on the player's chunk,
+  request on the player's chunk, or a comment under a problem,
   only of the kinds the app has a screen for), the published games, their
   list on the play tab, those the viewer liked (`app/liked.tsx`) and each
   game's page with the comments on it
