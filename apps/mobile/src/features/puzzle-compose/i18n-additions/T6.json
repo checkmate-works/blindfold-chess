@@ -1,0 +1,98 @@
+{
+  "puzzleCompose.details.preview": {
+    "en": "Preview",
+    "ja": "プレビュー"
+  },
+  "puzzleCompose.details.titleLabel": {
+    "en": "Title",
+    "ja": "題名"
+  },
+  "puzzleCompose.details.titlePlaceholder": {
+    "en": "e.g. Mate in two with the knight",
+    "ja": "例: ナイトで決める 2 手メイト"
+  },
+  "puzzleCompose.details.descriptionLabel": {
+    "en": "Description",
+    "ja": "説明"
+  },
+  "puzzleCompose.details.descriptionPlaceholder": {
+    "en": "Where the position comes from, or a hint",
+    "ja": "局面の出典やヒントなど"
+  },
+  "puzzleCompose.details.tagsNone": {
+    "en": "None",
+    "ja": "なし"
+  },
+  "puzzleCompose.details.tagsSelected": {
+    "en": "{{count}} selected",
+    "ja": "{{count}} 件"
+  },
+  "puzzleCompose.details.droppedTags": {
+    "en": "Tags removed because they are no longer available: {{count}}",
+    "ja": "使えなくなったタグを {{count}} 件外しました"
+  },
+  "puzzleCompose.details.publishNote": {
+    "en": "Once published, the puzzle appears in the puzzle list on the website. You can edit or delete it there.",
+    "ja": "公開すると Web のパズル一覧に載ります。公開後の編集と削除は Web で行えます。"
+  },
+  "puzzleCompose.details.publish": {
+    "en": "Publish",
+    "ja": "公開する"
+  },
+  "puzzleCompose.details.deleteDraft": {
+    "en": "Delete draft",
+    "ja": "下書きを削除"
+  },
+  "puzzleCompose.details.deleteConfirm.title": {
+    "en": "Delete this draft?",
+    "ja": "この下書きを削除しますか？"
+  },
+  "puzzleCompose.details.deleteConfirm.message": {
+    "en": "The position, the solution and everything you wrote are deleted. This can't be undone.",
+    "ja": "局面、正解手順、入力した内容がすべて削除されます。元に戻せません。"
+  },
+  "puzzleCompose.details.deleteConfirm.confirm": {
+    "en": "Delete",
+    "ja": "削除"
+  },
+  "puzzleCompose.tags.themes": {
+    "en": "Themes",
+    "ja": "テーマ"
+  },
+  "puzzleCompose.tags.chunks": {
+    "en": "Chunks",
+    "ja": "チャンク"
+  },
+  "puzzleCompose.tags.selectedCount": {
+    "en": "{{count}} selected (up to {{max}})",
+    "ja": "{{count}} 件選択中（{{max}} 件まで）"
+  },
+  "puzzleCompose.tags.searchThemes": {
+    "en": "Search themes",
+    "ja": "テーマを検索"
+  },
+  "puzzleCompose.tags.noThemes": {
+    "en": "No matching themes",
+    "ja": "該当するテーマはありません"
+  },
+  "puzzleCompose.tags.selectedSection": {
+    "en": "Selected",
+    "ja": "選択中"
+  },
+  "puzzleCompose.tags.allChunks": {
+    "en": "All chunks",
+    "ja": "すべてのチャンク"
+  },
+  "puzzleCompose.tags.chunkUnavailable": {
+    "en": "This chunk can't be shown",
+    "ja": "表示できないチャンク"
+  },
+  "puzzleCompose.tags.chunkUnavailableHint": {
+    "en": "Tap to remove it or add it back",
+    "ja": "タップすると、外したり戻したりできます"
+  },
+  "puzzleCompose.tags.openChunk": {
+    "en": "Open “{{title}}”",
+    "ja": "「{{title}}」を開く"
+  }
+}
