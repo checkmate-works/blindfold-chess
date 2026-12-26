@@ -20,6 +20,7 @@ import {
   type ChallengeAttemptPlatform,
 } from '@/lib/challenge/attempt-platform';
 import { challengeAttempts, db } from '@/lib/db';
+import { utcDateSql } from '@/lib/db/utc-date-sql';
 
 export type ChallengeAttemptCounts = {
   /** Attempts started. */
@@ -59,7 +60,7 @@ export async function getChallengeAttemptDays(
   end: Date,
   now: Date = new Date()
 ): Promise<ChallengeAttemptDay[]> {
-  const dateExpr = sql<string>`DATE(${challengeAttempts.startedAt} AT TIME ZONE 'UTC')`;
+  const dateExpr = utcDateSql(challengeAttempts.startedAt);
   return db
     .select({
       platform: challengeAttempts.platform,

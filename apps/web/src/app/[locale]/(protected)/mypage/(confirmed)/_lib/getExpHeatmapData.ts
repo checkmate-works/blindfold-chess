@@ -3,9 +3,10 @@ import {
   getHeatmapDateRangeForWeeks,
   utcDateKey,
 } from '@blindfold-chess/features/exp';
-import { and, eq, gte, lte, sql, sum } from 'drizzle-orm';
+import { and, eq, gte, lte, sum } from 'drizzle-orm';
 
 import { db, expEvents } from '@/lib/db';
+import { utcDateSql } from '@/lib/db/utc-date-sql';
 
 export type ExpHeatmapData = {
   /** Daily totals keyed by 'YYYY-MM-DD'. */
@@ -44,7 +45,7 @@ export async function getExpHeatmapData(
     lte(expEvents.createdAt, endOfDay)
   );
 
-  const dateExpr = sql<string>`DATE(${expEvents.createdAt} AT TIME ZONE 'UTC')`;
+  const dateExpr = utcDateSql(expEvents.createdAt);
 
   // Fetch daily totals and per-module breakdowns in parallel
   const [dailyRows, moduleRows] = await Promise.all([

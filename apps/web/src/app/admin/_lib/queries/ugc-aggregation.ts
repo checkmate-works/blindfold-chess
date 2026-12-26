@@ -1,7 +1,8 @@
-import { type SQL, and, count, eq, gte, isNull, lte, sql } from 'drizzle-orm';
+import { type SQL, and, count, eq, gte, isNull, lte } from 'drizzle-orm';
 import { type PgColumn, type PgTable } from 'drizzle-orm/pg-core';
 
 import { chunks, db, games, positions, repertoireLines, repertoires, topicPosts } from '@/lib/db';
+import { utcDateSql } from '@/lib/db/utc-date-sql';
 
 import { utcRangeBounds } from '../date-utils';
 import { type DailyCount, fillDateRange } from './aggregate-by-day';
@@ -203,7 +204,7 @@ export async function getUgcSourceCountsByDate(
 ): Promise<Map<string, number>> {
   const { table, createdAtColumn, parentJoin } = source;
 
-  const dateExpr = sql<string>`DATE(${createdAtColumn} AT TIME ZONE 'UTC')`;
+  const dateExpr = utcDateSql(createdAtColumn);
 
   const conditions = liveInPeriodConditions(source, start, end);
 

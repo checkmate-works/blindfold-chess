@@ -7,6 +7,7 @@ import {
 } from '@/lib/challenge/attempt-platform';
 import type { ConsentDecision } from '@/lib/consent/consent-cookie';
 import { consentAnswerCounts, db, likes, profiles } from '@/lib/db';
+import { utcDateSql } from '@/lib/db/utc-date-sql';
 
 import { SIGNUP_METHOD_ORDER, type SignupMethod } from '../../users/_lib/signup-method';
 import {
@@ -119,7 +120,7 @@ type LikeDay = { targetType: string; fromVisitor: boolean; date: string; count: 
  * delete: a removed like is a deleted row.
  */
 async function getLikeDays(start: Date, end: Date): Promise<LikeDay[]> {
-  const dateExpr = sql<string>`DATE(${likes.createdAt} AT TIME ZONE 'UTC')`;
+  const dateExpr = utcDateSql(likes.createdAt);
   return db
     .select({
       targetType: likes.targetType,
@@ -143,7 +144,7 @@ async function getSourcePosterDays(
   end: Date
 ): Promise<PosterDay[]> {
   const { table, createdAtColumn, userIdColumn, parentJoin } = source;
-  const dateExpr = sql<string>`DATE(${createdAtColumn} AT TIME ZONE 'UTC')`;
+  const dateExpr = utcDateSql(createdAtColumn);
   const base = db.selectDistinct({ date: dateExpr.as('date'), userId: userIdColumn }).from(table);
   const rows = await (parentJoin ? base.innerJoin(parentJoin.table, parentJoin.on) : base).where(
     and(...liveInPeriodConditions(source, start, end))
@@ -161,7 +162,7 @@ async function getSourcePosterDays(
  * no one-time support, and someone who cancels and comes back has two rows.
  */
 async function getNewSupportersByDate(start: Date, end: Date): Promise<Map<string, number>> {
-  const dateExpr = sql<string>`DATE(${profiles.supporterSince} AT TIME ZONE 'UTC')`;
+  const dateExpr = utcDateSql(profiles.supporterSince);
   const rows = await db
     .select({ date: dateExpr.as('date'), count: count() })
     .from(profiles)
