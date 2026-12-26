@@ -706,7 +706,9 @@ is filtered, and reports alone do not count as filtering.
   oldest comments of a game are read, so past that the newest are not
   shown. A comment can be liked from the app only when this same list sends
   it. On another member's comment, ⋯ opens Report (target type
-  `game_comment`) and Block (its author). The text is drawn as plain text.
+  `game_comment`) and Block (its author). The text is drawn as plain text,
+  with no links; only a line of moves that is legal in the game (`8. Bd3`)
+  can be tapped, which plays it on a board inside the app.
 - **Who sees a member's profile in the app:** the same members
   (`GET /api/mobile/v1/members/[username]`). It answers 404, as for a
   username that does not exist, when the profile is private, the account is

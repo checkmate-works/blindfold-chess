@@ -233,6 +233,7 @@ function SharedGameReview({
       moves: reviewed.moves,
       startingFen: reviewed.startingFen,
       setupPlies: reviewed.setupPlies,
+      playerColor: reviewed.playerColor,
     },
     onActions: setActionsFor,
     focusCommentId,
