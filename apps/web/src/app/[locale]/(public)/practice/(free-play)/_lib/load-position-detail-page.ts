@@ -1,3 +1,4 @@
+import { isEditedSinceCreation } from '@/lib/edited-since-creation';
 import { countContentRevisionsForPosition } from '@/lib/positions/content-revision-queries';
 
 import { loadPositionDetail } from './load-position-detail';
@@ -27,8 +28,7 @@ export async function loadPositionDetailPage(args: Args) {
   ]);
 
   const hasTrackedHistory = revisionCount > 0;
-  const editedByLegacyHeuristic =
-    args.position.updatedAt.getTime() - args.position.createdAt.getTime() > 1000;
+  const editedByLegacyHeuristic = isEditedSinceCreation(args.position);
 
   return {
     ...detail,

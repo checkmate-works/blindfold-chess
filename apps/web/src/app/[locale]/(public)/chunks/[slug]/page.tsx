@@ -14,6 +14,7 @@ import { FiEdit2, FiFlag } from 'react-icons/fi';
 import { getOptionalUser } from '@/lib/auth';
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
 import { getChunkBySlugWithProfile } from '@/lib/chunks/queries';
+import { isEditedSinceCreation } from '@/lib/edited-since-creation';
 import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 import { resolveAuthorName } from '@/lib/users/display-name';
@@ -291,7 +292,7 @@ export default async function ChunkDetailPage({ params, searchParams }: Props) {
         createdByLabel={tChunks('detail.createdBy')}
         locale={locale}
         createdAt={chunk.createdAt}
-        edited={chunk.updatedAt.getTime() - chunk.createdAt.getTime() > 1000}
+        edited={isEditedSinceCreation(chunk)}
         editedLabel={tChunks('detail.edited')}
         menu={
           isOwner ? (

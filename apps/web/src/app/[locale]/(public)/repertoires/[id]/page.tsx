@@ -12,6 +12,7 @@ import { notFound } from 'next/navigation';
 import { formatMovesToPgn, getStartingFen } from '@blindfold-chess/features/chess-core';
 
 import { getOptionalUser } from '@/lib/auth';
+import { isEditedSinceCreation } from '@/lib/edited-since-creation';
 import { getRepertoireLikeMetaMap } from '@/lib/repertoires/like-queries';
 import { getLinkedOpenings } from '@/lib/repertoires/opening-queries';
 import { getRepertoireForViewer } from '@/lib/repertoires/queries';
@@ -223,7 +224,7 @@ export default async function RepertoireDetailPage({ params, searchParams }: Pro
         createdByLabel={t('detail.createdBy')}
         locale={locale}
         createdAt={repertoire.createdAt}
-        edited={repertoire.updatedAt.getTime() - repertoire.createdAt.getTime() > 1000}
+        edited={isEditedSinceCreation(repertoire)}
         editedLabel={t('detail.edited')}
         menu={
           isOwner ? (
