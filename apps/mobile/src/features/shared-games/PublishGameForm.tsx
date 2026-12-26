@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import type { TFunction } from "i18next";
@@ -17,6 +17,7 @@ import {
   TextField,
 } from "../../components";
 import { TermsAgreementField } from "../account/TermsAgreementField";
+import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../theme";
 import {
   publishErrorKey,
@@ -80,13 +81,7 @@ export function PublishGameForm({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const descriptionRef = useRef<TextInputInstance>(null);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const mounted = useMountedRef();
 
   if (terms.status === "checking") return <PublishGameFormSkeleton />;
 

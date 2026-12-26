@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import { BottomSheet, Button, FormError, TextField } from "../../components";
 import { OwnContentActions } from "../../components/OwnContentActions";
 import { confirmDelete } from "../../lib/confirm-delete";
 import { TermsAgreementField } from "../account/TermsAgreementField";
+import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { CommentPly } from "./game-comment-thread";
 import {
@@ -112,13 +113,7 @@ export function CommentComposer({
   }
 
   const terms = useTermsGate(intent !== null);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const mounted = useMountedRef();
 
   const writing = shown !== null && shown.kind !== "own";
   const canSend = writing && text.trim() !== "" && terms.satisfied;

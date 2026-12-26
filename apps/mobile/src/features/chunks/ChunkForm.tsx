@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,6 +18,7 @@ import {
   TextField,
 } from "../../components";
 import { ASCII_KEYBOARD_TYPE } from "../../lib/ascii-keyboard";
+import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { FenBoardEditor } from "../fen/components";
@@ -105,13 +106,7 @@ export function ChunkForm({
   const [problem, setProblem] = useState<FormProblem | null>(null);
   // The verdict on the slug last checked: taken, or nothing to say.
   const [takenSlug, setTakenSlug] = useState<string | null>(null);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const mounted = useMountedRef();
 
   if (terms.status === "checking") return <ChunkFormSkeleton />;
 
