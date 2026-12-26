@@ -2,7 +2,6 @@
 
 import { memo } from 'react';
 
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { BoardThumbnail } from '@/lib/positions/ui/BoardThumbnail';
@@ -15,6 +14,7 @@ import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
@@ -66,9 +66,9 @@ export const ChunkFeedCard = memo(function ChunkFeedCard({
       }
       author={<CardAuthorAvatar author={data.author} displayName={displayName} locale={locale} />}
       permalink={
-        <Link href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
+        <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
           {time}
-        </Link>
+        </HoverPrefetchIntlLink>
       }
       footer={
         <PostFooter

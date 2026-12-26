@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { Link } from '@/i18n/routing';
 import { FaLightbulb } from 'react-icons/fa';
 import { FiClock } from 'react-icons/fi';
 
@@ -11,6 +10,7 @@ import {
 import { getPositionDetailPath } from '@/lib/positions/routes';
 import type { PositionType } from '@/lib/positions/types';
 
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -66,14 +66,14 @@ export async function PositionEditRequestSuggestLink({
 
   return (
     <div className="text-center">
-      <Link
+      <HoverPrefetchIntlLink
         href={`${href}/new` as '/practice/position-memory/[id]/suggestions/new'}
         locale={locale}
         className={`inline-flex items-center gap-1.5 text-sm ${TEXT_LINK_CLASSES}`}
       >
         <FaLightbulb className="h-3.5 w-3.5" aria-hidden="true" />
         {t('suggestCta')}
-      </Link>
+      </HoverPrefetchIntlLink>
     </div>
   );
 }
@@ -120,7 +120,7 @@ export async function PositionEditRequestSummaryLink({
   ]);
 
   return (
-    <Link
+    <HoverPrefetchIntlLink
       href={href as '/practice/position-memory/[id]/suggestions'}
       locale={locale}
       className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -132,6 +132,6 @@ export async function PositionEditRequestSummaryLink({
           {t('pendingCount', { count: pendingCount })}
         </span>
       )}
-    </Link>
+    </HoverPrefetchIntlLink>
   );
 }

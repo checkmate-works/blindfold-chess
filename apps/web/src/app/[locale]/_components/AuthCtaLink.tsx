@@ -2,12 +2,13 @@
 
 import type { ReactNode } from 'react';
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 
 import { withReturnPath } from '@/lib/auth-return-path';
+
+import { HoverPrefetchLink } from './HoverPrefetchLink';
 
 type Props = {
   /** Which auth screen to send the visitor to. Locale-less; the prefix is added here. */
@@ -42,7 +43,7 @@ export function AuthCtaLink({ to, className, children }: Props) {
   const base = `/${locale}${to}`;
 
   return (
-    <Link
+    <HoverPrefetchLink
       href={withReturnPath(base, pathname)}
       className={className}
       onClick={(event) => {
@@ -60,6 +61,6 @@ export function AuthCtaLink({ to, className, children }: Props) {
       }}
     >
       {children}
-    </Link>
+    </HoverPrefetchLink>
   );
 }

@@ -1,6 +1,6 @@
 import { type ReactNode, memo } from 'react';
 
-import { Link } from '@/i18n/routing';
+import { HoverPrefetchIntlLink } from './HoverPrefetchIntlLink';
 
 type Variant = 'feed' | 'card';
 
@@ -122,7 +122,7 @@ export const ActivityCard = memo(function ActivityCard({
   return (
     <div className={className}>
       {href && (
-        <Link
+        <HoverPrefetchIntlLink
           href={href}
           locale={locale}
           rel={rel}

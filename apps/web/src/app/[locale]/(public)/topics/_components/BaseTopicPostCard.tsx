@@ -2,7 +2,6 @@
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FaEyeSlash } from 'react-icons/fa';
 
@@ -15,6 +14,7 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import type { ToggleLikeAction } from '../_lib/action-types';
@@ -146,7 +146,7 @@ export function BaseTopicPostCard({
       locale={locale}
       author={<CardAuthorAvatar author={author} displayName={displayName} locale={locale} />}
       permalink={
-        <Link
+        <HoverPrefetchIntlLink
           href={postHref}
           locale={locale}
           className={CARD_PERMALINK_CLASSES}
@@ -155,7 +155,7 @@ export function BaseTopicPostCard({
           <time dateTime={createdAt.toISOString()}>
             {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
           </time>
-        </Link>
+        </HoverPrefetchIntlLink>
       }
       footer={
         <PostFooter
@@ -235,13 +235,13 @@ export function BaseTopicPostCard({
             </button>
           )
         ) : (
-          <Link
+          <HoverPrefetchIntlLink
             href={postHref}
             locale={locale}
             className={`${CARD_PERMALINK_CLASSES} self-start text-sm text-link-primary`}
           >
             {tTopics('showMore')}
-          </Link>
+          </HoverPrefetchIntlLink>
         ))}
       {extraContent}
     </ActivityCard>
