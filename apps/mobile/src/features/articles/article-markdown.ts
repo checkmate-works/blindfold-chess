@@ -30,6 +30,8 @@
  * did not touch.
  */
 
+import { isPlainObject } from "@blindfold-chess/features/common";
+
 export type DraftInline =
   | { type: "text"; text: string }
   | { type: "bold" | "italic" | "strike"; children: DraftInline[] }
@@ -608,15 +610,11 @@ export function articleMarkdownOf(blocks: DraftBlock[]): string | null {
 // Blocks the server sent
 // ---------------------------------------------------------------------------
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function readInline(value: unknown, depth: number): DraftInline[] | null {
   if (!Array.isArray(value) || depth > 32) return null;
   const nodes: DraftInline[] = [];
   for (const node of value) {
-    if (!isRecord(node)) return null;
+    if (!isPlainObject(node)) return null;
     if (
       (node.type === "text" || node.type === "code") &&
       typeof node.text === "string"
@@ -654,7 +652,7 @@ export function readDraftBlocks(
   if (!Array.isArray(value) || depth > 32) return null;
   const blocks: DraftBlock[] = [];
   for (const block of value) {
-    if (!isRecord(block)) return null;
+    if (!isPlainObject(block)) return null;
     switch (block.type) {
       case "heading":
       case "paragraph": {
@@ -679,7 +677,7 @@ export function readDraftBlocks(
         }
         const items: DraftListItem[] = [];
         for (const item of block.items) {
-          if (!isRecord(item)) return null;
+          if (!isPlainObject(item)) return null;
           const inline = readInline(item.inline, 0);
           const children = readDraftBlocks(item.children, depth + 1);
           if (inline === null || children === null) return null;

@@ -1,6 +1,6 @@
 import { enumerateLines, parsePgnTree } from '@blindfold-chess/features/chess-core';
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
-import { utf8ByteLength } from '@blindfold-chess/features/common';
+import { isSide, utf8ByteLength } from '@blindfold-chess/features/common';
 import type { Side } from '@blindfold-chess/types';
 
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
@@ -172,7 +172,7 @@ export function validateRepertoireDetails(input: {
   const name = input.name?.trim() ?? '';
   if (!name) return { ok: false, error: 'nameRequired' };
   if (name.length > REPERTOIRE_NAME_MAX) return { ok: false, error: 'nameTooLong' };
-  if (input.side !== 'white' && input.side !== 'black') {
+  if (!isSide(input.side)) {
     return { ok: false, error: 'invalidSide' };
   }
   const description = input.description?.trim() || null;

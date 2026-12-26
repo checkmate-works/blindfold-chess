@@ -8,6 +8,7 @@ import {
   countEditRequestsForPosition,
   countPendingEditRequestsForPosition,
 } from '@/lib/position-edit-requests/queries';
+import { getPositionDetailPath } from '@/lib/positions/routes';
 import type { PositionType } from '@/lib/positions/types';
 
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -30,20 +31,10 @@ type SummaryLinkProps = {
   locale: Locale;
 };
 
+/** `null` for a type without a detail page, which has no suggestions page either. */
 function suggestionsPath(positionType: PositionType, id: string): string | null {
-  switch (positionType) {
-    case 'memory':
-      return `/practice/position-memory/${id}/suggestions`;
-    case 'puzzle':
-      return `/practice/puzzle/${id}/suggestions`;
-    case 'sequence':
-      // No detail / suggestions page for sequences.
-      return null;
-    default: {
-      const _exhaustive: never = positionType;
-      return _exhaustive;
-    }
-  }
+  const detailPath = getPositionDetailPath(positionType, id);
+  return detailPath && `${detailPath}/suggestions`;
 }
 
 /**
