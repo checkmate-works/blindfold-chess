@@ -48,7 +48,7 @@ import type {
   MobileTopicComment,
   MobileTopicCommentsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -324,6 +324,36 @@ export async function loadMobileTopicComments(
       toMobileTopicComment(comment, viewerId, likes.get(comment.row.id), attachments)
     ),
   };
+}
+
+/**
+ * How many comments each topic of `topicKeys` shows as its count, replies
+ * included: the live ones whose current text passed the check. A topic with
+ * none is absent from the map.
+ *
+ * Counted once for everyone, as a published game's comment count is: counting
+ * per viewer would apply each viewer's blocks and reports to every topic of a
+ * page. So the number can differ by a few from the comments the viewer is
+ * sent.
+ */
+export async function countMobileTopicComments(
+  topicType: string,
+  topicKeys: readonly string[]
+): Promise<ReadonlyMap<string, number>> {
+  if (topicKeys.length === 0) return new Map();
+  const rows = await db
+    .select({ topicKey: topicPosts.topicKey, comments: count() })
+    .from(topicPosts)
+    .where(
+      and(
+        eq(topicPosts.topicType, topicType),
+        inArray(topicPosts.topicKey, [...topicKeys]),
+        isNull(topicPosts.deletedAt),
+        topicPostContentPassedSql()
+      )
+    )
+    .groupBy(topicPosts.topicKey);
+  return new Map(rows.map((row) => [row.topicKey, row.comments]));
 }
 
 /**

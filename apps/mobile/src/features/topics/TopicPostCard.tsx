@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -37,10 +38,6 @@ type Props = {
    * the card is that page's head and shows everything.
    */
   onOpen?: () => void;
-  /** Another member's "⋯": Report (naming the post) and Block. */
-  onActions: (player: ModeratedPlayer) => void;
-  /** The viewer's own "⋯": Edit and Delete. */
-  onOwn: (post: TopicPost) => void;
   onLike: (post: TopicPost) => void;
   /**
    * Names the square or the opening above the text: on in a list that mixes
@@ -49,13 +46,35 @@ type Props = {
   showTopic?: boolean;
   /** Off on a member's own list, where every row has the same author. */
   showAuthor?: boolean;
-  /**
-   * Draws it in the home timeline's shape: the head every item there has,
-   * the topic on its second line, and the rest beside the avatar's column.
-   * `name` is the author's as the timeline's other items give it, the
-   * viewer's own included, where a list of posts says "You".
-   */
-  timeline?: { readonly name: string };
+} & (InTimeline | InList);
+
+/**
+ * In the home timeline's shape: the head every item there has, and the rest
+ * beside the avatar's column. It has no "⋯", as no item there has one: the
+ * post's own page does, one press away, and the head opens the author's
+ * profile. A list or a page of posts must pass the two instead, so that none
+ * can be drawn without a way to report by leaving a prop out.
+ */
+type InTimeline = {
+  readonly timeline: {
+    /**
+     * The author's name as the timeline's other items give it, the viewer's
+     * own included, where a list of posts says "You".
+     */
+    readonly name: string;
+    /** Draws the square or the opening under the text, given its name. */
+    readonly topic: (label: string) => ReactNode;
+  };
+  onActions?: undefined;
+  onOwn?: undefined;
+};
+
+type InList = {
+  readonly timeline?: undefined;
+  /** Another member's "⋯": Report (naming the post) and Block. */
+  onActions: (player: ModeratedPlayer) => void;
+  /** The viewer's own "⋯": Edit and Delete. */
+  onOwn: (post: TopicPost) => void;
 };
 
 /**
@@ -71,9 +90,10 @@ type Props = {
  * (`PostAttachmentView`). Under an opening it adds the author's two ratings,
  * which are numbers from 1 to 5 and no text.
  *
- * Every other member's post has its own "⋯" here, in a list too: the row
- * shows what the member wrote, so the report can name the post and take it
- * off the screen at once, and Block is on its author. The viewer's own post
+ * Every other member's post has its own "⋯" here, in a list of posts too: the
+ * row shows what the member wrote, so the report can name the post and take
+ * it off the screen at once, and Block is on its author. Only the home
+ * timeline draws it without one ({@link InTimeline}). The viewer's own post
  * says "You", shows "In review" until the text check has passed it, and its
  * "⋯" leads to Edit and Delete.
  *
@@ -110,7 +130,7 @@ export function TopicPostCard({
       ? t("topics.squareTopic", { square: post.topicKey })
       : (post.topicName ?? post.topicKey);
   const testID = `topic-post-${post.id}`;
-  const more = (
+  const more = timeline ? null : (
     <MoreButton
       onPress={() =>
         author
@@ -134,7 +154,7 @@ export function TopicPostCard({
 
   const text = (
     <View style={styles.text}>
-      {showTopic && !timeline ? (
+      {showTopic ? (
         <Text
           style={[styles.topic, { color: colors.mutedForeground }]}
           testID={`${testID}-topic`}
@@ -188,15 +208,17 @@ export function TopicPostCard({
             name={timeline.name}
             avatarUrl={avatarUrl}
             createdAt={post.createdAt}
-            detail={[topicLabel, ...marks].join(" · ")}
+            detail={[t("feed.actions.topicPost"), ...marks].join(" · ")}
             testID={`${testID}-author`}
             detailTestID={inReview ? `${testID}-in-review` : undefined}
           />
-          {more}
         </View>
         <View style={styles.beside}>
           {body}
-          {attachments}
+          <View style={styles.underText}>
+            {timeline.topic(topicLabel)}
+            {attachments}
+          </View>
           <TimelineActions
             heart={{
               liked: post.liked,
@@ -337,6 +359,10 @@ const styles = StyleSheet.create({
   },
   beside: {
     paddingLeft: TIMELINE_INDENT,
+  },
+  underText: {
+    paddingTop: spacing.sm,
+    gap: spacing.sm,
   },
   open: {
     borderRadius: borderRadius.md,

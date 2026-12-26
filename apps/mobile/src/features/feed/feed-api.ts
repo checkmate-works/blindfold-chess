@@ -1,3 +1,4 @@
+import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi } from "../../auth/api-client";
@@ -26,8 +27,8 @@ import { asTopicPost, type TopicPost } from "../topics/topics-api";
 
 /**
  * The home timeline (タイムライン): reading a page of what members posted,
- * shared and achieved (`GET /api/mobile/v1/feed`), and the like of the two
- * kinds of item that have no page of their own to be liked on.
+ * shared and achieved (`GET /api/mobile/v1/feed`), and the like of the items
+ * that are liked by their feed row.
  *
  * The server sends only what the viewer may be shown, under the rules each
  * kind's own list has. Every call resolves, never rejects.
@@ -35,7 +36,7 @@ import { asTopicPost, type TopicPost } from "../topics/topics-api";
 
 /** What every item has: whose it is and when. */
 type FeedItemBase = {
-  /** The feed row's id, which a like on a rank update or an arrival names. */
+  /** The feed row's id, which a like on a problem, a rank update or an arrival names. */
   readonly id: string;
   readonly createdAt: string;
   /** Null only on the viewer's own item, when their profile is private. */
@@ -43,22 +44,40 @@ type FeedItemBase = {
   readonly self: boolean;
 };
 
+export type FeedProblem = {
+  readonly id: string;
+  readonly title: string;
+  readonly fen: string;
+  /** Absent from a server older than a problem's like on the timeline. */
+  readonly like?: LikeState;
+  /** The web's comments: the app has no screen for them. */
+  readonly commentCount?: number;
+};
+
 type FeedItemContent =
-  | { readonly kind: "topicPost"; readonly post: TopicPost }
-  | { readonly kind: "sharedGame"; readonly game: SharedGameSummary }
+  | {
+      readonly kind: "topicPost";
+      readonly post: TopicPost;
+      /** The opening's position; absent for a square, or an older server. */
+      readonly openingFen?: string;
+    }
+  | {
+      readonly kind: "sharedGame";
+      readonly game: SharedGameSummary;
+      /** Absent when the server could not replay it, or is older than it. */
+      readonly finalFen?: string;
+    }
   | {
       readonly kind: "chunk";
       readonly event: "created" | "published";
       readonly chunk: ChunkSummary;
+      /** Absent from a server older than the count. */
+      readonly commentCount?: number;
     }
   | {
       readonly kind: "problem";
       readonly problemType: "puzzle" | "memoryPosition";
-      readonly problem: {
-        readonly id: string;
-        readonly title: string;
-        readonly fen: string;
-      };
+      readonly problem: FeedProblem;
     }
   | { readonly kind: "article"; readonly article: MemberArticleSummary }
   | ({
@@ -87,23 +106,58 @@ function asLike(v: Record<string, unknown>): LikeState | null {
     : null;
 }
 
+/** `{ [key]: value }`, or nothing when the server sent no text there. */
+function optionalText<K extends string>(
+  v: unknown,
+  key: K,
+): { readonly [P in K]?: string } {
+  const value = isRecord(v) ? v[key] : undefined;
+  return typeof value === "string"
+    ? ({ [key]: value } as { readonly [P in K]?: string })
+    : {};
+}
+
+/** The count, or nothing: no figure is drawn then, rather than a 0 not known to be true. */
+function optionalCommentCount(v: unknown): { readonly commentCount?: number } {
+  return isRecord(v) && isNonNegativeInteger(v.commentCount)
+    ? { commentCount: v.commentCount }
+    : {};
+}
+
 /** What the item is about, or `null` for a kind or a shape not known here. */
 function asContent(v: Record<string, unknown>): FeedItemContent | null {
   switch (v.kind) {
     case "topicPost": {
       const post = asTopicPost(v.post);
-      return post && { kind: "topicPost", post };
+      return (
+        post && {
+          kind: "topicPost",
+          post,
+          ...optionalText(v.post, "openingFen"),
+        }
+      );
     }
     case "sharedGame": {
       const game = asSharedGameSummary(v.game);
-      return game && { kind: "sharedGame", game };
+      return (
+        game && {
+          kind: "sharedGame",
+          game,
+          ...optionalText(v.game, "finalFen"),
+        }
+      );
     }
     case "chunk": {
       const chunk = asChunkSummary(v.chunk);
       if (!chunk || (v.event !== "created" && v.event !== "published")) {
         return null;
       }
-      return { kind: "chunk", event: v.event, chunk };
+      return {
+        kind: "chunk",
+        event: v.event,
+        chunk,
+        ...optionalCommentCount(v.chunk),
+      };
     }
     case "problem": {
       const { problem, problemType } = v;
@@ -114,7 +168,18 @@ function asContent(v: Record<string, unknown>): FeedItemContent | null {
         return null;
       }
       const { id, title, fen } = problem;
-      return { kind: "problem", problemType, problem: { id, title, fen } };
+      const like = asLike(v.problem as Record<string, unknown>);
+      return {
+        kind: "problem",
+        problemType,
+        problem: {
+          id,
+          title,
+          fen,
+          ...(like ? { like } : {}),
+          ...optionalCommentCount(v.problem),
+        },
+      };
     }
     case "article": {
       const article = asMemberArticleSummary(v.article);
@@ -215,8 +280,8 @@ export async function fetchFeedPage(
 }
 
 /**
- * Likes (`liked` true) or unlikes a rank update or an arrival, by the feed
- * row's id. The route has no toggle: the caller says which way the press
+ * Likes (`liked` true) or unlikes a problem, a rank update or an arrival, by
+ * the feed row's id. The route has no toggle: the caller says which way the press
  * goes, from the heart it drew, so a retried request never flips it.
  */
 export function likeFeedItem(

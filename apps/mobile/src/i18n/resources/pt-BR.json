@@ -51,6 +51,7 @@
     "empty": "Ainda não há nada.",
     "loadFailed": "Não foi possível carregar a cronologia.",
     "actions": {
+      "topicPost": "Publicou",
       "sharedGame": "Compartilhou uma partida",
       "problem": "Publicou um novo problema",
       "chunkCreated": "Compartilhou um chunk",

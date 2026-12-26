@@ -176,6 +176,45 @@ describe("fetchFeedPage", () => {
     expect(await readIds([JOINED, broken, RANK])).toEqual(["f7", "f6"]);
   });
 
+  it("reads what the timeline adds to each content's summary", async () => {
+    answer([
+      { ...POST, post: { ...POST.post, openingFen: FEN } },
+      { ...GAME, game: { ...GAME.game, finalFen: FEN } },
+      { ...CHUNK, chunk: { ...CHUNK.chunk, commentCount: 4 } },
+      {
+        ...PROBLEM,
+        problem: {
+          ...PROBLEM.problem,
+          liked: true,
+          likeCount: 2,
+          commentCount: 1,
+        },
+      },
+    ]);
+    expect(await fetchFeedPage(1, "en")).toMatchObject({
+      items: [
+        { openingFen: FEN },
+        { finalFen: FEN },
+        { commentCount: 4 },
+        { problem: { like: { liked: true, likeCount: 2 }, commentCount: 1 } },
+      ],
+    });
+  });
+
+  it("keeps an item without those, as an older server sends it, or with one it cannot read", async () => {
+    answer([
+      { ...GAME, game: { ...GAME.game, finalFen: null } },
+      { ...CHUNK, chunk: { ...CHUNK.chunk, commentCount: "4" } },
+      PROBLEM,
+    ]);
+    const page = await fetchFeedPage(1, "en");
+    if (typeof page === "string") throw new Error(page);
+    const [game, chunk, problem] = page.items;
+    expect(game).not.toHaveProperty("finalFen");
+    expect(chunk).not.toHaveProperty("commentCount");
+    expect(problem).toEqual(PROBLEM);
+  });
+
   it("keeps the viewer's own item that has no actor", async () => {
     answer([{ ...JOINED, self: true, actor: null }]);
     expect(await fetchFeedPage(1, "en")).toMatchObject({

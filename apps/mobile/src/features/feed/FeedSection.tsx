@@ -6,36 +6,13 @@ import { ListRow } from "../../components";
 import { useTheme } from "../../theme";
 import { useLikePress } from "../likes/use-like-press";
 import { LoadMoreRow } from "../topics/LoadMoreRow";
-import type { TopicPostsController } from "../topics/TopicPostsList";
-import {
-  likeOf,
-  sendLikeOf,
-  type FeedItem,
-  type LikedFeedItem,
-} from "./feed-item-like";
+import { likeOf, sendLikeOf, type LikedFeedItem } from "./feed-item-like";
 import { FeedRow } from "./FeedRow";
 import { FeedRowSkeleton } from "./FeedRowSkeleton";
 import type { UseFeed } from "./use-feed";
 
 /** Placeholder items while the timeline first loads. */
 const SKELETON_ITEMS = 5;
-
-/**
- * The items left once what the viewer blocked or reported on this screen is
- * taken off: every item of a blocked member, whatever its kind, and a
- * reported post.
- */
-export function visibleFeedItems(
-  items: readonly FeedItem[],
-  hidden: Pick<TopicPostsController, "blockedUserIds" | "reportedIds">,
-): FeedItem[] {
-  return items.filter((item) => {
-    if (item.actor && hidden.blockedUserIds.has(item.actor.userId)) {
-      return false;
-    }
-    return item.kind !== "topicPost" || !hidden.reportedIds.has(item.post.id);
-  });
-}
 
 /**
  * Home Timeline (タイムライン): what members posted, shared and achieved,
@@ -63,17 +40,11 @@ export function visibleFeedItems(
  * none that may be shown and still be followed by another, so "nothing here
  * yet" is said only when there is no more to read.
  *
- * What the viewer blocks or reports goes at once rather than at the next
- * reading. The sheets for that are `TopicPostOverlays`, which the screen
- * draws outside its scroll view, fed by the same `controller`.
+ * Nothing is blocked or reported here but on the pages the items open, and
+ * the timeline is read again when home comes back into focus, without what
+ * the viewer has hidden meanwhile.
  */
-export function FeedSection({
-  feed,
-  controller,
-}: {
-  feed: UseFeed;
-  controller: TopicPostsController;
-}) {
+export function FeedSection({ feed }: { feed: UseFeed }) {
   const { t } = useTranslation();
   const { state } = feed;
   const pressLike = useLikePress();
@@ -109,20 +80,13 @@ export function FeedSection({
       </Timeline>
     );
   }
-  const items = visibleFeedItems(state.items, controller);
+  const { items } = state;
   return (
     <Timeline>
       {items.length === 0 && !state.hasMore ? (
         <ListRow title={t("feed.empty")} testID="feed-empty" />
       ) : (
-        items.map((item) => (
-          <FeedRow
-            key={item.id}
-            item={item}
-            controller={controller}
-            onLike={like}
-          />
-        ))
+        items.map((item) => <FeedRow key={item.id} item={item} onLike={like} />)
       )}
       {state.hasMore ? (
         <LoadMoreRow

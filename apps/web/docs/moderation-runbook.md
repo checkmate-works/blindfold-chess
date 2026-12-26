@@ -455,7 +455,11 @@ does not say whom the member follows or who follows them, so the button adds
 no kind of content either. The timeline adds none: a post, a published game, a
 chunk or an article is on it as on that kind's own list, under the same
 conditions, and a problem only when an operator featured it or it is the
-viewer's own, so another member's problem that is not featured is not there. A
+viewer's own, so another member's problem that is not featured is not there.
+What it adds to those lists is nothing a member wrote: the position a game
+ended in, the operator's position of an opening, and how many comments a chunk
+and a problem have (those whose text passed the check). The comments under a
+problem are not sent, so the app shows their number alone. A
 leaderboard rank update and an arrival ("joined") show the three kinds of the
 leaderboards alone, beside the board and the rank or nothing more. Everything
 else the app shows is the member's own or curated by the operator (the featured problems
@@ -488,7 +492,7 @@ is filtered, and reports alone do not count as filtering.
   Block (`/api/mobile/v1/blocks`). On a comment under an announcement or on a
   published game, ⋯ opens the same sheet: Report names the comment (target
   type `topic_post` or `game_comment`), Block names its author. A post under
-  a square or an opening, in every list that shows it and on its own page,
+  a square or an opening, in every list of posts and on its own page,
   and each reply to it, has the same ⋯: Report names the post or the reply
   (target type `topic_post`), Block its author. So does the ⋯
   on the author line of a published game's page, where Report names the game
@@ -498,10 +502,10 @@ is filtered, and reports alone do not count as filtering.
   `chunk`); a comment under a chunk has the ⋯ of an announcement's. On an
   edit request, the ⋯ beside its sender reports the member (target type
   `user`), since a request is not a report target, and the chunk's author
-  stops being sent that member's requests while the report is open. On the
-  home screen's timeline, a post under a square or an opening has its ⋯ on
-  the row; every other row has none, and is reported and blocked from the page
-  of what it shows, or from the profile its member's name opens. A leaderboard row, a featured problem's author, a row
+  stops being sent that member's requests while the report is open. No row of
+  the home screen's timeline has a ⋯, a post under a square or an opening
+  included: each is reported and blocked from the page of what it shows, or
+  from the profile its member's name opens. A leaderboard row, a featured problem's author, a row
   of a list of published games and a notification have no ⋯: they show the
   member (a game's row, its title and description too), and tapping the name
   opens the profile, or the game's row its page. The blocked members are
@@ -539,8 +543,8 @@ is filtered, and reports alone do not count as filtering.
   rank update it earned. The viewer's own items are there as on each list:
   their post, chunk and article at once, marked "In review", their published
   game once the check has passed it. A member who turns off appearing on the
-  leaderboards keeps the rank updates already posted, as on the web. A rank
-  update and an arrival can be liked from the timeline
+  leaderboards keeps the rank updates already posted, as on the web. A problem,
+  a rank update and an arrival can be liked from the timeline
   (`POST` / `DELETE /api/mobile/v1/feed/[id]/like`), and only while it would
   show them.
 - **Who sees a featured problem's author in the app:** the same members

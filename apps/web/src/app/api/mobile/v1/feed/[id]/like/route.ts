@@ -6,11 +6,12 @@ export const dynamic = 'force-dynamic';
 /**
  * The signed-in member's like on an item of the home timeline.
  *
- * Only a leaderboard rank update and an arrival are liked here, by the feed
- * row's id: that row is what their like is keyed on, and they have no page of
- * their own to like them from. Every other kind points at a post, a game, a
- * chunk, a problem or an article, whose like belongs to that content and has
- * its own route.
+ * A leaderboard rank update and an arrival are liked here, by the feed row's
+ * id, because that row is what their like is keyed on and they have no page of
+ * their own. So is a problem, although the like is the problem's own: the
+ * routes of its page toggle, and a heart in a list has to name the state it
+ * wants. Every other kind points at a post, a game, a chunk or an article,
+ * whose own route already takes the state.
  *
  * An item the timeline would not show the member, one of another kind and an
  * id that is none are all 404 `notFound`, so the answer does not tell a

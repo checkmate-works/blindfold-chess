@@ -1,8 +1,9 @@
 /**
  * Home Timeline for the App (アプリ向けタイムライン) — what members posted,
  * shared and achieved, newest first, as `GET /api/mobile/v1/feed` sends it,
- * and the like on the two kinds of item that have no page of their own
- * (`…/feed/[id]/like`).
+ * and the like on the items that are liked by the feed row
+ * (`…/feed/[id]/like`): a rank update and an arrival, whose like is keyed on
+ * that row, and a problem, whose own route toggles.
  *
  * @description
  * The rows are those of the web's home (`feed_items`), under the app's own
@@ -45,6 +46,13 @@
  * only what does. So another member's problem is an item only once an
  * operator featured it, as everywhere in the app (`offeredProblemsSql`).
  *
+ * @design A problem is liked through its feed row
+ * The like is the problem's own, the one its page shows. But the routes of
+ * that page (`puzzles/[id]/like`, `position-memory/[id]/like`) toggle, and the
+ * app versions already installed depend on it. A heart in a list must say
+ * which way it goes, or a request sent twice undoes itself, so the timeline
+ * likes a problem through its own route, which takes the state wanted.
+ *
  * @design The viewer's own items follow each kind's list
  * Their post, chunk and article are items at once, marked `checked: false`
  * until the check has passed them; their game only once it passed, because
@@ -62,14 +70,14 @@
  * blocked.
  */
 import type {
-  MobileChunkSummary,
+  MobileFeedChunk,
   MobileFeedItem,
   MobileFeedPage,
+  MobileFeedProblem,
+  MobileFeedSharedGame,
+  MobileFeedTopicPost,
   MobileLikeState,
   MobileMemberArticleSummary,
-  MobileSharedGameSummary,
-  MobileTitledPositionSummary,
-  MobileTopicPost,
 } from '@blindfold-chess/features/mobile-api';
 import { type SQL, and, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
@@ -100,6 +108,8 @@ import {
 import { getJoinAnnouncementOwnerId } from '@/lib/feed-items/member-joined-mutations';
 import { RANK_UPDATE_ENTITY_TYPE, RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
 import { getBlockedUserIds } from '@/lib/moderation/block';
+import { getOpenings } from '@/lib/openings/master-queries';
+import { POSITION_LIKE_TARGET, togglePositionLikeForUser } from '@/lib/positions/like-actions';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { getLiveRankUpdateOwner } from '@/app/[locale]/(public)/(home)/_lib/rank-update-owner';
@@ -110,6 +120,7 @@ import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 import { readMobileSharedGamesByIds, shownToViewerSql } from './shared-games';
+import { countMobileTopicComments } from './topic-comments';
 import { readMobileTopicPostsByIds, shownPostSql } from './topic-posts';
 
 /** Items per page of the timeline. */
@@ -134,7 +145,7 @@ export type FeedRow = {
 
 type FeedProblem = {
   problemType: 'puzzle' | 'memoryPosition';
-  problem: MobileTitledPositionSummary;
+  problem: MobileFeedProblem;
 };
 
 /**
@@ -143,9 +154,9 @@ type FeedProblem = {
  * keyed by `entity_id`, the likes by the feed row's own id.
  */
 export type FeedContents = {
-  posts: ReadonlyMap<string, MobileTopicPost>;
-  games: ReadonlyMap<string, MobileSharedGameSummary>;
-  chunks: ReadonlyMap<string, MobileChunkSummary>;
+  posts: ReadonlyMap<string, MobileFeedTopicPost>;
+  games: ReadonlyMap<string, MobileFeedSharedGame>;
+  chunks: ReadonlyMap<string, MobileFeedChunk>;
   problems: ReadonlyMap<string, FeedProblem>;
   articles: ReadonlyMap<string, MobileMemberArticleSummary>;
   rankUpdateLikes: ReadonlyMap<string, LikeMeta>;
@@ -349,11 +360,64 @@ async function readProblemsByIds(
         or(offeredProblemsSql('puzzle', viewerId), offeredProblemsSql('memory', viewerId))
       )
     );
+  const idsOf = (puzzles: boolean) =>
+    rows.filter((row) => (row.type === 'puzzle') === puzzles).map((row) => row.id);
+  const [likes, puzzleComments, memoryComments] = await Promise.all([
+    getLikeMetaMap(
+      POSITION_LIKE_TARGET,
+      rows.map((row) => row.id),
+      viewerId
+    ),
+    countMobileTopicComments('position_puzzle', idsOf(true)),
+    countMobileTopicComments('position_memory', idsOf(false)),
+  ]);
   return new Map(
     rows.map(({ id, type, title, fen }): [string, FeedProblem] => [
       id,
-      { problemType: type === 'puzzle' ? 'puzzle' : 'memoryPosition', problem: { id, title, fen } },
+      {
+        problemType: type === 'puzzle' ? 'puzzle' : 'memoryPosition',
+        problem: {
+          id,
+          title,
+          fen,
+          ...likeStateOf(likes, id),
+          commentCount: (type === 'puzzle' ? puzzleComments : memoryComments).get(id) ?? 0,
+        },
+      },
     ])
+  );
+}
+
+/** The posts of `ids` the viewer may be shown, each under an opening with that opening's position. */
+async function readPostsByIds(
+  viewerId: string,
+  ids: readonly string[],
+  options: { blockedIds: readonly string[]; locale: string }
+): Promise<ReadonlyMap<string, MobileFeedTopicPost>> {
+  const posts = await readMobileTopicPostsByIds(viewerId, ids, options);
+  if (![...posts.values()].some((post) => post.topicKind === 'openings')) return posts;
+  const fens = new Map((await getOpenings()).map((opening) => [opening.slug, opening.fen]));
+  return new Map(
+    [...posts].map(([id, post]): [string, MobileFeedTopicPost] => {
+      const openingFen = post.topicKind === 'openings' ? fens.get(post.topicKey) : undefined;
+      return [id, openingFen === undefined ? post : { ...post, openingFen }];
+    })
+  );
+}
+
+/** The chunks of `ids` the viewer may be shown, with how many comments each has. */
+async function readChunksByIds(
+  viewerId: string,
+  ids: readonly string[],
+  blockedIds: readonly string[]
+): Promise<ReadonlyMap<string, MobileFeedChunk>> {
+  const found = await readMobileChunksByIds(viewerId, ids, blockedIds);
+  const counts = await countMobileTopicComments(
+    'chunk',
+    [...found.values()].map((chunk) => chunk.slug)
+  );
+  return new Map(
+    [...found].map(([id, chunk]) => [id, { ...chunk, commentCount: counts.get(chunk.slug) ?? 0 }])
   );
 }
 
@@ -369,9 +433,9 @@ async function readContents(
 
   const [posts, sharedGames, chunksById, problems, articlesById, rankUpdateLikes, joinLikes] =
     await Promise.all([
-      readMobileTopicPostsByIds(viewerId, entityIds('topic_post'), { blockedIds, locale }),
+      readPostsByIds(viewerId, entityIds('topic_post'), { blockedIds, locale }),
       readMobileSharedGamesByIds(viewerId, entityIds('game'), { blockedIds, locale }),
-      readMobileChunksByIds(viewerId, entityIds('chunk'), blockedIds),
+      readChunksByIds(viewerId, entityIds('chunk'), blockedIds),
       readProblemsByIds(viewerId, entityIds('position')),
       readMobileMemberArticlesByIds(viewerId, entityIds(ARTICLE_FEED_ENTITY_TYPE), blockedIds),
       getLikeMetaMap(RANK_UPDATE_LIKE_TARGET, rowIds(RANK_UPDATE_ENTITY_TYPE), viewerId),
@@ -431,16 +495,24 @@ export async function listMobileFeed(
   };
 }
 
-const LIKEABLE_ENTITY_TYPES = [RANK_UPDATE_ENTITY_TYPE, MEMBER_JOINED_ENTITY_TYPE] as const;
+const LIKEABLE_ENTITY_TYPES = [
+  RANK_UPDATE_ENTITY_TYPE,
+  MEMBER_JOINED_ENTITY_TYPE,
+  'position',
+] as const;
 
-/** An item whose like is keyed on the feed row itself: a rank update or an arrival. */
+/**
+ * An item liked by its feed row: a rank update or an arrival, whose like is
+ * keyed on that row, or a problem, whose like is its own (`entityId`).
+ */
 export type LikeableFeedItem = {
   id: string;
+  entityId: string;
   entityType: (typeof LIKEABLE_ENTITY_TYPES)[number];
 };
 
 /**
- * The item `id` when it takes a like of its own and the timeline would show
+ * The item `id` when it is liked by its feed row and the timeline would show
  * it to `viewerId`; `null` for every other id, whatever the reason, so no
  * answer built on it tells a viewer that a hidden item exists or that its
  * member blocked them.
@@ -454,7 +526,11 @@ export async function readLikeableFeedItem(
   if (!isValidUUID(id)) return null;
   const blockedIds = await getBlockedUserIds(viewerId);
   const [row] = await db
-    .select({ id: feedItems.id, entityType: feedItems.entityType })
+    .select({
+      id: feedItems.id,
+      entityId: feedItems.entityId,
+      entityType: feedItems.entityType,
+    })
     .from(feedItems)
     .leftJoin(profiles, presentableProfileJoinOn(feedItems.actorId))
     .where(
@@ -466,7 +542,7 @@ export async function readLikeableFeedItem(
     )
     .limit(1);
   const entityType = LIKEABLE_ENTITY_TYPES.find((known) => known === row?.entityType);
-  return row && entityType ? { id: row.id, entityType } : null;
+  return row && entityType ? { id: row.id, entityId: row.entityId, entityType } : null;
 }
 
 /**
@@ -488,6 +564,12 @@ export async function setMobileFeedItemLike(
   item: LikeableFeedItem,
   liked: boolean
 ): Promise<MobileLikeState | { error: string }> {
+  if (item.entityType === 'position') {
+    const { likedByMe, likeCount } = await getLikeMeta(POSITION_LIKE_TARGET, item.entityId, userId);
+    return likedByMe === liked
+      ? { liked, likeCount }
+      : togglePositionLikeForUser(userId, item.entityId);
+  }
   const rankUpdate = item.entityType === RANK_UPDATE_ENTITY_TYPE;
   const targetType = rankUpdate ? RANK_UPDATE_LIKE_TARGET : MEMBER_JOINED_LIKE_TARGET;
   const current = await getLikeMeta(targetType, item.id, userId);

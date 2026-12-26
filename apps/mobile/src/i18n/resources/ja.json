@@ -51,6 +51,7 @@
     "empty": "まだ何もありません。",
     "loadFailed": "タイムラインを読み込めませんでした。",
     "actions": {
+      "topicPost": "投稿しました",
       "sharedGame": "対局を公開しました",
       "problem": "問題を投稿しました",
       "chunkCreated": "チャンクを投稿しました",

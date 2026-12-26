@@ -115,7 +115,8 @@ end).
   on a member's profile (the report names the member), on another member's
   comment under an announcement or on a published game (it names the
   comment; Block, its author), on another member's post under a square or
-  an opening, in every list that shows it and on its page, and on each
+  an opening, in every list of posts and on its page (the home timeline
+  has no "⋯" at all: each item opens the page that has it), and on each
   reply to it (it names the post or the reply; Block, its author), on
   the author line of a published game's
   page (it names the game; Block, its author), and on the author line of a

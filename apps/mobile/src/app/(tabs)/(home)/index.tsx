@@ -9,11 +9,9 @@ import { FeedSection } from "../../../features/feed/FeedSection";
 import { useFeed } from "../../../features/feed/use-feed";
 import { ScreenTourSheet } from "../../../features/help/ScreenTourSheet";
 import { useOnboardingTour } from "../../../features/onboarding/hooks/useOnboardingTour";
-import {
-  TopicPostOverlays,
-  useTopicPostsController,
-} from "../../../features/topics/TopicPostsList";
+import { ModerationSnackbar } from "../../../features/moderation";
 import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
+import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 
 /**
  * The home tab. A member's is the timeline of what members posted, shared
@@ -49,16 +47,15 @@ import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
  * again by replaying the introduction.
  *
  * The scroll view stays the screen's first view, which the native header and
- * the tab bar look for to inset it. The timeline's sheets and snackbars are
- * its siblings after it; among them is the notice of a block, with its Undo,
- * that a published game's page leaves here when it closes.
+ * the tab bar look for to inset it. The snackbars are its siblings after it.
+ * They say what was done on a page the timeline opened, once that page has
+ * closed: a block, with its Undo, or the viewer's own post deleted.
  */
 export default function HomeTab() {
   const tour = useOnboardingTour();
   const auth = useAuth();
-  const posts = useTopicPostsController();
   const mayRead = mayHaveUsername(auth) && !auth.account?.banned;
-  const feed = useFeed(mayRead, posts);
+  const feed = useFeed(mayRead);
   const pullToRefresh = usePullToRefresh(feed.reload);
   const isMember = mayRead && feed.state.status !== "signUp";
   const showsFeed = isMember || auth.status === "loading";
@@ -71,7 +68,7 @@ export default function HomeTab() {
         contentContainerStyle={showsFeed ? styles.timeline : undefined}
       >
         {showsFeed ? (
-          <FeedSection feed={feed} controller={posts} />
+          <FeedSection feed={feed} />
         ) : (
           <>
             <RecordCtaCard placement="home" />
@@ -80,10 +77,10 @@ export default function HomeTab() {
         )}
       </TabScrollView>
       {isMember ? (
-        <TopicPostOverlays
-          controller={posts}
-          onChanged={() => void feed.reload()}
-        />
+        <>
+          <ScreenNoticeSnackbar />
+          <ModerationSnackbar />
+        </>
       ) : null}
       <ScreenTourSheet
         tour="home"

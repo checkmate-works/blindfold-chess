@@ -51,6 +51,7 @@
     "empty": "Nothing here yet.",
     "loadFailed": "Couldn't load the timeline.",
     "actions": {
+      "topicPost": "Posted",
       "sharedGame": "Shared a game",
       "problem": "Posted a new problem",
       "chunkCreated": "Posted a chunk",

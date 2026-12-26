@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -14,7 +14,6 @@ import { SideMark } from "../game-history/SideMark";
 import { boardTitle } from "../leaderboard/leaderboard-route";
 import { sharedGameOpponent } from "../shared-games/SharedGameRow";
 import { TopicPostCard } from "../topics/TopicPostCard";
-import type { TopicPostsController } from "../topics/TopicPostsList";
 import {
   isLikable,
   likeOf,
@@ -25,6 +24,7 @@ import { TimelineActions, TimelineHeart } from "./TimelineActions";
 import { TimelineCard } from "./TimelineCard";
 import { TIMELINE_INDENT, TimelineHead } from "./TimelineHead";
 
+type PostItem = Extract<FeedItem, { kind: "topicPost" }>;
 type EventItem = Exclude<FeedItem, { kind: "topicPost" }>;
 
 /** What the member did, in the timeline's words. */
@@ -83,11 +83,16 @@ function FeedContent({ item }: { item: EventItem }) {
           setupPlies: game.setupPlies,
         }),
       });
-      const lines = [game.description, facts, game.openingName].filter(
-        (line): line is string => Boolean(line),
-      );
+      // The description is left to the game's page: beside the board it made
+      // the card twice the board's height.
+      const lines = game.openingName ? [facts, game.openingName] : [facts];
       return (
         <TimelineCard
+          board={
+            item.finalFen === undefined
+              ? undefined
+              : { fen: item.finalFen, flipped: game.playerColor === "black" }
+          }
           icon={<SideMark side={game.playerColor} />}
           title={game.title}
           lines={lines}
@@ -107,10 +112,11 @@ function FeedContent({ item }: { item: EventItem }) {
       );
     }
     case "chunk": {
-      const { slug, title, representativeFen, status } = item.chunk;
+      const { slug, title, representativeFen, annotations, status } =
+        item.chunk;
       return (
         <TimelineCard
-          fen={representativeFen}
+          board={{ fen: representativeFen, annotations }}
           title={title}
           lines={[chunkStatusLabel(t, status)]}
           onPress={() =>
@@ -140,7 +146,7 @@ function FeedContent({ item }: { item: EventItem }) {
       const { id, title, fen } = item.problem;
       return (
         <TimelineCard
-          fen={fen}
+          board={{ fen }}
           title={title}
           onPress={() =>
             router.push({
@@ -186,10 +192,93 @@ function FeedContent({ item }: { item: EventItem }) {
   }
 }
 
+/**
+ * The square or the opening a post is under, as a card that opens it: the
+ * square marked on an empty board, or the position the opening reaches, from
+ * Black's side when Black is the one who chose it. In that position White is
+ * to move, since Black's move completed the opening.
+ */
+function PostTopic({ item, label }: { item: PostItem; label: string }) {
+  const router = useRouter();
+  const { id, topicKind, topicKey } = item.post;
+  const { openingFen } = item;
+  const testID = `topic-post-${id}-topic`;
+  if (topicKind === "squares") {
+    return (
+      <TimelineCard
+        board={{ square: topicKey }}
+        title={label}
+        onPress={() =>
+          router.push({
+            pathname: "/topics/squares/[square]",
+            params: { square: topicKey },
+          })
+        }
+        testID={testID}
+      />
+    );
+  }
+  return (
+    <TimelineCard
+      board={
+        openingFen === undefined
+          ? undefined
+          : { fen: openingFen, flipped: openingFen.split(" ")[1] === "w" }
+      }
+      title={label}
+      onPress={() =>
+        router.push({
+          pathname: "/topics/openings/[slug]",
+          params: { slug: topicKey, name: label },
+        })
+      }
+      testID={testID}
+    />
+  );
+}
+
+type Comments = ComponentProps<typeof TimelineActions>["comments"];
+
+/** The comments of what the item shows, or nothing when the server sent no count. */
+function useComments(item: EventItem): Comments {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const comments = (
+    count: number | undefined,
+    onPress?: () => void,
+  ): Comments =>
+    count === undefined
+      ? undefined
+      : {
+          count,
+          accessibilityLabel: t("sharedGames.list.comments", { count }),
+          onPress,
+          testID: `feed-${item.id}-comments`,
+        };
+  switch (item.kind) {
+    case "sharedGame":
+      return comments(item.game.commentCount, () =>
+        router.push({
+          pathname: "/play/shared/[id]",
+          params: { id: item.game.id },
+        }),
+      );
+    case "chunk": {
+      const { slug, title } = item.chunk;
+      return comments(item.commentCount, () =>
+        router.push({ pathname: "/chunks/[slug]", params: { slug, title } }),
+      );
+    }
+    case "problem":
+      // Nothing to open, so "0" would only be noise.
+      return comments(item.problem.commentCount || undefined);
+    default:
+      return undefined;
+  }
+}
+
 type Props = {
   item: FeedItem;
-  /** Opens a post's "⋯": Report and Block, or the viewer's Edit and Delete. */
-  controller: Pick<TopicPostsController, "openActions" | "compose">;
   /** The heart of an item was pressed. */
   onLike: (item: LikedFeedItem) => void;
 };
@@ -207,26 +296,26 @@ type Props = {
  * list's rows are compared with each other, while an item here is met alone
  * and needs its board large enough to be recognised.
  *
- * A post under a square or an opening is a text, so it has no card:
- * `TopicPostCard` draws it whole, in this same shape.
+ * A post under a square or an opening is a text, which `TopicPostCard` draws
+ * in this same shape; its card is the square or the opening.
  *
  * A rank update and an arrival are by far the most frequent items, so they
  * stay small: the heart is in the head's line instead of a line of its own.
  * At the size of a post they would bury what members wrote.
  *
- * A problem and an article have no heart: the timeline is not sent their
- * likes. They are liked on their pages.
+ * An article has no heart: the timeline is not sent its likes. It is liked on
+ * its page.
  *
- * Report and Block are one tap away from every item, where the app has them
- * for the same content elsewhere: a topic post has its own "⋯", which names
- * the post; a game, a chunk and an article have it on the page the card
- * opens; and the head opens the member's profile, which has it for the
- * member. A "⋯" on every item would only repeat those.
+ * No item has a "⋯". Report and Block are one tap away, where the app has them
+ * for the same content elsewhere: a post, a game, a chunk and an article have
+ * theirs on the page the item opens, where the report names it, and the head
+ * opens the member's profile, which has it for the member. The app stores ask
+ * for a way to report and to block, not for one on every line.
  *
  * What can be pressed is a button of its own, never one inside another, so a
  * screen reader reaches each: the head, the card, the heart, the comments.
  */
-export function FeedRow({ item, controller, onLike }: Props) {
+export function FeedRow({ item, onLike }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const { account } = useAuth();
@@ -241,8 +330,10 @@ export function FeedRow({ item, controller, onLike }: Props) {
       <View style={styles.row}>
         <TopicPostCard
           post={post}
-          timeline={{ name }}
-          showTopic
+          timeline={{
+            name,
+            topic: (label) => <PostTopic item={item} label={label} />,
+          }}
           onOpen={() =>
             router.push({
               pathname: "/topics/posts/[postId]",
@@ -253,14 +344,28 @@ export function FeedRow({ item, controller, onLike }: Props) {
               },
             })
           }
-          onActions={controller.openActions}
-          onOwn={(own) => controller.compose({ kind: "own", post: own })}
           onLike={() => onLike(item)}
         />
       </View>
     );
   }
 
+  return <EventRow item={item} name={name} onLike={onLike} />;
+}
+
+/** Every item but a post: what the member did, and the card of what it is about. */
+function EventRow({
+  item,
+  name,
+  onLike,
+}: {
+  item: EventItem;
+  name: string;
+  onLike: Props["onLike"];
+}) {
+  const { t } = useTranslation();
+  const { account } = useAuth();
+  const comments = useComments(item);
   const isEvent = item.kind === "rankUpdate" || item.kind === "memberJoined";
   const heart = isLikable(item)
     ? {
@@ -269,32 +374,10 @@ export function FeedRow({ item, controller, onLike }: Props) {
         testID: `feed-${item.id}-like`,
       }
     : null;
-  let actions: ReactNode = null;
-  if (heart && !isEvent) {
-    const game = item.kind === "sharedGame" ? item.game : null;
-    actions = (
-      <TimelineActions
-        heart={heart}
-        comments={
-          // A server from before comments sends no count.
-          game?.commentCount === undefined
-            ? undefined
-            : {
-                count: game.commentCount,
-                accessibilityLabel: t("sharedGames.list.comments", {
-                  count: game.commentCount,
-                }),
-                onPress: () =>
-                  router.push({
-                    pathname: "/play/shared/[id]",
-                    params: { id: game.id },
-                  }),
-                testID: `feed-${item.id}-comments`,
-              }
-        }
-      />
-    );
-  }
+  const actions =
+    heart && !isEvent ? (
+      <TimelineActions heart={heart} comments={comments} />
+    ) : null;
   return (
     <View style={styles.row} testID={`feed-${item.id}`}>
       <View style={styles.head}>
