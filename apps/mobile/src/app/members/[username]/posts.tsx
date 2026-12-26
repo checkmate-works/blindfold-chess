@@ -1,17 +1,12 @@
 import { useMemo } from "react";
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Screen } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import {
   TopicPostOverlays,
   TopicPostRows,
@@ -21,7 +16,7 @@ import {
 import type { TopicPostsSource } from "../../../features/topics/topics-api";
 import { useTopicPosts } from "../../../features/topics/use-topic-posts";
 import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 
 /**
  * Member's posts (メンバーの投稿): every post one member wrote under a square
@@ -44,7 +39,6 @@ import { fontSize, spacing, useTheme } from "../../../theme";
 export default function MemberPostsScreen() {
   const { username = "" } = useLocalSearchParams<{ username: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const isMember = hasUsername(auth);
   const source = useMemo<TopicPostsSource>(
@@ -58,14 +52,10 @@ export default function MemberPostsScreen() {
   return (
     <Screen edges={["bottom"]}>
       {list.state.status === "notFound" ? (
-        <View style={styles.center}>
-          <Text
-            style={[styles.message, { color: colors.foreground }]}
-            testID="member-posts-message"
-          >
-            {t("memberProfile.notFound")}
-          </Text>
-        </View>
+        <ScreenMessage
+          message={t("memberProfile.notFound")}
+          testID="member-posts-message"
+        />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -99,15 +89,5 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
 });

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -10,10 +10,11 @@ import {
   Screen,
   SkeletonListSection,
 } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { MemberArticleRow } from "../../../features/articles/ArticleRow";
 import { ArticleSignUpOffer } from "../../../features/articles/ArticleSignUpOffer";
 import { useMemberArticles } from "../../../features/articles/use-member-articles";
-import { fontSize, spacing, useTheme } from "../../../theme";
+import { spacing } from "../../../theme";
 
 /** Placeholder rows while the first page loads: about a screenful. */
 const LIST_SKELETON_ROWS = 6;
@@ -36,7 +37,6 @@ const LIST_SKELETON_ROWS = 6;
 export default function MemberArticlesScreen() {
   const { username = "" } = useLocalSearchParams<{ username: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const isMember = hasUsername(auth);
   const { state, loadingMore, loadMore } = useMemberArticles(
@@ -47,14 +47,10 @@ export default function MemberArticlesScreen() {
   if (isMember && state.status === "notFound") {
     return (
       <Screen edges={["bottom"]}>
-        <View style={styles.center}>
-          <Text
-            style={[styles.message, { color: colors.foreground }]}
-            testID="member-articles-message"
-          >
-            {t("memberProfile.notFound")}
-          </Text>
-        </View>
+        <ScreenMessage
+          message={t("memberProfile.notFound")}
+          testID="member-articles-message"
+        />
       </Screen>
     );
   }
@@ -104,15 +100,5 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
 });

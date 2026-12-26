@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +8,7 @@ import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
 import { MemberAvatar } from "../../components/MemberAvatar";
 import { MoreButton } from "../../components/MoreButton";
+import { ScreenMessage } from "../../components/ScreenMessage";
 import { ArticleBody } from "../../features/articles/ArticleBody";
 import { ArticleSignUpOffer } from "../../features/articles/ArticleSignUpOffer";
 import {
@@ -84,7 +79,6 @@ export default function ArticleScreen() {
     title?: string;
   }>();
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const viewer: ArticleViewer =
     auth.status === "loading"
@@ -140,18 +134,9 @@ export default function ArticleScreen() {
         }}
       />
       {message !== null ? (
-        <View style={styles.center}>
-          <Text
-            style={[styles.message, { color: colors.foreground }]}
-            testID="article-message"
-          >
-            {message}
-          </Text>
-        </View>
+        <ScreenMessage message={message} testID="article-message" />
       ) : state.status === "loading" ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ScreenMessage message={null} />
       ) : state.status === "signUp" ? (
         <ScrollView contentContainerStyle={styles.content}>
           <ArticleSignUpOffer />
@@ -299,16 +284,6 @@ function MemberArticleBody({
 const AVATAR_SIZE = 36;
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
-  },
   content: {
     padding: spacing.lg,
     paddingBottom: spacing.xxl,

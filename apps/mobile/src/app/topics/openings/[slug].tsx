@@ -9,6 +9,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { ListSection, Screen, SkeletonBlock } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { OpeningLineBoard } from "../../../features/topics/OpeningLineBoard";
 import { OpeningRow } from "../../../features/topics/OpeningRow";
 import {
@@ -90,14 +91,7 @@ export default function OpeningTopicScreen() {
         options={{ title: opening?.name ?? name ?? t("topics.openings.title") }}
       />
       {message !== null ? (
-        <View style={styles.center}>
-          <Text
-            style={[styles.message, { color: colors.foreground }]}
-            testID="topic-message"
-          >
-            {message}
-          </Text>
-        </View>
+        <ScreenMessage message={message} testID="topic-message" />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -164,15 +158,5 @@ const styles = StyleSheet.create({
   eco: {
     fontSize: fontSize.sm,
     marginTop: spacing.xs,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
 });

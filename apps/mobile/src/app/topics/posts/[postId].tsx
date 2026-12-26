@@ -1,11 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
@@ -13,6 +7,7 @@ import { MOBILE_TOPIC_KINDS } from "@blindfold-chess/features/mobile-api";
 import { hasUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { ListRow, ListSection, Screen } from "../../../components";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { useLikePress } from "../../../features/likes/use-like-press";
 import {
   ModerationSnackbar,
@@ -171,20 +166,16 @@ export default function TopicPostScreen() {
           <TopicPostsSignUpOffer />
         </View>
       ) : post === null || loaded === null ? (
-        <View style={styles.center}>
-          {state === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text
-              style={[styles.message, { color: colors.foreground }]}
-              testID="topic-post-message"
-            >
-              {state === "notFound"
+        <ScreenMessage
+          message={
+            state === null
+              ? null
+              : state === "notFound"
                 ? t("topics.post.notFound")
-                : t("topics.loadFailed")}
-            </Text>
-          )}
-        </View>
+                : t("topics.loadFailed")
+          }
+          testID="topic-post-message"
+        />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           <ListSection>
@@ -267,16 +258,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xxl,
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  message: {
-    fontSize: fontSize.md,
-    textAlign: "center",
   },
   note: {
     fontSize: fontSize.sm,
