@@ -124,8 +124,9 @@ export function ActivityCard({
 
 /**
  * The author's line of a card: a small avatar and the name, one button that
- * opens the profile (`username` null draws it unlinked, on the viewer's own
- * item). Only as wide as the name, so that the room beside it opens the card.
+ * opens the profile. Only as wide as the name, so that the room beside it
+ * opens the card. On the viewer's own item (`username` null) it links nowhere
+ * and lets touches through, so that a tap on the name opens the card too.
  */
 export function ActivityAuthor({
   username,
@@ -140,26 +141,28 @@ export function ActivityAuthor({
 }) {
   const { colors } = useTheme();
   return (
-    <MemberLink
-      username={username}
-      name={name}
-      style={styles.author}
-      testID={testID}
-    >
-      {/* Keyed by the URL so that a new picture gets another try after an
-          earlier one failed to load. */}
-      <MemberAvatar
-        key={avatarUrl ?? ""}
-        url={avatarUrl}
-        size={ACTIVITY_AVATAR}
-      />
-      <Text
-        style={[styles.name, { color: colors.foreground }]}
-        numberOfLines={1}
+    <View pointerEvents={username === null ? "none" : "box-none"}>
+      <MemberLink
+        username={username}
+        name={name}
+        style={styles.author}
+        testID={testID}
       >
-        {name}
-      </Text>
-    </MemberLink>
+        {/* Keyed by the URL so that a new picture gets another try after an
+            earlier one failed to load. */}
+        <MemberAvatar
+          key={avatarUrl ?? ""}
+          url={avatarUrl}
+          size={ACTIVITY_AVATAR}
+        />
+        <Text
+          style={[styles.name, { color: colors.foreground }]}
+          numberOfLines={1}
+        >
+          {name}
+        </Text>
+      </MemberLink>
+    </View>
   );
 }
 

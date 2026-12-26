@@ -527,7 +527,10 @@ describe("the timeline's rows", () => {
   });
 
   it("lets a press on a card's texts and board through to its button", async () => {
-    await renderHome([{ ...GAME, finalFen: FEN }]);
+    await renderHome([
+      { ...GAME, finalFen: FEN },
+      { ...PUZZLE, self: true, actor: null },
+    ]);
     const through = (element: Element | null) =>
       element
         ?.closest("[data-pointer-events]")
@@ -537,6 +540,8 @@ describe("the timeline's rows", () => {
     expect(through(card.querySelector("[data-board]"))).toBe("none");
     expect(through(screen.getByTestId("feed-game-like"))).toBe("box-none");
     expect(through(screen.getByTestId("feed-game-author"))).toBe("box-none");
+    // The viewer's own name links nowhere, so it is no hole in the card.
+    expect(through(screen.getByTestId("feed-puzzle-author"))).toBe("none");
   });
 
   it("leaves a problem's title, which may give the solution away, off its card", async () => {
