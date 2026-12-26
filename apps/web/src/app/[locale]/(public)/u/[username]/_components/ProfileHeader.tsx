@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { resolveAuthorName } from '@/lib/users/display-name';
+
 import { UserAvatar } from '@/app/[locale]/_components';
 import { SupporterBadge } from '@/app/[locale]/_components/SupporterBadge';
 
@@ -29,7 +31,7 @@ export function ProfileHeader({
   locale,
   action,
 }: Props) {
-  const altText = displayName || username;
+  const altText = resolveAuthorName({ displayName }, { fallback: username });
 
   return (
     <div className="flex items-start justify-between gap-4">

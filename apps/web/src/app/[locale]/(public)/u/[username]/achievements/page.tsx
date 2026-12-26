@@ -10,6 +10,7 @@ import { notFound } from 'next/navigation';
 
 import { getAchievementCategoryNames } from '@/lib/achievements/display';
 import { countTotalEarned, getUserAchievementGroups } from '@/lib/db/achievement-queries';
+import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { PageLayout } from '@/app/[locale]/_components';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -63,7 +64,7 @@ export default async function AchievementsPage({ params }: Props) {
     getUserAchievementGroups(profile.id),
   ]);
 
-  const displayName = profile.displayName || username;
+  const displayName = resolveAuthorName(profile, { fallback: username });
 
   return (
     <PageLayout

@@ -44,6 +44,7 @@ import { redirect } from 'next/navigation';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 
 import { toMetaDescription } from '@/lib/seo/meta-description';
+import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { FeedSkeleton } from '@/app/[locale]/(public)/(home)/_components/FeedSkeleton';
 import { HelpTourButton, PageLayout } from '@/app/[locale]/_components';
@@ -82,7 +83,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const t = await getTranslations({ locale, namespace: 'publicProfile' });
-  const displayName = profile.displayName || username;
+  const displayName = resolveAuthorName(profile, { fallback: username });
   const title = t('title', { displayName });
   // The bio is a free-text field allowing 500 characters (`BIO_MAX_LENGTH`)
   // and it was going into the description tag verbatim, newlines and all.

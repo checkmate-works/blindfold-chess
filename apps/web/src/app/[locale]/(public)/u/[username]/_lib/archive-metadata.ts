@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { resolveAuthorName } from '@/lib/users/display-name';
+
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -48,7 +50,7 @@ export async function buildProfileArchiveMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: 'publicProfile' });
-  const title = `${t(labelKey)} - ${profile.displayName || username}`;
+  const title = `${t(labelKey)} - ${resolveAuthorName(profile, { fallback: username })}`;
 
   return {
     ...generateCanonicalMetadata({ locale, path: `/u/${username}/${segment}`, title }),
