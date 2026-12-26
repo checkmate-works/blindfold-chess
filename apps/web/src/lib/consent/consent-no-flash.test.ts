@@ -1,11 +1,16 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  CONSENT_ASK_CLASS,
   CONSENT_BANNER_CLASS,
   CONSENT_BANNER_HIDE_CSS,
   CONSENT_BOOTSTRAP_SCRIPT,
+  CONSENT_NOTICE_CLASS,
+  CONSENT_REOPENED_ATTRIBUTE,
 } from './consent-bootstrap-script';
 import { CONSENT_ATTRIBUTE, CONSENT_COOKIE_NAME, consentCookieValue } from './consent-cookie';
+import { CONSENT_REGIME_ATTRIBUTE } from './consent-regime';
+import { stubTimeZone } from './testing/time-zone';
 
 /**
  * The no-flash contract, end to end: cookie -> bootstrap script -> attribute
@@ -27,14 +32,24 @@ function bootstrap(): void {
 
 function renderBanner(): HTMLElement {
   document.head.innerHTML = `<style>${CONSENT_BANNER_HIDE_CSS}</style>`;
-  document.body.innerHTML = `<div class="${CONSENT_BANNER_CLASS}">banner</div>`;
+  document.body.innerHTML =
+    `<div class="${CONSENT_BANNER_CLASS}">` +
+    `<div class="${CONSENT_ASK_CLASS}">ask</div><div class="${CONSENT_NOTICE_CLASS}">notice</div>` +
+    `</div>`;
   return document.body.firstElementChild as HTMLElement;
 }
 
+const isDisplayed = (element: Element) => getComputedStyle(element).display !== 'none';
+
 beforeEach(() => {
-  document.documentElement.removeAttribute(CONSENT_ATTRIBUTE);
+  for (const name of [CONSENT_ATTRIBUTE, CONSENT_REGIME_ATTRIBUTE, CONSENT_REOPENED_ATTRIBUTE]) {
+    document.documentElement.removeAttribute(name);
+  }
   document.cookie = `${CONSENT_COOKIE_NAME}=; path=/; max-age=0`;
+  stubTimeZone('Europe/Paris');
 });
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('consent no-flash bootstrap', () => {
   it('shows the banner when no decision has been stored', () => {
@@ -68,5 +83,40 @@ describe('consent no-flash bootstrap', () => {
 
     expect(document.documentElement.hasAttribute(CONSENT_ATTRIBUTE)).toBe(false);
     expect(getComputedStyle(banner).display).not.toBe('none');
+  });
+
+  it('brings the banner back for a visitor who answered, while it is reopened', () => {
+    document.cookie = `${CONSENT_COOKIE_NAME}=${consentCookieValue('denied')}; path=/`;
+    const banner = renderBanner();
+    bootstrap();
+
+    document.documentElement.setAttribute(CONSENT_REOPENED_ATTRIBUTE, '');
+
+    expect(isDisplayed(banner)).toBe(true);
+  });
+
+  it.each([
+    ['Europe/Paris', 'the question', CONSENT_ASK_CLASS, CONSENT_NOTICE_CLASS],
+    ['Asia/Tokyo', 'the notice', CONSENT_NOTICE_CLASS, CONSENT_ASK_CLASS],
+  ])('shows %s visitors only %s', (zone, _wording, shown, hidden) => {
+    stubTimeZone(zone);
+    const banner = renderBanner();
+
+    bootstrap();
+
+    expect(isDisplayed(banner)).toBe(true);
+    expect(isDisplayed(banner.querySelector(`.${shown}`)!)).toBe(true);
+    expect(isDisplayed(banner.querySelector(`.${hidden}`)!)).toBe(false);
+  });
+
+  it('still applies a stored answer when the time zone cannot be read', () => {
+    stubTimeZone(null);
+    document.cookie = `${CONSENT_COOKIE_NAME}=${consentCookieValue('granted')}; path=/`;
+    const banner = renderBanner();
+
+    bootstrap();
+
+    expect(document.documentElement.getAttribute(CONSENT_ATTRIBUTE)).toBe('granted');
+    expect(isDisplayed(banner)).toBe(false);
   });
 });

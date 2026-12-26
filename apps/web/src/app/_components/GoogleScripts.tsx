@@ -2,7 +2,7 @@
 
 import { GoogleAnalytics } from '@next/third-parties/google';
 
-import { useConsentDecision } from '@/lib/consent/useConsentDecision';
+import { useAnalyticsAllowed } from '@/lib/consent/useConsentDecision';
 import { useStorageAvailabilityContext } from '@/lib/storage/StorageAvailabilityProvider';
 
 type GoogleScriptsProps = {
@@ -11,14 +11,19 @@ type GoogleScriptsProps = {
 };
 
 /**
- * Injects Google Analytics, and only once two gates are open: the visitor has
- * granted consent, and a client-side probe has confirmed that `localStorage`,
- * `indexedDB` and `document.cookie` are all writable.
+ * Injects Google Analytics, and only once two gates are open: consent allows
+ * it, and a client-side probe has confirmed that `localStorage`, `indexedDB`
+ * and `document.cookie` are all writable.
+ *
+ * What consent allows depends on where the visitor is
+ * (`@/lib/consent/consent-regime`): where the law asks for a yes first,
+ * nothing loads until the visitor agrees; elsewhere it loads unless they
+ * turned it off from the notice.
  *
  * Why the consent gate is "do not load it" rather than Consent Mode: with GA4
  * as the only tag on the site, withholding the script is both simpler and
  * stricter than loading gtag in a default-denied state. Nothing is requested
- * from Google at all before the visitor agrees — there is no cookieless ping
+ * from Google at all while the gate is closed — there is no cookieless ping
  * to explain, and no consent signal to keep in sync with a second system. The
  * decision itself lives on `<html data-consent>`; see `@/lib/consent`.
  *
@@ -41,28 +46,27 @@ type GoogleScriptsProps = {
  * ─── Design tradeoff: analytics accuracy ───────────────────────────────
  * `GoogleAnalytics` (`@next/third-parties/google`) defaults to
  * `afterInteractive`, and that default is kept — but the gates above mean the
- * script is injected no earlier than the post-mount probe, and on a first
- * visit no earlier than the click that grants consent. First-visit
- * `page_view` events are therefore measurably less complete than they would
- * be with an ungated `afterInteractive` mount: a visitor who reads one page
- * and leaves without answering the banner is never counted at all.
+ * script is injected no earlier than the post-mount probe, and for a visitor
+ * who must be asked, no earlier than the click that agrees. Their first-visit
+ * `page_view` events are therefore less complete than they would be with an
+ * ungated mount: someone who reads one page and leaves without answering the
+ * banner is never counted at all.
  *
- * That is the accepted cost of not running analytics before permission, and
- * it is not recoverable by moving the script earlier — earlier is precisely
- * what consent forbids. What it does mean is that GA4 session counts
- * undercount real traffic by however many visitors never answer, so the
- * numbers are a floor rather than a measurement.
+ * That is the accepted cost of not running analytics before permission where
+ * permission is required, and it is not recoverable by moving the script
+ * earlier. GA4 session counts from those regions are a floor rather than a
+ * measurement; the admin dashboard's consent figures say how far below.
  */
 export function GoogleScripts({ gaMeasurementId }: GoogleScriptsProps) {
   const availability = useStorageAvailabilityContext();
-  const consent = useConsentDecision();
+  const analyticsAllowed = useAnalyticsAllowed();
 
-  // Render nothing during SSR / first render (both hooks report `null`) and
-  // whenever either gate is closed. This keeps the server-rendered HTML
-  // stable across all environments and guarantees zero outbound Google
-  // requests until the visitor has said yes.
+  // Render nothing during SSR / first render (the hooks report `null` and
+  // `false`) and whenever either gate is closed. This keeps the
+  // server-rendered HTML stable across all environments and guarantees zero
+  // outbound Google requests while consent does not allow them.
   if (!availability?.all) return null;
-  if (consent !== 'granted') return null;
+  if (!analyticsAllowed) return null;
 
   return <>{gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}</>;
 }

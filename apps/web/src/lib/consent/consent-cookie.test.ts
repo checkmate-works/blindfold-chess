@@ -5,7 +5,6 @@ import {
   CONSENT_COOKIE_NAME,
   CONSENT_SCHEMA_VERSION,
   consentCookieAssignment,
-  consentCookieErasure,
   consentCookieValue,
   parseConsentCookieValue,
   readConsentDecision,
@@ -75,14 +74,5 @@ describe('consentCookieAssignment', () => {
   it('round-trips through the reader', () => {
     const [pair] = consentCookieAssignment('denied').split('; ');
     expect(readConsentDecision(pair)).toBe('denied');
-  });
-});
-
-describe('consentCookieErasure', () => {
-  it('expires the cookie on the same path it was written with', () => {
-    const erasure = consentCookieErasure();
-    expect(erasure).toContain(`${CONSENT_COOKIE_NAME}=;`);
-    expect(erasure).toContain('path=/');
-    expect(erasure).toContain('max-age=0');
   });
 });

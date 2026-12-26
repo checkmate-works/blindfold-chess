@@ -5,6 +5,8 @@ import { ConsentAttributeSync } from './ConsentAttributeSync';
 import { syncConsentAttribute } from './consent-client';
 import { CONSENT_ATTRIBUTE, CONSENT_COOKIE_NAME, consentCookieValue } from './consent-cookie';
 import { CONSENT_CHANGED_EVENT } from './consent-events';
+import { CONSENT_REGIME_ATTRIBUTE } from './consent-regime';
+import { stubTimeZone } from './testing/time-zone';
 
 /**
  * React 19 strips every attribute off `<html>` when it mounts that singleton
@@ -29,12 +31,15 @@ let changed: ReturnType<typeof vi.fn<() => void>>;
 beforeEach(() => {
   changed = vi.fn<() => void>();
   window.addEventListener(CONSENT_CHANGED_EVENT, changed);
+  stubTimeZone('Europe/Paris');
 });
 
 afterEach(() => {
   window.removeEventListener(CONSENT_CHANGED_EVENT, changed);
   setCookie(null);
   html().removeAttribute(CONSENT_ATTRIBUTE);
+  html().removeAttribute(CONSENT_REGIME_ATTRIBUTE);
+  vi.restoreAllMocks();
 });
 
 describe('syncConsentAttribute', () => {
@@ -74,6 +79,20 @@ describe('syncConsentAttribute', () => {
     syncConsentAttribute();
 
     expect(html().hasAttribute(CONSENT_ATTRIBUTE)).toBe(false);
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores the regime of a notice-only visitor after <html> lost it', () => {
+    // Without this a locale switch would turn a measured visitor into one
+    // who is asked first, and unmount Google Analytics under them.
+    stubTimeZone('Asia/Tokyo');
+
+    syncConsentAttribute();
+
+    expect(html().getAttribute(CONSENT_REGIME_ATTRIBUTE)).toBe('opt_out');
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    syncConsentAttribute();
     expect(changed).toHaveBeenCalledTimes(1);
   });
 });

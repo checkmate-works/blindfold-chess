@@ -688,7 +688,13 @@ ALTER TABLE "text_check_usage" FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.text_check_usage FROM authenticated, anon;
 
 -- consent_answer_counts (server-side only; deny-by-default). Daily totals of
--- the cookie banner's two buttons, written by POST /api/consent.
+-- the cookie banner's button presses, written by POST /api/consent.
 ALTER TABLE "consent_answer_counts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "consent_answer_counts" FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.consent_answer_counts FROM authenticated, anon;
+
+-- consent_banner_views (server-side only; deny-by-default). Daily totals of
+-- how often the cookie banner was shown, written by POST /api/consent.
+ALTER TABLE "consent_banner_views" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "consent_banner_views" FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.consent_banner_views FROM authenticated, anon;

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
@@ -12,12 +14,16 @@ type Props = {
 /**
  * The GDPR / ePrivacy consent banner, mounted in every root layout.
  *
- * Google Analytics is the only thing consent gates here, and it does not load
- * until the visitor says yes — see `GoogleScripts`. That is the whole
- * arrangement: no consent signal forwarded to a vendor, no server-side record
- * of who decided what (only a daily count of each answer), no per-region
- * variation. The banner shows for everyone, because showing it only in the EEA
- * would mean a geo lookup on a request whose page is otherwise static.
+ * Google Analytics is the only thing consent gates here. That is the whole
+ * arrangement: no consent signal forwarded to a vendor, and no server-side
+ * record of who decided what (only daily counts of the banner's events).
+ *
+ * It says one of two things, by where the visitor is
+ * (`@/lib/consent/consent-regime`): a question, where analytics must wait
+ * for a yes, or a notice with a way to turn analytics off, elsewhere. The
+ * server does not know which applies (finding out would mean a geo lookup on
+ * a request whose page is otherwise static), so it renders both and the
+ * inline CSS in `<head>` hides the one that does not.
  *
  * ## Why this banner is ours
  *
@@ -42,8 +48,8 @@ type Props = {
  * is a requirement for serving programmatic ads, not for running analytics;
  * with AdSense gone and GA4 the only tag left, "do not load the script until
  * the visitor agrees" is the entire obligation, and there is no requirement
- * to keep a server-side record of the decision. What remains is a cookie, an
- * attribute, and two buttons.
+ * to keep a server-side record of the decision. What remains is a cookie,
+ * two attributes, and two buttons.
  *
  * A Server Component, so the copy is translated per locale without adding a
  * namespace to the client dictionary every page ships; `ConsentBannerClient`
@@ -51,20 +57,25 @@ type Props = {
  */
 export async function ConsentBanner({ locale }: Props) {
   const t = await getTranslations({ locale, namespace: 'consent' });
+  const privacyLink = (chunks: ReactNode) => (
+    <Link href={`/${locale}/privacy`} prefetch={false} className={TEXT_LINK_MUTED_CLASSES}>
+      {chunks}
+    </Link>
+  );
 
   return (
     <ConsentBannerClient
       regionLabel={t('regionLabel')}
-      acceptLabel={t('accept')}
-      denyLabel={t('deny')}
-    >
-      {t.rich('message', {
-        privacyLink: (chunks) => (
-          <Link href={`/${locale}/privacy`} prefetch={false} className={TEXT_LINK_MUTED_CLASSES}>
-            {chunks}
-          </Link>
-        ),
-      })}
-    </ConsentBannerClient>
+      ask={{
+        message: t.rich('message', { privacyLink }),
+        acceptLabel: t('accept'),
+        denyLabel: t('deny'),
+      }}
+      notice={{
+        message: t.rich('noticeMessage', { privacyLink }),
+        acceptLabel: t('noticeAccept'),
+        denyLabel: t('noticeDeny'),
+      }}
+    />
   );
 }
