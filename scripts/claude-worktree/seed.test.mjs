@@ -119,6 +119,30 @@ test("never overwrites a file the worktree already has, and is silent on a secon
   assert.equal(result.stdout, "");
 });
 
+test("a path without a leading slash is anchored to the root, as Orca needs it written", (t) => {
+  const { repo, git } = makeRepo(t, { include: "apps/web/.env.local\n" });
+  write(repo, "apps/web/nested/apps/web/.env.local", "NESTED=1\n");
+  git("worktree", "add", "-q", ".claude/worktrees/a", "-b", "a", "main");
+  const wt = join(repo, ".claude/worktrees/a");
+
+  runHook(repo, ADD);
+  assert.equal(
+    readFileSync(join(wt, "apps/web/.env.local"), "utf8"),
+    "SECRET=1\n",
+  );
+  assert.ok(!existsSync(join(wt, "apps/web/nested")));
+});
+
+test("a path that names a directory copies the files in it", (t) => {
+  const { repo, git } = makeRepo(t, { include: "apps/web/engines\n" });
+  git("worktree", "add", "-q", ".claude/worktrees/a", "-b", "a", "main");
+
+  runHook(repo, ADD);
+  assert.ok(
+    existsSync(join(repo, ".claude/worktrees/a/apps/web/engines/maia/model")),
+  );
+});
+
 test("glob patterns work, and nothing is copied into a symlinked directory", (t) => {
   const { repo, git } = makeRepo(t, {
     include: "gen.*\n/apps/web/engines/maia/model\n",

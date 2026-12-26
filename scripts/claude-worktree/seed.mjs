@@ -62,10 +62,12 @@ function listWorktrees(cwd) {
 /**
  * Files of the main checkout that match .worktreeinclude and are gitignored.
  *
- * A pattern that is a plain anchored path ("/apps/web/.env.local") is looked
- * up directly. Anything else (globs, unanchored names, directories) needs git
- * to walk every untracked file, node_modules included, which takes seconds;
- * that walk happens only when such a pattern is present.
+ * A pattern that is a plain anchored path is looked up directly. As in
+ * .gitignore, a slash anywhere but the end anchors it, so
+ * "apps/web/.env.local" and "/apps/web/.env.local" are the same path.
+ * Anything else (globs, unanchored names, directories) needs git to walk
+ * every untracked file, node_modules included, which takes seconds; that walk
+ * happens only when such a pattern is present.
  */
 function includedFiles(main) {
   const includeFile = join(main, ".worktreeinclude");
@@ -76,16 +78,17 @@ function includedFiles(main) {
     .filter((line) => line && !line.startsWith("#"));
   if (patterns.length === 0) return [];
 
+  const statInMain = (p) => lstatSync(join(main, p), { throwIfNoEntry: false });
   const isPlainPath = (p) =>
-    p.startsWith("/") && !p.endsWith("/") && !/[*?[\]!\\]/.test(p);
+    p.includes("/") &&
+    !p.endsWith("/") &&
+    !/[*?[\]!\\]/.test(p) &&
+    !statInMain(p)?.isDirectory();
   let candidates;
   if (patterns.every(isPlainPath)) {
     candidates = patterns
-      .map((p) => p.slice(1))
-      .filter((rel) => {
-        const stat = lstatSync(join(main, rel), { throwIfNoEntry: false });
-        return stat?.isFile();
-      });
+      .filter((p) => statInMain(p)?.isFile())
+      .map((p) => p.replace(/^\//, ""));
   } else {
     candidates = splitZ(
       git(main, [
