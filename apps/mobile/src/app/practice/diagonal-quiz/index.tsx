@@ -35,7 +35,7 @@ export default function DiagonalQuizSetup() {
         <HowToPlayDemo />
       </HowToPlaySection>
       <PracticeArticlesSection menuType="diagonal_quiz" placement="setup" />
-      <ChallengeRulesNote />
+      <ChallengeRulesNote module="diagonal_quiz" />
     </PracticeSetupScreen>
   );
 }

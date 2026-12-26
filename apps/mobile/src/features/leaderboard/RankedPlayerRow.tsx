@@ -28,6 +28,8 @@ type Props = {
    * that row without a player.
    */
   selfAvatarUrl?: string | null;
+  /** Called just before the row opens the member's profile. */
+  onOpenMember?: () => void;
 };
 
 /**
@@ -95,6 +97,7 @@ export function RankedPlayerRow({
   details,
   value,
   selfAvatarUrl,
+  onOpenMember,
 }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -115,6 +118,7 @@ export function RankedPlayerRow({
       <MemberLink
         username={entry.self ? null : (player?.username ?? null)}
         name={name}
+        onOpen={onOpenMember}
         style={styles.info}
         accessibilityLabel={[rank, name, value, details].join(", ")}
         testID={player ? `leaderboard-open-${player.userId}` : undefined}

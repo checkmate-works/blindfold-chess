@@ -404,7 +404,8 @@ through reports.
 ## What the mobile app shows of other members
 
 The app shows other members in ten places only: the leaderboards (each
-challenge board, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
+challenge board, its top three in the sheet of that challenge's setup screen
+under the board's own rules, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
 position-memory problem with the comments under it, the comments under an
 announcement, the posts under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's

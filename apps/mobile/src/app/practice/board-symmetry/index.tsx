@@ -33,7 +33,7 @@ export default function BoardSymmetrySetup() {
         <HowToPlayDemo />
       </HowToPlaySection>
       <PracticeArticlesSection menuType="board_symmetry" placement="setup" />
-      <ChallengeRulesNote />
+      <ChallengeRulesNote module="board_symmetry" />
     </PracticeSetupScreen>
   );
 }

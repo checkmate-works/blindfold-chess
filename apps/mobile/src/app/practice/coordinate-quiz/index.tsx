@@ -55,7 +55,10 @@ export default function CoordinateQuizSetup() {
         }
       />
       <PracticeArticlesSection menuType="coordinate_quiz" placement="setup" />
-      <ChallengeRulesNote />
+      <ChallengeRulesNote
+        module="coordinate_quiz"
+        boardKey={settings.orientation}
+      />
     </PracticeSetupScreen>
   );
 }

@@ -1637,7 +1637,8 @@
     "contact": "Fale conosco",
     "listNote": "Toque em um ranking para ver a posição de cada jogador.",
     "filterLabel": "Filtrar por prática",
-    "tryChallenge": "Experimentar Este Desafio"
+    "tryChallenge": "Experimentar Este Desafio",
+    "viewAll": "Ver ranking completo"
   },
   "expLeaderboard": {
     "title": "Ranking de Exp",
@@ -1714,7 +1715,6 @@
     "willRecord": "Sua pontuação será registrada no ranking.",
     "willRecordHidden": "Sua pontuação será registrada, mas você não aparecerá no ranking.",
     "leaderboardVisibility": {
-      "title": "Visibilidade no ranking",
       "show": "Mostrar-me nos rankings",
       "help": "Desativado, seu nome e sua posição deixam de aparecer em todos os rankings (desafios e Exp). Suas pontuações continuam sendo registradas e aparecem em Meus recordes. É a mesma configuração de Privacidade no site.",
       "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente."

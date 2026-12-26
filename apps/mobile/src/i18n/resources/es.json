@@ -1637,7 +1637,8 @@
     "contact": "Contacto",
     "listNote": "Toca una clasificación para ver la posición de cada jugador.",
     "filterLabel": "Filtrar por práctica",
-    "tryChallenge": "Probar Este Desafío"
+    "tryChallenge": "Probar Este Desafío",
+    "viewAll": "Ver clasificación completa"
   },
   "expLeaderboard": {
     "title": "Clasificación de Exp",
@@ -1714,7 +1715,6 @@
     "willRecord": "Tu puntuación se registrará en la clasificación.",
     "willRecordHidden": "Tu puntuación se registrará, pero no aparecerás en la clasificación.",
     "leaderboardVisibility": {
-      "title": "Visibilidad en la clasificación",
       "show": "Mostrarme en las clasificaciones",
       "help": "Si lo desactivas, tu nombre y tu posición dejarán de aparecer en todas las clasificaciones (desafíos y Exp). Tus puntuaciones se seguirán registrando y podrás verlas en Mis récords. Es el mismo ajuste que Privacidad en el sitio web.",
       "failed": "No se pudo cambiar el ajuste. Revisa tu conexión e inténtalo de nuevo."

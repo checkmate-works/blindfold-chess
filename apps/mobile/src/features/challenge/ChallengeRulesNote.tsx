@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { useAuth } from "../../auth/use-auth";
 import { ListIcon, ListRow, ListSection } from "../../components";
 import { useTheme } from "../../theme";
 import { ChallengeSignInRow } from "./ChallengeSignInRow";
-import { LeaderboardVisibilitySheet } from "./LeaderboardVisibilitySheet";
+import { ChallengeLeaderboardSheet } from "./ChallengeLeaderboardSheet";
 
 /**
  * Whether a challenge on this setup screen will be recorded (part of the
@@ -18,11 +19,24 @@ import { LeaderboardVisibilitySheet } from "./LeaderboardVisibilitySheet";
  * in, it states that the score will be recorded — and, when the player has
  * opted out of the leaderboards, that they will not appear there. With a
  * username (without one the player is on no leaderboard to hide from) and
- * not banned, a tap opens `LeaderboardVisibilitySheet` to change that.
+ * not banned, a tap opens `ChallengeLeaderboardSheet`: the top of the board
+ * this challenge is recorded on, and the setting to change that.
  * A build without accounts (and the moment before the session is known)
  * shows nothing: there is no sign-in to offer.
  */
-export function ChallengeRulesNote() {
+export function ChallengeRulesNote({
+  module,
+  boardKey = "default",
+}: {
+  /** The challenge's registry menu (`legal_moves`, …). */
+  readonly module: ChallengeMenuType;
+  /**
+   * The board a run with the settings on screen lands on: the challenge
+   * definition's `leaderboardKey`, i.e. the orientation or piece. Left out
+   * by a practice with a single board.
+   */
+  readonly boardKey?: string;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
@@ -53,7 +67,9 @@ export function ChallengeRulesNote() {
         />
       </ListSection>
       {canChange ? (
-        <LeaderboardVisibilitySheet
+        <ChallengeLeaderboardSheet
+          module={module}
+          boardKey={boardKey}
           visible={sheetOpen}
           hidden={hidden}
           onClose={() => setSheetOpen(false)}

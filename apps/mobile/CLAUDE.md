@@ -16,7 +16,9 @@ end).
   `(home)/_components/FeedCard.tsx`; `VsAiCard.tsx` and the web's file of the
   same name).
 - **Other members appear in ten places:** the leaderboards (each
-  challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
+  challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
+  the sheet of a challenge's setup,
+  `features/leaderboard/LeaderboardPreviewSection.tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`) and the comments at
