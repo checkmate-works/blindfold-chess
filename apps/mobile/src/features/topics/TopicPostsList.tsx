@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { useAuth } from "../../auth/use-auth";
-import { Button, Card, ListRow, ListSection } from "../../components";
+import { ListRow, ListSection } from "../../components";
 import { CommentSkeleton } from "../../components/CommentSkeleton";
 import { postScreenNotice } from "../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
-import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
+import { spacing } from "../../theme";
+import { AccountOfferCard } from "../account/AccountOfferCard";
 import { useLikePress } from "../likes/use-like-press";
 import {
   ModerationSnackbar,
@@ -246,49 +246,13 @@ export function TopicPostOverlays({
  */
 export function TopicPostsSignUpOffer() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const { colors } = useTheme();
-  const needsUsername = useAuth().status === "signedIn";
-
   return (
-    <Card style={styles.offer}>
-      <Text
-        style={[styles.offerMessage, { color: colors.foreground }]}
-        testID="topic-posts-offer"
-      >
-        {needsUsername
-          ? t("topics.usernameMessage")
-          : t("topics.signUpMessage")}
-      </Text>
-      <View style={styles.offerActions}>
-        {needsUsername ? (
-          <Button
-            title={t("recordCta.usernameButton")}
-            size="lg"
-            fullWidth
-            onPress={() => router.push("/setup-username")}
-            testID="topic-posts-username-cta"
-          />
-        ) : (
-          <>
-            <Button
-              title={t("recordCta.signUpButton")}
-              size="lg"
-              fullWidth
-              onPress={() => router.push("/sign-up")}
-              testID="topic-posts-sign-up-cta"
-            />
-            <Button
-              title={t("recordCta.signIn")}
-              variant="ghost"
-              size="sm"
-              onPress={() => router.push("/sign-in")}
-              testID="topic-posts-sign-in-cta"
-            />
-          </>
-        )}
-      </View>
-    </Card>
+    <AccountOfferCard
+      signUpMessage={t("topics.signUpMessage")}
+      usernameMessage={t("topics.usernameMessage")}
+      testIDPrefix="topic-posts"
+      messageTestID="topic-posts-offer"
+    />
   );
 }
 
@@ -297,17 +261,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     gap: spacing.xs,
-  },
-  offer: {
-    gap: spacing.md,
-  },
-  offerMessage: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    fontWeight: fontWeight.semibold,
-  },
-  offerActions: {
-    gap: spacing.xs,
-    alignItems: "center",
   },
 });
