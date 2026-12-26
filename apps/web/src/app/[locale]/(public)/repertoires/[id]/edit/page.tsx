@@ -14,13 +14,10 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 
 import { HiBars3 } from 'react-icons/hi2';
 
-import { getOptionalUser } from '@/lib/auth';
 import { getLinkedOpeningIds, getOpeningOptions } from '@/lib/repertoires/opening-queries';
-import { getRepertoireForViewer } from '@/lib/repertoires/queries';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -28,6 +25,7 @@ import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { EditRepertoireForm } from '../_components/EditRepertoireForm';
+import { loadOwnedRepertoire } from '../_lib/load-owned-repertoire';
 
 type Props = {
   params: Promise<{ locale: Locale; id: string }>;
@@ -46,14 +44,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EditRepertoirePage({ params }: Props) {
   const { locale, id } = await params;
-  const [t, currentUser] = await Promise.all([
+  const [t, data] = await Promise.all([
     getTranslations({ locale, namespace: 'Repertoires' }),
-    getOptionalUser(),
+    loadOwnedRepertoire(id),
   ]);
-
-  const data = await getRepertoireForViewer(id, currentUser?.id ?? null);
-  // Editing is owner-only — don't even reveal the page to others.
-  if (!data || !data.isOwner) notFound();
   const { repertoire } = data;
 
   // Opening links only exist for an opening-phase repertoire; skip both queries
