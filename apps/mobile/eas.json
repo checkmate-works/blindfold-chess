@@ -6,7 +6,7 @@
   "build": {
     "production": {
       "environment": "production",
-      "node": "24.22.1",
+      "node": "24.24.0",
       "autoIncrement": true,
       "ios": {
         "resourceClass": "m-medium"
