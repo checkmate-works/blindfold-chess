@@ -109,6 +109,8 @@ export type TopicCommentRow = {
   banned: boolean;
   /** The text check passed the current content. */
   textPassed: boolean;
+  /** The author marked it as giving the solution away (a puzzle's comments only). */
+  isSpoiler: boolean;
 };
 
 /** A comment the viewer may be shown, with the top-level comment of its thread. */
@@ -192,6 +194,7 @@ export function toMobileTopicComment(
     liked: like?.likedByMe ?? false,
     checked: row.textPassed,
     ...(attached ? { attachments: attached } : {}),
+    ...(row.isSpoiler ? { spoiler: true } : {}),
   };
 }
 
@@ -255,6 +258,7 @@ export async function readShownTopicComments(
         checkedAvatarUrl: checkedAvatarUrlOrNull(),
         bannedAt: profiles.bannedAt,
         textPassed: topicPostContentPassedSql(),
+        isSpoiler: topicPosts.isSpoiler,
       })
       .from(topicPosts)
       // A private or deleted profile joins as no profile at all, so its
@@ -296,6 +300,7 @@ export async function readShownTopicComments(
       banned: row.bannedAt !== null,
       // SQL NULL (no verdict yet) is not a pass.
       textPassed: row.textPassed === true,
+      isSpoiler: row.isSpoiler,
     })),
     viewerId,
     blockedIds,

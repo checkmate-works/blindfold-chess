@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { Stack } from "expo-router";
+import { useTranslation } from "react-i18next";
 import type { MobileMemoryPosition } from "@blindfold-chess/features/mobile-api";
 
 import { BottomBar, Screen, SectionTitle } from "../../components";
@@ -17,6 +18,12 @@ import { OwnProblemWebSection } from "../own-problems/OwnProblemWebSection";
 import type { OwnProblemKind } from "../own-problems/own-problems-api";
 import { useProblemByline } from "../problem-author/use-problem-byline";
 import { useDetailBoard } from "../puzzle/components/DetailBoard";
+import {
+  TopicCommentOverlays,
+  useTopicCommentsController,
+} from "../topic-comments/TopicCommentOverlays";
+import { TopicComments } from "../topic-comments/TopicComments";
+import { problemCommentTopic } from "./problem-comment-topic";
 
 /** What the page reads of a problem: a position-memory problem's fields. */
 type Problem = MobileMemoryPosition;
@@ -46,7 +53,13 @@ type Props = {
  * the top under its cover, the line with the author and the heart, the
  * author's description (running text under its heading, on no panel: a
  * `ListSection` panel holds rows, not prose), the way to the viewer's own
- * problem on the web, and the actions in the footer.
+ * problem on the web, the comments, and the actions in the footer.
+ *
+ * The comments are other members' text, shown to signed-in members only and
+ * once checked, each with its own Report and Block (`TopicComments`). They
+ * come last, as on the web, so that the settings and the start are not below
+ * a thread. The snackbar a block answers with lies over the scrolling part,
+ * above the footer.
  */
 export function ProblemDetailScreen({
   kind,
@@ -60,7 +73,15 @@ export function ProblemDetailScreen({
   children,
   footer,
 }: Props) {
+  const { i18n } = useTranslation();
   const { colors } = useTheme();
+  const comments = useTopicCommentsController();
+  const id = loaded?.id;
+  const commentTopic = useMemo(
+    () =>
+      id === undefined ? null : problemCommentTopic(kind, id, i18n.language),
+    [kind, id, i18n.language],
+  );
   const byline = useProblemByline(
     loaded ? { kind, id: loaded.id } : null,
     loaded?.likeCount,
@@ -90,26 +111,32 @@ export function ProblemDetailScreen({
         </View>
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.content}>
-            {detailBoard.board}
-            {byline.row}
-            {loaded.description ? (
-              <View>
-                <SectionTitle style={styles.descriptionTitle}>
-                  {descriptionTitle}
-                </SectionTitle>
-                <Text
-                  style={[styles.description, { color: colors.foreground }]}
-                >
-                  {loaded.description}
-                </Text>
-              </View>
-            ) : null}
-            {children}
-            {byline.isOwn ? (
-              <OwnProblemWebSection kind={kind} id={loaded.id} />
-            ) : null}
-          </ScrollView>
+          <View style={styles.scrolling}>
+            <ScrollView contentContainerStyle={styles.content}>
+              {detailBoard.board}
+              {byline.row}
+              {loaded.description ? (
+                <View>
+                  <SectionTitle style={styles.descriptionTitle}>
+                    {descriptionTitle}
+                  </SectionTitle>
+                  <Text
+                    style={[styles.description, { color: colors.foreground }]}
+                  >
+                    {loaded.description}
+                  </Text>
+                </View>
+              ) : null}
+              {children}
+              {byline.isOwn ? (
+                <OwnProblemWebSection kind={kind} id={loaded.id} />
+              ) : null}
+              {commentTopic ? (
+                <TopicComments topic={commentTopic} {...comments.list} />
+              ) : null}
+            </ScrollView>
+            <TopicCommentOverlays topic={commentTopic} controller={comments} />
+          </View>
           <BottomBar>{footer}</BottomBar>
         </>
       )}
@@ -123,6 +150,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+  },
+  scrolling: {
+    flex: 1,
   },
   content: {
     padding: spacing.md,

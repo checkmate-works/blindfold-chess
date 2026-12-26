@@ -29,9 +29,6 @@ export function TimelineHeart(props: Heart) {
  * The line that ends a timeline item: the heart and, where the content takes
  * them, the comments, which open its page. Each is a full touch target by its
  * own size, so no hitSlop reaches into a neighbour.
- *
- * Without `onPress` the comments are a figure and no button: a problem's are
- * written and read on the web only, and a button would promise them here.
  */
 export function TimelineActions({
   heart,
@@ -41,7 +38,7 @@ export function TimelineActions({
   readonly comments?: {
     readonly count: number;
     readonly accessibilityLabel: string;
-    readonly onPress?: () => void;
+    readonly onPress: () => void;
     readonly testID: string;
   };
 }) {
@@ -52,8 +49,7 @@ export function TimelineActions({
       {comments ? (
         <Pressable
           onPress={comments.onPress}
-          disabled={!comments.onPress}
-          accessibilityRole={comments.onPress ? "button" : "text"}
+          accessibilityRole="button"
           accessibilityLabel={comments.accessibilityLabel}
           testID={comments.testID}
           style={({ pressed }) => [

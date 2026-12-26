@@ -48,10 +48,7 @@ export type MobileFeedSharedGame = MobileSharedGameSummary & {
 
 export type MobileFeedChunk = MobileChunkSummary & { commentCount?: number };
 
-/**
- * A problem, with its like and how many comments the web shows under it. The
- * app has no screen for a problem's comments, so the count is all it is sent.
- */
+/** A problem, with its like and how many comments its page has. */
 export type MobileFeedProblem = MobileTitledPositionSummary &
   Partial<MobileLikeState> & { commentCount?: number };
 

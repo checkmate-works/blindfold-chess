@@ -547,23 +547,22 @@ describe("the timeline's rows", () => {
     });
   });
 
-  it("opens a chunk from its comments, and only counts a problem's", async () => {
-    const counted = (id: string, commentCount: number): FeedItem => ({
-      ...PUZZLE,
-      id,
-      problem: { ...PUZZLE.problem, like, commentCount },
-    });
+  it("opens a chunk and a problem from their comments", async () => {
+    const problem = { ...PUZZLE.problem, like, commentCount: 2 };
     await renderHome([
       { ...CHUNK, commentCount: 0 },
-      counted("some", 2),
-      counted("none", 0),
+      { ...PUZZLE, id: "counted", problem },
     ]);
-    expect(screen.queryByTestId("feed-none-comments")).toBeNull();
-    expect(screen.getByTestId("feed-some-comments").textContent).toContain("2");
-    press("feed-some-comments");
-    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByTestId("feed-counted-comments").textContent).toContain(
+      "2",
+    );
+    press("feed-counted-comments");
+    expect(push).toHaveBeenLastCalledWith({
+      pathname: "/practice/puzzle/[id]",
+      params: { id: "z1", title: "Mate in two" },
+    });
     press("feed-chunk-comments");
-    expect(push).toHaveBeenCalledExactlyOnceWith({
+    expect(push).toHaveBeenLastCalledWith({
       pathname: "/chunks/[slug]",
       params: { slug: "castled-king", title: "Castled king" },
     });

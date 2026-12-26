@@ -19,8 +19,9 @@ import { readOfferedProblem } from './offered-problem';
  * browse the whole user-submitted pool: everything it shows is curated, so
  * it carries no unmoderated user content (apps/mobile/CLAUDE.md). The one
  * addition is a member's own puzzles, which are read for them alone
- * (`own-problems.ts`, and `viewerId` below). Comments
- * are left out for the same reason. A puzzle's page carries its like count,
+ * (`own-problems.ts`, and `viewerId` below). The comments under a puzzle are
+ * not a field of it either: a registered member reads them from their own
+ * route, once their text is checked (`problem-comments.ts`). A puzzle's page carries its like count,
  * which is the same for everyone; the like's own route (`puzzles/[id]/like`)
  * answers the viewer's like, and only that and the total. The
  * author is not a field of the puzzle, which is public: a registered member

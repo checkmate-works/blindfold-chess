@@ -29,6 +29,7 @@ import {
 import type { ModeratedPlayer } from "../moderation";
 import { PostAttachmentView } from "../post-attachments/PostAttachmentView";
 import { visibleComments, type HiddenComments } from "./comment-thread";
+import { SpoilerCover } from "./SpoilerCover";
 import type { CommentComposeTarget } from "./TopicCommentComposerSheet";
 import {
   commentTopicKey,
@@ -106,6 +107,10 @@ type Props = {
  * comes back at once, before the text check other members' apps wait for,
  * and says "In review" until the check has passed it. Its "⋯" opens the
  * composer sheet with Edit and Delete instead of Report and Block.
+ *
+ * A comment its author marked as containing the solution (a puzzle's only)
+ * is drawn covered, text and attachments both, until it is tapped; the cover
+ * is back the next time the page opens.
  *
  * Replies are two levels deep, as on the web: a reply to a reply stays in
  * the same thread, under its top-level comment.
@@ -251,6 +256,7 @@ function CommentRow({
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const [revealed, setRevealed] = useState(false);
   const author = comment.author;
   const name = author ? memberName(author) : selfName;
   const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
@@ -322,16 +328,25 @@ function CommentRow({
           testID={`${testID}-actions`}
         />
       </View>
-      {/* Plain text on purpose: no Markdown, no link detection. */}
-      <Text style={[styles.body, { color: colors.foreground }]}>
-        {comment.body}
-      </Text>
-      {comment.attachments ? (
-        <PostAttachmentView
-          attachments={comment.attachments}
-          testID={`${testID}-attachment`}
+      {comment.spoiler && !revealed ? (
+        <SpoilerCover
+          onReveal={() => setRevealed(true)}
+          testID={`${testID}-spoiler`}
         />
-      ) : null}
+      ) : (
+        <>
+          {/* Plain text on purpose: no Markdown, no link detection. */}
+          <Text style={[styles.body, { color: colors.foreground }]}>
+            {comment.body}
+          </Text>
+          {comment.attachments ? (
+            <PostAttachmentView
+              attachments={comment.attachments}
+              testID={`${testID}-attachment`}
+            />
+          ) : null}
+        </>
+      )}
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>

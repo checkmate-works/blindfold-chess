@@ -63,9 +63,8 @@ import {
  * author arriving (a skeleton of its shape until then) moves nothing. The
  * author is read again whenever the page regains the focus, and that is how
  * a block made on the profile shows here: the server then answers with no
- * one, and after an Undo with the author again. The pages with this line have
- * no snackbar to say "Blocked": the profile stays open after a block and says
- * so itself, and no screen that closes on a block returns to them.
+ * one, and after an Undo with the author again. The profile stays open after
+ * a block and says "Blocked" itself.
  */
 export function useProblemByline(
   problem: AuthoredProblem | null,

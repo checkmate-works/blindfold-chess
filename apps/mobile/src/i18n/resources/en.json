@@ -122,7 +122,13 @@
       "other": "Has an attachment that can only be viewed on the web."
     },
     "deleteFailed": "Couldn't delete the comment.",
-    "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated."
+    "termsDescription": "Agree to the current Terms of Service to comment. Objectionable content and abusive behavior are not tolerated.",
+    "spoiler": {
+      "toggle": "Contains solution",
+      "title": "Contains solution",
+      "hint": "Tap to reveal",
+      "reveal": "Reveal comment that may contain the puzzle solution"
+    }
   },
   "notifications": {
     "title": "Notifications",

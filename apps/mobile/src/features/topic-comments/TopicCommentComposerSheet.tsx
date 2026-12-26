@@ -4,7 +4,13 @@ import { useTranslation } from "react-i18next";
 
 import { COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
 
-import { BottomSheet, Button, FormError, TextField } from "../../components";
+import {
+  BottomSheet,
+  Button,
+  FormError,
+  SwitchRow,
+  TextField,
+} from "../../components";
 import { OwnContentActions } from "../../components/OwnContentActions";
 import { confirmDelete } from "../../lib/confirm-delete";
 import { fontSize, spacing, useTheme } from "../../theme";
@@ -85,6 +91,10 @@ const BODY_MIN_HEIGHT = 96;
  * first, because nothing takes it back and the replies under it go with it;
  * the sheet stays up behind the question.
  *
+ * Under a puzzle the sheet also asks, with a switch, whether the comment
+ * contains the solution; others then see it covered (`SpoilerCover`). An
+ * edit starts from the comment's own mark.
+ *
  * A draft is kept while the screen is open, apart per target, so closing
  * the sheet by mistake loses nothing; it is cleared once its comment is
  * stored.
@@ -98,6 +108,9 @@ export function TopicCommentComposerSheet({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
+  const [spoilers, setSpoilers] = useState<Readonly<Record<string, boolean>>>(
+    {},
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // What the sheet shows stays drawn while it slides away after `target`
@@ -115,6 +128,9 @@ export function TopicCommentComposerSheet({
   const key = shown ? draftKey(shown) : "";
   const draft =
     drafts[key] ?? (shown?.kind === "edit" ? shown.comment.body : "");
+  const spoiler =
+    spoilers[key] ??
+    (shown?.kind === "edit" ? shown.comment.spoiler === true : false);
   const trimmed = draft.trim();
   const tooLong = trimmed.length > COMMENT_MAX_LENGTH;
   const writing = shown !== null && shown.kind !== "own";
@@ -147,11 +163,12 @@ export function TopicCommentComposerSheet({
     }
     const result =
       shown.kind === "edit"
-        ? await editTopicComment(topic, shown.comment.id, trimmed)
+        ? await editTopicComment(topic, shown.comment.id, trimmed, spoiler)
         : await postTopicComment(
             topic,
             trimmed,
             shown.kind === "reply" ? shown.replyTo : undefined,
+            spoiler,
           );
     setBusy(false);
     if ("error" in result) {
@@ -166,10 +183,8 @@ export function TopicCommentComposerSheet({
       if (!REFUSED_BEFORE_STORING.has(result.error)) onChanged();
       return;
     }
-    setDrafts((all) => {
-      const { [key]: _sent, ...rest } = all;
-      return rest;
-    });
+    setDrafts((all) => without(all, key));
+    setSpoilers((all) => without(all, key));
     onChanged();
     onClose();
   };
@@ -269,6 +284,16 @@ export function TopicCommentComposerSheet({
             }
             testID="comment-body"
           />
+          {topic.hasSpoilers ? (
+            <SwitchRow
+              label={t("topicComments.spoiler.toggle")}
+              value={spoiler}
+              onChange={(value) => {
+                if (!busy) setSpoilers((all) => ({ ...all, [key]: value }));
+              }}
+              testID="comment-spoiler"
+            />
+          ) : null}
           {terms.status === "required" ? (
             <TermsAgreementField
               description={t("topicComments.termsDescription")}
@@ -305,6 +330,15 @@ function draftKey(target: CommentComposeTarget): string {
     case "comment":
       return "";
   }
+}
+
+/** `all` with nothing kept under `key`: its comment was stored. */
+function without<T>(
+  all: Readonly<Record<string, T>>,
+  key: string,
+): Readonly<Record<string, T>> {
+  const { [key]: _stored, ...rest } = all;
+  return rest;
 }
 
 /**

@@ -15,8 +15,9 @@ end).
   challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
-  (`features/problem-author/use-problem-byline.tsx`), the comments under
-  an announcement (`features/topic-comments/TopicComments.tsx`), the posts
+  (`features/problem-author/use-problem-byline.tsx`) and the comments at
+  its end (`features/problem-detail/ProblemDetailScreen.tsx`), the comments
+  under an announcement (`features/topic-comments/TopicComments.tsx`), the posts
   under a square or an opening with the replies to them (`app/topics/`:
   the newest posts, a topic's, a post's page; the posts a member wrote,
   `app/members/[username]/posts.tsx`; those the viewer liked,
@@ -122,7 +123,7 @@ end).
   page (it names the game; Block, its author), and on the author line of a
   member's article (it names the article; Block, its author), on the author
   line of a chunk's page (it names the chunk; Block, its author), on each
-  comment under a chunk, as under an announcement, and on the proposer line
+  comment under a chunk or a problem, as under an announcement, and on the proposer line
   of an edit request (it names the member, since a request is not something
   the web lets anyone report or remove; Block, the member). A ranking row, a problem's
   author line, a row of a list of games and a notification's row have no
@@ -139,7 +140,7 @@ end).
   Everything else the app shows is the player's own or operator-curated
   (featured puzzles and position-memory problems, public announcements; a
   like carries only the viewer's own like and the total). The app writes
-  comments and replies under an announcement, text only, through the web's
+  comments and replies under an announcement, a chunk or a problem, text only, through the web's
   own create path, and edits, deletes and likes them through the web's own
   too (`features/topic-comments/TopicCommentComposerSheet.tsx`); posting
   attachments stays on the web. Posts under a square or an opening are
@@ -323,14 +324,14 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/announcements/AnnouncementListSection.tsx` with the unread dots
   of `features/notifications/use-unread-announcements.ts`; the server side
   `apps/web/src/lib/mobile-api/notifications.ts`
-- A topic's comments (an announcement's, and the replies under a post of a
-  square or an opening; the same parts for any other topic): `features/topic-comments/TopicComments.tsx` with
+- A topic's comments (an announcement's, a chunk's, a problem's, and the
+  replies under a post of a square or an opening): `features/topic-comments/TopicComments.tsx` with
   `TopicCommentOverlays.tsx` (its TSDoc has the wiring) and
   `topic-comments-api.ts` (each other member's comment has a "⋯" for
   Report and Block, `features/moderation/PlayerActionsSheet.tsx`); the
   server side `apps/web/src/lib/mobile-api/topic-comments.ts`,
   `topic-comment-write.ts` and `topic-comment-routes.ts` (an announcement's
-  topic: `announcement-comments.ts`), and the
+  topic: `announcement-comments.ts`, a problem's: `problem-comments.ts`), and the
   text check that decides which comments exist for it,
   `apps/web/src/lib/content/text-check.ts`
 - Topics, the posts under squares and openings: `app/topics/index.tsx`

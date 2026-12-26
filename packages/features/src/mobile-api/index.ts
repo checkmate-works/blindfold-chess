@@ -607,13 +607,23 @@ export type MobileTopicComment = {
   checked?: boolean;
   /** Absent when the comment has no attachment, and from an older server. */
   attachments?: MobilePostAttachments;
+  /**
+   * The author marked the comment as giving a puzzle's solution away: its
+   * text and attachments are drawn covered until the reader asks for them.
+   * Only ever sent for a puzzle's comments; absent means false.
+   */
+  spoiler?: boolean;
 };
 
 /** One comment under an announcement: a {@link MobileTopicComment}. */
 export type MobileAnnouncementComment = MobileTopicComment;
 
 /** `PATCH` of one topic comment: the author's edit of its text. */
-export type MobileTopicCommentEditRequest = { body: string };
+export type MobileTopicCommentEditRequest = {
+  body: string;
+  /** On a puzzle's comment, the new {@link MobileTopicComment.spoiler}; absent leaves it. */
+  spoiler?: boolean;
+};
 
 /**
  * The comments of one topic (`GET /announcements/[slug]/comments`, and the
@@ -638,6 +648,8 @@ export type MobileTopicCommentRequest = {
    * comment's own id when it is top-level), `commentId` the comment itself.
    */
   replyTo?: { threadId: string; commentId: string };
+  /** On a puzzle's comment, {@link MobileTopicComment.spoiler}; ignored elsewhere. */
+  spoiler?: boolean;
 };
 
 /** The 201 answer to {@link MobileTopicCommentRequest}. */

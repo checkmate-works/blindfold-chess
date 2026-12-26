@@ -122,7 +122,13 @@
       "other": "Tiene un archivo adjunto que solo se puede ver en la web."
     },
     "deleteFailed": "No se pudo eliminar el comentario.",
-    "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo."
+    "termsDescription": "Acepta los Términos de Servicio vigentes para comentar. No se tolera el contenido ofensivo ni el comportamiento abusivo.",
+    "spoiler": {
+      "toggle": "Contiene la solución",
+      "title": "Contiene la solución",
+      "hint": "Toca para mostrar",
+      "reveal": "Mostrar comentario que puede contener la solución del puzzle"
+    }
   },
   "notifications": {
     "title": "Notificaciones",

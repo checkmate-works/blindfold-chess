@@ -18,7 +18,9 @@ import { readOfferedProblem } from './offered-problem';
  * for puzzles. The app does not browse the whole user-submitted pool, so
  * everything it shows is curated and it carries no unmoderated user content
  * (apps/mobile/CLAUDE.md). The one addition is a member's own problems, read
- * for them alone (`own-problems.ts`, and `viewerId` below). Comments are left out for the same reason. A
+ * for them alone (`own-problems.ts`, and `viewerId` below). The
+ * comments under a problem have a route of their own, for registered members
+ * and once their text is checked (`problem-comments.ts`). A
  * problem's page carries its like count, which is the same for everyone; the
  * like route answers the viewer's like, and only that and the total. The
  * author is not

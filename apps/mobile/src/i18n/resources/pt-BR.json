@@ -122,7 +122,13 @@
       "other": "Tem um anexo que só pode ser visto na web."
     },
     "deleteFailed": "Não foi possível excluir o comentário.",
-    "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados."
+    "termsDescription": "Aceite os Termos de Serviço vigentes para comentar. Conteúdo ofensivo e comportamento abusivo não são tolerados.",
+    "spoiler": {
+      "toggle": "Contém a solução",
+      "title": "Contém a solução",
+      "hint": "Toque para revelar",
+      "reveal": "Mostrar comentário que pode conter a solução do quebra-cabeça"
+    }
   },
   "notifications": {
     "title": "Notificações",

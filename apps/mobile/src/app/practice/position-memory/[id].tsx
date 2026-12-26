@@ -22,8 +22,9 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  * and Start in the footer. Under the board is the line with the problem's
  * author and the heart (`useProblemByline`, which says who is shown an
  * author; Report and Block are on the profile the author's name opens). The
- * web's other problems, forks and comments are not ported: none is checked
- * when it is written, and the app shows of another member only what is.
+ * web's other problems and forks are not ported: neither is checked when it
+ * is written, and the app shows of another member only what is. The comments
+ * are at the end of the page.
  *
  * The viewer's own problem opens here too, featured or not (from their list,
  * `./mine`), and ends with the way to it on the web, where it is edited.
