@@ -7,13 +7,13 @@ import {
 } from "@blindfold-chess/features/position-draft";
 import { describe, expect, it } from "vitest";
 
+import en from "../../i18n/resources/en.json";
 import type { ComposeState } from "./compose-session";
 import {
   composeErrorKey,
   composePositionProblem,
   publishProblem,
 } from "./compose-validation";
-import additions from "./i18n-additions/T2.json";
 
 const state = (
   payload: Partial<PositionDraftPayload> = {},
@@ -146,16 +146,41 @@ describe("composeErrorKey", () => {
     );
   });
 
-  it("has words for every key it produces", () => {
-    const words = Object.keys(additions).filter((key) =>
-      key.startsWith("puzzleCompose.errors."),
-    );
-    for (const key of words) {
-      const code = key.slice("puzzleCompose.errors.".length);
+  it.each([
+    "positionEmpty",
+    "positionInvalid",
+    "positionNoMoves",
+    "solutionRequired",
+    "solutionInvalid",
+    "titleRequired",
+    "titleTooLong",
+    "descriptionTooLong",
+    "forkSourceUnavailable",
+    "draftConflict",
+    "draftLimitReached",
+    "draftNewerVersion",
+    "draftTagsChanged",
+    "draftUnreadable",
+    "profileRequired",
+    "rateLimited",
+    "signedOut",
+    "offline",
+    "notFound",
+    "termsAcceptanceRequired",
+    "an unknown code",
+  ])("has words for the key it produces from %s", (code) => {
+    const word = composeErrorKey(code).slice("puzzleCompose.errors.".length);
+    expect(en.puzzleCompose.errors).toHaveProperty(word, expect.any(String));
+  });
+
+  it("produces every key the dictionary has words for", () => {
+    const words = Object.keys(en.puzzleCompose.errors);
+    for (const code of words) {
+      // These two are reached from other codes, never from their own name.
       if (code === "termsRequired" || code === "generic") continue;
-      expect(composeErrorKey(code)).toBe(key);
+      expect(composeErrorKey(code)).toBe(`puzzleCompose.errors.${code}`);
     }
-    expect(words).toContain("puzzleCompose.errors.termsRequired");
-    expect(words).toContain("puzzleCompose.errors.generic");
+    expect(words).toContain("termsRequired");
+    expect(words).toContain("generic");
   });
 });
