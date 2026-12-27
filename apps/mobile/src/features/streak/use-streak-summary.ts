@@ -1,10 +1,10 @@
-import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
 import {
+  type StreakDisplay,
   type StreakSummary,
   streakSummary,
 } from "@blindfold-chess/features/streak";
 
+import { useFocusedRead } from "../../lib/use-focused-read";
 import { fetchStreak } from "./streak-api";
 
 /**
@@ -17,20 +17,14 @@ import { fetchStreak } from "./streak-api";
  * that blinks out on a bad connection would read as a lost streak.
  */
 export function useStreakSummary(): StreakSummary | null {
-  const [summary, setSummary] = useState<StreakSummary | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void fetchStreak().then((result) => {
-        if (!active || "error" in result) return;
-        setSummary(streakSummary(result.streak));
-      });
-      return () => {
-        active = false;
-      };
-    }, []),
+  const { result } = useFocusedRead<{ streak: StreakDisplay }>(
+    "streak",
+    async () => {
+      const answer = await fetchStreak();
+      return "error" in answer ? "failed" : answer;
+    },
   );
-
-  return summary;
+  return result !== null && typeof result === "object"
+    ? streakSummary(result.streak)
+    : null;
 }

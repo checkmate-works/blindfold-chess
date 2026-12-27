@@ -13,6 +13,7 @@ import {
   parseMobilePlayer,
 } from "../../auth/json-guards";
 import { readMobileJson, requestMobileJson } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 import type { MdBlock } from "../learn/markdown";
 import { readArticleBlocks } from "./article-blocks";
 
@@ -148,7 +149,7 @@ export async function fetchArticlePage(
 export async function fetchArticle(
   slug: string,
   locale: string,
-): Promise<Article | "memberArticle" | "notFound" | "failed"> {
+): Promise<LoadResult<Article> | "memberArticle"> {
   const result = await requestMobileJson(
     `/articles/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
     { anonymous: true },
@@ -231,7 +232,7 @@ export async function fetchMemberArticle(
 export async function fetchMemberArticlesPage(
   username: string,
   page: number,
-): Promise<MemberArticlesPage | "notFound" | "failed"> {
+): Promise<LoadResult<MemberArticlesPage>> {
   const result = await readMobileJson(
     `/members/${encodeURIComponent(username)}/articles?page=${page}`,
   );

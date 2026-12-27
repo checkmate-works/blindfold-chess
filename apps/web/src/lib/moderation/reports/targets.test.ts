@@ -248,6 +248,7 @@ describe('loadReportTarget — user', () => {
     xUsername: null,
     instagramUsername: null,
     youtubeHandle: null,
+    fideId: '1503014',
     bannedAt: null as Date | null,
   };
 
@@ -269,6 +270,23 @@ describe('loadReportTarget — user', () => {
         },
         attachments: [],
       },
+    });
+  });
+
+  it('leaves the FIDE ID out, which would change the hash of every reported profile', async () => {
+    rowsByTable.set(schema.profiles, [profileRow]);
+
+    const target = await loadReportTarget('user', TARGET_ID, VIEWER_ID);
+
+    expect(target?.snapshot.context).toEqual({
+      displayName: 'Reported',
+      avatarUrl: 'https://example.com/a.png',
+      flair: null,
+      chesscomUsername: 'cc',
+      lichessUsername: null,
+      xUsername: null,
+      instagramUsername: null,
+      youtubeHandle: null,
     });
   });
 

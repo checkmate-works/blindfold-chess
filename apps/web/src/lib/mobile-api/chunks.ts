@@ -85,6 +85,7 @@ import { countShownPendingEditRequests } from './chunk-edit-requests';
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
 import { mobilePlayerColumns, toMobilePlayer } from './player';
+import { toMobileProblemKind } from './problem-kind';
 import { listMobileSharedGamesLinkingChunk } from './shared-games';
 import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
@@ -392,7 +393,7 @@ async function readLinkedProblems(
     .orderBy(desc(positions.createdAt), asc(positions.id));
   return rows.map(({ id, type, title, fen }) => ({
     id,
-    kind: type === 'puzzle' ? 'puzzle' : 'memoryPosition',
+    kind: toMobileProblemKind(type),
     title,
     fen,
   }));

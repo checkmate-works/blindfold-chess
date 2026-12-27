@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  EMPTY_BOARD_FEN,
+  EMPTY_PLACEMENT,
   GETTING_STARTED_ENDGAME_FEN,
   LICHESS_PGN_PATH_LIMIT,
   STARTING_FEN,
@@ -13,6 +15,7 @@ import {
   getTurnFromFen,
   isBlackOpening,
   isBlackToMoveFromFen,
+  isBoardEmpty,
   movesToLichessUrl,
   squareToBoardIndex,
   toPositionKey,
@@ -224,6 +227,19 @@ describe("movesToLichessUrl", () => {
       expect(path.length).toBeLessThanOrEqual(LICHESS_PGN_PATH_LIMIT);
       expect(result.includedMoves).toBeLessThan(1250);
     });
+  });
+});
+
+describe("isBoardEmpty", () => {
+  it("is true of a board without pieces, whole FEN or placement alone", () => {
+    expect(isBoardEmpty(EMPTY_BOARD_FEN)).toBe(true);
+    expect(isBoardEmpty(EMPTY_PLACEMENT)).toBe(true);
+    expect(isBoardEmpty("")).toBe(true);
+  });
+
+  it("is false as soon as one piece stands on it", () => {
+    expect(isBoardEmpty("8/8/8/8/8/8/8/7k w - - 0 1")).toBe(false);
+    expect(isBoardEmpty(STARTING_FEN)).toBe(false);
   });
 });
 

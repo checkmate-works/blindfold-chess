@@ -2,11 +2,13 @@ import {
   getLegalMoves,
   validateFen,
 } from "@blindfold-chess/features/chess-core";
+import { isBoardEmpty } from "@blindfold-chess/features/chess-core/fen";
 import {
   POSITION_DESCRIPTION_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/position-draft";
 
+import { isTermsError } from "../account/terms-errors";
 import type { ComposeState } from "./compose-session";
 import { isSolutionPlayable } from "./solution-line";
 
@@ -26,8 +28,7 @@ export type ComposePositionProblem =
 export function composePositionProblem(
   fen: string,
 ): null | ComposePositionProblem {
-  const placement = fen.trim().split(/\s+/)[0] ?? "";
-  if (!/[a-z]/i.test(placement)) return "positionEmpty";
+  if (isBoardEmpty(fen)) return "positionEmpty";
   if (!validateFen(fen)) return "positionInvalid";
   return getLegalMoves(fen).length === 0 ? "positionNoMoves" : null;
 }
@@ -96,16 +97,9 @@ const OWN_WORDS: ReadonlySet<string> = new Set([
   "notFound",
 ]);
 
-/** The refusals over the terms of service, of a publish and of accepting them. */
-const TERMS_CODES: ReadonlySet<string> = new Set([
-  "moderation.termsAcceptanceRequired",
-  "termsAcceptanceRequired",
-  "termsVersionMismatch",
-]);
-
 function errorWord(code: string): string {
   if (OWN_WORDS.has(code)) return code;
-  if (TERMS_CODES.has(code)) return "termsRequired";
+  if (isTermsError(code)) return "termsRequired";
   if (code.startsWith("fork_source_")) return "forkSourceUnavailable";
   return "generic";
 }

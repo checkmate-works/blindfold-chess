@@ -55,6 +55,7 @@ import { gameCommentShownOnItsOwnSql } from './game-comments';
 import { nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
 import { toMobilePlayer } from './player';
+import { toMobileProblemKind } from './problem-kind';
 import { shownToViewerSql } from './shared-games';
 import { MOBILE_POST_TOPIC_TYPES, topicPostShownOnItsOwnSql } from './topic-posts';
 import { viewerOpenReportSql } from './viewer-open-report';
@@ -675,7 +676,7 @@ export function toMobileNotification(
       ...base,
       kind,
       actor,
-      problemType: row.problemType === 'puzzle' ? 'puzzle' : 'memoryPosition',
+      problemType: toMobileProblemKind(row.problemType),
       problemId: row.problemId,
       title: row.problemTitle,
     };

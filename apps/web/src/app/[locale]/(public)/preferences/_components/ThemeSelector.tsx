@@ -1,27 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { useTheme } from '@/lib/theme/ThemeProvider';
 
 import { Skeleton } from '@/app/[locale]/_components/Skeleton';
+import { useIsHydrated } from '@/app/[locale]/_hooks/use-is-hydrated';
 
 import { PreferenceOption } from './PreferenceOption';
 
 export function ThemeSelector() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const isHydrated = useIsHydrated();
   const t = useTranslations('Preferences');
 
-  // Avoid hydration mismatch
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
+  // The stored theme is not known to the server.
+  if (!isHydrated) {
     return (
       <div className="space-y-2">
         {[1, 2, 3].map((i) => (

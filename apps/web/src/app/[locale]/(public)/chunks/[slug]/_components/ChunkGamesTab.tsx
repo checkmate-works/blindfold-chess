@@ -1,10 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
+import { getSharedGameCardLabels } from '@/app/[locale]/(public)/games/shared/_lib/card-labels';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import type { ChunkDetailData } from '../_lib/load-chunk-detail';
-import { EMPTY_REPLY_META } from '../_lib/load-chunk-detail';
 import { RelatedGamesList } from './RelatedGamesList';
 
 /**
@@ -15,24 +14,17 @@ import { RelatedGamesList } from './RelatedGamesList';
 export async function ChunkGamesTab({
   locale,
   games,
-  likeMetaMap,
-  replyMetaMap,
-  reviewedGameIds,
+  cardMetaOf,
 }: {
   locale: Locale;
   games: ChunkDetailData['relatedGames'];
-  likeMetaMap: ChunkDetailData['relatedGamesLikeMetaMap'];
-  replyMetaMap: ChunkDetailData['relatedGamesReplyMetaMap'];
-  reviewedGameIds: ChunkDetailData['relatedGamesReviewedIds'];
+  cardMetaOf: ChunkDetailData['relatedGamesCardMeta'];
 }) {
-  const [t, tChunks, tSharedGames, tPlay, tOpeningNames, tHome, tCommon] = await Promise.all([
+  const [t, tChunks, tHome, cardLabels] = await Promise.all([
     getTranslations({ locale, namespace: 'topics.chunks' }),
     getTranslations({ locale, namespace: 'chunks' }),
-    getTranslations({ locale, namespace: 'sharedGames' }),
-    getTranslations({ locale, namespace: 'play' }),
-    getTranslations({ locale, namespace: 'topics.openings.names' }),
     getTranslations({ locale, namespace: 'home.gameList' }),
-    getTranslations({ locale, namespace: 'Common' }),
+    getSharedGameCardLabels(locale),
   ]);
 
   return (
@@ -42,22 +34,10 @@ export async function ChunkGamesTab({
       )}
       <RelatedGamesList
         games={games}
-        likeMetaMap={likeMetaMap}
-        replyMetaMap={replyMetaMap}
-        emptyReplyMeta={EMPTY_REPLY_META}
-        reviewedGameIds={reviewedGameIds}
+        cardMetaOf={cardMetaOf}
+        cardLabels={cardLabels}
         locale={locale}
-        justNowLabel={tSharedGames('detail.justNow')}
-        anonymousLabel={tCommon('anonymousUser')}
-        colorLabels={{
-          white: tPlay('playerColor.white'),
-          black: tPlay('playerColor.black'),
-        }}
-        resolveOpeningName={(slug, fallbackName) =>
-          getOpeningDisplayName(tOpeningNames, slug, fallbackName)
-        }
         emptyLabel={t('relatedGames.empty')}
-        aiReviewedBadgeLabel={tSharedGames('list.aiReviewedBadge')}
         moveLabel={(n) => t('relatedGames.moveLabel', { n })}
         newGameLabel={tHome('newGame')}
       />

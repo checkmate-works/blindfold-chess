@@ -2,8 +2,10 @@ import type { NextResponse } from 'next/server';
 
 import 'server-only';
 
+import type { PositionKind } from '@/lib/positions/kind';
+
 import { authorizeMobileMember } from './member-auth';
-import { type MobileProblemKind, loadMobileProblemAuthor } from './problem-author';
+import { loadMobileProblemAuthor } from './problem-author';
 import { mobileError, mobileJson, withMobileErrors } from './response';
 
 /**
@@ -22,7 +24,7 @@ import { mobileError, mobileJson, withMobileErrors } from './response';
  * own problem, so the route cannot be
  * used to look up who wrote a problem of the user-submitted pool.
  */
-export function problemAuthorGet(route: string, kind: MobileProblemKind) {
+export function problemAuthorGet(route: string, kind: PositionKind) {
   return (
     request: Request,
     { params }: { params: Promise<{ id: string }> }

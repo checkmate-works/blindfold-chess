@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-
+import { useEscapeKey } from '@/_hooks/use-escape-key';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { flipIndex } from '@blindfold-chess/features/common';
 import { PROMOTION_PIECES, type PromotionPiece } from '@blindfold-chess/types';
@@ -37,7 +36,7 @@ type Props = {
  * would defeat the purpose of letting the player see what they're choosing.
  *
  * Cancellation: a transparent full-board backdrop captures clicks outside
- * the picker, and an Esc keydown listener handles keyboard dismiss.
+ * the picker, and Esc dismisses it wherever the focus is.
  */
 export function PromotionPicker({
   fileIndex,
@@ -53,15 +52,7 @@ export function PromotionPicker({
   // the whole game-play dictionary into every one of those pages.
   const t = useTranslations('Common');
 
-  // Esc dismisses the picker. Listener is window-scoped so it works without
-  // requiring focus on a specific element.
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [onCancel]);
+  useEscapeKey(true, onCancel);
 
   // Map (fileIndex, rankIndex) → visual (column, row) accounting for board flip.
   const visualCol = flipIndex(fileIndex, flipped);

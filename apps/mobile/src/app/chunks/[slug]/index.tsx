@@ -13,8 +13,6 @@ import {
   ListSection,
   Screen,
 } from "../../../components";
-import { MemberAvatar } from "../../../components/MemberAvatar";
-import { MoreButton } from "../../../components/MoreButton";
 import { ScreenMessage } from "../../../components/ScreenMessage";
 import { ChunkBoard } from "../../../features/chunks/ChunkBoard";
 import {
@@ -32,7 +30,7 @@ import {
 } from "../../../features/chunks/chunks-api";
 import { ChunksSignUpOffer } from "../../../features/chunks/ChunksPanels";
 import { LikeToggle } from "../../../features/likes/LikeButton";
-import { MemberLink } from "../../../features/members/MemberLink";
+import { DetailAuthorLine } from "../../../features/members/DetailAuthorLine";
 import { OWN_PROBLEM_ROUTES } from "../../../features/own-problems/own-problems-api";
 import { SharedGameRow } from "../../../features/shared-games/SharedGameRow";
 import {
@@ -50,7 +48,6 @@ import {
   fontSize,
   fontWeight,
   spacing,
-  touchTarget,
   useTheme,
 } from "../../../theme";
 
@@ -196,8 +193,6 @@ function ChunkPage({
 
   const author = chunk.author;
   const authorName = chunkAuthorName(t, chunk);
-  const selfAvatarUrl = viewerAvatarUrl(auth);
-  const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
   const date = formatLocalDate(chunk.createdAt, i18n.language);
   const isDraft = chunk.status === "draft";
 
@@ -362,47 +357,14 @@ function ChunkPage({
               {t("chunks.detail.inReviewNote")}
             </Text>
           ) : null}
-          <View style={styles.authorLine}>
-            <MemberLink
-              username={author ? author.username : null}
-              name={authorName}
-              accessibilityLabel={`${authorName}, ${date}`}
-              style={styles.author}
-              testID={author ? "chunk-author" : undefined}
-            >
-              <MemberAvatar
-                key={avatarUrl ?? ""}
-                url={avatarUrl}
-                size={AVATAR_SIZE}
-              />
-              <View style={styles.authorText}>
-                <Text
-                  style={[styles.name, { color: colors.foreground }]}
-                  numberOfLines={2}
-                >
-                  {authorName}
-                </Text>
-                <Text style={[styles.date, { color: colors.mutedForeground }]}>
-                  {date}
-                </Text>
-              </View>
-            </MemberLink>
-            {author ? (
-              <MoreButton
-                onPress={() =>
-                  comments.list.onActions({
-                    userId: author.userId,
-                    name: authorName,
-                    reportTarget: { targetType: "chunk", targetId: chunk.id },
-                  })
-                }
-                accessibilityLabel={t("leaderboard.actionsFor", {
-                  name: authorName,
-                })}
-                testID="chunk-actions"
-              />
-            ) : null}
-          </View>
+          <DetailAuthorLine
+            author={author}
+            name={authorName}
+            date={date}
+            reportTarget={{ targetType: "chunk", targetId: chunk.id }}
+            onActions={comments.list.onActions}
+            testID="chunk"
+          />
           <LikeToggle
             target={{ kind: "chunk", slug: chunk.slug }}
             likeCount={chunk.likeCount}
@@ -531,7 +493,7 @@ function ChunkPage({
               <SharedGameRow
                 key={game.id}
                 game={game}
-                selfAvatarUrl={selfAvatarUrl}
+                selfAvatarUrl={viewerAvatarUrl(auth)}
               />
             ))}
           </ListSection>
@@ -553,8 +515,6 @@ function ChunkPage({
     </Screen>
   );
 }
-
-const AVATAR_SIZE = 32;
 
 const styles = StyleSheet.create({
   message: {
@@ -592,33 +552,6 @@ const styles = StyleSheet.create({
   note: {
     fontSize: fontSize.sm,
     lineHeight: 20,
-  },
-  authorLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-  },
-  // The avatar, name and date: one button that opens the author's profile.
-  author: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-    borderRadius: borderRadius.md,
-  },
-  authorText: {
-    flexShrink: 1,
-  },
-  name: {
-    fontSize: fontSize.md,
-    lineHeight: 20,
-    fontWeight: fontWeight.medium,
-  },
-  date: {
-    fontSize: fontSize.sm,
-    lineHeight: 18,
   },
   ownerActions: {
     gap: spacing.sm,

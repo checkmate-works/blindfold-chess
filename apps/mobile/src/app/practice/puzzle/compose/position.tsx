@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { EMPTY_PLACEMENT } from "@blindfold-chess/features/chess-core/fen";
+import {
+  EMPTY_PLACEMENT,
+  isBoardEmpty,
+  toPositionKey,
+} from "@blindfold-chess/features/chess-core/fen";
 
 import { mayHaveUsername } from "../../../../auth/membership";
 import { useAuth } from "../../../../auth/use-auth";
@@ -21,7 +25,6 @@ import {
   type PositionStart,
 } from "../../../../features/ai-game/hooks/usePositionStart";
 import { useFlipHeaderButton } from "../../../../features/fen/components";
-import { isBoardEmpty } from "../../../../features/fen/lib/board";
 import type {
   ComposeOpenResult,
   ComposeState,
@@ -31,7 +34,7 @@ import {
   composePositionProblem,
 } from "../../../../features/puzzle-compose/compose-validation";
 import { ComposeSignUpOffer } from "../../../../features/puzzle-compose/ComposeSignUpOffer";
-import { DraftStatusLine } from "../../../../features/puzzle-compose/DraftStatusLine";
+import { ComposeStatusLine } from "../../../../features/puzzle-compose/ComposeStatusLine";
 import { isSolutionPlayable } from "../../../../features/puzzle-compose/solution-line";
 import {
   composeSession,
@@ -194,15 +197,6 @@ function PositionStep({
   return session === null ? null : <PositionForm session={session} />;
 }
 
-/**
- * Whether two FENs are the same position to set up. The move counters are
- * left out: the form has no control for them and always writes `0 1`.
- */
-function isSamePosition(a: string, b: string): boolean {
-  const fields = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(" ");
-  return fields(a) === fields(b);
-}
-
 /** The FEN the session is to hold: none at all while no piece is placed. */
 function composedFen({ fen }: PositionStart): string {
   // An empty board with its side to move would count as content, and make a
@@ -232,7 +226,9 @@ function useSessionPosition(sessionFen: string): PositionStart {
       if (!applyFen(sessionFen)) setBoard(EMPTY_PLACEMENT);
       return;
     }
-    if (!isSamePosition(shownFen, agreed.current)) {
+    // Compared without the move counters: the form has no control for them
+    // and always writes `0 1`.
+    if (toPositionKey(shownFen) !== toPositionKey(agreed.current)) {
       agreed.current = shownFen;
       composeSession.update({ fen: shownFen });
     }
@@ -245,7 +241,7 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { payload, sync, errorCode, flipped } = session;
+  const { payload, flipped } = session;
   const position = useSessionPosition(payload.fen);
   const { correctedSideToMove } = position;
   const fen = composedFen(position);
@@ -297,13 +293,7 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        <DraftStatusLine
-          status={sync}
-          errorMessage={
-            errorCode === null ? null : t(composeErrorKey(errorCode))
-          }
-          onRetry={() => void composeSession.flush()}
-        />
+        <ComposeStatusLine state={session} />
         <PositionSetupFields position={position} flipped={flipped} />
       </ScrollView>
       <BottomBar>

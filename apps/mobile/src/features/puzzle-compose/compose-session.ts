@@ -5,6 +5,7 @@ import {
   clearPendingPositionDraft,
   emptyPositionDraftPayload,
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
+  POSITION_DRAFT_RETRY_MS,
   positionDraftPayloadKey,
   readPendingPositionDraft,
   readPositionDraftPayload,
@@ -12,6 +13,7 @@ import {
   writePendingPositionDraft,
   type PositionDraftPayload,
   type PositionDraftReferenceReport,
+  type PositionDraftSyncStatus,
 } from "@blindfold-chess/features/position-draft";
 
 import { createListeners } from "../../lib/listeners";
@@ -51,7 +53,7 @@ import type * as DraftsApi from "./drafts-api";
  * **Saving.** At most one save is under way; what changes meanwhile goes out
  * together in one more. Content the server did not take is kept on the device
  * (the shared pending entry). A passing failure is retried after
- * {@link COMPOSE_RETRY_MS} or with the next change, a refusal only with the
+ * {@link POSITION_DRAFT_RETRY_MS} or with the next change, a refusal only with the
  * next change. A save on top of a revision the server has moved past is a
  * conflict, and saving stops until the author picks a version.
  *
@@ -60,17 +62,11 @@ import type * as DraftsApi from "./drafts-api";
  * can never bring the ended session back or land in the next one.
  */
 
-/** How long a save that failed in passing waits when nothing is changed. */
-export const COMPOSE_RETRY_MS = 60_000;
-
-export type ComposeSyncStatus =
-  "idle" | "saving" | "saved" | "pendingLocal" | "conflict" | "error";
-
 export type ComposeState = {
   readonly payload: PositionDraftPayload;
   /** The server's row and the revision last seen; `null` before it exists. */
   readonly link: { readonly draftId: string; readonly revision: number } | null;
-  readonly sync: ComposeSyncStatus;
+  readonly sync: PositionDraftSyncStatus;
   /** Why the last save failed; `null` once one succeeds. */
   readonly errorCode: string | null;
   /** Set while the author has to choose between two versions. */
@@ -359,7 +355,7 @@ class Editing {
     // A change made meanwhile is already waiting to be sent, and an ended
     // session leaves its content to the device entry.
     if (!this.host.isCurrent(this) || this.debounce.waiting) return;
-    this.retry.set(() => void this.requestSave(), COMPOSE_RETRY_MS);
+    this.retry.set(() => void this.requestSave(), POSITION_DRAFT_RETRY_MS);
   }
 
   /**

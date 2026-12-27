@@ -16,7 +16,10 @@ import {
   useFenPracticeSession,
   usePieceAccuracy,
 } from "@blindfold-chess/features/fen-practice/client";
-import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
+import {
+  EMPTY_BOARD_FEN,
+  isBoardEmpty,
+} from "@blindfold-chess/features/chess-core/fen";
 
 import {
   BottomBar,
@@ -34,10 +37,7 @@ import {
   useFenEditorPiece,
   useFlipHeaderButton,
 } from "../../../../features/fen/components";
-import {
-  isBoardEmpty,
-  useProblemOrientation,
-} from "../../../../features/fen/lib/board";
+import { useProblemOrientation } from "../../../../features/fen/lib/board";
 import {
   parseFenSessionParams,
   serializeFenResultParams,

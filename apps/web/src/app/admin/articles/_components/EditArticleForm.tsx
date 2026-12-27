@@ -1,5 +1,6 @@
 'use client';
 
+import { isPublishedRow } from '../../_lib/is-published-row';
 import { updateArticle } from '../_actions/updateArticle';
 import type { ContentFormat, TiptapJsonContent } from '../_lib/types';
 import { ArticleForm } from './ArticleForm';
@@ -26,10 +27,7 @@ type EditArticleFormProps = {
 };
 
 export function EditArticleForm({ id, defaultValues, categories, labels }: EditArticleFormProps) {
-  // TODO: When `publishedAt` is a future timestamp the article is "scheduled",
-  // not yet actually published. The future-timestamp check is not implemented
-  // yet, so for now we treat the mere presence of `publishedAt` as "published".
-  const isPublished = defaultValues.status === 'published' && defaultValues.publishedAt != null;
+  const isPublished = isPublishedRow(defaultValues);
 
   return (
     <ArticleForm

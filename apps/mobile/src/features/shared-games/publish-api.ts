@@ -10,6 +10,7 @@ import {
 
 import { isRecord } from "../../auth/json-guards";
 import { readMobileJson, writeMobileRecord } from "../../auth/read-mobile-json";
+import { TERMS_REQUIRED_ERROR } from "../account/terms-errors";
 import { playedPlies } from "../ai-game/lib/start-params";
 import {
   clearGamePublished,
@@ -240,9 +241,6 @@ export async function acceptTerms(
   });
   return "error" in result ? result : { ok: true };
 }
-
-/** The server's refusal of a member who has not accepted the current terms. */
-export const TERMS_REQUIRED_ERROR = "moderation.termsAcceptanceRequired";
 
 /** Server codes → their words under `sharedGames.publish.errors.*`. */
 type PublishErrorWord =

@@ -120,6 +120,7 @@ import { memberArticleShownToViewerSql, readMobileMemberArticlesByIds } from './
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
 import { mobilePlayerColumns, toMobilePlayer } from './player';
+import { toMobileProblemKind } from './problem-kind';
 import { readMobileSharedGamesByIds, shownToViewerSql } from './shared-games';
 import { countMobileTopicComments } from './topic-comments';
 import { readMobileTopicPostsByIds, shownPostSql } from './topic-posts';
@@ -376,7 +377,7 @@ async function readProblemsByIds(
     rows.map(({ id, type, title, fen }): [string, FeedProblem] => [
       id,
       {
-        problemType: type === 'puzzle' ? 'puzzle' : 'memoryPosition',
+        problemType: toMobileProblemKind(type),
         problem: {
           id,
           title,

@@ -9,6 +9,8 @@ import { useDropdownClose } from '@/_hooks/use-dropdown-close';
 import { useTheme } from '@/lib/theme/ThemeProvider';
 import { EXCLUDED_FLAIR_EMOJI_IDS } from '@/lib/users/flair';
 
+import { useIsHydrated } from '@/app/[locale]/_hooks/use-is-hydrated';
+
 type EmojiMartData = Record<string, unknown>;
 
 type PickerProps = {
@@ -40,13 +42,8 @@ export function FlairPicker({ value, onChange, placeholder, clearLabel }: Props)
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const isHydrated = useIsHydrated();
   const [emojiData, setEmojiData] = useState<EmojiMartData | null>(null);
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isOpen || emojiData) {
@@ -70,7 +67,7 @@ export function FlairPicker({ value, onChange, placeholder, clearLabel }: Props)
     setIsOpen(false);
   };
 
-  if (!mounted) {
+  if (!isHydrated) {
     return <div className="h-[46px] w-full rounded-lg border border-border bg-card" />;
   }
 

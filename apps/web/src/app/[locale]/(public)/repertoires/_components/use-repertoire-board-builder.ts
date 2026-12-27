@@ -3,13 +3,12 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import {
-  fullmoveNumberFromFen,
   getStartingFen,
   getTurnFromFen,
-  isBlackToMoveFromFen,
   toPositionKey,
 } from '@blindfold-chess/features/chess-core';
 import { useLatestRef } from '@blindfold-chess/features/common/client';
+import { labelMoveAt } from '@blindfold-chess/features/game-play';
 
 import type { BuilderNode, BuilderPath } from '@/lib/repertoires/board-builder-tree';
 import {
@@ -93,11 +92,9 @@ export function useRepertoireBoardBuilder({
   const currentMove = useMemo(() => {
     if (!currentNode) return null;
     const beforeFen = fenAtPath(children, path.slice(0, -1), rootFen);
-    const fullmove = fullmoveNumberFromFen(beforeFen);
-    const indicator = isBlackToMoveFromFen(beforeFen) ? `${fullmove}...` : `${fullmove}.`;
     return {
       positionKey: toPositionKey(currentNode.fen),
-      label: `${indicator} ${currentNode.san}`,
+      label: `${labelMoveAt(0, beforeFen)} ${currentNode.san}`,
     };
   }, [currentNode, children, path, rootFen]);
 

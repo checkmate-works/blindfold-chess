@@ -1,10 +1,4 @@
 import { useCallback, useState } from "react";
-import { fenToBoardFlat } from "@blindfold-chess/features/chess-core/fen";
-
-/** True when no square of `fen` holds a piece. */
-export function isBoardEmpty(fen: string): boolean {
-  return fenToBoardFlat(fen).every((piece) => piece === "");
-}
 
 /**
  * The recreation board's orientation: each problem opens from its side to

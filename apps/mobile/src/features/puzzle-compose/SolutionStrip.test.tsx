@@ -73,15 +73,15 @@ describe("SolutionStrip", () => {
 
   it("numbers a line that Black starts", () => {
     draw(BLACK_FIRST, moves("e5", "Nf3", "Nc6"));
-    expect(text("solution-moves")).toBe("1… e5 2. Nf3 Nc6");
+    expect(text("solution-moves")).toBe("1... e5 2. Nf3 Nc6");
   });
 
   it("goes on from the position's own move number", () => {
     const fen = BLACK_FIRST.replace(/1$/, "23");
     expect(numberedSolutionMoves(fen, moves("e5", "Nf3", "Nc6"))).toEqual([
-      "23… e5",
+      "23... e5",
       "24. Nf3",
-      "24… Nc6",
+      "24... Nc6",
     ]);
   });
 

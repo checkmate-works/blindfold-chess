@@ -32,6 +32,7 @@ import {
 } from "../../../features/moderation";
 import { memberName } from "../../../lib/member-name";
 import { formatLocalDate } from "../../../lib/format-local-date";
+import type { LoadResult } from "../../../lib/use-fetched-record";
 import {
   borderRadius,
   fontSize,
@@ -72,9 +73,9 @@ export default function ChunkEditRequestsScreen() {
   const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
-  const [answer, setAnswer] = useState<
-    ChunkEditRequests | "notFound" | "failed" | null
-  >(null);
+  const [answer, setAnswer] = useState<LoadResult<ChunkEditRequests> | null>(
+    null,
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   // The members blocked and the requests reported on this screen go at once;

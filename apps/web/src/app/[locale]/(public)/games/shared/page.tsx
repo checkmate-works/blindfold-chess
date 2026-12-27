@@ -13,14 +13,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Link } from '@/i18n/routing';
 
-import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
 import { getOptionalUser } from '@/lib/auth';
 import { countSharedGames, listSharedGames } from '@/lib/db/games-read';
-import { GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
-import { EMPTY_REPLY_META, getGameCommentMetaMap } from '@/lib/db/reply-meta-queries';
+import { getSharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 import { getPaginationParams, parsePageParam } from '@/lib/pagination';
 
-import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
 import { PageLayout } from '@/app/[locale]/_components';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -31,6 +28,7 @@ import { GamesTabs } from '../_components/GamesTabs';
 import { PublishExistingGameButton } from './_components/PublishExistingGameButton';
 import { SharedGameListCard } from './_components/SharedGameListCard';
 import { SharedGamesSort } from './_components/SharedGamesSort';
+import { getSharedGameCardLabels } from './_lib/card-labels';
 import { getMyPublishedGames } from './_lib/my-published-games';
 import { parseSharedGamesSort } from './_lib/sort';
 
@@ -54,11 +52,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedGamesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, openingNameT, tPlay, tCommon, sp, totalCount, currentUser] = await Promise.all([
+  const [t, cardLabels, sp, totalCount, currentUser] = await Promise.all([
     getTranslations({ locale, namespace: 'sharedGames' }),
-    getTranslations({ locale, namespace: 'topics.openings.names' }),
-    getTranslations({ locale, namespace: 'play' }),
-    getTranslations({ locale, namespace: 'Common' }),
+    getSharedGameCardLabels(locale),
     searchParams,
     countSharedGames(),
     getOptionalUser(),
@@ -69,15 +65,13 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
   const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
   const items = await listSharedGames(sort, limit, offset, currentUser?.id);
 
-  const ids = items.map((g) => g.id);
-  const [likeMetaMap, commentMetaMap, reviewedIds, myPublished] = await Promise.all([
-    getLikeMetaMap(GAME_LIKE_TARGET, ids, currentUser?.id),
-    getGameCommentMetaMap(ids),
-    getReviewedGameIdSet(ids),
+  const [cardMetaOf, myPublished] = await Promise.all([
+    getSharedGameCardMeta(
+      items.map((g) => g.id),
+      currentUser?.id
+    ),
     currentUser ? getMyPublishedGames(currentUser.id) : null,
   ]);
-  const justNowLabel = t('detail.justNow');
-  const anonymousLabel = tCommon('anonymousUser');
 
   return (
     <PageLayout title={t('list.title')} locale={locale}>
@@ -120,17 +114,8 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
             <SharedGameListCard
               key={g.id}
               game={g}
-              likeMeta={likeMetaMap.get(g.id)}
-              replyMeta={commentMetaMap.get(g.id) ?? EMPTY_REPLY_META}
-              reviewed={reviewedIds.has(g.id)}
-              aiReviewedBadgeLabel={t('list.aiReviewedBadge')}
-              colorLabels={{
-                white: tPlay('playerColor.white'),
-                black: tPlay('playerColor.black'),
-              }}
-              resolveOpeningName={(slug, name) => getOpeningDisplayName(openingNameT, slug, name)}
-              justNowLabel={justNowLabel}
-              anonymousLabel={anonymousLabel}
+              cardMeta={cardMetaOf(g.id)}
+              labels={cardLabels}
               locale={locale}
             />
           ))}

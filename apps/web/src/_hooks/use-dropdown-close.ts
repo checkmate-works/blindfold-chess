@@ -1,38 +1,24 @@
 import type { RefObject } from 'react';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+
+import { useEscapeKey } from './use-escape-key';
 
 export function useDropdownClose(
   containerRef: RefObject<HTMLElement | null>,
   isOpen: boolean,
   setIsOpen: (open: boolean) => void
 ) {
-  // Handle click outside to close
+  const close = useCallback(() => setIsOpen(false), [setIsOpen]);
+
+  // A press outside the container closes it.
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) close();
     };
-
     document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [containerRef, setIsOpen]);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [containerRef, isOpen, close]);
 
-  // Handle Escape key
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => {
-        document.removeEventListener('keydown', handleKeyDown);
-      };
-    }
-  }, [isOpen, setIsOpen]);
+  useEscapeKey(isOpen, close);
 }

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useTheme } from '@/lib/theme/ThemeProvider';
+
+import { useIsHydrated } from '@/app/[locale]/_hooks/use-is-hydrated';
 
 /**
  * Theme switch for the admin panel, styled as a sidebar row rather than a bare
@@ -10,20 +10,15 @@ import { useTheme } from '@/lib/theme/ThemeProvider';
  * shares their shape (full-width, same padding, same hover) instead of reading
  * as a stray control.
  *
- * The button only renders after mount because the resolved theme is not known
+ * The button only renders after hydration because the resolved theme is not known
  * during SSR; the placeholder reserves the same height so the sidebar footer
  * does not shift once it appears.
  */
 export function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const isHydrated = useIsHydrated();
 
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
+  if (!isHydrated) {
     return <div className="h-9" />;
   }
 

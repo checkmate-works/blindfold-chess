@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 
-import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
 import {
   countPendingEditRequestsForChunk,
   getViewerPendingEditRequestForChunk,
@@ -12,15 +11,11 @@ import {
   getLinkedPositionsForChunk,
 } from '@/lib/chunks/queries';
 import { listGamesLinkingChunk } from '@/lib/db/games-read';
-import { GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
 import type { LikeMeta } from '@/lib/db/like-queries';
-import {
-  EMPTY_REPLY_META,
-  getGameCommentMetaMap,
-  getReplyMetaMap,
-} from '@/lib/db/reply-meta-queries';
+import { EMPTY_REPLY_META, getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
 import { getAttachmentsForPosts } from '@/lib/games/get-attachments-for-posts';
+import { getSharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
 import { getRepertoireCardMeta } from '@/lib/repertoires/card-meta';
 import { listRepertoiresLinkingChunk } from '@/lib/repertoires/chunk-links';
@@ -109,18 +104,13 @@ export async function loadChunkDetail(slug: string, userId: string | undefined, 
     .filter((r) => r.position.type === 'memory')
     .map((r) => r.position.id);
 
-  // Related games render the same CatalogListCard the gallery / profile use, so
-  // they need the same per-game like + comment meta (keyed by game id).
-  const relatedGameIds = relatedGames.map((g) => g.id);
-
   const [
     linkedLikeMetaMap,
     puzzleReplyMetaMap,
     memoryReplyMetaMap,
-    relatedGamesLikeMetaMap,
-    relatedGamesReplyMetaMap,
-    relatedGamesReviewedIds,
-    // Same story for the kata cards (RepertoireListCard footer counters).
+    // The related games and kata are drawn with their lists' own cards, which
+    // take these counters.
+    relatedGamesCardMeta,
     relatedRepertoiresCardMeta,
   ] = await Promise.all([
     linkedPositionIds.length > 0
@@ -132,13 +122,10 @@ export async function loadChunkDetail(slug: string, userId: string | undefined, 
     memoryPositionIds.length > 0
       ? getReplyMetaMap('position_memory', memoryPositionIds)
       : Promise.resolve(new Map<string, ReplyMeta>()),
-    relatedGameIds.length > 0
-      ? getLikeMetaMap(GAME_LIKE_TARGET, relatedGameIds, userId)
-      : Promise.resolve(new Map<string, LikeMeta>()),
-    relatedGameIds.length > 0
-      ? getGameCommentMetaMap(relatedGameIds)
-      : Promise.resolve(new Map<string, ReplyMeta>()),
-    getReviewedGameIdSet(relatedGameIds),
+    getSharedGameCardMeta(
+      relatedGames.map((g) => g.id),
+      userId
+    ),
     getRepertoireCardMeta(
       relatedRepertoires.map((r) => r.repertoire.id),
       userId
@@ -173,9 +160,7 @@ export async function loadChunkDetail(slug: string, userId: string | undefined, 
     linkedReplyMetaMap,
     attachments,
     relatedGames,
-    relatedGamesLikeMetaMap,
-    relatedGamesReplyMetaMap,
-    relatedGamesReviewedIds,
+    relatedGamesCardMeta,
     relatedRepertoires,
     relatedRepertoiresCardMeta,
   };

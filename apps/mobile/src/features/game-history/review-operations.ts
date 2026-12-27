@@ -1,4 +1,5 @@
 import {
+  MOVE_MARKERS,
   computeGameStats,
   getPlayerMoveIndices,
   markerForLog,
@@ -107,12 +108,7 @@ export function aidMarkerOf(
 }
 
 /** The markers in their severity order, for a legend. */
-export const AID_MARKERS: readonly AidMarker[] = [
-  "illegal",
-  "takeback",
-  "peek",
-  "hint",
-];
+const AID_MARKERS = MOVE_MARKERS.filter((marker) => marker !== "clean");
 
 /** The markers that occur in a game, in severity order. */
 export function aidMarkersIn(logs: Iterable<MoveOperationLog>): AidMarker[] {

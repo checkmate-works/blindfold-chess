@@ -9,18 +9,12 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
-import { type SharedGameListItem, listGamesByAuthorId } from '@/lib/db/games-read';
-import { GAME_LIKE_TARGET, type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
-import {
-  EMPTY_REPLY_META,
-  type ReplyMeta,
-  getGameCommentMetaMap,
-} from '@/lib/db/reply-meta-queries';
+import { listGamesByAuthorId } from '@/lib/db/games-read';
+import { getSharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { buildPageHref, resolvePagination } from '@/lib/pagination';
 
-import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_lib/get-opening-display-name';
+import { getSharedGameCardLabels } from '@/app/[locale]/(public)/games/shared/_lib/card-labels';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ProfileGames } from '../_components/ProfileGames';
@@ -46,17 +40,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfileGamesPage({ params, searchParams }: Props) {
   const { locale, username } = await params;
 
-  const [context, parsedParams, t, tPlay, tSharedGames, tOpeningNames, tCommon] = await Promise.all(
-    [
-      loadProfileArchiveContext({ locale, username }),
-      pageSearchParamsCache.parse(searchParams),
-      getTranslations({ locale, namespace: 'publicProfile' }),
-      getTranslations({ locale, namespace: 'play' }),
-      getTranslations({ locale, namespace: 'sharedGames' }),
-      getTranslations({ locale, namespace: 'topics.openings.names' }),
-      getTranslations({ locale, namespace: 'Common' }),
-    ]
-  );
+  const [context, parsedParams, t, cardLabels] = await Promise.all([
+    loadProfileArchiveContext({ locale, username }),
+    pageSearchParamsCache.parse(searchParams),
+    getTranslations({ locale, namespace: 'publicProfile' }),
+    getSharedGameCardLabels(locale),
+  ]);
 
   const { currentPage, totalPages, offset } = resolvePagination(
     parsedParams.page,
@@ -64,21 +53,14 @@ export default async function ProfileGamesPage({ params, searchParams }: Props) 
     PAGE_SIZE
   );
 
-  let games: SharedGameListItem[] = [];
-  let likeMetaMap: Map<string, LikeMeta> = new Map();
-  let replyMetaMap: Map<string, ReplyMeta> = new Map();
-  let reviewedGameIds: ReadonlySet<string> = new Set();
-
-  if (context.shell.gamesCount > 0) {
-    games = await listGamesByAuthorId(context.profile.id, PAGE_SIZE, offset);
-
-    const gameIds = games.map((g) => g.id);
-    [likeMetaMap, replyMetaMap, reviewedGameIds] = await Promise.all([
-      getLikeMetaMap(GAME_LIKE_TARGET, gameIds, context.currentUserId),
-      getGameCommentMetaMap(gameIds),
-      getReviewedGameIdSet(gameIds),
-    ]);
-  }
+  const games =
+    context.shell.gamesCount > 0
+      ? await listGamesByAuthorId(context.profile.id, PAGE_SIZE, offset)
+      : [];
+  const cardMetaOf = await getSharedGameCardMeta(
+    games.map((g) => g.id),
+    context.currentUserId
+  );
 
   const buildHref = buildPageHref(`/${locale}/u/${username}/games`);
 
@@ -86,27 +68,13 @@ export default async function ProfileGamesPage({ params, searchParams }: Props) 
     <ProfileShell context={context} locale={locale} activeTab="games">
       <ProfileGames
         games={games}
-        likeMetaMap={likeMetaMap}
-        replyMetaMap={replyMetaMap}
-        emptyReplyMeta={EMPTY_REPLY_META}
-        reviewedGameIds={reviewedGameIds}
+        cardMetaOf={cardMetaOf}
+        cardLabels={cardLabels}
         currentPage={currentPage}
         totalPages={totalPages}
         locale={locale}
         buildHref={buildHref}
-        justNowLabel={tSharedGames('detail.justNow')}
-        anonymousLabel={tCommon('anonymousUser')}
-        colorLabels={{
-          white: tPlay('playerColor.white'),
-          black: tPlay('playerColor.black'),
-        }}
-        resolveOpeningName={(slug, fallbackName) =>
-          getOpeningDisplayName(tOpeningNames, slug, fallbackName)
-        }
-        labels={{
-          noGames: t('noGames'),
-          aiReviewedBadge: tSharedGames('list.aiReviewedBadge'),
-        }}
+        noGamesLabel={t('noGames')}
       />
     </ProfileShell>
   );

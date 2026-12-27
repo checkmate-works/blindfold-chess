@@ -10,8 +10,9 @@ import {
   requestMobileJson,
   readMobileRecordOrNotFound,
 } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
+import { TERMS_REQUIRED_ERROR } from "../account/terms-errors";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
-import { TERMS_REQUIRED_ERROR } from "./publish-api";
 
 /**
  * Game Comments API (対局へのコメント): reading and writing the comments on a
@@ -120,7 +121,7 @@ function commentPath(gameId: string, commentId: string): string {
  */
 export async function fetchGameComments(
   gameId: string,
-): Promise<GameComment[] | "notFound" | "failed"> {
+): Promise<LoadResult<GameComment[]>> {
   return readMobileRecordOrNotFound(
     (body) =>
       isRecord(body) && Array.isArray(body.comments)

@@ -1,10 +1,12 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type ReactNode, useId } from 'react';
 
+import { useEscapeKey } from '@/_hooks/use-escape-key';
 import { createPortal } from 'react-dom';
 
 import { useFocusTrap } from '../_hooks/use-focus-trap';
+import { useIsHydrated } from '../_hooks/use-is-hydrated';
 import { useScrollLock } from '../_hooks/use-scroll-lock';
 import { CloseButton } from './CloseButton';
 
@@ -72,33 +74,13 @@ export function Modal({
   'aria-describedby': ariaDescribedBy,
 }: Props) {
   const titleId = useId();
-  const [mounted, setMounted] = useState(false);
+  const isHydrated = useIsHydrated();
   const trapRef = useFocusTrap<HTMLDivElement>(isOpen && trapFocus);
 
   useScrollLock(isOpen);
+  useEscapeKey(isOpen, onClose);
 
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isOpen, onClose]);
-
-  if (!mounted) return null;
+  if (!isHydrated) return null;
   if (!isOpen && !keepMounted) return null;
 
   // Tailwind 4 scans source files for literal class names; a dynamic

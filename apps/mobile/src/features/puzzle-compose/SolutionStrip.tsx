@@ -4,9 +4,9 @@ import type { ScrollViewInstance } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import {
-  fullmoveNumberFromFen,
-  isBlackToMoveFromFen,
-} from "@blindfold-chess/features/chess-core";
+  formatNumberedMoves,
+  labelMoveAt,
+} from "@blindfold-chess/features/game-play";
 import type { PositionDraftSolutionMove } from "@blindfold-chess/features/position-draft";
 import { MAX_SOLUTION_MOVES } from "@blindfold-chess/features/puzzle";
 
@@ -29,33 +29,14 @@ const CAPTION_LINE_HEIGHT = 16;
 
 /**
  * Each move of the solution with the number it is read by: "1. Qh5+" for
- * White's and "1… Ke7" for Black's. The numbers go on from the position's
+ * White's and "1... Ke7" for Black's. The numbers go on from the position's
  * own move number, as they do where the solved puzzle is shown.
  */
 export function numberedSolutionMoves(
   fen: string,
   solution: readonly PositionDraftSolutionMove[],
 ): string[] {
-  const start = fullmoveNumberFromFen(fen);
-  const offset = isBlackToMoveFromFen(fen) ? 1 : 0;
-  return solution.map(({ san }, index) => {
-    const ply = index + offset;
-    const number = start + Math.floor(ply / 2);
-    return ply % 2 === 0 ? `${number}. ${san}` : `${number}… ${san}`;
-  });
-}
-
-/** The solution as one line, where a move after White's needs no number. */
-function solutionText(
-  fen: string,
-  solution: readonly PositionDraftSolutionMove[],
-): string {
-  const offset = isBlackToMoveFromFen(fen) ? 1 : 0;
-  return numberedSolutionMoves(fen, solution)
-    .map((move, index) =>
-      index > 0 && (index + offset) % 2 === 1 ? solution[index].san : move,
-    )
-    .join(" ");
+  return solution.map(({ san }, index) => `${labelMoveAt(index, fen)} ${san}`);
 }
 
 /**
@@ -132,7 +113,10 @@ export function SolutionStrip({
               style={[styles.moves, { color: colors.foreground }]}
               testID="solution-moves"
             >
-              {solutionText(fen, solution)}
+              {formatNumberedMoves(
+                solution.map(({ san }) => san),
+                fen,
+              )}
             </Text>
           </ScrollView>
         )}

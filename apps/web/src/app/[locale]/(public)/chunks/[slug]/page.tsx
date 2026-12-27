@@ -140,9 +140,7 @@ export default async function ChunkDetailPage({ params, searchParams }: Props) {
     linkedReplyMetaMap,
     attachments,
     relatedGames,
-    relatedGamesLikeMetaMap,
-    relatedGamesReplyMetaMap,
-    relatedGamesReviewedIds,
+    relatedGamesCardMeta,
     relatedRepertoires,
     relatedRepertoiresCardMeta,
   } = data;
@@ -417,13 +415,7 @@ export default async function ChunkDetailPage({ params, searchParams }: Props) {
       )}
 
       {activeTab === 'games' && (
-        <ChunkGamesTab
-          locale={locale}
-          games={relatedGames}
-          likeMetaMap={relatedGamesLikeMetaMap}
-          replyMetaMap={relatedGamesReplyMetaMap}
-          reviewedGameIds={relatedGamesReviewedIds}
-        />
+        <ChunkGamesTab locale={locale} games={relatedGames} cardMetaOf={relatedGamesCardMeta} />
       )}
 
       {activeTab === 'repertoires' && (

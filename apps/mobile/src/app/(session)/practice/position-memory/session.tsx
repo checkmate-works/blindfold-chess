@@ -6,6 +6,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import {
   validateFenFormat,
   EMPTY_BOARD_FEN,
+  isBoardEmpty,
 } from "@blindfold-chess/features/chess-core/fen";
 import {
   selectInitialPositions,
@@ -34,10 +35,7 @@ import {
   useFenEditorPiece,
   useFlipHeaderButton,
 } from "../../../../features/fen/components";
-import {
-  isBoardEmpty,
-  useProblemOrientation,
-} from "../../../../features/fen/lib/board";
+import { useProblemOrientation } from "../../../../features/fen/lib/board";
 import {
   FROM_GUIDE,
   FROM_PUZZLE,

@@ -1,3 +1,4 @@
+import { isStringArray } from "@blindfold-chess/features/common";
 import type {
   MobilePositionDraft,
   MobilePositionDraftCreateRequest,
@@ -85,9 +86,6 @@ const isRevision = (v: unknown): v is number =>
 const isNullableString = (v: unknown): v is string | null =>
   v === null || typeof v === "string";
 
-const isStringList = (v: unknown): v is string[] =>
-  Array.isArray(v) && v.every((item) => typeof item === "string");
-
 function isDraftSummary(v: unknown): v is PositionDraftSummary {
   return (
     isRecord(v) &&
@@ -107,8 +105,8 @@ function isDraftSummary(v: unknown): v is PositionDraftSummary {
 function isReferenceReport(v: unknown): v is PositionDraftReferenceReport {
   return (
     isRecord(v) &&
-    isStringList(v.droppedThemeIds) &&
-    isStringList(v.droppedChunkIds) &&
+    isStringArray(v.droppedThemeIds) &&
+    isStringArray(v.droppedChunkIds) &&
     (v.forkSource === "none" ||
       v.forkSource === "ok" ||
       v.forkSource === "unavailable")

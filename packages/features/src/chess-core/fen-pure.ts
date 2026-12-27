@@ -88,6 +88,11 @@ export function fenToBoardFlat(fen: string): string[] {
   return board;
 }
 
+/** True when no square of `fen` holds a piece, as for an empty string. */
+export function isBoardEmpty(fen: string): boolean {
+  return fenToBoardFlat(fen).every((piece) => piece === "");
+}
+
 /** A piece read off a FEN, with the square it stands on. */
 export type FenPlacement = {
   /** Algebraic square, e.g. `"e4"`. */

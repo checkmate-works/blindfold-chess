@@ -1,10 +1,12 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type ReactNode, useId } from 'react';
 
+import { useEscapeKey } from '@/_hooks/use-escape-key';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { createPortal } from 'react-dom';
 
+import { useIsHydrated } from '../_hooks/use-is-hydrated';
 import { useScrollLock } from '../_hooks/use-scroll-lock';
 import { CloseButton } from './CloseButton';
 
@@ -61,25 +63,12 @@ export function BoardModal({
 }: Props) {
   const t = useTranslations('Common');
   const titleId = useId();
-  const [mounted, setMounted] = useState(false);
+  const isHydrated = useIsHydrated();
 
   useScrollLock(isOpen);
+  useEscapeKey(isOpen, onClose);
 
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
-
-  if (!mounted || !isOpen) return null;
+  if (!isHydrated || !isOpen) return null;
 
   return createPortal(
     <div onClick={(e) => e.stopPropagation()}>
