@@ -7,6 +7,8 @@ import {
   formatMovesToPgn,
   getTurnFromFen,
   isCheckmateFen,
+  replayMoves,
+  validateFen,
 } from '@blindfold-chess/features/chess-core';
 import type { FormattedPgnMove } from '@blindfold-chess/features/chess-core';
 import { MAX_SOLUTION_MOVES } from '@blindfold-chess/features/puzzle';
@@ -43,21 +45,16 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
   // is an explicit history position picked via the navigation controls.
   const [viewPly, setViewPly] = useState<number | null>(null);
 
-  // Board position at each ply; index 0 is the start. Defensive: an
-  // executeMove rejection here would only fire if a move somehow got stored
-  // without going through handleMoveSubmit (which validates first). Stop at
-  // the last good position rather than throw.
+  // Board position at each ply; index 0 is the start, in the author's own
+  // spelling of the FEN. `replayMoves` stops at the last good position, which
+  // matters only if a move somehow got stored without going through
+  // handleMoveSubmit (which validates first). It throws on a FEN that is no
+  // position, which a server draft may hold: such a line is its start alone.
   const positions = useMemo<SolutionPosition[]>(() => {
-    const list: SolutionPosition[] = [{ fen: baseFen, lastMove: null }];
-    if (!baseFen) return list;
-    let fen = baseFen;
-    for (const move of moves) {
-      const r = executeMove(fen, move);
-      if (!r) break;
-      fen = r.fen;
-      list.push({ fen, lastMove: { from: r.moveResult.from, to: r.moveResult.to } });
-    }
-    return list;
+    const start: SolutionPosition = { fen: baseFen, lastMove: null };
+    if (!validateFen(baseFen)) return [start];
+    const [, ...played] = replayMoves(moves, baseFen);
+    return [start, ...played.map(({ fen, lastMove }) => ({ fen, lastMove: lastMove ?? null }))];
   }, [baseFen, moves]);
 
   /** FEN at the tip of the line — validation/persistence always use this,

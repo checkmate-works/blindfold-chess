@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   appendSolutionMove,
   isSolutionPlayable,
+  playableLine,
   solutionEnd,
   solutionTipFen,
 } from "./solution-line";
@@ -38,6 +39,31 @@ describe("solutionTipFen", () => {
     expect(solutionTipFen(STARTING_FEN, line("e4", "e4"))).toBeNull();
     expect(solutionTipFen("", [])).toBeNull();
     expect(solutionTipFen("not a fen", line("e4"))).toBeNull();
+  });
+});
+
+describe("playableLine", () => {
+  it("is the position after the last move, with that move", () => {
+    const played = playableLine(STARTING_FEN, line("e4", "e5"));
+    expect(played.fen).toBe(solutionTipFen(STARTING_FEN, line("e4", "e5")));
+    expect(played.lastMove).toEqual({ from: "e7", to: "e5" });
+  });
+
+  it("stops before a move that cannot be played", () => {
+    expect(playableLine(STARTING_FEN, line("e4", "e4", "Nf6"))).toEqual(
+      playableLine(STARTING_FEN, line("e4")),
+    );
+  });
+
+  it("is the FEN itself with no last move when nothing can be played", () => {
+    for (const [fen, solution] of [
+      [STARTING_FEN, []],
+      [STARTING_FEN, line("Ke2")],
+      ["", line("e4")],
+      ["not a fen", line("e4")],
+    ] as const) {
+      expect(playableLine(fen, solution)).toEqual({ fen, lastMove: null });
+    }
   });
 });
 

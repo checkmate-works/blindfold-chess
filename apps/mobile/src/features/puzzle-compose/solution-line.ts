@@ -2,10 +2,40 @@ import {
   executeMove,
   getLegalMoves,
   isCheckmateFen,
+  replayMoves,
   validateFen,
 } from "@blindfold-chess/features/chess-core";
 import type { PositionDraftSolutionMove } from "@blindfold-chess/features/position-draft";
 import { MAX_SOLUTION_MOVES } from "@blindfold-chess/features/puzzle";
+
+/**
+ * The starting position and the one after each move that can be played, up to
+ * the first illegal one; `null` for a FEN that is no position.
+ */
+function positionsOf(
+  fen: string,
+  solution: readonly PositionDraftSolutionMove[],
+) {
+  if (!validateFen(fen)) return null;
+  return replayMoves(
+    solution.map(({ san }) => san),
+    fen,
+  );
+}
+
+/**
+ * The position after as many moves of the solution as can be played, and the
+ * last of them; `fen` as it is when none can.
+ */
+export function playableLine(
+  fen: string,
+  solution: readonly PositionDraftSolutionMove[],
+): { fen: string; lastMove: { from: string; to: string } | null } {
+  const tip = positionsOf(fen, solution)?.at(-1);
+  return tip?.lastMove
+    ? { fen: tip.fen, lastMove: tip.lastMove }
+    : { fen, lastMove: null };
+}
 
 /**
  * The position after the whole solution, or `null` when it cannot be played
@@ -16,14 +46,9 @@ export function solutionTipFen(
   fen: string,
   solution: readonly PositionDraftSolutionMove[],
 ): string | null {
-  if (!validateFen(fen)) return null;
-  let tip = fen;
-  for (const { san } of solution) {
-    const played = executeMove(tip, san);
-    if (played === null) return null;
-    tip = played.fen;
-  }
-  return tip;
+  const positions = positionsOf(fen, solution);
+  if (positions === null || positions.length <= solution.length) return null;
+  return solution.length === 0 ? fen : positions[solution.length].fen;
 }
 
 /**

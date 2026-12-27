@@ -3,10 +3,7 @@ import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useIsFocused, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import {
-  executeMove,
-  isBlackToMoveFromFen,
-} from "@blindfold-chess/features/chess-core";
+import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 import type { PositionDraftSolutionMove } from "@blindfold-chess/features/position-draft";
 
 import {
@@ -31,6 +28,7 @@ import { DraftStatusLine } from "../../../../features/puzzle-compose/DraftStatus
 import {
   appendSolutionMove,
   isSolutionPlayable,
+  playableLine,
   solutionEnd,
 } from "../../../../features/puzzle-compose/solution-line";
 import { SolutionNotesSheet } from "../../../../features/puzzle-compose/SolutionNotesSheet";
@@ -126,7 +124,7 @@ function SolutionEditor({ state }: { state: ComposeState }) {
 
   const playable = isSolutionPlayable(fen, solution);
   const open = playable && solutionEnd(fen, solution) === "open";
-  const tip = playedLine(fen, solution);
+  const tip = playableLine(fen, solution);
   const line = lineKey(fen, solution);
 
   const [notesOpen, setNotesOpen] = useState(false);
@@ -349,22 +347,6 @@ function SolutionBoard({
       />
     </View>
   );
-}
-
-/** The position after the moves that can be played, and the last of them. */
-function playedLine(
-  fen: string,
-  solution: readonly PositionDraftSolutionMove[],
-): { fen: string; lastMove: { from: string; to: string } | null } {
-  let tip = fen;
-  let lastMove: { from: string; to: string } | null = null;
-  for (const { san } of solution) {
-    const played = executeMove(tip, san);
-    if (played === null) break;
-    tip = played.fen;
-    lastMove = { from: played.moveResult.from, to: played.moveResult.to };
-  }
-  return { fen: tip, lastMove };
 }
 
 /** Tells one line of moves from another; notes do not count. */
