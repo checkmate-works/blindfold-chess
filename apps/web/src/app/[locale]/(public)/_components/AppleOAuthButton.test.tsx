@@ -7,6 +7,10 @@ const mockSignInWithOAuth = vi.fn().mockResolvedValue({ error: null });
 
 vi.mock('@/i18n/use-safe-translations');
 
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     auth: {
