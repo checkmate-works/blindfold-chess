@@ -1,9 +1,8 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { memberListRoute } from '@/lib/mobile-api/member-list-route';
 import { mobilePreflight } from '@/lib/mobile-api/response';
-import {
-  listMobileSharedGamesByAuthor,
-  mobileSharedGamesLocale,
-} from '@/lib/mobile-api/shared-games';
+import { listMobileSharedGamesByAuthor } from '@/lib/mobile-api/shared-games';
 import { parsePageParam } from '@/lib/pagination';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +26,7 @@ export const dynamic = 'force-dynamic';
 export const GET = memberListRoute('members/[username]/games', (viewerId, memberId, query) =>
   listMobileSharedGamesByAuthor(viewerId, memberId, {
     page: parsePageParam(query.get('page')),
-    locale: mobileSharedGamesLocale(query.get('locale')),
+    locale: supportedLocaleOrDefault(query.get('locale')),
   })
 );
 

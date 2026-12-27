@@ -17,8 +17,6 @@
  */
 import { unstable_cache } from 'next/cache';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileArticle,
   MobileArticleBody,
@@ -64,11 +62,6 @@ export type EditorialArticleRow = ArticleListingRow & {
 
 const toIso = (value: Date | string | null): string | null =>
   value instanceof Date ? value.toISOString() : value;
-
-/** The `?locale=` the app sent, or the default for a missing or unknown one. */
-export function mobileArticleLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
-}
 
 function toSummary(row: ArticleListingRow): MobileArticleSummary | null {
   const publishedAt = toIso(row.publishedAt);

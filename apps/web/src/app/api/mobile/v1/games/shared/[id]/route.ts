@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import type { MobileUpdateSharedGameRequest } from '@blindfold-chess/features/mobile-api';
 
 import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
@@ -17,7 +18,7 @@ import {
   sharedGameWriteResponse,
   updateSharedGameForOwner,
 } from '@/lib/mobile-api/shared-game-writes';
-import { getMobileSharedGame, mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
+import { getMobileSharedGame } from '@/lib/mobile-api/shared-games';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +40,7 @@ export async function GET(request: Request, { params }: Params) {
     if (!auth.ok) return auth.response;
 
     const { id } = await params;
-    const locale = mobileSharedGamesLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const game = await getMobileSharedGame(auth.user.id, id, locale);
     return game ? mobileJson(game) : mobileError('notFound', 404);
   });

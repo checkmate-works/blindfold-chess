@@ -1,7 +1,5 @@
 import { unstable_cache } from 'next/cache';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileAnnouncement,
   MobileAnnouncementPage,
@@ -49,11 +47,6 @@ export type AnnouncementListingRow = {
 
 const toIso = (value: Date | string | null): string | null =>
   value instanceof Date ? value.toISOString() : value;
-
-/** The `?locale=` the app sent, or the default for a missing or unknown one. */
-export function mobileAnnouncementLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
-}
 
 /**
  * One page of the list from every public row, already in the listing's order

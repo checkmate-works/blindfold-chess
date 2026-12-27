@@ -1,5 +1,7 @@
 import type { NextResponse } from 'next/server';
 
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
@@ -11,7 +13,6 @@ import {
 import { createMobileTopicPost, readTopicPostRequest } from '@/lib/mobile-api/topic-post-write';
 import {
   listMobileTopicPosts,
-  mobileTopicLocale,
   mobileTopicPostSort,
   resolveMobilePostTopic,
 } from '@/lib/mobile-api/topic-posts';
@@ -48,7 +49,7 @@ export function GET(request: Request, { params }: Context): Promise<NextResponse
       await listMobileTopicPosts(auth.user.id, topic, {
         sort: mobileTopicPostSort(query.get('sort')),
         page: parsePageParam(query.get('page')),
-        locale: mobileTopicLocale(query.get('locale')),
+        locale: supportedLocaleOrDefault(query.get('locale')),
       })
     );
   });
@@ -65,7 +66,7 @@ export function POST(request: Request, { params }: Context): Promise<NextRespons
     const topic = await resolveMobilePostTopic(kind, key);
     if (!topic) return mobileError('notFound', 404);
 
-    const locale = mobileTopicLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const result = await createMobileTopicPost(auth.user.id, topic, locale, body);
     if ('error' in result) return mobileError(result.error, result.status);
     return mobileJson({ id: result.id }, { status: 201 });

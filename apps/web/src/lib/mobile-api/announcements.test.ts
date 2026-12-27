@@ -4,7 +4,6 @@ import {
   ANNOUNCEMENTS_PER_PAGE,
   type AnnouncementListingRow,
   getMobileAnnouncement,
-  mobileAnnouncementLocale,
   toMobileAnnouncementPage,
 } from './announcements';
 
@@ -87,14 +86,6 @@ describe('toMobileAnnouncementPage', () => {
 
   it('answers an empty list as one empty page, never zero pages', () => {
     expect(toMobileAnnouncementPage([], 'en', 3)).toEqual({ items: [], page: 1, totalPages: 1 });
-  });
-});
-
-describe('query parameters', () => {
-  it('reads a supported locale and defaults the rest to en', () => {
-    expect(mobileAnnouncementLocale('pt-BR')).toBe('pt-BR');
-    expect(mobileAnnouncementLocale('fr')).toBe('en');
-    expect(mobileAnnouncementLocale(null)).toBe('en');
   });
 });
 

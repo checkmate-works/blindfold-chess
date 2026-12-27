@@ -5,8 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { AppInstallBannerDismissButton } from '@/app/_components/AppInstallBannerDismissButton';
-import { ANDROID_BETA_PATH, DEFAULT_LOCALE, iosAppStoreUrl } from '@/config';
-import { isSupportedLocale } from '@/i18n/supported-locale';
+import { ANDROID_BETA_PATH, iosAppStoreUrl } from '@/config';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 
 import {
   APP_INSTALL_BANNER_CLASS,
@@ -46,7 +46,7 @@ const CTA_CLASSES = `shrink-0 rounded-full bg-primary px-4 py-1.5 text-sm font-s
  * never through the `_components` barrel.
  */
 export async function AppInstallBanner({ locale }: Props) {
-  const appLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  const appLocale = supportedLocaleOrDefault(locale);
   const [t, tMeta] = await Promise.all([
     getTranslations({ locale: appLocale, namespace: 'appDownload' }),
     getTranslations({ locale: appLocale, namespace: 'metadata' }),

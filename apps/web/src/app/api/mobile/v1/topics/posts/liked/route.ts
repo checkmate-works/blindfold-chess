@@ -1,6 +1,8 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
-import { listLikedMobileTopicPosts, mobileTopicLocale } from '@/lib/mobile-api/topic-posts';
+import { listLikedMobileTopicPosts } from '@/lib/mobile-api/topic-posts';
 import { parsePageParam } from '@/lib/pagination';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +21,7 @@ export function GET(request: Request) {
     return mobileJson(
       await listLikedMobileTopicPosts(auth.user.id, {
         page: parsePageParam(query.get('page')),
-        locale: mobileTopicLocale(query.get('locale')),
+        locale: supportedLocaleOrDefault(query.get('locale')),
       })
     );
   });

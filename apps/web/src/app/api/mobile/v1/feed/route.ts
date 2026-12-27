@@ -1,7 +1,8 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { listMobileFeed } from '@/lib/mobile-api/feed';
 import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
-import { mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
 import { parsePageParam } from '@/lib/pagination';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
     return mobileJson(
       await listMobileFeed(auth.user.id, {
         page: parsePageParam(query.get('page')),
-        locale: mobileSharedGamesLocale(query.get('locale')),
+        locale: supportedLocaleOrDefault(query.get('locale')),
       })
     );
   });

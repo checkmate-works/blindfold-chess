@@ -5,7 +5,6 @@ import { GET } from './route';
 const listMobileArticles = vi.fn();
 vi.mock('@/lib/mobile-api/articles', () => ({
   listMobileArticles: (...args: unknown[]) => listMobileArticles(...args),
-  mobileArticleLocale: (value: string | null) => value ?? 'en',
 }));
 vi.mock('@/lib/sentry/capture-error', () => ({ captureError: vi.fn() }));
 

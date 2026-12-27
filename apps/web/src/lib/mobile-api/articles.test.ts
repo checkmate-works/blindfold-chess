@@ -5,7 +5,6 @@ import {
   type EditorialArticleRow,
   MOBILE_ARTICLES_PER_PAGE,
   getMobileArticle,
-  mobileArticleLocale,
   toEditorialArticleBody,
   toMobileArticle,
   toMobileArticlePage,
@@ -52,16 +51,6 @@ const full = (overrides: Partial<EditorialArticleRow>): EditorialArticleRow => (
   contentJson: null,
   contentFormat: 'markdown',
   ...overrides,
-});
-
-describe('mobileArticleLocale', () => {
-  it.each([
-    ['ja', 'ja'],
-    ['xx', 'en'],
-    [null, 'en'],
-  ])('reads %j as %s', (value, expected) => {
-    expect(mobileArticleLocale(value)).toBe(expected);
-  });
 });
 
 describe('toMobileArticlePage', () => {

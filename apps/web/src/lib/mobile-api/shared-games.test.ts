@@ -7,7 +7,6 @@ import {
   type SharedGameDetailRow,
   type SharedGameSummaryRow,
   countedGameCommentsSql,
-  mobileSharedGamesLocale,
   setMobileSharedGameLike,
   shownToViewerSql,
   toMobileSharedGameDetail,
@@ -242,14 +241,6 @@ describe('countedGameCommentsSql', () => {
     // Nothing about a viewer: no blocks, no reports, no author.
     expect(params).toEqual([]);
     expect(sql).not.toContain('content_reports');
-  });
-});
-
-describe('mobileSharedGamesLocale', () => {
-  it('keeps a supported locale and reads anything else as English', () => {
-    expect(mobileSharedGamesLocale('ja')).toBe('ja');
-    expect(mobileSharedGamesLocale('xx')).toBe('en');
-    expect(mobileSharedGamesLocale(null)).toBe('en');
   });
 });
 

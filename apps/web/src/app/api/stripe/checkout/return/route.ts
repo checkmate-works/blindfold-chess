@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@/i18n/supported-locale';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import * as Sentry from '@sentry/nextjs';
 import type Stripe from 'stripe';
 
@@ -60,8 +59,7 @@ import { captureError } from '@/lib/sentry/capture-error';
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const localeParam = searchParams.get('locale');
-  const locale = localeParam && isSupportedLocale(localeParam) ? localeParam : DEFAULT_LOCALE;
+  const locale = supportedLocaleOrDefault(searchParams.get('locale'));
   const subscriptionPagePath = `/${locale}/mypage/subscription`;
   const subscriptionPage = new URL(subscriptionPagePath, request.url);
   const supportPagePath = `/${locale}/support`;

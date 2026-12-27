@@ -14,7 +14,6 @@ vi.mock('@/lib/mobile-api/feed', () => ({
 }));
 vi.mock('@/lib/mobile-api/shared-games', () => ({
   // Normalising the locale is the module's own (tested there); here it only marks what was read.
-  mobileSharedGamesLocale: (value: string | null) => `normalised:${value}`,
 }));
 
 const PAGE = { items: [], page: 2, hasMore: true };
@@ -37,13 +36,13 @@ describe('GET /api/mobile/v1/feed', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(PAGE);
-    expect(listMobileFeed).toHaveBeenCalledWith('u1', { page: 2, locale: 'normalised:ja' });
+    expect(listMobileFeed).toHaveBeenCalledWith('u1', { page: 2, locale: 'ja' });
   });
 
   it.each(['', '?page=x', '?page=0', '?page=-3'])('reads %o as the first page', async (query) => {
     await get(query);
 
-    expect(listMobileFeed).toHaveBeenCalledWith('u1', { page: 1, locale: 'normalised:null' });
+    expect(listMobileFeed).toHaveBeenCalledWith('u1', { page: 1, locale: 'en' });
   });
 
   it.each([

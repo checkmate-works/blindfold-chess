@@ -18,7 +18,6 @@ vi.mock('@/lib/mobile-api/member-profile', () => ({
 const listMobileSharedGamesByAuthor = vi.fn();
 vi.mock('@/lib/mobile-api/shared-games', () => ({
   listMobileSharedGamesByAuthor: (...args: unknown[]) => listMobileSharedGamesByAuthor(...args),
-  mobileSharedGamesLocale: (value: string | null) => value ?? 'en',
 }));
 
 const PAGE = { games: [], page: 1, hasMore: false };

@@ -1,5 +1,7 @@
 import { after } from 'next/server';
 
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { checkChunkTextNow } from '@/lib/content/check-unchecked-chunk-texts';
 import {
   deleteMobileChunk,
@@ -15,7 +17,6 @@ import {
   readJsonBody,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
-import { mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,7 @@ export async function GET(request: Request, { params }: Params) {
     if (!auth.ok) return auth.response;
 
     const { slug } = await params;
-    const locale = mobileSharedGamesLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const chunk = await getMobileChunk(auth.user.id, slug, locale);
     return chunk ? mobileJson(chunk) : mobileError('notFound', 404);
   });
