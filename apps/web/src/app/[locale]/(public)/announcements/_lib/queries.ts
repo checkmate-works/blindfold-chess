@@ -11,8 +11,9 @@ import {
   publiclyVisibleAnnouncement,
   publishedAnnouncement,
 } from '@/lib/db/announcements-visibility';
+import { timestampToIso } from '@/lib/db/timestamp-iso';
 
-import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
+import { pickByLocale, pickOnePerSlug } from '@/app/[locale]/_lib/locale-utils';
 
 const BANNER_DISPLAY_DAYS = 3;
 
@@ -20,24 +21,6 @@ const pinnedFirstOrdering = [
   sql`${announcements.pinnedAt} DESC NULLS LAST`,
   desc(announcements.publishedAt),
 ];
-
-/**
- * Deduplicate announcements by slug, keeping the best locale variant for each.
- * Preserves the original ordering of the first occurrence of each slug.
- */
-function deduplicateBySlug(rows: Announcement[], locale: string): Announcement[] {
-  const grouped = new Map<string, Announcement[]>();
-  for (const row of rows) {
-    const group = grouped.get(row.slug);
-    if (group) {
-      group.push(row);
-    } else {
-      grouped.set(row.slug, [row]);
-    }
-  }
-
-  return [...grouped.values()].map((group) => pickByLocale(group, locale));
-}
 
 /**
  * One row of the announcements listing.
@@ -59,9 +42,6 @@ type AnnouncementListRow = Omit<AnnouncementListItem, 'pinnedAt' | 'publishedAt'
   pinnedAt: Date | string | null;
   publishedAt: Date | string | null;
 };
-
-const toIsoString = (value: Date | string | null): string | null =>
-  value instanceof Date ? value.toISOString() : value;
 
 /**
  * Build a SQL query that deduplicates announcements by slug, keeping the best
@@ -119,8 +99,8 @@ const getDeduplicatedAnnouncements = unstable_cache(
 
     return rows.map((row) => ({
       ...row,
-      pinnedAt: toIsoString(row.pinnedAt),
-      publishedAt: toIsoString(row.publishedAt),
+      pinnedAt: timestampToIso(row.pinnedAt),
+      publishedAt: timestampToIso(row.publishedAt),
     }));
   },
   ['published-announcements-page'],
@@ -269,7 +249,7 @@ export const getLatestBannerAnnouncement = cache(
 
       if (rows.length === 0) return null;
 
-      return deduplicateBySlug(rows, locale)[0] ?? null;
+      return pickOnePerSlug(rows, locale)[0] ?? null;
     },
     ['latest-banner-announcement'],
     { tags: [ANNOUNCEMENTS_CACHE_TAG], revalidate: 604800 }
