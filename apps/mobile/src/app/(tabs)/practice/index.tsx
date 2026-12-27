@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import {
   isRankSlug,
   MUKYU_SLUG,
@@ -64,7 +64,8 @@ const ALL = "all";
  *
  * Another screen can open the tab already narrowed with
  * `/practice?rank=<slug>` (the dojo's practice stage does). A rank without
- * a chip, or a value that is no rank, is ignored.
+ * a chip, or a value that is no rank, is ignored. A card's rank pill opens
+ * that rank's introduction (`RankSheet`), which can narrow the list to it.
  *
  * A row shows how far its practice is through its rank's practice stage,
  * counted from the same journey as the rank card: the done mark once its one
@@ -84,6 +85,13 @@ export default function PracticeIndex() {
   const openRankSheet = (rank: RankSlug) => {
     setSheetRank(rank);
     setLastSheetRank(rank);
+  };
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Back up to the chips: the pill pressed may be far down a list that has
+  // just become short, and the chips say it is narrowed and undo it.
+  const showPracticesOf = (rank: RankSlug) => {
+    setSelected(rank);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
   // A tab screen stays mounted after it is left, so the param would still
@@ -133,10 +141,13 @@ export default function PracticeIndex() {
 
   return (
     <>
-      <TabScrollView wide>
+      <TabScrollView wide ref={scrollRef}>
         <RankSheet
           slug={sheetRank}
           lastSlug={lastSheetRank}
+          onShowPractices={
+            lastSheetRank === selected ? undefined : showPracticesOf
+          }
           onClose={() => setSheetRank(undefined)}
         />
         <DojoEntry

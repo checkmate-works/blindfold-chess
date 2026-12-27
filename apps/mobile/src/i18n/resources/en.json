@@ -313,7 +313,8 @@
     "details": "Details",
     "rankSheet": {
       "openRank": "View rank details",
-      "pillLabel": "About {{rank}}"
+      "pillLabel": "About {{rank}}",
+      "showPractices": "Show only {{rank}} practices"
     },
     "coordinateQuiz": {
       "title": "Coordinate Quiz",
