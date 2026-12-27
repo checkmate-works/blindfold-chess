@@ -6692,7 +6692,7 @@
       "title": "Web admin user filter passes % and _ to ILIKE unescaped",
       "location": "apps/web/src/app/admin/_lib/resolve-user-filter.ts:27",
       "note": "The admin user search escapes them with escapeLikePattern, so the two searches answer differently for a name with an underscore. Admin only; read in the code, not run",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -6701,7 +6701,7 @@
       "title": "Web preference panels keep showing a value whose save failed",
       "location": "apps/web/src/app/[locale]/(public)/preferences/_components/PrivacySettings.tsx:102",
       "note": "The result of the write is not read, so the switch stays on the new value with no message; the same in the notification and streak panels. Read in the code, not run",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -6710,7 +6710,7 @@
       "title": "Web OAuth buttons stay disabled when sign-in cannot start",
       "location": "apps/web/src/app/[locale]/(public)/_components/GoogleOAuthButton.tsx:25",
       "note": "The error signInWithOAuth returns is not read and loading is never cleared; the same in AppleOAuthButton. Read in the code, not run",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -6719,7 +6719,7 @@
       "title": "useCopyToClipboard leaves a refused clipboard write unhandled",
       "location": "apps/web/src/_hooks/useCopyToClipboard.ts:31",
       "note": "writeText has no catch, so a denied permission is an unhandled rejection and the reader sees nothing. Read in the code, not run",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -6728,7 +6728,7 @@
       "title": "Chunk edit requests do not check that ids are UUIDs",
       "location": "apps/web/src/lib/chunk-edit-requests/mutations.ts:107",
       "note": "The position side answers notFound for a malformed id; this side sends it to the query. What the caller then sees was not checked",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     }
