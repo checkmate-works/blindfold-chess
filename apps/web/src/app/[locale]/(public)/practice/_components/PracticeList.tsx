@@ -1,6 +1,14 @@
 'use client';
 
-import { Fragment, type ReactNode, Suspense, useState } from 'react';
+import {
+  Fragment,
+  type ReactNode,
+  type RefObject,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
@@ -44,6 +52,8 @@ type Props = {
   /** Each rank's introduction (its `RankGoalCard`), for the rank sheet. */
   readonly rankSheet: {
     readonly cards: Readonly<Partial<Record<RankSlug, ReactNode>>>;
+    /** Each rank's "show only its practices" button. */
+    readonly showPracticesLabels: Readonly<Partial<Record<RankSlug, string>>>;
     readonly locale: string;
     readonly openRankLabel: string;
     readonly closeLabel: string;
@@ -58,6 +68,38 @@ type ListProps = Props & {
   readonly selected: RankSlug | undefined;
 };
 
+/**
+ * Puts the list's rank in the URL, or takes it out for `ALL`. The list is on
+ * this same page, so a filter change does not throw the reader back to the
+ * top of it.
+ */
+function useSelectRank(): (value: string) => void {
+  const router = useRouter();
+  const pathname = usePathname();
+  return (value) => {
+    const query = value === ALL ? '' : `?${PRACTICE_RANK_PARAM}=${value}`;
+    router.replace(`${pathname}${query}`, { scroll: false });
+  };
+}
+
+/**
+ * The rank the URL narrows the list to, or `undefined` for the whole list.
+ *
+ * @description
+ * A rank without a chip, or a value that is no rank, shows everything rather
+ * than an empty list, as the app does with the same parameter. An old
+ * `?level=` link (the list was narrowed by difficulty band until 2026-12)
+ * lands on the whole list the same way.
+ *
+ * Reads `useSearchParams`, so its caller sits under a `Suspense`.
+ */
+function useSelectedRank(ranks: Props['ranks']): RankSlug | undefined {
+  const rank = useSearchParams().get(PRACTICE_RANK_PARAM);
+  return rank !== null && isRankSlug(rank) && ranks.some((option) => option.slug === rank)
+    ? rank
+    : undefined;
+}
+
 function FilteredList({
   items,
   ranks,
@@ -67,21 +109,13 @@ function FilteredList({
   freePlayHeading,
   selected,
 }: Omit<ListProps, 'rankSheet' | 'dojo' | 'listHeading'>) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const select = useSelectRank();
 
   const shown = selected ? items.filter((item) => item.rank === selected) : items;
   const sections = [
     { heading: challengeHeading, items: shown.filter((item) => item.challenge) },
     { heading: freePlayHeading, items: shown.filter((item) => !item.challenge) },
   ];
-
-  const select = (value: string) => {
-    const query = value === ALL ? '' : `?${PRACTICE_RANK_PARAM}=${value}`;
-    // The list is on this same page, so a filter change should not throw
-    // the reader back to the top of it.
-    router.replace(`${pathname}${query}`, { scroll: false });
-  };
 
   return (
     <div className="space-y-6">
@@ -113,18 +147,56 @@ function FilteredList({
 }
 
 function FilterFromQuery(props: Props) {
-  const rank = useSearchParams().get(PRACTICE_RANK_PARAM);
+  return <FilteredList {...props} selected={useSelectedRank(props.ranks)} />;
+}
 
-  // A rank without a chip, or a value that is no rank, shows everything
-  // rather than an empty list, as the app does with the same parameter. An
-  // old `?level=` link (the list was narrowed by difficulty band until
-  // 2026-12) lands on the whole list the same way.
-  const selected =
-    rank !== null && isRankSlug(rank) && props.ranks.some((option) => option.slug === rank)
-      ? rank
-      : undefined;
+/**
+ * The rank sheet, wired to the list's filter. Its "show only this rank"
+ * button closes it, narrows the list and scrolls back up to the chips: the
+ * badge pressed may be far down a list that has just become short, and the
+ * chips are what says the list is narrowed and how to undo it.
+ */
+function ListRankSheet({
+  slug,
+  ranks,
+  rankSheet,
+  listRef,
+  onClose,
+}: Pick<Props, 'ranks' | 'rankSheet'> & {
+  readonly slug: RankSlug | undefined;
+  /** The filtered list, whose top is the chips. */
+  readonly listRef: RefObject<HTMLDivElement | null>;
+  readonly onClose: () => void;
+}) {
+  const selected = useSelectedRank(ranks);
+  const select = useSelectRank();
+  const { cards, showPracticesLabels, ...labels } = rankSheet;
 
-  return <FilteredList {...props} selected={selected} />;
+  // Scrolled only once the narrowed list is drawn: the page getting shorter
+  // under a smooth scroll already on its way stops it past the chips.
+  const scrollOnceNarrowed = useRef(false);
+  useEffect(() => {
+    if (!scrollOnceNarrowed.current) return;
+    scrollOnceNarrowed.current = false;
+    listRef.current?.scrollIntoView();
+  }, [selected, listRef]);
+
+  const showPractices = (rank: RankSlug) => {
+    scrollOnceNarrowed.current = true;
+    onClose();
+    select(rank);
+  };
+
+  return (
+    <RankSheet
+      slug={slug}
+      cards={cards}
+      showPracticesLabel={slug && showPracticesLabels[slug]}
+      onShowPractices={slug && slug !== selected ? () => showPractices(slug) : undefined}
+      {...labels}
+      onClose={onClose}
+    />
+  );
 }
 
 /**
@@ -142,7 +214,8 @@ function FilterFromQuery(props: Props) {
  * under "All" only.
  *
  * A card's rank badge opens the rank's introduction over the list
- * (`RankSheet`), and its footer shows the viewer's progress, both read
+ * (`RankSheet`), from where the list can be narrowed to that rank, and its
+ * footer shows the viewer's progress, both read
  * after hydration (`PracticeViewerProvider`).
  *
  * The rank lives in the URL (`?rank=5kyu`) rather than in component state,
@@ -156,7 +229,8 @@ function FilterFromQuery(props: Props) {
  * every practice module rather than a skeleton.
  */
 export function PracticeList(props: Props) {
-  const { rankSheet, dojo, listHeading } = props;
+  const { rankSheet, ranks, dojo, listHeading } = props;
+  const listRef = useRef<HTMLDivElement>(null);
   // The rank whose introduction is open, if any.
   const [sheetRank, setSheetRank] = useState<RankSlug>();
 
@@ -168,18 +242,21 @@ export function PracticeList(props: Props) {
             the two sections follow, the sections as its subsections. */}
         <SectionTitle>{listHeading}</SectionTitle>
         <DojoEntry content={dojo} />
-        <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
-          <FilterFromQuery {...props} />
-        </Suspense>
+        <div ref={listRef} className="scroll-mt-20">
+          <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
+            <FilterFromQuery {...props} />
+          </Suspense>
+        </div>
       </div>
-      <RankSheet
-        slug={sheetRank}
-        cards={rankSheet.cards}
-        locale={rankSheet.locale}
-        openRankLabel={rankSheet.openRankLabel}
-        closeLabel={rankSheet.closeLabel}
-        onClose={() => setSheetRank(undefined)}
-      />
+      <Suspense fallback={null}>
+        <ListRankSheet
+          slug={sheetRank}
+          ranks={ranks}
+          rankSheet={rankSheet}
+          listRef={listRef}
+          onClose={() => setSheetRank(undefined)}
+        />
+      </Suspense>
     </PracticeViewerProvider>
   );
 }

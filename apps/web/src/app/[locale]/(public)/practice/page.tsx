@@ -122,6 +122,12 @@ export default async function PracticePage({ params }: Props) {
           rankSheet={{
             cards: rankCards,
             locale,
+            showPracticesLabels: Object.fromEntries(
+              filterRanks.map((slug) => [
+                slug,
+                t('practice.rankSheet.showPractices', { rank: t(`ranks.rankNames.${slug}`) }),
+              ])
+            ),
             openRankLabel: t('practice.rankSheet.openRank'),
             closeLabel: t('Common.close'),
           }}

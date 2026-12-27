@@ -61,8 +61,8 @@ const dojo: DojoEntryContent = {
   guestStage: { stage: 'learn', done: 0, total: 5 },
 };
 
-function renderList() {
-  return render(
+function list() {
+  return (
     <PracticeList
       dojo={dojo}
       items={items}
@@ -78,12 +78,17 @@ function renderList() {
       freePlayHeading="Free play"
       rankSheet={{
         cards: { '3kyu': <p>What 3rd Kyū certifies</p> },
+        showPracticesLabels: { '3kyu': 'Show only 3rd Kyū practices' },
         locale: 'en',
         openRankLabel: 'View rank details',
         closeLabel: 'Close',
       }}
     />
   );
+}
+
+function renderList() {
+  return render(list());
 }
 
 describe('PracticeList', () => {
@@ -147,6 +152,37 @@ describe('PracticeList', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('narrows the list to the rank from its introduction, and brings the chips into sight', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { rerender } = renderList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'About 3rd Kyū' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show only 3rd Kyū practices' }));
+
+    expect(mockReplace).toHaveBeenLastCalledWith('/en/practice?rank=3kyu', { scroll: false });
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // Not before the narrowed list is drawn.
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    query = 'rank=3kyu';
+    rerender(list());
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(
+      screen.getByRole('radiogroup', { name: 'Filter by rank' })
+    );
+  });
+
+  it('does not offer to narrow the list to the rank it is already narrowed to', () => {
+    query = 'rank=3kyu';
+    renderList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'About 3rd Kyū' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show only 3rd Kyū practices' })).toBeNull();
   });
 
   it('puts the chosen rank in the URL, and takes it out for All', () => {
