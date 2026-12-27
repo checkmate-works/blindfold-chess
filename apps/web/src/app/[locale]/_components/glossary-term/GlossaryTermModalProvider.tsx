@@ -71,6 +71,7 @@ export function GlossaryTermModalProvider({ terms, viewDetailsLabel, children }:
         onClose={() => setActiveSlug(null)}
         trapFocus
         maxWidth="max-w-md"
+        sheetOnMobile
       >
         {active && (
           <div className="space-y-4">

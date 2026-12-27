@@ -157,6 +157,18 @@ describe('Modal — opt-in sheetOnMobile', () => {
     expect(container).not.toHaveClass('items-center');
     expect(container).not.toHaveClass('p-4');
   });
+
+  it('dims what shares the bottom edge, and keeps the title row in view', () => {
+    render(
+      <Modal isOpen={true} onClose={vi.fn()} title="Settings" sheetOnMobile>
+        <div>body</div>
+      </Modal>
+    );
+    const dialog = document.querySelector('[role="dialog"]') as HTMLDivElement;
+    // The cookie consent banner is z-50 too; the backdrop must reach its layer.
+    expect(dialog.parentElement!.previousElementSibling).toHaveClass('max-sm:z-50');
+    expect(dialog.querySelector('h2')!.parentElement).toHaveClass('max-sm:sticky');
+  });
 });
 
 describe('Modal — opt-in keepMounted', () => {
