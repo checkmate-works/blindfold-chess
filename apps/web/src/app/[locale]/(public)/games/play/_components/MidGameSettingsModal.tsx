@@ -74,7 +74,13 @@ export function MidGameSettingsModal({ isOpen, onClose, preferences, onPerGamePr
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t('settings.title')} maxWidth="max-w-md">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t('settings.title')}
+      maxWidth="max-w-md"
+      sheetOnMobile
+    >
       <GameSettingsContent
         settings={preferences}
         onSettingsChange={handleSettingsChange}

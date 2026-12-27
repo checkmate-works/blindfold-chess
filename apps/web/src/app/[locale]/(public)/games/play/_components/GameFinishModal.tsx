@@ -160,6 +160,9 @@ type Props = {
  * and a sign-up button sits above the cards: once signed in, a win like this
  * one is recorded toward the rank. 1dan is pitched as the black belt.
  *
+ * On a phone it is a bottom sheet, as in the app, kept compact: it fits without
+ * scrolling, and a tall phone still shows part of the final position above it.
+ *
  * An unpublished game, signed in or not, also gets a quiet invitation to
  * publish it below the cards (`onShare`), worded as sharing the game with
  * other players. It is deliberately separate from the rank copy: publishing
@@ -234,7 +237,13 @@ export function GameFinishModal({
   ];
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg" aria-labelledby={titleId}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-lg"
+      sheetOnMobile
+      aria-labelledby={titleId}
+    >
       <div className="relative space-y-4">
         <CloseButton
           onClick={onClose}
@@ -266,7 +275,7 @@ export function GameFinishModal({
           </Link>
         )}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           <FinishChoiceCard
             tourId="finish-card-review"
             icon={<FaClipboardList aria-hidden />}
