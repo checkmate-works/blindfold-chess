@@ -7,8 +7,8 @@
  * and the free-play drills (`PracticeList`). The two apps list the modules
  * in one shared order (`PRACTICE_LIST_ORDER`).
  *
- * Opens with one row into the dojo that carries the next goal
- * (`DojoEntry`), then the module list, as the app's practice tab does.
+ * Under the section title comes one row into the dojo that carries the next
+ * goal (`DojoEntry`), then the module list, as in the app's practice tab.
  * Today's puzzle and a link to the leaderboard used to frame the list; they
  * went so the two apps show the same screen, and the puzzle is reached from
  * the home screen instead.

@@ -165,14 +165,16 @@ describe('PracticeList', () => {
       vi.mocked(getPracticeListProgress).mockResolvedValue(standing);
     };
 
-    it('leads a guest to the dojo with the first rank as the goal, over the list', () => {
+    it('leads a guest to the dojo with the first rank as the goal, under the section title', () => {
       renderList();
 
       const row = screen.getByTestId('practice-dojo');
       expect(row).toHaveAttribute('href', '/en/dojo');
       expect(row).toHaveTextContent('Next goal: 5th Kyū · Learn 0 / 5');
       const title = screen.getByRole('heading', { level: 2, name: 'Practice Modules' });
-      expect(row.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(title.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const chips = screen.getByRole('radiogroup', { name: 'Filter by rank' });
+      expect(row.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it("shows a player's own next goal, and no other rank's before it is read", async () => {

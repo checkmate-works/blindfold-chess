@@ -41,8 +41,8 @@ function stageText({ stage, done, total }: StageCount, content: DojoEntryContent
 }
 
 /**
- * The way into the dojo at the top of the practice list, as the app's file
- * of the same name draws it: one row with the next goal's belt, and under
+ * The way into the dojo over the practice list's chips, as the app's file of
+ * the same name draws it: one row with the next goal's belt, and under
  * "Dojo" the rank to aim for and how far the stage in progress is.
  *
  * @description

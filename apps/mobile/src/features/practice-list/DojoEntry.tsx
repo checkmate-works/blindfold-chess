@@ -15,7 +15,8 @@ import { stageValue } from "../dojo/RankStageProgress";
  * The way into the dojo at the top of the practice tab: one row with the
  * next goal's belt, and under "Dojo" the rank to aim for and how far the
  * stage in progress is ("Next goal: 5th Kyū · Learn 2 / 5"). The web's
- * practice page opens with the same row (its file of the same name).
+ * practice page has the same row (its file of the same name), under the
+ * section title that every web page opens with.
  *
  * @description
  * The row is named after the dojo, not after the goal, so that it has
