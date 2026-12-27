@@ -2,17 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useMountedRef } from "../../lib/use-mounted-ref";
 import { readTermsAcceptance } from "../account/terms-acceptance";
-import { acceptTerms, TERMS_REQUIRED_ERROR } from "./publish-api";
-
-/**
- * The server's refusals of a member who has not accepted the current terms:
- * the routes for shared games and their comments send the first, those for
- * topics, chunks and articles the second.
- */
-const TERMS_REFUSALS: ReadonlySet<string> = new Set([
-  TERMS_REQUIRED_ERROR,
-  "termsAcceptanceRequired",
-]);
+import { isTermsRefusal } from "../account/terms-errors";
+import { acceptTerms } from "./publish-api";
 
 /**
  * Where the member stands with the terms of service:
@@ -80,7 +71,7 @@ export function useTermsGate(open: boolean) {
   };
 
   const onRefused = (code: string) => {
-    if (TERMS_REFUSALS.has(code)) void read();
+    if (isTermsRefusal(code)) void read();
   };
 
   return {

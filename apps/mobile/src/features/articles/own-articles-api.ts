@@ -11,6 +11,7 @@ import {
   requestMobileJson,
   writeMobileRecord,
 } from "../../auth/read-mobile-json";
+import { isTermsError } from "../account/terms-errors";
 import {
   type DraftBlock,
   articleMarkdownOf,
@@ -184,9 +185,6 @@ const ERROR_WORDS: ReadonlyMap<string, ErrorWord> = new Map<string, ErrorWord>([
   ["invalidTitle", "invalidTitle"],
   ["invalidContent", "invalidContent"],
   ["notAvailable", "notAvailable"],
-  ["termsAcceptanceRequired", "termsRequired"],
-  ["moderation.termsAcceptanceRequired", "termsRequired"],
-  ["termsVersionMismatch", "termsRequired"],
   ["removedByModeration", "removed"],
   ["notFound", "notFound"],
   ["rateLimited", "rateLimited"],
@@ -207,5 +205,8 @@ export type OwnArticleErrorKey = `articles.write.errors.${ErrorWord}`;
  * forbidden,offline,generic}.
  */
 export function ownArticleErrorKey(code: string): OwnArticleErrorKey {
-  return `articles.write.errors.${ERROR_WORDS.get(code) ?? "generic"}`;
+  const word = isTermsError(code)
+    ? "termsRequired"
+    : (ERROR_WORDS.get(code) ?? "generic");
+  return `articles.write.errors.${word}`;
 }

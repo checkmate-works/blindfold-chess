@@ -10,8 +10,8 @@ import {
   requestMobileJson,
   readMobileRecordOrNotFound,
 } from "../../auth/read-mobile-json";
+import { TERMS_REQUIRED_ERROR } from "../account/terms-errors";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
-import { TERMS_REQUIRED_ERROR } from "./publish-api";
 
 /**
  * Game Comments API (対局へのコメント): reading and writing the comments on a

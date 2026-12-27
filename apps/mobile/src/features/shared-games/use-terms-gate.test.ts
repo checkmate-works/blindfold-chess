@@ -8,7 +8,6 @@ vi.mock("../account/terms-acceptance", () => ({
   readTermsAcceptance: vi.fn(),
 }));
 vi.mock("./publish-api", () => ({
-  TERMS_REQUIRED_ERROR: "moderation.termsAcceptanceRequired",
   acceptTerms: vi.fn(),
 }));
 

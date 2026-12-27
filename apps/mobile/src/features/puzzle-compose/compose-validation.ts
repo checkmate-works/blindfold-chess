@@ -8,6 +8,7 @@ import {
   POSITION_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/position-draft";
 
+import { isTermsError } from "../account/terms-errors";
 import type { ComposeState } from "./compose-session";
 import { isSolutionPlayable } from "./solution-line";
 
@@ -96,16 +97,9 @@ const OWN_WORDS: ReadonlySet<string> = new Set([
   "notFound",
 ]);
 
-/** The refusals over the terms of service, of a publish and of accepting them. */
-const TERMS_CODES: ReadonlySet<string> = new Set([
-  "moderation.termsAcceptanceRequired",
-  "termsAcceptanceRequired",
-  "termsVersionMismatch",
-]);
-
 function errorWord(code: string): string {
   if (OWN_WORDS.has(code)) return code;
-  if (TERMS_CODES.has(code)) return "termsRequired";
+  if (isTermsError(code)) return "termsRequired";
   if (code.startsWith("fork_source_")) return "forkSourceUnavailable";
   return "generic";
 }
