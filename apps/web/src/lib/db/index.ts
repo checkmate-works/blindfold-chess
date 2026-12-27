@@ -9,7 +9,12 @@ import postgres from 'postgres';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { type ProbeOutcome, probeDatabase } from './health-probe';
-import { derivePoolerMode, resolvePoolMax, usesSupavisorUser } from './pooler-mode';
+import {
+  IDLE_TIMEOUT_SECONDS,
+  derivePoolerMode,
+  resolvePoolMax,
+  usesSupavisorUser,
+} from './pooler-mode';
 import {
   type DeadlineRetry,
   WEDGE_SETTLE_WINDOW_MS,
@@ -42,7 +47,8 @@ import * as schema from './schema';
  * pooler's "Pool Size" (Supabase dashboard → Database → Connection pooling);
  * exceeding it fails fast with `EMAXCONNSESSION` instead of queuing, so that
  * budget must cover `max` below times the number of concurrently warm
- * instances.
+ * instances. An idle connection counts against it like a busy one, which is
+ * why `IDLE_TIMEOUT_SECONDS` (`./pooler-mode`) is as short as it is.
  *
  * `POSTGRES_URL_NON_POOLING` is the session-pooler URL, synced by the same
  * Vercel Marketplace integration as `POSTGRES_URL` — no hand-maintained
@@ -103,21 +109,6 @@ Sentry.getGlobalScope().setTag('db.pooler_mode', poolerMode);
 // executing, `connect_timeout` covers the connect phase, and postgres.js has
 // no timeout on acquiring a pooled connection either. `withQueryDeadline`
 // below is what closes that gap — see its TSDoc.
-/**
- * Seconds a pooled connection may sit idle before postgres.js closes it.
- * Extracted because the pool-drain keepalive below must outlast it — and
- * that coupling is why this is short. Every second here is a second the
- * keepalive holds a billed, otherwise idle instance awake after each request,
- * so the value is the reconnect cost we are willing to pay: a request that
- * arrives after a gap of more than this many seconds opens a fresh connection
- * (one TLS handshake and auth round-trip against the pooler) rather than
- * reusing one. Queries inside a single render are milliseconds apart and
- * always reuse. The old value of 20 s bought almost no extra reuse on this
- * traffic and multiplied provisioned-memory usage roughly twentyfold (8/5
- * 2026: 0.03 → 0.5 USD-equivalent per day with Active CPU flat).
- */
-const IDLE_TIMEOUT_SECONDS = 3;
-
 function createPooledClient(): ReturnType<typeof postgres> {
   return postgres(connectionString, {
     // Mandatory under the transaction pooler, which cannot carry prepared

@@ -51,6 +51,34 @@ export function usesSupavisorUser(connectionString: string): boolean {
 }
 
 /**
+ * Seconds a pooled connection may sit idle before postgres.js closes it.
+ *
+ * Two costs grow with this value, and one shrinks:
+ *
+ * - **Pooler budget.** In session mode an open connection holds one of the
+ *   pooler's Pool Size slots whether or not it is running anything, and a
+ *   connection over the budget is refused. A render needs its connections for
+ *   roughly 0.1 s, so this wait is most of the time a slot is taken. At 3 s,
+ *   the pooler's log of three saturations on 2026-12-27 showed most
+ *   connections closing 3.0-3.3 s after they opened. Replaying those logs with
+ *   a 1 s wait cut the estimated peak demand from 29 to 21, 47 to 31 and 61 to
+ *   34 connections, against a Pool Size of 30.
+ * - **Billed memory.** The pool-drain keepalive in `./index.ts` must outlast
+ *   this wait, so each second here holds an otherwise idle instance awake for
+ *   a second after each request. At 20 s that multiplied provisioned-memory
+ *   usage roughly twentyfold compared with no hold.
+ * - **Reconnects.** A request arriving after a longer gap than this opens a
+ *   fresh connection (a TLS handshake and an auth round-trip against the
+ *   pooler, in the same region). Queries inside a single render are
+ *   milliseconds apart and always reuse one.
+ *
+ * `CAPACITY_RETRY_BACKOFF_MS` in `./query-deadline` must wait longer than
+ * this in total, so that a refused query outlasts connections that were
+ * already idle when it was refused; a test holds the two together.
+ */
+export const IDLE_TIMEOUT_SECONDS = 1;
+
+/**
  * Per-process connection cap for the postgres.js pool.
  *
  * ## Runtime (`isBuildPhase: false`)
