@@ -2179,6 +2179,7 @@
     },
     "recreationFen": {
       "copyFen": "FENをコピー",
+      "copyFailed": "コピーできませんでした",
       "fenCopied": "コピーしました",
       "analyzeOnLichess": "Lichessで解析",
       "unanalyzable": {
@@ -2371,6 +2372,7 @@
     "truncatedBody": "LichessがURLから読み込める長さには上限があるため、{lastIncludedMove} までを送ります（棋譜は {lastMove} まで続きます）。棋譜全体を解析するには、PGNをコピーしてLichessのインポート画面に貼り付けてください。",
     "openImport": "Lichessのインポート画面を開く",
     "copyPgn": "PGNをコピー",
+    "copyFailed": "コピーできませんでした",
     "copied": "コピー済み！"
   },
   "play": {
@@ -2445,6 +2447,7 @@
     "boardHidden": "ボード非表示",
     "flipBoard": "ボードを反転",
     "copyPgn": "PGNをコピー",
+    "copyFailed": "コピーできませんでした",
     "copyFen": "FENをコピー",
     "copied": "コピー済み！",
     "aiPlayed": "AIが<b>{move}</b>を指しました",
@@ -3005,6 +3008,7 @@
     "moves": "棋譜",
     "noMovesYet": "手を入力すると、ここに棋譜が表示されます",
     "copyPgn": "PGNをコピー",
+    "copyFailed": "コピーできませんでした",
     "copyFen": "FENをコピー",
     "copied": "コピー済み！",
     "openPosition": "この局面を開く",

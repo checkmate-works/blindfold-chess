@@ -44,4 +44,14 @@ describe('FenActions', () => {
     expect(writeText).toHaveBeenCalledWith(fen);
     expect(screen.getByRole('button', { name: /fenCopied/ })).toBeTruthy();
   });
+
+  it('says so when the browser refuses the copy', async () => {
+    const writeText = vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<FenActions fen="4k3/8/8/8/8/8/4P3/4K3 w - - 0 1" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /copyFen/ }));
+    });
+    expect(screen.getByRole('button', { name: /copyFailed/ })).toBeTruthy();
+  });
 });

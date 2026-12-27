@@ -2179,6 +2179,7 @@
     },
     "recreationFen": {
       "copyFen": "Copiar FEN",
+      "copyFailed": "Não foi possível copiar",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analisar no Lichess",
       "unanalyzable": {
@@ -2371,6 +2372,7 @@
     "truncatedBody": "O Lichess lê apenas parte do link, então a partida é enviada até {lastIncludedMove} (ela continua até {lastMove}). Para analisar a partida inteira, copie o PGN e cole na página de importação do Lichess.",
     "openImport": "Abrir a importação do Lichess",
     "copyPgn": "Copiar PGN",
+    "copyFailed": "Não foi possível copiar",
     "copied": "Copiado!"
   },
   "play": {
@@ -2445,6 +2447,7 @@
     "boardHidden": "Tabuleiro oculto",
     "flipBoard": "Inverter Tabuleiro",
     "copyPgn": "Copiar PGN",
+    "copyFailed": "Não foi possível copiar",
     "copyFen": "Copiar FEN",
     "copied": "Copiado!",
     "aiPlayed": "A IA jogou <b>{move}</b>",
@@ -3005,6 +3008,7 @@
     "moves": "Movimentos",
     "noMovesYet": "Ainda não há movimentos",
     "copyPgn": "Copiar PGN",
+    "copyFailed": "Não foi possível copiar",
     "copyFen": "Copiar FEN",
     "copied": "Copiado!",
     "openPosition": "Abrir esta posição",

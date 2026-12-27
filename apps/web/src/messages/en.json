@@ -2179,6 +2179,7 @@
     },
     "recreationFen": {
       "copyFen": "Copy FEN",
+      "copyFailed": "Couldn't copy",
       "fenCopied": "Copied",
       "analyzeOnLichess": "Analyze on Lichess",
       "unanalyzable": {
@@ -2371,6 +2372,7 @@
     "truncatedBody": "Lichess reads only so much of a link, so the game is sent up to {lastIncludedMove} (it continues to {lastMove}). To analyze the whole game, copy the PGN and paste it into Lichess's import page.",
     "openImport": "Open Lichess import",
     "copyPgn": "Copy PGN",
+    "copyFailed": "Couldn't copy",
     "copied": "Copied!"
   },
   "play": {
@@ -2445,6 +2447,7 @@
     "boardHidden": "Board hidden",
     "flipBoard": "Flip Board",
     "copyPgn": "Copy PGN",
+    "copyFailed": "Couldn't copy",
     "copyFen": "Copy FEN",
     "copied": "Copied!",
     "aiPlayed": "AI played <b>{move}</b>",
@@ -3005,6 +3008,7 @@
     "moves": "Moves",
     "noMovesYet": "Moves will appear here as you enter them",
     "copyPgn": "Copy PGN",
+    "copyFailed": "Couldn't copy",
     "copyFen": "Copy FEN",
     "copied": "Copied!",
     "openPosition": "Open this position",

@@ -113,7 +113,11 @@ export function RecallMovesPanel({
                   }
                   onClick={() => pgnCopy.copy(getPgnText())}
                 >
-                  {pgnCopy.copied ? t('copied') || 'Copied!' : t('copyPgn')}
+                  {pgnCopy.copied
+                    ? t('copied') || 'Copied!'
+                    : pgnCopy.failed
+                      ? t('copyFailed')
+                      : t('copyPgn')}
                 </Button>
 
                 {/* Copy FEN Button */}
@@ -128,7 +132,11 @@ export function RecallMovesPanel({
                   }
                   onClick={() => fenCopy.copy(displayFen || currentFen)}
                 >
-                  {fenCopy.copied ? t('copied') || 'Copied!' : t('copyFen')}
+                  {fenCopy.copied
+                    ? t('copied') || 'Copied!'
+                    : fenCopy.failed
+                      ? t('copyFailed')
+                      : t('copyFen')}
                 </Button>
               </div>
             </>
