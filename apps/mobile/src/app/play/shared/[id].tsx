@@ -1,11 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
-import {
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
@@ -45,6 +40,7 @@ import { notifySharedGamesChanged } from "../../../features/shared-games/use-sha
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { formatLocalDate } from "../../../lib/format-local-date";
+import { useFocusedRead } from "../../../lib/use-focused-read";
 import {
   borderRadius,
   fontSize,
@@ -104,33 +100,10 @@ export default function SharedGameScreen() {
   const locale = i18n.language;
   const request = isMember && id ? `${id}|${locale}` : null;
 
-  const [answer, setAnswer] = useState<{
-    request: string;
-    result: SharedGameDetail | "notFound" | "failed";
-  } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  // Read on every focus, not once: coming back from the publish form shows
-  // the edited text. A failed read keeps the game already shown.
-  useFocusEffect(
-    useCallback(() => {
-      if (request === null || !id) return;
-      let active = true;
-      void fetchSharedGame(id, locale).then((result) => {
-        if (!active) return;
-        setAnswer((prev) =>
-          result === "failed" &&
-          prev?.request === request &&
-          typeof prev.result === "object"
-            ? prev
-            : { request, result },
-        );
-      });
-      return () => {
-        active = false;
-      };
-      // `attempt` reads it again after a failure's retry.
-    }, [request, id, locale, attempt]), // oxlint-disable-line react/exhaustive-deps
+  // Read on every focus: coming back from the publish form shows the edited
+  // text.
+  const { result, reload } = useFocusedRead<SharedGameDetail>(request, () =>
+    fetchSharedGame(id, locale),
   );
 
   if (auth.status === "loading")
@@ -143,7 +116,6 @@ export default function SharedGameScreen() {
     );
   }
 
-  const result = answer?.request === request ? answer.result : null;
   if (result === null || typeof result === "string") {
     return (
       <Screen edges={["bottom"]}>
@@ -161,7 +133,7 @@ export default function SharedGameScreen() {
               <Button
                 title={t("sharedGames.list.retry")}
                 variant="outline"
-                onPress={() => setAttempt((n) => n + 1)}
+                onPress={reload}
               />
             ) : null
           }

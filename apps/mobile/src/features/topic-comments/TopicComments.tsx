@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -7,7 +7,6 @@ import {
   type ViewInstance,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { hasUsername, viewerAvatarUrl } from "../../auth/membership";
@@ -24,6 +23,7 @@ import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import { memberName } from "../../lib/member-name";
 import { formatLocalDate } from "../../lib/format-local-date";
+import { useFocusedRead } from "../../lib/use-focused-read";
 import { useOpenedOnComment } from "../../lib/use-opened-on-comment";
 import {
   borderRadius,
@@ -137,7 +137,8 @@ type Props = {
  * thread. Once a comment is stored, changed or deleted the list is read
  * again, the rows already drawn staying meanwhile. While the list first
  * loads it holds its room with two skeleton rows of a comment's shape; a
- * failure is one line, as is an empty list.
+ * failure of that first reading is one line, as is an empty list, and a later
+ * one leaves the rows as they are.
  *
  * A notification about a comment opens the page with `focusCommentId`: once
  * the list has arrived with that comment in it, the comment scrolls into
@@ -161,29 +162,14 @@ export function TopicComments({
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
   const selfAvatarUrl = viewerAvatarUrl(auth);
   const topicKey = commentTopicKey(topic);
-  const { path, query } = topic;
 
-  // What was asked for and its answer; an answer for another topic,
-  // language or account is not this list's. A re-read after a comment was
-  // written (`refreshKey`) is the same request, so the rows stay meanwhile.
+  // A re-read after a comment was written (`refreshKey`) is the same request,
+  // so the rows stay meanwhile.
   const request = mayMeetMembers ? `${topicKey}|${viewerId ?? ""}` : null;
-  const [answer, setAnswer] = useState<{
-    request: string;
-    comments: TopicComment[] | "failed";
-  } | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (request === null) return;
-      let active = true;
-      void fetchTopicComments({ path, query }).then((comments) => {
-        if (active) setAnswer({ request, comments });
-      });
-      return () => {
-        active = false;
-      };
-      // refreshKey: read again after a comment was written here.
-    }, [request, path, query, refreshKey]),
+  const { result: comments, update } = useFocusedRead<TopicComment[]>(
+    request,
+    () => fetchTopicComments(topic),
+    refreshKey,
   );
 
   const pressLike = useLikePress();
@@ -192,24 +178,16 @@ export function TopicComments({
       comment,
       (want) => likeTopicComment(topic, comment.id, want),
       (liked, likeCount) =>
-        setAnswer((prev) =>
-          prev && Array.isArray(prev.comments)
-            ? {
-                ...prev,
-                comments: prev.comments.map((c) =>
-                  c.id === comment.id ? { ...c, liked, likeCount } : c,
-                ),
-              }
-            : prev,
+        update((shown) =>
+          shown.map((c) =>
+            c.id === comment.id ? { ...c, liked, likeCount } : c,
+          ),
         ),
     );
 
-  const comments =
-    request !== null && answer?.request === request ? answer.comments : null;
-  const visible =
-    comments === null || comments === "failed"
-      ? null
-      : visibleComments(comments, hidden);
+  const visible = Array.isArray(comments)
+    ? visibleComments(comments, hidden)
+    : null;
   const { focusedId, revealOnce } = useOpenedOnComment(focusCommentId, visible);
 
   if (request === null) return null;
