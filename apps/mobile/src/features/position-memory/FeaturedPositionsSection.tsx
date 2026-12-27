@@ -1,5 +1,4 @@
-import { useCallback, useState } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -9,6 +8,7 @@ import {
   ListSection,
   SkeletonListSection,
 } from "../../components";
+import { useFocusedRead } from "../../lib/use-focused-read";
 import {
   fetchMemoryPositionList,
   type MemoryPositionSummary,
@@ -25,28 +25,18 @@ const SKELETON_ROWS = 3;
  * so it shows no unmoderated user content (apps/mobile/CLAUDE.md).
  *
  * Read again on every focus, as the puzzle list is, so a problem featured or
- * withdrawn since shows up on the way back from a run.
+ * withdrawn since shows up on the way back from a run. A failed read keeps
+ * the problems an earlier one brought.
  */
 export function FeaturedPositionsSection() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [data, setData] = useState<MemoryPositionSummary[] | "failed" | null>(
-    null,
+  const { result } = useFocusedRead<MemoryPositionSummary[]>(
+    "featured-memory-positions",
+    fetchMemoryPositionList,
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      void fetchMemoryPositionList().then((result) => {
-        if (!cancelled) setData(result);
-      });
-      return () => {
-        cancelled = true;
-      };
-    }, []),
-  );
-
-  if (data === null) {
+  if (result === null) {
     // Rows of the list's own shape, so the setup screen above the footer
     // does not grow when the problems arrive.
     return (
@@ -66,12 +56,12 @@ export function FeaturedPositionsSection() {
       footer={t("positionMemory.list.moreOnWeb")}
       collection
     >
-      {data === "failed" ? (
+      {typeof result === "string" ? (
         <ListRow title={t("positionMemory.list.loadFailed")} />
-      ) : data.length === 0 ? (
+      ) : result.length === 0 ? (
         <ListRow title={t("positionMemory.list.empty")} />
       ) : (
-        data.map((position) => (
+        result.map((position) => (
           <ListRow
             key={position.id}
             testID={`memory-position-${position.id}`}

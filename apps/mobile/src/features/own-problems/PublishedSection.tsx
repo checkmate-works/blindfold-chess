@@ -1,5 +1,4 @@
-import { useCallback, useState } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { PracticeIcon } from "@blindfold-chess/icons";
 
@@ -11,6 +10,7 @@ import {
   SkeletonListSection,
   useListIconGlyph,
 } from "../../components";
+import { useFocusedRead } from "../../lib/use-focused-read";
 import {
   OWN_PROBLEM_ROUTES,
   fetchPublishedCounts,
@@ -41,19 +41,11 @@ const NO_COUNT = "–";
 export function PublishedSection() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [counts, setCounts] = useState<PublishedCounts | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void fetchPublishedCounts().then((result) => {
-        if (active && result !== "failed") setCounts(result);
-      });
-      return () => {
-        active = false;
-      };
-    }, []),
+  const { result } = useFocusedRead<PublishedCounts>(
+    "published-counts",
+    fetchPublishedCounts,
   );
+  const counts = typeof result === "object" ? result : null;
 
   const valueOf = (kind: keyof PublishedCounts) =>
     counts?.[kind] === undefined ? NO_COUNT : String(counts[kind]);
