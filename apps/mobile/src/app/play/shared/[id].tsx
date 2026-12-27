@@ -3,11 +3,9 @@ import { Share, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
+import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
-import { MemberAvatar } from "../../../components/MemberAvatar";
-import { MoreButton } from "../../../components/MoreButton";
 import { ScreenMessage } from "../../../components/ScreenMessage";
 import { GameReview } from "../../../features/game-history/GameReview";
 import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
@@ -16,7 +14,7 @@ import {
   reviewedGamePgn,
 } from "../../../features/game-history/reviewed-game";
 import { LikeToggle } from "../../../features/likes/LikeButton";
-import { MemberLink } from "../../../features/members/MemberLink";
+import { DetailAuthorLine } from "../../../features/members/DetailAuthorLine";
 import {
   ModerationSnackbar,
   PlayerActionsSheet,
@@ -46,7 +44,6 @@ import {
   fontSize,
   fontWeight,
   spacing,
-  touchTarget,
   useTheme,
 } from "../../../theme";
 
@@ -184,7 +181,6 @@ function SharedGameReview({
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const auth = useAuth();
   const reviewed = useMemo(() => reviewedGameOfShared(game), [game]);
   const opponent = sharedGameOpponent(t, game);
   const authorName = sharedGameAuthorName(t, game);
@@ -194,8 +190,6 @@ function SharedGameReview({
   const reported = useRef(false);
   const left = useRef(false);
   const author = game.author;
-  const selfAvatarUrl = viewerAvatarUrl(auth);
-  const avatarUrl = author ? author.avatarUrl : selfAvatarUrl;
   const date = formatLocalDate(game.createdAt, i18n.language);
   const comments = useGameComments({
     game: {
@@ -312,51 +306,14 @@ function SharedGameReview({
                   {t("sharedGames.detail.inReviewNote")}
                 </Text>
               ) : null}
-              <View style={styles.authorLine}>
-                <MemberLink
-                  username={author ? author.username : null}
-                  name={authorName}
-                  accessibilityLabel={`${authorName}, ${date}`}
-                  style={styles.author}
-                  testID={author ? "shared-game-author" : undefined}
-                >
-                  {/* Keyed by the URL so that a new picture gets another try
-                      after an earlier one failed to load. */}
-                  <MemberAvatar
-                    key={avatarUrl ?? ""}
-                    url={avatarUrl}
-                    size={AVATAR_SIZE}
-                  />
-                  <View style={styles.authorText}>
-                    <Text
-                      style={[styles.name, { color: colors.foreground }]}
-                      numberOfLines={2}
-                    >
-                      {authorName}
-                    </Text>
-                    <Text
-                      style={[styles.date, { color: colors.mutedForeground }]}
-                    >
-                      {date}
-                    </Text>
-                  </View>
-                </MemberLink>
-                {author ? (
-                  <MoreButton
-                    onPress={() =>
-                      setActionsFor({
-                        userId: author.userId,
-                        name: authorName,
-                        reportTarget: { targetType: "game", targetId: game.id },
-                      })
-                    }
-                    accessibilityLabel={t("leaderboard.actionsFor", {
-                      name: authorName,
-                    })}
-                    testID="shared-game-actions"
-                  />
-                ) : null}
-              </View>
+              <DetailAuthorLine
+                author={author}
+                name={authorName}
+                date={date}
+                reportTarget={{ targetType: "game", targetId: game.id }}
+                onActions={setActionsFor}
+                testID="shared-game"
+              />
               <LikeToggle
                 target={{ kind: "sharedGame", id: game.id }}
                 likeCount={game.likeCount}
@@ -434,8 +391,6 @@ function SharedGameReview({
   );
 }
 
-const AVATAR_SIZE = 32;
-
 const styles = StyleSheet.create({
   message: {
     padding: spacing.md,
@@ -459,32 +414,5 @@ const styles = StyleSheet.create({
   note: {
     fontSize: fontSize.sm,
     lineHeight: 20,
-  },
-  authorLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-  },
-  // The avatar, name and date: one button that opens the author's profile.
-  author: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-    borderRadius: borderRadius.md,
-  },
-  authorText: {
-    flexShrink: 1,
-  },
-  name: {
-    fontSize: fontSize.md,
-    lineHeight: 20,
-    fontWeight: fontWeight.medium,
-  },
-  date: {
-    fontSize: fontSize.sm,
-    lineHeight: 18,
   },
 });
