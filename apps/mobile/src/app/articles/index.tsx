@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -10,11 +9,8 @@ import {
   SkeletonListSection,
 } from "../../components";
 import { ArticleRow } from "../../features/articles/ArticleRow";
-import {
-  fetchArticlePage,
-  type ArticlePage,
-} from "../../features/articles/articles-api";
-import { appendUnlisted } from "../../lib/append-unlisted";
+import { fetchArticlePage } from "../../features/articles/articles-api";
+import { useNumberedPages } from "../../lib/use-numbered-pages";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
 import { spacing } from "../../theme";
 
@@ -37,38 +33,11 @@ const LIST_SKELETON_ROWS = 6;
  */
 export default function ArticleList() {
   const { t, i18n } = useTranslation();
-  const language = i18n.language;
-  const [list, setList] = useState<ArticlePage | "failed" | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-
-  const loadFirst = useCallback(async () => {
-    setList(await fetchArticlePage(1, language));
-  }, [language]);
-
-  const pullToRefresh = usePullToRefresh(loadFirst);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchArticlePage(1, language).then((page) => {
-      if (!cancelled) setList(page);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [language]);
-
-  const loadMore = async (current: ArticlePage) => {
-    setLoadingMore(true);
-    const next = await fetchArticlePage(current.page + 1, language);
-    setLoadingMore(false);
-    // A failed page leaves the list as it is; the row stays to try again.
-    if (next === "failed") return;
-    setList({
-      items: appendUnlisted(current.items, next.items, (item) => item.slug),
-      page: next.page,
-      totalPages: next.totalPages,
-    });
-  };
+  const { list, loadingMore, loadMore, reload } = useNumberedPages(
+    fetchArticlePage,
+    i18n.language,
+  );
+  const pullToRefresh = usePullToRefresh(reload);
 
   return (
     <Screen edges={[]}>
@@ -93,7 +62,7 @@ export default function ArticleList() {
                   <LoadMoreRow
                     key="more"
                     more={loadingMore ? "loading" : "idle"}
-                    onPress={() => void loadMore(list)}
+                    onPress={() => void loadMore()}
                     testID="articles-more"
                   />
                 ) : null,
