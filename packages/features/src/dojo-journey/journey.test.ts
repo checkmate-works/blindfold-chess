@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EARNED_RANK_SLUGS } from "../dojo-ranks/ranks";
+import { EARNED_RANK_SLUGS, RANK_REQUIREMENTS } from "../dojo-ranks/ranks";
 import {
   type JourneyInput,
   LEARN_GUIDES,
@@ -8,6 +8,8 @@ import {
   currentStage,
   currentStageCount,
   firstUndoneStep,
+  isGuideStarted,
+  requirementKind,
 } from "./journey";
 import { challengeKey, examStepKey, guideStepKey } from "./steps";
 
@@ -325,5 +327,28 @@ describe("currentStageCount", () => {
   it("is undefined once every step is done", () => {
     const journey = buildRankJourney("5kyu", input({ highest: "5kyu" }));
     expect(currentStageCount(journey)).toBeUndefined();
+  });
+});
+
+describe("requirementKind", () => {
+  it("tells an exam problem, a won game and a challenge score apart", () => {
+    const kinds = (rank: (typeof EARNED_RANK_SLUGS)[number]) =>
+      new Set(RANK_REQUIREMENTS[rank].map(requirementKind));
+    expect(kinds("5kyu")).toEqual(new Set(["score"]));
+    expect(kinds("1dan")).toEqual(new Set(["game"]));
+    const exams = EARNED_RANK_SLUGS.flatMap((rank) => [
+      ...RANK_REQUIREMENTS[rank],
+    ]).filter((requirement) => requirement.type === "exam_problem");
+    expect(new Set(exams.map(requirementKind))).toEqual(new Set(["exam"]));
+  });
+});
+
+describe("isGuideStarted", () => {
+  it("turns true with the first page read", () => {
+    expect(isGuideStarted(buildRankJourney("5kyu", input()))).toBe(false);
+    const started = input({
+      completedSteps: new Set([guideStepKey("5kyu", 1)]),
+    });
+    expect(isGuideStarted(buildRankJourney("5kyu", started))).toBe(true);
   });
 });

@@ -1,11 +1,22 @@
 import { getTranslations } from 'next-intl/server';
 
 import { CorrectMark } from '@/app/_components/ToneIcons';
-import { type RankJourney, isGameWinRequirement } from '@blindfold-chess/features/dojo-journey';
+import {
+  type RankJourney,
+  type RequirementKind,
+  requirementKind,
+} from '@blindfold-chess/features/dojo-journey';
+import type { IconType } from 'react-icons';
 import { IoFlagOutline, IoSchoolOutline, IoStopwatchOutline } from 'react-icons/io5';
 
 import { buildRequirementItems } from '@/app/[locale]/(public)/dojo/ranks/_lib/requirement-items';
 import { ListIcon, ListRow, ListSection } from '@/app/[locale]/_components/AppList';
+
+const KIND_ICON: Record<RequirementKind, IconType> = {
+  exam: IoSchoolOutline,
+  game: IoFlagOutline,
+  score: IoStopwatchOutline,
+};
 
 /**
  * What a rank asks for, one row per requirement, as the app's
@@ -43,21 +54,14 @@ export async function RankRequirementList({
     <ListSection title={t('requirementsTitle')} tourId={tourId}>
       {rows.map(({ requirement, done, bestScore }, index) => {
         const item = items[index]!;
+        const kind = requirementKind(requirement);
+        const hint = { exam: t('examHint'), game: item.note, score: t('challengeHint') }[kind];
         const subtitle = done
           ? t('met')
           : requirement.type === 'challenge_score' && bestScore !== undefined
             ? t('bestOfRequired', { best: bestScore, required: requirement.minScore })
-            : requirement.type === 'exam_problem'
-              ? t('examHint')
-              : isGameWinRequirement(requirement)
-                ? item.note
-                : t('challengeHint');
-        const Icon =
-          requirement.type === 'exam_problem'
-            ? IoSchoolOutline
-            : isGameWinRequirement(requirement)
-              ? IoFlagOutline
-              : IoStopwatchOutline;
+            : hint;
+        const Icon = KIND_ICON[kind];
         return (
           <ListRow
             key={index}

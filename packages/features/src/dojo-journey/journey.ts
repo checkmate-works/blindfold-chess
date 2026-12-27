@@ -20,7 +20,7 @@ import {
   type RankStanding,
   rankStanding,
 } from "../dojo-ranks/ranks";
-import { gameWinStepKey } from "./game-win";
+import { gameWinStepKey, isGameWinRequirement } from "./game-win";
 import {
   MAX_GUIDE_PAGES,
   challengeKey,
@@ -103,6 +103,18 @@ export function singleExamOutcome({
 }: StageCount): "passed" | "notPassed" | null {
   if (stage !== "exam" || total !== 1) return null;
   return done === 1 ? "passed" : "notPassed";
+}
+
+/**
+ * What a requirement asks for: an exam problem passed, a game won against
+ * the AI, or a challenge's score. Its rows and the next-step button take
+ * their icon and hint from this.
+ */
+export type RequirementKind = "exam" | "game" | "score";
+
+export function requirementKind(requirement: RankRequirement): RequirementKind {
+  if (requirement.type === "exam_problem") return "exam";
+  return isGameWinRequirement(requirement) ? "game" : "score";
 }
 
 export type RankJourney = {
@@ -309,4 +321,12 @@ export function currentStageCount(
 ): StageCount | undefined {
   const current = currentStage(journey);
   return journey.stages.find(({ stage }) => stage === current);
+}
+
+/**
+ * Whether a page of the rank's guides has been read, which is when the
+ * next-step button says "Continue the guide" for "Read the guide".
+ */
+export function isGuideStarted({ stages }: RankJourney): boolean {
+  return stages.some(({ stage, done }) => stage === "learn" && done > 0);
 }

@@ -2,16 +2,24 @@ import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { RankRequirement } from "@blindfold-chess/features/dojo-ranks";
-import type { RankJourney } from "@blindfold-chess/features/dojo-journey";
+import {
+  requirementKind,
+  type RankJourney,
+} from "@blindfold-chess/features/dojo-journey";
 
 import { DoneMark, ListIcon, ListRow, ListSection } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
 import {
   GAME_REQUIREMENT_ICON,
-  isGameRequirement,
   requirementLabel,
   requirementTarget,
 } from "./requirements";
+
+const KIND_ICON = {
+  exam: "school-outline",
+  game: GAME_REQUIREMENT_ICON,
+  score: "stopwatch-outline",
+} as const;
 
 /**
  * What a rank asks for, one row per requirement, each marked met once it
@@ -83,13 +91,14 @@ export function RankRequirementList({
         required: requirement.minScore,
       });
     }
-    if (requirement.type === "exam_problem") return t("dojo.exam.hint");
+    const kind = requirementKind(requirement);
+    if (kind === "exam") return t("dojo.exam.hint");
     // The requirement's line is kept short; what a qualifying game needs
     // beyond it goes here, and in full on the AI-game setup's ribbon.
     if (requirement.type === "game_publish_win_hidden_board") {
       return t("dojo.gameHintHiddenBoard", { maxPeeks: requirement.maxPeeks });
     }
-    if (isGameRequirement(requirement)) return t("dojo.gameHint");
+    if (kind === "game") return t("dojo.gameHint");
     return requirementTarget(requirement).kind === "practice"
       ? t("dojo.challengeHint")
       : t("dojo.webOnly");
@@ -111,11 +120,7 @@ export function RankRequirementList({
                 ionicon={
                   target.kind === "web"
                     ? "globe-outline"
-                    : requirement.type === "exam_problem"
-                      ? "school-outline"
-                      : isGameRequirement(requirement)
-                        ? GAME_REQUIREMENT_ICON
-                        : "stopwatch-outline"
+                    : KIND_ICON[requirementKind(requirement)]
                 }
               />
             }

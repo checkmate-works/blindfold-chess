@@ -5,12 +5,12 @@ import {
   RANK_REQUIREMENTS,
   isRequirementPlayableOnMobile,
 } from "@blindfold-chess/features/dojo-ranks";
+import { isGameWinRequirement } from "@blindfold-chess/features/dojo-journey";
 
 import en from "../../i18n/resources/en.json";
 import ja from "../../i18n/resources/ja.json";
 import {
   guidePath,
-  isGameRequirement,
   parseHighestRank,
   requirementLabel,
   requirementTarget,
@@ -64,14 +64,14 @@ describe("requirementTarget", () => {
     for (const requirement of [
       ...RANK_REQUIREMENTS["1kyu"],
       ...RANK_REQUIREMENTS["1dan"],
-    ].filter(isGameRequirement)) {
+    ].filter(isGameWinRequirement)) {
       expect(requirementTarget(requirement)).toEqual({
         kind: "practice",
         pathname: "/play/ai-game",
       });
     }
-    expect(RANK_REQUIREMENTS["1dan"].some(isGameRequirement)).toBe(true);
-    expect(RANK_REQUIREMENTS["1kyu"].some(isGameRequirement)).toBe(true);
+    expect(RANK_REQUIREMENTS["1dan"].some(isGameWinRequirement)).toBe(true);
+    expect(RANK_REQUIREMENTS["1kyu"].some(isGameWinRequirement)).toBe(true);
   });
 
   it("leaves no requirement of any rank on the web", () => {
@@ -126,7 +126,7 @@ describe("requirementLabel", () => {
     expect(requirementLabel(hiddenBoard, t.t)).toBe("盤面を隠したままAIに勝つ");
     for (const lng of ["ja", "en"]) {
       await t.changeLanguage(lng);
-      for (const requirement of ALL_REQUIREMENTS.filter(isGameRequirement)) {
+      for (const requirement of ALL_REQUIREMENTS.filter(isGameWinRequirement)) {
         expect(requirementLabel(requirement, t.t)).not.toMatch(/公開|publish/i);
       }
     }
