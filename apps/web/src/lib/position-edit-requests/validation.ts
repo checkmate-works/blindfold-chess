@@ -1,4 +1,4 @@
-import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@/lib/edit-requests/shared';
+import { parseEditRequestComment } from '@/lib/edit-requests/shared';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 export type SubmitPositionEditRequestPayload = {
@@ -75,14 +75,12 @@ export function validateSubmitPositionEditRequest(
     return 'nothingToAdd';
   }
 
-  const trimmedComment = typeof payload.comment === 'string' ? payload.comment.trim() : '';
-  if (trimmedComment.length > EDIT_REQUEST_COMMENT_MAX_LENGTH) {
-    return 'commentTooLong';
-  }
+  const parsed = parseEditRequestComment(payload.comment);
+  if (parsed === 'commentTooLong') return parsed;
 
   return {
     proposedThemeIds,
     proposedChunkIds,
-    comment: trimmedComment.length === 0 ? null : trimmedComment,
+    comment: parsed.comment,
   };
 }

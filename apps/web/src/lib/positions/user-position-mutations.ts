@@ -24,7 +24,7 @@ import { insertPositionTags, replacePositionTags } from '@/lib/positions/tag-wri
 import type { PositionType } from '@/lib/positions/types';
 import { logActivityEvent } from '@/lib/users/activity-log';
 
-import type { PositionKind, PositionKindSlug } from './kind';
+import type { PositionKind } from './kind';
 
 /**
  * Shared core for the user-facing `positions` CRUD Server Actions. The
@@ -45,8 +45,6 @@ export type { PositionKind } from './kind';
 type PositionKindConfig = {
   /** The `positions.type` discriminator value. */
   type: PositionKind;
-  /** URL segment under `/practice` used for revalidation. */
-  urlSegment: PositionKindSlug;
   /**
    * `positions.type` values a `forkedFromId` source may have — mirrors
    * `PUZZLE_FORK_SOURCE_TYPES` / `POSITION_FORK_SOURCE_TYPES` in
@@ -66,7 +64,6 @@ type PositionKindConfig = {
 const POSITION_KINDS: Record<PositionKind, PositionKindConfig> = {
   memory: {
     type: 'memory',
-    urlSegment: 'position-memory',
     allowedForkSourceTypes: POSITION_FORK_SOURCE_TYPES,
     activityActions: {
       update: 'update_position',
@@ -74,7 +71,6 @@ const POSITION_KINDS: Record<PositionKind, PositionKindConfig> = {
   },
   puzzle: {
     type: 'puzzle',
-    urlSegment: 'puzzle',
     allowedForkSourceTypes: PUZZLE_FORK_SOURCE_TYPES,
     activityActions: {
       update: 'update_puzzle',

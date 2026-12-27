@@ -2,8 +2,8 @@ import { IS_LOCAL_DEV } from '@/config';
 
 /**
  * Shared lifetime for UI preference hint cookies (`bfc_move_input_pref`,
- * `bfc_board_visibility_pref`): long enough to be useful, self-correcting on
- * every preference update.
+ * `bfc_board_visibility_pref`, the landing page's `NEXT_LOCALE`): long enough
+ * to be useful, self-correcting on every preference update.
  */
 export const PREFERENCE_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 365; // 1 year
 

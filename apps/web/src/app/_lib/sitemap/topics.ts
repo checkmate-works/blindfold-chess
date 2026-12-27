@@ -6,34 +6,27 @@ import { liveTopLevelPosts } from '@/app/[locale]/(public)/topics/_lib/post-filt
 
 import { buildSitemapSection, localizedEntries } from './shared';
 
-export async function buildOpeningTopicEntries(now: Date): Promise<MetadataRoute.Sitemap> {
-  return buildSitemapSection('Error fetching opening topics for sitemap', async () => {
-    const entries: MetadataRoute.Sitemap = [];
-    const openingTopics = await db
-      .selectDistinct({ topicKey: topicPosts.topicKey })
-      .from(topicPosts)
-      .where(liveTopLevelPosts('opening'));
+/** The topic pages of one kind that have a post to show, `/topics/<segment>/<key>`. */
+async function topicEntries(
+  topicType: 'opening' | 'square',
+  segment: string,
+  now: Date
+): Promise<MetadataRoute.Sitemap> {
+  const topics = await db
+    .selectDistinct({ topicKey: topicPosts.topicKey })
+    .from(topicPosts)
+    .where(liveTopLevelPosts(topicType));
+  return topics.flatMap(({ topicKey }) => localizedEntries(`/topics/${segment}/${topicKey}`, now));
+}
 
-    for (const { topicKey } of openingTopics) {
-      const path = `/topics/openings/${topicKey}`;
-      entries.push(...localizedEntries(path, now));
-    }
-    return entries;
-  });
+export async function buildOpeningTopicEntries(now: Date): Promise<MetadataRoute.Sitemap> {
+  return buildSitemapSection('Error fetching opening topics for sitemap', () =>
+    topicEntries('opening', 'openings', now)
+  );
 }
 
 export async function buildSquareTopicEntries(now: Date): Promise<MetadataRoute.Sitemap> {
-  return buildSitemapSection('Error fetching square topics for sitemap', async () => {
-    const entries: MetadataRoute.Sitemap = [];
-    const squareTopics = await db
-      .selectDistinct({ topicKey: topicPosts.topicKey })
-      .from(topicPosts)
-      .where(liveTopLevelPosts('square'));
-
-    for (const { topicKey } of squareTopics) {
-      const path = `/topics/squares/${topicKey}`;
-      entries.push(...localizedEntries(path, now));
-    }
-    return entries;
-  });
+  return buildSitemapSection('Error fetching square topics for sitemap', () =>
+    topicEntries('square', 'squares', now)
+  );
 }
