@@ -101,5 +101,5 @@ export function RankSheet({
 }
 
 const styles = StyleSheet.create({
-  footer: { gap: spacing.xs, paddingTop: spacing.sm },
+  footer: { gap: spacing.sm + spacing.xs, paddingTop: spacing.sm },
 });

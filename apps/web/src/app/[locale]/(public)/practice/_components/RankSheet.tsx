@@ -61,7 +61,7 @@ export function RankSheet({
       {slug && (
         <div className="space-y-4 sm:p-4">
           {cards[slug]}
-          <div className="space-y-2">
+          <div className="space-y-3">
             {onShowPractices && (
               <Button variant="primary" size="md" fullWidth onClick={onShowPractices}>
                 {showPracticesLabel}
