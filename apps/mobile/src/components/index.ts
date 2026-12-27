@@ -72,6 +72,7 @@ export {
   useListIconGlyph,
   type ListIconTone,
 } from "./List";
+export { LoadMoreRow } from "./LoadMoreRow";
 export { PracticeListIcon } from "./PracticeListIcon";
 export { ModeButtonRow } from "./ModeButtonRow";
 export { TabScrollView } from "./TabScrollView";

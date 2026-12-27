@@ -1,6 +1,11 @@
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection, SkeletonListSection } from "../../components";
+import {
+  ListRow,
+  ListSection,
+  LoadMoreRow,
+  SkeletonListSection,
+} from "../../components";
 import { AnnouncementRow } from "./AnnouncementRow";
 import type { AnnouncementList } from "./use-announcement-list";
 
@@ -48,15 +53,11 @@ export function AnnouncementListSection({
             />
           )),
           list.page < list.totalPages ? (
-            <ListRow
+            <LoadMoreRow
               key="more"
-              testID="announcements-more"
-              title={
-                loadingMore ? t("records.loading") : t("announcements.loadMore")
-              }
-              accessory="none"
-              disabled={loadingMore}
+              more={loadingMore ? "loading" : "idle"}
               onPress={() => void loadMore()}
+              testID="announcements-more"
             />
           ) : null,
         ]

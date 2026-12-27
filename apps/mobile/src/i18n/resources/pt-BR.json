@@ -25,7 +25,9 @@
     "previous": "Voltar",
     "sessionQuitNotice": "Sessão encerrada. Esta rodada não foi registrada.",
     "sessionQuitNoticeUnrecorded": "Sessão encerrada.",
-    "trainingEndedNotice": "Treinamento finalizado"
+    "trainingEndedNotice": "Treinamento finalizado",
+    "loadMore": "Carregar mais",
+    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente."
   },
   "tabs": {
     "home": "Início",
@@ -84,7 +86,6 @@
     "viewAll": "Ver todos os anúncios",
     "pinned": "Fixado",
     "empty": "Ainda não há anúncios.",
-    "loadMore": "Mostrar mais",
     "loadFailed": "Não foi possível carregar os anúncios. Puxe para tentar novamente.",
     "notFound": "Este anúncio não está mais disponível."
   },
@@ -1582,7 +1583,6 @@
     "noData": "Ainda não há registros.",
     "goToPractice": "Praticar",
     "takeChallenge": "Fazer o desafio",
-    "loading": "Carregando…",
     "loadFailed": "Não foi possível carregar seus recordes. Puxe para tentar de novo.",
     "results": {
       "title": "Resultados",
@@ -2355,8 +2355,6 @@
       "loadFailed": "Não foi possível carregar as partidas.",
       "tapToRetry": "Toque para tentar novamente",
       "retry": "Tentar novamente",
-      "loadMore": "Carregar mais",
-      "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} lances",
       "likes": "{{count}} curtidas",
@@ -2462,9 +2460,7 @@
   },
   "problemList": {
     "loadFailed": "Não foi possível carregar a lista.",
-    "tapToRetry": "Toque para tentar novamente",
-    "loadMore": "Carregar mais",
-    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente."
+    "tapToRetry": "Toque para tentar novamente"
   },
   "liked": {
     "title": "Curtidos",
@@ -2487,8 +2483,6 @@
     "title": "Artigos",
     "pinned": "Fixado",
     "empty": "Ainda não há artigos.",
-    "loadMore": "Mostrar mais",
-    "loading": "Carregando…",
     "loadFailed": "Não foi possível carregar os artigos. Verifique sua conexão e tente de novo.",
     "notFound": "Este artigo não está mais publicado.",
     "notTranslated": "Este artigo ainda não está disponível no seu idioma, por isso é mostrado em outro.",

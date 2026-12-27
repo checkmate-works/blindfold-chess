@@ -25,7 +25,9 @@
     "previous": "戻る",
     "sessionQuitNotice": "セッションを中止しました。成績は記録されていません。",
     "sessionQuitNoticeUnrecorded": "セッションを中止しました。",
-    "trainingEndedNotice": "トレーニングを終了しました"
+    "trainingEndedNotice": "トレーニングを終了しました",
+    "loadMore": "さらに読み込む",
+    "loadMoreFailed": "読み込めませんでした。タップして再試行"
   },
   "tabs": {
     "home": "ホーム",
@@ -84,7 +86,6 @@
     "viewAll": "すべてのお知らせを見る",
     "pinned": "固定",
     "empty": "お知らせはまだありません。",
-    "loadMore": "さらに表示",
     "loadFailed": "お知らせを読み込めませんでした。下に引っ張って再読み込みしてください。",
     "notFound": "このお知らせは公開を終了しました。"
   },
@@ -1582,7 +1583,6 @@
     "noData": "まだ記録がありません。",
     "goToPractice": "練習する",
     "takeChallenge": "チャレンジする",
-    "loading": "読み込み中…",
     "loadFailed": "記録を読み込めませんでした。引っ張って再読み込みしてください。",
     "results": {
       "title": "結果一覧",
@@ -2355,8 +2355,6 @@
       "loadFailed": "対局を読み込めませんでした。",
       "tapToRetry": "タップして再試行",
       "retry": "再試行",
-      "loadMore": "さらに読み込む",
-      "loadMoreFailed": "読み込めませんでした。タップして再試行",
       "opponent": "{{engine}}（Elo {{elo}}）",
       "rowFacts": "{{result}} · 対 {{opponent}} · {{moves}}手",
       "likes": "いいね {{count}}件",
@@ -2462,9 +2460,7 @@
   },
   "problemList": {
     "loadFailed": "一覧を読み込めませんでした。",
-    "tapToRetry": "タップして再試行",
-    "loadMore": "さらに読み込む",
-    "loadMoreFailed": "読み込めませんでした。タップして再試行"
+    "tapToRetry": "タップして再試行"
   },
   "liked": {
     "title": "いいねしたもの",
@@ -2487,8 +2483,6 @@
     "title": "記事",
     "pinned": "固定",
     "empty": "記事はまだありません。",
-    "loadMore": "さらに表示",
-    "loading": "読み込み中…",
     "loadFailed": "記事を読み込めませんでした。通信状況を確認して、もう一度お試しください。",
     "notFound": "この記事は公開を終了しました。",
     "notTranslated": "この記事はまだ日本語版がないため、別の言語で表示しています。",

@@ -134,6 +134,13 @@ vi.mock("../../components", () => ({
       {children}
     </section>
   ),
+  LoadMoreRow: ({
+    onPress,
+    testID,
+  }: {
+    onPress: () => void;
+    testID: string;
+  }) => <button data-testid={testID} onClick={onPress} />,
   ListRow: ({
     title,
     subtitle,
