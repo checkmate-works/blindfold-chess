@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
   currentStage,
+  singleExamOutcome,
   type RankJourney,
   type StageCount,
 } from "@blindfold-chess/features/dojo-journey";
@@ -21,18 +22,15 @@ import { DoneMark } from "../../components";
 import { beltColors } from "./belt";
 import { openTab, stageTarget } from "./stage-target";
 
-/**
- * A stage's value: "n / N", except an exam of one requirement, which is
- * passed or not and reads as such.
- */
-export function stageValue(
-  { stage, done, total }: StageCount,
-  t: TFunction,
-): string {
-  if (stage === "exam" && total === 1) {
-    return t(done === 1 ? "dojo.stageExamPassed" : "dojo.stageExamNotPassed");
+/** A stage's value: "n / N", or whether a single exam is passed. */
+export function stageValue(count: StageCount, t: TFunction): string {
+  const exam = singleExamOutcome(count);
+  if (exam !== null) {
+    return t(
+      exam === "passed" ? "dojo.stageExamPassed" : "dojo.stageExamNotPassed",
+    );
   }
-  return t("dojo.rankProgress", { done, total });
+  return t("dojo.rankProgress", { done: count.done, total: count.total });
 }
 
 /**

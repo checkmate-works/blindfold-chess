@@ -91,6 +91,20 @@ export type StageCount = {
   readonly total: number;
 };
 
+/**
+ * How an exam of one requirement reads: passed or not, where every other
+ * stage reads "n / N" (`null` here). "0 / 1" would say there is a series to
+ * work through.
+ */
+export function singleExamOutcome({
+  stage,
+  done,
+  total,
+}: StageCount): "passed" | "notPassed" | null {
+  if (stage !== "exam" || total !== 1) return null;
+  return done === 1 ? "passed" : "notPassed";
+}
+
 export type RankJourney = {
   rank: EarnedRankSlug;
   standing: RankStanding;

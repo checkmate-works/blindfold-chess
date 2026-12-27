@@ -1,6 +1,10 @@
 'use client';
 
-import type { JourneyStage, StageCount } from '@blindfold-chess/features/dojo-journey';
+import {
+  type JourneyStage,
+  type StageCount,
+  singleExamOutcome,
+} from '@blindfold-chess/features/dojo-journey';
 import {
   type EarnedRankSlug,
   MUKYU_SLUG,
@@ -30,14 +34,15 @@ export type DojoEntryContent = {
 };
 
 /** A stage and its value, as the dojo's stage cells word them ("Learn 2 / 5"). */
-function stageText({ stage, done, total }: StageCount, content: DojoEntryContent): string {
+function stageText(stage: StageCount, content: DojoEntryContent): string {
+  const exam = singleExamOutcome(stage);
   const value =
-    stage === 'exam' && total === 1
-      ? done === 1
+    exam === null
+      ? content.count.replace('{done}', String(stage.done)).replace('{total}', String(stage.total))
+      : exam === 'passed'
         ? content.examPassed
-        : content.examNotPassed
-      : content.count.replace('{done}', String(done)).replace('{total}', String(total));
-  return `${content.stages[stage]} ${value}`;
+        : content.examNotPassed;
+  return `${content.stages[stage.stage]} ${value}`;
 }
 
 /**

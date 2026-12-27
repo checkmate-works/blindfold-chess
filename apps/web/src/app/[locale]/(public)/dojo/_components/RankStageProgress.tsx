@@ -8,6 +8,7 @@ import {
   type JourneyStage,
   type RankJourney,
   currentStage,
+  singleExamOutcome,
 } from '@blindfold-chess/features/dojo-journey';
 import { HiChevronRight } from 'react-icons/hi2';
 
@@ -71,15 +72,17 @@ export async function RankStageProgress({
       style={beltTintVars(journey.rank)}
       data-testid={`stage-progress-${journey.rank}`}
     >
-      {journey.stages.map(({ stage, done, total }, index) => {
+      {journey.stages.map((count, index) => {
+        const { stage, done, total } = count;
         const isCurrent = stage === current;
         const finished = done >= total;
         // dojo.stages.learn, dojo.stages.practice, dojo.stages.exam
         const name = t(`stages.${stage}`);
+        const exam = singleExamOutcome(count);
         const value =
-          stage === 'exam' && total === 1
-            ? t(done === 1 ? 'stageExamPassed' : 'stageExamNotPassed')
-            : t('rankProgress', { done, total });
+          exam === null
+            ? t('rankProgress', { done, total })
+            : t(exam === 'passed' ? 'stageExamPassed' : 'stageExamNotPassed');
         return (
           <Fragment key={stage}>
             {index > 0 && (
