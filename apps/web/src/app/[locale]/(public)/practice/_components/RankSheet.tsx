@@ -19,8 +19,8 @@ import { Modal } from '@/app/[locale]/_components/Modal';
  * @description
  * The list is where a reader first meets a rank's name, usually before they
  * have opened the dojo, so the badge answers "what is 5kyu?" where it is
- * asked without leaving the list. A dialog rather than the app's bottom
- * sheet: the web's own part for the same thing.
+ * asked without leaving the list. On a phone-width screen it is a
+ * bottom sheet, as in the app; on a wider one, a centered dialog.
  *
  * `slug` undefined keeps it closed.
  */
@@ -46,10 +46,11 @@ export function RankSheet({
       onClose={onClose}
       maxWidth="max-w-md"
       trapFocus
+      sheetOnMobile
       aria-labelledby={slug && rankSheetHeadingId(slug)}
     >
       {slug && (
-        <div className="space-y-4 p-4">
+        <div className="space-y-4 sm:p-4">
           {cards[slug]}
           <div className="space-y-2">
             <Link href={`/${locale}/dojo/ranks/${slug}`} onClick={onClose} className="block">
