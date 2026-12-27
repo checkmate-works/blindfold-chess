@@ -150,6 +150,24 @@ async function loadOwnedArticle(
   return { article };
 }
 
+/**
+ * The member's own article for save, publish and unpublish: the current terms
+ * first, then the article, which must not have been removed by moderation.
+ * Deleting takes neither condition and uses {@link loadOwnedArticle}.
+ */
+async function loadEditableArticle(
+  id: string,
+  userId: string
+): Promise<{ article: MemberArticleRow } | ErrorResult> {
+  const termsError = await requireCurrentTermsAcceptance(userId);
+  if (termsError) return termsError;
+
+  const loaded = await loadOwnedArticle(id, userId);
+  if ('error' in loaded) return loaded;
+  if (loaded.article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
+  return loaded;
+}
+
 /** The write's own guard against a takedown that lands between the read and the write. */
 function ownedEditableArticle(id: string, userId: string) {
   return and(
@@ -328,13 +346,9 @@ export async function updateMemberArticleForUser(
 ): Promise<ActionResult<NoPayload, MemberArticleError>> {
   if (!canWriteMemberArticles(userId)) return { error: 'notAvailable' };
 
-  const termsError = await requireCurrentTermsAcceptance(userId);
-  if (termsError) return termsError;
-
-  const loaded = await loadOwnedArticle(id, userId);
+  const loaded = await loadEditableArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
-  if (article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
 
   const title = normalizeTitle(input.title);
   if (title === null) return { error: 'invalidTitle' };
@@ -380,13 +394,9 @@ export async function publishMemberArticleForUser(
 ): Promise<ActionResult<{ slug: string }, MemberArticleError>> {
   if (!canWriteMemberArticles(userId)) return { error: 'notAvailable' };
 
-  const termsError = await requireCurrentTermsAcceptance(userId);
-  if (termsError) return termsError;
-
-  const loaded = await loadOwnedArticle(id, userId);
+  const loaded = await loadEditableArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
-  if (article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
 
   if (normalizeTitle(article.title) === null) return { error: 'invalidTitle' };
 
@@ -441,13 +451,9 @@ export async function unpublishMemberArticleForUser(
   userId: string,
   id: string
 ): Promise<ActionResult<NoPayload, MemberArticleError>> {
-  const termsError = await requireCurrentTermsAcceptance(userId);
-  if (termsError) return termsError;
-
-  const loaded = await loadOwnedArticle(id, userId);
+  const loaded = await loadEditableArticle(id, userId);
   if ('error' in loaded) return loaded;
   const { article } = loaded;
-  if (article.status === ARTICLE_STATUS_REMOVED) return { error: 'removedByModeration' };
 
   await db
     .update(articles)
