@@ -602,6 +602,9 @@
   "Preferences": {
     "title": "Settings",
     "cancel": "Cancel",
+    "saveFailed": "Couldn't save the change. Please try again.",
+    "loadFailed": "Couldn't load your settings.",
+    "retry": "Try again",
     "tabs": {
       "board": "Game",
       "appearance": "Appearance",

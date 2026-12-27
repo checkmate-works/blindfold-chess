@@ -9,6 +9,7 @@ import {
 } from '@/app/[locale]/_components/toggle-switch-classes';
 
 import { getStreakSettings, setStreakDisplay } from '../_actions';
+import { SettingLoadError } from './SettingLoadError';
 import { useLoadedSetting } from './use-loaded-setting';
 
 /** Same footprint as the real toggle row, so nothing shifts when it loads. */
@@ -32,19 +33,24 @@ function StreakSettingsSkeleton() {
  */
 export function StreakSettings() {
   const t = useTranslations('Preferences');
-  const { value: settings, save } = useLoadedSetting(getStreakSettings);
+  const { value: settings, loadFailed, reload, save } = useLoadedSetting(getStreakSettings);
 
   function toggleDisplay() {
     if (!settings) return;
     const next = !settings.displayEnabled;
-    save({ ...settings, displayEnabled: next }, () => setStreakDisplay(next));
+    save(
+      (current) => ({ ...current, displayEnabled: next }),
+      () => setStreakDisplay(next)
+    );
   }
 
   return (
     <section className="mt-8">
       <h2 className="mb-1 text-sm font-semibold text-foreground">{t('streak.title')}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t('streak.description')}</p>
-      {settings === null ? (
+      {loadFailed ? (
+        <SettingLoadError onRetry={reload} />
+      ) : settings === null ? (
         <StreakSettingsSkeleton />
       ) : (
         <ul className="divide-y divide-border">

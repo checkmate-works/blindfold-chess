@@ -602,6 +602,9 @@
   "Preferences": {
     "title": "設定",
     "cancel": "キャンセル",
+    "saveFailed": "変更を保存できませんでした。もう一度お試しください。",
+    "loadFailed": "設定を読み込めませんでした。",
+    "retry": "再試行",
     "tabs": {
       "board": "ゲーム",
       "appearance": "外観",
