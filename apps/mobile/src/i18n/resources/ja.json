@@ -38,8 +38,6 @@
   "home": {
     "title": "ブラインドチェス",
     "welcome": "おかえりなさい！",
-    "nextRankTitle": "次の目標",
-    "allAchievedBody": "初段を取得しました。AIとの対戦で腕を磨きましょう。",
     "vsAi": {
       "title": "VS AI",
       "startGame": "AI対局を始める",
@@ -48,12 +46,6 @@
       "allGames": "すべてのゲーム",
       "recent": "直近",
       "detail": "レベル{{level}} · {{moves}}手"
-    },
-    "nextStep": {
-      "guideStart": "教本を読む",
-      "guideContinue": "教本の続きを読む",
-      "challenge": "{{challengeName}}に挑戦する",
-      "choosePractice": "自分で練習を選ぶ"
     }
   },
   "feed": {
@@ -1844,6 +1836,15 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}（{{total}}段階中{{done}}段階）",
     "nextRank": "次の目標",
+    "entry": {
+      "goal": "次の目標 {{rank}}",
+      "allAchieved": "{{rank}} · すべて達成"
+    },
+    "nextStep": {
+      "guideStart": "教本を読む",
+      "guideContinue": "教本の続きを読む",
+      "challenge": "{{challengeName}}に挑戦する"
+    },
     "rankUp": {
       "openNext": "次の目標を見る"
     },
@@ -2207,7 +2208,7 @@
       },
       "goal": {
         "title": "次の目標",
-        "body": "次に目指す段級位と、その進み具合です。「学ぶ」「練習する」「試験」の順に進めます。それぞれをタップすると、その段階の一覧が開きます。"
+        "body": "次に目指す段級位と、その進み具合です。「学ぶ」「練習する」「試験」の順に進めます。それぞれをタップすると、その段階の一覧が開きます。下のボタンで、次にやることへすぐに進めます。"
       },
       "requirements": {
         "title": "昇級条件",

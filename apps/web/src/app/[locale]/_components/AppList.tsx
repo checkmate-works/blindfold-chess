@@ -55,7 +55,8 @@ export function ListRow({
   href: string;
   leading: ReactNode;
   title: string;
-  subtitle?: string;
+  /** A line of text, or its placeholder while the text is being read. */
+  subtitle?: ReactNode;
   value?: string;
   trailing?: ReactNode;
   ariaLabel?: string;

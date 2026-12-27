@@ -7,6 +7,10 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FilterChips } from '@/app/_components/FilterChips';
 import { type RankSlug, isRankSlug } from '@blindfold-chess/features/dojo-ranks';
 
+import {
+  DojoEntry,
+  type DojoEntryContent,
+} from '@/app/[locale]/(public)/practice/_components/DojoEntry';
 import { RankSheet } from '@/app/[locale]/(public)/practice/_components/RankSheet';
 import { PracticeViewerProvider } from '@/app/[locale]/(public)/practice/_components/practice-viewer';
 import { PRACTICE_RANK_PARAM } from '@/app/[locale]/(public)/practice/_lib/practice-rank-filter';
@@ -24,6 +28,8 @@ export type PracticeListItem = {
 };
 
 type Props = {
+  /** The dojo's row, between the list's heading and the chips. */
+  readonly dojo: DojoEntryContent;
   readonly items: readonly PracticeListItem[];
   /** The ranks that get a chip, lowest first, each with its name. */
   readonly ranks: readonly { readonly slug: RankSlug; readonly label: string }[];
@@ -31,7 +37,7 @@ type Props = {
   readonly allLabel: string;
   /** Accessible name of the chip row ("段級位で絞り込む"). */
   readonly filterLabel: string;
-  /** The list's heading, over the chips ("練習メニュー一覧"). */
+  /** The list's heading, at the top of the panel ("練習メニュー一覧"). */
   readonly listHeading: string;
   readonly challengeHeading: string;
   readonly freePlayHeading: string;
@@ -57,11 +63,10 @@ function FilteredList({
   ranks,
   allLabel,
   filterLabel,
-  listHeading,
   challengeHeading,
   freePlayHeading,
   selected,
-}: Omit<ListProps, 'rankSheet'>) {
+}: Omit<ListProps, 'rankSheet' | 'dojo' | 'listHeading'>) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -80,10 +85,6 @@ function FilteredList({
 
   return (
     <div className="space-y-6">
-      {/* A web page's main panel opens with its section title, as on every
-          other page here; the chips and the two sections follow under it,
-          the sections as its subsections. */}
-      <SectionTitle>{listHeading}</SectionTitle>
       <FilterChips
         options={[
           { value: ALL, label: allLabel },
@@ -129,8 +130,9 @@ function FilterFromQuery(props: Props) {
 /**
  * The practice list, as the app's practice tab draws it: chips that narrow
  * it to one rank, over the timed challenges and the free-play drills in a
- * section each. Unlike the app's tab, it opens with a section title over the
- * chips, which is how every page's main panel on the web opens.
+ * section each. Over the chips, outside the filter, is the way into the dojo
+ * (`DojoEntry`). Unlike the app's tab, a section title comes before all of
+ * it, which is how every page's main panel on the web opens.
  *
  * @description
  * The chips are "All" and then only the ranks at least one practice belongs
@@ -154,15 +156,22 @@ function FilterFromQuery(props: Props) {
  * every practice module rather than a skeleton.
  */
 export function PracticeList(props: Props) {
-  const { rankSheet } = props;
+  const { rankSheet, dojo, listHeading } = props;
   // The rank whose introduction is open, if any.
   const [sheetRank, setSheetRank] = useState<RankSlug>();
 
   return (
     <PracticeViewerProvider openRankSheet={setSheetRank}>
-      <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
-        <FilterFromQuery {...props} />
-      </Suspense>
+      <div className="space-y-6">
+        {/* A web page's main panel opens with its section title, as on every
+            other page here, so the dojo's row goes under it; the chips and
+            the two sections follow, the sections as its subsections. */}
+        <SectionTitle>{listHeading}</SectionTitle>
+        <DojoEntry content={dojo} />
+        <Suspense fallback={<FilteredList {...props} selected={undefined} />}>
+          <FilterFromQuery {...props} />
+        </Suspense>
+      </div>
       <RankSheet
         slug={sheetRank}
         cards={rankSheet.cards}

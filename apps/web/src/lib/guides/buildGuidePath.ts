@@ -1,5 +1,7 @@
 import type { RankSlug } from '@/lib/db/data/ranks';
 
+import type { RankGuide } from './guideData';
+
 /**
  * Discriminated union describing any reachable page under
  * `/[locale]/dojo/guides/[rank]`. This is the **single source of truth** for
@@ -105,4 +107,25 @@ export function buildChapterHref(
   return page === 1
     ? buildGuidePath(locale, slug, { kind: 'chapter-root', chapterSlug })
     : buildGuidePath(locale, slug, { kind: 'chapter-page', chapterSlug, page });
+}
+
+/**
+ * Absolute URL path of a guide's page `page`, counted over the whole guide
+ * (1-based) as the dojo counts it: the inverse of `guideStepPage`. In a
+ * chaptered guide that is a page of the chapter the count falls in; a count
+ * past the last page opens the guide's root.
+ */
+export function buildGuideStepHref(
+  locale: string,
+  slug: RankSlug,
+  guide: RankGuide,
+  page: number
+): string {
+  if (guide.format === 'flat') return buildFlatHref(locale, slug, page);
+  let left = page;
+  for (const chapter of guide.chapters) {
+    if (left <= chapter.pages.length) return buildChapterHref(locale, slug, chapter.slug, left);
+    left -= chapter.pages.length;
+  }
+  return buildGuidePath(locale, slug, { kind: 'root' });
 }

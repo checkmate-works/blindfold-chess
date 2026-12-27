@@ -73,7 +73,7 @@ function stepAction(
       const started = (learn?.done ?? 0) > 0;
       return {
         label: t(
-          started ? "home.nextStep.guideContinue" : "home.nextStep.guideStart",
+          started ? "dojo.nextStep.guideContinue" : "dojo.nextStep.guideStart",
         ),
         icon: "book-outline",
         target: stepTarget(step),
@@ -81,7 +81,7 @@ function stepAction(
     }
     case "challenge":
       return {
-        label: t("home.nextStep.challenge", {
+        label: t("dojo.nextStep.challenge", {
           // ranks.challengeNames.square_colors, ranks.challengeNames.coordinate_quiz_white, …
           challengeName: t(
             `ranks.challengeNames.${challengeNameKey(step.menuType, step.leaderboardKey)}`,

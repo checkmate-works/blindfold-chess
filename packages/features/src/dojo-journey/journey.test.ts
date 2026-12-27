@@ -6,6 +6,7 @@ import {
   LEARN_GUIDES,
   buildRankJourney,
   currentStage,
+  currentStageCount,
   firstUndoneStep,
 } from "./journey";
 import { challengeKey, examStepKey, guideStepKey } from "./steps";
@@ -305,5 +306,24 @@ describe("firstUndoneStep", () => {
     const journey = buildRankJourney("2kyu", input({ highest: "2kyu" }));
     expect(firstUndoneStep(journey)).toBeUndefined();
     expect(currentStage(journey)).toBeUndefined();
+  });
+});
+
+describe("currentStageCount", () => {
+  it("counts the stage the next step belongs to", () => {
+    const journey = buildRankJourney(
+      "5kyu",
+      input({ completedSteps: new Set([guideStepKey("mukyu", 1)]) }),
+    );
+    expect(currentStageCount(journey)).toEqual({
+      stage: "learn",
+      done: 1,
+      total: 5,
+    });
+  });
+
+  it("is undefined once every step is done", () => {
+    const journey = buildRankJourney("5kyu", input({ highest: "5kyu" }));
+    expect(currentStageCount(journey)).toBeUndefined();
   });
 });

@@ -6694,6 +6694,15 @@
     "signInNote": "Necesitas una cuenta para registrar tu rango.",
     "signInLink": "Iniciar sesión",
     "nextGoal": "Próximo objetivo",
+    "entry": {
+      "goal": "Próximo objetivo: {rank}",
+      "allAchieved": "{rank} · Todos los rangos conseguidos"
+    },
+    "nextStep": {
+      "guideStart": "Leer la guía",
+      "guideContinue": "Seguir con la guía",
+      "challenge": "Prueba {challengeName}"
+    },
     "status": {
       "achieved": "Obtenido",
       "next": "Siguiente",
@@ -6733,7 +6742,7 @@
       },
       "goal": {
         "title": "Próximo objetivo",
-        "description": "El rango al que aspirar y tu progreso. Se avanza por Aprender, Practicar y Examen, en ese orden. Elige una etapa para abrirla."
+        "description": "El rango al que aspirar y tu progreso. Se avanza por Aprender, Practicar y Examen, en ese orden. Elige una etapa para abrirla. El botón de debajo te lleva directo al siguiente paso."
       },
       "requirements": {
         "title": "Requisitos",

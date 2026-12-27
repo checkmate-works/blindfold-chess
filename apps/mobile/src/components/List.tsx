@@ -53,8 +53,8 @@ type ListSectionProps = {
  * side, so the list stays one list with one heading and one footer.
  *
  * `eyebrow` is for a list that sits among cards rather than among other
- * lists: home stacks its next-rank and daily-puzzle cards, which caption
- * themselves inside the frame in 12pt bold grey, above its announcements.
+ * lists: a card captions itself inside the frame in 12pt bold grey
+ * (`CardCaption`), as home's announcements do among home's cards.
  * A `SectionTitle` over that one list would make it the only block on home
  * headed like a screen section. The eyebrow is the cards' caption, drawn at
  * the panel's top-left inside its padding, with no separator under it: it

@@ -79,7 +79,7 @@ function NoRequirements({ rank }: { readonly rank: RankSlug | undefined }) {
  * for. Its TSDoc gives the full reason.
  *
  * @flow
- * 1. Opened from a rank's exam stage cell (home tab, dojo tab, rank screen)
+ * 1. Opened from a rank's exam stage cell (dojo tab, rank screen)
  * 2. A requirement row → that challenge's setup, the rank's exam or the web
  * 3. All met → the next rank's row → that rank's screen
  */

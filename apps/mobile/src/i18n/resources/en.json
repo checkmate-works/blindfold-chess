@@ -38,8 +38,6 @@
   "home": {
     "title": "Blindfold Chess",
     "welcome": "Welcome back!",
-    "nextRankTitle": "Next goal",
-    "allAchievedBody": "You hold 1st Dan. Keep sharpening it against the engine.",
     "vsAi": {
       "title": "VS AI",
       "startGame": "Start VS AI",
@@ -48,12 +46,6 @@
       "allGames": "All games",
       "recent": "Recent",
       "detail": "Level {{level}} · {{moves}} moves"
-    },
-    "nextStep": {
-      "guideStart": "Read the guide",
-      "guideContinue": "Continue the guide",
-      "challenge": "Try {{challengeName}}",
-      "choosePractice": "Choose a practice yourself"
     }
   },
   "feed": {
@@ -1844,6 +1836,15 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} of {{total}}",
     "nextRank": "Next goal",
+    "entry": {
+      "goal": "Next goal: {{rank}}",
+      "allAchieved": "{{rank}} · Every rank earned"
+    },
+    "nextStep": {
+      "guideStart": "Read the guide",
+      "guideContinue": "Continue the guide",
+      "challenge": "Try {{challengeName}}"
+    },
     "rankUp": {
       "openNext": "See the next goal"
     },
@@ -2207,7 +2208,7 @@
       },
       "goal": {
         "title": "Next goal",
-        "body": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Tap one to open that stage's list."
+        "body": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Tap one to open that stage's list. The button below them goes straight to your next step."
       },
       "requirements": {
         "title": "Requirements",
