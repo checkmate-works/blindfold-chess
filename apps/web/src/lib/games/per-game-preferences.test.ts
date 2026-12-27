@@ -1,9 +1,14 @@
+import { DEFAULT_GAME_PREFERENCES } from '@blindfold-chess/features/game-preferences';
 import { describe, expect, it } from 'vitest';
 
-import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
+import type {
+  GamePreferences,
+  PerGamePreferences,
+} from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 import {
   DEFAULT_PER_GAME_PREFERENCES,
+  mergePerGamePreferences,
   normalisePerGamePreferences,
   parseGamePrefsUrlParam,
 } from './per-game-preferences';
@@ -218,5 +223,55 @@ describe('parseGamePrefsUrlParam', () => {
     expect(parseGamePrefsUrlParam(null)).toBeUndefined();
     expect(parseGamePrefsUrlParam('')).toBeUndefined();
     expect(parseGamePrefsUrlParam('{not json')).toBeUndefined();
+  });
+});
+
+describe('mergePerGamePreferences', () => {
+  const global: GamePreferences = {
+    ...DEFAULT_GAME_PREFERENCES,
+    boardVisibility: 'always',
+    pawnHideMode: 'own',
+    moveInputMode: 'text',
+    aiReplyDuration: 5000,
+  };
+
+  it('is the global preferences without a snapshot', () => {
+    expect(mergePerGamePreferences(global, undefined)).toBe(global);
+  });
+
+  it('takes every per-game field from the snapshot and the rest from the global ones', () => {
+    const perGame: PerGamePreferences = {
+      boardVisibility: 'never',
+      highlightLastMove: false,
+      showPieceDestinations: false,
+      showOwnPieces: false,
+      showOpponentPieces: false,
+      pieceShapeMode: 'circles-all',
+      pieceColors: 'white-only',
+      pawnHideMode: 'none',
+      moveInputMode: 'button',
+      aiReplyDuration: 10000,
+    };
+
+    expect(mergePerGamePreferences(global, perGame)).toEqual({ ...global, ...perGame });
+  });
+
+  it('falls back to the global value for the fields an old record lacks', () => {
+    const {
+      boardVisibility: _boardVisibility,
+      showPieceDestinations: _showPieceDestinations,
+      pawnHideMode: _pawnHideMode,
+      moveInputMode: _moveInputMode,
+      aiReplyDuration: _aiReplyDuration,
+      ...old
+    } = DEFAULT_PER_GAME_PREFERENCES;
+
+    expect(mergePerGamePreferences(global, old as PerGamePreferences)).toMatchObject({
+      boardVisibility: 'always',
+      showPieceDestinations: global.showPieceDestinations,
+      pawnHideMode: 'own',
+      moveInputMode: 'text',
+      aiReplyDuration: 5000,
+    });
   });
 });

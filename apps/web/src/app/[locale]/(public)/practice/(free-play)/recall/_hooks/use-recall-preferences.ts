@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { mergePerGamePreferences } from '@/lib/games/per-game-preferences';
 import type { GamePlaySettings, PlaySettingsChangeEntry } from '@/lib/games/saved-game-types';
 
 import { useLoadGame } from '@/app/[locale]/(public)/games/play/result/_hooks/useLoadGame';
@@ -41,30 +42,6 @@ function toGamePlaySettings(preferences: GamePreferences): GamePlaySettings {
     pieceShapeMode: preferences.pieceShapeMode,
     pieceColors: preferences.pieceColors,
     pawnHideMode: preferences.pawnHideMode,
-  };
-}
-
-/**
- * Merge the saved game's per-game preference snapshot over the user's global
- * preferences, mirroring the play screen's merge (`usePlayClientPreferences`).
- * Legacy records may omit later-added fields, so those fall back to global.
- */
-export function mergePerGamePreferences(
-  global: GamePreferences,
-  perGame: PerGamePreferences | undefined
-): GamePreferences {
-  if (!perGame) return global;
-  return {
-    ...global,
-    boardVisibility: perGame.boardVisibility ?? global.boardVisibility,
-    highlightLastMove: perGame.highlightLastMove,
-    showPieceDestinations: perGame.showPieceDestinations ?? global.showPieceDestinations,
-    showOwnPieces: perGame.showOwnPieces,
-    showOpponentPieces: perGame.showOpponentPieces,
-    pieceShapeMode: perGame.pieceShapeMode,
-    pieceColors: perGame.pieceColors,
-    pawnHideMode: perGame.pawnHideMode ?? global.pawnHideMode,
-    moveInputMode: perGame.moveInputMode ?? global.moveInputMode,
   };
 }
 
