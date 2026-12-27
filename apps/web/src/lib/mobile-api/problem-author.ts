@@ -16,9 +16,6 @@ import { isValidUUID } from '@/lib/validations/uuid';
 import { offeredProblemSql } from './offered-problem';
 import { mobilePlayerColumns, toMobilePlayer } from './player';
 
-/** Which featured set a problem belongs to. */
-export type MobileProblemKind = PositionKind;
-
 /** The author's row as the query hands it back, before the viewer is known. */
 export type ProblemAuthorRow = {
   /** `null` once the author's account was deleted. */
@@ -81,7 +78,7 @@ export function toMobileProblemAuthor(
  */
 export async function loadMobileProblemAuthor(
   viewerId: string,
-  kind: MobileProblemKind,
+  kind: PositionKind,
   id: string
 ): Promise<MobileProblemAuthorResponse | undefined> {
   if (!isValidUUID(id)) return undefined;
