@@ -9,6 +9,7 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { formatAbsoluteDateTime } from '@/app/[locale]/(public)/topics/_lib/absolute-time';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
+import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { ChunkRefLink } from './ChunkRefLink';
@@ -71,22 +72,16 @@ export function ChunkLinkCard<T extends ChunkLinkCardItem>({
   onRemove,
   labels,
 }: Props<T>) {
-  // The chunk pending unlink-confirmation, plus the modal's loading / error.
+  // The chunk the unlink confirmation is about.
   const [deleteTarget, setDeleteTarget] = useState<T | null>(null);
-  const [deletePending, setDeletePending] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const { isOpen, open, cancel, isPending, error, setError, run } = useConfirmAction();
 
   async function confirmDelete() {
     if (!deleteTarget) return;
-    setDeletePending(true);
-    setDeleteError(null);
-    const result = await onRemove(deleteTarget);
-    setDeletePending(false);
-    if (result.error) {
-      setDeleteError(result.error);
-      return;
-    }
-    setDeleteTarget(null);
+    await run(
+      () => onRemove(deleteTarget),
+      (result) => result.error ?? null
+    );
   }
 
   // The run shares a suggester; the header reads from the first, the timestamp
@@ -138,8 +133,9 @@ export function ChunkLinkCard<T extends ChunkLinkCardItem>({
                   <button
                     type="button"
                     onClick={() => {
-                      setDeleteError(null);
+                      setError(null);
                       setDeleteTarget(item);
+                      open();
                     }}
                     aria-label={labels.remove(item.title)}
                     className="text-xs text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
@@ -154,19 +150,16 @@ export function ChunkLinkCard<T extends ChunkLinkCardItem>({
       </div>
 
       <ConfirmationModal
-        isOpen={deleteTarget !== null}
+        isOpen={isOpen}
         title={labels.confirmUnlinkTitle}
         message={labels.confirmUnlinkBody}
         confirmText={labels.delete}
         cancelText={labels.confirmCancel}
         confirmVariant="danger"
-        isLoading={deletePending}
-        error={deleteError}
+        isLoading={isPending}
+        error={error}
         onConfirm={confirmDelete}
-        onCancel={() => {
-          setDeleteTarget(null);
-          setDeleteError(null);
-        }}
+        onCancel={cancel}
       />
     </li>
   );
