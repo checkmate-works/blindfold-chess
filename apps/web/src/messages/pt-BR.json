@@ -2232,6 +2232,7 @@
     "triedCount": "Tentados {done} / {total}",
     "rankSheet": {
       "pillLabel": "Sobre {rank}",
+      "showPractices": "Filtrar práticas: {rank}",
       "openRank": "Ver detalhes da faixa"
     },
     "modulesTitle": "Módulos de Prática",

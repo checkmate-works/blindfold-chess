@@ -127,6 +127,20 @@
    * plain opacity transition without the scale overshoot.
    */
   --animate-feedback-pop: feedback-pop 1.2s ease-out forwards;
+
+  /*
+   * A dialog shown as a bottom sheet on a phone (`Modal`'s `sheetOnMobile`)
+   * slides up from the bottom edge, fast at first and settling gently. Gated
+   * on `motion-safe:`, so with `prefers-reduced-motion: reduce` the sheet is
+   * simply there.
+   */
+  --animate-sheet-up: sheet-up 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes title-highlight {

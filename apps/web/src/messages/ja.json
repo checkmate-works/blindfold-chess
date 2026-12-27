@@ -2232,6 +2232,7 @@
     "triedCount": "挑戦済み {done} / {total}",
     "rankSheet": {
       "pillLabel": "{rank}の案内を見る",
+      "showPractices": "{rank}の練習だけを表示",
       "openRank": "この級の詳細を見る"
     },
     "modulesTitle": "練習メニュー一覧",

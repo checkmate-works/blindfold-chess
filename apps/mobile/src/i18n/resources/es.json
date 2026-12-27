@@ -313,7 +313,8 @@
     "details": "Ver detalles",
     "rankSheet": {
       "openRank": "Ver detalles del rango",
-      "pillLabel": "Sobre {{rank}}"
+      "pillLabel": "Sobre {{rank}}",
+      "showPractices": "Filtrar prácticas: {{rank}}"
     },
     "coordinateQuiz": {
       "title": "Quiz de coordenadas",

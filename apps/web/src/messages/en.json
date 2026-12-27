@@ -2232,6 +2232,7 @@
     "triedCount": "Tried {done} / {total}",
     "rankSheet": {
       "pillLabel": "About {rank}",
+      "showPractices": "Show only {rank} practices",
       "openRank": "View rank details"
     },
     "modulesTitle": "Practice Modules",

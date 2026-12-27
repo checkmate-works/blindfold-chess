@@ -313,7 +313,8 @@
     "details": "詳しく見る",
     "rankSheet": {
       "openRank": "この級の詳細を見る",
-      "pillLabel": "{{rank}}の案内を見る"
+      "pillLabel": "{{rank}}の案内を見る",
+      "showPractices": "{{rank}}の練習だけを表示"
     },
     "coordinateQuiz": {
       "title": "座標クイズ",

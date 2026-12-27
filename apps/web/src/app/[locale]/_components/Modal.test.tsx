@@ -140,6 +140,25 @@ describe('Modal — opt-in fullHeightOnMobile', () => {
   });
 });
 
+describe('Modal — opt-in sheetOnMobile', () => {
+  it('rests on the bottom edge below sm and is the centered card from sm up', () => {
+    render(
+      <Modal isOpen={true} onClose={vi.fn()} maxWidth="max-w-md" sheetOnMobile>
+        <div>body</div>
+      </Modal>
+    );
+    const dialog = document.querySelector('[role="dialog"]') as HTMLDivElement;
+    expect(dialog).toHaveClass('rounded-t-2xl', 'sm:rounded-lg', 'max-w-md');
+    // Slides only on the sheet, and only for users who accept motion.
+    expect(dialog).toHaveClass('max-sm:motion-safe:animate-sheet-up');
+
+    const container = dialog.parentElement!;
+    expect(container).toHaveClass('items-end', 'sm:items-center', 'sm:p-4');
+    expect(container).not.toHaveClass('items-center');
+    expect(container).not.toHaveClass('p-4');
+  });
+});
+
 describe('Modal — opt-in keepMounted', () => {
   it('default behavior: omitting keepMounted unmounts on close (regression baseline)', () => {
     const { rerender } = render(
