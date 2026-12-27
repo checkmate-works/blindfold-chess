@@ -18,7 +18,7 @@ const NAMESPACE = 'practice.recreationFen';
  */
 export function FenActions({ fen }: { fen: string }) {
   const t = useTranslations(NAMESPACE);
-  const { copied, copy } = useCopyToClipboard(UI_TIMEOUTS.FEN_COPY_DURATION);
+  const { copied, failed, copy } = useCopyToClipboard(UI_TIMEOUTS.FEN_COPY_DURATION);
 
   return (
     <div className="grid grid-cols-2 gap-2">
@@ -29,7 +29,9 @@ export function FenActions({ fen }: { fen: string }) {
         fullWidth
         icon={copied ? <FaCheck className="w-3 h-3" /> : <FaCopy className="w-3 h-3" />}
       >
-        <span aria-live="polite">{copied ? t('fenCopied') : t('copyFen')}</span>
+        <span aria-live="polite">
+          {copied ? t('fenCopied') : failed ? t('copyFailed') : t('copyFen')}
+        </span>
       </Button>
       <a href={fenToLichessUrl(fen)} target="_blank" rel="noopener noreferrer" className="block">
         <Button

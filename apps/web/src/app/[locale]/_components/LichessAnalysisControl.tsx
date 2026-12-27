@@ -154,7 +154,7 @@ export function LichessAnalysisControl({ urls, getPgnText, size = 'sm' }: Props)
               }
               onClick={() => pgnCopy.copy(getPgnText())}
             >
-              {pgnCopy.copied ? t('copied') : t('copyPgn')}
+              {pgnCopy.copied ? t('copied') : pgnCopy.failed ? t('copyFailed') : t('copyPgn')}
             </Button>
             <a href={LICHESS_IMPORT_URL} target="_blank" rel="noopener noreferrer">
               <Button asChild variant="secondary" icon={<FaExternalLinkAlt className="w-3 h-3" />}>

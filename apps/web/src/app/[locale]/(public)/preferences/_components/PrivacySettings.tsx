@@ -16,6 +16,7 @@ import {
   setLeaderboardVisibility,
   setProfileVisibility,
 } from '../_actions';
+import { SettingLoadError } from './SettingLoadError';
 import { useLoadedSetting } from './use-loaded-setting';
 
 async function loadPrivacySettings(): Promise<{
@@ -90,24 +91,32 @@ function ToggleRow({
  */
 export function PrivacySettings() {
   const t = useTranslations('Preferences');
-  const { value: settings, save } = useLoadedSetting(loadPrivacySettings);
+  const { value: settings, loadFailed, reload, save } = useLoadedSetting(loadPrivacySettings);
 
   function toggleLeaderboard() {
     if (settings === null) return;
     const next = !settings.leaderboardHidden;
-    save({ ...settings, leaderboardHidden: next }, () => setLeaderboardVisibility(next));
+    save(
+      (current) => ({ ...current, leaderboardHidden: next }),
+      () => setLeaderboardVisibility(next)
+    );
   }
 
   function toggleProfile() {
     if (settings === null) return;
     const next: ProfileVisibility = settings.profileVisibility === 'private' ? 'public' : 'private';
-    save({ ...settings, profileVisibility: next }, () => setProfileVisibility(next));
+    save(
+      (current) => ({ ...current, profileVisibility: next }),
+      () => setProfileVisibility(next)
+    );
   }
 
   return (
     <div>
       <p className="mb-4 text-sm text-muted-foreground">{t('privacy.description')}</p>
-      {settings === null ? (
+      {loadFailed ? (
+        <SettingLoadError onRetry={reload} />
+      ) : settings === null ? (
         <PrivacySettingsSkeleton />
       ) : (
         <ul className="divide-y divide-border">

@@ -1,11 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FcGoogle } from 'react-icons/fc';
 
-import { createClient } from '@/lib/supabase/client';
+import { useOAuthSignIn } from './use-oauth-sign-in';
 
 type Props = {
   namespace: 'signIn' | 'signUp';
@@ -19,32 +17,16 @@ type Props = {
 
 export function GoogleOAuthButton({ namespace, next }: Props) {
   const t = useTranslations(namespace);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleClick = async () => {
-    setIsLoading(true);
-    const supabase = createClient();
-    if (!supabase) return;
-
-    const callback = new URL('/auth/callback', window.location.origin);
-    if (next) callback.searchParams.set('next', next);
-
-    // Note: Google's consent screen shows "name and profile picture" permission,
-    // but this app does not use that data. Supabase Auth (GoTrue) hardcodes
-    // `email` and `profile` as default scopes for the Google provider.
-    // The client-side `scopes` parameter is additive — it cannot replace defaults.
-    // See: https://github.com/supabase/auth/blob/master/internal/api/provider/google.go
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: callback.toString(),
-      },
-    });
-  };
+  // Google's consent screen shows a "name and profile picture" permission, but
+  // this app does not use that data: Supabase Auth (GoTrue) hardcodes `email`
+  // and `profile` as the Google provider's default scopes, and the client-side
+  // `scopes` parameter only adds to them.
+  // https://github.com/supabase/auth/blob/master/internal/api/provider/google.go
+  const { isLoading, start } = useOAuthSignIn({ provider: 'google', namespace, next });
 
   return (
     <button
-      onClick={handleClick}
+      onClick={start}
       disabled={isLoading}
       className="flex items-center justify-center gap-3 w-full max-w-sm mx-auto px-6 py-3 bg-card border border-border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
     >

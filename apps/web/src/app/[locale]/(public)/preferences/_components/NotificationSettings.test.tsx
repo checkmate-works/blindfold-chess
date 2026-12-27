@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MUTABLE_NOTIFICATION_TYPES } from '@/lib/notifications/mutable-types';
@@ -12,6 +12,7 @@ const TYPE_COUNT = MUTABLE_NOTIFICATION_TYPES.length;
 
 const mockGetNotificationMutes = vi.fn();
 const mockSetNotificationMute = vi.fn();
+const mockShowToast = vi.fn();
 
 vi.mock('../_actions', () => ({
   getNotificationMutes: (...args: unknown[]) => mockGetNotificationMutes(...args),
@@ -35,6 +36,10 @@ vi.mock('@/i18n/use-safe-translations', () => ({
     };
     return labels[key] ?? key;
   },
+}));
+
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: mockShowToast }),
 }));
 
 describe('NotificationSettings', () => {
@@ -96,5 +101,48 @@ describe('NotificationSettings', () => {
     expect(
       screen.getByRole('switch', { name: 'New problem posts' }).getAttribute('aria-checked')
     ).toBe('true');
+  });
+
+  it('takes back only the change that was not saved, and says so', async () => {
+    mockGetNotificationMutes.mockResolvedValue([]);
+    mockSetNotificationMute
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockResolvedValueOnce(undefined);
+    render(<NotificationSettings />);
+    await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(TYPE_COUNT));
+    const isOn = (name: string) =>
+      screen.getByRole('switch', { name }).getAttribute('aria-checked') === 'true';
+
+    fireEvent.click(screen.getByRole('switch', { name: 'New problem posts' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'New games' }));
+    expect(isOn('New problem posts')).toBe(false);
+
+    await waitFor(() => expect(isOn('New problem posts')).toBe(true));
+    expect(isOn('New games')).toBe(false);
+    expect(mockShowToast).toHaveBeenCalledWith('saveFailed', 'error');
+  });
+
+  it('keeps a change once it is saved', async () => {
+    mockGetNotificationMutes.mockResolvedValue([]);
+    render(<NotificationSettings />);
+    await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(TYPE_COUNT));
+
+    const toggle = screen.getByRole('switch', { name: 'New games' });
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('offers to read the settings again when they could not be loaded', async () => {
+    mockGetNotificationMutes.mockRejectedValueOnce(new Error('Failed to fetch'));
+    mockGetNotificationMutes.mockResolvedValueOnce([]);
+    render(<NotificationSettings />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'retry' }));
+
+    await waitFor(() => expect(screen.getAllByRole('switch')).toHaveLength(TYPE_COUNT));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

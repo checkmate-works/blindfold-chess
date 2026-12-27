@@ -16,6 +16,10 @@ vi.mock('@/i18n/use-safe-translations', () => ({
     values ? `${key}:${values.time}` : key,
 }));
 
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 describe('StreakSettings', () => {
   beforeEach(() => {
     mockSetStreakDisplay.mockResolvedValue(undefined);

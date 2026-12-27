@@ -13,6 +13,7 @@ import {
 } from '@/app/[locale]/_components/toggle-switch-classes';
 
 import { getNotificationMutes } from '../_actions';
+import { SettingLoadError } from './SettingLoadError';
 import { useLoadedSetting } from './use-loaded-setting';
 
 const loadMutedTypes = async () => new Set(await getNotificationMutes());
@@ -37,24 +38,31 @@ function NotificationSettingsSkeleton() {
 
 export function NotificationSettings() {
   const t = useTranslations('Preferences');
-  const { value: mutedTypes, save } = useLoadedSetting(loadMutedTypes);
+  const { value: mutedTypes, loadFailed, reload, save } = useLoadedSetting(loadMutedTypes);
 
   function toggle(type: MutableNotificationType) {
     if (!mutedTypes) return;
     const isCurrentlyMuted = mutedTypes.has(type);
-    const next = new Set(mutedTypes);
-    if (isCurrentlyMuted) {
-      next.delete(type);
-    } else {
-      next.add(type);
-    }
-    save(next, () => setNotificationMute(type, !isCurrentlyMuted));
+    save(
+      (current) => {
+        const next = new Set(current);
+        if (isCurrentlyMuted) {
+          next.delete(type);
+        } else {
+          next.add(type);
+        }
+        return next;
+      },
+      () => setNotificationMute(type, !isCurrentlyMuted)
+    );
   }
 
   return (
     <div>
       <p className="mb-4 text-sm text-muted-foreground">{t('notifications.description')}</p>
-      {mutedTypes === null ? (
+      {loadFailed ? (
+        <SettingLoadError onRetry={reload} />
+      ) : mutedTypes === null ? (
         <NotificationSettingsSkeleton />
       ) : (
         <ul className="divide-y divide-border">

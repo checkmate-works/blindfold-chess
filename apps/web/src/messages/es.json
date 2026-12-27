@@ -602,6 +602,9 @@
   "Preferences": {
     "title": "Configuración",
     "cancel": "Cancelar",
+    "saveFailed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "loadFailed": "No se pudo cargar tu configuración.",
+    "retry": "Reintentar",
     "tabs": {
       "board": "Partida",
       "appearance": "Apariencia",
@@ -2176,6 +2179,7 @@
     },
     "recreationFen": {
       "copyFen": "Copiar FEN",
+      "copyFailed": "No se pudo copiar",
       "fenCopied": "Copiado",
       "analyzeOnLichess": "Analizar en Lichess",
       "unanalyzable": {
@@ -2368,6 +2372,7 @@
     "truncatedBody": "Lichess solo lee una parte del enlace, así que la partida se envía hasta {lastIncludedMove} (continúa hasta {lastMove}). Para analizar la partida completa, copia el PGN y pégalo en la página de importación de Lichess.",
     "openImport": "Abrir la importación de Lichess",
     "copyPgn": "Copiar PGN",
+    "copyFailed": "No se pudo copiar",
     "copied": "¡Copiado!"
   },
   "play": {
@@ -2442,6 +2447,7 @@
     "boardHidden": "Tablero oculto",
     "flipBoard": "Voltear Tablero",
     "copyPgn": "Copiar PGN",
+    "copyFailed": "No se pudo copiar",
     "copyFen": "Copiar FEN",
     "copied": "¡Copiado!",
     "aiPlayed": "La IA jugó <b>{move}</b>",
@@ -3002,6 +3008,7 @@
     "moves": "Movimientos",
     "noMovesYet": "Aún no hay movimientos",
     "copyPgn": "Copiar PGN",
+    "copyFailed": "No se pudo copiar",
     "copyFen": "Copiar FEN",
     "copied": "¡Copiado!",
     "openPosition": "Abrir esta posición",

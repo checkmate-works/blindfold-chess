@@ -4,11 +4,7 @@ import { adminApiGuard } from '@/app/admin/_lib/auth';
 import { ilike } from 'drizzle-orm';
 
 import { db, profiles } from '@/lib/db';
-
-/** Escape LIKE/ILIKE special characters so user input is treated as a literal prefix. */
-function escapeLikePattern(s: string): string {
-  return s.replace(/[%_\\]/g, '\\$&');
-}
+import { escapeLikePattern } from '@/lib/db/escape-like-pattern';
 
 export async function GET(request: Request) {
   const auth = await adminApiGuard();
