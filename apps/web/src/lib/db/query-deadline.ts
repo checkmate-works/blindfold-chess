@@ -211,13 +211,20 @@ let deadlineRetry: DeadlineRetry | undefined;
 /**
  * How long to wait before each successive attempt after the pooler has refused
  * a connection for being at capacity. The condition clears as soon as any
- * other client returns a connection, which is a matter of milliseconds — these
- * delays are chosen to step over a burst (a deploy rollover, where old and new
- * instances briefly coexist) while staying far below anything a user reads as
- * slow. Jitter is added per attempt so that a set of victims refused in the
- * same instant does not march back in lockstep and collide again.
+ * other client closes a connection. During a burst (many pages opened at once,
+ * or a deploy rollover, where old and new instances briefly coexist) most of
+ * the slots are held by connections that have finished their work and are only
+ * waiting out `IDLE_TIMEOUT_SECONDS` (`./pooler-mode`). The steps therefore
+ * add up to more than that wait even without jitter: by the last attempt,
+ * every connection that was idle at the refusal has been closed or reused.
+ *
+ * The first two steps are short because one slot is usually enough. The last
+ * makes a render that fails anyway up to 1.8 s slower to say so; with full
+ * jitter all three stay near 3 s, well inside {@link QUERY_DEADLINE_MS}.
+ * Jitter is added per attempt so that a set of victims refused in the same
+ * instant does not march back in lockstep and collide again.
  */
-const CAPACITY_RETRY_BACKOFF_MS = [150, 450];
+export const CAPACITY_RETRY_BACKOFF_MS = [150, 450, 900];
 
 /**
  * How long a single capacity-retry attempt may run before it is abandoned.

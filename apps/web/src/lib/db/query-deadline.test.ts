@@ -1,7 +1,9 @@
 import type { Sql } from 'postgres';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { IDLE_TIMEOUT_SECONDS } from './pooler-mode';
 import {
+  CAPACITY_RETRY_BACKOFF_MS,
   QueryDeadlineError,
   STALE_DEADLINE_OVERSHOOT_MS,
   isPoolerAtCapacity,
@@ -533,6 +535,11 @@ describe('pooler-at-capacity retry', () => {
     expect(isPoolerAtCapacity(undefined)).toBe(false);
   });
 
+  it('keeps retrying for longer than an idle connection holds its slot, even without jitter', () => {
+    const shortestTotalWaitMs = CAPACITY_RETRY_BACKOFF_MS.reduce((sum, step) => sum + step, 0);
+    expect(shortestTotalWaitMs).toBeGreaterThan(IDLE_TIMEOUT_SECONDS * 1000);
+  });
+
   it('waits out a full pooler and resolves the caller transparently', async () => {
     const queries = [rejectsWith(poolerFullError()), resolvesWith([{ id: 1 }])];
     const db = withQueryDeadline(fakeClient({ unsafe: () => queries.shift() }));
@@ -569,11 +576,16 @@ describe('pooler-at-capacity retry', () => {
     setCapacityRetry({ dispatch: alwaysFull, report, begin: vi.fn() });
 
     const settled = (db.unsafe('select 1') as Promise<unknown>).catch((e: unknown) => e);
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(3_000);
     const error = (await settled) as Error;
 
     expect(error.message).toContain('EMAXCONNSESSION');
-    expect(report).toHaveBeenCalledWith('failed', expect.any(String), 2, expect.any(Number));
+    expect(report).toHaveBeenCalledWith(
+      'failed',
+      expect.any(String),
+      CAPACITY_RETRY_BACKOFF_MS.length,
+      expect.any(Number)
+    );
   });
 
   it('abandons a hung attempt: cancels it, fails the caller, never reports rescued', async () => {
@@ -731,15 +743,20 @@ describe('pooler-at-capacity retry of a transaction begin', () => {
     const callback = vi.fn();
 
     const settled = (db.begin(callback) as Promise<unknown>).catch((e: unknown) => e);
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(3_000);
 
     expect((await settled) as Error).toHaveProperty(
       'message',
       expect.stringContaining('EMAXCONNSESSION')
     );
-    expect(retryBegin).toHaveBeenCalledTimes(2);
+    expect(retryBegin).toHaveBeenCalledTimes(CAPACITY_RETRY_BACKOFF_MS.length);
     expect(callback).not.toHaveBeenCalled();
-    expect(report).toHaveBeenCalledWith('failed', 'begin', 2, expect.any(Number));
+    expect(report).toHaveBeenCalledWith(
+      'failed',
+      'begin',
+      CAPACITY_RETRY_BACKOFF_MS.length,
+      expect.any(Number)
+    );
   });
 
   it('abandons a retry stuck acquiring a connection, and never runs its callback later', async () => {
