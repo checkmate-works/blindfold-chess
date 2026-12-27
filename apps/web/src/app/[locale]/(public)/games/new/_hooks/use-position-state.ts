@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { validatePosition } from '@blindfold-chess/features/chess-core';
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 import {
   CASTLING_RIGHTS,
   type CastlingRights,
@@ -13,8 +14,6 @@ import {
 } from '@blindfold-chess/features/chess-core/fen-fields';
 import { sideToPieceColor } from '@blindfold-chess/types';
 import type { PieceColor, Side } from '@blindfold-chess/types';
-
-const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
 /**
  * Manages the FEN-by-parts state for the custom-position new-game form.

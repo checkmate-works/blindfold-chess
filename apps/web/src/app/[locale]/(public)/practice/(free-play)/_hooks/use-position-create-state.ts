@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { validateFenStructure } from '@blindfold-chess/features/chess-core';
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
-import { EMPTY_BOARD_FEN, type EditorTab } from '../_lib/board-editor-constants';
+import type { EditorTab } from '../_lib/board-editor-constants';
 import { buildDefaultPracticeTitle } from '../_lib/default-title';
 import { normalizeBaselineFen, toSortedIdKey } from '../_lib/dirty-baseline';
 import { readSideToMove } from '../_lib/fen-utils';

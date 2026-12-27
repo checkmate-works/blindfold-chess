@@ -1,14 +1,12 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  EMPTY_BOARD_FEN,
-  type FenDetailedStats,
-} from "@blindfold-chess/features/fen-practice";
+import { type FenDetailedStats } from "@blindfold-chess/features/fen-practice";
 import {
   calculateSquareDifferences,
   type SquareStatus,
 } from "@blindfold-chess/features/common";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 
 import { CardCaption, ResultSectionCaption } from "../../../components";
 import { useTheme, fontSize, fontWeight, spacing } from "../../../theme";

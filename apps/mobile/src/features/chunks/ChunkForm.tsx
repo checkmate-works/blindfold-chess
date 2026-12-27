@@ -6,6 +6,7 @@ import {
   CHUNK_SLUG_MAX_LENGTH,
   CHUNK_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/mobile-api";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 
 import {
   Button,
@@ -32,9 +33,6 @@ import {
   type ChunkDraft,
   type ChunkFeedbackTopic,
 } from "./chunks-api";
-
-/** A board with nothing on it: where a new chunk's position starts. */
-export const EMPTY_BOARD_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
 
 /** A new chunk's form before anything is typed. */
 export const EMPTY_CHUNK_DRAFT: ChunkDraft = {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_BOARD_FEN, applyBoardTap, setSquarePiece } from "./board-edit";
+import { EMPTY_BOARD_FEN } from "../chess-core/fen-pure";
+import { applyBoardTap, setSquarePiece } from "./board-edit";
 
 describe("setSquarePiece", () => {
   it("places a piece and keeps the remaining FEN fields", () => {

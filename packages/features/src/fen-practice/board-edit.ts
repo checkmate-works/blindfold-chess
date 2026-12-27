@@ -5,13 +5,6 @@ import {
   squareToBoardIndex,
 } from "../chess-core/fen-pure";
 
-/**
- * Empty-board FEN the recreation board starts from. It has no kings, so it
- * fails a legal-position check; the board editors treat it as a known-good
- * reset value rather than validating it.
- */
-export const EMPTY_BOARD_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
-
 /** The twelve FEN piece letters, White first, in palette order. */
 export const PALETTE_PIECES = [
   "K",
