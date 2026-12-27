@@ -6,6 +6,7 @@ type StatusFilterProps = {
   labels: {
     filterByStatus: string;
     allStatuses: string;
+    completed: string;
     active: string;
     banned: string;
     anonymous: string;
@@ -21,6 +22,7 @@ export function StatusFilter({ labels }: StatusFilterProps) {
       label={labels.filterByStatus}
       allLabel={labels.allStatuses}
       options={[
+        { value: 'completed', label: labels.completed },
         { value: 'active', label: labels.active },
         { value: 'banned', label: labels.banned },
         { value: 'anonymous', label: labels.anonymous },

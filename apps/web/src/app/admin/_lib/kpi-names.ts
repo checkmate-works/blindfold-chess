@@ -97,6 +97,6 @@ export const LIKE_TARGET_PAGES: Partial<Record<string, string>> = {
 };
 
 /** The users list has one filter for both kinds of incomplete registration. */
-export function signupProgressHref(progress: SignupProgress): string | undefined {
-  return progress === 'completed' ? undefined : '/admin/users?status=anonymous';
+export function signupProgressHref(progress: SignupProgress): string {
+  return `/admin/users?status=${progress === 'completed' ? 'completed' : 'anonymous'}`;
 }

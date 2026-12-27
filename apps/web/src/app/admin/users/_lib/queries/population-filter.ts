@@ -68,6 +68,12 @@ export function createPopulationFilter(
   return (user, profile, held, totalExp, currentStreak, signupPlatform, isActiveInRegion) => {
     // Status filter
     switch (statusFilter) {
+      // Everyone who finished registration, whatever became of the account
+      // since: the same rule as `signupProgressOf`, so the dashboard's
+      // "Completed" row links to the members it counts.
+      case 'completed':
+        if (profile == null) return false;
+        break;
       case 'active':
         if (!(profile != null && profile.deletedAt == null && profile.bannedAt == null))
           return false;

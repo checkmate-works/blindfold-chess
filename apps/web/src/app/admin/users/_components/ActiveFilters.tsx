@@ -16,6 +16,7 @@ type Props = AdminUserFilters & {
   activeName: string;
   labels: {
     clearAll: string;
+    completed: string;
     active: string;
     banned: string;
     anonymous: string;
@@ -29,6 +30,7 @@ type Props = AdminUserFilters & {
 };
 
 const STATUS_LABEL_KEYS: Record<string, keyof Props['labels']> = {
+  completed: 'completed',
   active: 'active',
   banned: 'banned',
   anonymous: 'anonymous',

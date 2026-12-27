@@ -7,6 +7,7 @@ import { StatusFilter } from './StatusFilter';
 const defaultLabels = {
   filterByStatus: 'Status',
   allStatuses: 'All',
+  completed: 'Registration complete',
   active: 'Active',
   banned: 'Banned',
   anonymous: 'Anonymous',
@@ -37,31 +38,34 @@ describe('StatusFilter', () => {
       expect(select).toHaveAttribute('id', 'status-filter');
     });
 
-    it('should render all five options', () => {
+    it('should render all six options', () => {
       renderWithNuqs();
       const options = screen.getAllByRole('option');
-      expect(options).toHaveLength(5);
+      expect(options).toHaveLength(6);
       expect(options[0]).toHaveTextContent('All');
-      expect(options[1]).toHaveTextContent('Active');
-      expect(options[2]).toHaveTextContent('Banned');
-      expect(options[3]).toHaveTextContent('Anonymous');
-      expect(options[4]).toHaveTextContent('Deleted');
+      expect(options[1]).toHaveTextContent('Registration complete');
+      expect(options[2]).toHaveTextContent('Active');
+      expect(options[3]).toHaveTextContent('Banned');
+      expect(options[4]).toHaveTextContent('Anonymous');
+      expect(options[5]).toHaveTextContent('Deleted');
     });
 
     it('should render option values correctly', () => {
       renderWithNuqs();
       const options = screen.getAllByRole('option');
       expect(options[0]).toHaveAttribute('value', '');
-      expect(options[1]).toHaveAttribute('value', 'active');
-      expect(options[2]).toHaveAttribute('value', 'banned');
-      expect(options[3]).toHaveAttribute('value', 'anonymous');
-      expect(options[4]).toHaveAttribute('value', 'deleted');
+      expect(options[1]).toHaveAttribute('value', 'completed');
+      expect(options[2]).toHaveAttribute('value', 'active');
+      expect(options[3]).toHaveAttribute('value', 'banned');
+      expect(options[4]).toHaveAttribute('value', 'anonymous');
+      expect(options[5]).toHaveAttribute('value', 'deleted');
     });
 
     it('should use provided labels for options', () => {
       const customLabels = {
         filterByStatus: 'Filter',
         allStatuses: 'Show All',
+        completed: 'Completed Users',
         active: 'Active Users',
         banned: 'Banned Users',
         anonymous: 'Anonymous Users',

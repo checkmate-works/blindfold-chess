@@ -23,6 +23,7 @@ export function UserFilterBar({ t, providerNames, platformNames }: UserFilterBar
         labels={{
           filterByStatus: t('usersTable.filterByStatus'),
           allStatuses: t('usersTable.allStatuses'),
+          completed: t('usersTable.completed'),
           active: t('usersTable.active'),
           banned: t('usersTable.banned'),
           anonymous: t('usersTable.anonymous'),
