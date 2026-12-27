@@ -15,6 +15,7 @@ import {
   Snackbar,
   TextField,
 } from "../../components";
+import type { LoadResult } from "../../lib/use-fetched-record";
 import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
@@ -76,7 +77,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
   const { colors } = useTheme();
   const router = useRouter();
   const terms = useTermsGate(true);
-  const [loaded, setLoaded] = useState<Loaded | "failed" | "notFound" | null>(
+  const [loaded, setLoaded] = useState<LoadResult<Loaded> | null>(
     articleId === null ? { saved: null, title: "", source: "" } : null,
   );
   const [title, setTitle] = useState("");

@@ -39,6 +39,7 @@ import {
   requestMobileJson,
   writeMobileRecord,
 } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 import { asSharedGameSummary } from "../shared-games/shared-games-api";
 import type { CommentTopic } from "../topic-comments/topic-comments-api";
 
@@ -238,7 +239,7 @@ export const fetchLikedChunks = (page: number) =>
 export function fetchChunk(
   slug: string,
   locale: string,
-): Promise<ChunkDetail | "notFound" | "failed"> {
+): Promise<LoadResult<ChunkDetail>> {
   return readMobileRecordOrNotFound(
     asChunkDetail,
     `${chunkPath(slug)}?locale=${encodeURIComponent(locale)}`,
@@ -490,7 +491,7 @@ export function asChunkEditRequest(value: unknown): ChunkEditRequest | null {
  */
 export async function fetchChunkEditRequests(
   slug: string,
-): Promise<ChunkEditRequests | "notFound" | "failed"> {
+): Promise<LoadResult<ChunkEditRequests>> {
   return readMobileRecordOrNotFound(
     (body) => {
       if (

@@ -4,6 +4,7 @@ import {
   type ApiFailure,
   type MobileApiInit,
 } from "./api-client";
+import type { LoadResult } from "../lib/use-fetched-record";
 import { isRecord } from "./json-guards";
 
 /**
@@ -51,7 +52,7 @@ export async function readMobileJson(
 export async function readMobileRecordOrNotFound<T>(
   parse: (body: unknown) => T | null | undefined,
   ...args: [path: string, init?: MobileApiInit]
-): Promise<T | "notFound" | "failed"> {
+): Promise<LoadResult<T>> {
   const result = await readMobileJson(...args);
   if ("error" in result) return result.status === 404 ? "notFound" : "failed";
   return parse(result.body) ?? "failed";

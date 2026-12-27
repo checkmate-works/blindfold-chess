@@ -41,6 +41,7 @@ import {
   DontKnowButton,
 } from "../../../../features/recall/components/DontKnowButton";
 import { answerHaptics } from "../../../../lib/haptics";
+import type { LoadResult } from "../../../../lib/use-fetched-record";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
 import { SessionTopBar } from "../../../../navigation/SessionTopBar";
 import { boardSideInset, spacing, useTheme } from "../../../../theme";
@@ -158,19 +159,18 @@ export default function PuzzleSession() {
     const problem = examProblemOf(params.exam, "puzzle");
     return rank && problem ? { rank, problem } : undefined;
   });
-  const [puzzle, setPuzzle] = useState<Puzzle | "notFound" | "failed" | null>(
-    () =>
-      exam
-        ? {
-            id: "",
-            title: t("dojo.exam.title", {
-              rank: t(`ranks.names.${exam.rank}`),
-            }),
-            fen: exam.problem.fen,
-            description: null,
-            solutions: exam.problem.solutions,
-          }
-        : null,
+  const [puzzle, setPuzzle] = useState<LoadResult<Puzzle> | null>(() =>
+    exam
+      ? {
+          id: "",
+          title: t("dojo.exam.title", {
+            rank: t(`ranks.names.${exam.rank}`),
+          }),
+          fen: exam.problem.fen,
+          description: null,
+          solutions: exam.problem.solutions,
+        }
+      : null,
   );
 
   useEffect(() => {

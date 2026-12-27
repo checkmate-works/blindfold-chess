@@ -22,6 +22,7 @@ import {
   readMobileRecordOrNotFound,
   requestMobileJson,
 } from "../../auth/read-mobile-json";
+import type { LoadResult } from "../../lib/use-fetched-record";
 import { WEB_ORIGIN } from "../../lib/web-pages";
 
 /**
@@ -266,7 +267,7 @@ export function fetchMemberSharedGames(
 export async function fetchSharedGame(
   id: string,
   locale: string,
-): Promise<SharedGameDetail | "notFound" | "failed"> {
+): Promise<LoadResult<SharedGameDetail>> {
   return readMobileRecordOrNotFound(
     asSharedGameDetail,
     `/games/shared/${encodeURIComponent(id)}?locale=${encodeURIComponent(locale)}`,
