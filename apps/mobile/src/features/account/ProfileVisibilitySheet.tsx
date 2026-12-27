@@ -26,7 +26,7 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * card, beside the link to the web profile, because that is what it hides
  * first.
  *
- * The switch moves at once, as `LeaderboardVisibilitySheet`'s does: the
+ * The switch moves at once, as `ChallengeLeaderboardSheet`'s does: the
  * change is applied to the account on screen (`patchAccount`) before the
  * request and put back with a message if the server refuses or cannot be
  * reached, and presses while a request is out are ignored, so a failure can

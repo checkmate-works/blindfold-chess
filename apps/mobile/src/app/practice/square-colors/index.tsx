@@ -27,7 +27,7 @@ export default function SquareColorsSetup() {
         <HowToPlayDemo />
       </HowToPlaySection>
       <PracticeArticlesSection menuType="square_colors" placement="setup" />
-      <ChallengeRulesNote />
+      <ChallengeRulesNote module="square_colors" />
     </PracticeSetupScreen>
   );
 }

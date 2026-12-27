@@ -1,49 +1,59 @@
 import { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { ChallengeMenuType } from "@blindfold-chess/features/practice-registry";
 
 import { submitLeaderboardHidden } from "../../auth/account";
 import { patchAccount } from "../../auth/use-auth";
-import { ListRow, ListSection, SwitchRow } from "../../components";
+import { ListSection, SwitchRow } from "../../components";
 import { BottomSheet } from "../../components/BottomSheet";
 import { Button } from "../../components/Button";
-import { useOpenRootScreen } from "../../navigation/use-open-root-screen";
 import { fontSize, spacing, useTheme } from "../../theme";
+import { boardTitle } from "../leaderboard/leaderboard-route";
+import { LeaderboardPreviewSection } from "../leaderboard/LeaderboardPreviewSection";
+import { useLeaderboardPreview } from "../leaderboard/use-leaderboard-preview";
 
 /**
  * The half modal behind the setup screen's "Your score will be recorded on
- * the leaderboard" row: one switch that shows or hides the player on the
- * public leaderboards — the web's privacy setting, stored on the account
- * (`profiles.hidden_from_leaderboard`), so the two always agree.
+ * the leaderboard" row: the top three of the board this challenge lands on,
+ * the way to the whole of it, and the switch that shows or hides the player
+ * on the public leaderboards.
  *
  * @description
- * The switch moves at once: the change is applied to the account on screen
- * (`patchAccount`) before the request, and put back with a message if the
- * server refuses or cannot be reached. Presses while a request is out are
- * ignored, so a failure can only ever revert the one change it belongs to.
- * Hiding never stops a score from being recorded, which the help text says,
- * so the player does not read the switch as "stop recording".
+ * Titled with the board's name ("Legal Moves · Knight"), since a practice
+ * with a piece or an orientation has a board for each. The board comes first
+ * and the setting after it: what there is to beat is what a player wants just
+ * before a challenge, while the setting is changed once, if ever. The row
+ * under the podium opens this board, not the list of all of them, which My
+ * Page has.
  *
- * Under it, a row opens the app's own leaderboards (`/ranks`, the list
- * mypage opens), where the player sees the setting take effect. The app
- * draws them itself, with Report and Block on each row, so they need no
- * trip to the website. The row is
- * labelled as mypage's is ("Leaderboards"). It closes the sheet first and
- * then opens the screen through `useOpenRootScreen`, as `RankUpSheet` does:
- * the setup screens that draw this sheet sit on the root stack, where that
- * is a plain push, and should one ever be drawn in the session modal, a
- * push from there would open under the modal, out of sight.
+ * The switch is the web's privacy setting, stored on the account
+ * (`profiles.hidden_from_leaderboard`), so the two always agree. It moves at
+ * once: the change is applied to the account on screen (`patchAccount`)
+ * before the request, and put back with a message if the server refuses or
+ * cannot be reached. Presses while a request is out are ignored, so a failure
+ * can only ever revert the one change it belongs to. Once saved, the podium
+ * is read again, as the player's own row may join or leave it. Hiding never
+ * stops a score from being recorded, which the help text says, so the player
+ * does not read the switch as "stop recording".
  *
- * The body is spaced as blocks: the switch with its explanation, then the
- * link, `spacing.lg` apart and below the title, so the parts do not run
- * into each other the way they did when the sheet's own 8pt gap was all
- * that separated them.
+ * Whatever opens a screen from here closes the sheet first and then goes
+ * through `useOpenRootScreen`, as `RankUpSheet` does: the setup screens that
+ * draw this sheet sit on the root stack, where that is a plain push, and
+ * should one ever be drawn in the session modal, a push from there would
+ * open under the modal, out of sight.
  */
-export function LeaderboardVisibilitySheet({
+export function ChallengeLeaderboardSheet({
+  module,
+  boardKey,
   visible,
   hidden,
   onClose,
 }: {
+  /** The challenge's registry menu (`legal_moves`, …). */
+  readonly module: ChallengeMenuType;
+  /** Its board for the settings on screen (`default`, `white`, `knight`, …). */
+  readonly boardKey: string;
   readonly visible: boolean;
   /** The account's current value (`hiddenFromLeaderboard`). */
   readonly hidden: boolean;
@@ -53,7 +63,7 @@ export function LeaderboardVisibilitySheet({
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
   const saving = useRef(false);
-  const openRootScreen = useOpenRootScreen();
+  const preview = useLeaderboardPreview(module, boardKey, visible);
 
   const change = (show: boolean) => {
     if (saving.current) return;
@@ -64,7 +74,10 @@ export function LeaderboardVisibilitySheet({
     patchAccount({ hiddenFromLeaderboard: next });
     void submitLeaderboardHidden(next)
       .then((error) => {
-        if (error === null) return;
+        if (error === null) {
+          preview.reload();
+          return;
+        }
         patchAccount({ hiddenFromLeaderboard: !next });
         setFailed(true);
       })
@@ -82,7 +95,7 @@ export function LeaderboardVisibilitySheet({
     <BottomSheet
       visible={visible}
       onClose={close}
-      title={t("challenge.leaderboardVisibility.title")}
+      title={boardTitle(t, module, boardKey)}
       footer={
         <Button
           title={t("common.close")}
@@ -93,6 +106,12 @@ export function LeaderboardVisibilitySheet({
       }
     >
       <View style={styles.body}>
+        <LeaderboardPreviewSection
+          module={module}
+          boardKey={boardKey}
+          state={preview.state}
+          onLeave={close}
+        />
         <View style={styles.setting}>
           <ListSection>
             <SwitchRow
@@ -116,16 +135,6 @@ export function LeaderboardVisibilitySheet({
             ) : null}
           </View>
         </View>
-        <ListSection>
-          <ListRow
-            title={t("leaderboard.title")}
-            onPress={() => {
-              close();
-              openRootScreen("/ranks");
-            }}
-            testID="leaderboard-visibility-ranks"
-          />
-        </ListSection>
       </View>
     </BottomSheet>
   );

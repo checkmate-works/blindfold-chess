@@ -52,7 +52,10 @@ export default function LegalMovesSetup() {
         variant={settings.selectedPiece}
         placement="setup"
       />
-      <ChallengeRulesNote />
+      <ChallengeRulesNote
+        module="legal_moves"
+        boardKey={settings.selectedPiece}
+      />
     </PracticeSetupScreen>
   );
 }
