@@ -7,6 +7,7 @@ import { parseAdminImageUpload } from '@/lib/admin-images/validation';
 import { guardAdminApiMutation, parseJsonBody } from '@/lib/api-mutation-guard';
 import { articleImages, articles, db } from '@/lib/db';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { persistWithUploadRollback } from '@/lib/supabase/persist-with-upload-rollback';
 import { removeStorageObjectsBestEffort } from '@/lib/supabase/remove-best-effort';
@@ -92,11 +93,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     rollback: () => supabase.storage.from(ARTICLE_IMAGES_BUCKET).remove([storagePath]),
   });
   if (!persistence.ok) {
-    console.warn(
-      'article-images: DB insert failed, cleaned up storage file',
-      storagePath,
-      persistence.error
-    );
+    captureError(persistence.error, '[article-images] insert_failed', {
+      tags: { feature: 'article-image-upload', phase: 'insert' },
+      extra: { articleId, storagePath },
+    });
     return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
   }
 

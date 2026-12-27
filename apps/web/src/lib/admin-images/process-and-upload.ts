@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 
 import { SHARP_DECODE_OPTIONS } from '@/lib/images/sharp-options';
+import { captureError } from '@/lib/sentry/capture-error';
 import type { createAdminClient } from '@/lib/supabase/admin';
 
 import { buildAdminImageStoragePath } from './validation';
@@ -42,13 +43,11 @@ export type ProcessAndUploadAdminImageResult =
  * A decode failure is reported as an invalid file (400): `limitInputPixels`
  * in {@link SHARP_DECODE_OPTIONS} rejects a decompression bomb before the
  * full decode, and `failOn: 'error'` refuses a truncated or crafted file
- * rather than storing a partial decode. A Storage failure is a 500.
+ * rather than storing a partial decode. A Storage failure is a 500, and is
+ * reported to Sentry: the admin sees only the error code.
  *
  * What happens next — the row write and the rollback that removes the
- * object when it fails — stays with the endpoint, because that is where the
- * two admin image routes genuinely differ (an update on the creative vs. an
- * insert of an article image row). The pipeline up to the public URL was
- * identical in both and is the part worth not letting drift.
+ * object when it fails — stays with the endpoint, which knows the row.
  */
 export async function processAndUploadAdminImage({
   supabase,
@@ -77,6 +76,10 @@ export async function processAndUploadAdminImage({
     .from(bucket)
     .upload(storagePath, processed, { contentType: file.type, upsert: false });
   if (uploadError) {
+    captureError(uploadError, '[admin-images] upload_failed', {
+      tags: { feature: 'admin-image-upload', phase: 'upload' },
+      extra: { bucket, storagePath, processedBytes: processed.byteLength },
+    });
     return { ok: false, response: NextResponse.json({ error: 'upload_failed' }, { status: 500 }) };
   }
 
