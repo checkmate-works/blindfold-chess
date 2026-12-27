@@ -27,6 +27,18 @@ type Props = {
    */
   fullHeightOnMobile?: boolean;
   /**
+   * When true, the dialog is a bottom sheet on screens narrower than `sm`
+   * (640px): it slides up and rests on the bottom edge, as tall as its
+   * content up to 85% of the visible viewport, so its buttons are within a
+   * thumb's reach. On `sm`+ it is the default centered card. Ignored when
+   * `fullHeightOnMobile` is set.
+   *
+   * It cannot be dragged down, and so shows no grabber: in a browser that
+   * drag competes with pull-to-refresh and with scrolling the content. Give
+   * the content a close button; the backdrop and Escape close it too.
+   */
+  sheetOnMobile?: boolean;
+  /**
    * When true, the portal stays mounted while `isOpen=false` (the
    * children's React state and DOM are preserved across open/close
    * cycles). The container is hidden via `display: none` and
@@ -53,6 +65,7 @@ export function Modal({
   maxWidth = 'max-w-2xl',
   trapFocus = false,
   fullHeightOnMobile = false,
+  sheetOnMobile = false,
   keepMounted = false,
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': ariaDescribedBy,
@@ -94,11 +107,15 @@ export function Modal({
   // different sm: width, add a literal here so JIT can detect it.
   const dialogClassName = fullHeightOnMobile
     ? 'bg-card flex flex-col w-full h-full max-h-screen overflow-hidden sm:h-auto sm:max-h-[90vh] sm:rounded-lg sm:max-w-2xl sm:overflow-y-auto'
-    : `bg-card rounded-lg w-full ${maxWidth} max-h-[90vh] overflow-y-auto`;
+    : sheetOnMobile
+      ? `bg-card w-full ${maxWidth} max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-2xl pb-[env(safe-area-inset-bottom)] max-sm:motion-safe:animate-sheet-up sm:max-h-[90vh] sm:rounded-lg sm:pb-0`
+      : `bg-card rounded-lg w-full ${maxWidth} max-h-[90vh] overflow-y-auto`;
 
   const containerClassName = fullHeightOnMobile
     ? 'fixed inset-0 flex z-50 sm:items-center sm:justify-center sm:p-4'
-    : 'fixed inset-0 flex items-center justify-center z-50 p-4';
+    : sheetOnMobile
+      ? 'fixed inset-0 flex items-end justify-center z-50 sm:items-center sm:p-4'
+      : 'fixed inset-0 flex items-center justify-center z-50 p-4';
 
   // When keepMounted is true and isOpen is false, hide the portal root
   // so the children stay mounted (preserving their React state and DOM)
