@@ -19,7 +19,8 @@ type Params = {
   lastMove: MoveSquares | null;
   /** The review's local (ephemeral) preferences — see useRecallPreferences. */
   preferences: GamePreferences;
-  originalMovesLength: number;
+  /** How many moves have been recalled so far — what the stepper walks over. */
+  movesLength: number;
   currentPosition: number;
   formattedPgn: FormattedPgnMove[];
   navigation: {
@@ -62,7 +63,7 @@ export function useRecallBoardViews({
   playerColor,
   lastMove,
   preferences,
-  originalMovesLength,
+  movesLength,
   currentPosition,
   formattedPgn,
   navigation,
@@ -89,7 +90,10 @@ export function useRecallBoardViews({
   } as const;
 
   const sharedMoveList = {
-    movesLength: originalMovesLength,
+    movesLength,
+    // Nothing is recalled yet when the review starts; a stepper appearing with
+    // the first move would push the move input down under the reviewer's hand.
+    keepStepper: true,
     currentPosition,
     formattedPgn,
   } as const;

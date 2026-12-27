@@ -27,7 +27,6 @@ type Props = {
    */
   moves: readonly string[];
   currentPosition: number;
-  originalMovesLength: number;
   currentFen: string;
   displayFen: string | null;
   startingFen?: string;
@@ -42,7 +41,6 @@ export function RecallMovesPanel({
   formattedPgn,
   moves,
   currentPosition,
-  originalMovesLength,
   currentFen,
   displayFen,
   startingFen,
@@ -95,7 +93,7 @@ export function RecallMovesPanel({
                   onNavigatePrevious={onNavigatePrevious}
                   onNavigateNext={onNavigateNext}
                   onNavigateToEnd={onNavigateToEnd}
-                  {...moveNavDisabledState(currentPosition, originalMovesLength)}
+                  {...moveNavDisabledState(currentPosition, moves.length)}
                 />
               </div>
 

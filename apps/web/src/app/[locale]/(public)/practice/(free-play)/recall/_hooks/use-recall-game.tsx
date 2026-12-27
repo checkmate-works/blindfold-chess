@@ -8,6 +8,7 @@ import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
 
+import { useMoveNavigation } from '@/app/[locale]/(public)/games/play/_hooks/use-move-navigation';
 import { getMovingSide } from '@/app/[locale]/(public)/games/play/_lib/fen-utils';
 
 import type { MoveLogEntry } from '../_lib';
@@ -15,7 +16,6 @@ import { isPlayerTurn as computeIsPlayerTurn } from '../_lib';
 import type { RecallMoveFeedback } from '../_lib/recall-feedback';
 import { useRecallActions } from './use-recall-actions';
 import { useRecallInit } from './use-recall-init';
-import { useRecallNavigation } from './use-recall-navigation';
 import { useRecallSettings } from './use-recall-settings';
 
 type Props = {
@@ -61,8 +61,6 @@ type RecallGameReturn = {
   };
   navigation: {
     currentPosition: number;
-    selectedMoveIndex: number | null;
-    setSelectedMoveIndex: (i: number | null) => void;
     navigateToPosition: (pos: number) => void;
     navigateToStart: () => void;
     navigateToEnd: () => void;
@@ -106,20 +104,10 @@ export function useRecallGame({
   });
   const [moveLog, setMoveLog] = useState<MoveLogEntry[]>([]);
 
-  // Hooks: Navigation
-  const navigation = useRecallNavigation({
-    originalMovesLength: originalMoves.length,
-    gamePositions,
-  });
-  const { currentPosition, selectedMoveIndex, displayFen } = navigation;
-
-  // Get current FEN for board display
-  const getCurrentFen = useCallback(() => {
-    if (selectedMoveIndex !== null) {
-      return gamePositions[selectedMoveIndex + 1]?.fen ?? gamePositions[0]?.fen;
-    }
-    return gamePositions[userMoves.length]?.fen ?? gamePositions[0]?.fen;
-  }, [userMoves.length, gamePositions, selectedMoveIndex]);
+  // Navigation runs over the moves recalled so far, never the whole game: a
+  // cursor that could reach further would show the moves still to be recalled.
+  const navigation = useMoveNavigation({ moves: userMoves, startingFen });
+  const { currentPosition, displayFen, latestFen } = navigation;
 
   // Check if current move is player's turn
   const playerTurn = useMemo(
@@ -162,7 +150,6 @@ export function useRecallGame({
     [rawHandleDontKnow]
   );
 
-  const currentFen = getCurrentFen() || gamePositions[0]?.fen;
   const totalMoves = originalMoves.length;
   const progress = currentMoveIndex;
 
@@ -192,7 +179,7 @@ export function useRecallGame({
       progress,
     },
     boardState: {
-      currentFen,
+      currentFen: latestFen,
       displayFen,
       currentLastMove,
       gamePositions,
@@ -213,9 +200,7 @@ export function useRecallGame({
       dontKnowCount,
       isPlayerTurn: playerTurn,
     },
-    navigation: {
-      ...navigation,
-    },
+    navigation,
     actions: {
       handleSubmitMove,
       handleDontKnow,

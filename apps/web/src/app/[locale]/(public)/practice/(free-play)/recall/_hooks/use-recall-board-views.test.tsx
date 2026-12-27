@@ -41,7 +41,7 @@ function setup(preferences: GamePreferences) {
       playerColor: 'white',
       lastMove: null,
       preferences,
-      originalMovesLength: 4,
+      movesLength: 4,
       currentPosition: -1,
       formattedPgn: [],
       navigation: {

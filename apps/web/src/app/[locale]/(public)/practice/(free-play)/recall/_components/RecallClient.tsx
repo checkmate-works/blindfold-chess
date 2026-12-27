@@ -249,7 +249,7 @@ export function RecallClient({
       playerColor,
       lastMove: navigation.currentPosition === -1 ? currentLastMove : null,
       preferences,
-      originalMovesLength: originalMoves.length,
+      movesLength: gameProgress.userMoves.length,
       currentPosition: navigation.currentPosition,
       formattedPgn,
       navigation,
@@ -427,7 +427,6 @@ export function RecallClient({
             formattedPgn={formattedPgn}
             moves={gameProgress.userMoves}
             currentPosition={navigation.currentPosition}
-            originalMovesLength={originalMoves.length}
             currentFen={currentFen}
             displayFen={displayFen}
             startingFen={startingFen}

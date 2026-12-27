@@ -85,6 +85,11 @@ export type InlineBoardMoveListProps = {
   movesLength: number;
   currentPosition: number;
   formattedPgn: FormattedPgnMove[];
+  /**
+   * Keep the stepper, all disabled, while there is no move yet. By default it
+   * appears with the first one.
+   */
+  keepStepper?: boolean;
 };
 
 /**
@@ -256,7 +261,8 @@ export function InlineBoardView({
     onMove,
     onIllegalMove,
   } = board;
-  const { movesLength, currentPosition, formattedPgn } = moveList;
+  const { movesLength, currentPosition, formattedPgn, keepStepper } = moveList;
+  const showStepper = movesLength > 0 || keepStepper;
   const {
     onNavigateToStart,
     onNavigatePrevious,
@@ -416,12 +422,12 @@ export function InlineBoardView({
               annotations={annotations}
             />
             {/* Navigation Controls & Flip Button */}
-            {(movesLength > 0 || onFlipBoard || rowTrailingAction) && (
+            {(showStepper || onFlipBoard || rowTrailingAction) && (
               <MoveNavigationRow
-                onNavigateToStart={movesLength > 0 ? onNavigateToStart : undefined}
-                onNavigatePrevious={movesLength > 0 ? onNavigatePrevious : undefined}
-                onNavigateNext={movesLength > 0 ? onNavigateNext : undefined}
-                onNavigateToEnd={movesLength > 0 ? onNavigateToEnd : undefined}
+                onNavigateToStart={showStepper ? onNavigateToStart : undefined}
+                onNavigatePrevious={showStepper ? onNavigatePrevious : undefined}
+                onNavigateNext={showStepper ? onNavigateNext : undefined}
+                onNavigateToEnd={showStepper ? onNavigateToEnd : undefined}
                 {...moveNavDisabledState(currentPosition, movesLength)}
                 flip={onFlipBoard ? { onClick: onFlipBoard, label: t('flipBoard') } : undefined}
                 trailingAction={rowTrailingAction}
