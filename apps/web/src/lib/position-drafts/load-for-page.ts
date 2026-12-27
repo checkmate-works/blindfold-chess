@@ -30,9 +30,9 @@ export type PositionDraftSeed = {
  * malformed) answers `unreadable` with the reason so the page can say so; it
  * is never deleted or overwritten for it.
  *
- * Nothing is written back: the tags removed by the reference check reach the
- * row with the editor's next save, and until then the stored draft is left
- * as it was.
+ * Nothing is written back: until the editor saves the draft without the tags
+ * the reference check removed, the row still has them and cannot be published
+ * (`draftTagsChanged`). The editor therefore saves it as soon as it opens.
  */
 export async function loadPositionDraftSeed(
   userId: string,

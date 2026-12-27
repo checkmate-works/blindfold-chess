@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import {
@@ -72,7 +72,9 @@ type Props<TDraft extends CreatableDraft> = {
   /** Where a direct URL hit with no draft is bounced to: the flow's first step. */
   fallbackPath: string;
   /** Where "Back to edit" goes: the step immediately before this one. The draft
-   * stays in sessionStorage so that step silently rehydrates its form. */
+   * stays in sessionStorage so that step silently rehydrates its form. After a
+   * publish refused because the server's draft has moved on, it goes to
+   * `fallbackPath` instead. */
   backPath: string;
   /** Path under which the created row's detail page lives, e.g. `/practice/puzzle`. */
   detailBasePath: string;
@@ -149,6 +151,11 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
     slotDraftId: publish ? (d) => d.draftId : undefined,
   });
 
+  // A publish refused because the slot no longer matches the server's draft
+  // succeeds only once the draft has been read again, which only the first
+  // step does. The step before this one would hand the same slot back.
+  const [slotOutdated, setSlotOutdated] = useState(false);
+
   const { selectedThemes, selectedChunks } = useResolvedDraftTags(
     draft,
     availableThemes,
@@ -205,6 +212,7 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
               forkedFromId: draft.forkedFromId ?? null,
             });
       if ('error' in result) {
+        setSlotOutdated(result.error === 'draftConflict' || result.error === 'draftTagsChanged');
         return { error: localizeError(result) };
       }
 
@@ -234,11 +242,10 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
       onSubmit={handleCreate}
       backLabel={t('backToEditCta')}
       // Back to the same draft: the first step reopens it from `?draft=`.
-      onBack={() =>
-        leave(
-          draftParam === null ? backPath : `${backPath}?draft=${encodeURIComponent(draftParam)}`
-        )
-      }
+      onBack={() => {
+        const path = slotOutdated ? fallbackPath : backPath;
+        leave(draftParam === null ? path : `${path}?draft=${encodeURIComponent(draftParam)}`);
+      }}
       guard={{ isBlocking, confirm, cancel }}
     >
       <PositionDraftNotices references={{ droppedThemeIds, droppedChunkIds, forkSource: 'none' }} />

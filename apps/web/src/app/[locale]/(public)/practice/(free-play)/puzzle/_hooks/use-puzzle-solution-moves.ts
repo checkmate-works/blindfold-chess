@@ -6,12 +6,11 @@ import {
   executeMove,
   formatMovesToPgn,
   getTurnFromFen,
-  isCheckmateFen,
   replayMoves,
   validateFen,
 } from '@blindfold-chess/features/chess-core';
 import type { FormattedPgnMove } from '@blindfold-chess/features/chess-core';
-import { MAX_SOLUTION_MOVES } from '@blindfold-chess/features/puzzle';
+import { solutionLineEnd } from '@blindfold-chess/features/puzzle';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
@@ -82,14 +81,14 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
     return formatMovesToPgn(moves, startsAsBlack, startMoveNumber);
   }, [baseFen, moves]);
 
-  // Once the line reaches checkmate, the position is terminal — no further
-  // reply exists, so no further move should be addable. Undoing the mating
-  // move (handleRemoveLast) recomputes `currentFen` to a non-terminal
-  // position and this flips back to `false` on its own; no extra state.
-  const isCheckmate = useMemo(() => {
-    if (!currentFen) return false;
-    return isCheckmateFen(currentFen);
-  }, [currentFen]);
+  // Once the line has ended (checkmate, stalemate, the longest solution) no
+  // further move is addable, and this says why. Undoing the last move
+  // (handleRemoveLast) recomputes `currentFen` and this goes back to `null`
+  // on its own; no extra state.
+  const lineEndedMessage = useMemo(() => {
+    const end = solutionLineEnd(currentFen, moves.length);
+    return end === 'open' ? null : moveSubmitLabels.lineEnded[end];
+  }, [currentFen, moves.length, moveSubmitLabels]);
 
   const firstTurn: SideToMove = useMemo(() => {
     if (!baseFen) return 'w';
@@ -120,12 +119,8 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
         setMoveError(moveSubmitLabels.positionInvalid);
         return false;
       }
-      if (moves.length >= MAX_SOLUTION_MOVES) {
-        setMoveError(moveSubmitLabels.maxMovesReached);
-        return false;
-      }
-      if (isCheckmateFen(currentFen)) {
-        setMoveError(moveSubmitLabels.checkmateReached);
+      if (lineEndedMessage !== null) {
+        setMoveError(lineEndedMessage);
         return false;
       }
       const r = executeMove(currentFen, trimmed);
@@ -135,9 +130,7 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
       }
       // Store the engine-normalized SAN (e.g. "Rh8#"), not the raw input —
       // the two can differ when the author's typed notation omits the
-      // check/checkmate suffix, and `isCheckmate` above re-derives from the
-      // replayed position rather than string-matching this suffix, but the
-      // move list should still display it correctly.
+      // check/checkmate suffix, and the move list should display it correctly.
       setMoves((prev) => [...prev, r.moveResult.san]);
       setNotes((prev) => [...prev, '']);
       setMoveInput('');
@@ -146,7 +139,7 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
       setViewPly(null);
       return true;
     },
-    [baseFen, currentFen, moves, moveSubmitLabels]
+    [baseFen, currentFen, lineEndedMessage, moveSubmitLabels]
   );
 
   function handleRemoveLast() {
@@ -181,7 +174,7 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
     currentFen,
     firstTurn,
     currentTurn,
-    isCheckmate,
+    lineEndedMessage,
     viewedPly,
     viewedFen,
     viewedLastMove,

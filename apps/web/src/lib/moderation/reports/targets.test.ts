@@ -273,12 +273,20 @@ describe('loadReportTarget — user', () => {
     });
   });
 
-  it('leaves the FIDE ID out, which would change the hash of every reported profile', async () => {
+  it('keeps the FIDE ID, which the member writes like the rest', async () => {
     rowsByTable.set(schema.profiles, [profileRow]);
 
     const target = await loadReportTarget('user', TARGET_ID, VIEWER_ID);
 
-    expect(target?.snapshot.context).toEqual({
+    expect(target?.snapshot.context).toMatchObject({ fideId: '1503014' });
+  });
+
+  it('has no FIDE ID key for a profile without one, so that the hash of older reports still matches', async () => {
+    rowsByTable.set(schema.profiles, [{ ...profileRow, fideId: null }]);
+
+    const target = await loadReportTarget('user', TARGET_ID, VIEWER_ID);
+
+    expect(target?.snapshot.context).toStrictEqual({
       displayName: 'Reported',
       avatarUrl: 'https://example.com/a.png',
       flair: null,

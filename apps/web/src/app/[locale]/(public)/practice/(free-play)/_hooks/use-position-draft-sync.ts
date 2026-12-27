@@ -86,7 +86,10 @@ export type UsePositionDraftSyncOptions = {
   link: PositionDraftLink | null;
   /** The editor's current content. May be rebuilt on every render. */
   payload: PositionDraftPayload;
-  /** Save as soon as the draft is opened (from `resolveInitialPositionDraft`). */
+  /**
+   * The content the draft is opened with is not what the server holds: save it
+   * right away, and count it as unsaved until a save goes through.
+   */
   saveOnMount?: boolean;
   /** The flow's first step, e.g. `/practice/puzzle/new`, without locale or `?draft=`. */
   firstStepPath: string;
@@ -457,14 +460,18 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
 
   // `saveOnMount` may arrive after the draft was adopted (the caller decides
   // it once it has read the device's pending entry), so it is watched rather
-  // than read once. One forced save per draft id.
+  // than read once. One forced save per draft id. The adoption took the
+  // editor's content for the server's, which `saveOnMount` says it is not:
+  // without taking that back, `flush()` after a failed save would let the
+  // author go on to publish the older server copy.
   const saveOnMount = options.saveOnMount === true;
   useEffect(() => {
     if (!enabled || !saveOnMount || link === null) return;
     if (savedOnMountForRef.current === link.draftId) return;
     savedOnMountForRef.current = link.draftId;
+    setAckKey(null);
     void requestSave(true);
-  }, [enabled, saveOnMount, link, requestSave]);
+  }, [enabled, saveOnMount, link, requestSave, setAckKey]);
 
   // Autosave: 5 seconds after the last change while linked and not in conflict.
   const linkedId = link?.draftId ?? null;

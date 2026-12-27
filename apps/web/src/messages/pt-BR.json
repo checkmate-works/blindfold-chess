@@ -1580,6 +1580,7 @@
         "removeLastMove": "Remover último lance ({move})",
         "maxMovesReached": "Máximo de 20 lances atingido",
         "checkmateReached": "Xeque-mate — a solução termina aqui",
+        "noMovesLeft": "Não há mais lances legais — a solução termina aqui",
         "viewingHistory": "Visualizando uma posição anterior — volte ao último lance para adicionar mais.",
         "sideToMove": "Vez de",
         "sideWhite": "Brancas",
@@ -4152,6 +4153,7 @@
     "empty": "Você ainda não segue ninguém.",
     "breadcrumbMypage": "Minha Página",
     "unfollow": "Deixar de Seguir",
+    "unfollowError": "Não foi possível deixar de seguir. Tente novamente mais tarde.",
     "unfollowConfirmTitle": "Deixar de Seguir Usuário",
     "unfollowConfirmMessage": "Tem certeza de que deseja deixar de seguir {name}?",
     "cancel": "Cancelar"
@@ -5338,6 +5340,7 @@
     "follow": "Seguir",
     "following": "Seguindo",
     "unfollow": "Deixar de Seguir",
+    "followError": "Não foi possível concluir a ação. Tente novamente mais tarde.",
     "followersPageTitle": "Seguidores",
     "noFollowers": "Ainda não há seguidores.",
     "followsYou": "Segue você",

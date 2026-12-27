@@ -1,12 +1,14 @@
 import {
   executeMove,
-  getLegalMoves,
-  isCheckmateFen,
   replayMoves,
   validateFen,
 } from "@blindfold-chess/features/chess-core";
 import type { PositionDraftSolutionMove } from "@blindfold-chess/features/position-draft";
-import { MAX_SOLUTION_MOVES } from "@blindfold-chess/features/puzzle";
+import {
+  MAX_SOLUTION_MOVES,
+  type SolutionLineEnd,
+  solutionLineEnd,
+} from "@blindfold-chess/features/puzzle";
 
 /**
  * The starting position and the one after each move that can be played, up to
@@ -82,19 +84,14 @@ export function appendSolutionMove(
 }
 
 /**
- * Whether another move can follow the solution, and if not, why: it ends in
- * `checkmate`, the side to move has no legal move (`noMoves`, stalemate), or
- * it holds as many moves as a solution may (`full`). How the game stands is
- * said before the count, being the better news. A line that cannot be played
- * has not reached an end, so it is `open`; ask {@link isSolutionPlayable}.
+ * Whether another move can follow the solution, and if not, why
+ * ({@link solutionLineEnd}). A line that cannot be played has not reached an
+ * end, so it is `open`; ask {@link isSolutionPlayable}.
  */
 export function solutionEnd(
   fen: string,
   solution: readonly PositionDraftSolutionMove[],
-): "open" | "checkmate" | "noMoves" | "full" {
+): SolutionLineEnd {
   const tip = solutionTipFen(fen, solution);
-  if (tip === null) return "open";
-  if (isCheckmateFen(tip)) return "checkmate";
-  if (getLegalMoves(tip).length === 0) return "noMoves";
-  return solution.length >= MAX_SOLUTION_MOVES ? "full" : "open";
+  return tip === null ? "open" : solutionLineEnd(tip, solution.length);
 }

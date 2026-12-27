@@ -54,12 +54,19 @@ describe('AttachmentAddButton — attach failure messages', () => {
     );
   });
 
-  it('still resolves the page-local keys the action can also return', async () => {
-    await attachPgnAndFail('unauthorized');
+  // The codes `attachPostPgn` passes on without a prefix: about the post or the
+  // viewer rather than the PGN.
+  it.each([
+    ['unauthorized', 'You can only attach to your own posts.'],
+    ['notFound', 'This post no longer exists.'],
+    ['alreadyDeleted', 'This post has been deleted.'],
+    ['alreadyAttached', 'This post already has an attachment. Remove the existing one first.'],
+    ['rateLimited', 'Too many attach attempts. Please try again later.'],
+    ['signInRequired', 'Please sign in to attach.'],
+  ])('resolves the page-local key %s the action can also return', async (error, message) => {
+    await attachPgnAndFail(error);
 
-    await waitFor(() =>
-      expect(screen.getByText('You can only attach to your own posts.')).toBeTruthy()
-    );
+    await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
   });
 
   it('falls back to the generic message for a key nothing defines', async () => {

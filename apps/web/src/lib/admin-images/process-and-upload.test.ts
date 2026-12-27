@@ -2,8 +2,11 @@ import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SHARP_DECODE_OPTIONS } from '@/lib/images/sharp-options';
+import { captureError } from '@/lib/sentry/capture-error';
 
 import { processAndUploadAdminImage } from './process-and-upload';
+
+vi.mock('@/lib/sentry/capture-error');
 
 const mockToBuffer = vi.fn<() => Promise<Buffer>>();
 const mockResize = vi.fn();
@@ -74,10 +77,13 @@ describe('processAndUploadAdminImage', () => {
     expect(result.response.status).toBe(400);
     await expect(result.response.json()).resolves.toEqual({ error: 'invalid_file_type' });
     expect(mockUpload).not.toHaveBeenCalled();
+    // The admin's file is at fault, not this app.
+    expect(captureError).not.toHaveBeenCalled();
   });
 
-  it('reports a Storage failure as a server error', async () => {
-    mockUpload.mockResolvedValue({ error: new Error('storage down') });
+  it('reports a Storage failure as a server error, and to Sentry', async () => {
+    const error = new Error('storage down');
+    mockUpload.mockResolvedValue({ error });
 
     const result = await run();
 
@@ -86,5 +92,15 @@ describe('processAndUploadAdminImage', () => {
     expect(result.response.status).toBe(500);
     await expect(result.response.json()).resolves.toEqual({ error: 'upload_failed' });
     expect(mockGetPublicUrl).not.toHaveBeenCalled();
+    expect(captureError).toHaveBeenCalledExactlyOnceWith(
+      error,
+      expect.any(String),
+      expect.objectContaining({
+        extra: expect.objectContaining({
+          bucket: 'bucket',
+          storagePath: expect.stringMatching(/^owner-1\//),
+        }),
+      })
+    );
   });
 });

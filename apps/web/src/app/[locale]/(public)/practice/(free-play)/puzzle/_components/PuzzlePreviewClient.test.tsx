@@ -351,5 +351,24 @@ describe('PuzzlePreviewClient', () => {
 
       expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`);
     });
+
+    // Only the first step reads the draft from the server again; the solution
+    // step would hand back the same slot, to be refused in the same way.
+    it.each(['draftTagsChanged', 'draftConflict'])(
+      'goes back to the first step once the publish was refused with %s',
+      async (error) => {
+        vi.mocked(publishPositionDraft).mockResolvedValue({ error } as never);
+        seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });
+        window.history.replaceState(null, '', `/practice/puzzle/new/preview?draft=${DRAFT_ID}`);
+        render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+
+        await act(async () => {
+          fireEvent.click(await screen.findByRole('button', { name: 'createCta' }));
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'backToEditCta' }));
+
+        expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new?draft=${DRAFT_ID}`);
+      }
+    );
   });
 });

@@ -5,6 +5,8 @@ import { useOptimistic, useState, useTransition } from 'react';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { AuthPromptModal } from '@/app/[locale]/_components/AuthPromptModal';
+import { useToast } from '@/app/[locale]/_contexts/ToastContext';
+import { needsAuthPrompt } from '@/app/[locale]/_lib/auth-prompt-errors';
 
 import { toggleFollow } from '../_actions/toggleFollow';
 
@@ -15,8 +17,15 @@ type Props = {
   isAuthenticated: boolean;
 };
 
+/**
+ * Follow / unfollow on a profile. The label changes at once and goes back when
+ * the server refuses or the request does not get through; the viewer is then
+ * told so, or prompted to sign in or finish registration when that is what
+ * the server asked for.
+ */
 export function FollowButton({ targetUsername, locale, initialFollowing, isAuthenticated }: Props) {
   const t = useTranslations('publicProfile');
+  const { showToast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [optimisticFollowing, setOptimisticFollowing] = useOptimistic(initialFollowing);
   const [isHovered, setIsHovered] = useState(false);
@@ -30,7 +39,13 @@ export function FollowButton({ targetUsername, locale, initialFollowing, isAuthe
 
     startTransition(async () => {
       setOptimisticFollowing(!optimisticFollowing);
-      await toggleFollow(targetUsername, locale);
+      const error = await toggleFollow(targetUsername, locale).then(
+        (result) => ('error' in result ? result.error : null),
+        () => 'requestFailed'
+      );
+      if (error === null) return;
+      if (needsAuthPrompt(error)) setIsAuthModalOpen(true);
+      else showToast(t('followError'), 'error');
     });
   };
 

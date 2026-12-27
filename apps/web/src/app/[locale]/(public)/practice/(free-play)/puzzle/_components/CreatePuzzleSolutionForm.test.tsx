@@ -212,6 +212,28 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
   });
 
+  it('locks further input once the entered move delivers stalemate, naming that and not checkmate', () => {
+    // White queen on g5, the lone black king on h8: Qg6 leaves it no move.
+    const STALEMATE_IN_ONE_FEN = '7k/8/8/6Q1/8/8/8/K7 w - - 0 1';
+    sessionStorage.setItem(
+      DRAFT_STORAGE_KEY,
+      JSON.stringify(makeDraft({ fen: STALEMATE_IN_ONE_FEN }))
+    );
+    render(<CreatePuzzleSolutionForm />);
+
+    enterMove('Qg6');
+
+    expect(screen.getByText('noMovesLeft')).toBeInTheDocument();
+    expect(screen.queryByText('checkmateReached')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('move-input-panel')).not.toBeInTheDocument();
+    expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'removeLastMove' }));
+
+    expect(screen.queryByText('noMovesLeft')).not.toBeInTheDocument();
+    expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+  });
+
   it('Back persists newly-entered moves to the draft and navigates to /new?resumed=1', () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
     render(<CreatePuzzleSolutionForm />);

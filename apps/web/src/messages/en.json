@@ -1580,6 +1580,7 @@
         "removeLastMove": "Remove last move ({move})",
         "maxMovesReached": "Maximum 20 moves reached",
         "checkmateReached": "Checkmate — the solution ends here",
+        "noMovesLeft": "No legal moves left — the solution ends here",
         "viewingHistory": "Viewing an earlier position — go to the latest move to add more.",
         "sideToMove": "Side to move",
         "sideWhite": "White",
@@ -4152,6 +4153,7 @@
     "empty": "You're not following anyone yet.",
     "breadcrumbMypage": "My Page",
     "unfollow": "Unfollow",
+    "unfollowError": "Couldn't unfollow. Please try again later.",
     "unfollowConfirmTitle": "Unfollow User",
     "unfollowConfirmMessage": "Are you sure you want to unfollow {name}?",
     "cancel": "Cancel"
@@ -5338,6 +5340,7 @@
     "follow": "Follow",
     "following": "Following",
     "unfollow": "Unfollow",
+    "followError": "Couldn't update your follow. Please try again later.",
     "followersPageTitle": "Followers",
     "noFollowers": "No followers yet.",
     "followsYou": "Follows you",

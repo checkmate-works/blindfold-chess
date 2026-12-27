@@ -10,6 +10,7 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { toggleFollow } from '@/app/[locale]/(public)/u/[username]/_actions/toggleFollow';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { UserCard } from '@/app/[locale]/_components/UserCard';
+import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 type FollowingUser = IdentifiedAuthorProfile;
 
@@ -20,6 +21,7 @@ type Props = {
 
 export function FollowingList({ initialList, locale }: Props) {
   const t = useTranslations('MypageFollowing');
+  const { showToast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [optimisticList, removeFromList] = useOptimistic(
     initialList,
@@ -39,7 +41,13 @@ export function FollowingList({ initialList, locale }: Props) {
 
     startTransition(async () => {
       removeFromList(username);
-      await toggleFollow(username, locale);
+      // A failed unfollow brings the member back into the list when this
+      // transition ends; without a word that looks like a glitch.
+      const unfollowed = await toggleFollow(username, locale).then(
+        (result) => !('error' in result),
+        () => false
+      );
+      if (!unfollowed) showToast(t('unfollowError'), 'error');
     });
   };
 

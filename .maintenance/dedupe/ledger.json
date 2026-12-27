@@ -7454,7 +7454,7 @@
       "title": "Reported profile's snapshot does not keep the FIDE id",
       "location": "apps/web/src/lib/moderation/reports/targets.ts:255",
       "note": "The admin reset and the account deletion clear it, so it counts as profile content there; adding it changes the content hash, which lets a member report an unchanged profile again",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -7463,7 +7463,7 @@
       "title": "Web draft with a deleted tag may be refused at publish until something is edited",
       "location": "apps/web/src/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-sync.ts:443",
       "note": "Adopting the draft takes the content without the dropped tags as already saved, so save() sends nothing while publish.ts:104 still finds the dropped ids and answers draftTagsChanged. Read from the code, not reproduced; mobile marks such a draft unsaved",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -7472,7 +7472,7 @@
       "title": "Web puzzle form calls every move after stalemate illegal",
       "location": "apps/web/src/app/[locale]/(public)/practice/(free-play)/puzzle/_hooks/use-puzzle-solution-moves.ts:49",
       "note": "The mobile form says that no move is left",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -7481,7 +7481,7 @@
       "title": "Follow and unfollow failures are silent on the web",
       "location": "apps/web/src/app/[locale]/(public)/u/[username]/_components/FollowButton.tsx:33",
       "note": "The error toggleFollow returns is dropped, so the optimistic state goes back without a word; FollowingList.tsx:42 does the same",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -7490,7 +7490,7 @@
       "title": "A failed insert of an operator article image is only logged",
       "location": "apps/web/src/app/api/admin/articles/[id]/images/route.ts:95",
       "note": "console.warn, while the member routes report it with captureError",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     },
@@ -7499,7 +7499,7 @@
       "title": "PGN attachment answers the loader's own error code",
       "location": "apps/web/src/app/[locale]/(public)/topics/_actions/attachPostPgn.ts:68",
       "note": "FEN and video map it to their translated notOwner and postNotFound keys; what the reader sees for a PGN was not checked",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-27"
     }

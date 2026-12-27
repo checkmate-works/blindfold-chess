@@ -3,12 +3,13 @@
 import { useMemo } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type { SolutionLineEnd } from '@blindfold-chess/features/puzzle';
 
 export type MoveSubmitLabels = {
   positionInvalid: string;
-  maxMovesReached: string;
   invalidMove: string;
-  checkmateReached: string;
+  /** Why no move can follow the line, by the way it ended. */
+  lineEnded: Record<Exclude<SolutionLineEnd, 'open'>, string>;
 };
 
 export function useMoveSubmitLabels(): MoveSubmitLabels {
@@ -17,9 +18,12 @@ export function useMoveSubmitLabels(): MoveSubmitLabels {
   return useMemo(
     () => ({
       positionInvalid: t('positionInvalid'),
-      maxMovesReached: t('maxMovesReached'),
       invalidMove: tPlay('invalidMove'),
-      checkmateReached: t('checkmateReached'),
+      lineEnded: {
+        checkmate: t('checkmateReached'),
+        noMoves: t('noMovesLeft'),
+        full: t('maxMovesReached'),
+      },
     }),
     [t, tPlay]
   );

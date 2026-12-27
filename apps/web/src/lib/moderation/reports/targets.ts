@@ -253,9 +253,10 @@ async function readGameComment(id: string): Promise<ReadTarget | null> {
  * deleted. A banned member's profile is not visible (its public page is a
  * 404), but the admin reader still returns it.
  *
- * The FIDE ID is left out of the snapshot. It never was in one, and putting it
- * in would give every reported profile a new {@link hashReportSnapshot}, as if
- * the member had changed it since the report.
+ * The FIDE ID is in the snapshot only when the profile has one, unlike the
+ * other fields, which are there as `null`. Reports filed before it was kept
+ * have no such key, and a `null` one would give every profile a new
+ * {@link hashReportSnapshot}, as if each member had changed theirs since.
  */
 async function readUser(id: string): Promise<ReadTarget | null> {
   const [profile] = await db
@@ -268,7 +269,8 @@ async function readUser(id: string): Promise<ReadTarget | null> {
     .where(and(eq(profiles.id, id), isNull(profiles.deletedAt)))
     .limit(1);
   if (!profile) return null;
-  const { username, bannedAt, bio, fideId: _fideId, ...context } = profile;
+  const { username, bannedAt, bio, fideId, ...rest } = profile;
+  const context = fideId === null ? rest : { ...rest, fideId };
 
   return {
     authorId: id,

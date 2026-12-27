@@ -5,6 +5,7 @@ import { useCallback, useState, useTransition } from 'react';
 import type { ToggleLikeResult } from '@/lib/db/like-actions';
 
 import { useAuth } from '../_contexts/AuthContext';
+import { needsAuthPrompt } from '../_lib/auth-prompt-errors';
 import { useVisitorLikeSignUpNudge } from './use-visitor-like-sign-up-nudge';
 
 export type { ToggleLikeResult };
@@ -15,17 +16,6 @@ type Options = {
   /** Bound like Server Action; the caller decides which endpoint this hits. */
   onToggle: () => Promise<ToggleLikeResult>;
 };
-
-/**
- * Server error codes that mean "this viewer has to sign in or finish
- * registration before this like can count". The client cannot tell these
- * cases apart on its own: a session that expired since the page loaded, the
- * auth server being down (the server then refuses to fall back to the visitor
- * cookie, because it cannot know whether the viewer is a member), and a
- * members-only announcement, which visitors cannot read and therefore cannot
- * like. So the prompt is driven by the server's answer, not by client state.
- */
-const PROMPT_ERRORS: ReadonlySet<string> = new Set(['signInRequired', 'profileRequired']);
 
 /**
  * Optimistic-update state machine shared by every like surface (heart icon,
@@ -41,8 +31,12 @@ const PROMPT_ERRORS: ReadonlySet<string> = new Set(['signInRequired', 'profileRe
  *   A signed-in viewer always likes as their member account and never through
  *   the visitor cookie, so who liked stays explainable for notifications,
  *   blocks and the activity log; a provisional account cannot like yet;
- * - the server answers `signInRequired` / `profileRequired` (see
- *   {@link PROMPT_ERRORS}); the optimistic update is rolled back first.
+ * - the server answers `signInRequired` / `profileRequired`
+ *   ({@link needsAuthPrompt}); the optimistic update is rolled back first. A
+ *   visitor gets that answer when the auth server is down (the server then
+ *   refuses to fall back to the visitor cookie, because it cannot know whether
+ *   the viewer is a member) and for a members-only announcement, which
+ *   visitors cannot read and therefore cannot like.
  *
  * Every other error (rate limit, ban, a deleted post, ...) and a network
  * failure roll back silently, for visitors and members alike.
@@ -94,7 +88,7 @@ export function useLikeToggle({ initialLikeCount, initialLikedByMe, onToggle }: 
         if ('error' in result) {
           // On error: rollback optimistic update
           setOptimistic(null);
-          if (PROMPT_ERRORS.has(result.error)) {
+          if (needsAuthPrompt(result.error)) {
             setIsModalOpen(true);
           }
           return;

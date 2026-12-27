@@ -9,7 +9,7 @@
  * here, and is then blanked by an admin's reset of the profile
  * (`resetProfileContentAdmin`) and by account deletion (`deleteAccount`,
  * which blanks the country too), and kept in the snapshot of a reported
- * profile (`loadReportTarget`), which names the one column it leaves out.
+ * profile (`loadReportTarget`).
  */
 import 'server-only';
 
