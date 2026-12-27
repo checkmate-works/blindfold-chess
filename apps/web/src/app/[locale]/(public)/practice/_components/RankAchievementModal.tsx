@@ -67,10 +67,11 @@ export function RankAchievementModal({ locale, grantedRanks: grantedOnPage }: Pr
       isOpen={isOpen}
       onClose={() => setIsOpen(false)}
       maxWidth="max-w-sm"
+      sheetOnMobile
       aria-labelledby={titleId}
       aria-describedby={descId}
     >
-      <div className="p-6 text-center">
+      <div className="text-center sm:p-6">
         <CelebrationMark size={44} className="mx-auto" />
 
         {/* Title */}

@@ -36,7 +36,8 @@ type Props = {
  * - 1] here. It opens on the FIRST move (`initialPosition: 0`, e.g. the "Bxa7"
  * of "Bxa7 b6") so the reader starts at the head of the line and steps
  * forward, with "previous" available back to the position before it (-2).
- * Mounted only while open (the caller conditionally renders it), so navigation
+ * On a phone it is a bottom sheet, as in the app, so the comment being read
+ * stays in sight over it. Mounted only while open (the caller conditionally renders it), so navigation
  * state resets between references for free.
  *
  * Chrome and move list are the house board+moves stack — `BoardModal` around
@@ -89,7 +90,7 @@ export function MoveReferencePreviewModal({
   const display = useBoardDisplay(lastMove);
 
   return (
-    <BoardModal onClose={onClose} title={raw} maxWidth="max-w-lg">
+    <BoardModal onClose={onClose} title={raw} maxWidth="max-w-lg" sheetOnMobile>
       {/* Move strip above the board, then board, then the 8:1 nav row — the
           same stack every other board+moves surface uses (InlineBoardView,
           BoardViewModal, the repertoire viewers). */}
