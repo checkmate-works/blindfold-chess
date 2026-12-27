@@ -182,6 +182,38 @@ describe('CreatePositionForm', () => {
       expect(screen.getByText('droppedTags')).toBeInTheDocument();
     });
 
+    it('does not bring a removed tag back from the copy this device holds', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      writeSlot({ themeIds: ['gone', 'live'], draftId: DRAFT_ID, draftRevision: 3 });
+
+      render(
+        <CreatePositionForm
+          availableThemes={[
+            {
+              id: 'live',
+              slug: 'pin',
+              label: 'Pin',
+              category: 'tactics',
+              previewFen: null,
+              definition: null,
+              reading: null,
+              positions: [],
+            },
+          ]}
+          draftSeed={makeSeed({
+            payload: makePayload({ themeIds: ['live'] }),
+            references: { droppedThemeIds: ['gone'], droppedChunkIds: [], forkSource: 'none' },
+          })}
+        />
+      );
+
+      await waitFor(() => expect(savePositionDraft).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(savePositionDraft).mock.calls[0]![0].payload).toMatchObject({
+        title: 'Slot title',
+        themeIds: ['live'],
+      });
+    });
+
     it('blocks the preview of a draft whose fork source is unavailable and says why, while saving and deleting stay available', async () => {
       render(
         <CreatePositionForm

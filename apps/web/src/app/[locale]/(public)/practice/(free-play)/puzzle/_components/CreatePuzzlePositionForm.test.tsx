@@ -665,6 +665,37 @@ describe('CreatePuzzlePositionForm', () => {
       expect(createPositionDraft).toHaveBeenCalledTimes(1);
     });
 
+    // The server hands over the draft without a deleted tag while its row still
+    // has it, and refuses to publish that row (`draftTagsChanged`).
+    it('saves a draft whose deleted tags were taken off, so that it can be published unedited', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      render(
+        <CreatePuzzlePositionForm
+          draftSeed={makeSeed({
+            references: { droppedThemeIds: ['gone'], droppedChunkIds: [], forkSource: 'none' },
+          })}
+        />
+      );
+      await act(async () => {});
+
+      expect(savePositionDraft).toHaveBeenCalledTimes(1);
+      expect(savePositionDraft).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: DRAFT_ID,
+          baseRevision: 3,
+          payload: expect.objectContaining({ themeIds: [] }),
+        })
+      );
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+      });
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`)
+      );
+      expect(readSlot()).toMatchObject({ draftId: DRAFT_ID, draftRevision: 4 });
+    });
+
     it('blocks moving on when the fork source is unavailable and says why', async () => {
       render(
         <CreatePuzzlePositionForm

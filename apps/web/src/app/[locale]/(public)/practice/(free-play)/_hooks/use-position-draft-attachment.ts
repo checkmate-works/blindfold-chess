@@ -174,6 +174,10 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
   // content to show; it is applied before the link is handed to the sync
   // hook, because the hook takes the editor's content at that moment as what
   // the server has.
+  //
+  // That does not hold for a draft some of whose tags were deleted: the seed
+  // comes without them while the row still has them, and the server refuses
+  // to publish such a row (`draftTagsChanged`), so it is saved right away.
   useEffect(() => {
     if (!openedSeed || !draftsEnabled) return;
     let cancelled = false;
@@ -195,12 +199,17 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
           { revision: openedSeed.revision, payload: openedSeed.payload },
           local
         );
+        const { droppedThemeIds, droppedChunkIds } = openedSeed.references;
+        const rowHasDeletedTags = droppedThemeIds.length + droppedChunkIds.length > 0;
         optionsRef.current.applyOpened({
           payload: resolved.payload,
           changed: resolved.payload !== openedSeed.payload,
           ownSlot,
         });
-        open({ draftId: openedSeed.id, revision: resolved.revision }, resolved.saveOnMount);
+        open(
+          { draftId: openedSeed.id, revision: resolved.revision },
+          resolved.saveOnMount || rowHasDeletedTags
+        );
       });
     return () => {
       cancelled = true;

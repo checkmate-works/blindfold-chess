@@ -353,6 +353,32 @@ describe('usePositionDraftSync', () => {
     expect(savePositionDraft).toHaveBeenCalledTimes(1);
   });
 
+  it('does not take content it was asked to save on open for saved until it is', async () => {
+    vi.mocked(savePositionDraft)
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockResolvedValueOnce({ success: true, revision: 4 });
+    const { result } = setup({
+      payload: payload('a'),
+      link: { draftId: DRAFT_ID, revision: 3 },
+      saveOnMount: true,
+    });
+    await flushMicrotasks();
+    expect(result.current.status).toBe('pendingLocal');
+    expect(result.current.isDirty).toBe(true);
+
+    const flush = async () => {
+      let ok: boolean | null = null;
+      await act(async () => {
+        ok = await result.current.flush();
+      });
+      return ok;
+    };
+    expect(await flush()).toBe(false);
+    expect(await flush()).toBe(true);
+    expect(result.current.isDirty).toBe(false);
+  });
+
   it('keeps the link but reports notFound when the draft is gone', async () => {
     vi.mocked(savePositionDraft).mockResolvedValue({ error: 'notFound' });
     const link = { draftId: DRAFT_ID, revision: 1 };
