@@ -21,6 +21,7 @@ import {
   useMoveInput,
   type MoveInputSource,
 } from "../../../../features/move-input";
+import { settleBodyHeight } from "../../../../features/puzzle-compose/body-height";
 import type { ComposeState } from "../../../../features/puzzle-compose/compose-session";
 import {
   composeErrorKey,
@@ -381,7 +382,11 @@ function lineKey(
  */
 const MIN_FITTED_BOARD = 240;
 
-/** Guesses for the first frame, before anything is laid out. */
+/**
+ * Guesses for the first frame, before anything is laid out. The header's is
+ * the lowest one there is, since a reported height that leaves less than it
+ * is told apart by it (`settleBodyHeight`).
+ */
 const HEADER_HEIGHT_GUESS = 44;
 const DOCK_HEIGHT_GUESS = 308;
 
@@ -401,16 +406,18 @@ const DOCK_HEIGHT_GUESS = 308;
 function useStackedBoardLimit(paddingBottom: number) {
   const insets = useSafeAreaInsets();
   const window = useContentSize();
-  const [body, setBody] = useState({ window: "", height: 0 });
+  const [body, setBody] = useState<{ window: string; height: number | null }>({
+    window: "",
+    height: null,
+  });
   const [lead, setLead] = useState<number>(touchTarget.actionSize);
   const [controls, setControls] = useState(
     touchTarget.actionSize * 2 + CONTENT_GAP * 2 + DOCK_HEIGHT_GUESS,
   );
   const windowKey = `${window.width}x${window.height}`;
+  const bodyCeiling = window.height - insets.top - HEADER_HEIGHT_GUESS;
   const bodyHeight =
-    body.window === windowKey
-      ? body.height
-      : window.height - insets.top - HEADER_HEIGHT_GUESS;
+    (body.window === windowKey ? body.height : null) ?? bodyCeiling;
   const room = Math.floor(
     bodyHeight - lead - controls - CONTENT_GAP - paddingBottom,
   );
@@ -420,8 +427,11 @@ function useStackedBoardLimit(paddingBottom: number) {
       const { height } = event.nativeEvent.layout;
       setBody((prev) => ({
         window: windowKey,
-        height:
-          prev.window === windowKey ? Math.max(prev.height, height) : height,
+        height: settleBodyHeight(
+          prev.window === windowKey ? prev.height : null,
+          height,
+          bodyCeiling,
+        ),
       }));
     },
     onLeadLayout: (event: LayoutChangeEvent) =>
