@@ -9,9 +9,13 @@ import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
 import { handleAdminActionError } from '@/lib/server-action-error';
 import { clearAvatar } from '@/lib/users/avatar-update';
+import { CLEARED_PROFILE_CONTENT, profileContentColumns } from '@/lib/users/profile-content';
 
 import type { AdminActionResult } from '../../_lib/action-errors';
 import { requireAdmin } from '../../_lib/auth';
+
+// The avatar's column goes with its files, in `clearAvatar`.
+const { avatarUrl: _avatarUrl, ...CLEARED_FIELDS } = CLEARED_PROFILE_CONTENT;
 
 /**
  * Clear a profile's public fields as an admin: display name, bio, flair, FIDE
@@ -61,16 +65,7 @@ export async function resetProfileContentAdmin(
   const [profile] = await db
     .select({
       username: profiles.username,
-      displayName: profiles.displayName,
-      bio: profiles.bio,
-      flair: profiles.flair,
-      chesscomUsername: profiles.chesscomUsername,
-      lichessUsername: profiles.lichessUsername,
-      xUsername: profiles.xUsername,
-      instagramUsername: profiles.instagramUsername,
-      youtubeHandle: profiles.youtubeHandle,
-      fideId: profiles.fideId,
-      avatarUrl: profiles.avatarUrl,
+      ...profileContentColumns(),
     })
     .from(profiles)
     .where(and(eq(profiles.id, userId), isNull(profiles.deletedAt)))
@@ -87,15 +82,7 @@ export async function resetProfileContentAdmin(
     await tx
       .update(profiles)
       .set({
-        displayName: null,
-        bio: null,
-        flair: null,
-        chesscomUsername: null,
-        lichessUsername: null,
-        xUsername: null,
-        instagramUsername: null,
-        youtubeHandle: null,
-        fideId: null,
+        ...CLEARED_FIELDS,
         updatedAt: new Date(),
       })
       .where(eq(profiles.id, userId));

@@ -28,6 +28,7 @@ import { getPublicGameAuthorId } from '@/lib/db/games-read';
 import { getPositionKindForTopicType, isPositionKind } from '@/lib/positions/kind';
 import { getPositionById } from '@/lib/positions/queries';
 import { getRepertoireVisibleTo } from '@/lib/repertoires/queries';
+import { profileContentColumns } from '@/lib/users/profile-content';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import type { ReportSnapshot, ReportSnapshotAttachment, ReportTargetType } from './types';
@@ -251,45 +252,28 @@ async function readGameComment(id: string): Promise<ReadTarget | null> {
  * and it has to survive `target_author_id` being cleared when the account is
  * deleted. A banned member's profile is not visible (its public page is a
  * 404), but the admin reader still returns it.
+ *
+ * The FIDE ID is left out of the snapshot. It never was in one, and putting it
+ * in would give every reported profile a new {@link hashReportSnapshot}, as if
+ * the member had changed it since the report.
  */
 async function readUser(id: string): Promise<ReadTarget | null> {
   const [profile] = await db
     .select({
       username: profiles.username,
-      displayName: profiles.displayName,
-      avatarUrl: profiles.avatarUrl,
-      bio: profiles.bio,
-      flair: profiles.flair,
-      chesscomUsername: profiles.chesscomUsername,
-      lichessUsername: profiles.lichessUsername,
-      xUsername: profiles.xUsername,
-      instagramUsername: profiles.instagramUsername,
-      youtubeHandle: profiles.youtubeHandle,
       bannedAt: profiles.bannedAt,
+      ...profileContentColumns(),
     })
     .from(profiles)
     .where(and(eq(profiles.id, id), isNull(profiles.deletedAt)))
     .limit(1);
   if (!profile) return null;
+  const { username, bannedAt, bio, fideId: _fideId, ...context } = profile;
 
   return {
     authorId: id,
-    snapshot: {
-      title: profile.username,
-      body: profile.bio,
-      context: {
-        displayName: profile.displayName,
-        avatarUrl: profile.avatarUrl,
-        flair: profile.flair,
-        chesscomUsername: profile.chesscomUsername,
-        lichessUsername: profile.lichessUsername,
-        xUsername: profile.xUsername,
-        instagramUsername: profile.instagramUsername,
-        youtubeHandle: profile.youtubeHandle,
-      },
-      attachments: [],
-    },
-    isVisibleTo: async () => profile.bannedAt === null,
+    snapshot: { title: username, body: bio, context, attachments: [] },
+    isVisibleTo: async () => bannedAt === null,
   };
 }
 

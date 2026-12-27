@@ -24,6 +24,7 @@ import { deleteStreakSettings } from '@/lib/streak/preferences';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 import { removeAllAvatarFiles } from './avatar-storage';
+import { CLEARED_PROFILE_CONTENT } from './profile-content';
 
 /**
  * Account deletion (退会) — the single source of truth for what happens when a
@@ -431,27 +432,12 @@ async function deleteReceivedLikes(userId: string): Promise<void> {
 
 /**
  * The exhaustive set of user-entered `profiles` columns that hold PII and must
- * be anonymised on account deletion. `username` and `bannedAt` are deliberately
+ * be anonymised on account deletion: what the member wrote on the profile, and
+ * the country. `username` and `bannedAt` are deliberately
  * excluded (kept) — see {@link deleteAccount}. Non-PII bookkeeping columns
  * (`id`, `createdAt`, `deletedAt`, `updatedAt`) are also excluded.
- *
- * Typed as `Record<K, null>` keyed by the PII column names so that adding a new
- * PII column without listing it here surfaces in review (and in the dedicated
- * test) rather than silently leaking on deletion.
  */
-const PROFILE_ANONYMISED_VALUES = {
-  displayName: null,
-  avatarUrl: null,
-  bio: null,
-  country: null,
-  flair: null,
-  fideId: null,
-  chesscomUsername: null,
-  lichessUsername: null,
-  xUsername: null,
-  instagramUsername: null,
-  youtubeHandle: null,
-} as const;
+const PROFILE_ANONYMISED_VALUES = { ...CLEARED_PROFILE_CONTENT, country: null } as const;
 
 export const PROFILE_PII_COLUMNS = Object.keys(
   PROFILE_ANONYMISED_VALUES
