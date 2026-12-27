@@ -11,7 +11,8 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
+  stringField,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { isValidUUID } from '@/lib/validations/uuid';
@@ -19,12 +20,14 @@ import { isValidUUID } from '@/lib/validations/uuid';
 export const dynamic = 'force-dynamic';
 
 /** What the body asks to mark read, or undefined for a body that asks nothing. */
-function readTarget(body: unknown): MobileNotificationReadTarget | undefined {
-  if (typeof body !== 'object' || body === null) return undefined;
-  const record = body as Record<string, unknown>;
-  if (record.all === true) return 'all';
-  if (typeof record.slug === 'string' && record.slug !== '') return { slug: record.slug };
-  if (typeof record.id === 'string' && isValidUUID(record.id)) return { id: record.id };
+function readTarget(
+  body: Partial<Record<'all' | 'slug' | 'id', unknown>> | undefined
+): MobileNotificationReadTarget | undefined {
+  if (body?.all === true) return 'all';
+  const slug = stringField(body, 'slug');
+  if (slug) return { slug };
+  const id = stringField(body, 'id');
+  if (id !== undefined && isValidUUID(id)) return { id };
   return undefined;
 }
 
@@ -44,7 +47,7 @@ export async function POST(request: Request) {
   return withMobileErrors('notifications/read', async () => {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
-    const target = readTarget(await readJsonBody(request));
+    const target = readTarget(await readJsonObject(request));
     if (target === undefined) return mobileError('invalid_input', 400);
     const groups = parseNotificationGroups(new URL(request.url).searchParams.get('kinds'));
     await markMobileNotificationsRead(auth.user.id, target, groups);
