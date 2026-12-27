@@ -1,6 +1,7 @@
 import { sharedGameMovePath } from '@/lib/games/shared-game-path';
 import { getPositionKindDetailPath } from '@/lib/positions/kind';
 import { getPositionDetailPath } from '@/lib/positions/routes';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 
 import {
   type LeaderboardModule,
@@ -146,7 +147,7 @@ export function buildNotificationLink(
         // query param, not a #fragment — see `RepertoireLineDetailPage`), so no
         // +1 adjustment is needed here (unlike the game_chunk_linked branch).
         const { repertoireId, lineNo, ply } = notification.metadata;
-        return `/repertoires/${repertoireId}/lines/${lineNo}?move=${ply}`;
+        return buildLineHref(repertoireId, lineNo, ply);
       }
       return null;
 

@@ -25,7 +25,9 @@
     "previous": "Back",
     "sessionQuitNotice": "Session quit. This run was not recorded.",
     "sessionQuitNoticeUnrecorded": "Session quit.",
-    "trainingEndedNotice": "Training ended"
+    "trainingEndedNotice": "Training ended",
+    "loadMore": "Load more",
+    "loadMoreFailed": "Couldn't load more. Tap to try again."
   },
   "tabs": {
     "home": "Home",
@@ -38,13 +40,14 @@
   "home": {
     "title": "Blindfold Chess",
     "welcome": "Welcome back!",
-    "nextRankTitle": "Next goal",
-    "allAchievedBody": "You hold 1st Dan. Keep sharpening it against the engine.",
-    "nextStep": {
-      "guideStart": "Read the guide",
-      "guideContinue": "Continue the guide",
-      "challenge": "Try {{challengeName}}",
-      "choosePractice": "Choose a practice yourself"
+    "vsAi": {
+      "title": "VS AI",
+      "startGame": "Start VS AI",
+      "resume": "Resume",
+      "newGame": "New game",
+      "allGames": "All games",
+      "recent": "Recent",
+      "detail": "Level {{level}} · {{moves}} moves"
     }
   },
   "feed": {
@@ -54,7 +57,7 @@
       "topicPost": "Posted",
       "sharedGame": "Shared a game",
       "problem": "Posted a new problem",
-      "chunkCreated": "Posted a chunk",
+      "chunkCreated": "Posted a chunk draft",
       "chunkPublished": "Published a chunk",
       "article": "Published an article",
       "rankEntered": "Entered the leaderboard",
@@ -64,18 +67,25 @@
     "rank": "#{{rank}}",
     "rankChange": "#{{previous}} → #{{rank}}",
     "age": {
-      "now": "now",
-      "minutes": "{{n}}m",
-      "hours": "{{n}}h",
-      "days": "{{n}}d"
-    }
+      "now": "just now",
+      "minutes_one": "{{count}} minute ago",
+      "minutes_other": "{{count}} minutes ago",
+      "hours_one": "{{count}} hour ago",
+      "hours_other": "{{count}} hours ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago",
+      "months_one": "{{count}} month ago",
+      "months_other": "{{count}} months ago",
+      "years_one": "{{count}} year ago",
+      "years_other": "{{count}} years ago"
+    },
+    "showMore": "Show more"
   },
   "announcements": {
     "title": "Announcements",
     "viewAll": "See all announcements",
     "pinned": "Pinned",
     "empty": "No announcements yet.",
-    "loadMore": "Show more",
     "loadFailed": "Could not load announcements. Pull to retry.",
     "notFound": "This announcement is no longer available."
   },
@@ -303,7 +313,8 @@
     "details": "Details",
     "rankSheet": {
       "openRank": "View rank details",
-      "pillLabel": "About {{rank}}"
+      "pillLabel": "About {{rank}}",
+      "showPractices": "Show only {{rank}} practices"
     },
     "coordinateQuiz": {
       "title": "Coordinate Quiz",
@@ -1345,6 +1356,8 @@
       "showPgn": "Show PGN",
       "hidePgn": "Hide PGN",
       "flipBoard": "Flip board",
+      "revealPieces": "Reveal the position",
+      "showAsPlayed": "Show as it was played",
       "startPosition": "Starting position",
       "statsTitle": "How you played",
       "notRecorded": "Not recorded for this game",
@@ -1571,7 +1584,6 @@
     "noData": "No records yet.",
     "goToPractice": "Practice",
     "takeChallenge": "Take the Challenge",
-    "loading": "Loading…",
     "loadFailed": "Could not load your records. Pull to retry.",
     "results": {
       "title": "Results",
@@ -1618,7 +1630,8 @@
     "contact": "Contact us",
     "listNote": "Tap a leaderboard to see every player's rank.",
     "filterLabel": "Filter by practice",
-    "tryChallenge": "Try This Challenge"
+    "tryChallenge": "Try This Challenge",
+    "viewAll": "View full leaderboard"
   },
   "expLeaderboard": {
     "title": "Exp Leaderboard",
@@ -1695,7 +1708,6 @@
     "willRecord": "Your score will be recorded on the leaderboard.",
     "willRecordHidden": "Your score will be recorded, but you are hidden from the leaderboard.",
     "leaderboardVisibility": {
-      "title": "Leaderboard visibility",
       "show": "Show me on leaderboards",
       "help": "When off, your name and placement no longer appear on any leaderboard (challenges and Exp). Your scores are still recorded and shown in My Records. This is the same setting as Privacy on the website.",
       "failed": "Couldn't change the setting. Check your connection and try again."
@@ -1825,6 +1837,15 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} of {{total}}",
     "nextRank": "Next goal",
+    "entry": {
+      "goal": "Next goal: {{rank}}",
+      "allAchieved": "{{rank}} · Every rank earned"
+    },
+    "nextStep": {
+      "guideStart": "Read the guide",
+      "guideContinue": "Continue the guide",
+      "challenge": "Try {{challengeName}}"
+    },
     "rankUp": {
       "openNext": "See the next goal"
     },
@@ -2188,7 +2209,7 @@
       },
       "goal": {
         "title": "Next goal",
-        "body": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Tap one to open that stage's list."
+        "body": "The rank to aim for next and how far along you are. You go through Learn, Practice and Exam in that order. Tap one to open that stage's list. The button below them goes straight to your next step."
       },
       "requirements": {
         "title": "Requirements",
@@ -2335,8 +2356,6 @@
       "loadFailed": "Couldn't load the games.",
       "tapToRetry": "Tap to try again",
       "retry": "Try Again",
-      "loadMore": "Load more",
-      "loadMoreFailed": "Couldn't load more. Tap to try again.",
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · vs {{opponent}} · {{moves}} moves",
       "likes": "{{count}} likes",
@@ -2442,9 +2461,7 @@
   },
   "problemList": {
     "loadFailed": "Couldn't load the list.",
-    "tapToRetry": "Tap to try again",
-    "loadMore": "Load more",
-    "loadMoreFailed": "Couldn't load more. Tap to try again."
+    "tapToRetry": "Tap to try again"
   },
   "liked": {
     "title": "Liked",
@@ -2467,8 +2484,6 @@
     "title": "Articles",
     "pinned": "Pinned",
     "empty": "There are no articles yet.",
-    "loadMore": "Show more",
-    "loading": "Loading…",
     "loadFailed": "Couldn't load the articles. Check your connection and try again.",
     "notFound": "This article is no longer published.",
     "notTranslated": "This article is not available in your language yet, so it is shown in another.",
@@ -2739,8 +2754,26 @@
       "descriptionDescription": "Needed to publish. Optional while you ask for feedback.",
       "descriptionPlaceholder": "When the pattern appears and why it works",
       "boardLabel": "Representative position",
-      "boardDescription": "Place the pieces that show the pattern. Kings are not required. Arrows and circles can be added on the web.",
-      "boardMarksKept": "Arrows and circles drawn on the web are kept; they can be changed there.",
+      "boardDescription": "Place the pieces that show the pattern. Kings are not required. Arrows and circles can point out what matters.",
+      "marks": {
+        "tools": {
+          "pieces": "Pieces",
+          "arrow": "Arrow",
+          "circle": "Circle"
+        },
+        "color": "Color",
+        "colors": {
+          "green": "Green",
+          "red": "Red",
+          "yellow": "Yellow",
+          "blue": "Blue"
+        },
+        "circleHint": "Tap a square to circle it. Tap again in the same color to remove it.",
+        "arrowStartHint": "Tap the square the arrow starts from. Drawing the same arrow again removes it.",
+        "arrowEndHint": "From {{square}}: tap the square the arrow points to.",
+        "removeAll": "Remove all arrows and circles",
+        "restore": "Undo removal"
+      },
       "feedbackTitle": "What would you like suggestions on?",
       "feedbackFooter": "The chunk's page tells other members which of these you would like suggestions on.",
       "feedbackTopics": {
@@ -2791,6 +2824,10 @@
           "message": "This can't be undone. You can send another afterwards.",
           "confirm": "Withdraw"
         }
+      },
+      "report": {
+        "title": "Report {{name}}'s suggestion",
+        "description": "The suggestion's text goes to the moderators with your report."
       }
     },
     "report": {

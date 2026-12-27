@@ -3,13 +3,13 @@
 import { useCallback } from 'react';
 
 import type { SquareRenderInfo } from '@/app/_components';
+import type { FenPlacement } from '@blindfold-chess/features/chess-core/fen';
 import { ChessPieceIcon } from '@blindfold-chess/icons';
 
 import { ThemedBoardLayout } from './ThemedBoardLayout';
-import type { StaticPiecePlacement } from './fen-to-static-placements';
 
 type StaticPositionBoardProps = {
-  placements: ReadonlyArray<StaticPiecePlacement>;
+  placements: ReadonlyArray<FenPlacement>;
   className?: string;
 };
 
@@ -19,6 +19,10 @@ type StaticPositionBoardProps = {
  * static position (e.g. the 10-piece random / kingside-castled positions on
  * the 2kyu guide). Unlike `PieceMovementBoard` this places many pieces at
  * once; unlike `ChessBoard` it skips all FEN parsing and move handling.
+ *
+ * A caller reads its placements with `fenToPlacements` of `chess-core/fen`,
+ * which does not validate: some of the guides' examples (ten pawns and no
+ * king) are positions chess.js, and therefore `ChessBoard`, would reject.
  */
 export function StaticPositionBoard({ placements, className }: StaticPositionBoardProps) {
   const renderSquare = useCallback(

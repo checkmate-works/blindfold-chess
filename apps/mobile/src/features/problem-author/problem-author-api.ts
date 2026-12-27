@@ -1,11 +1,14 @@
-import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
+import type {
+  MobileLeaderboardPlayer,
+  MobileProblemKind,
+} from "@blindfold-chess/features/mobile-api";
 
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
 /** The two kinds of featured problem that have an author line. */
 export type AuthoredProblem = {
-  kind: "puzzle" | "memoryPosition";
+  kind: MobileProblemKind;
   id: string;
 };
 

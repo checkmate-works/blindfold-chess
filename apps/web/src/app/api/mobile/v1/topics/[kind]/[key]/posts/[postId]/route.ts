@@ -1,5 +1,7 @@
 import type { NextResponse } from 'next/server';
 
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { authorizeMobileMember } from '@/lib/mobile-api/member-auth';
 import {
   mobileError,
@@ -13,11 +15,7 @@ import {
   editMobileTopicComment,
   readCommentEditRequest,
 } from '@/lib/mobile-api/topic-comment-write';
-import {
-  getMobileTopicPost,
-  mobileTopicLocale,
-  resolveMobilePostTopic,
-} from '@/lib/mobile-api/topic-posts';
+import { getMobileTopicPost, resolveMobilePostTopic } from '@/lib/mobile-api/topic-posts';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +39,7 @@ export function GET(request: Request, { params }: Context): Promise<NextResponse
 
     const { kind, key, postId } = await params;
     const topic = await resolveMobilePostTopic(kind, key);
-    const locale = mobileTopicLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const detail = topic && (await getMobileTopicPost(auth.user.id, topic, postId, locale));
     return detail ? mobileJson(detail) : mobileError('notFound', 404);
   });

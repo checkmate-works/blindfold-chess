@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { CorrectMark, IncorrectMark } from '@/app/_components/ToneIcons';
 import { ChessPiece } from '@/app/_components/chess/ChessPiece';
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 import {
   BOARD_LAST_INDEX,
   computeSquareColor,
@@ -45,7 +46,6 @@ function useThemeColors() {
 const BOARD_SIZE = 'size-16';
 
 /** Placement-only positions the bands draw. Complete FENs; `BoardThumbnail` parses the placement. */
-const EMPTY_BOARD = '8/8/8/8/8/8/8/8 w - - 0 1';
 const SAMPLE_POSITION = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1';
 
 /**
@@ -228,7 +228,7 @@ function VisualBody({ menuType }: { menuType: PracticeMenuType }): ReactNode {
                 fits here a piece is six pixels across and disappears under
                 the arrows crossing it. */}
             <Piece type="b" />
-            <Board fen={EMPTY_BOARD} annotations={E4_DIAGONALS} />
+            <Board fen={EMPTY_BOARD_FEN} annotations={E4_DIAGONALS} />
           </Row>
           <span className="flex items-center gap-3">
             <Diagonal from="b1" to="h7" />
@@ -265,7 +265,7 @@ function VisualBody({ menuType }: { menuType: PracticeMenuType }): ReactNode {
         <>
           <Row>
             <Piece type="n" />
-            <Board fen={EMPTY_BOARD} annotations={KNIGHT_ROUTE_E2_F5} />
+            <Board fen={EMPTY_BOARD_FEN} annotations={KNIGHT_ROUTE_E2_F5} />
           </Row>
           <Row>
             <SquareTile label="e2" />
@@ -318,7 +318,7 @@ function VisualBody({ menuType }: { menuType: PracticeMenuType }): ReactNode {
         <>
           <Row>
             <Piece type="n" />
-            <Board fen={EMPTY_BOARD} annotations={KNIGHT_TOUR_OPENING} />
+            <Board fen={EMPTY_BOARD_FEN} annotations={KNIGHT_TOUR_OPENING} />
           </Row>
           <Row>
             <Notation>4 / 64</Notation>
@@ -447,7 +447,7 @@ function SquareTile({ label, answer = false }: { label: Square; answer?: boolean
 function MarkedBoard({ marks }: { marks: { square: Square; role: 'question' | 'answer' }[] }) {
   return (
     <span className="relative inline-block">
-      <Board fen={EMPTY_BOARD} />
+      <Board fen={EMPTY_BOARD_FEN} />
       {marks.map(({ square, role }) => {
         const file = squareToFileIndex(square);
         const rank = squareToRankIndex(square);

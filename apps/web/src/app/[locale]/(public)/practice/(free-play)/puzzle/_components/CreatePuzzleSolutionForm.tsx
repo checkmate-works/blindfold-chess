@@ -8,6 +8,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftPayload,
+  emptyPositionDraftPayload,
   positionDraftPayloadKey,
   readPendingPositionDraft,
   resolveInitialPositionDraft,
@@ -46,16 +47,7 @@ const PREVIEW_PATH = '/practice/puzzle/new/preview';
 const DRAFTS_LIST_HREF = '/mypage/drafts';
 
 /** Stands in for the content until the slot is read; the sync is off meanwhile. */
-const NO_CONTENT: PositionDraftPayload = {
-  version: 1,
-  fen: '',
-  title: '',
-  description: '',
-  themeIds: [],
-  chunkIds: [],
-  forkedFromId: null,
-  solution: [],
-};
+const NO_CONTENT = emptyPositionDraftPayload();
 
 function withDraftParam(path: string, draftId: string | null): string {
   return draftId === null ? path : `${path}?draft=${encodeURIComponent(draftId)}`;

@@ -13,3 +13,17 @@ export function pickByLocale<T extends { locale: string }>(
     rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === defaultLocale) ?? rows[0]
   );
 }
+
+/**
+ * One row per slug, in the best locale variant ({@link pickByLocale}). A slug
+ * keeps the place of its first row, so rows that arrive in a listing's order
+ * stay in it.
+ */
+export function pickOnePerSlug<T extends { slug: string; locale: string }>(
+  rows: readonly T[],
+  locale: string
+): T[] {
+  return [...Map.groupBy(rows, (row) => row.slug).values()].map((group) =>
+    pickByLocale(group, locale)
+  );
+}

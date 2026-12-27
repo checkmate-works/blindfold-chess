@@ -3,8 +3,9 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { getTurnFromFen, validateFen } from '@blindfold-chess/features/chess-core';
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 
-import { EMPTY_BOARD_FEN, type EditorTab, type SideToMove } from '../_lib/board-editor-constants';
+import type { EditorTab, SideToMove } from '../_lib/board-editor-constants';
 import { readSideToMove, replaceSideToMove } from '../_lib/fen-utils';
 
 export type FenBoardEditorOptions = {

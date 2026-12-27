@@ -2,10 +2,9 @@ import { Children, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow } from "../../components";
+import { ListRow, LoadMoreRow } from "../../components";
 import { useTheme } from "../../theme";
 import { useLikePress } from "../likes/use-like-press";
-import { LoadMoreRow } from "../topics/LoadMoreRow";
 import { likeOf, sendLikeOf, type LikedFeedItem } from "./feed-item-like";
 import { FeedRow } from "./FeedRow";
 import { FeedRowSkeleton } from "./FeedRowSkeleton";
@@ -16,7 +15,7 @@ const SKELETON_ITEMS = 5;
 
 /**
  * Home Timeline (タイムライン): what members posted, shared and achieved,
- * newest first, which is the whole of a member's home.
+ * newest first, which is a member's home under the AI-game card.
  *
  * @description
  * For members only: a player who is signed out, has no username yet or is
@@ -26,8 +25,8 @@ const SKELETON_ITEMS = 5;
  * (`RecordCtaCard`) already makes that offer.
  *
  * The items run from edge to edge with a line between them, in no panel and
- * under no title: the tab's header names the screen, and there is nothing
- * else on it to tell the timeline from.
+ * under no title: the tab's header names the screen, and the card above
+ * (`VsAiCard`) has a title of its own to tell the two apart.
  *
  * Until the first answer it holds its room with rows of an item's shape.
  * A failure with nothing to show is one row that tries again when pressed.
@@ -100,12 +99,16 @@ export function FeedSection({ feed }: { feed: UseFeed }) {
   );
 }
 
-/** The items, a line under each, as wide as the screen's column. */
+/**
+ * The items, a line under each, as wide as the screen's column. The line is
+ * the web's (`border`) and not the paler one of a panel's rows, because each
+ * item has a line of its own over its footer, which it must not be weaker than.
+ */
 function Timeline({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   return Children.map(children, (child) =>
     child === null ? null : (
-      <View style={[styles.item, { borderBottomColor: colors.rowSeparator }]}>
+      <View style={[styles.item, { borderBottomColor: colors.border }]}>
         {child}
       </View>
     ),

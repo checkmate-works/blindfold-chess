@@ -7,12 +7,8 @@ import { useRouter } from 'next/navigation';
 import { Button, TextInput } from '@/app/_components';
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import {
-  formatPgnToText,
-  getPgnHeaders,
-  getPgnHistory,
-} from '@blindfold-chess/features/chess-core';
-import { formatMovesToPgn } from '@blindfold-chess/features/chess-core';
+import { deriveSideFromPgn } from '@blindfold-chess/features/ai-game';
+import { formatMovesToPgn, formatPgnToText } from '@blindfold-chess/features/chess-core';
 import type { Side } from '@blindfold-chess/types';
 
 import type { Game } from '@/lib/games/saved-game-types';
@@ -67,24 +63,9 @@ export function RecallSetupForm() {
   // user has explicitly overridden it.
   useEffect(() => {
     if (colorManuallySet) return;
-    if (!pgn.trim() || !validatePgn(pgn)) return;
-
-    try {
-      const history = getPgnHistory(pgn, { verbose: true }) as { color: string }[];
-      if (history.length > 0) {
-        const lastMoveEntry = history[history.length - 1];
-        // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-        setColor(lastMoveEntry.color === 'w' ? 'black' : 'white');
-      } else {
-        // No moves yet: the side to move in the setup FEN is the side the
-        // user played. Read it through parseFenMeta rather than indexing the
-        // FEN here, so this agrees with every other FEN-to-side derivation.
-        const setupFen = getPgnHeaders(pgn).FEN;
-        if (setupFen) setColor(parseFenMeta(setupFen).startsAsBlack ? 'black' : 'white');
-      }
-    } catch {
-      // Keep the current selection if the PGN can't be parsed yet.
-    }
+    const derivedColor = deriveSideFromPgn(pgn);
+    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
+    if (derivedColor) setColor(derivedColor);
   }, [pgn, colorManuallySet]);
 
   const handleColorChange = useCallback((next: Side) => {

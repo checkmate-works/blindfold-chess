@@ -3,10 +3,12 @@ import { createHash } from 'node:crypto';
 import 'server-only';
 
 import { ARTICLE_STATUS_REMOVED } from '@/lib/articles/constants';
+import { CHUNK_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/chunk-edit-requests/constants';
 import { getChunkBySlug } from '@/lib/chunks/queries';
 import {
   articleImages,
   articles,
+  chunkEditRequests,
   chunks,
   db,
   gameComments,
@@ -440,6 +442,59 @@ async function readArticle(id: string): Promise<ReadTarget | null> {
   };
 }
 
+/**
+ * A reported chunk edit request. The proposed title and description are the
+ * snapshot's title and body; the proposer's reason, which may be what is
+ * wrong with it, goes to the context with the chunk's id. The chunk's slug
+ * and title are left out: its owner can change them, and the hash must change
+ * only with what the proposer wrote.
+ *
+ * A member may see a request, resolved ones included, while the chunk's
+ * suggestions page lists it: the chunk is live and still a draft. The app
+ * shows a request to fewer members (the chunk's author alone), never to more.
+ * The admin reader still returns one whose chunk has since been published;
+ * one a moderator removed counts as gone for both.
+ */
+async function readChunkEditRequest(id: string): Promise<ReadTarget | null> {
+  const [request] = await db
+    .select({
+      chunkId: chunkEditRequests.chunkId,
+      proposerId: chunkEditRequests.proposerId,
+      proposedTitle: chunkEditRequests.proposedTitle,
+      proposedDescription: chunkEditRequests.proposedDescription,
+      comment: chunkEditRequests.comment,
+    })
+    .from(chunkEditRequests)
+    .where(
+      and(
+        eq(chunkEditRequests.id, id),
+        ne(chunkEditRequests.status, CHUNK_EDIT_REQUEST_STATUS_REMOVED)
+      )
+    )
+    .limit(1);
+  if (!request) return null;
+
+  return {
+    authorId: request.proposerId,
+    snapshot: {
+      title: request.proposedTitle,
+      body: request.proposedDescription,
+      context: { comment: request.comment, chunkId: request.chunkId },
+      attachments: [],
+    },
+    isVisibleTo: async () => {
+      const [chunk] = await db
+        .select({ id: chunks.id })
+        .from(chunks)
+        .where(
+          and(eq(chunks.id, request.chunkId), isNull(chunks.deletedAt), eq(chunks.status, 'draft'))
+        )
+        .limit(1);
+      return chunk !== undefined;
+    },
+  };
+}
+
 const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | null>> = {
   topic_post: readTopicPost,
   game_comment: readGameComment,
@@ -448,6 +503,7 @@ const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | nul
   position: readPosition,
   game: readGame,
   article: readArticle,
+  chunk_edit_request: readChunkEditRequest,
 };
 
 async function readTarget(targetType: ReportTargetType, targetId: string) {

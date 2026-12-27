@@ -7,6 +7,7 @@
  */
 import { redirect } from 'next/navigation';
 
+import { buildLineHref } from '@/lib/repertoires/line-href';
 import { resolveLineForPosition } from '@/lib/repertoires/resolve-line-position';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -28,5 +29,5 @@ export default async function RepertoirePositionResolverPage({ params, searchPar
   }
 
   const anchor = post ? `#post-${post}` : '';
-  redirect(`/${locale}/repertoires/${id}/lines/${resolved.lineNo}?move=${resolved.ply}${anchor}`);
+  redirect(`/${locale}${buildLineHref(id, resolved.lineNo, resolved.ply)}${anchor}`);
 }

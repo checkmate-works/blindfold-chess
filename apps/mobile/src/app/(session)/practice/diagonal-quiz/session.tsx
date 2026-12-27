@@ -49,15 +49,14 @@ function DiagonalQuizSession({
   const router = useRouter();
   const [result, setResult] = useState<DiagonalQuizResult | null>(null);
 
-  const { session, input, singleDiagonal, singleAntiDiagonal } =
-    useDiagonalQuiz({
-      timeLimit: CHALLENGE_TIME_LIMIT,
-      mistakeAllowance: MISTAKE_LIMIT,
-      remote,
-      disablePause: true,
-      onComplete: setResult,
-      onAnswerEffect: answerHaptics,
-    });
+  const { session, input } = useDiagonalQuiz({
+    timeLimit: CHALLENGE_TIME_LIMIT,
+    mistakeAllowance: MISTAKE_LIMIT,
+    remote,
+    disablePause: true,
+    onComplete: setResult,
+    onAnswerEffect: answerHaptics,
+  });
 
   const {
     currentSquare,
@@ -130,8 +129,6 @@ function DiagonalQuizSession({
         <QuestionPanel
           square={currentSquare}
           input={input}
-          singleDiagonal={singleDiagonal}
-          singleAntiDiagonal={singleAntiDiagonal}
           disabled={inputDisabled}
           diagonalResult={
             shown ? (shown.isDiagonalCorrect ? "correct" : "incorrect") : null

@@ -6,8 +6,7 @@ import { FEEDBACK_FLASH_MS, generateSquareSequence } from '@blindfold-chess/feat
 import {
   EXCLUDED_QUIZ_SQUARES,
   getDiagonals,
-  isValidDiagonalAnswer,
-  normalizeDiagonal,
+  scoreDiagonalAnswer,
 } from '@blindfold-chess/features/diagonal-quiz';
 import {
   TRAINING_BATCH_SIZE,
@@ -42,20 +41,8 @@ export default function DiagonalQuizTrainingSession({ locale }: Props) {
     batchSize: TRAINING_BATCH_SIZE,
     generateBatch: () =>
       generateSquareSequence(TRAINING_BATCH_SIZE, Math.random, EXCLUDED_QUIZ_SQUARES),
-    checkAnswer: (square, { diagonalAnswer, antiDiagonalAnswer }) => {
-      const { diagonal, antiDiagonal } = getDiagonals(square);
-
-      const diagonalValid = isValidDiagonalAnswer(diagonalAnswer);
-      const antiDiagonalValid = isValidDiagonalAnswer(antiDiagonalAnswer);
-
-      const diagonalCorrect =
-        diagonalValid && normalizeDiagonal(diagonalAnswer) === normalizeDiagonal(diagonal);
-      const antiDiagonalCorrect =
-        antiDiagonalValid &&
-        normalizeDiagonal(antiDiagonalAnswer) === normalizeDiagonal(antiDiagonal);
-
-      return diagonalCorrect && antiDiagonalCorrect;
-    },
+    checkAnswer: (square, { diagonalAnswer, antiDiagonalAnswer }) =>
+      scoreDiagonalAnswer(square, diagonalAnswer, antiDiagonalAnswer).isCorrect,
     feedbackDelayMs: (isCorrect) =>
       isCorrect ? FEEDBACK_FLASH_MS.correct : FEEDBACK_FLASH_MS.incorrect,
     skipAutoAdvance: false,

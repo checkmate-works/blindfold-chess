@@ -6,6 +6,7 @@ import {
   CHUNK_SLUG_MAX_LENGTH,
   CHUNK_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/mobile-api";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 
 import {
   Button,
@@ -21,9 +22,8 @@ import { ASCII_KEYBOARD_TYPE } from "../../lib/ascii-keyboard";
 import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../theme";
 import { TermsAgreementField } from "../account/TermsAgreementField";
-import { FenBoardEditor } from "../fen/components";
-import { TERMS_REQUIRED_ERROR } from "../shared-games/publish-api";
 import { useTermsGate } from "../shared-games/use-terms-gate";
+import { ChunkBoardEditor } from "./ChunkBoardEditor";
 import {
   CHUNK_FEEDBACK_TOPICS,
   chunkDraftProblem,
@@ -34,15 +34,13 @@ import {
   type ChunkFeedbackTopic,
 } from "./chunks-api";
 
-/** A board with nothing on it: where a new chunk's position starts. */
-export const EMPTY_BOARD_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
-
 /** A new chunk's form before anything is typed. */
 export const EMPTY_CHUNK_DRAFT: ChunkDraft = {
   title: "",
   slug: "",
   description: "",
   representativeFen: EMPTY_BOARD_FEN,
+  annotations: { arrows: [], circles: [] },
   feedbackTopics: [],
 };
 
@@ -70,11 +68,8 @@ type FormProblem = {
  * against the chunks that exist when the field is left; the save decides
  * either way, so a check that could not be made holds nothing up.
  *
- * The position is set with the recreation drill's editor: a piece picked
- * once, then every tapped square takes it. The app has no tool for the
- * board's arrows and circles yet. An edit says so and keeps the ones drawn
- * on the web (they are not part of what the app sends); a chunk written
- * here starts with none.
+ * The position, with the arrows and circles over it, is set on
+ * `ChunkBoardEditor`.
  *
  * Writing puts text in front of other members, so the form asks for the
  * current terms of service when the member's acceptance is behind
@@ -161,9 +156,7 @@ export function ChunkForm({
     }
     const code = await onSubmit(draft, publish);
     if (!mounted.current || code === null) return;
-    // The terms gate reads the current version again on its own code.
-    if (code === "termsAcceptanceRequired")
-      terms.onRefused(TERMS_REQUIRED_ERROR);
+    terms.onRefused(code);
     fail(code);
   };
 
@@ -235,16 +228,13 @@ export function ChunkForm({
       <View style={styles.field}>
         <FieldHeader
           label={t("chunks.form.boardLabel")}
-          description={t(
-            mode === "edit"
-              ? "chunks.form.boardMarksKept"
-              : "chunks.form.boardDescription",
-          )}
+          description={t("chunks.form.boardDescription")}
         />
-        <FenBoardEditor
+        <ChunkBoardEditor
           fen={draft.representativeFen}
           onFenChange={(representativeFen) => set({ representativeFen })}
-          flipped={false}
+          annotations={draft.annotations}
+          onAnnotationsChange={(annotations) => set({ annotations })}
         />
       </View>
       <ListSection

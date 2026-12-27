@@ -4,6 +4,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import type { Side } from '@blindfold-chess/types';
 
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 
 import { LineForm } from '@/app/[locale]/(public)/repertoires/_components/LineForm';
 
@@ -40,7 +41,7 @@ type Props = {
  */
 export function EditLineForm({ repertoireId, lineNo, ...rest }: Props) {
   const t = useTranslations('Repertoires.line.edit');
-  const lineHref = `/repertoires/${repertoireId}/lines/${lineNo}`;
+  const lineHref = buildLineHref(repertoireId, lineNo);
 
   return (
     <LineForm

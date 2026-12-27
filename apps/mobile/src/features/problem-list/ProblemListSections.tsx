@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
   BOARD_THUMB_SIZE,
   ListRow,
   ListSection,
+  LoadMoreRow,
   SkeletonListSection,
 } from "../../components";
-import { useTheme } from "../../theme";
 import type { PagedProblems } from "./use-paged-problems";
 
 /** Placeholder rows while the first page loads. */
@@ -67,7 +66,6 @@ export function ProblemListSections<T extends { readonly id: string }>({
   testID: string;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { state, reload, loadMore } = list;
 
   if (state.status === "loading") {
@@ -100,19 +98,8 @@ export function ProblemListSections<T extends { readonly id: string }>({
       </ListSection>
       {state.hasMore ? (
         <ListSection footer={footer}>
-          <ListRow
-            title={
-              state.more === "failed"
-                ? t("problemList.loadMoreFailed")
-                : t("problemList.loadMore")
-            }
-            accessory="none"
-            trailing={
-              state.more === "loading" ? (
-                <ActivityIndicator color={colors.mutedForeground} />
-              ) : undefined
-            }
-            disabled={state.more === "loading"}
+          <LoadMoreRow
+            more={state.more}
             onPress={() => void loadMore()}
             testID={`${testID}-more`}
           />

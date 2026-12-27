@@ -14,9 +14,10 @@
  * requests depend on their chunk in the same way and are here, stated once
  * as an `exists()` that all three use.
  */
-import { type SQL, and, isNotNull, isNull, sql } from 'drizzle-orm';
+import { type SQL, and, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import 'server-only';
 
+import { CHUNK_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/chunk-edit-requests/constants';
 import { articles, chunkEditRequests, chunks, games, profiles, topicPosts } from '@/lib/db';
 import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
 import { publiclyVisible } from '@/lib/db/games-visibility';
@@ -64,8 +65,8 @@ export function chunkCheckPopulation(): SQL {
  * That is where requests are shown: the "Submitted suggestions" list on a
  * draft chunk's page (`EditRequestSection`), to every visitor, and not only
  * the pending ones: accepted, rejected and withdrawn requests stay in that
- * list with their proposed text and comment, so the status is not part of
- * the condition. Once the chunk is published or deleted the list is gone
+ * list with their proposed text and comment. Only one a moderator removed is
+ * out of it. Once the chunk is published or deleted the list is gone
  * (the section renders nothing for a published chunk, and publishing and
  * deleting reject what is pending), and its requests leave the population.
  *
@@ -75,6 +76,7 @@ export function chunkCheckPopulation(): SQL {
 export function chunkEditRequestCheckPopulation(): SQL {
   return and(
     isNotNull(chunkEditRequests.proposerId),
+    ne(chunkEditRequests.status, CHUNK_EDIT_REQUEST_STATUS_REMOVED),
     sql`exists (select 1 from ${chunks} where ${chunks.id} = ${chunkEditRequests.chunkId} and ${chunks.deletedAt} is null and ${chunks.status} = 'draft')`
   ) as SQL;
 }

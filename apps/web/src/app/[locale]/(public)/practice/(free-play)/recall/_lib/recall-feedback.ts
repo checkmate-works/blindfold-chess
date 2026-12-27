@@ -1,15 +1,5 @@
 import { formatMoveAnchor } from '@blindfold-chess/features/chess-core/move-numbering';
-
-/** How the last submitted move was judged. */
-export type RecallFeedbackType = 'correct' | 'incorrect' | 'skipped';
-
-/** The structured move result `useRecallActions` reports for the last submission. */
-export type RecallMoveFeedback = {
-  type: RecallFeedbackType;
-  moveNumber: number;
-  isWhiteMove: boolean;
-  move: string;
-};
+import type { RecallMoveFeedback } from '@blindfold-chess/features/recall';
 
 type Translate = (key: string, values: Record<string, string>) => string;
 

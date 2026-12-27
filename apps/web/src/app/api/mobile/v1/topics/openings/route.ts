@@ -1,5 +1,7 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
-import { getMobileOpenings, mobileTopicLocale } from '@/lib/mobile-api/topic-posts';
+import { getMobileOpenings } from '@/lib/mobile-api/topic-posts';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +14,7 @@ export const dynamic = 'force-dynamic';
  */
 export function GET(request: Request) {
   return withMobileErrors('topics/openings', async () => {
-    const locale = mobileTopicLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     return mobileJson({ openings: await getMobileOpenings(locale) });
   });
 }

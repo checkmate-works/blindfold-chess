@@ -7,6 +7,7 @@ import { useAuth } from "../../../auth/use-auth";
 import {
   ListRow,
   ListSection,
+  LoadMoreRow,
   Screen,
   SkeletonListSection,
 } from "../../../components";
@@ -74,17 +75,11 @@ export default function MemberArticlesScreen() {
                   <MemberArticleRow key={article.slug} article={article} />
                 )),
                 state.hasMore ? (
-                  <ListRow
+                  <LoadMoreRow
                     key="more"
-                    testID="member-articles-more"
-                    title={
-                      loadingMore
-                        ? t("articles.loading")
-                        : t("articles.loadMore")
-                    }
-                    accessory="none"
-                    disabled={loadingMore}
+                    more={loadingMore ? "loading" : "idle"}
                     onPress={loadMore}
+                    testID="member-articles-more"
                   />
                 ) : null,
               ]

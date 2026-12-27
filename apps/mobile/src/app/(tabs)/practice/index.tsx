@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, View, type ScrollViewInstance } from "react-native";
 import {
   isRankSlug,
   MUKYU_SLUG,
@@ -21,6 +21,7 @@ import {
 } from "../../../features/practice-list/rank-filter";
 import { MOBILE_PRACTICE_MODULES } from "../../../navigation/practice-modules";
 import type { MobilePracticeModule } from "../../../navigation/practice-modules";
+import { DojoEntry } from "../../../features/practice-list/DojoEntry";
 import { PracticeCard } from "../../../features/practice-list/PracticeCard";
 import { PracticeCardSection } from "../../../features/practice-list/PracticeCardSection";
 import { RankSheet } from "../../../features/practice-list/RankSheet";
@@ -46,6 +47,11 @@ const ALL = "all";
  * above them.
  *
  * @description
+ * Over the chips is the way into the dojo (`DojoEntry`), one row with the
+ * next goal on it: the practices are the steps of the ranks, so this is
+ * where a player asks what to practise next. It is outside the filter and
+ * stays whatever chip is on.
+ *
  * The chips are "All" and then only the ranks at least one of the app's
  * practices belongs to (today mukyu, 5kyu, 4kyu, 3kyu, 2kyu), lowest first.
  * 1kyu and 1dan get no chip: their requirements are AI games, which have no
@@ -58,7 +64,8 @@ const ALL = "all";
  *
  * Another screen can open the tab already narrowed with
  * `/practice?rank=<slug>` (the dojo's practice stage does). A rank without
- * a chip, or a value that is no rank, is ignored.
+ * a chip, or a value that is no rank, is ignored. A card's rank pill opens
+ * that rank's introduction (`RankSheet`), which can narrow the list to it.
  *
  * A row shows how far its practice is through its rank's practice stage,
  * counted from the same journey as the rank card: the done mark once its one
@@ -68,7 +75,7 @@ const ALL = "all";
 export default function PracticeIndex() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { journeyOf } = useDojoJourney();
+  const { highest, nextJourney, rankKnown, journeyOf } = useDojoJourney();
   const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
   const [selected, setSelected] = useState<RankSlug | typeof ALL>(ALL);
   // The rank whose introduction is open, and the last one opened, which
@@ -78,6 +85,13 @@ export default function PracticeIndex() {
   const openRankSheet = (rank: RankSlug) => {
     setSheetRank(rank);
     setLastSheetRank(rank);
+  };
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Back up to the chips: the pill pressed may be far down a list that has
+  // just become short, and the chips say it is narrowed and undo it.
+  const showPracticesOf = (rank: RankSlug) => {
+    setSelected(rank);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
   // A tab screen stays mounted after it is left, so the param would still
@@ -127,11 +141,19 @@ export default function PracticeIndex() {
 
   return (
     <>
-      <TabScrollView wide>
+      <TabScrollView wide ref={scrollRef}>
         <RankSheet
           slug={sheetRank}
           lastSlug={lastSheetRank}
+          onShowPractices={
+            lastSheetRank === selected ? undefined : showPracticesOf
+          }
           onClose={() => setSheetRank(undefined)}
+        />
+        <DojoEntry
+          highest={highest}
+          nextJourney={nextJourney}
+          rankKnown={rankKnown}
         />
         <View style={styles.filter}>
           <FilterChips

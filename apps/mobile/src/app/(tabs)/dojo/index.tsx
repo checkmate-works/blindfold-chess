@@ -15,6 +15,7 @@ import {
   ListSection,
 } from "../../../components";
 import { BeltBadge } from "../../../features/dojo/BeltBadge";
+import { NextStepButton } from "../../../features/dojo/NextStepButton";
 import {
   RankGoalCard,
   RankGoalCardSkeleton,
@@ -44,7 +45,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * @description
  * The belt ladder from 無級 to 初段, in the order the web's dojo reads:
  * the current rank over the ladder, the next goal with how far each of its
- * stages is (learn, practice, exam) and its requirements, then every rank
+ * stages is (learn, practice, exam), a button straight into the next step
+ * (`NextStepButton`) and its requirements, then every rank
  * as one row of the road to black belt. A rank row opens the rank's own
  * screen (`dojo/ranks/[slug]`). An earned rank's row ends in the done mark
  * (`DoneMark`), as a met requirement's does; the next rank and those after
@@ -81,17 +83,19 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * tap to the index.
  *
  * @flow
- * 1. A requirement row of the next goal opens that module's setup (where
+ * 1. The next goal's button opens the first thing not done yet: the guide
+ *    at its first unread page, a challenge, or a requirement
+ * 2. A requirement row of the next goal opens that module's setup (where
  *    the challenge starts), the rank's exam, or the AI-game setup
- * 2. A rank row, or the rank's segment of the ladder, opens the rank's
+ * 3. A rank row, or the rank's segment of the ladder, opens the rank's
  *    screen
- * 3. The header's "?" opens the dojo's tour (`SCREEN_TOURS.dojo`: the
+ * 4. The header's "?" opens the dojo's tour (`SCREEN_TOURS.dojo`: the
  *    ladder, the next goal, its requirements, the list of ranks), each page
  *    lighting up its part (`SCREEN_TOUR_TARGETS.dojo`) and scrolling to it
  *    when it is out of sight. The list of ranks is lit up by one row, the
  *    next rank's (1dan's once all are earned): the whole list never fits
  *    above the sheet.
- * 4. The learn stage cell of the next goal opens the learn index of guides
+ * 5. The learn stage cell of the next goal opens the learn index of guides
  *    and articles; so does the last row of a rank's screen
  */
 export default function DojoTab() {
@@ -156,7 +160,12 @@ export default function DojoTab() {
           <>
             <TourTarget id={DOJO_GOAL_TARGET}>
               <RankGoalCard slug={next} eyebrow={t("dojo.nextRank")}>
-                {nextJourney && <RankStageProgress journey={nextJourney} />}
+                {nextJourney && (
+                  <>
+                    <RankStageProgress journey={nextJourney} />
+                    <NextStepButton journey={nextJourney} />
+                  </>
+                )}
               </RankGoalCard>
             </TourTarget>
             {nextJourney && (

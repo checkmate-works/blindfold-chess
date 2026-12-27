@@ -3,9 +3,11 @@ import type { ScrollViewInstance } from "react-native";
 import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
 import {
+  validateFenFormat,
   EMPTY_BOARD_FEN,
+} from "@blindfold-chess/features/chess-core/fen";
+import {
   selectInitialPositions,
   summarizeFenSession,
 } from "@blindfold-chess/features/fen-practice";

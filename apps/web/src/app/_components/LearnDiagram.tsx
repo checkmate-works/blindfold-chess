@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
+import { fenCharToPiece } from '@blindfold-chess/features/chess-core/fen';
 import { computeSquareColor, isValidSquare } from '@blindfold-chess/features/common';
 import {
   type DiagramKind,
@@ -15,7 +16,6 @@ import {
   squares,
 } from '@blindfold-chess/features/learn-diagrams';
 import { ChessPieceIcon } from '@blindfold-chess/icons';
-import type { PieceType } from '@blindfold-chess/types';
 
 /** The same lesson and interaction rules as native; only the controls differ. */
 export function LearnDiagram({ kind }: { kind: DiagramKind }) {
@@ -32,7 +32,8 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
         {ordered.map((square) => {
           const dark = isValidSquare(square) && computeSquareColor(square) === 'dark';
           const marked = view.targets.includes(square);
-          const piece = view.pieces[square];
+          const char = view.pieces[square];
+          const piece = char ? fenCharToPiece(char) : null;
           const visited = kind === 'tour' ? state.path.indexOf(square) : -1;
           const selected = kind !== 'memory' && !state.hidden && state.selected === square;
           return (
@@ -40,7 +41,7 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
               key={square}
               type="button"
               disabled={state.hidden}
-              aria-label={`${square}${piece ? ` ${pieceSymbols[piece]}` : ''}${marked ? `, ${t.targets}` : ''}`}
+              aria-label={`${square}${char ? ` ${pieceSymbols[char]}` : ''}${marked ? `, ${t.targets}` : ''}`}
               aria-pressed={selected}
               onClick={() => setState((s) => selectSquare(kind, s, square))}
               className="relative flex aspect-square items-center justify-center focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-600"
@@ -58,12 +59,7 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
             >
               {piece ? (
                 <span aria-hidden="true" className="w-4/5">
-                  <ChessPieceIcon
-                    type={piece.toLowerCase() as PieceType}
-                    color={piece === piece.toUpperCase() ? 'w' : 'b'}
-                    size={40}
-                    className="h-auto w-full"
-                  />
+                  <ChessPieceIcon {...piece} size={40} className="h-auto w-full" />
                 </span>
               ) : marked ? (
                 <span className="h-3 w-3 rounded-full border-2 border-white bg-cyan-900" />

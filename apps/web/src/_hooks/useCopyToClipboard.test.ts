@@ -44,4 +44,30 @@ describe('useCopyToClipboard', () => {
     });
     expect(result.current.copied).toBe(true);
   });
+
+  it('flips failed true, then false after the delay, when the write is refused', async () => {
+    writeText.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+    const { result } = renderHook(() => useCopyToClipboard(1000));
+
+    await act(async () => {
+      result.current.copy('x');
+    });
+    expect(result.current).toMatchObject({ copied: false, failed: true });
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.failed).toBe(false);
+  });
+
+  it('fails instead of throwing where the page has no clipboard', async () => {
+    Object.assign(navigator, { clipboard: undefined });
+    const { result } = renderHook(() => useCopyToClipboard(1000));
+
+    await act(async () => {
+      result.current.copy('x');
+    });
+
+    expect(result.current.failed).toBe(true);
+  });
 });

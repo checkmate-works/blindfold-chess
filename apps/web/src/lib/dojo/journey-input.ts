@@ -19,7 +19,7 @@
  * player's tried challenges already show as best-score rows.
  */
 import enMessages from '@/messages/en.json';
-import { type JourneyInput } from '@blindfold-chess/features/dojo-journey';
+import type { ChallengeBestScore, JourneyInput } from '@blindfold-chess/features/dojo-journey';
 import { type RankSlug, isRankSlug } from '@blindfold-chess/features/dojo-ranks';
 import { eq } from 'drizzle-orm';
 import 'server-only';
@@ -29,12 +29,6 @@ import { challengeBestScores } from '@/lib/db/schema';
 import { getRankGuide } from '@/lib/guides';
 
 import { getCompletedSteps } from './step-completions';
-
-export type ChallengeBestScoreRow = {
-  menuType: string;
-  leaderboardKey: string;
-  score: number;
-};
 
 /**
  * Pages per guide, from the English copy: every language has the same pages
@@ -57,7 +51,7 @@ export const GUIDE_PAGE_COUNTS: Readonly<Partial<Record<RankSlug, number>>> = Ob
 );
 
 /** The user's best score on every challenge leaderboard they have finished. */
-export async function getChallengeBestScores(userId: string): Promise<ChallengeBestScoreRow[]> {
+export async function getChallengeBestScores(userId: string): Promise<ChallengeBestScore[]> {
   return db
     .select({
       menuType: challengeBestScores.menuType,

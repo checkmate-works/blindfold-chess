@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import { FILTER_CHIP_ROW_CLASS_NAME, filterChipClassName } from './filter-chip-style';
 
 type FilterChipOption<T extends string> = {
@@ -26,7 +28,8 @@ type Props<T extends string> = {
  * or squeezes its neighbours. The chip on is filled in `primary`; the others
  * take the fill of the card they sit on with a hairline and grey type, so
  * the row reads as a set of filters rather than as buttons. Exactly one chip
- * is on at a time.
+ * is on at a time. A chip turned on from elsewhere (the URL, a button on the
+ * page) may lie past the row's edge, so the row scrolls sideways to show it.
  */
 export function FilterChips<T extends string>({
   options,
@@ -34,8 +37,25 @@ export function FilterChips<T extends string>({
   onSelect,
   ariaLabel,
 }: Props<T>) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const chip = row?.querySelector('[aria-checked="true"]');
+    if (!row || !chip) return;
+    // Not `scrollIntoView`, which would scroll the page to the row as well.
+    const rowBox = row.getBoundingClientRect();
+    const chipBox = chip.getBoundingClientRect();
+    if (chipBox.right > rowBox.right) row.scrollLeft += chipBox.right - rowBox.right;
+    else if (chipBox.left < rowBox.left) row.scrollLeft -= rowBox.left - chipBox.left;
+  }, [selected]);
+
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={FILTER_CHIP_ROW_CLASS_NAME}>
+    <div
+      ref={rowRef}
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className={FILTER_CHIP_ROW_CLASS_NAME}
+    >
       {options.map((option) => {
         const on = option.value === selected;
         return (

@@ -3,8 +3,7 @@ import type { MobileDojoExamResponse } from '@blindfold-chess/features/dojo-jour
 
 import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import { submitExamProblem } from '@/lib/dojo/exam';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileError,
@@ -50,7 +49,7 @@ export async function POST(
     if (result.status === 'unknownExam') return mobileError('unknownExam', 404);
 
     const granted = await evaluateRanksAfterCreate(auth.user.id, 'dojo exam');
-    const highest = resolveHighestAchievedSlug(await getAchievedSlugsForUser(auth.user.id));
+    const highest = await getHighestRank(auth.user.id);
     const response: MobileDojoExamResponse = {
       passed: result.passed,
       accuracy: result.accuracy,

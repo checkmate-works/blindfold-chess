@@ -22,6 +22,11 @@ type Props = {
   onClose: () => void;
   /** Literal Tailwind class (`max-w-lg`); Tailwind's JIT cannot see a computed one. */
   maxWidth?: string;
+  /**
+   * When true, the dialog slides up and rests on the bottom edge below `sm`,
+   * still as wide as the screen, as `Modal`'s `sheetOnMobile` does.
+   */
+  sheetOnMobile?: boolean;
   children: ReactNode;
 };
 
@@ -51,6 +56,7 @@ export function BoardModal({
   title,
   onClose,
   maxWidth = 'max-w-lg',
+  sheetOnMobile = false,
   children,
 }: Props) {
   const t = useTranslations('Common');
@@ -77,9 +83,16 @@ export function BoardModal({
 
   return createPortal(
     <div onClick={(e) => e.stopPropagation()}>
-      <div className="fixed inset-0 z-40 bg-black/70" aria-hidden="true" />
+      {/* A sheet shorter than the cookie consent banner would leave the
+          banner (z-50, on the same edge) showing over its top, undimmed. */}
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center px-0 sm:px-4"
+        className={`fixed inset-0 z-40 bg-black/70 ${sheetOnMobile ? 'max-sm:z-50' : ''}`}
+        aria-hidden="true"
+      />
+      <div
+        className={`fixed inset-0 z-50 flex justify-center px-0 sm:px-4 ${
+          sheetOnMobile ? 'items-end sm:items-center' : 'items-center'
+        }`}
         onClick={onClose}
       >
         <div
@@ -87,7 +100,11 @@ export function BoardModal({
           aria-modal="true"
           aria-labelledby={titleId}
           onClick={(e) => e.stopPropagation()}
-          className={`relative w-full ${maxWidth} max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto bg-card rounded-none sm:rounded-md`}
+          className={`relative w-full ${maxWidth} sm:max-h-[90vh] overflow-y-auto bg-card sm:rounded-md ${
+            sheetOnMobile
+              ? 'max-h-[85dvh] overscroll-contain rounded-t-2xl pb-[env(safe-area-inset-bottom)] max-sm:motion-safe:animate-sheet-up sm:pb-0'
+              : 'max-h-[100dvh] rounded-none'
+          }`}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border py-1 pl-4 pr-1">
             <h2 id={titleId} className="truncate text-sm font-semibold text-foreground">

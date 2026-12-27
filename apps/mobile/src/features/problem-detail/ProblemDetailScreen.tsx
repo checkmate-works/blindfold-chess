@@ -1,17 +1,13 @@
 import { useMemo, type ReactNode } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { MobileMemoryPosition } from "@blindfold-chess/features/mobile-api";
 
 import { BottomBar, Screen, SectionTitle } from "../../components";
+import { ScreenMessage } from "../../components/ScreenMessage";
 import type { useFetchedRecord } from "../../lib/use-fetched-record";
+import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { useHelpSheet } from "../help/ScreenHelp";
@@ -81,6 +77,7 @@ export function ProblemDetailScreen({
   const { i18n } = useTranslation();
   const { colors } = useTheme();
   const comments = useTopicCommentsController();
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const id = loaded?.id;
   const commentTopic = useMemo(
     () =>
@@ -108,16 +105,14 @@ export function ProblemDetailScreen({
       />
       <View style={styles.scrolling}>
         {loaded === null ? (
-          <View style={styles.center}>
-            {state === null ? (
-              <ActivityIndicator size="large" color={colors.primary} />
-            ) : (
-              <Text style={{ color: colors.foreground }}>{loadFailedText}</Text>
-            )}
-          </View>
+          <ScreenMessage message={state === null ? null : loadFailedText} />
         ) : (
           <>
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView
+              ref={scrollRef}
+              contentContainerStyle={styles.content}
+              onLayout={onScrollViewLayout}
+            >
               {detailBoard.board}
               {byline.row}
               {loaded.description ? (
@@ -137,7 +132,11 @@ export function ProblemDetailScreen({
                 <OwnProblemWebSection kind={kind} id={loaded.id} />
               ) : null}
               {commentTopic ? (
-                <TopicComments topic={commentTopic} {...comments.list} />
+                <TopicComments
+                  topic={commentTopic}
+                  {...comments.list}
+                  scrollIntoView={scrollIntoView}
+                />
               ) : null}
             </ScrollView>
             <TopicCommentOverlays topic={commentTopic} controller={comments} />
@@ -152,11 +151,6 @@ export function ProblemDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   scrolling: {
     flex: 1,
   },

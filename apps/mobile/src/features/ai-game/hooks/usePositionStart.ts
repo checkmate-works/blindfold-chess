@@ -4,7 +4,10 @@ import {
   type FenStartErrorKey,
   resolveFenStart,
 } from "@blindfold-chess/features/ai-game";
-import { validateFenFormat } from "@blindfold-chess/features/chess-core/fen";
+import {
+  validateFenFormat,
+  EMPTY_PLACEMENT,
+} from "@blindfold-chess/features/chess-core/fen";
 import {
   type CastlingRights,
   NO_CASTLING_RIGHTS,
@@ -18,9 +21,6 @@ import {
 } from "@blindfold-chess/features/chess-core/fen-fields";
 import type { Result } from "@blindfold-chess/features/utils";
 import { FILES, type PieceColor } from "@blindfold-chess/types";
-
-/** The placement of a board with nothing on it, where the screen starts. */
-export const EMPTY_PLACEMENT = "8/8/8/8/8/8/8/8";
 
 /** One of the four castling rights, keyed as a FEN spells it. */
 export type CastlingRight = keyof CastlingRights;

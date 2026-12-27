@@ -138,5 +138,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     textAlign: "center",
   },
-  footer: { gap: spacing.xs, paddingTop: spacing.sm },
+  footer: { gap: spacing.sm + spacing.xs, paddingTop: spacing.sm },
 });

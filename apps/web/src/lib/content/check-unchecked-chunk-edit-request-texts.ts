@@ -23,8 +23,8 @@
  *
  * @design Which requests are queued
  * `chunkEditRequestCheckPopulation()`: requests whose chunk is live and
- * still a draft, whatever the request's own status, with a proposer
- * account. That is what the chunk page lists; a resolved request stays in
+ * still a draft, resolved or not but not removed by a moderator, with a
+ * proposer account. That is what the chunk page lists; a resolved request stays in
  * that list with its text.
  *
  * @design One text per request, bound to its hash

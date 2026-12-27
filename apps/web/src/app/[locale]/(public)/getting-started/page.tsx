@@ -13,6 +13,8 @@ import { Link } from '@/i18n/routing';
 import { GETTING_STARTED_ENDGAME_FEN } from '@blindfold-chess/features/chess-core/fen';
 import { FaChess, FaComments, FaDumbbell } from 'react-icons/fa';
 
+import { positionGameHref } from '@/lib/games/position-game-href';
+
 import { RankCard } from '@/app/[locale]/(public)/dojo/ranks/_components/RankCard';
 import { buildRankTeaserCards } from '@/app/[locale]/(public)/dojo/ranks/_lib/requirement-items';
 import { PageLayout } from '@/app/[locale]/_components';
@@ -65,9 +67,7 @@ export default async function GettingStartedPage({ params }: Props) {
             <ChessBoard fen={GETTING_STARTED_ENDGAME_FEN} showCoordinates={false} />
           </div>
           <div className="mt-auto pt-2 flex flex-col items-center gap-4">
-            <Link
-              href={`/games/new/position?fen=${encodeURIComponent(GETTING_STARTED_ENDGAME_FEN)}`}
-            >
+            <Link href={positionGameHref(GETTING_STARTED_ENDGAME_FEN)}>
               <Button asChild variant="primary" size="lg">
                 {t('cards.try.cta')}
               </Button>

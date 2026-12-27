@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import type { MoveInputPreferenceHint } from '@/lib/games/move-input-cookie';
+import { mergePerGamePreferences } from '@/lib/games/per-game-preferences';
 
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 import type {
@@ -30,15 +31,6 @@ import { deriveMoveInputSkeletonProps } from '../_lib';
  *    rendered at a fixed size, with the blindfold expressed as a mask overlay.)
  *  - The `globalPreferences` + `updatePreferences` passthrough so the
  *    page doesn't have to call `useGamePreferences()` *and* this hook.
- *
- * Why extracted: the merge has six fallback rules (boardVisibility,
- * highlightLastMove, showOwnPieces, showOpponentPieces, pieceShapeMode,
- * pieceColors plus the two later-added fields peekMode + moveInputMode).
- * Two of those fallbacks exist because the field was added to
- * PerGamePreferences after the schema settled, so legacy game records
- * may not carry them — those nuances belong with the merge, not with the
- * JSX. Pulling the merge out also gives the pre-hydration / hydrated
- * cookie reconciliation a self-documenting home.
  */
 export function usePlayClientPreferences({
   perGamePrefs,
@@ -69,36 +61,10 @@ export function usePlayClientPreferences({
     ? globalPreferences.enabledMoveInputModes.length >= 2
     : hintSkeletonProps.hasModeSwitch;
 
-  // Merge per-game preferences with global preferences. Per-game fields
-  // override global; remaining fields come from global.
-  const preferences: GamePreferences = useMemo(() => {
-    if (!perGamePrefs) return globalPreferences;
-    return {
-      ...globalPreferences,
-      boardVisibility: perGamePrefs.boardVisibility ?? globalPreferences.boardVisibility,
-      highlightLastMove: perGamePrefs.highlightLastMove,
-      // showPieceDestinations entered PerGamePreferences after the field set
-      // settled, so legacy `gamePreferences` records may not carry it; fall
-      // back to the global until the user toggles it in this game.
-      showPieceDestinations:
-        perGamePrefs.showPieceDestinations ?? globalPreferences.showPieceDestinations,
-      showOwnPieces: perGamePrefs.showOwnPieces,
-      showOpponentPieces: perGamePrefs.showOpponentPieces,
-      pieceShapeMode: perGamePrefs.pieceShapeMode,
-      pieceColors: perGamePrefs.pieceColors,
-      // pawnHideMode entered PerGamePreferences after the field set settled, so
-      // legacy `gamePreferences` records may not carry it; fall back to the
-      // global until the user toggles it in this game.
-      pawnHideMode: perGamePrefs.pawnHideMode ?? globalPreferences.pawnHideMode,
-      // moveInputMode was promoted to per-game after the field set settled, so
-      // legacy `gamePreferences` records may not carry it; fall back to the
-      // global until the user toggles in this game.
-      moveInputMode: perGamePrefs.moveInputMode ?? globalPreferences.moveInputMode,
-      // aiReplyDuration entered PerGamePreferences after the field set settled,
-      // so legacy records may not carry it; fall back to the global default.
-      aiReplyDuration: perGamePrefs.aiReplyDuration ?? globalPreferences.aiReplyDuration,
-    };
-  }, [globalPreferences, perGamePrefs]);
+  const preferences: GamePreferences = useMemo(
+    () => mergePerGamePreferences(globalPreferences, perGamePrefs),
+    [globalPreferences, perGamePrefs]
+  );
 
   return {
     preferences,

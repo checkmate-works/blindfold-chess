@@ -10,9 +10,9 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { toggleGameLikeAction } from '@/app/[locale]/(public)/games/shared/[id]/_actions/game-like';
 import { AiReviewedBadge } from '@/app/[locale]/(public)/games/shared/_components/AiReviewedBadge';
 import { PostFooter } from '@/app/[locale]/(public)/topics/_components/PostFooter';
-import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { CardTimePermalink } from '@/app/[locale]/_components/CardTimePermalink';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
 import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
@@ -46,20 +46,24 @@ export const GameFeedCard = memo(function GameFeedCard({
       href={href}
       locale={locale}
       thumbnail={
-        <BoardThumbnail
-          fen={data.fen}
-          className="w-full h-full"
-          boardTheme={preferences.boardTheme}
-          displaySettings={data.thumbnailDisplay}
-        />
+        data.finalFen === null ? null : (
+          <BoardThumbnail
+            fen={data.finalFen}
+            flipped={data.playerColor === 'black'}
+            className="w-full h-full"
+            boardTheme={preferences.boardTheme}
+            displaySettings={data.thumbnailDisplay}
+          />
+        )
       }
       author={<CardAuthorAvatar author={data.author} displayName={displayName} locale={locale} />}
       permalink={
-        <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
-          <time dateTime={data.createdAt}>
-            {formatRelativeTime(new Date(data.createdAt), locale, justNowLabel)}
-          </time>
-        </HoverPrefetchIntlLink>
+        <CardTimePermalink
+          href={href}
+          locale={locale}
+          createdAt={data.createdAt}
+          justNowLabel={justNowLabel}
+        />
       }
       footer={
         <PostFooter

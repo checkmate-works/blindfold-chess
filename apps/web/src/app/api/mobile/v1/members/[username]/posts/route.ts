@@ -1,6 +1,8 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { memberListRoute } from '@/lib/mobile-api/member-list-route';
 import { mobilePreflight } from '@/lib/mobile-api/response';
-import { listMobileTopicPostsByAuthor, mobileTopicLocale } from '@/lib/mobile-api/topic-posts';
+import { listMobileTopicPostsByAuthor } from '@/lib/mobile-api/topic-posts';
 import { parsePageParam } from '@/lib/pagination';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +21,7 @@ export const dynamic = 'force-dynamic';
 export const GET = memberListRoute('members/[username]/posts', (viewerId, memberId, query) =>
   listMobileTopicPostsByAuthor(viewerId, memberId, {
     page: parsePageParam(query.get('page')),
-    locale: mobileTopicLocale(query.get('locale')),
+    locale: supportedLocaleOrDefault(query.get('locale')),
   })
 );
 

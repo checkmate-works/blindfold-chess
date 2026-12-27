@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import {
   fenToBoardFlat,
@@ -39,6 +39,11 @@ type FenBoardProps = {
    * false hides them (the result's small side-by-side boards, as the web's).
    */
   showCoordinates?: boolean;
+  /**
+   * Drawn over the squares, given the board's size in points: marks that
+   * span more than one square. It takes no taps; the squares under it do.
+   */
+  renderOverlay?: (boardSize: number) => ReactNode;
 };
 
 /**
@@ -59,6 +64,7 @@ export function FenBoard({
   horizontalInset = spacing.lg * 2,
   squareTint,
   showCoordinates,
+  renderOverlay,
 }: FenBoardProps) {
   const { preferences } = useGamePreferences();
   const columnWidth = useContentWidth();
@@ -99,6 +105,11 @@ export function FenBoard({
           })}
         </View>
       ))}
+      {renderOverlay && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {renderOverlay(boardSize)}
+        </View>
+      )}
     </View>
   );
 }

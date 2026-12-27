@@ -126,6 +126,11 @@ describe('formatRelativeTime', () => {
   });
 
   describe('years (12+ months)', () => {
+    it('still says 11 months between twelve 30-day months and a year', () => {
+      const date = new Date('2024-06-20T12:00:00Z');
+      expect(formatRelativeTime(date, 'en', justNowLabel)).toBe('11 months ago');
+    });
+
     it('returns years for 1 year ago', () => {
       const date = new Date('2024-06-15T12:00:00Z');
       const result = formatRelativeTime(date, 'en', justNowLabel);

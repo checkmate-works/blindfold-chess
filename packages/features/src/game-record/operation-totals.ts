@@ -26,6 +26,16 @@ export function isOperationTotals(value: unknown): value is OperationTotals {
 }
 
 /**
+ * The totals of an untrusted `value`, or null when they are malformed. Only
+ * the four counters are copied, so no extra key a sender added is stored.
+ */
+export function readOperationTotals(value: unknown): OperationTotals | null {
+  if (!isOperationTotals(value)) return null;
+  const { peeks, movePeeks, undos, invalidMoves } = value;
+  return { peeks, movePeeks, undos, invalidMoves };
+}
+
+/**
  * Best-effort baseline totals for a game recorded before `operationTotals`
  * existed: sum the per-move log counters that survived. Lossy by nature —
  * anything undo already erased is gone — but it lets an in-progress legacy

@@ -28,7 +28,7 @@ export const THEME_BOOTSTRAP_HASH_PROD = 'sha256-Ln4MYNZqCA+sokT1r3SAF09kre8P6UB
 export const THEME_BOOTSTRAP_HASH_DEV = 'sha256-R22D1ttAgCjVJflyZ32IYDAtwknib67fv9zCHY80wIk=';
 
 /** `ConsentBootstrapScript` (`CONSENT_BOOTSTRAP_SCRIPT`). */
-export const CONSENT_BOOTSTRAP_HASH = 'sha256-xmzn5e/LNLH5u2+nNdAEWfsy8/GUWpbij7cq1+W+w20=';
+export const CONSENT_BOOTSTRAP_HASH = 'sha256-cOzFsDRI4GEPBZDnL1gNSWfr4T8PJBWUTXch9WBjIFI=';
 
 /**
  * `AppInstallBootstrapScript` (`APP_INSTALL_BOOTSTRAP_SCRIPT`). Allowed by

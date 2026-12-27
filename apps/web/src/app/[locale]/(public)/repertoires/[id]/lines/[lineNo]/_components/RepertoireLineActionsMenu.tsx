@@ -4,6 +4,8 @@ import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 
+import { buildLineHref } from '@/lib/repertoires/line-href';
+
 import { ActionsMenu, ActionsMenuButton } from '@/app/[locale]/_components/ActionsMenu';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
@@ -45,7 +47,7 @@ export function RepertoireLineActionsMenu({ repertoireId, lineNo, locale }: Prop
           {
             key: 'edit',
             label: t('line.edit.editAction'),
-            href: `/${locale}/repertoires/${repertoireId}/lines/${lineNo}/edit`,
+            href: `/${locale}${buildLineHref(repertoireId, lineNo)}/edit`,
             icon: <FiEdit2 className="h-4 w-4" aria-hidden />,
           },
         ]}

@@ -162,12 +162,19 @@ describe('getDashboardOverview likes, posters and supporters', () => {
     ]);
   });
 
-  it('totals the cookie banner answers by decision', async () => {
-    const { consentAnswerCounts } = await import('@/lib/db');
+  it('totals the cookie banner answers by decision, apart for each regime', async () => {
+    const { consentAnswerCounts, consentBannerViews } = await import('@/lib/db');
     rowsByTable.set(consentAnswerCounts, [
-      { day: '2026-12-04', decision: 'granted', answers: 5 },
-      { day: '2026-12-04', decision: 'denied', answers: 3 },
-      { day: '2026-12-02', decision: 'denied', answers: 1 },
+      { day: '2026-12-04', regime: 'opt_in', decision: 'granted', answers: 5 },
+      { day: '2026-12-04', regime: 'opt_in', decision: 'denied', answers: 3 },
+      { day: '2026-12-02', regime: 'opt_in', decision: 'denied', answers: 1 },
+      { day: '2026-12-04', regime: 'opt_out', decision: 'denied', answers: 2 },
+      { day: '2026-12-04', regime: 'opt_out', decision: 'granted', answers: 7 },
+    ]);
+    rowsByTable.set(consentBannerViews, [
+      { day: '2026-12-04', regime: 'opt_in', views: 20 },
+      { day: '2026-12-04', regime: 'opt_out', views: 40 },
+      { day: '2026-12-02', regime: 'opt_out', views: 4 },
     ]);
 
     const { breakdowns, metrics } = await getDashboardOverview(period, previous);
@@ -176,6 +183,16 @@ describe('getDashboardOverview likes, posters and supporters', () => {
       { bucket: 'granted', total: 5, previousTotal: 0 },
       { bucket: 'denied', total: 3, previousTotal: 1 },
     ]);
+    // Acknowledging a notice is not agreeing to a question: the metric and
+    // its rate are of the answers where visitors are asked.
     expect(metrics.consentAnswers).toMatchObject({ total: 8, previousTotal: 1 });
+    expect(breakdowns.consentNoticeDecision).toEqual([
+      { bucket: 'granted', total: 7, previousTotal: 0 },
+      { bucket: 'denied', total: 2, previousTotal: 0 },
+    ]);
+    expect(breakdowns.consentViews).toEqual([
+      { bucket: 'opt_in', total: 20, previousTotal: 0 },
+      { bucket: 'opt_out', total: 40, previousTotal: 4 },
+    ]);
   });
 });

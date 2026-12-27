@@ -18,9 +18,8 @@
  */
 import type { NextResponse } from 'next/server';
 
-import { DEFAULT_LOCALE } from '@/config';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import { isPlainObject } from '@blindfold-chess/features/common';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileOwnArticle,
   MobileOwnArticleStatus,
@@ -121,7 +120,7 @@ export function readOwnArticleRequest(
   return {
     title,
     blocks,
-    locale: typeof locale === 'string' && isSupportedLocale(locale) ? locale : DEFAULT_LOCALE,
+    locale: supportedLocaleOrDefault(locale),
   };
 }
 

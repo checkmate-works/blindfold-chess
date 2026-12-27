@@ -1,4 +1,6 @@
-import { listMobileAnnouncements, mobileAnnouncementLocale } from '@/lib/mobile-api/announcements';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
+import { listMobileAnnouncements } from '@/lib/mobile-api/announcements';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 import { parsePageParam } from '@/lib/pagination';
 
@@ -14,7 +16,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     return mobileJson(
       await listMobileAnnouncements(
-        mobileAnnouncementLocale(searchParams.get('locale')),
+        supportedLocaleOrDefault(searchParams.get('locale')),
         parsePageParam(searchParams.get('page'))
       )
     );

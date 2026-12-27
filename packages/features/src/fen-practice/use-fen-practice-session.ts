@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import { calculateAccuracy, type PositionAccuracy } from "../common/accuracy";
 import type { AccuracyDescriptions } from "./use-piece-accuracy";
-import { EMPTY_BOARD_FEN } from "./board-edit";
+import { EMPTY_BOARD_FEN } from "../chess-core/fen-pure";
 import type { FenPosition } from "./problems";
 
 /**

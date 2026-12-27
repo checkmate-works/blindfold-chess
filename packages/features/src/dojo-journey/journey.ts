@@ -20,7 +20,7 @@ import {
   type RankStanding,
   rankStanding,
 } from "../dojo-ranks/ranks";
-import { gameWinStepKey } from "./game-win";
+import { gameWinStepKey, isGameWinRequirement } from "./game-win";
 import {
   MAX_GUIDE_PAGES,
   challengeKey,
@@ -64,6 +64,13 @@ export type JourneyStep =
       bestScore?: number;
     };
 
+/** A player's best score on one challenge leaderboard. */
+export type ChallengeBestScore = {
+  readonly menuType: string;
+  readonly leaderboardKey: string;
+  readonly score: number;
+};
+
 /** What a player has finished, as read from the server or the device. */
 export type JourneyInput = {
   /** The server's highest rank for the player; undefined when signed out. */
@@ -72,14 +79,43 @@ export type JourneyInput = {
   completedSteps: ReadonlySet<string>;
   /** {@link challengeKey}s the player has finished at least once. */
   attemptedChallenges: ReadonlySet<string>;
-  bestScores: readonly {
-    menuType: string;
-    leaderboardKey: string;
-    score: number;
-  }[];
+  bestScores: readonly ChallengeBestScore[];
   /** How many pages each rank's guide has; a missing rank has none. */
   guidePageCounts: Readonly<Partial<Record<RankSlug, number>>>;
 };
+
+/** How many steps of one stage are done, and how many it has. */
+export type StageCount = {
+  readonly stage: JourneyStage;
+  readonly done: number;
+  readonly total: number;
+};
+
+/**
+ * How an exam of one requirement reads: passed or not, where every other
+ * stage reads "n / N" (`null` here). "0 / 1" would say there is a series to
+ * work through.
+ */
+export function singleExamOutcome({
+  stage,
+  done,
+  total,
+}: StageCount): "passed" | "notPassed" | null {
+  if (stage !== "exam" || total !== 1) return null;
+  return done === 1 ? "passed" : "notPassed";
+}
+
+/**
+ * What a requirement asks for: an exam problem passed, a game won against
+ * the AI, or a challenge's score. Its rows and the next-step button take
+ * their icon and hint from this.
+ */
+export type RequirementKind = "exam" | "game" | "score";
+
+export function requirementKind(requirement: RankRequirement): RequirementKind {
+  if (requirement.type === "exam_problem") return "exam";
+  return isGameWinRequirement(requirement) ? "game" : "score";
+}
 
 export type RankJourney = {
   rank: EarnedRankSlug;
@@ -87,7 +123,7 @@ export type RankJourney = {
   /** Every step, learn first, then practice, then exam. */
   steps: readonly JourneyStep[];
   /** Done and total per stage, in stage order. A stage with no steps is left out. */
-  stages: readonly { stage: JourneyStage; done: number; total: number }[];
+  stages: readonly StageCount[];
 };
 
 /**
@@ -273,4 +309,24 @@ export function firstUndoneStep(journey: RankJourney): JourneyStep | undefined {
 /** The stage of {@link firstUndoneStep}, or undefined when every step is done. */
 export function currentStage(journey: RankJourney): JourneyStage | undefined {
   return firstUndoneStep(journey)?.stage;
+}
+
+/**
+ * The count of {@link currentStage}, for a line that sums the journey up in
+ * one stage ("Learn 2 / 5"). Undefined when every step is done, which for a
+ * rank not held yet means the server has not granted it.
+ */
+export function currentStageCount(
+  journey: RankJourney,
+): StageCount | undefined {
+  const current = currentStage(journey);
+  return journey.stages.find(({ stage }) => stage === current);
+}
+
+/**
+ * Whether a page of the rank's guides has been read, which is when the
+ * next-step button says "Continue the guide" for "Read the guide".
+ */
+export function isGuideStarted({ stages }: RankJourney): boolean {
+  return stages.some(({ stage, done }) => stage === "learn" && done > 0);
 }

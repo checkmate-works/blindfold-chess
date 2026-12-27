@@ -10,9 +10,15 @@ end).
 - **Port the web's features, not its look.** Whatever reads as a web page on
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
-  equivalent.
+  equivalent. The one exception is home: the timeline's items are drawn as the
+  web's home feed draws them, and the AI-game card over it has the parts of the
+  web's. Change each pair together (`FeedRow.tsx` and the web's
+  `(home)/_components/FeedCard.tsx`; `VsAiCard.tsx` and the web's file of the
+  same name).
 - **Other members appear in eleven places:** the leaderboards (each
-  challenge board, `app/leaderboard/[module]/[key].tsx`, and the Exp
+  challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
+  the sheet of a challenge's setup,
+  `features/leaderboard/LeaderboardPreviewSection.tsx`, and the Exp
   ranking, `app/leaderboard/exp.tsx`), the author line on a featured
   puzzle's or position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`) and the comments at
@@ -70,8 +76,8 @@ end).
   `checked: false`, shown "In review"). An edit request shows its proposer
   the same way, plus the title, the description and the reason they
   proposed, once the text check has passed the three, and only to the
-  chunk's author (the proposer sees their own, nobody else sees any); one by
-  a member the author has an open report on is not sent. All of it is drawn
+  chunk's author (the proposer sees their own, nobody else sees any); one
+  the author has an open report on, itself or its proposer, is not sent. All of it is drawn
   as plain text. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
@@ -105,7 +111,9 @@ end).
   failed; other members get it once the check has passed it, while the
   viewer's own comes unchecked to them alone (`self`, `checked: false`,
   shown "In review"). Either comment is drawn as plain text: no Markdown, no
-  link detection, so an address a member wrote cannot be tapped. The profile
+  link detection, so an address a member wrote cannot be tapped (a line of
+  moves legal in the published game can, `GameCommentBody`: it opens a board
+  inside the app). The profile
   adds
   the bio (sent once the text check has passed its current text, drawn as
   plain text), the flair (one emoji of the allow-list, `isAllowedFlair`), the
@@ -129,8 +137,7 @@ end).
   member's article (it names the article; Block, its author), on the author
   line of a chunk's page (it names the chunk; Block, its author), on each
   comment under a chunk or a problem, as under an announcement, and on the proposer line
-  of an edit request (it names the member, since a request is not something
-  the web lets anyone report or remove; Block, the member). A ranking row, a problem's
+  of an edit request (it names the request; Block, its proposer). A ranking row, a problem's
   author line, a row of a list of games and a notification's row have no
   "⋯": they show the name and avatar (a game's row, its title and
   description too), and tapping the name opens the profile, or the row the
@@ -158,10 +165,10 @@ end).
   (`features/chunks/ChunkForm.tsx`), and edit requests sent, withdrawn,
   accepted and rejected, all through the web's own cores, so the rules are
   the web's (a published chunk is locked; a slug changes only before that).
-  The app has no tool for the arrows and circles: an edit from it sends none
-  and the server keeps what the web drew. Puzzles are drafted and published
-  in the app (`app/practice/puzzle/compose/`); a published one is edited and
-  deleted on the web. A member the
+  An edit that did not touch the arrows and circles sends none, and the
+  server keeps the stored ones. Puzzles are drafted and published in the app
+  (`app/practice/puzzle/compose/`); a published one is edited and deleted on
+  the web. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
   upload for an article's image, and through the web's own create, save,
@@ -190,7 +197,8 @@ end).
   input), `StaticBoard`, `UnreadDot`, `ProgressBar`, `ProblemDetailsList`,
   `PracticeSetupScreen`, `PracticeResultScreen`, `PagedSheet` (every help),
   `FormError` (a form's error that no one field owns), `SearchField` (a
-  search box, with its clear button on both platforms). Use it; don't draw
+  search box, with its clear button on both platforms), `LoadMoreRow` (the
+  end of a list read a page at a time). Use it; don't draw
   your own. For move input `ban/move-input` keeps screens from importing
   `ButtonInput`, the voice hooks or the dock's modules: a fix to an input
   method then reaches every screen, and voice cannot drift per screen.
@@ -368,8 +376,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `shared-games.ts`. The list itself, shared with the viewer's own problems:
   `features/problem-list/`
 - Chunks (the list, a chunk's page, writing one, edit requests):
-  `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx` and
-  `ChunkBoard.tsx` (the board with its arrows and circles); the server side
+  `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx`,
+  `ChunkBoardEditor.tsx` (the form's board, where the arrows and circles are
+  drawn) and `ChunkBoard.tsx` (the board of a page); the server side
   `apps/web/src/lib/mobile-api/chunks.ts`, `chunk-writes.ts` and
   `chunk-edit-requests.ts`, over the web's cores in
   `apps/web/src/lib/db/user-chunk-mutations.ts` and

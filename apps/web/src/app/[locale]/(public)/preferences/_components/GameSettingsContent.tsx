@@ -169,7 +169,7 @@ export function GameSettingsContent({
                   className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
                   <span className="text-sm text-foreground">{t('game.pieceVisibility')}</span>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                     {PIECE_VISIBILITY_MODES.map((mode) => (
                       <label
                         key={mode}
@@ -216,7 +216,7 @@ export function GameSettingsContent({
                 {stonesOn && bothVisible && (
                   <div className="flex flex-col gap-2 border-l border-border pl-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <span className="text-sm text-muted-foreground">{t('game.stonesSide')}</span>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                       {STONE_SIDE_MODES.map((side) => (
                         <label
                           key={side}
@@ -247,7 +247,7 @@ export function GameSettingsContent({
                   className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
                   <span className="text-sm text-foreground">{t('game.pieceColor')}</span>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                     {PIECE_COLOR_MODES.map((colors) => (
                       <label
                         key={colors}
@@ -294,7 +294,7 @@ export function GameSettingsContent({
                 {pawnHideOn && (
                   <div className="flex flex-col gap-2 border-l border-border pl-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <span className="text-sm text-muted-foreground">{t('game.stonesSide')}</span>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                       {PAWN_HIDE_SIDE_MODES.map((side) => (
                         <label
                           key={side}

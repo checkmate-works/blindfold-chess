@@ -9,6 +9,7 @@ import { reportTargetKey } from '@/lib/moderation/reports/types';
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { getUnreadCount as getUnreadNotificationCount } from '@/app/[locale]/(protected)/mypage/(confirmed)/notifications/_lib/queries';
+import { ANONYMOUS_SESSION } from '@/app/[locale]/_lib/anonymous-session';
 
 /**
  * The viewer's session and registration state, resolved server-side.
@@ -91,13 +92,7 @@ export async function getSessionUser(): Promise<SessionUser> {
     user = await getOptionalUser();
   } catch (error) {
     captureError(error, '[getSessionUser] failed to resolve the session user');
-    return {
-      user: null,
-      hasProfile: false,
-      profile: null,
-      unreadNotificationCount: 0,
-      openReportKeys: [],
-    };
+    return ANONYMOUS_SESSION;
   }
 
   // Whether this signed-in user has completed registration (has a profile row).

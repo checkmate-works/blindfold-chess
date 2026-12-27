@@ -2,6 +2,7 @@ import type {
   MobileOwnArticleRequest,
   MobileOwnArticleStatus,
   MobileOwnArticleSummary,
+  MobileOwnArticles,
 } from "@blindfold-chess/features/mobile-api";
 
 import { isRecord } from "../../auth/json-guards";
@@ -36,11 +37,7 @@ export type OwnArticleFailure = { readonly error: string };
 
 export type OwnArticleSummary = MobileOwnArticleSummary;
 
-export type OwnArticles = {
-  /** Whether the member may create, save and publish. */
-  canWrite: boolean;
-  articles: OwnArticleSummary[];
-};
+export type OwnArticles = MobileOwnArticles;
 
 /** One of the member's own articles as the editor opens it. */
 export type OwnArticle = OwnArticleSummary & {
@@ -170,9 +167,6 @@ export function deleteOwnArticle(id: string) {
   return write(encodeURIComponent(id), "DELETE");
 }
 
-/** The server's refusal of a member who has not accepted the current terms, as this API sends it. */
-export const OWN_ARTICLE_TERMS_REQUIRED = "termsAcceptanceRequired";
-
 type ErrorWord =
   | "invalidTitle"
   | "invalidContent"
@@ -190,7 +184,7 @@ const ERROR_WORDS: ReadonlyMap<string, ErrorWord> = new Map<string, ErrorWord>([
   ["invalidTitle", "invalidTitle"],
   ["invalidContent", "invalidContent"],
   ["notAvailable", "notAvailable"],
-  [OWN_ARTICLE_TERMS_REQUIRED, "termsRequired"],
+  ["termsAcceptanceRequired", "termsRequired"],
   ["moderation.termsAcceptanceRequired", "termsRequired"],
   ["termsVersionMismatch", "termsRequired"],
   ["removedByModeration", "removed"],

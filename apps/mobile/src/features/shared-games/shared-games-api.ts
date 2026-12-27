@@ -13,13 +13,15 @@ import {
   type MobileSharedGamesSort,
 } from "@blindfold-chess/features/mobile-api";
 
-import { callMobileApi, errorCodeOf } from "../../auth/api-client";
 import {
   isPageWithMore,
   isRecord,
   parseMobilePlayer,
 } from "../../auth/json-guards";
-import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
+import {
+  readMobileRecordOrNotFound,
+  requestMobileJson,
+} from "../../auth/read-mobile-json";
 import { WEB_ORIGIN } from "../../lib/web-pages";
 
 /**
@@ -167,21 +169,15 @@ export function asSharedGameDetail(value: unknown): SharedGameDetail | null {
 async function readPage(
   path: string,
 ): Promise<SharedGamesPage | SharedGamesFailure> {
-  const response = await callMobileApi(path);
-  if (response === "signedOut") return "signUp";
-  if (typeof response === "string") return "failed";
-  if (response.status === 403) {
-    return (await errorCodeOf(response)) === "profileRequired"
-      ? "signUp"
-      : "failed";
+  const result = await requestMobileJson(path);
+  if ("error" in result) {
+    const { error } = result;
+    if (error === "signedOut" || error === "profileRequired") return "signUp";
+    // By its code: a server older than the route answers 404 too, with none,
+    // and that says nothing about the member.
+    return error === "notFound" ? "notFound" : "failed";
   }
-  // By its code: a server older than the route answers 404 too, with none,
-  // and that says nothing about the member.
-  if (response.status === 404) {
-    return (await errorCodeOf(response)) === "notFound" ? "notFound" : "failed";
-  }
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  const { body } = result;
   if (!isPageWithMore(body, "games")) {
     return "failed";
   }

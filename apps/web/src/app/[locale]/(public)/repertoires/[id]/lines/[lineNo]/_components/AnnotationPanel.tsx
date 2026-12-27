@@ -14,6 +14,7 @@ import type { MoveNotationLine } from '@/app/[locale]/(public)/topics/_lib/move-
 import { SectionTitle } from '@/app/[locale]/_components';
 import { ActionsMenu, ActionsMenuButton } from '@/app/[locale]/_components/ActionsMenu';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
+import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 
 import { deleteAnnotation } from '../_actions/deleteAnnotation';
 import { saveAnnotation } from '../_actions/saveAnnotation';
@@ -76,9 +77,7 @@ export function AnnotationPanel({
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   // Delete flow (kebab → confirmation), kept separate from the editor's state.
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deletion = useConfirmAction();
 
   // Guards both ways out of an editor holding unsaved edits: the Cancel button
   // (requestDiscard) and leaving the page (navigation guard) share one dialog.
@@ -114,19 +113,13 @@ export function AnnotationPanel({
     setIsEditing(false);
   }
 
-  async function handleDelete() {
-    setDeleting(true);
-    setDeleteError(null);
-    const result = await deleteAnnotation({ repertoireId, positionKey });
-    setDeleting(false);
-    if ('error' in result) {
-      setDeleteError(t('error'));
-      return;
-    }
-    // Emptying the note drops the read view back to the "Add a note" CTA.
-    setText('');
-    setConfirmingDelete(false);
-  }
+  const handleDelete = () =>
+    deletion.run(
+      () => deleteAnnotation({ repertoireId, positionKey }),
+      (result) => ('error' in result ? t('error') : null),
+      // Emptying the note drops the read view back to the "Add a note" CTA.
+      () => setText('')
+    );
 
   // The same section heading the comment thread below uses (SectionTitle), so
   // the note reads as a peer of the discussion — "Why this move · 1. Nf3" over
@@ -176,7 +169,7 @@ export function AnnotationPanel({
                   <FiEdit2 className="h-4 w-4" aria-hidden />
                   {t('editAction')}
                 </ActionsMenuButton>
-                <ActionsMenuButton tone="danger" onClick={() => setConfirmingDelete(true)}>
+                <ActionsMenuButton tone="danger" onClick={deletion.open}>
                   <FiTrash2 className="h-4 w-4" aria-hidden />
                   {t('deleteAction')}
                 </ActionsMenuButton>
@@ -214,18 +207,18 @@ export function AnnotationPanel({
         )}
 
         <ConfirmationModal
-          isOpen={confirmingDelete}
+          isOpen={deletion.isOpen}
           title={t('deleteConfirmTitle')}
           message={t('deleteConfirmMessage')}
           confirmText={t('deleteAction')}
           cancelText={t('cancel')}
           confirmVariant="danger"
-          isLoading={deleting}
-          error={deleteError}
+          isLoading={deletion.isPending}
+          error={deletion.error}
           onConfirm={handleDelete}
           onCancel={() => {
-            setConfirmingDelete(false);
-            setDeleteError(null);
+            deletion.cancel();
+            deletion.setError(null);
           }}
         />
       </section>

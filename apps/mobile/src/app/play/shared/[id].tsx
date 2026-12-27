@@ -1,11 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Share, StyleSheet, Text, View } from "react-native";
-import {
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { useMemo, useRef, useState } from "react";
+import { Share, StyleSheet, Text, View } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
@@ -13,6 +8,7 @@ import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { MoreButton } from "../../../components/MoreButton";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { GameReview } from "../../../features/game-history/GameReview";
 import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
 import {
@@ -44,6 +40,7 @@ import { notifySharedGamesChanged } from "../../../features/shared-games/use-sha
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { formatLocalDate } from "../../../lib/format-local-date";
+import { useFocusedRead } from "../../../lib/use-focused-read";
 import {
   borderRadius,
   fontSize,
@@ -98,39 +95,15 @@ export default function SharedGameScreen() {
     comment?: string;
   }>();
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
   const locale = i18n.language;
   const request = isMember && id ? `${id}|${locale}` : null;
 
-  const [answer, setAnswer] = useState<{
-    request: string;
-    result: SharedGameDetail | "notFound" | "failed";
-  } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  // Read on every focus, not once: coming back from the publish form shows
-  // the edited text. A failed read keeps the game already shown.
-  useFocusEffect(
-    useCallback(() => {
-      if (request === null || !id) return;
-      let active = true;
-      void fetchSharedGame(id, locale).then((result) => {
-        if (!active) return;
-        setAnswer((prev) =>
-          result === "failed" &&
-          prev?.request === request &&
-          typeof prev.result === "object"
-            ? prev
-            : { request, result },
-        );
-      });
-      return () => {
-        active = false;
-      };
-      // `attempt` reads it again after a failure's retry.
-    }, [request, id, locale, attempt]), // oxlint-disable-line react/exhaustive-deps
+  // Read on every focus: coming back from the publish form shows the edited
+  // text.
+  const { result, reload } = useFocusedRead<SharedGameDetail>(request, () =>
+    fetchSharedGame(id, locale),
   );
 
   if (auth.status === "loading")
@@ -143,31 +116,28 @@ export default function SharedGameScreen() {
     );
   }
 
-  const result = answer?.request === request ? answer.result : null;
   if (result === null || typeof result === "string") {
     return (
-      <Screen edges={["bottom"]} style={styles.center}>
-        {result === null ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : (
-          <View style={styles.messageBody}>
-            <Text
-              style={[styles.messageText, { color: colors.foreground }]}
-              testID={`shared-game-${result}`}
-            >
-              {result === "notFound"
+      <Screen edges={["bottom"]}>
+        <ScreenMessage
+          message={
+            result === null
+              ? null
+              : result === "notFound"
                 ? t("sharedGames.detail.notFound")
-                : t("sharedGames.detail.loadFailed")}
-            </Text>
-            {result === "failed" ? (
+                : t("sharedGames.detail.loadFailed")
+          }
+          testID={`shared-game-${result}`}
+          action={
+            result === "failed" ? (
               <Button
                 title={t("sharedGames.list.retry")}
                 variant="outline"
-                onPress={() => setAttempt((n) => n + 1)}
+                onPress={reload}
               />
-            ) : null}
-          </View>
-        )}
+            ) : null
+          }
+        />
       </Screen>
     );
   }
@@ -233,6 +203,7 @@ function SharedGameReview({
       moves: reviewed.moves,
       startingFen: reviewed.startingFen,
       setupPlies: reviewed.setupPlies,
+      playerColor: reviewed.playerColor,
     },
     onActions: setActionsFor,
     focusCommentId,
@@ -466,23 +437,8 @@ function SharedGameReview({
 const AVATAR_SIZE = 32;
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
   message: {
     padding: spacing.md,
-  },
-  messageBody: {
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  messageText: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    textAlign: "center",
   },
   // A flat panel like the review's own sections.
   about: {

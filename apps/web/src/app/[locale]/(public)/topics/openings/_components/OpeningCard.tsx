@@ -1,14 +1,13 @@
 'use client';
 
 import { Link } from '@/i18n/routing';
+import { isBlackOpening } from '@blindfold-chess/features/chess-core/fen';
 import { isLightSquare } from '@blindfold-chess/features/common';
 
 import type { ChessOpening } from '@/lib/db';
 import { MiniBoard } from '@/lib/positions/ui/MiniBoard';
 
 import { useInView } from '@/app/[locale]/_hooks/use-in-view';
-
-import { isBlackOpening } from '../_lib/openings';
 
 type OpeningData = Pick<ChessOpening, 'slug' | 'fen' | 'ecoCode' | 'pgn'>;
 

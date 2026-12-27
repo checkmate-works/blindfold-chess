@@ -61,6 +61,7 @@ type Props = {
 const COLLAPSED_TARGET_TYPES: ReadonlySet<ReportTargetType> = new Set([
   'topic_post',
   'game_comment',
+  'chunk_edit_request',
 ]);
 
 function isKnownError(code: string): code is KnownError {

@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME, SUPPORTED_LOCALES } from '@/config';
 import { LOCALE_LABELS } from '@/i18n/locale-labels';
 
+import { writePreferenceCookieClient } from '@/lib/games/preference-cookie';
+
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 type Props = {
@@ -25,9 +27,7 @@ export function LanguageSelector({ currentLocale }: Props) {
     // banner announcement). The LP itself no longer relies on the cookie
     // for locale resolution — the URL `?lang=` below is the source of
     // truth — but the cookie keeps non-landing contexts in sync.
-    const expires = new Date();
-    expires.setFullYear(expires.getFullYear() + 1);
-    document.cookie = `${LOCALE_COOKIE_NAME}=${newLocale}; path=/; expires=${expires.toUTCString()}`;
+    writePreferenceCookieClient(LOCALE_COOKIE_NAME, newLocale);
 
     // Landing locale resolver (`getLandingLocale`) prioritises `?lang=`
     // over cookie/Accept-Language, so the URL must change for the switch

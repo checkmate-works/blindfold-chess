@@ -14,11 +14,21 @@ type InfoModalProps = {
   children: ReactNode;
 };
 
+/**
+ * A short explanation behind a "?" or a label, titled, with a close button. On
+ * a phone it is a bottom sheet, as the app's own explanations are.
+ */
 export function InfoModal({ isOpen, onClose, title, children }: InfoModalProps) {
   const titleId = useId();
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-md" aria-labelledby={titleId}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-md"
+      sheetOnMobile
+      aria-labelledby={titleId}
+    >
       <div className="flex items-start justify-between mb-4">
         <h2 id={titleId} className="text-xl font-bold text-foreground">
           {title}

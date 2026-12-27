@@ -9,7 +9,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-  EMPTY_BOARD_FEN,
   selectInitialPositions,
   summarizeFenSession,
 } from "@blindfold-chess/features/fen-practice";
@@ -17,6 +16,7 @@ import {
   useFenPracticeSession,
   usePieceAccuracy,
 } from "@blindfold-chess/features/fen-practice/client";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 
 import {
   BottomBar,

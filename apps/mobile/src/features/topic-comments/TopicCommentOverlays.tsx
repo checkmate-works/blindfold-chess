@@ -49,11 +49,17 @@ export type TopicCommentsController = {
  *
  * ```tsx
  * const comments = useTopicCommentsController();
+ * const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
  * return (
  *   <Screen>
- *     <ScrollView>
+ *     <ScrollView ref={scrollRef} onLayout={onScrollViewLayout}>
  *       …
- *       <TopicComments topic={topic} {...comments.list} />
+ *       <TopicComments
+ *         topic={topic}
+ *         {...comments.list}
+ *         focusCommentId={params.comment}
+ *         scrollIntoView={scrollIntoView}
+ *       />
  *     </ScrollView>
  *     <TopicCommentOverlays topic={topic} controller={comments} />
  *   </Screen>

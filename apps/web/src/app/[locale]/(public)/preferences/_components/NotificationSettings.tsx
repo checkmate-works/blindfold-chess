@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { MUTABLE_NOTIFICATION_TYPES } from '@/lib/notifications/mutable-types';
@@ -15,6 +13,10 @@ import {
 } from '@/app/[locale]/_components/toggle-switch-classes';
 
 import { getNotificationMutes } from '../_actions';
+import { SettingLoadError } from './SettingLoadError';
+import { useLoadedSetting } from './use-loaded-setting';
+
+const loadMutedTypes = async () => new Set(await getNotificationMutes());
 
 /**
  * Shaped identically to the real `<li>` rows below (same `py-3` height, same
@@ -36,40 +38,31 @@ function NotificationSettingsSkeleton() {
 
 export function NotificationSettings() {
   const t = useTranslations('Preferences');
-  // null = still loading the current mute list; Set = loaded.
-  const [mutedTypes, setMutedTypes] = useState<Set<MutableNotificationType> | null>(null);
-  const [, startTransition] = useTransition();
-
-  useEffect(() => {
-    let cancelled = false;
-    getNotificationMutes().then((types) => {
-      if (!cancelled) setMutedTypes(new Set(types));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { value: mutedTypes, loadFailed, reload, save } = useLoadedSetting(loadMutedTypes);
 
   function toggle(type: MutableNotificationType) {
     if (!mutedTypes) return;
     const isCurrentlyMuted = mutedTypes.has(type);
-    const next = new Set(mutedTypes);
-    if (isCurrentlyMuted) {
-      next.delete(type);
-    } else {
-      next.add(type);
-    }
-    setMutedTypes(next);
-
-    startTransition(async () => {
-      await setNotificationMute(type, !isCurrentlyMuted);
-    });
+    save(
+      (current) => {
+        const next = new Set(current);
+        if (isCurrentlyMuted) {
+          next.delete(type);
+        } else {
+          next.add(type);
+        }
+        return next;
+      },
+      () => setNotificationMute(type, !isCurrentlyMuted)
+    );
   }
 
   return (
     <div>
       <p className="mb-4 text-sm text-muted-foreground">{t('notifications.description')}</p>
-      {mutedTypes === null ? (
+      {loadFailed ? (
+        <SettingLoadError onRetry={reload} />
+      ) : mutedTypes === null ? (
         <NotificationSettingsSkeleton />
       ) : (
         <ul className="divide-y divide-border">

@@ -33,7 +33,7 @@
  * `false` when an existing best score is surpassed.
  */
 import type { BlindfoldDisplaySettings } from '@blindfold-chess/features/board-display';
-import type { FinalGameOutcome } from '@blindfold-chess/types';
+import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 
 import type { ARTICLE_FEED_ENTITY_TYPE } from '@/lib/articles/constants';
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
@@ -129,20 +129,23 @@ export type ChunkFeedItem = FeedItemBase & {
  * A published blindfold game shared to the public catalog. Emitted only for
  * registered authors (the feed is actor-keyed); account-less games still list
  * under `/games/shared` but never surface a feed item. The board thumbnail is
- * the game's opening position (`startingFen`, or the standard start), matching
- * both the gallery card and the detail page's opening-board landing. Comments
- * live in `game_comments` keyed by `game_id` (see `getGameCommentMetaMap`).
+ * the position the game ended in, as on the app's home timeline: most games
+ * start from the same position, so their opening boards could not be told
+ * apart. Comments live in `game_comments` keyed by `game_id` (see `getGameCommentMetaMap`).
  */
 export type GameFeedData = {
   id: string;
   title: string;
-  fen: string;
+  /** Null when the stored moves cannot be replayed to the end. */
+  finalFen: string | null;
   /**
-   * Blindfold "as played" treatment for the thumbnail, folded from the game's
-   * start-of-game play-settings snapshot; null for legacy / fully-sighted games
-   * (plain thumbnail). See {@link playSettingsToThumbnailDisplay}.
+   * How the game was played, drawn on the final position: hidden pieces as
+   * ghosts, stones, a single colour. Null for a legacy or fully-sighted game
+   * (plain thumbnail). See `playSettingsToThumbnailDisplay`.
    */
   thumbnailDisplay: BlindfoldDisplaySettings | null;
+  /** The side the author played, which the thumbnail is seen from. */
+  playerColor: Side;
   result: FinalGameOutcome;
   createdAt: string; // ISO 8601
   author: SocialAuthorProfile | null;

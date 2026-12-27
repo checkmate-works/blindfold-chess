@@ -8,8 +8,8 @@ import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
 /**
  * The learn index, a screen of the root stack whose first section lists
  * every guide with how far it is read. It is not a tab, so it is pushed:
- * Back returns to the screen it was opened from (the home tab, the dojo
- * tab or a rank's screen).
+ * Back returns to the screen it was opened from (the dojo tab or a rank's
+ * screen).
  */
 export const GUIDE_LIST_HREF: Href = "/learn";
 
@@ -37,7 +37,7 @@ export function rankDetailHref(rank: RankSlug): Href {
  *
  * @description
  * The destination is decided here rather than inside the component, because
- * the same cells sit on the home tab, the dojo tab and the rank screen, and
+ * the same cells sit on the dojo tab and the rank screen, and
  * a component choosing on its own would sooner or later send the same cell
  * to different places on different screens. Every cell can be pressed, on
  * every rank: the rank screen shows progress for ranks that are not the
@@ -86,7 +86,7 @@ export function stageTarget(stage: JourneyStage, journey: RankJourney): Href {
  * only practice leads to a tab.
  *
  * @description
- * The cells sit both inside the tabs (the home and dojo tabs) and above
+ * The cells sit both inside the tabs (the dojo tab) and above
  * them (the rank screen, pushed on the root stack), and neither call works
  * from both:
  *

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { openingMatchesQuery } from '@blindfold-chess/features/openings/search';
 
 import type { OpeningOption } from '@/lib/repertoires/opening-queries';
 
@@ -39,17 +40,10 @@ export function OpeningMultiSelect({ openings, selectedIds, onChange }: Props) {
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [open]);
 
-  const filtered = useMemo(() => {
-    if (!search.trim()) return openings;
-    const lower = search.toLowerCase();
-    return openings.filter(
-      (o) =>
-        o.translatedName.toLowerCase().includes(lower) ||
-        o.name.toLowerCase().includes(lower) ||
-        o.ecoCode.toLowerCase().includes(lower) ||
-        o.slug.toLowerCase().includes(lower)
-    );
-  }, [openings, search]);
+  const filtered = useMemo(
+    () => openings.filter((o) => openingMatchesQuery(o, o.translatedName, search)),
+    [openings, search]
+  );
 
   function add(id: string) {
     if (!selected.has(id)) onChange([...selectedIds, id]);

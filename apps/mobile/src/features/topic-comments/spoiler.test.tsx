@@ -125,7 +125,6 @@ vi.mock("../../lib/confirm-delete", () => ({ confirmDelete: vi.fn() }));
 vi.mock("../account/TermsAgreementField", () => ({
   TermsAgreementField: () => null,
 }));
-vi.mock("../shared-games/publish-api", () => ({ TERMS_REQUIRED_ERROR: "x" }));
 vi.mock("../shared-games/use-terms-gate", () => ({
   useTermsGate: () => ({
     satisfied: true,
@@ -208,6 +207,7 @@ it("covers a comment that contains the solution, attachments included, until it 
         onActions={vi.fn()}
         onCompose={vi.fn()}
         refreshKey={0}
+        scrollIntoView={vi.fn()}
       />,
     );
   });

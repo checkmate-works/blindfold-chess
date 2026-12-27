@@ -15,6 +15,7 @@ import { CommentNodeLayout } from '@/app/[locale]/_components/CommentNodeLayout'
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { ReportedContentGate } from '@/app/[locale]/_components/ReportedContentGate';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
+import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 import { useCurrentPathAsNext } from '@/app/[locale]/_hooks/use-current-path-as-next';
 
 import type { FlatReply, GameCommentTreeNode, ReplyGroup } from '../_lib/game-comment-tree';
@@ -51,9 +52,7 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isReplyOpen, setIsReplyOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deletePending, setDeletePending] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deletion = useConfirmAction();
 
   const isDeleted = node.deletedAt !== null;
   const displayName = resolveAuthorName(node.author, { fallback: tCommon('anonymousUser') });
@@ -67,18 +66,6 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
   const isRoot = replyGroups !== undefined;
   const hiddenReplyCount =
     replyGroups?.reduce((acc, group) => acc + 1 + group.deeper.length, 0) ?? 0;
-
-  async function handleDelete() {
-    setDeletePending(true);
-    setDeleteError(null);
-    const result = await remove(node.id);
-    setDeletePending(false);
-    if (result.error) {
-      setDeleteError(result.error);
-      return;
-    }
-    setDeleteOpen(false);
-  }
 
   // A node carries either replyGroups (thread root) or flatReplies
   // (first-level reply), never both — resolve to one mapped list.
@@ -141,7 +128,7 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
               {isOwnComment && (
                 <button
                   type="button"
-                  onClick={() => setDeleteOpen(true)}
+                  onClick={deletion.open}
                   className="text-xs text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
                 >
                   {t('delete')}
@@ -268,18 +255,23 @@ export function GameCommentNode({ node, replyGroups, flatReplies, replyToDisplay
       </CommentNodeLayout>
 
       <ConfirmationModal
-        isOpen={deleteOpen}
+        isOpen={deletion.isOpen}
         title={t('confirmDeleteTitle')}
         message={t('confirmDeleteBody')}
         confirmText={t('confirmDelete')}
         cancelText={t('confirmCancel')}
         confirmVariant="danger"
-        isLoading={deletePending}
-        error={deleteError}
-        onConfirm={handleDelete}
+        isLoading={deletion.isPending}
+        error={deletion.error}
+        onConfirm={() =>
+          deletion.run(
+            () => remove(node.id),
+            (result) => result.error ?? null
+          )
+        }
         onCancel={() => {
-          setDeleteOpen(false);
-          setDeleteError(null);
+          deletion.cancel();
+          deletion.setError(null);
         }}
       />
     </>

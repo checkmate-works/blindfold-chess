@@ -4,7 +4,11 @@ import { type ReactNode, useState } from 'react';
 
 import { Button, FlipBoardButton } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { boardFlatToFen, fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
+import {
+  EMPTY_PLACEMENT,
+  boardFlatToFen,
+  fenToBoardFlat,
+} from '@blindfold-chess/features/chess-core/fen';
 import { FaChessBoard, FaEraser } from 'react-icons/fa';
 
 import type { BoardTheme } from '@/lib/games/board-themes';
@@ -58,8 +62,6 @@ type Props = {
   onSkip: () => void;
   onQuit: () => void;
 };
-
-const EMPTY_PLACEMENT = '8/8/8/8/8/8/8/8';
 
 /** Sized to sit in one row with {@link FlipBoardButton} (same padding/border). */
 const TOOL_BUTTON_CLASSES =

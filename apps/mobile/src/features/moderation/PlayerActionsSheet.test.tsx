@@ -128,6 +128,17 @@ describe("PlayerActionsSheet", () => {
     });
   });
 
+  it("says an edit request is reported as the request", () => {
+    renderSheet({
+      ...bob,
+      reportTarget: { targetType: "chunk_edit_request", targetId: "r1" },
+    });
+    expect(reportWording()).toEqual({
+      subtitle: "chunks.editRequests.report.description",
+      title: 'chunks.editRequests.report.title {"name":"Bob"}',
+    });
+  });
+
   it("says a published game is reported as the game, and a member as the member", () => {
     renderSheet({
       ...bob,

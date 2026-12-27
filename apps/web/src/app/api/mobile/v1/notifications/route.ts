@@ -1,4 +1,5 @@
-import { mobileAnnouncementLocale } from '@/lib/mobile-api/announcements';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { listMobileNotifications, parseNotificationGroups } from '@/lib/mobile-api/notifications';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
     return mobileJson(
       await listMobileNotifications(
         auth.user.id,
-        mobileAnnouncementLocale(searchParams.get('locale')),
+        supportedLocaleOrDefault(searchParams.get('locale')),
         parsePageParam(searchParams.get('page')),
         parseNotificationGroups(searchParams.get('kinds'))
       )

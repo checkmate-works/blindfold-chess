@@ -64,7 +64,10 @@ export default function RoutePlannerSetup() {
         variant={settings.selectedPiece}
         placement="setup"
       />
-      <ChallengeRulesNote />
+      <ChallengeRulesNote
+        module="route_planner"
+        boardKey={settings.selectedPiece}
+      />
     </PracticeSetupScreen>
   );
 }

@@ -14,6 +14,7 @@ import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { UUID_RE } from '@/lib/validations/uuid';
 
 import { applyAcceptedProposal } from './apply-edit-proposal';
 import { getEditRequestById, getViewerPendingEditRequestForChunk } from './queries';
@@ -104,7 +105,9 @@ export async function submitEditRequestForUser(
   const termsError = await requireCurrentTermsAcceptance(user.id);
   if (termsError) return termsError;
 
-  if (!params.chunkId) {
+  // A Server Action takes whatever the network sends, and Postgres throws on
+  // an id that is not a UUID.
+  if (!UUID_RE.test(params.chunkId)) {
     return { error: 'notFound' };
   }
 
@@ -261,7 +264,7 @@ export async function resolveEditRequestForUser(
   const now = new Date();
   const terminal = EDIT_REQUEST_TERMINAL_STATUS[params.action];
 
-  await db.transaction(async (tx) => {
+  const resolved = await db.transaction(async (tx) => {
     // Serialize concurrent accepts on the same chunk by locking the
     // chunk row first. Two browser tabs accepting different pending
     // suggestions simultaneously would otherwise both succeed at the
@@ -273,14 +276,19 @@ export async function resolveEditRequestForUser(
     // simple and the contention scope is per-chunk (low-frequency).
     await tx.execute(sql`SELECT 1 FROM chunks WHERE id = ${chunk.id} FOR UPDATE`);
 
-    await tx
+    // The status was read before the transaction: a request withdrawn,
+    // resolved or removed by a moderator since then matches no row, and its
+    // text must not reach the chunk.
+    const claimed = await tx
       .update(chunkEditRequests)
       .set({
         status: terminal,
         resolvedAt: now,
         resolverId: user.id,
       })
-      .where(and(eq(chunkEditRequests.id, request.id), eq(chunkEditRequests.status, 'pending')));
+      .where(and(eq(chunkEditRequests.id, request.id), eq(chunkEditRequests.status, 'pending')))
+      .returning({ id: chunkEditRequests.id });
+    if (claimed.length === 0) return false;
 
     if (params.action === 'accept') {
       // Apply the proposed fields to the chunk in the same transaction
@@ -288,7 +296,11 @@ export async function resolveEditRequestForUser(
       // `applyAcceptedProposal` for the partial-proposal contract.
       await applyAcceptedProposal(tx, request, chunk.id);
     }
+    return true;
   });
+  if (!resolved) {
+    return { error: 'alreadyResolved' };
+  }
 
   // No activity-log row: the chunk_edit_requests row is itself the durable,
   // immutable record of the resolution (terminal `status`, `resolvedAt`,

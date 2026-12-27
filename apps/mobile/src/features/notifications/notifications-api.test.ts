@@ -211,6 +211,7 @@ describe("fetchNotificationPage", () => {
       actor,
       slug: "rook-battery",
       title: "Rook battery",
+      ...(kind.startsWith("chunkComment") ? { commentId: `m-${i}` } : {}),
     }));
     api.mockResolvedValue(
       json({
@@ -229,6 +230,50 @@ describe("fetchNotificationPage", () => {
       page: 1,
       totalPages: 1,
       unreadCount: 0,
+    });
+  });
+
+  it("keeps a comment's notification whose comment id is missing or malformed, without one", async () => {
+    const announcementReply = {
+      ...base,
+      id: "a-1",
+      kind: "commentReply",
+      actor,
+      slug: "app-release",
+      title: "The app is out",
+    };
+    const postReply = {
+      ...base,
+      id: "a-2",
+      kind: "postReply",
+      actor,
+      topicKind: "squares",
+      topicKey: "e4",
+      postId: "post-1",
+    };
+    api.mockResolvedValue(
+      json({
+        items: [
+          { ...announcementReply, commentId: "m-1" },
+          { ...announcementReply, commentId: 5 },
+          { ...postReply, commentId: "m-2" },
+          { ...postReply, commentId: null },
+        ],
+        page: 1,
+        totalPages: 1,
+        unreadCount: 0,
+      }),
+    );
+    await expect(fetchNotificationPage("personal", 1, "en")).resolves.toEqual({
+      page: 1,
+      totalPages: 1,
+      unreadCount: 0,
+      items: [
+        { ...announcementReply, commentId: "m-1" },
+        announcementReply,
+        { ...postReply, commentId: "m-2" },
+        postReply,
+      ],
     });
   });
 

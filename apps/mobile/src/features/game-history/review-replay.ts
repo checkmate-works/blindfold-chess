@@ -15,14 +15,10 @@ import type { ReviewedGame } from "./reviewed-game";
 /**
  * What a game's review board changes of the player's own preferences:
  * the last move is always tinted, so stepping through the game shows what
- * moved. Every piece is shown as well, but that is the board's own
- * `finishedView: 'revealed'` (the finished AI game's reveal), not a value
- * laid over here, so the two reviews cannot disagree on what "revealed"
- * covers.
- *
- * A review is read after the game, not played blind: the start-of-game
- * settings and their changes are listed beside it instead. The board's
- * other looks (theme, coordinates) stay the player's.
+ * moved. Which pieces are drawn is not decided here: `ReviewBoard` lays the
+ * settings the game was played under over the viewer's, or asks the board
+ * for its `finishedView: 'revealed'`. The board's other looks (theme,
+ * coordinates) stay the viewer's.
  */
 export const REVIEW_BOARD_PREFERENCES: Partial<GamePreferences> = {
   highlightLastMove: true,

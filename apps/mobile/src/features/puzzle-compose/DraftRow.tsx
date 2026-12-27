@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/fen-practice";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
 
 import {

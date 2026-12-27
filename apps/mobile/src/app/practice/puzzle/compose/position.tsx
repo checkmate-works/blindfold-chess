@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { EMPTY_PLACEMENT } from "@blindfold-chess/features/chess-core/fen";
 
 import { mayHaveUsername } from "../../../../auth/membership";
 import { useAuth } from "../../../../auth/use-auth";
@@ -16,7 +17,6 @@ import {
 import { ScreenMessage } from "../../../../components/ScreenMessage";
 import { PositionSetupFields } from "../../../../features/ai-game/components/PositionSetupFields";
 import {
-  EMPTY_PLACEMENT,
   usePositionStart,
   type PositionStart,
 } from "../../../../features/ai-game/hooks/usePositionStart";

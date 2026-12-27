@@ -7,9 +7,9 @@ import {
 import { isOneOf, isSide } from '@blindfold-chess/features/common';
 import {
   computeGameStats,
-  isOperationTotals,
   normalizePlaySettings,
   normalizePlaySettingsLog,
+  readOperationTotals,
 } from '@blindfold-chess/features/game-record';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 
@@ -148,17 +148,9 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
 
   // Monotonic lifetime totals: same self-reported posture as the logs below
   // (numbers trusted as-is once the shape checks out), but a malformed blob
-  // drops to null rather than rejecting the publish. Whitelist-copied so no
-  // extra keys reach the DB. Null feeds the rank evaluator's legacy path,
+  // drops to null rather than rejecting the publish. Null feeds the rank evaluator's legacy path,
   // which fails closed on undos — absence never makes promotion easier.
-  const operationTotals: OperationTotals | null = isOperationTotals(v.operationTotals)
-    ? {
-        peeks: v.operationTotals.peeks,
-        movePeeks: v.operationTotals.movePeeks,
-        undos: v.operationTotals.undos,
-        invalidMoves: v.operationTotals.invalidMoves,
-      }
-    : null;
+  const operationTotals = readOperationTotals(v.operationTotals);
 
   return {
     ok: true,

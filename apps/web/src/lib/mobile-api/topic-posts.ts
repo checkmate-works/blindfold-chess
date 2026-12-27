@@ -38,9 +38,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
-import { DEFAULT_LOCALE } from '@/config';
 import { isValidSquare } from '@blindfold-chess/features/common';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import {
   MOBILE_REPLY_PERMISSIONS,
   MOBILE_TOPIC_KINDS,
@@ -59,7 +57,7 @@ import 'server-only';
 
 import { db } from '@/lib/db';
 import { type LikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
   likes,
   profiles,
@@ -79,7 +77,7 @@ import { getOpeningDisplayName } from '@/app/[locale]/(public)/topics/openings/_
 import { isValidOpeningSlugFormat } from '@/app/[locale]/(public)/topics/openings/_lib/openings';
 
 import { isNameableMember, nameableMemberSql } from './nameable-member';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { type MobilePostAttachmentMap, loadMobilePostAttachments } from './post-attachments';
 import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
@@ -124,11 +122,6 @@ export async function resolveMobilePostTopic(
     return known ? { kind, topicType: 'opening', topicKey: key } : null;
   }
   return null;
-}
-
-/** The request's `?locale=`, or the default for none the site has. */
-export function mobileTopicLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
 }
 
 /** The request's `?sort=`, or `new` for none the list has. */
@@ -231,10 +224,7 @@ function postColumns(viewerId: string) {
     replyPermission: topicPosts.replyPermission,
     createdAt: topicPosts.createdAt,
     updatedAt: topicPosts.updatedAt,
-    username: profiles.username,
-    displayName: profiles.displayName,
-    checkedAvatarUrl: checkedAvatarUrlOrNull(),
-    bannedAt: profiles.bannedAt,
+    ...mobilePlayerColumns(),
     textPassed: topicPostContentPassedSql(),
     reportedByViewer: viewerOpenReportSql(viewerId, 'topic_post', topicPosts.id),
     preferenceRating: topicPostRatings.preferenceRating,

@@ -1,4 +1,6 @@
-import { getMobileArticle, mobileArticleLocale } from '@/lib/mobile-api/articles';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
+import { getMobileArticle } from '@/lib/mobile-api/articles';
 import {
   mobileError,
   mobileJson,
@@ -21,7 +23,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   return withMobileErrors('articles/[slug]', async () => {
     const { slug } = await params;
-    const locale = mobileArticleLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const article = await getMobileArticle(slug, locale);
     if (article === null) return mobileError('notFound', 404);
     if (article === 'memberArticle') return mobileError('memberArticle', 403);

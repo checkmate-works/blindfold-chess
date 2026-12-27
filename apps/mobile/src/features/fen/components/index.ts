@@ -1,9 +1,12 @@
 export { FenBoard } from "./FenBoard";
 export {
+  FEN_EDITOR_BOARD_MAX_SIZE,
   FenBoardEditor,
   FenEditorBoard,
   FenEditorMode,
   FenEditorPalette,
+  PaletteBox,
+  PaletteKey,
   useFenEditorPiece,
 } from "./FenBoardEditor";
 export {

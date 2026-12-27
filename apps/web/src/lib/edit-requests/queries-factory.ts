@@ -1,6 +1,6 @@
 import { cache } from 'react';
 
-import { and, desc, eq } from 'drizzle-orm';
+import { type SQL, and, desc, eq } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 
 import { AUTHOR_PROFILE_COLUMNS, db, presentableProfileJoinOn, profiles } from '@/lib/db';
@@ -31,6 +31,9 @@ type EditRequestTable = PgTable & {
  * edit request) passes its public column list and the matching row type as
  * `TRow`; both reads that return rows then select exactly those. A table
  * with nothing to hide omits it and is read whole.
+ *
+ * `listed` narrows what `listForParent` and `countForParent` return, for a
+ * table that keeps rows nobody is shown (a removed chunk edit request).
  */
 export function makeEditRequestQueries<
   TTable extends EditRequestTable,
@@ -39,12 +42,15 @@ export function makeEditRequestQueries<
   table,
   parentIdColumn,
   columns,
+  listed,
 }: {
   table: TTable;
   /** FK column on `table` pointing at the parent entity (chunk / position). */
   parentIdColumn: AnyPgColumn;
   /** The columns a request row is read as; the whole table when omitted. */
   columns?: Record<string, AnyPgColumn>;
+  /** Which rows of any status are listed; all of them when omitted. */
+  listed?: SQL;
 }) {
   type RequestRow = TRow;
   const requestColumns = columns ?? (table as PgTable);
@@ -68,7 +74,7 @@ export function makeEditRequestQueries<
         })
         .from(table as PgTable)
         .leftJoin(profiles, presentableProfileJoinOn(table.proposerId))
-        .where(eq(parentIdColumn, parentId))
+        .where(and(eq(parentIdColumn, parentId), listed))
         .orderBy(desc(table.createdAt));
 
       return rows as Array<{ request: RequestRow; proposer: AuthorProfile | null }>;
@@ -92,7 +98,7 @@ export function makeEditRequestQueries<
    */
   const countForParent = cache(async (parentId: string): Promise<number> => {
     if (!UUID_RE.test(parentId)) return 0;
-    return countRows(table, eq(parentIdColumn, parentId));
+    return countRows(table, and(eq(parentIdColumn, parentId), listed));
   });
 
   /**

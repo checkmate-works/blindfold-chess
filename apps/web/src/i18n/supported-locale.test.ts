@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { findSupportedLocale, isSupportedLocale, matchLanguageTag } from './supported-locale';
+import {
+  findSupportedLocale,
+  isSupportedLocale,
+  matchLanguageTag,
+  supportedLocaleOrDefault,
+} from './supported-locale';
 
 describe('isSupportedLocale', () => {
   it('accepts the canonical identifiers', () => {
@@ -54,5 +59,20 @@ describe('matchLanguageTag', () => {
   it('returns undefined when nothing shares a primary subtag', () => {
     expect(matchLanguageTag('fr-FR')).toBeUndefined();
     expect(matchLanguageTag('')).toBeUndefined();
+  });
+});
+
+describe('supportedLocaleOrDefault', () => {
+  it.each([
+    ['ja', 'ja'],
+    ['pt-BR', 'pt-BR'],
+    ['pt-br', 'en'],
+    ['xx', 'en'],
+    ['', 'en'],
+    [null, 'en'],
+    [undefined, 'en'],
+    [42, 'en'],
+  ])('reads %j as %s', (value, expected) => {
+    expect(supportedLocaleOrDefault(value)).toBe(expected);
   });
 });

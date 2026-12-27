@@ -1,5 +1,5 @@
 import { ChessPieceIcon } from "@blindfold-chess/icons";
-import type { PieceType } from "@blindfold-chess/types";
+import { fenCharToPiece } from "@blindfold-chess/features/chess-core/fen";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -45,12 +45,13 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
         }
         renderSquare={(square, size) => {
           const marked = view.targets.includes(square);
-          const piece = view.pieces[square];
+          const char = view.pieces[square];
+          const piece = char ? fenCharToPiece(char) : null;
           const visited = kind === "tour" ? state.path.indexOf(square) : -1;
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${square}${piece ? ` ${pieceSymbols[piece]}` : ""}${marked ? `, ${t.targets}` : ""}`}
+              accessibilityLabel={`${square}${char ? ` ${pieceSymbols[char]}` : ""}${marked ? `, ${t.targets}` : ""}`}
               accessibilityState={{
                 selected:
                   kind !== "memory" &&
@@ -69,11 +70,7 @@ export function LearnDiagram({ kind }: { kind: DiagramKind }) {
               ]}
             >
               {piece ? (
-                <ChessPieceIcon
-                  type={piece.toLowerCase() as PieceType}
-                  color={piece === piece.toUpperCase() ? "w" : "b"}
-                  size={size * 0.82}
-                />
+                <ChessPieceIcon {...piece} size={size * 0.82} />
               ) : marked ? (
                 <View style={styles.dot} />
               ) : visited >= 0 ? (

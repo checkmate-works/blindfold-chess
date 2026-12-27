@@ -1,4 +1,5 @@
 import type {
+  MobileArticlePage,
   MobileArticleSummary,
   MobileLeaderboardPlayer,
   MobileMemberArticleSummary,
@@ -9,6 +10,7 @@ import {
   isNumberedPage,
   isPageWithMore,
   isRecord,
+  parseMobilePlayer,
 } from "../../auth/json-guards";
 import { readMobileJson, requestMobileJson } from "../../auth/read-mobile-json";
 import type { MdBlock } from "../learn/markdown";
@@ -22,11 +24,7 @@ import { readArticleBlocks } from "./article-blocks";
 
 export type ArticleSummary = MobileArticleSummary;
 
-export type ArticlePage = {
-  items: ArticleSummary[];
-  page: number;
-  totalPages: number;
-};
+export type ArticlePage = MobileArticlePage;
 
 /**
  * An article's body as the screen draws it: Markdown source for
@@ -107,22 +105,6 @@ export function asMemberArticleSummary(
     publishedAt: v.publishedAt,
     self: v.self,
     checked: v.checked,
-  };
-}
-
-function readAuthor(v: unknown): MobileLeaderboardPlayer | null {
-  if (
-    !isRecord(v) ||
-    typeof v.userId !== "string" ||
-    typeof v.username !== "string"
-  ) {
-    return null;
-  }
-  return {
-    userId: v.userId,
-    username: v.username,
-    displayName: typeof v.displayName === "string" ? v.displayName : null,
-    avatarUrl: typeof v.avatarUrl === "string" ? v.avatarUrl : null,
   };
 }
 
@@ -228,7 +210,7 @@ export async function fetchMemberArticle(
   ) {
     return "failed";
   }
-  const author = readAuthor(body.author);
+  const author = parseMobilePlayer(body.author) ?? null;
   // Another member's article without an author the app can name has no one
   // to block: it is not drawn.
   if (!summary.self && author === null) return "failed";

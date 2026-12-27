@@ -4,37 +4,30 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   borderRadius,
   fontSize,
-  fontWeight,
   spacing,
   touchTarget,
   useTheme,
 } from "../../theme";
 import { LikePill } from "../likes/LikePill";
-
-type Heart = {
-  readonly liked: boolean;
-  readonly likeCount: number;
-  readonly onPress: () => void;
-  readonly testID: string;
-};
-
-/** The heart of a timeline item, wherever the item puts it. */
-export function TimelineHeart(props: Heart) {
-  return (
-    <LikePill {...props} style={styles.action} countStyle={styles.count} />
-  );
-}
+import { ACTIVITY_GLYPH } from "./ActivityCard";
 
 /**
- * The line that ends a timeline item: the heart and, where the content takes
- * them, the comments, which open its page. Each is a full touch target by its
- * own size, so no hitSlop reaches into a neighbour.
+ * The footer of a timeline item, as on the web: the heart and, where the
+ * content takes them, the comments, which open its page; a count is drawn
+ * only when there is something to count. Each is a full touch target by its
+ * own size, so the two stand a little further apart than on the web and no
+ * hitSlop reaches into a neighbour.
  */
 export function TimelineActions({
   heart,
   comments,
 }: {
-  readonly heart: Heart;
+  readonly heart: {
+    readonly liked: boolean;
+    readonly likeCount: number;
+    readonly onPress: () => void;
+    readonly testID: string;
+  };
   readonly comments?: {
     readonly count: number;
     readonly accessibilityLabel: string;
@@ -44,8 +37,13 @@ export function TimelineActions({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.actions}>
-      <TimelineHeart {...heart} />
+    <View style={styles.actions} pointerEvents="box-none">
+      <LikePill
+        {...heart}
+        appearance="plain"
+        style={styles.action}
+        countStyle={styles.count}
+      />
       {comments ? (
         <Pressable
           onPress={comments.onPress}
@@ -59,17 +57,22 @@ export function TimelineActions({
         >
           <Ionicons
             name="chatbubble-outline"
-            size={18}
+            size={ACTIVITY_GLYPH}
             color={colors.mutedForeground}
           />
-          <Text style={[styles.count, { color: colors.mutedForeground }]}>
-            {comments.count}
-          </Text>
+          {comments.count > 0 ? (
+            <Text style={[styles.count, { color: colors.mutedForeground }]}>
+              {comments.count}
+            </Text>
+          ) : null}
         </Pressable>
       ) : null}
     </View>
   );
 }
+
+/** What brings a lone glyph's button to a touch target's width. */
+const ACTION_PADDING = (touchTarget.actionSize - ACTIVITY_GLYPH) / 2;
 
 const styles = StyleSheet.create({
   // Pulled out by the buttons' own padding, so that the heart's glyph, not
@@ -77,23 +80,19 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.lg,
-    marginLeft: -spacing.sm,
-    marginTop: spacing.xs,
+    marginLeft: -ACTION_PADDING,
   },
   action: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
     gap: spacing.xs,
     minHeight: touchTarget.actionSize,
-    minWidth: touchTarget.actionSize,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: ACTION_PADDING,
     borderRadius: borderRadius.full,
   },
   count: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
+    fontSize: fontSize.md,
+    lineHeight: 24,
     fontVariant: ["tabular-nums"],
   },
 });

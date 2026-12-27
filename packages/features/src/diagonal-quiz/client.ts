@@ -1,7 +1,7 @@
 "use client";
 
-export { useDiagonalInput } from "./use-diagonal-input";
-export type { ActiveField } from "./use-diagonal-input";
+export { useDiagonalQuestionInput } from "./use-diagonal-question-input";
+export type { UseDiagonalQuestionInputReturn } from "./use-diagonal-question-input";
 export { useDiagonalQuizSession } from "./use-diagonal-quiz-session";
 export type {
   UseDiagonalQuizSessionConfig,

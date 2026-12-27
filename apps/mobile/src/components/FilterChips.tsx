@@ -1,4 +1,13 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutRectangle,
+  type ScrollViewInstance,
+} from "react-native";
 
 import {
   borderRadius,
@@ -42,7 +51,9 @@ const CHIP_HIT_SLOP = { top: CHIP_SLOP, bottom: CHIP_SLOP } as const;
  * runs to the screen's edges and scrolls sideways once it no longer fits,
  * so a long label never wraps or squeezes its neighbours. Exactly one chip
  * is on at a time, so "show everything" is a chip of its own (put it first)
- * rather than the state of no chip being on.
+ * rather than the state of no chip being on. A chip turned on from elsewhere
+ * (a link, a sheet's button) may lie past the screen's edge, so the row
+ * scrolls sideways by as little as shows it whole.
  *
  * The chip on is filled in `primary`; the others are a faint `background`
  * fill with a hairline and grey type, so the row reads as a set of
@@ -62,9 +73,41 @@ export function FilterChips({
   testID,
 }: FilterChipsProps) {
   const { colors } = useTheme();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const viewportWidth = useRef(0);
+  const offset = useRef(0);
+  const chipFrames = useRef(new Map<string, LayoutRectangle>());
+
+  // Run on a change of chip, and as the row and its chips are laid out, for
+  // a chip that is on from the start; does nothing until both are measured.
+  const revealSelected = useCallback(() => {
+    const frame = chipFrames.current.get(selected);
+    if (!frame || viewportWidth.current === 0) return;
+    // A frame's x is within the row, which the inset sets in from the edge:
+    // the chip's left edge less one inset is `x`, its right plus one is
+    // `x + width` and two insets.
+    const furthest = frame.x;
+    const least =
+      frame.x + frame.width + 2 * spacing.md - viewportWidth.current;
+    const target = Math.min(Math.max(offset.current, least), furthest);
+    if (target !== offset.current) {
+      scrollRef.current?.scrollTo({ x: target, animated: true });
+    }
+  }, [selected]);
+  useEffect(revealSelected, [revealSelected]);
+
   return (
     <ScrollView
+      ref={scrollRef}
       horizontal
+      onLayout={(event) => {
+        viewportWidth.current = event.nativeEvent.layout.width;
+        revealSelected();
+      }}
+      onScroll={(event) => {
+        offset.current = event.nativeEvent.contentOffset.x;
+      }}
+      scrollEventThrottle={16}
       showsHorizontalScrollIndicator={false}
       accessibilityLabel={accessibilityLabel}
       testID={testID}
@@ -79,6 +122,10 @@ export function FilterChips({
               key={option.value}
               testID={testID ? `${testID}-${option.value}` : undefined}
               onPress={() => onSelect(option.value)}
+              onLayout={(event) => {
+                chipFrames.current.set(option.value, event.nativeEvent.layout);
+                if (on) revealSelected();
+              }}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
               accessibilityState={{ checked: on }}

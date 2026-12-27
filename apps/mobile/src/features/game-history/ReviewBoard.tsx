@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TerminationMark } from "@blindfold-chess/features/board-display";
+import type { GamePlaySettings } from "@blindfold-chess/features/game-record";
 import type { Side } from "@blindfold-chess/types";
 
 import { ChessBoard } from "../ai-game/components";
@@ -16,6 +17,11 @@ type ReviewBoardProps = {
   position: ReviewPosition;
   /** The side the player had. */
   playerColor: Side;
+  /**
+   * The display settings the player had at this position, to show it as they
+   * saw it. Without them every piece is drawn.
+   */
+  playedUnder?: GamePlaySettings;
   ply: number;
   lastPly: number;
   onPlyChange: (ply: number) => void;
@@ -32,18 +38,19 @@ type ReviewBoardProps = {
 };
 
 /**
- * A saved game's board, stepped through with the recall result's controls
+ * A reviewed game's board, stepped through with the recall result's controls
  * (to the start, back, play, on, to the end).
  *
- * Every piece is drawn, whatever the game was played under: the board is
- * the player's own game board (`playerColor` given) in the finished game's
- * `'revealed'` view, the same reveal the AI game's finished board starts
- * in, so a review reads the same position the game did and only the hiding
- * is undone. `REVIEW_BOARD_PREFERENCES` adds the last-move tint.
+ * It is a game board (`playerColor` given) in one of the finished game's two
+ * views. With `playedUnder` it is `'asPlayed'`: the player's settings stand in
+ * for the viewer's own, and a piece the player could not see is a faint ghost.
+ * Without, it is `'revealed'`, every piece as it is. The viewer's own blindfold
+ * settings never apply. `REVIEW_BOARD_PREFERENCES` adds the last-move tint.
  */
 export function ReviewBoard({
   position,
   playerColor,
+  playedUnder,
   ply,
   lastPly,
   onPlyChange,
@@ -54,18 +61,19 @@ export function ReviewBoard({
   caption,
 }: ReviewBoardProps) {
   const { t } = useTranslation();
+  const overrides = useMemo(
+    () => ({ ...playedUnder, ...REVIEW_BOARD_PREFERENCES }),
+    [playedUnder],
+  );
 
   return (
     <View style={styles.board}>
-      <GamePreferencesOverride
-        overrides={REVIEW_BOARD_PREFERENCES}
-        onUpdate={ignoreUpdate}
-      >
+      <GamePreferencesOverride overrides={overrides} onUpdate={ignoreUpdate}>
         <ChessBoard
           fen={position.fen}
           flipped={flipped}
           playerColor={playerColor}
-          finishedView="revealed"
+          finishedView={playedUnder ? "asPlayed" : "revealed"}
           lastMove={position.lastMove ?? null}
           terminationMark={terminationMark}
           terminationMarkLabel={

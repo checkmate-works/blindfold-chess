@@ -8,8 +8,8 @@ import { Button } from '@/app/_components';
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { parsePgn } from '@blindfold-chess/features/chess-core';
+import { isBlackOpening } from '@blindfold-chess/features/chess-core/fen';
 
-import { isBlackOpening } from '@/app/[locale]/(public)/topics/openings/_lib/openings';
 import { OpeningCardWithProvider } from '@/app/[locale]/_components/OpeningCardWithProvider';
 import type { Opening } from '@/app/[locale]/_components/OpeningSearch';
 import { OpeningSearch } from '@/app/[locale]/_components/OpeningSearch';

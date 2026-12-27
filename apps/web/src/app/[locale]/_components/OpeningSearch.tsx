@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { openingMatchesQuery } from '@blindfold-chess/features/openings/search';
 
 export type Opening = {
   slug: string;
@@ -23,16 +24,10 @@ export function OpeningSearch({ openings, selectedSlug, onSelect }: Props) {
   const t = useTranslations('openingSearch');
   const [search, setSearch] = useState('');
 
-  const filteredOpenings = useMemo(() => {
-    if (!search.trim()) return openings;
-    const lower = search.toLowerCase();
-    return openings.filter(
-      (o) =>
-        o.translatedName.toLowerCase().includes(lower) ||
-        o.name.toLowerCase().includes(lower) ||
-        o.slug.toLowerCase().includes(lower)
-    );
-  }, [openings, search]);
+  const filteredOpenings = useMemo(
+    () => openings.filter((o) => openingMatchesQuery(o, o.translatedName, search)),
+    [openings, search]
+  );
 
   return (
     <div className="space-y-2">

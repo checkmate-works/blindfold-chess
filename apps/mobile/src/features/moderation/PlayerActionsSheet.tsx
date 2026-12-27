@@ -10,6 +10,7 @@ import {
   ListSection,
 } from "../../components";
 import { openWebPage } from "../../lib/web-pages";
+import { useSheetTarget } from "../../lib/use-sheet-target";
 import { feedbackColors, fontSize, spacing, useTheme } from "../../theme";
 import { blockWithUndo, type ModeratedPlayer } from "./block-actions";
 import { sendReport, type ReportTarget } from "./moderation-api";
@@ -116,7 +117,9 @@ const INITIAL_STATE: SheetState = {
  * A published game's "⋯" works the same way: the report names the game
  * (its title and description are the evidence), Block its author. So does
  * the "⋯" on the author line of a member's article: the report names the
- * article (its title and text are the evidence), Block its author.
+ * article (its title and text are the evidence), Block its author. So does
+ * the "⋯" beside the sender of an edit request for the player's own chunk:
+ * the report names that request, Block its sender.
  *
  * Nothing in the sheet navigates within the app: the sheet closes itself
  * when its screen loses the focus, and on iOS a root-stack screen pushed
@@ -136,18 +139,9 @@ export function PlayerActionsSheet({
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
 
-  // The member stays on the sheet while it slides away after `player` turns
-  // null; a new opening starts again from the actions.
-  const [openedFor, setOpenedFor] = useState(player);
-  const [shown, setShown] = useState(player);
+  // A new opening starts again from the actions.
   const [state, setState] = useState(INITIAL_STATE);
-  if (player !== openedFor) {
-    setOpenedFor(player);
-    if (player) {
-      setShown(player);
-      setState(INITIAL_STATE);
-    }
-  }
+  const [shown] = useSheetTarget(player, () => setState(INITIAL_STATE));
   const update = (patch: Partial<SheetState>) =>
     setState((s) => ({ ...s, ...patch }));
 
@@ -200,7 +194,9 @@ export function PlayerActionsSheet({
               ? t("chunks.report.title", { name })
               : reportsWhat === "article"
                 ? t("articles.report.title", { name })
-                : t("moderation.report.title", { name })
+                : reportsWhat === "editRequest"
+                  ? t("chunks.editRequests.report.title", { name })
+                  : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -246,7 +242,9 @@ export function PlayerActionsSheet({
                     ? t("chunks.report.description")
                     : reportsWhat === "article"
                       ? t("articles.report.description")
-                      : undefined
+                      : reportsWhat === "editRequest"
+                        ? t("chunks.editRequests.report.description")
+                        : undefined
             }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}
@@ -308,11 +306,12 @@ export function PlayerActionsSheet({
  * thing to the player, so both get the comment's title and line; they are
  * two target types only because the server keeps them in different tables.
  * A chunk's "⋯" names the chunk (its title and description are the
- * evidence), as a published game's names the game.
+ * evidence), as a published game's names the game. An edit request's names
+ * the request.
  */
 function reportedThing(
   target: ModeratedPlayer["reportTarget"],
-): "comment" | "game" | "chunk" | "article" | "user" {
+): "comment" | "game" | "chunk" | "article" | "editRequest" | "user" {
   switch (target?.targetType) {
     case "topic_post":
     case "game_comment":
@@ -323,6 +322,8 @@ function reportedThing(
       return "chunk";
     case "article":
       return "article";
+    case "chunk_edit_request":
+      return "editRequest";
     case undefined:
       return "user";
   }

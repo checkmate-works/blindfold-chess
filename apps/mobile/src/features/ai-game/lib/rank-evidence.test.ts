@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_GAME_PREFERENCES } from "@blindfold-chess/features/game-preferences";
 import {
   gameWinQualification,
   gameWinStepKeys,
@@ -7,11 +6,7 @@ import {
 } from "@blindfold-chess/features/dojo-journey";
 import type { GamePlaySettings } from "@blindfold-chess/features/game-record";
 
-import {
-  buildRankEvidence,
-  playSettingsChanges,
-  playSettingsOf,
-} from "./rank-evidence";
+import { buildRankEvidence, playSettingsChanges } from "./rank-evidence";
 
 const HIDDEN: GamePlaySettings = {
   boardVisibility: "peek",
@@ -31,26 +26,6 @@ const graded = (evidence: ReturnType<typeof buildRankEvidence>) => {
   );
   return parsed ? gameWinStepKeys(parsed) : null;
 };
-
-describe("playSettingsOf", () => {
-  it("keeps only the display settings a game is graded on", () => {
-    const settings = playSettingsOf({
-      ...DEFAULT_GAME_PREFERENCES,
-      boardVisibility: "never",
-    });
-    expect(Object.keys(settings).sort()).toEqual(
-      [
-        "boardVisibility",
-        "pawnHideMode",
-        "pieceColors",
-        "pieceShapeMode",
-        "showOpponentPieces",
-        "showOwnPieces",
-      ].sort(),
-    );
-    expect(settings.boardVisibility).toBe("never");
-  });
-});
 
 describe("playSettingsChanges", () => {
   it("logs one entry per display setting changed, at the moves played", () => {

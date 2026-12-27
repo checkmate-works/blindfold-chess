@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import type { Locale } from '@blindfold-chess/types';
 import { inArray } from 'drizzle-orm';
 import 'server-only';
@@ -51,7 +50,7 @@ export async function sendStreakReminders(): Promise<ReminderReport> {
   // some other way from failing the whole run.
   const devices = rows.map((row) => ({
     token: row.token,
-    locale: isSupportedLocale(row.locale) ? row.locale : DEFAULT_LOCALE,
+    locale: supportedLocaleOrDefault(row.locale),
   }));
 
   const copy = await reminderCopy(new Set(devices.map((device) => device.locale)));

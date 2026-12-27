@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CONSENT_ATTRIBUTE } from '@/lib/consent/consent-cookie';
 import { CONSENT_CHANGED_EVENT } from '@/lib/consent/consent-events';
+import { CONSENT_REGIME_ATTRIBUTE } from '@/lib/consent/consent-regime';
 import { useStorageAvailabilityContext } from '@/lib/storage/StorageAvailabilityProvider';
 import type { StorageAvailability } from '@/lib/storage/storage-availability';
 
@@ -12,14 +13,17 @@ import { GoogleScripts } from './GoogleScripts';
  * Tests for the <GoogleScripts> gating component.
  *
  * The contract, in one sentence: Google Analytics loads when, and only when,
- * the visitor has granted consent AND every storage mechanism is writable.
+ * consent allows it AND every storage mechanism is writable.
  *
  *   - Availability context `null` (probe not finished, or no Provider) ->
  *     nothing. `availability.all === false` -> nothing, which is the reason
  *     this module exists: in a browser where storage is blocked, injecting
  *     Google scripts only floods Sentry with `NS_ERROR_NOT_INITIALIZED`.
- *   - No consent decision, or `denied` -> nothing, no matter what the storage
- *     probe says. Nothing is fetched from Google before the visitor agrees.
+ *   - Where a yes is required first (no regime attribute): no decision, or
+ *     `denied` -> nothing, no matter what the storage probe says. Nothing is
+ *     fetched from Google before the visitor agrees.
+ *   - Where a notice is enough (`data-consent-regime="opt_out"`): GA loads
+ *     without a decision, and `denied` still closes the gate.
  *   - Granting consent mounts GA in place, without a reload: the decision
  *     lands on `<html data-consent>` and is announced on the window.
  *
@@ -68,10 +72,16 @@ function setConsent(value: 'granted' | 'denied' | null) {
   else document.documentElement.setAttribute(CONSENT_ATTRIBUTE, value);
 }
 
+function setNoticeOnlyRegion(on: boolean) {
+  if (on) document.documentElement.setAttribute(CONSENT_REGIME_ATTRIBUTE, 'opt_out');
+  else document.documentElement.removeAttribute(CONSENT_REGIME_ATTRIBUTE);
+}
+
 describe('GoogleScripts', () => {
   beforeEach(() => {
     mockedUseContext.mockReset();
     setConsent(null);
+    setNoticeOnlyRegion(false);
   });
 
   describe('storage gate', () => {
@@ -151,6 +161,35 @@ describe('GoogleScripts', () => {
       });
 
       expect(container.querySelector('[data-testid="google-analytics"]')).not.toBeNull();
+    });
+  });
+
+  describe('consent gate where a notice is enough', () => {
+    beforeEach(() => setNoticeOnlyRegion(true));
+
+    it('renders GoogleAnalytics before the visitor has answered', () => {
+      mockedUseContext.mockReturnValue(allAvailable);
+
+      const { container } = render(<GoogleScripts gaMeasurementId="G-TEST123" />);
+
+      expect(container.querySelector('[data-testid="google-analytics"]')).not.toBeNull();
+    });
+
+    it('renders NOTHING when the visitor turned analytics off', () => {
+      mockedUseContext.mockReturnValue(allAvailable);
+      setConsent('denied');
+
+      const { container } = render(<GoogleScripts gaMeasurementId="G-TEST123" />);
+
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it('still renders NOTHING when storage is blocked', () => {
+      mockedUseContext.mockReturnValue(partiallyBlocked);
+
+      const { container } = render(<GoogleScripts gaMeasurementId="G-TEST123" />);
+
+      expect(container).toBeEmptyDOMElement();
     });
   });
 

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -11,9 +11,10 @@ import {
   ListIcon,
   ListRow,
   ListSection,
+  LoadMoreRow,
 } from "../../components";
 import { formatLocalDate } from "../../lib/format-local-date";
-import { spacing, useTheme } from "../../theme";
+import { spacing } from "../../theme";
 import { AccountOfferCard } from "../account/AccountOfferCard";
 import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "../game-history/game-history";
@@ -134,7 +135,6 @@ export function SharedGamesRows({
   showAuthor?: boolean;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { state } = list;
 
   let rows: ReactNode;
@@ -167,22 +167,9 @@ export function SharedGamesRows({
     }
     if (state.hasMore) {
       items.push(
-        <ListRow
+        <LoadMoreRow
           key="more"
-          title={
-            state.more === "failed"
-              ? t("sharedGames.list.loadMoreFailed")
-              : t("sharedGames.list.loadMore")
-          }
-          accessory="none"
-          // The row keeps its words and size while the next page loads,
-          // with the spinner in its trailing slot: nothing moves.
-          trailing={
-            state.more === "loading" ? (
-              <ActivityIndicator color={colors.mutedForeground} />
-            ) : undefined
-          }
-          disabled={state.more === "loading"}
+          more={state.more}
           onPress={list.loadMore}
           testID="shared-games-load-more"
         />,

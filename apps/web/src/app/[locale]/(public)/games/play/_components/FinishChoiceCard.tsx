@@ -24,6 +24,8 @@ type Props = {
  * A single choice on the game-finished modal, rendered as a card rather than a
  * plain button so each destination (result / game review / kata) reads as its
  * own thing with an icon + explanation. The help tour anchors to `tourId`.
+ * On a phone it lies flat, icon beside the text: the cards stack there, and
+ * upright ones would push the rest of the sheet out of view.
  * A `comingSoon` card is disabled and veiled by a labelled overlay.
  */
 export function FinishChoiceCard({
@@ -45,13 +47,15 @@ export function FinishChoiceCard({
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       aria-disabled={disabled}
-      className="relative flex h-full w-full flex-col items-center gap-2 rounded-xl border border-border bg-card p-4 text-center transition-colors hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
+      className="relative flex h-full w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-left transition-colors sm:flex-col sm:gap-2 sm:p-4 sm:text-center hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
     >
       {badge && <span className="absolute right-2 top-2">{badge}</span>}
 
-      <span className="text-2xl text-primary">{icon}</span>
-      <span className="text-base font-semibold text-foreground">{title}</span>
-      <span className="text-sm text-muted-foreground">{description}</span>
+      <span className="shrink-0 text-2xl text-primary">{icon}</span>
+      <span className="flex min-w-0 flex-col sm:items-center sm:gap-2">
+        <span className="text-base font-semibold text-foreground">{title}</span>
+        <span className="text-sm text-muted-foreground">{description}</span>
+      </span>
 
       {comingSoon && (
         <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-background/70">

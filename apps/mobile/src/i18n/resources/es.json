@@ -25,7 +25,9 @@
     "previous": "Atrás",
     "sessionQuitNotice": "Sesión abandonada. Esta partida no se registró.",
     "sessionQuitNoticeUnrecorded": "Sesión abandonada.",
-    "trainingEndedNotice": "Entrenamiento finalizado"
+    "trainingEndedNotice": "Entrenamiento finalizado",
+    "loadMore": "Cargar más",
+    "loadMoreFailed": "No se pudo cargar más. Toca para reintentar."
   },
   "tabs": {
     "home": "Inicio",
@@ -38,13 +40,14 @@
   "home": {
     "title": "Ajedrez a Ciegas",
     "welcome": "¡Bienvenido de nuevo!",
-    "nextRankTitle": "Próximo objetivo",
-    "allAchievedBody": "Tienes el 1.er Dan. Sigue puliéndolo contra el motor.",
-    "nextStep": {
-      "guideStart": "Leer la guía",
-      "guideContinue": "Seguir con la guía",
-      "challenge": "Prueba {{challengeName}}",
-      "choosePractice": "Elegir una práctica por tu cuenta"
+    "vsAi": {
+      "title": "VS IA",
+      "startGame": "Iniciar VS IA",
+      "resume": "Reanudar",
+      "newGame": "Nueva partida",
+      "allGames": "Todas las partidas",
+      "recent": "Reciente",
+      "detail": "Nivel {{level}} · {{moves}} jugadas"
     }
   },
   "feed": {
@@ -54,7 +57,7 @@
       "topicPost": "Publicó",
       "sharedGame": "Compartió una partida",
       "problem": "Publicó un nuevo problema",
-      "chunkCreated": "Compartió un chunk",
+      "chunkCreated": "Publicó un borrador de chunk",
       "chunkPublished": "Publicó un chunk",
       "article": "Publicó un artículo",
       "rankEntered": "Entró en la clasificación",
@@ -64,18 +67,25 @@
     "rank": "#{{rank}}",
     "rankChange": "#{{previous}} → #{{rank}}",
     "age": {
-      "now": "ahora",
-      "minutes": "{{n}} min",
-      "hours": "{{n}} h",
-      "days": "{{n}} d"
-    }
+      "now": "ahora mismo",
+      "minutes_one": "hace {{count}} minuto",
+      "minutes_other": "hace {{count}} minutos",
+      "hours_one": "hace {{count}} hora",
+      "hours_other": "hace {{count}} horas",
+      "days_one": "hace {{count}} día",
+      "days_other": "hace {{count}} días",
+      "months_one": "hace {{count}} mes",
+      "months_other": "hace {{count}} meses",
+      "years_one": "hace {{count}} año",
+      "years_other": "hace {{count}} años"
+    },
+    "showMore": "Mostrar más"
   },
   "announcements": {
     "title": "Anuncios",
     "viewAll": "Ver todos los anuncios",
     "pinned": "Fijado",
     "empty": "Aún no hay anuncios.",
-    "loadMore": "Mostrar más",
     "loadFailed": "No se pudieron cargar los anuncios. Desliza hacia abajo para reintentar.",
     "notFound": "Este anuncio ya no está disponible."
   },
@@ -303,7 +313,8 @@
     "details": "Ver detalles",
     "rankSheet": {
       "openRank": "Ver detalles del rango",
-      "pillLabel": "Sobre {{rank}}"
+      "pillLabel": "Sobre {{rank}}",
+      "showPractices": "Filtrar prácticas: {{rank}}"
     },
     "coordinateQuiz": {
       "title": "Quiz de coordenadas",
@@ -1345,6 +1356,8 @@
       "showPgn": "Mostrar PGN",
       "hidePgn": "Ocultar PGN",
       "flipBoard": "Girar el tablero",
+      "revealPieces": "Mostrar toda la posición",
+      "showAsPlayed": "Ver como se jugó",
       "startPosition": "Posición inicial",
       "statsTitle": "Cómo jugaste",
       "notRecorded": "No se registró en esta partida",
@@ -1571,7 +1584,6 @@
     "noData": "Aún no hay registros.",
     "goToPractice": "Practicar",
     "takeChallenge": "Hacer el desafío",
-    "loading": "Cargando…",
     "loadFailed": "No se pudieron cargar tus récords. Desliza para reintentar.",
     "results": {
       "title": "Resultados",
@@ -1618,7 +1630,8 @@
     "contact": "Contacto",
     "listNote": "Toca una clasificación para ver la posición de cada jugador.",
     "filterLabel": "Filtrar por práctica",
-    "tryChallenge": "Probar Este Desafío"
+    "tryChallenge": "Probar Este Desafío",
+    "viewAll": "Ver clasificación completa"
   },
   "expLeaderboard": {
     "title": "Clasificación de Exp",
@@ -1695,7 +1708,6 @@
     "willRecord": "Tu puntuación se registrará en la clasificación.",
     "willRecordHidden": "Tu puntuación se registrará, pero no aparecerás en la clasificación.",
     "leaderboardVisibility": {
-      "title": "Visibilidad en la clasificación",
       "show": "Mostrarme en las clasificaciones",
       "help": "Si lo desactivas, tu nombre y tu posición dejarán de aparecer en todas las clasificaciones (desafíos y Exp). Tus puntuaciones se seguirán registrando y podrás verlas en Mis récords. Es el mismo ajuste que Privacidad en el sitio web.",
       "failed": "No se pudo cambiar el ajuste. Revisa tu conexión e inténtalo de nuevo."
@@ -1825,6 +1837,15 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} de {{total}}",
     "nextRank": "Próximo objetivo",
+    "entry": {
+      "goal": "Próximo objetivo: {{rank}}",
+      "allAchieved": "{{rank}} · Todos los rangos conseguidos"
+    },
+    "nextStep": {
+      "guideStart": "Leer la guía",
+      "guideContinue": "Seguir con la guía",
+      "challenge": "Prueba {{challengeName}}"
+    },
     "rankUp": {
       "openNext": "Ver el próximo objetivo"
     },
@@ -2188,7 +2209,7 @@
       },
       "goal": {
         "title": "Próximo objetivo",
-        "body": "El rango al que aspirar y tu progreso. Se avanza por Aprender, Practicar y Examen, en ese orden. Toca una etapa para abrir su lista."
+        "body": "El rango al que aspirar y tu progreso. Se avanza por Aprender, Practicar y Examen, en ese orden. Toca una etapa para abrir su lista. El botón de debajo te lleva directo al siguiente paso."
       },
       "requirements": {
         "title": "Requisitos",
@@ -2335,8 +2356,6 @@
       "loadFailed": "No se pudieron cargar las partidas.",
       "tapToRetry": "Toca para reintentar",
       "retry": "Reintentar",
-      "loadMore": "Cargar más",
-      "loadMoreFailed": "No se pudo cargar más. Toca para reintentar.",
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} jugadas",
       "likes": "{{count}} me gusta",
@@ -2442,9 +2461,7 @@
   },
   "problemList": {
     "loadFailed": "No se pudo cargar la lista.",
-    "tapToRetry": "Toca para reintentar",
-    "loadMore": "Cargar más",
-    "loadMoreFailed": "No se pudo cargar más. Toca para reintentar."
+    "tapToRetry": "Toca para reintentar"
   },
   "liked": {
     "title": "Me gusta",
@@ -2467,8 +2484,6 @@
     "title": "Artículos",
     "pinned": "Fijado",
     "empty": "Todavía no hay artículos.",
-    "loadMore": "Mostrar más",
-    "loading": "Cargando…",
     "loadFailed": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
     "notFound": "Este artículo ya no está publicado.",
     "notTranslated": "Este artículo aún no está disponible en tu idioma, así que se muestra en otro.",
@@ -2739,8 +2754,26 @@
       "descriptionDescription": "Necesaria para publicar. Opcional mientras pides sugerencias.",
       "descriptionPlaceholder": "Cuándo aparece el patrón y por qué funciona",
       "boardLabel": "Posición representativa",
-      "boardDescription": "Coloca las piezas que muestran el patrón. No hacen falta reyes. Las flechas y los círculos se pueden añadir en la web.",
-      "boardMarksKept": "Las flechas y los círculos dibujados en la web se conservan; se pueden cambiar allí.",
+      "boardDescription": "Coloca las piezas que muestran el patrón. No hacen falta reyes. Las flechas y los círculos pueden señalar lo importante.",
+      "marks": {
+        "tools": {
+          "pieces": "Piezas",
+          "arrow": "Flecha",
+          "circle": "Círculo"
+        },
+        "color": "Color",
+        "colors": {
+          "green": "Verde",
+          "red": "Rojo",
+          "yellow": "Amarillo",
+          "blue": "Azul"
+        },
+        "circleHint": "Toca una casilla para rodearla con un círculo. Tócala de nuevo con el mismo color para quitarlo.",
+        "arrowStartHint": "Toca la casilla donde empieza la flecha. Si dibujas la misma flecha otra vez, se quita.",
+        "arrowEndHint": "Desde {{square}}: toca la casilla a la que apunta la flecha.",
+        "removeAll": "Quitar todas las flechas y círculos",
+        "restore": "Deshacer"
+      },
       "feedbackTitle": "¿Sobre qué quieres sugerencias?",
       "feedbackFooter": "La página del chunk indica a los demás miembros sobre cuáles quieres sugerencias.",
       "feedbackTopics": {
@@ -2791,6 +2824,10 @@
           "message": "No se puede deshacer. Después puedes enviar otra.",
           "confirm": "Retirar"
         }
+      },
+      "report": {
+        "title": "Denunciar la sugerencia de {{name}}",
+        "description": "El texto de la sugerencia llega a los moderadores con tu denuncia."
       }
     },
     "report": {

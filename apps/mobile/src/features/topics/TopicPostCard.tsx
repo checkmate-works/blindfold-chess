@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -18,8 +17,6 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { TimelineActions } from "../feed/TimelineActions";
-import { TIMELINE_INDENT, TimelineHead } from "../feed/TimelineHead";
 import { LikePill } from "../likes/LikePill";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
@@ -46,31 +43,6 @@ type Props = {
   showTopic?: boolean;
   /** Off on a member's own list, where every row has the same author. */
   showAuthor?: boolean;
-} & (InTimeline | InList);
-
-/**
- * In the home timeline's shape: the head every item there has, and the rest
- * beside the avatar's column. It has no "⋯", as no item there has one: the
- * post's own page does, one press away, and the head opens the author's
- * profile. A list or a page of posts must pass the two instead, so that none
- * can be drawn without a way to report by leaving a prop out.
- */
-type InTimeline = {
-  readonly timeline: {
-    /**
-     * The author's name as the timeline's other items give it, the viewer's
-     * own included, where a list of posts says "You".
-     */
-    readonly name: string;
-    /** Draws the square or the opening under the text, given its name. */
-    readonly topic: (label: string) => ReactNode;
-  };
-  onActions?: undefined;
-  onOwn?: undefined;
-};
-
-type InList = {
-  readonly timeline?: undefined;
   /** Another member's "⋯": Report (naming the post) and Block. */
   onActions: (player: ModeratedPlayer) => void;
   /** The viewer's own "⋯": Edit and Delete. */
@@ -92,10 +64,10 @@ type InList = {
  *
  * Every other member's post has its own "⋯" here, in a list of posts too: the
  * row shows what the member wrote, so the report can name the post and take
- * it off the screen at once, and Block is on its author. Only the home
- * timeline draws it without one ({@link InTimeline}). The viewer's own post
+ * it off the screen at once, and Block is on its author. The viewer's own post
  * says "You", shows "In review" until the text check has passed it, and its
- * "⋯" leads to Edit and Delete.
+ * "⋯" leads to Edit and Delete. The home timeline draws a post in its own
+ * shape and without a "⋯" (`FeedRow`).
  *
  * The heart likes at once (`useTopicPostsController`); the reply count is
  * the server's for everyone, so it can differ by a few from the replies the
@@ -109,7 +81,6 @@ export function TopicPostCard({
   onLike,
   showTopic = false,
   showAuthor = true,
-  timeline,
 }: Props) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -130,7 +101,7 @@ export function TopicPostCard({
       ? t("topics.squareTopic", { square: post.topicKey })
       : (post.topicName ?? post.topicKey);
   const testID = `topic-post-${post.id}`;
-  const more = timeline ? null : (
+  const more = (
     <MoreButton
       onPress={() =>
         author
@@ -198,49 +169,6 @@ export function TopicPostCard({
       testID={`${testID}-attachment`}
     />
   ) : null;
-
-  if (timeline) {
-    return (
-      <View testID={testID}>
-        <View style={styles.header}>
-          <TimelineHead
-            username={author ? author.username : null}
-            name={timeline.name}
-            avatarUrl={avatarUrl}
-            createdAt={post.createdAt}
-            detail={[t("feed.actions.topicPost"), ...marks].join(" · ")}
-            testID={`${testID}-author`}
-            detailTestID={inReview ? `${testID}-in-review` : undefined}
-          />
-        </View>
-        <View style={styles.beside}>
-          {body}
-          <View style={styles.underText}>
-            {timeline.topic(topicLabel)}
-            {attachments}
-          </View>
-          <TimelineActions
-            heart={{
-              liked: post.liked,
-              likeCount: post.likeCount,
-              onPress: () => onLike(post),
-              testID: `${testID}-like`,
-            }}
-            comments={
-              onOpen && {
-                count: post.replyCount,
-                accessibilityLabel: t("topics.post.replies", {
-                  count: post.replyCount,
-                }),
-                onPress: onOpen,
-                testID: `${testID}-replies`,
-              }
-            }
-          />
-        </View>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.card} testID={testID}>
@@ -356,13 +284,6 @@ const styles = StyleSheet.create({
   date: {
     fontSize: fontSize.sm,
     lineHeight: COMMENT_SIZES.dateLine,
-  },
-  beside: {
-    paddingLeft: TIMELINE_INDENT,
-  },
-  underText: {
-    paddingTop: spacing.sm,
-    gap: spacing.sm,
   },
   open: {
     borderRadius: borderRadius.md,

@@ -1,18 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import {
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
+import { useMemo, useRef, useState } from "react";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
@@ -27,6 +15,7 @@ import {
 } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { MoreButton } from "../../../components/MoreButton";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { ChunkBoard } from "../../../features/chunks/ChunkBoard";
 import {
   chunkAuthorName,
@@ -54,6 +43,8 @@ import { TopicComments } from "../../../features/topic-comments/TopicComments";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { formatLocalDate } from "../../../lib/format-local-date";
+import { useFocusedRead } from "../../../lib/use-focused-read";
+import { useScrollIntoView } from "../../../lib/use-scroll-into-view";
 import {
   borderRadius,
   fontSize,
@@ -96,11 +87,17 @@ import {
  * or looks at the one they sent. Settling locks the chunk for good and
  * deleting cannot be undone, so each asks first; an edit request is closed
  * by either.
+ *
+ * A notification about a comment opens the page as `?comment=<id>`, with the
+ * comment scrolled into sight and highlighted for a moment.
  */
 export default function ChunkScreen() {
-  const params = useLocalSearchParams<{ slug: string; title?: string }>();
+  const params = useLocalSearchParams<{
+    slug: string;
+    title?: string;
+    comment?: string;
+  }>();
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
@@ -110,42 +107,18 @@ export default function ChunkScreen() {
   const [slug, setSlug] = useState(params.slug ?? "");
   const request = isMember && slug ? `${slug}|${locale}` : null;
 
-  const [answer, setAnswer] = useState<{
-    request: string;
-    result: ChunkDetail | "notFound" | "failed";
-  } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  // Read on every focus, not once: coming back from the form shows the
-  // edited text, and from the edit requests an accepted one. A failed read
-  // keeps the chunk already shown.
-  useFocusEffect(
-    useCallback(() => {
-      if (request === null) return;
-      // The form renamed the chunk: the page goes on under its new slug.
-      const current = currentChunkSlug(slug);
-      if (current !== slug) {
-        setSlug(current);
-        router.setParams({ slug: current });
-        return;
-      }
-      let active = true;
-      void fetchChunk(slug, locale).then((result) => {
-        if (!active) return;
-        setAnswer((prev) =>
-          result === "failed" &&
-          prev?.request === request &&
-          typeof prev.result === "object"
-            ? prev
-            : { request, result },
-        );
-      });
-      return () => {
-        active = false;
-      };
-      // `attempt` reads it again after a failure's retry or a change made here.
-    }, [request, slug, locale, router, attempt]), // oxlint-disable-line react/exhaustive-deps
-  );
+  // Read on every focus: coming back from the form shows the edited text,
+  // and from the edit requests an accepted one.
+  const { result, reload } = useFocusedRead<ChunkDetail>(request, () => {
+    // The form renamed the chunk: the page goes on under its new slug.
+    const current = currentChunkSlug(slug);
+    if (current !== slug) {
+      setSlug(current);
+      router.setParams({ slug: current });
+      return null;
+    }
+    return fetchChunk(slug, locale);
+  });
 
   const header = (title: string) => <Stack.Screen options={{ title }} />;
   const fallbackTitle = params.title ?? t("chunks.title");
@@ -162,36 +135,35 @@ export default function ChunkScreen() {
     );
   }
 
-  const result = answer?.request === request ? answer.result : null;
   if (result === null || typeof result === "string") {
     return (
-      <Screen edges={["bottom"]} style={styles.center}>
+      <Screen edges={["bottom"]}>
         {header(result === null ? fallbackTitle : t("chunks.title"))}
-        {result === null ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : (
-          <View style={styles.messageBody}>
-            <Text
-              style={[styles.messageText, { color: colors.foreground }]}
-              testID={`chunk-${result}`}
-            >
-              {result === "notFound"
+        <ScreenMessage
+          message={
+            result === null
+              ? null
+              : result === "notFound"
                 ? t("chunks.detail.notFound")
-                : t("chunks.detail.loadFailed")}
-            </Text>
-            {result === "failed" ? (
+                : t("chunks.detail.loadFailed")
+          }
+          testID={`chunk-${result}`}
+          action={
+            result === "failed" ? (
               <Button
                 title={t("chunks.retry")}
                 variant="outline"
-                onPress={() => setAttempt((n) => n + 1)}
+                onPress={reload}
               />
-            ) : null}
-          </View>
-        )}
+            ) : null
+          }
+        />
       </Screen>
     );
   }
-  return <ChunkPage chunk={result} reload={() => setAttempt((n) => n + 1)} />;
+  return (
+    <ChunkPage chunk={result} reload={reload} focusCommentId={params.comment} />
+  );
 }
 
 /** The screen's side padding, which the board's width is taken from. */
@@ -200,16 +172,20 @@ const SIDE_PADDING = spacing.md;
 function ChunkPage({
   chunk,
   reload,
+  focusCommentId,
 }: {
   chunk: ChunkDetail;
   /** Reads the chunk again, after a change made on the page itself. */
   reload: () => void;
+  /** The comment a notification opened the page on. */
+  focusCommentId: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const auth = useAuth();
   const comments = useTopicCommentsController();
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const commentTopic = useMemo(
     () => chunkCommentTopic(chunk.slug, i18n.language),
     [chunk.slug, i18n.language],
@@ -329,7 +305,11 @@ function ChunkPage({
   return (
     <Screen edges={["bottom"]}>
       <Stack.Screen options={{ title: chunk.title }} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        onLayout={onScrollViewLayout}
+      >
         <View style={styles.board}>
           <ChunkBoard
             fen={chunk.representativeFen}
@@ -557,7 +537,12 @@ function ChunkPage({
           </ListSection>
         ) : null}
 
-        <TopicComments topic={commentTopic} {...comments.list} />
+        <TopicComments
+          topic={commentTopic}
+          {...comments.list}
+          focusCommentId={focusCommentId}
+          scrollIntoView={scrollIntoView}
+        />
       </ScrollView>
       <TopicCommentOverlays
         topic={commentTopic}
@@ -572,23 +557,8 @@ function ChunkPage({
 const AVATAR_SIZE = 32;
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
   message: {
     padding: spacing.md,
-  },
-  messageBody: {
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  messageText: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    textAlign: "center",
   },
   content: {
     padding: SIDE_PADDING,

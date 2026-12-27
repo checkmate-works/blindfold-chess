@@ -1,7 +1,12 @@
 import type { GamePlaySettings } from "@blindfold-chess/features/game-record";
 import { describe, expect, it } from "vitest";
 
-import { settingChangePoints, settingLines } from "./review-settings";
+import {
+  hidPiecesAtAnyPoint,
+  playedSettingsAt,
+  settingChangePoints,
+  settingLines,
+} from "./review-settings";
 
 const BLIND: GamePlaySettings = {
   boardVisibility: "never",
@@ -135,5 +140,48 @@ describe("settingChangePoints", () => {
       "4k3/8/8/8/8/8/4P3/4K3 b - - 0 30",
     );
     expect(point.moveLabel).toBe("30...");
+  });
+});
+
+describe("the settings a reviewed game was played under", () => {
+  const SIGHTED: GamePlaySettings = { ...BLIND, boardVisibility: "always" };
+  const moves = ["e4", "e5"];
+
+  it("follow a mid-game change from the ply it was made at", () => {
+    const game = {
+      playSettings: BLIND,
+      playSettingsLog: [
+        { atMoveIndex: 4, key: "boardVisibility", to: "always" } as const,
+      ],
+    };
+    expect(playedSettingsAt(game, 3)).toEqual(BLIND);
+    expect(playedSettingsAt(game, 4)).toEqual(SIGHTED);
+  });
+
+  it("hid pieces when they did so at the start or only from a later move", () => {
+    expect(hidPiecesAtAnyPoint({ moves, playSettings: BLIND })).toBe(true);
+    expect(
+      hidPiecesAtAnyPoint({
+        moves,
+        playSettings: SIGHTED,
+        playSettingsLog: [{ atMoveIndex: 2, key: "pawnHideMode", to: "all" }],
+      }),
+    ).toBe(true);
+  });
+
+  it("hid nothing when they did so only at a move taken back since", () => {
+    expect(
+      hidPiecesAtAnyPoint({
+        moves,
+        playSettings: SIGHTED,
+        playSettingsLog: [{ atMoveIndex: 3, key: "pawnHideMode", to: "all" }],
+      }),
+    ).toBe(false);
+  });
+
+  it("hid nothing on a sighted game or one without a record", () => {
+    expect(hidPiecesAtAnyPoint({ moves, playSettings: SIGHTED })).toBe(false);
+    expect(hidPiecesAtAnyPoint({ moves })).toBe(false);
+    expect(playedSettingsAt({}, 0)).toBeUndefined();
   });
 });

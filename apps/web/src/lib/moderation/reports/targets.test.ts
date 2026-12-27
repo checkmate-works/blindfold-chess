@@ -57,6 +57,7 @@ const TARGET_ID = '00000000-0000-4000-8000-000000000001';
 const AUTHOR_ID = '00000000-0000-4000-8000-0000000000aa';
 const VIEWER_ID = '00000000-0000-4000-8000-0000000000bb';
 const REPERTOIRE_ID = '00000000-0000-4000-8000-0000000000cc';
+const CHUNK_ID = '00000000-0000-4000-8000-0000000000ee';
 const GAME_ID = '00000000-0000-4000-8000-0000000000dd';
 
 function seedAuthor(username = 'author') {
@@ -498,6 +499,58 @@ describe('loadReportTarget — article', () => {
   it('is null for a missing, editorial or removed article, for the admin reader too', async () => {
     await expect(loadReportTarget('article', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
     await expect(loadReportTargetForAdmin('article', TARGET_ID)).resolves.toBeNull();
+  });
+});
+
+describe('loadReportTarget — chunk_edit_request', () => {
+  function seedRequest() {
+    rowsByTable.set(schema.chunkEditRequests, [
+      {
+        chunkId: CHUNK_ID,
+        proposerId: AUTHOR_ID,
+        proposedTitle: 'A rude title',
+        proposedDescription: 'A rude description',
+        comment: 'A rude reason',
+      },
+    ]);
+    rowsByTable.set(schema.chunks, [{ id: CHUNK_ID }]);
+    seedAuthor();
+  }
+
+  it('returns the request with everything its proposer wrote, and the proposer as its author', async () => {
+    seedRequest();
+
+    expect(await loadReportTarget('chunk_edit_request', TARGET_ID, VIEWER_ID)).toMatchObject({
+      authorId: AUTHOR_ID,
+      authorUsername: 'author',
+      snapshot: {
+        title: 'A rude title',
+        body: 'A rude description',
+        context: { comment: 'A rude reason', chunkId: CHUNK_ID },
+        attachments: [],
+      },
+    });
+  });
+
+  it('is visible only while its chunk is a live draft, except to the admin reader', async () => {
+    seedRequest();
+    await loadReportTarget('chunk_edit_request', TARGET_ID, VIEWER_ID);
+    const { sql, params } = new PgDialect().sqlToQuery(whereByTable.get(schema.chunks)!);
+    expect(sql).toContain('"deleted_at" is null');
+    expect(params).toEqual([CHUNK_ID, 'draft']);
+
+    rowsByTable.delete(schema.chunks);
+    await expect(loadReportTarget('chunk_edit_request', TARGET_ID, VIEWER_ID)).resolves.toBeNull();
+    await expect(loadReportTargetForAdmin('chunk_edit_request', TARGET_ID)).resolves.not.toBeNull();
+  });
+
+  it('treats one a moderator removed as gone', async () => {
+    seedRequest();
+    await loadReportTargetForAdmin('chunk_edit_request', TARGET_ID);
+
+    const { sql, params } = new PgDialect().sqlToQuery(whereByTable.get(schema.chunkEditRequests)!);
+    expect(sql).toContain('"status" <> $2');
+    expect(params).toEqual([TARGET_ID, 'removed']);
   });
 });
 

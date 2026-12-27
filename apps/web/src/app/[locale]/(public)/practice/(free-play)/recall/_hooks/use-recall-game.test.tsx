@@ -104,3 +104,51 @@ describe('useRecallGame full-session flows', () => {
     });
   });
 });
+
+describe('useRecallGame navigation', () => {
+  const LONG_PGN = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6';
+
+  it('never reaches a move that has not been recalled yet', () => {
+    const { result } = renderHook(() =>
+      useRecallGame({ pgn: LONG_PGN, playerColor: 'white', autoOpponent: false })
+    );
+    act(() => result.current.actions.handleSubmitMove('e4' as AlgebraicNotation));
+    const afterE4 = result.current.boardState.currentFen;
+
+    // One move is recalled, so the step before it is the starting position.
+    act(() => result.current.navigation.navigatePrevious());
+    expect(result.current.navigation.currentPosition).toBe(-2);
+
+    act(() => result.current.navigation.navigateNext());
+    expect(result.current.navigation.currentPosition).toBe(-1);
+    act(() => result.current.navigation.navigateNext());
+    expect(result.current.boardState.displayFen).toBeNull();
+    expect(result.current.boardState.currentFen).toBe(afterE4);
+  });
+
+  it('stays on the starting position while nothing is recalled', () => {
+    const { result } = renderHook(() =>
+      useRecallGame({ pgn: LONG_PGN, playerColor: 'white', autoOpponent: false })
+    );
+    const start = result.current.boardState.currentFen;
+
+    act(() => result.current.navigation.navigateToStart());
+    act(() => result.current.navigation.navigateNext());
+
+    expect(result.current.boardState.displayFen ?? result.current.boardState.currentFen).toBe(
+      start
+    );
+  });
+
+  it('returns to the latest position after stepping back and forward in a finished review', () => {
+    const { result } = renderHook(() =>
+      useRecallGame({ pgn: LONG_PGN, playerColor: 'white', autoOpponent: false })
+    );
+    act(() => result.current.actions.handleAnalyzeAll());
+
+    act(() => result.current.navigation.navigatePrevious());
+    expect(result.current.navigation.currentPosition).toBe(6);
+    act(() => result.current.navigation.navigateNext());
+    expect(result.current.navigation.currentPosition).toBe(-1);
+  });
+});

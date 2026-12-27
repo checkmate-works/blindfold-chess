@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   authenticateAndGuard as mockAuthenticateAndGuard,
@@ -57,6 +57,9 @@ const POSITIONS_TABLE = { __table: 'positions' };
 const POSITION_CHUNKS_TABLE = { positionId: 'pc.position_id', chunkId: 'pc.chunk_id' };
 const POSITION_THEMES_TABLE = { positionId: 'pt.position_id', termId: 'pt.term_id' };
 
+/** The rows the resolving UPDATE matches: none once the request stopped being pending. */
+let claimedRows: { id: string }[] = [{ id: 'claimed' }];
+
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
   db: {
@@ -83,6 +86,7 @@ vi.mock('@/lib/db', async () => ({
             where: (...args: unknown[]) => {
               if (table === POSITION_EDIT_REQUESTS_TABLE) {
                 mockTxUpdate({ values, where: args });
+                return { returning: async () => claimedRows };
               }
             },
           }),
@@ -479,4 +483,39 @@ describe('withdrawPositionEditRequestEntry', () => {
     expect(mockApplyAcceptedProposal).not.toHaveBeenCalled();
     expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
   });
+});
+
+describe('a request that stopped being pending after it was read', () => {
+  beforeEach(() => {
+    claimedRows = [];
+    mockGetRequestById.mockResolvedValue({
+      id: REQUEST_ID,
+      positionId: POSITION_ID,
+      proposerId: PROPOSER_ID,
+      proposedThemeIds: [THEME_A],
+      proposedChunkIds: [CHUNK_A],
+      status: 'pending',
+    });
+    mockPosition();
+  });
+
+  afterEach(() => {
+    claimedRows = [{ id: 'claimed' }];
+  });
+
+  it.each([
+    { action: 'accept', resolve: acceptPositionEditRequestEntry, userId: OWNER_ID },
+    { action: 'reject', resolve: rejectPositionEditRequestEntry, userId: OWNER_ID },
+    { action: 'withdraw', resolve: withdrawPositionEditRequestEntry, userId: PROPOSER_ID },
+  ])(
+    'answers alreadyResolved to $action, applying and notifying nothing',
+    async ({ resolve, userId }) => {
+      mockAuthenticateAndGuard.mockResolvedValue({ user: { id: userId } });
+
+      expect(await resolve(REQUEST_ID)).toEqual({ error: 'alreadyResolved' });
+      expect(mockTxUpdate).toHaveBeenCalledTimes(1);
+      expect(mockApplyAcceptedProposal).not.toHaveBeenCalled();
+      expect(vi.mocked(createNotification)).not.toHaveBeenCalled();
+    }
+  );
 });

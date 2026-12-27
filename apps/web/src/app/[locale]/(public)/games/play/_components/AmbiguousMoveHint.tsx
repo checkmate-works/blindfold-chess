@@ -46,7 +46,7 @@ export function AmbiguousMoveHint({ move, candidates, onRead }: Props) {
         <FaRegLightbulb className="h-4 w-4 shrink-0" aria-hidden />
         <span>{t('prompt')}</span>
       </button>
-      <Modal isOpen={open} onClose={close} title={t('title')} maxWidth="max-w-md">
+      <Modal isOpen={open} onClose={close} title={t('title')} maxWidth="max-w-md" sheetOnMobile>
         <div className="space-y-3 text-sm text-foreground">
           <p>{t('body')}</p>
           <p>{t('candidates', { move, candidates: candidates.join(' / ') })}</p>

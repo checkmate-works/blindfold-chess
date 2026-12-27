@@ -11,19 +11,17 @@ import { buildProfileHref } from '@/lib/users/author-profile';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { LikeButton } from '@/app/[locale]/(public)/topics/_components/LikeButton';
-import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { ActionsMenu, ActionsMenuButton } from '@/app/[locale]/_components/ActionsMenu';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { CardTimePermalink } from '@/app/[locale]/_components/CardTimePermalink';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import {
   EngagementCounter,
   engagementIconClass,
 } from '@/app/[locale]/_components/EngagementCounter';
 import type { EngagementCounterSize } from '@/app/[locale]/_components/EngagementCounter';
-import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
-import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import {
   deleteJoinAnnouncementAction,
@@ -79,11 +77,12 @@ export const MemberJoinedCard = memo(function MemberJoinedCard({
         author={<CardAuthorAvatar author={data.member} displayName={displayName} locale={locale} />}
         permalink={
           href ? (
-            <HoverPrefetchIntlLink href={href} locale={locale} className={CARD_PERMALINK_CLASSES}>
-              <time dateTime={createdAt}>
-                {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
-              </time>
-            </HoverPrefetchIntlLink>
+            <CardTimePermalink
+              href={href}
+              locale={locale}
+              createdAt={createdAt}
+              justNowLabel={justNowLabel}
+            />
           ) : null
         }
         footer={

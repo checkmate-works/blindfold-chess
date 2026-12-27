@@ -1,6 +1,7 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { NEUTRAL_PIECES } from '@blindfold-chess/features/game-preferences';
 
 import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 
@@ -30,16 +31,7 @@ export function AppearanceSettings() {
       <div className="border-t border-border"></div>
 
       {/* Preview */}
-      <BoardPreview
-        settings={{
-          ...preferences,
-          showOwnPieces: true,
-          showOpponentPieces: true,
-          pieceShapeMode: 'normal',
-          pieceColors: 'normal',
-          pawnHideMode: 'none',
-        }}
-      />
+      <BoardPreview settings={{ ...preferences, ...NEUTRAL_PIECES }} />
     </div>
   );
 }

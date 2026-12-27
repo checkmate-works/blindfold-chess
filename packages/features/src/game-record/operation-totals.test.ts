@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_OPERATION_TOTALS,
   isOperationTotals,
+  readOperationTotals,
   sumOperationLogs,
 } from "./operation-totals";
 import type { MoveOperationLog } from "./types";
@@ -101,5 +102,17 @@ describe("sumOperationLogs", () => {
       undos: 0,
       invalidMoves: 0,
     });
+  });
+});
+
+describe("readOperationTotals", () => {
+  it("keeps the four counters and drops anything else", () => {
+    const totals = { peeks: 1, movePeeks: 2, undos: 3, invalidMoves: 4 };
+    expect(readOperationTotals({ ...totals, extra: "x" })).toEqual(totals);
+  });
+
+  it("reads malformed totals as null", () => {
+    expect(readOperationTotals({ peeks: 1 })).toBeNull();
+    expect(readOperationTotals(null)).toBeNull();
   });
 });

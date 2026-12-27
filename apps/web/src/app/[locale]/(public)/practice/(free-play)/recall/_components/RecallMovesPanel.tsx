@@ -27,7 +27,6 @@ type Props = {
    */
   moves: readonly string[];
   currentPosition: number;
-  originalMovesLength: number;
   currentFen: string;
   displayFen: string | null;
   startingFen?: string;
@@ -42,7 +41,6 @@ export function RecallMovesPanel({
   formattedPgn,
   moves,
   currentPosition,
-  originalMovesLength,
   currentFen,
   displayFen,
   startingFen,
@@ -95,7 +93,7 @@ export function RecallMovesPanel({
                   onNavigatePrevious={onNavigatePrevious}
                   onNavigateNext={onNavigateNext}
                   onNavigateToEnd={onNavigateToEnd}
-                  {...moveNavDisabledState(currentPosition, originalMovesLength)}
+                  {...moveNavDisabledState(currentPosition, moves.length)}
                 />
               </div>
 
@@ -115,7 +113,11 @@ export function RecallMovesPanel({
                   }
                   onClick={() => pgnCopy.copy(getPgnText())}
                 >
-                  {pgnCopy.copied ? t('copied') || 'Copied!' : t('copyPgn')}
+                  {pgnCopy.copied
+                    ? t('copied') || 'Copied!'
+                    : pgnCopy.failed
+                      ? t('copyFailed')
+                      : t('copyPgn')}
                 </Button>
 
                 {/* Copy FEN Button */}
@@ -130,7 +132,11 @@ export function RecallMovesPanel({
                   }
                   onClick={() => fenCopy.copy(displayFen || currentFen)}
                 >
-                  {fenCopy.copied ? t('copied') || 'Copied!' : t('copyFen')}
+                  {fenCopy.copied
+                    ? t('copied') || 'Copied!'
+                    : fenCopy.failed
+                      ? t('copyFailed')
+                      : t('copyFen')}
                 </Button>
               </div>
             </>

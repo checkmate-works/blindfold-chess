@@ -10,6 +10,8 @@ import { Button } from '@/app/_components';
 import { encodeFenToBase64Url } from '@blindfold-chess/features/chess-core/fen';
 import { FaBrain, FaPlay, FaPlusCircle } from 'react-icons/fa';
 
+import { positionGameHref } from '@/lib/games/position-game-href';
+
 import { createPositionDetailPage } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-detail-page';
 import { PUZZLE_ROUTE } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-route-pages';
 import { Divider } from '@/app/[locale]/_components';
@@ -74,7 +76,7 @@ async function PuzzlePlaySection({
             {t('detail.memorizeOnly')}
           </Button>
         </HoverPrefetchIntlLink>
-        <HoverPrefetchIntlLink href={`/games/new/position?fen=${encodeURIComponent(fen)}`}>
+        <HoverPrefetchIntlLink href={positionGameHref(fen)}>
           <Button
             asChild
             variant="secondary"

@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 
 import { sanitizeNext } from '@/lib/safe-next';
@@ -28,8 +29,6 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { parseResults, parseStats } from '../../_lib/result-serde';
 import type { PositionAccuracy } from '../../_lib/types';
-
-const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
 type Props = {
   locale: Locale;

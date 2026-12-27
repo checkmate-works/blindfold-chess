@@ -16,7 +16,7 @@ Linking, unlinking and changing the email address happen on the web account page
 
 Supabase Auth also links a Google sign-in whose email matches an existing account **automatically**; that is always on and has no setting (it is separate from "Allow manual linking" below).
 
-**Production does not read `supabase/config.toml`.** Local runs use `config.toml`, production uses the Supabase Dashboard, and the values are kept identical by hand. When you change a key in `config.toml`, update this document and the Dashboard too.
+**Production does not read `supabase/config.toml`.** Local runs use `config.toml`, production uses the Supabase Dashboard, and the values are kept identical by hand (except the email templates, which [a command sends](#authentication--emails--templates)). Never with `supabase config push`, which would replace production's auth config with the local-only values. When you change a key in `config.toml`, update this document and the Dashboard too.
 
 ## Supabase Project Settings
 
@@ -68,7 +68,7 @@ Every authentication email links to `{{ .SiteURL }}/auth/callback?...`, so a wro
 
 ### Authentication > Emails > Templates
 
-The three authentication emails (sign-up confirmation, password recovery, email change) are pasted from `supabase/templates/*.html`. Steps and subject lines are in [resend-smtp-setup.md](resend-smtp-setup.md), section "3. Set Up Email Templates". Sending from the project's own domain needs the Resend setup in the same document first.
+The three authentication emails (sign-up confirmation, password recovery, email change) are sent from `supabase/templates/*.html` and `config.toml` with `pnpm --filter web email:push`, not edited in the Dashboard. Steps are in [resend-smtp-setup.md](resend-smtp-setup.md), section "3. Set Up Email Templates". Sending from the project's own domain needs the Resend setup in the same document first.
 
 ### Authentication > Rate Limits
 

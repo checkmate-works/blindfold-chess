@@ -78,6 +78,7 @@ const draft: ChunkDraft = {
   slug: "rook-battery",
   description: "",
   representativeFen: chunk.representativeFen,
+  annotations: { arrows: [], circles: [{ square: "e4", color: "blue" }] },
   feedbackTopics: ["title"],
 };
 const refusal = (code: string, status: number) => json({ error: code }, status);
@@ -234,7 +235,7 @@ describe("a draft's problems", () => {
 });
 
 describe("writing a chunk", () => {
-  it("creates it trimmed, open to suggestions or published, without the board's marks", async () => {
+  it("creates it trimmed, open to suggestions or published, with the marks drawn on its board", async () => {
     api.mockResolvedValue(json({ id: "c-1", slug: "rook-battery" }, 201));
     await expect(createChunk(draft, false)).resolves.toEqual({
       id: "c-1",
@@ -247,6 +248,7 @@ describe("writing a chunk", () => {
         slug: "rook-battery",
         description: null,
         representativeFen: chunk.representativeFen,
+        annotations: draft.annotations,
         feedbackTopics: ["title"],
         status: "draft",
       },
@@ -264,10 +266,14 @@ describe("writing a chunk", () => {
     });
   });
 
-  it("saves an edit without a status or marks, and follows a rename", async () => {
+  it("saves an edit without a status or untouched marks, and follows a rename", async () => {
     api.mockResolvedValue(json({ id: "c-1", slug: "rook-pair" }));
     await expect(
-      updateChunk("rook-battery", { ...draft, slug: "rook-pair" }),
+      updateChunk(
+        "rook-battery",
+        { ...draft, slug: "rook-pair" },
+        draft.annotations,
+      ),
     ).resolves.toEqual({ id: "c-1", slug: "rook-pair" });
     const [path, init] = api.mock.lastCall ?? [];
     expect(path).toBe("/chunks/rook-battery");
@@ -278,14 +284,29 @@ describe("writing a chunk", () => {
     expect(currentChunkSlug("other")).toBe("other");
 
     api.mockResolvedValue(json({ id: "c-1", slug: "rook-battery" }));
-    await updateChunk("rook-pair", draft);
+    await updateChunk("rook-pair", draft, draft.annotations);
     expect(currentChunkSlug("rook-pair")).toBe("rook-battery");
     expect(currentChunkSlug("rook-battery")).toBe("rook-battery");
   });
 
+  it("sends the marks of an edit that changed them, down to none", async () => {
+    api.mockResolvedValue(json({ id: "c-1", slug: "rook-battery" }));
+    const none = { arrows: [], circles: [] };
+    await updateChunk(
+      "rook-battery",
+      { ...draft, annotations: none },
+      draft.annotations,
+    );
+    expect(api.mock.lastCall?.[1]?.body).toMatchObject({ annotations: none });
+  });
+
   it("keeps the slug a page was opened with when the save is refused", async () => {
     api.mockResolvedValue(refusal("cannotEditPublished", 409));
-    await updateChunk("rook-battery", { ...draft, slug: "rook-pair" });
+    await updateChunk(
+      "rook-battery",
+      { ...draft, slug: "rook-pair" },
+      draft.annotations,
+    );
     expect(currentChunkSlug("rook-battery")).toBe("rook-battery");
   });
 

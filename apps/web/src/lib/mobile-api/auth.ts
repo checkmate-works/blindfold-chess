@@ -1,11 +1,12 @@
 import type { NextResponse } from 'next/server';
 
-import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { User } from '@supabase/supabase-js';
 import 'server-only';
 
 import { isUserBanned } from '@/lib/moderation/ban';
 import { type RateLimitConfig, checkRateLimit } from '@/lib/security/rate-limit';
+import { createStatelessClient } from '@/lib/supabase/stateless';
 
 import { mobileError } from './response';
 
@@ -24,11 +25,7 @@ type Verified = { user: User } | 'invalid' | 'unavailable';
  * the second.
  */
 async function verifyToken(token: string): Promise<Verified> {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } }
-  );
+  const supabase = createStatelessClient();
   const {
     data: { user },
     error,

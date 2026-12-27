@@ -8,7 +8,7 @@ import { getPaginationParams } from '@/lib/pagination';
 import { ACTIVITY_PLATFORM_KEY } from '@/lib/users/activity-platform';
 
 import { findPurgedUserIds } from '../../_lib/find-purged-user-ids';
-import { resolveUserFilter } from '../../_lib/resolve-user-filter';
+import { userFilterCondition } from '../../_lib/resolve-user-filter';
 import { type ActivityPlatformBucket, PLATFORM_NOT_RECORDED } from './platform-label';
 import { type ActivityTargetLinkMap, resolveActivityTargetLinks } from './target-links';
 
@@ -47,14 +47,8 @@ export async function fetchActivityLogPageData(
     );
   }
 
-  // If user filter is set, find matching user IDs from profiles
-  let filteredUserIds: string[] | null = null;
   if (userFilter) {
-    const resolved = await resolveUserFilter(adminClient, userFilter);
-    filteredUserIds = resolved.matchingIds;
-    if (resolved.matchingIds.length > 0) {
-      conditions.push(inArray(userActivityLog.userId, resolved.matchingIds));
-    }
+    conditions.push(await userFilterCondition(adminClient, userFilter, userActivityLog.userId));
   }
 
   const whereClause = combineConditions(conditions);
@@ -68,16 +62,13 @@ export async function fetchActivityLogPageData(
   );
 
   // Fetch logs for current page
-  const logs =
-    filteredUserIds?.length === 0
-      ? []
-      : await db
-          .select()
-          .from(userActivityLog)
-          .where(whereClause)
-          .orderBy(desc(userActivityLog.createdAt))
-          .limit(limit)
-          .offset(offset);
+  const logs = await db
+    .select()
+    .from(userActivityLog)
+    .where(whereClause)
+    .orderBy(desc(userActivityLog.createdAt))
+    .limit(limit)
+    .offset(offset);
 
   // Collect unique user IDs for lookups
   const userIds = [...new Set(logs.map((l) => l.userId))];

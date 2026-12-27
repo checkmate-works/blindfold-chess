@@ -5,6 +5,16 @@ import { readTermsAcceptance } from "../account/terms-acceptance";
 import { acceptTerms, TERMS_REQUIRED_ERROR } from "./publish-api";
 
 /**
+ * The server's refusals of a member who has not accepted the current terms:
+ * the routes for shared games and their comments send the first, those for
+ * topics, chunks and articles the second.
+ */
+const TERMS_REFUSALS: ReadonlySet<string> = new Set([
+  TERMS_REQUIRED_ERROR,
+  "termsAcceptanceRequired",
+]);
+
+/**
  * Where the member stands with the terms of service:
  * - `checking` — being read;
  * - `accepted` — nothing to ask (or it could not be read: the server then
@@ -30,8 +40,8 @@ type TermsState =
  *
  * Sending goes in two steps. `ensureAccepted` first records the acceptance
  * when one is due (`POST /terms-acceptance`) and resolves to `null`, or to
- * the error code to show. Then the form hands the code of a refused send to
- * `onRefused`, since the terms may have changed between the read and the
+ * the error code to show. Then the form hands the code of a refused send,
+ * whatever it is, to `onRefused`, since the terms may have changed between the read and the
  * send. Either way a stale version is read again, so the form asks for the
  * one now in force.
  */
@@ -70,7 +80,7 @@ export function useTermsGate(open: boolean) {
   };
 
   const onRefused = (code: string) => {
-    if (code === TERMS_REQUIRED_ERROR) void read();
+    if (TERMS_REFUSALS.has(code)) void read();
   };
 
   return {

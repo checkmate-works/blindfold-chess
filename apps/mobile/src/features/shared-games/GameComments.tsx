@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Pressable,
@@ -14,10 +7,12 @@ import {
   View,
   type ViewInstance,
 } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
+import type { CommentMoveReference } from "@blindfold-chess/features/move-references";
+import type { Side } from "@blindfold-chess/types";
 
 import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
@@ -31,6 +26,8 @@ import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import { formatLocalDate } from "../../lib/format-local-date";
+import { useFocusedRead } from "../../lib/use-focused-read";
+import { useOpenedOnComment } from "../../lib/use-opened-on-comment";
 import {
   borderRadius,
   fontSize,
@@ -47,6 +44,7 @@ import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
 import { CommentComposer, type ComposerIntent } from "./CommentComposer";
+import { GameCommentBody } from "./GameCommentBody";
 import {
   boardPlyOfCommentPly,
   commentCount,
@@ -65,6 +63,10 @@ import {
   likeGameComment,
   type GameComment,
 } from "./game-comments-api";
+import {
+  MoveReferenceSheet,
+  type OpenedMoveReference,
+} from "./MoveReferenceSheet";
 
 /** What of the published game the comments are drawn against. */
 export type GameCommentsGame = {
@@ -73,6 +75,8 @@ export type GameCommentsGame = {
   readonly startingFen?: string;
   /** Leading moves set up rather than played: the game did not start from the standard position. */
   readonly setupPlies?: number;
+  /** The side the game's player had. */
+  readonly playerColor: Side;
 };
 
 /** What the screen hands `GameReview` and draws itself, from {@link useGameComments}. */
@@ -83,7 +87,7 @@ export type GameCommentsParts = {
   readonly belowMoves: (view: ReviewView) => ReactNode;
   /** `GameReview`'s `commentedMoveIndexes`: the moves the list marks. */
   readonly commentedMoveIndexes: ReadonlySet<number>;
-  /** The writing sheet, drawn anywhere on the screen. */
+  /** The writing sheet and the one of a line in a comment, drawn anywhere on the screen. */
   readonly sheet: ReactNode;
   /** `PlayerActionsSheet` blocked a member: their comments go at once. */
   readonly onBlocked: (userId: string) => void;
@@ -92,13 +96,6 @@ export type GameCommentsParts = {
   /** `PlayerActionsSheet` reported a comment: it goes at once. */
   readonly onReported: (commentId: string) => void;
 };
-
-/**
- * How long the comment a link opened on stays highlighted: long enough to
- * find it once the scroll has settled, short enough not to read as a state
- * the comment is in.
- */
-const FOCUS_HIGHLIGHT_MS = 2500;
 
 const NOTHING_HIDDEN: HiddenComments = {
   blockedUserIds: new Set(),
@@ -136,10 +133,9 @@ const NOTHING_HIDDEN: HiddenComments = {
  * follows the system text size: no Markdown and no link detection, so an
  * address a member wrote cannot be tapped (which would turn comments into a
  * way to send players to spam, phishing or payment outside the app). The
- * web's move references (`8. Bd3` in a comment, tapped to play the line on
- * the board) are deliberately left out for now: they need the web's
- * tokenizer (`apps/web/src/lib/move-references/`) moved into a package
- * first (Tracking: GitHub issue #212).
+ * one thing to tap in it is a line of moves (`8. Bd3 Bb7`) that is legal in
+ * this game, as on the web: it opens on a board inside the app
+ * (`GameCommentBody`, `MoveReferenceSheet`), turned as the page's board is.
  *
  * **Other members.** Like every screen that shows another member, the page
  * is closed to signed-out players (the screen itself is), the list is read
@@ -184,78 +180,38 @@ export function useGameComments({
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
   const gameId = game.id;
 
-  // What was asked for and its answer; an answer for another game or
-  // account is not this list's.
-  const request = `${gameId}|${viewerId ?? ""}`;
-  const [answer, setAnswer] = useState<{
-    request: string;
-    comments: GameComment[] | "failed";
-  } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // Read on every focus: a block or a deletion made elsewhere shows at the
+  // next look. The page above says a game is gone; here that is a failure.
+  const {
+    result: all,
+    reload,
+    update,
+  } = useFocusedRead<GameComment[]>(`${gameId}|${viewerId ?? ""}`, async () => {
+    const comments = await fetchGameComments(gameId);
+    return comments === "notFound" ? "failed" : comments;
+  });
   const [hidden, setHidden] = useState<HiddenComments>(NOTHING_HIDDEN);
   const [intent, setIntent] = useState<ComposerIntent | null>(null);
+  const [openedReference, setOpenedReference] =
+    useState<OpenedMoveReference | null>(null);
 
-  // Read on every focus: a block or a deletion made elsewhere shows at the
-  // next look. A failed reading keeps the list already shown.
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void fetchGameComments(gameId).then((result) => {
-        if (!active) return;
-        const comments = Array.isArray(result) ? result : "failed";
-        setAnswer((prev) =>
-          comments === "failed" &&
-          prev?.request === request &&
-          Array.isArray(prev.comments)
-            ? prev
-            : { request, comments },
-        );
-      });
-      return () => {
-        active = false;
-      };
-      // `attempt` reads it again after a failure's retry.
-    }, [gameId, request, attempt]), // oxlint-disable-line react/exhaustive-deps
-  );
-
-  const all = answer?.request === request ? answer.comments : null;
   const visible = useMemo(
-    () =>
-      all === null || all === "failed" ? all : visibleGameComments(all, hidden),
+    () => (Array.isArray(all) ? visibleGameComments(all, hidden) : all),
     [all, hidden],
   );
   const threads = useMemo<ReadonlyMap<CommentPly, readonly CommentThread[]>>(
     () => (Array.isArray(visible) ? threadsByPly(visible) : new Map()),
     [visible],
   );
-  // The comment the page was opened on, while it is highlighted: from the
-  // reading that has it until the highlight's time is up.
-  const [focusEnded, setFocusEnded] = useState(false);
-  const focusedId =
-    !focusEnded &&
-    focusCommentId !== undefined &&
-    Array.isArray(visible) &&
-    visible.some((c) => c.id === focusCommentId)
-      ? focusCommentId
-      : null;
-  useEffect(() => {
-    if (focusedId === null) return;
-    const timer = setTimeout(() => setFocusEnded(true), FOCUS_HIGHLIGHT_MS);
-    return () => clearTimeout(timer);
-  }, [focusedId]);
-  const revealed = useRef(false);
+  const { focusedId, revealOnce } = useOpenedOnComment(
+    focusCommentId,
+    Array.isArray(visible) ? visible : null,
+  );
   const commentedMoveIndexes = useMemo(
     () =>
       new Set([...threads.keys()].filter((ply): ply is number => ply !== null)),
     [threads],
   );
-
-  const update = (change: (comments: GameComment[]) => GameComment[]) =>
-    setAnswer((prev) =>
-      prev && Array.isArray(prev.comments)
-        ? { ...prev, comments: change(prev.comments) }
-        : prev,
-    );
 
   const pressLike = useLikePress();
   const like = (comment: GameComment) => {
@@ -289,11 +245,18 @@ export function useGameComments({
 
   const startsAside =
     game.startingFen !== undefined || (game.setupPlies ?? 0) > 0;
-  const lines: CommentLines = {
+  const linesOf = (view: ReviewView): CommentLines => ({
+    game,
+    onOpenReference: (reference) =>
+      setOpenedReference({ reference, flipped: view.flipped }),
     threads,
     state:
-      visible === null ? "loading" : visible === "failed" ? "failed" : "ready",
-    retry: () => setAttempt((n) => n + 1),
+      visible === null
+        ? "loading"
+        : Array.isArray(visible)
+          ? "ready"
+          : "failed",
+    retry: reload,
     startsAside,
     moveLabel: (ply) =>
       moveLabel(t, ply, game.moves, game.startingFen, startsAside),
@@ -303,35 +266,38 @@ export function useGameComments({
     onActions,
     onOwnActions: (comment) => setIntent({ kind: "own", comment }),
     focusedId,
-  };
+  });
 
   return {
     belowBoard: (view) => (
       <MoveComments
-        lines={lines}
+        lines={linesOf(view)}
         ply={commentPlyOfBoardPly(view.ply)}
         onWrite={(ply, title) => setIntent({ kind: "new", ply, title })}
-        onFocusedLayout={(line) => {
-          if (revealed.current) return;
-          revealed.current = true;
-          view.scrollIntoView(line);
-        }}
+        onFocusedLayout={(line) => revealOnce(line, view.scrollIntoView)}
       />
     ),
     belowMoves: (view) => (
-      <AllComments lines={lines} onShowPly={view.showPly} />
+      <AllComments lines={linesOf(view)} onShowPly={view.showPly} />
     ),
     commentedMoveIndexes,
     sheet: (
-      <CommentComposer
-        gameId={gameId}
-        intent={intent}
-        onClose={() => setIntent(null)}
-        onSaved={(comment) =>
-          update((comments) => withComment(comments, comment))
-        }
-        onDelete={remove}
-      />
+      <>
+        <CommentComposer
+          gameId={gameId}
+          intent={intent}
+          onClose={() => setIntent(null)}
+          onSaved={(comment) =>
+            update((comments) => withComment(comments, comment))
+          }
+          onDelete={remove}
+        />
+        <MoveReferenceSheet
+          opened={openedReference}
+          playerColor={game.playerColor}
+          onClose={() => setOpenedReference(null)}
+        />
+      </>
     ),
     onBlocked: (userId) =>
       setHidden((h) => ({
@@ -375,6 +341,10 @@ function moveLabel(
 
 /** What both lists draw their lines from. */
 type CommentLines = {
+  /** The game the comments are on, whose moves their text may name. */
+  readonly game: GameCommentsGame;
+  /** A line of moves in a comment was tapped. */
+  readonly onOpenReference: (reference: CommentMoveReference) => void;
   readonly threads: ReadonlyMap<CommentPly, readonly CommentThread[]>;
   readonly state: "loading" | "failed" | "ready";
   readonly retry: () => void;
@@ -685,10 +655,14 @@ function CommentLine({
           })}
         </Text>
       ) : null}
-      {/* Plain text on purpose: no Markdown, no link detection. */}
-      <Text style={[styles.body, { color: colors.foreground }]}>
-        {comment.body}
-      </Text>
+      <GameCommentBody
+        text={comment.body}
+        moves={lines.game.moves}
+        startingFen={lines.game.startingFen}
+        onOpenReference={lines.onOpenReference}
+        style={[styles.body, { color: colors.foreground }]}
+        testID={`${testID}-body`}
+      />
       {/* Side by side, each a full touch target by its own size and apart by
           the gap: no hitSlop reaches into a neighbour. */}
       <View style={styles.actions}>

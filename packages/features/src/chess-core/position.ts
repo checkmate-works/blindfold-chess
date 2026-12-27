@@ -3,6 +3,7 @@ import type { Color, Square } from "chess.js";
 import { Chess } from "chess.js";
 
 import { isBlackToMoveFromFen, validateFen, withSideToMove } from "./fen";
+import { EMPTY_PLACEMENT } from "./fen-pure";
 import { splitFenFields } from "./split-fen-fields";
 
 export type PositionErrorKey =
@@ -38,7 +39,7 @@ export function validatePosition(
   fullFen: string,
 ): PositionValidation {
   const boardPart = splitFenFields(boardFen)[0];
-  if (boardPart === "8/8/8/8/8/8/8/8") {
+  if (boardPart === EMPTY_PLACEMENT) {
     return { valid: false, errorKey: "positionEmpty" };
   }
 

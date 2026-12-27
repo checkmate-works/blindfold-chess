@@ -1,9 +1,47 @@
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
+import { pieceVisibilityModeOf } from "@blindfold-chess/features/game-preferences";
 import {
+  hidesAnyPiece,
   playSettingsAtHalfMove,
   type GamePlaySettings,
   type PlaySettingsChangeEntry,
 } from "@blindfold-chess/features/game-record";
+
+import type { ReviewedGame } from "./reviewed-game";
+
+type PlayedSettings = Pick<ReviewedGame, "playSettings" | "playSettingsLog">;
+
+/**
+ * The display settings the player had at `ply`: those the game started
+ * under with every change made up to that position. Undefined for a game
+ * whose settings were not recorded, which can only be shown in full.
+ */
+export function playedSettingsAt(
+  { playSettings, playSettingsLog }: PlayedSettings,
+  ply: number,
+): GamePlaySettings | undefined {
+  return playSettings
+    ? playSettingsAtHalfMove(playSettings, playSettingsLog, ply)
+    : undefined;
+}
+
+/**
+ * Whether the game hid or disguised a piece at any point, so that showing
+ * it as it was played differs from showing it in full somewhere: only then
+ * is there a choice between the two to offer. A change made at a move later
+ * taken back can be anchored past the game's last move, a position the
+ * review never shows, and does not count.
+ */
+export function hidPiecesAtAnyPoint(
+  game: PlayedSettings & Pick<ReviewedGame, "moves">,
+): boolean {
+  const plies = [0, ...(game.playSettingsLog ?? []).map((e) => e.atMoveIndex)];
+  return plies.some((ply) => {
+    if (ply > game.moves.length) return false;
+    const settings = playedSettingsAt(game, ply);
+    return settings !== undefined && hidesAnyPiece(settings);
+  });
+}
 
 /**
  * One display setting as the review lists it: the i18n keys of its label
@@ -30,14 +68,10 @@ export type SettingLineId =
  * stored, so it has a value of its own here.
  */
 function pieceVisibilityKey(settings: GamePlaySettings): string {
-  const { showOwnPieces, showOpponentPieces } = settings;
-  // settings.board.pieceVisibilityModes.{all,own,opponent}
-  if (showOwnPieces && showOpponentPieces) {
-    return "settings.board.pieceVisibilityModes.all";
-  }
-  if (showOwnPieces) return "settings.board.pieceVisibilityModes.own";
-  if (showOpponentPieces) return "settings.board.pieceVisibilityModes.opponent";
-  return "gameHistory.review.settings.noPieces";
+  const mode = pieceVisibilityModeOf(settings);
+  if (mode === null) return "gameHistory.review.settings.noPieces";
+  // settings.board.pieceVisibilityModes.all, settings.board.pieceVisibilityModes.own, settings.board.pieceVisibilityModes.opponent
+  return `settings.board.pieceVisibilityModes.${mode}`;
 }
 
 /**

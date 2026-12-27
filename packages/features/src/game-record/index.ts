@@ -27,6 +27,7 @@ export {
 export {
   EMPTY_OPERATION_TOTALS,
   isOperationTotals,
+  readOperationTotals,
   sumOperationLogs,
 } from "./operation-totals";
 export {
@@ -34,6 +35,10 @@ export {
   MAX_UNDONE_LOGS,
   isUndoneMoveLog,
 } from "./undone-logs";
+export {
+  foldPlaySettingsToDisplay,
+  playSettingsToThumbnailDisplay,
+} from "./as-played-display";
 export type { BlindfoldDisplayAxes } from "./play-settings-log";
 export {
   foldBoardVisibility,
@@ -42,6 +47,7 @@ export {
   normalizePlaySettingsLog,
   playSettingsAreNotable,
   playSettingsAtHalfMove,
+  playSettingsOf,
   resolvePlaySettingsChanges,
 } from "./play-settings-log";
 export {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -8,11 +8,10 @@ import {
 } from "@blindfold-chess/features/common";
 import {
   EXCLUDED_QUIZ_SQUARES,
-  getCornerInfo,
   getDiagonals,
   scoreDiagonalAnswer,
 } from "@blindfold-chess/features/diagonal-quiz";
-import { useDiagonalInput } from "@blindfold-chess/features/diagonal-quiz/client";
+import { useDiagonalQuestionInput } from "@blindfold-chess/features/diagonal-quiz/client";
 import {
   TRAINING_BATCH_SIZE,
   useBatchTrainingSession,
@@ -69,44 +68,22 @@ export default function DiagonalQuizTraining() {
   });
 
   const isDisabled = showResult;
-  const { singleDiagonal, singleAntiDiagonal } = currentSquare
-    ? getCornerInfo(currentSquare)
-    : { singleDiagonal: false, singleAntiDiagonal: false };
 
-  const onBothComplete = useCallback(
-    (diagonalAnswer: string, antiDiagonalAnswer: string) => {
-      if (isDisabled) return;
+  const onAnswer = useCallback(
+    (diagonalAnswer: string, antiDiagonalAnswer: string) =>
       handleAnswer(
         { diagonalAnswer, antiDiagonalAnswer },
         false,
         answerHaptics,
-      );
-    },
-    [isDisabled, handleAnswer],
+      ),
+    [handleAnswer],
   );
-
-  const input = useDiagonalInput({
-    onBothComplete,
+  const input = useDiagonalQuestionInput({
+    currentSquare,
+    showResult,
     disabled: isDisabled,
-    allowSingleSquareDiagonal: singleDiagonal,
-    allowSingleSquareAntiDiagonal: singleAntiDiagonal,
+    onAnswer,
   });
-  const { reset: resetInput } = input;
-
-  // Clear the fields for every new question: when the square changes, and
-  // when a result is dismissed (the next square can repeat the last one).
-  const prevSquareRef = useRef(currentSquare);
-  useEffect(() => {
-    if (prevSquareRef.current !== currentSquare) {
-      prevSquareRef.current = currentSquare;
-      resetInput();
-    }
-  }, [currentSquare, resetInput]);
-  const prevShowResultRef = useRef(showResult);
-  useEffect(() => {
-    if (prevShowResultRef.current && !showResult) resetInput();
-    prevShowResultRef.current = showResult;
-  }, [showResult, resetInput]);
 
   // The answer on screen, while its result shows. A right one tints both
   // fields green and moves on; a wrong or skipped one is reviewed in place
@@ -172,8 +149,6 @@ export default function DiagonalQuizTraining() {
           <QuestionPanel
             square={currentSquare}
             input={input}
-            singleDiagonal={singleDiagonal}
-            singleAntiDiagonal={singleAntiDiagonal}
             disabled={isDisabled}
             diagonalResult={fieldResult}
             antiDiagonalResult={fieldResult}

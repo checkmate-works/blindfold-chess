@@ -70,7 +70,7 @@ import { db } from '@/lib/db';
 import { toggleEntityLikeForUser } from '@/lib/db/like-actions';
 import { getLikeMeta, getLikeMetaMap } from '@/lib/db/like-queries';
 import { countRows } from '@/lib/db/list-query';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import {
   chunkTextPassedSql,
   chunks,
@@ -84,7 +84,7 @@ import { getBlockedUserIds } from '@/lib/moderation/block';
 import { countShownPendingEditRequests } from './chunk-edit-requests';
 import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { listMobileSharedGamesLinkingChunk } from './shared-games';
 import { viewerLikeSql } from './viewer-like';
 import { viewerOpenReportSql } from './viewer-open-report';
@@ -198,10 +198,7 @@ function chunkColumns(viewerId: string) {
     status: chunks.status,
     createdAt: chunks.createdAt,
     authorId: chunks.userId,
-    username: profiles.username,
-    displayName: profiles.displayName,
-    checkedAvatarUrl: checkedAvatarUrlOrNull(),
-    bannedAt: profiles.bannedAt,
+    ...mobilePlayerColumns(),
     textPassed: chunkTextPassedSql(),
     reportedByViewer: viewerOpenReportSql(viewerId, 'chunk', chunks.id),
   };

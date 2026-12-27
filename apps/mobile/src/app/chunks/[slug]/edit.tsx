@@ -11,6 +11,7 @@ import {
 import {
   fetchChunk,
   updateChunk,
+  type BoardAnnotations,
   type ChunkDraft,
 } from "../../../features/chunks/chunks-api";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
@@ -39,8 +40,11 @@ export default function EditChunkScreen() {
     fetchChunk(slug ?? "", i18n.language),
   );
 
-  const submit = async (draft: ChunkDraft) => {
-    const written = await updateChunk(slug ?? "", draft);
+  const submit = async (
+    draft: ChunkDraft,
+    loadedAnnotations: BoardAnnotations,
+  ) => {
+    const written = await updateChunk(slug ?? "", draft, loadedAnnotations);
     if ("error" in written) return written.error;
     if (router.canGoBack()) router.back();
     else {
@@ -96,9 +100,10 @@ export default function EditChunkScreen() {
           slug: loaded.slug,
           description: loaded.description ?? "",
           representativeFen: loaded.representativeFen,
+          annotations: loaded.annotations,
           feedbackTopics: loaded.feedbackTopics,
         }}
-        onSubmit={submit}
+        onSubmit={(draft) => submit(draft, loaded.annotations)}
       />
     </Screen>
   );

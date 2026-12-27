@@ -1,4 +1,3 @@
-import type { GamePreferences } from "@blindfold-chess/features/game-preferences";
 import type {
   GamePlaySettings,
   OperationTotals,
@@ -41,20 +40,6 @@ export type RankEvidenceReport = {
    */
   readonly setupPlies: number | null;
 };
-
-/** The display settings of a preferences object: what a game is graded on. */
-export function playSettingsOf(
-  preferences: Pick<GamePreferences, keyof GamePlaySettings>,
-): GamePlaySettings {
-  return {
-    boardVisibility: preferences.boardVisibility,
-    showOwnPieces: preferences.showOwnPieces,
-    showOpponentPieces: preferences.showOpponentPieces,
-    pieceShapeMode: preferences.pieceShapeMode,
-    pieceColors: preferences.pieceColors,
-    pawnHideMode: preferences.pawnHideMode,
-  };
-}
 
 /**
  * The change-log entries for one mid-game edit: one per display setting

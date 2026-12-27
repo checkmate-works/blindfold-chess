@@ -1,4 +1,4 @@
-import { EMPTY_BOARD_FEN } from './board-editor-constants';
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 
 /**
  * Comparison helpers for the create forms' unsaved-changes dirty check.

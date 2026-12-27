@@ -46,6 +46,9 @@ vi.mock('@/lib/security/rate-limit');
 const CHUNK_EDIT_REQUESTS_TABLE = { __table: 'chunk_edit_requests' };
 const CHUNKS_TABLE = { __table: 'chunks' };
 
+/** The rows the resolving UPDATE matches: none once the request stopped being pending. */
+let claimedRows: { id: string }[] = [{ id: 'claimed' }];
+
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
   db: {
@@ -69,6 +72,7 @@ vi.mock('@/lib/db', async () => ({
             where: (...args: unknown[]) => {
               if (table === CHUNK_EDIT_REQUESTS_TABLE) {
                 mockTxUpdateChunkEditRequests({ values, where: args });
+                return { returning: async () => claimedRows };
               } else if (table === CHUNKS_TABLE) {
                 mockTxUpdateChunks({ values, where: args });
               }
@@ -175,14 +179,15 @@ describe('submitEditRequestEntry', () => {
     expect(mockInsertValues).not.toHaveBeenCalled();
   });
 
-  it('returns notFound when the chunkId is empty', async () => {
-    const result = await submitEditRequestEntry({
-      chunkId: '',
-      payload: { proposedTitle: 'X' },
-    });
+  it.each(['', 'not-a-uuid'])(
+    'returns notFound for the chunkId %j without a query',
+    async (chunkId) => {
+      const result = await submitEditRequestEntry({ chunkId, payload: { proposedTitle: 'X' } });
 
-    expect(result).toEqual({ error: 'notFound' });
-  });
+      expect(result).toEqual({ error: 'notFound' });
+      expect(mockSelectLimit).not.toHaveBeenCalled();
+    }
+  );
 
   it('returns notFound when the chunk does not exist', async () => {
     mockSelectLimit.mockResolvedValue([]);
@@ -421,6 +426,27 @@ describe('acceptEditRequestEntry', () => {
       values: Record<string, unknown>;
     };
     expect(chunkUpdate.values).toEqual({ title: 'Kingside fianchetto' });
+  });
+
+  it('does not apply a request that stopped being pending after it was read', async () => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: OWNER_ID } });
+    mockGetEditRequestById.mockResolvedValue({
+      id: REQUEST_ID,
+      chunkId: CHUNK_ID,
+      proposerId: PROPOSER_ID,
+      proposedTitle: 'Removed meanwhile',
+      proposedDescription: null,
+      status: 'pending',
+    });
+    mockDraftChunk();
+    claimedRows = [];
+
+    try {
+      expect(await acceptEditRequestEntry(REQUEST_ID)).toEqual({ error: 'alreadyResolved' });
+      expect(mockTxUpdateChunks).not.toHaveBeenCalled();
+    } finally {
+      claimedRows = [{ id: 'claimed' }];
+    }
   });
 
   it('only updates the request row when the proposal had no chunk-side fields (e.g. legacy row)', async () => {

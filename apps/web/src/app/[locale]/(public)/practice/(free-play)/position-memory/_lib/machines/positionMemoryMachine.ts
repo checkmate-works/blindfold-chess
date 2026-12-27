@@ -1,9 +1,8 @@
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
 import { assign, setup } from 'xstate';
 
 import type { PositionData } from '../types';
 import type { PositionMemoryContext, PositionMemoryEvent, PositionMemoryInput } from './types';
-
-const EMPTY_POSITION = '8/8/8/8/8/8/8/8 w - - 0 1';
 
 export const positionMemoryMachine = setup({
   types: {
@@ -18,7 +17,7 @@ export const positionMemoryMachine = setup({
     resetForNextProblem: assign(({ context }) => ({
       currentProblemIndex: context.currentProblemIndex + 1,
       memorizeTimeLeft: context.timeLimit,
-      recreatedPosition: EMPTY_POSITION,
+      recreatedPosition: EMPTY_BOARD_FEN,
       currentAccuracy: null,
     })),
     decrementTimer: assign({
@@ -77,7 +76,7 @@ export const positionMemoryMachine = setup({
       memorizeTimeLeft: context.timeLimit,
     })),
     prepareForRecreate: assign({
-      recreatedPosition: EMPTY_POSITION,
+      recreatedPosition: EMPTY_BOARD_FEN,
     }),
   },
   guards: {
@@ -92,7 +91,7 @@ export const positionMemoryMachine = setup({
     positions: input.positions,
     timeLimit: input.timeLimit,
     currentProblemIndex: 0,
-    recreatedPosition: EMPTY_POSITION,
+    recreatedPosition: EMPTY_BOARD_FEN,
     memorizeTimeLeft: input.timeLimit,
     currentAccuracy: null,
     problemResults: new Map(),

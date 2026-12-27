@@ -4,13 +4,12 @@ import {
   CHUNK_SLUG_MAX_LENGTH,
   CHUNK_SLUG_PATTERN,
   CHUNK_TITLE_MAX_LENGTH,
-  MOBILE_ANNOTATION_COLORS,
   MOBILE_CHUNK_FEEDBACK_TOPICS,
   MOBILE_CHUNK_STATUSES,
 } from '@blindfold-chess/features/mobile-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ANNOTATION_COLORS } from '@/lib/board-annotations/types';
+import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import {
   CHUNK_FEEDBACK_TOPICS,
   CHUNK_STATUSES,
@@ -64,7 +63,6 @@ describe('the limits the app is told', () => {
       CHUNK_SLUG_PATTERN.source,
       [...MOBILE_CHUNK_STATUSES],
       [...MOBILE_CHUNK_FEEDBACK_TOPICS],
-      [...MOBILE_ANNOTATION_COLORS],
     ]).toEqual([
       WEB_TITLE_MAX,
       WEB_SLUG_MAX,
@@ -73,7 +71,6 @@ describe('the limits the app is told', () => {
       SLUG_PATTERN.source,
       [...CHUNK_STATUSES],
       [...CHUNK_FEEDBACK_TOPICS],
-      [...ANNOTATION_COLORS],
     ]);
   });
 });
@@ -85,8 +82,19 @@ describe('readChunkWriteRequest', () => {
       slug: 'rook-battery',
       description: null,
       representativeFen: FEN,
+      annotations: undefined,
       feedbackTopics: undefined,
       status: 'draft',
+    });
+  });
+
+  it.each([
+    [{ arrows: [{ from: 'a1', to: 'e1', color: 'green' }], circles: [] }],
+    [{ arrows: [], circles: [{ square: 'e8', color: 'blue' }] }],
+    [{ arrows: [], circles: [] }],
+  ])('takes the marks drawn on the board, none included: %j', (annotations) => {
+    expect(readChunkWriteRequest({ ...body, annotations }, 'update')).toMatchObject({
+      annotations,
     });
   });
 
@@ -108,6 +116,11 @@ describe('readChunkWriteRequest', () => {
     [{ ...body, representativeFen: undefined }],
     [{ ...body, feedbackTopics: ['board'] }],
     [{ ...body, status: 'archived' }],
+    [{ ...body, annotations: null }],
+    [{ ...body, annotations: { arrows: [] } }],
+    [{ ...body, annotations: { arrows: [{ from: 'a1', to: 'a1', color: 'red' }], circles: [] } }],
+    [{ ...body, annotations: { arrows: [], circles: [{ square: 'i9', color: 'red' }] } }],
+    [{ ...body, annotations: { arrows: [], circles: [{ square: 'e4', color: 'pink' }] } }],
   ])('refuses a body the app did not build as invalid input: %j', (input) => {
     expect(readChunkWriteRequest(input, 'create')).toEqual({ error: 'invalidInput', status: 400 });
   });
@@ -126,8 +139,13 @@ describe('the writes', () => {
     slug: 'renamed',
     description: 'Two rooks',
     representativeFen: FEN,
+    annotations: undefined,
     feedbackTopics: undefined,
     status: 'draft' as const,
+  };
+  const annotations: BoardAnnotations = {
+    arrows: [{ from: 'a1', to: 'e1', color: 'green' }],
+    circles: [],
   };
   const own = { row: { id: 'k-1', authorId: 'me' }, blockedIds: [] };
 
@@ -139,25 +157,30 @@ describe('the writes', () => {
     }
   });
 
-  it('creates through the web core without any board marks', async () => {
+  it('creates through the web core with the marks drawn on the board', async () => {
     core.create.mockResolvedValue({ success: true, id: 'k-1', slug: 'renamed' });
 
-    expect(await createMobileChunk('me', write)).toEqual({ id: 'k-1', slug: 'renamed' });
+    expect(await createMobileChunk('me', { ...write, annotations })).toEqual({
+      id: 'k-1',
+      slug: 'renamed',
+    });
     expect(core.create).toHaveBeenCalledWith(
       'me',
-      expect.not.objectContaining({ annotations: expect.anything() })
+      expect.objectContaining({ userId: 'me', status: 'draft', annotations })
     );
-    expect(core.create.mock.calls[0][1]).toMatchObject({ userId: 'me', status: 'draft' });
   });
 
-  it('edits the own chunk without sending board marks, so the stored ones stay', async () => {
+  it('edits the own chunk, the stored marks staying when none are sent', async () => {
     expect(await updateMobileChunk('me', 'rook-battery', write)).toEqual({
       id: 'k-1',
       slug: 'renamed',
     });
     const [userId, id, data] = core.update.mock.calls[0];
     expect([userId, id]).toEqual(['me', 'k-1']);
-    expect('annotations' in data).toBe(false);
+    expect(data.annotations).toBeUndefined();
+
+    await updateMobileChunk('me', 'rook-battery', { ...write, annotations });
+    expect(core.update.mock.calls[1][2]).toMatchObject({ annotations });
   });
 
   it("answers not found for someone else's chunk and for a hidden one, without writing", async () => {

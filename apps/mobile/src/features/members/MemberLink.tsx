@@ -31,6 +31,7 @@ export function MemberLink({
   accessibilityLabel,
   style,
   testID,
+  onOpen,
   children,
 }: {
   /** The member to open; `null` draws the children unlinked. */
@@ -41,6 +42,11 @@ export function MemberLink({
   readonly accessibilityLabel?: string;
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
+  /**
+   * Called just before the profile is pushed, for a line drawn in a sheet,
+   * which has to close first.
+   */
+  readonly onOpen?: () => void;
   readonly children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -57,9 +63,10 @@ export function MemberLink({
   }
   return (
     <Pressable
-      onPress={() =>
-        open({ pathname: "/members/[username]", params: { username } })
-      }
+      onPress={() => {
+        onOpen?.();
+        open({ pathname: "/members/[username]", params: { username } });
+      }}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={t("memberProfile.openProfile", { name })}

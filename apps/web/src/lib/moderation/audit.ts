@@ -89,7 +89,14 @@ export type ModerationActionType =
    * the row kept. `metadata` holds the slug, the title and the author as they
    * were. Always carries a reason.
    */
-  | 'remove_article';
+  | 'remove_article'
+  /**
+   * A chunk edit request removed by an admin: its status set to `'removed'`,
+   * the row kept. `metadata` holds the proposed title and description, the
+   * comment, the proposer, the chunk and the status it had. Always carries a
+   * reason.
+   */
+  | 'remove_chunk_edit_request';
 
 /** What the action was performed on. Pairs with `targetId`. */
 export type ModerationTargetType =
@@ -107,7 +114,7 @@ export type ModerationTargetType =
   | 'article'
   /**
    * A `chunk_edit_requests` row: a suggested title or description for a
-   * draft chunk. Only `allow_flagged_content` targets one.
+   * draft chunk.
    */
   | 'chunk_edit_request';
 

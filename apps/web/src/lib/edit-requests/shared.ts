@@ -35,6 +35,19 @@ export function isEditRequestStatus(value: unknown): value is EditRequestStatus 
 export const EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
 
 /**
+ * The proposer's comment as it is stored: trimmed, `null` when blank or not
+ * a string. Refused with a code when it is over
+ * {@link EDIT_REQUEST_COMMENT_MAX_LENGTH}.
+ */
+export function parseEditRequestComment(
+  value: unknown
+): { comment: string | null } | 'commentTooLong' {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (trimmed.length > EDIT_REQUEST_COMMENT_MAX_LENGTH) return 'commentTooLong';
+  return { comment: trimmed || null };
+}
+
+/**
  * Blocking is enforced when a suggestion is created, not when it is resolved:
  * `assertNotBlocked` guards the two submit paths, while accept, reject and
  * withdraw deliberately carry no guard.

@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { chunks, db, glossaryTerms } from '@/lib/db';
+import type { DbTxOrDb } from '@/lib/db/types';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 export type TagValidationError = 'invalidTheme' | 'invalidChunk';
@@ -17,12 +18,14 @@ export type TagValidationResult =
 /**
  * The ids among `ids` that can be attached as a theme tag: glossary terms
  * with `is_theme = true`, the predicate of the RLS policy on
- * `position_themes`. Shared by {@link validateAndDedupeTagIds} and
- * {@link filterLiveTagIds} so the check that rejects a tag on publish and the
- * one that drops it from a draft can never disagree.
+ * `position_themes`. Shared by {@link validateAndDedupeTagIds},
+ * {@link filterLiveTagIds} and the accept of an edit request, so the check
+ * that rejects a tag on publish and the ones that drop it later can never
+ * disagree. Pass the transaction the ids will be written in, if there is one.
  */
-async function selectLiveThemeIds(ids: string[]): Promise<Set<string>> {
-  const rows = await db
+export async function selectLiveThemeIds(executor: DbTxOrDb, ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await executor
     .select({ id: glossaryTerms.id })
     .from(glossaryTerms)
     .where(and(inArray(glossaryTerms.id, ids), eq(glossaryTerms.isTheme, true)));
@@ -35,12 +38,17 @@ async function selectLiveThemeIds(ids: string[]): Promise<Set<string>> {
  * `position_chunks`), and additionally published when `requirePublished`.
  * Shared like {@link selectLiveThemeIds}.
  */
-async function selectLiveChunkIds(ids: string[], requirePublished = false): Promise<Set<string>> {
+export async function selectLiveChunkIds(
+  executor: DbTxOrDb,
+  ids: string[],
+  requirePublished = false
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
   const predicates: SQL[] = [inArray(chunks.id, ids), isNull(chunks.deletedAt)];
   if (requirePublished) {
     predicates.push(eq(chunks.status, 'published'));
   }
-  const rows = await db
+  const rows = await executor
     .select({ id: chunks.id })
     .from(chunks)
     .where(and(...predicates));
@@ -74,15 +82,15 @@ export async function validateAndDedupeTagIds(
   const themeIds = input.themeIds ? Array.from(new Set(input.themeIds)) : undefined;
   const chunkIds = input.chunkIds ? Array.from(new Set(input.chunkIds)) : undefined;
 
-  if (themeIds && themeIds.length > 0) {
-    const valid = await selectLiveThemeIds(themeIds);
+  if (themeIds) {
+    const valid = await selectLiveThemeIds(db, themeIds);
     if (valid.size !== themeIds.length) {
       return { ok: false, error: 'invalidTheme' };
     }
   }
 
-  if (chunkIds && chunkIds.length > 0) {
-    const valid = await selectLiveChunkIds(chunkIds, options?.requirePublishedChunks);
+  if (chunkIds) {
+    const valid = await selectLiveChunkIds(db, chunkIds, options?.requirePublishedChunks);
     if (valid.size !== chunkIds.length) {
       return { ok: false, error: 'invalidChunk' };
     }
@@ -110,8 +118,8 @@ export async function filterLiveTagIds(input: {
   const themeIds = Array.from(new Set(input.themeIds)).filter((id) => UUID_RE.test(id));
   const chunkIds = Array.from(new Set(input.chunkIds)).filter((id) => UUID_RE.test(id));
 
-  const liveThemes = themeIds.length > 0 ? await selectLiveThemeIds(themeIds) : new Set<string>();
-  const liveChunks = chunkIds.length > 0 ? await selectLiveChunkIds(chunkIds) : new Set<string>();
+  const liveThemes = await selectLiveThemeIds(db, themeIds);
+  const liveChunks = await selectLiveChunkIds(db, chunkIds);
 
   // Postgres returns uuids in lower case; the regex accepts either case.
   return {

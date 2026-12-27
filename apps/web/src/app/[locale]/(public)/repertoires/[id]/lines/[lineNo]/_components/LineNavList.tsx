@@ -4,6 +4,8 @@ import Link from 'next/link';
 
 import { HiChevronRight } from 'react-icons/hi2';
 
+import { buildLineHref } from '@/lib/repertoires/line-href';
+
 import {
   LineChapterHeading,
   chapterHeadings,
@@ -78,7 +80,7 @@ export function LineNavList({
                 </div>
               ) : (
                 <Link
-                  href={`/${locale}/repertoires/${repertoireId}/lines/${item.lineNo}`}
+                  href={`/${locale}${buildLineHref(repertoireId, item.lineNo)}`}
                   className="flex items-center gap-3 px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
                 >
                   <span className="truncate">{item.label}</span>

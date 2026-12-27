@@ -27,6 +27,7 @@ import {
   type PlaySettingsChangeEntry,
   hidesAnyPiece,
   sumOperationLogs,
+  playSettingsOf,
 } from "@blindfold-chess/features/game-record";
 import {
   type MoveSquares,
@@ -69,7 +70,6 @@ import type { GameTermination } from "../../../../features/ai-game/hooks";
 import {
   buildRankEvidence,
   playSettingsChanges,
-  playSettingsOf,
 } from "../../../../features/ai-game/lib/rank-evidence";
 import {
   decodeStartParams,

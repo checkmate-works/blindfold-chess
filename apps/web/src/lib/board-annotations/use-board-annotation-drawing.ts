@@ -7,9 +7,10 @@ import {
   useRef,
 } from 'react';
 
+import { toggleArrow, toggleCircle } from '@blindfold-chess/features/board-annotations';
 import type { Square as AlgebraicSquare } from '@blindfold-chess/types';
 
-import { colorFromModifiers, pointerToSquare, toggleArrow, toggleCircle } from './editor-actions';
+import { colorFromModifiers, pointerToSquare } from './editor-actions';
 import { type BoardAnnotations, EMPTY_BOARD_ANNOTATIONS } from './types';
 
 /**

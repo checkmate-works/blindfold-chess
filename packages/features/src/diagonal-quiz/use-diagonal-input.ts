@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from "react";
 
+import type { DiagonalLineKind } from "./types";
+
 type InputStep = "file1" | "rank1" | "file2" | "rank2" | "complete";
 
 type DiagonalInputState = {
@@ -60,7 +62,8 @@ function isFieldComplete(chars: string[], allowSingleSquare: boolean): boolean {
   );
 }
 
-export type ActiveField = "diagonal" | "antiDiagonal";
+/** The line being typed. */
+export type ActiveField = DiagonalLineKind;
 
 type UseDiagonalInputProps = {
   /**

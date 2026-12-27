@@ -43,12 +43,12 @@ import 'server-only';
 
 import { articleTextPassedSql, articles, db, profiles } from '@/lib/db';
 import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 
 import { toMobileArticleBlocks } from './article-blocks';
 import { isNameableMember, nameableMemberSql } from './nameable-member';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 export const MOBILE_MEMBER_ARTICLES_PER_PAGE = 20;
@@ -155,10 +155,7 @@ function rowColumns(viewerId: string) {
     excerpt: articles.excerpt,
     publishedAt: articles.publishedAt,
     authorId: articles.authorId,
-    username: profiles.username,
-    displayName: profiles.displayName,
-    checkedAvatarUrl: checkedAvatarUrlOrNull(),
-    bannedAt: profiles.bannedAt,
+    ...mobilePlayerColumns(),
     textPassed: articleTextPassedSql(),
     reportedByViewer: viewerOpenReportSql(viewerId, 'article', articles.id),
   };

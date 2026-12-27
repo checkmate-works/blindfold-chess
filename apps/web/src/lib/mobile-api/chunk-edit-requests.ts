@@ -18,22 +18,18 @@
  * - **(b) Its proposer can be named**: an account, a public profile with a
  *   username, no suspension.
  * - **(c) The author and the proposer are not in a block relationship.**
- * - **(d) The author has no open report on the proposer.**
+ * - **(d) The author has no open report on the request or on its proposer.**
  *
  * The proposer's own request is exempt from (a), with `checked` its real
  * verdict.
  *
- * @design A request is reported as its proposer
- * `chunk_edit_request` is not a report target (`REPORT_TARGET_TYPES`): a
- * target needs a moderator's action that removes it and a snapshot of it,
- * and a request has neither. So the "⋯" on a request reports the member who
- * sent it (target type `user`) and blocks that member. Rule (d) is what
- * makes the report take the request off the author's screen and keep it
- * off: a report on the member hides every request of theirs from the
- * reporter, the way a report on a comment hides the comment. What the
- * moderators do not get is the request's text as evidence; they read it in
- * the review queue of flagged texts or in the database, and act by banning
- * the member (the table in `docs/moderation-runbook.md`).
+ * @design A request is reported as itself
+ * The "⋯" on a request reports the request (target type
+ * `chunk_edit_request`), so the moderators get its text and can remove that
+ * one, and blocks the member who sent it. Rule (d) takes the reported request
+ * off the author's screen and leaves the proposer's others. A report on the
+ * proposer, from their profile, still hides all of theirs; so do the reports
+ * of app versions from before the target type existed, which name the proposer.
  *
  * @design Acting on a request needs it shown
  * Accept and reject go through {@link resolveMobileChunkEditRequest}, which
@@ -76,6 +72,7 @@ function shownToOwnerSql(ownerId: string, chunkId: string, blockedIds: readonly 
     eq(chunkEditRequests.status, 'pending'),
     chunkEditRequestTextPassedSql(),
     nameableMemberSql(chunkEditRequests.proposerId, blockedIds),
+    not(viewerOpenReportSql(ownerId, 'chunk_edit_request', chunkEditRequests.id)),
     not(viewerOpenReportSql(ownerId, 'user', chunkEditRequests.proposerId))
   ) as SQL;
 }

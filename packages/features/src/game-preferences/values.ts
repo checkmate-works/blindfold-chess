@@ -128,3 +128,19 @@ export const PIECE_VISIBILITY_PRESETS: Record<
   own: { showOwnPieces: true, showOpponentPieces: false },
   opponent: { showOwnPieces: false, showOpponentPieces: true },
 };
+
+/**
+ * The {@link PieceVisibilityMode} two stored booleans amount to, or `null`
+ * when both sides are hidden: no control offers that, but a stored value can
+ * hold it, and each screen says for itself how it reads.
+ */
+export function pieceVisibilityModeOf({
+  showOwnPieces,
+  showOpponentPieces,
+}: {
+  showOwnPieces: boolean;
+  showOpponentPieces: boolean;
+}): PieceVisibilityMode | null {
+  if (showOwnPieces) return showOpponentPieces ? "all" : "own";
+  return showOpponentPieces ? "opponent" : null;
+}

@@ -1,11 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getPracticeListProgress } from '@/app/[locale]/(public)/practice/_actions/getPracticeListProgress';
+
+import type { DojoEntryContent } from './DojoEntry';
 import { PracticeList, type PracticeListItem } from './PracticeList';
 import { PracticeRankBadge } from './PracticeRankBadge';
 
 const mockReplace = vi.fn();
 let query = '';
+let mockAuth: { user: { id: string } | null; isLoading: boolean };
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: mockReplace }),
@@ -14,7 +18,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/app/[locale]/_contexts/AuthContext', () => ({
-  useAuth: () => ({ user: null, isLoading: false }),
+  useAuth: () => mockAuth,
 }));
 
 vi.mock('@/app/[locale]/(public)/practice/_actions/getPracticeListProgress', () => ({
@@ -38,9 +42,29 @@ const items: PracticeListItem[] = [
   { key: 'puzzle', rank: '2kyu', challenge: false, card: <p>Puzzle</p> },
 ];
 
-function renderList() {
-  return render(
+const dojo: DojoEntryContent = {
+  href: '/en/dojo',
+  title: 'Dojo',
+  goals: {
+    '5kyu': 'Next goal: 5th Kyū',
+    '4kyu': 'Next goal: 4th Kyū',
+    '3kyu': 'Next goal: 3rd Kyū',
+    '2kyu': 'Next goal: 2nd Kyū',
+    '1kyu': 'Next goal: 1st Kyū',
+    '1dan': 'Next goal: 1st Dan',
+  },
+  allAchieved: '1st Dan · Every rank earned',
+  stages: { learn: 'Learn', practice: 'Practice', exam: 'Exam' },
+  count: '{done} / {total}',
+  examPassed: 'Passed',
+  examNotPassed: 'Not yet',
+  guestStage: { stage: 'learn', done: 0, total: 5 },
+};
+
+function list() {
+  return (
     <PracticeList
+      dojo={dojo}
       items={items}
       ranks={[
         { slug: '5kyu', label: '5th Kyū' },
@@ -54,6 +78,7 @@ function renderList() {
       freePlayHeading="Free play"
       rankSheet={{
         cards: { '3kyu': <p>What 3rd Kyū certifies</p> },
+        showPracticesLabels: { '3kyu': 'Show only 3rd Kyū practices' },
         locale: 'en',
         openRankLabel: 'View rank details',
         closeLabel: 'Close',
@@ -62,9 +87,14 @@ function renderList() {
   );
 }
 
+function renderList() {
+  return render(list());
+}
+
 describe('PracticeList', () => {
   beforeEach(() => {
     query = '';
+    mockAuth = { user: null, isLoading: false };
     mockReplace.mockClear();
   });
 
@@ -124,6 +154,37 @@ describe('PracticeList', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('narrows the list to the rank from its introduction, and brings the chips into sight', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { rerender } = renderList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'About 3rd Kyū' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show only 3rd Kyū practices' }));
+
+    expect(mockReplace).toHaveBeenLastCalledWith('/en/practice?rank=3kyu', { scroll: false });
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // Not before the narrowed list is drawn.
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    query = 'rank=3kyu';
+    rerender(list());
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(
+      screen.getByRole('radiogroup', { name: 'Filter by rank' })
+    );
+  });
+
+  it('does not offer to narrow the list to the rank it is already narrowed to', () => {
+    query = 'rank=3kyu';
+    renderList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'About 3rd Kyū' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show only 3rd Kyū practices' })).toBeNull();
+  });
+
   it('puts the chosen rank in the URL, and takes it out for All', () => {
     renderList();
 
@@ -132,5 +193,42 @@ describe('PracticeList', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'All' }));
     expect(mockReplace).toHaveBeenLastCalledWith('/en/practice', { scroll: false });
+  });
+
+  describe("the dojo's row", () => {
+    const signIn = (standing: Awaited<ReturnType<typeof getPracticeListProgress>>) => {
+      mockAuth = { user: { id: 'u1' }, isLoading: false };
+      vi.mocked(getPracticeListProgress).mockResolvedValue(standing);
+    };
+
+    it('leads a guest to the dojo with the first rank as the goal, under the section title', () => {
+      renderList();
+
+      const row = screen.getByTestId('practice-dojo');
+      expect(row).toHaveAttribute('href', '/en/dojo');
+      expect(row).toHaveTextContent('Next goal: 5th Kyū · Learn 0 / 5');
+      const title = screen.getByRole('heading', { level: 2, name: 'Practice Modules' });
+      expect(title.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const chips = screen.getByRole('radiogroup', { name: 'Filter by rank' });
+      expect(row.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("shows a player's own next goal, and no other rank's before it is read", async () => {
+      signIn({ highest: '1kyu', progress: {}, nextStage: { stage: 'exam', done: 0, total: 1 } });
+      renderList();
+
+      const row = screen.getByTestId('practice-dojo');
+      expect(row).toHaveTextContent(/^Dojo$/);
+      await waitFor(() => expect(row).toHaveTextContent('Next goal: 1st Dan · Exam Not yet'));
+    });
+
+    it('still leads to the dojo once every rank is held', async () => {
+      signIn({ highest: '1dan', progress: {}, nextStage: null });
+      renderList();
+
+      const row = screen.getByTestId('practice-dojo');
+      await waitFor(() => expect(row).toHaveTextContent('1st Dan · Every rank earned'));
+      expect(row).toHaveAttribute('href', '/en/dojo');
+    });
   });
 });

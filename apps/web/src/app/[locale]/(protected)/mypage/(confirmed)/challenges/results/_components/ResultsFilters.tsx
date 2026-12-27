@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 
-import { PieceSelector } from '@/app/_components';
 import type { PieceSelection } from '@/app/_components/practice/PieceSelector';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { BoardOrientation } from '@blindfold-chess/types';
@@ -10,14 +9,12 @@ import { isBoardOrientation } from '@blindfold-chess/types';
 
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
 
-import { BoardOrientationSelector } from '@/app/[locale]/(public)/practice/(challenge)/_components/BoardOrientationSelector';
-
+import { ChallengeKeyFilters } from '../../_components/ChallengeKeyFilters';
 import {
   PIECE_NAME_TO_SHORT,
   PIECE_SHORT_TO_NAME,
   type PieceFullName,
 } from '../../_lib/derive-piece-filter';
-import { ORIENTATION_FILTER_MENUS, PIECE_FILTER_MENUS } from '../../_lib/keyed-menus';
 import { buildResultsPath } from '../../_lib/results-href';
 import { selectClassName } from '../../_lib/ui-constants';
 
@@ -81,39 +78,14 @@ export function ResultsFilters({ locale, availableMenuTypes, currentMenu, curren
         ))}
       </select>
 
-      {currentMenu && ORIENTATION_FILTER_MENUS.has(currentMenu) && (
-        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <label className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-            {t('filters.boardOrientation')}
-          </label>
-          <BoardOrientationSelector
-            value={currentOrientation}
-            onChange={handleOrientationChange}
-            labels={{
-              title: t('filters.boardOrientation'),
-              white: t('filters.white'),
-              black: t('filters.black'),
-              random: t('filters.random'),
-            }}
-            size="compact"
-            hideLabel
-            hideOptionLabels
-          />
-        </div>
-      )}
-
-      {currentMenu && PIECE_FILTER_MENUS.has(currentMenu) && (
-        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <label className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-            {t('filters.selectedPiece')}
-          </label>
-          <PieceSelector
-            selected={currentPieceSelection}
-            onSelect={handlePieceSelect}
-            // Mypage.filters.pieces.<PieceSelection>: Mypage.filters.pieces.k, Mypage.filters.pieces.q, Mypage.filters.pieces.r, Mypage.filters.pieces.b, Mypage.filters.pieces.n, Mypage.filters.pieces.random
-            getLabel={(s) => t(`filters.pieces.${s}`)}
-          />
-        </div>
+      {currentMenu && (
+        <ChallengeKeyFilters
+          menu={currentMenu}
+          orientation={currentOrientation}
+          onOrientationChange={handleOrientationChange}
+          piece={currentPieceSelection}
+          onPieceSelect={handlePieceSelect}
+        />
       )}
     </div>
   );

@@ -1,8 +1,7 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { announcementWritableTopic } from '@/lib/mobile-api/announcement-comments';
-import {
-  getMobileAnnouncementVariantId,
-  mobileAnnouncementLocale,
-} from '@/lib/mobile-api/announcements';
+import { getMobileAnnouncementVariantId } from '@/lib/mobile-api/announcements';
 import type { ResolveMobileTopic } from '@/lib/mobile-api/topic-comment-routes';
 
 /**
@@ -15,7 +14,7 @@ export const resolveAnnouncementTopic: ResolveMobileTopic<{ slug: string }> = as
   { slug },
   viewerId
 ) => {
-  const locale = mobileAnnouncementLocale(new URL(request.url).searchParams.get('locale'));
+  const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
   if (!(await getMobileAnnouncementVariantId(slug, locale))) return null;
   return announcementWritableTopic(viewerId, locale, slug);
 };

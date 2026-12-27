@@ -1,13 +1,21 @@
 import { isNonNegativeInteger } from "@blindfold-chess/features/common";
-import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
+import {
+  normalizePlaySettings,
+  type GamePlaySettings,
+} from "@blindfold-chess/features/game-record";
+import {
+  isMobileProblemKind,
+  type MobileLeaderboardPlayer,
+  type MobileProblemKind,
+} from "@blindfold-chess/features/mobile-api";
 
-import { callMobileApi } from "../../auth/api-client";
 import {
   isPageWithMore,
   isRecord,
   isTitledPositionSummary,
   parseMobilePlayer,
 } from "../../auth/json-guards";
+import { readMobileJson } from "../../auth/read-mobile-json";
 import {
   asMemberArticleSummary,
   type MemberArticleSummary,
@@ -66,6 +74,8 @@ type FeedItemContent =
       readonly game: SharedGameSummary;
       /** Absent when the server could not replay it, or is older than it. */
       readonly finalFen?: string;
+      /** Absent when the game has none that can be read, or the server is older. */
+      readonly playSettings?: GamePlaySettings;
     }
   | {
       readonly kind: "chunk";
@@ -76,7 +86,7 @@ type FeedItemContent =
     }
   | {
       readonly kind: "problem";
-      readonly problemType: "puzzle" | "memoryPosition";
+      readonly problemType: MobileProblemKind;
       readonly problem: FeedProblem;
     }
   | { readonly kind: "article"; readonly article: MemberArticleSummary }
@@ -117,6 +127,16 @@ function optionalText<K extends string>(
     : {};
 }
 
+/** How the game was played, or nothing: the board is then drawn plain. */
+function optionalPlaySettings(v: unknown): {
+  readonly playSettings?: GamePlaySettings;
+} {
+  const playSettings = isRecord(v)
+    ? normalizePlaySettings(v.playSettings)
+    : null;
+  return playSettings ? { playSettings } : {};
+}
+
 /** The count, or nothing: no figure is drawn then, rather than a 0 not known to be true. */
 function optionalCommentCount(v: unknown): { readonly commentCount?: number } {
   return isRecord(v) && isNonNegativeInteger(v.commentCount)
@@ -144,6 +164,7 @@ function asContent(v: Record<string, unknown>): FeedItemContent | null {
           kind: "sharedGame",
           game,
           ...optionalText(v.game, "finalFen"),
+          ...optionalPlaySettings(v.game),
         }
       );
     }
@@ -163,7 +184,7 @@ function asContent(v: Record<string, unknown>): FeedItemContent | null {
       const { problem, problemType } = v;
       if (
         !isTitledPositionSummary(problem) ||
-        (problemType !== "puzzle" && problemType !== "memoryPosition")
+        !isMobileProblemKind(problemType)
       ) {
         return null;
       }
@@ -263,12 +284,14 @@ export async function fetchFeedPage(
   locale: string,
 ): Promise<FeedPage | "signUp" | "failed"> {
   const query = new URLSearchParams({ page: String(page), locale });
-  const response = await callMobileApi(`/feed?${query.toString()}`);
-  if (response === "signedOut") return "signUp";
-  if (typeof response === "string") return "failed";
-  if (response.status === 401 || response.status === 403) return "signUp";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  const result = await readMobileJson(`/feed?${query.toString()}`);
+  if ("error" in result) {
+    const { error, status } = result;
+    return error === "signedOut" || status === 401 || status === 403
+      ? "signUp"
+      : "failed";
+  }
+  const { body } = result;
   if (!isPageWithMore(body, "items")) {
     return "failed";
   }

@@ -4,6 +4,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import type { Side } from '@blindfold-chess/types';
 
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 
 import { addLine } from '@/app/[locale]/(public)/repertoires/[id]/_actions/addLine';
 import { LineForm } from '@/app/[locale]/(public)/repertoires/_components/LineForm';
@@ -51,7 +52,7 @@ export function NewLineForm({ repertoireId, ...rest }: Props) {
           ? { ok: false, error: result.error }
           : {
               ok: true,
-              nextHref: `/repertoires/${repertoireId}/lines/${result.lineNo}?toast=line_added`,
+              nextHref: `${buildLineHref(repertoireId, result.lineNo)}?toast=line_added`,
             };
       }}
     />

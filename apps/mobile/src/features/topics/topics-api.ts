@@ -382,7 +382,10 @@ export type TopicPostErrorKey =
  * commentNotFound,notFound,offline,generic}.
  */
 export function topicPostErrorKey(code: string): TopicPostErrorKey {
-  const known = POST_ERRORS_WITH_WORDS.find((c) => c === code);
+  // A terms version that changed under the form asks for the same thing.
+  const said =
+    code === "termsVersionMismatch" ? "termsAcceptanceRequired" : code;
+  const known = POST_ERRORS_WITH_WORDS.find((c) => c === said);
   return `topics.errors.${known ?? "generic"}`;
 }
 

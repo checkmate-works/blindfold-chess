@@ -4,7 +4,7 @@ import { notifyGameListUpdated } from '@/config';
 
 import type { LocalStorageGameRepository } from '@/lib/games/local-storage-repository';
 
-import type { GameDataRefs } from './use-auto-save';
+import { type GameDataRefs, snapshotGameData } from '../_lib/game-data-refs';
 
 type UseInitialSaveOptions = {
   saveOnInit: boolean;
@@ -43,19 +43,7 @@ export function useInitialSave({
         hasInitialSaveExecuted.current = true;
 
         try {
-          const gameData = {
-            moves: gameDataRefs.moves.current,
-            playerColor: gameDataRefs.playerColor.current,
-            engineConfig: gameDataRefs.engineConfig.current,
-            status: gameDataRefs.status.current,
-            startingFen: gameDataRefs.startingFen.current,
-            setupPlies: gameDataRefs.setupPlies.current,
-            gamePreferences: gameDataRefs.gamePreferences.current,
-            preferenceChangeLog: gameDataRefs.preferenceChangeLog.current,
-            operationLogs: gameDataRefs.operationLogs.current,
-            operationTotals: gameDataRefs.operationTotals.current,
-            undoneLogs: gameDataRefs.undoneLogs.current,
-          };
+          const gameData = snapshotGameData(gameDataRefs);
 
           const created = await gameRepository.create(gameData);
           if (!created.ok) {

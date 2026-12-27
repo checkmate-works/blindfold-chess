@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { seededRng } from "../__test-support__/seeded-rng";
 import { type RandomSource, getMovesForPiece } from "../common";
 
 import {
@@ -298,22 +299,13 @@ function sequence(...values: number[]): RandomSource {
   return () => values[Math.min(i++, values.length - 1)];
 }
 
-/** A small deterministic rng (LCG) for tests that need many varied draws. */
-function seeded(seed: number): RandomSource {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % 2 ** 32;
-    return state / 2 ** 32;
-  };
-}
-
 describe("generateBalancedMoveQuestions with a controlled rng", () => {
   it("makes exactly half the questions legal, rounding down", () => {
     for (const count of [7, 10]) {
       const questions = generateBalancedMoveQuestions(
         count,
         undefined,
-        seeded(count),
+        seededRng(count),
       );
       const legal = questions.filter((q) => isLegalMove(q.from, q.to, q.piece));
       expect(questions).toHaveLength(count);
@@ -323,7 +315,7 @@ describe("generateBalancedMoveQuestions with a controlled rng", () => {
 
   it("draws the piece from the whole allowed list", () => {
     const pieces = new Set(
-      generateBalancedMoveQuestions(20, ["n", "r"], seeded(1)).map(
+      generateBalancedMoveQuestions(20, ["n", "r"], seededRng(1)).map(
         (q) => q.piece,
       ),
     );

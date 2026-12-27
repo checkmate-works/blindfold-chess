@@ -12,7 +12,7 @@ import {
   silenceAndroidBetaInvite,
   snoozeAndroidBetaInvite,
 } from '@/lib/android-beta-invite/android-beta-invite';
-import { currentConsentDecision } from '@/lib/consent/consent-client';
+import { isConsentBannerOpen } from '@/lib/consent/consent-client';
 
 import type { AndroidBetaInviteCopy } from './AndroidBetaInviteModal';
 import { preloadAndroidBetaInvite } from './preload-android-beta-invite';
@@ -86,7 +86,7 @@ export function AndroidBetaInvite({ copy, href }: Props) {
         conditions !== undefined &&
         shouldOfferAndroidBetaInvite({
           ...conditions,
-          consentAnswered: currentConsentDecision() !== null,
+          consentAnswered: !isConsentBannerOpen(),
           otherModalOpen: document.querySelector('[data-app-modal]') !== null,
         })
       );

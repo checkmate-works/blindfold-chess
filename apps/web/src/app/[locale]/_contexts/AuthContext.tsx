@@ -17,6 +17,7 @@ import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 
 import { type SessionUser, getSessionUser } from '@/app/[locale]/_actions/getSessionUser';
+import { ANONYMOUS_SESSION } from '@/app/[locale]/_lib/anonymous-session';
 
 type AuthContextValue = {
   user: User | null;
@@ -56,15 +57,6 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-/** What the provider assumes until the server answers, and when it cannot. */
-const ANONYMOUS_SESSION: SessionUser = {
-  user: null,
-  hasProfile: false,
-  profile: null,
-  unreadNotificationCount: 0,
-  openReportKeys: [],
-};
 
 /**
  * Lazily loads the Supabase browser client. The module-level import is

@@ -48,8 +48,7 @@ import 'server-only';
 import { db, profileBioPassedSql, profiles } from '@/lib/db';
 import type { RankSlug } from '@/lib/db/data/ranks';
 import { checkedAvatarUrlOrNull } from '@/lib/db/profile-select';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { isFollowing } from '@/lib/social/follows';
 import { isAllowedFlair } from '@/lib/users/flair-allow-list';
@@ -200,11 +199,10 @@ export async function loadMobileMemberProfile(
 
   // Read only for a member the viewer may see, so a hidden member costs no
   // rank or follow queries.
-  const [achievedSlugs, following] = await Promise.all([
-    getAchievedSlugsForUser(shown.member.userId),
+  const [rankSlug, following] = await Promise.all([
+    getHighestRank(shown.member.userId),
     shown.self ? false : isFollowing(viewerId, shown.member.userId),
   ]);
-  const rankSlug = resolveHighestAchievedSlug(achievedSlugs);
   return { ...shown, member: { ...shown.member, rankSlug }, following };
 }
 

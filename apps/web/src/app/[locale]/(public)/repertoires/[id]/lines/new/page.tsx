@@ -6,20 +6,19 @@
  */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 
-import { getOptionalUser } from '@/lib/auth';
 import {
   getAnnotationsForRepertoire,
   toLineFormAnnotationInputs,
 } from '@/lib/repertoires/annotation-queries';
-import { getRepertoireForViewer, listChaptersForRepertoire } from '@/lib/repertoires/queries';
+import { listChaptersForRepertoire } from '@/lib/repertoires/queries';
 import { withRootFenHeader } from '@/lib/repertoires/root-fen-header';
 
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { loadOwnedRepertoire } from '../../_lib/load-owned-repertoire';
 import { NewLineForm } from './_components/NewLineForm';
 
 type Props = {
@@ -40,15 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewRepertoireLinePage({ params, searchParams }: Props) {
   const { locale, id } = await params;
-  const [t, currentUser] = await Promise.all([
+  const [t, { repertoire }] = await Promise.all([
     getTranslations({ locale, namespace: 'Repertoires' }),
-    getOptionalUser(),
+    loadOwnedRepertoire(id),
   ]);
-
-  const data = await getRepertoireForViewer(id, currentUser?.id ?? null);
-  // Adding lines is owner-only — don't even reveal the page to others.
-  if (!data || !data.isOwner) notFound();
-  const { repertoire } = data;
 
   // The handed-in moves (bare movetext). A non-standard-root repertoire's
   // moves only replay from its own root, so prepend the FEN header the board

@@ -12,11 +12,11 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { PostFooter } from '@/app/[locale]/(public)/topics/_components/PostFooter';
 import type { ToggleLikeAction } from '@/app/[locale]/(public)/topics/_lib/action-types';
-import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { UserAvatar } from '@/app/[locale]/_components/UserAvatar';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
+import { CardTimePermalink } from './CardTimePermalink';
 import { HoverPrefetchIntlLink } from './HoverPrefetchIntlLink';
 
 /**
@@ -183,11 +183,12 @@ export function CatalogListCard({
         />
       }
       permalink={
-        <HoverPrefetchIntlLink href={detailHref} locale={locale} className={CARD_PERMALINK_CLASSES}>
-          <time dateTime={createdAt.toISOString()}>
-            {formatRelativeTime(createdAt, locale, justNowLabel)}
-          </time>
-        </HoverPrefetchIntlLink>
+        <CardTimePermalink
+          href={detailHref}
+          locale={locale}
+          createdAt={createdAt}
+          justNowLabel={justNowLabel}
+        />
       }
       footer={
         <>

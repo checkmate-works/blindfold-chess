@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { getDiagonalSquares } from "@blindfold-chess/features/diagonal-quiz";
+import {
+  type DiagonalLineKind,
+  getDiagonalSquares,
+} from "@blindfold-chess/features/diagonal-quiz";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { Square } from "@blindfold-chess/types";
 
@@ -83,13 +86,7 @@ export function DiagonalBoard({
   );
 }
 
-function LegendItem({
-  type,
-  tint,
-}: {
-  type: "diagonal" | "antiDiagonal";
-  tint: string;
-}) {
+function LegendItem({ type, tint }: { type: DiagonalLineKind; tint: string }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (

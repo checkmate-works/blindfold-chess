@@ -10,7 +10,7 @@ import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { findPurgedUserIds } from '@/app/admin/_lib/find-purged-user-ids';
 import { formatDateTime } from '@/app/admin/_lib/format';
-import { resolveUserFilter } from '@/app/admin/_lib/resolve-user-filter';
+import { userFilterCondition } from '@/app/admin/_lib/resolve-user-filter';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
 
@@ -60,14 +60,8 @@ export default async function AdminAuditLogPage({
     conditions.push(eq(moderationActions.action, actionFilter));
   }
 
-  // If user filter is set, find matching target IDs from profiles
-  let filteredTargetIds: string[] | null = null;
   if (userFilter) {
-    const resolved = await resolveUserFilter(adminClient, userFilter);
-    filteredTargetIds = resolved.matchingIds;
-    if (resolved.matchingIds.length > 0) {
-      conditions.push(inArray(moderationActions.targetId, resolved.matchingIds));
-    }
+    conditions.push(await userFilterCondition(adminClient, userFilter, moderationActions.targetId));
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -77,16 +71,13 @@ export default async function AdminAuditLogPage({
   const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
 
   // Fetch logs for current page
-  const logs =
-    filteredTargetIds?.length === 0
-      ? []
-      : await db
-          .select()
-          .from(moderationActions)
-          .where(whereClause)
-          .orderBy(desc(moderationActions.createdAt))
-          .limit(limit)
-          .offset(offset);
+  const logs = await db
+    .select()
+    .from(moderationActions)
+    .where(whereClause)
+    .orderBy(desc(moderationActions.createdAt))
+    .limit(limit)
+    .offset(offset);
 
   // Collect unique user IDs for target and actor lookups. `target_id` is
   // polymorphic — a ban names a user, a delete names the post or chunk it

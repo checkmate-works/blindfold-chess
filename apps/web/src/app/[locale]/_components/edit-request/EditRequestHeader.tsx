@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { EditRequestStatus } from '@/lib/edit-requests/shared';
 import { buildProfileHref } from '@/lib/users/author-profile';
 import type { AuthorProfile } from '@/lib/users/author-profile';
@@ -30,10 +32,12 @@ type Props = {
     /** Already-translated label for `status` — the caller owns the namespace. */
     status: string;
   };
+  /** The row's "⋯" menu, after the badge; a list without one leaves it out. */
+  menu?: ReactNode;
 };
 
 /** Avatar, submission time and lifecycle badge across the top of a request row. */
-export function EditRequestHeader({ proposer, createdAt, status, locale, labels }: Props) {
+export function EditRequestHeader({ proposer, createdAt, status, locale, labels, menu }: Props) {
   const proposerName = resolveAuthorName(proposer, { fallback: labels.anonymousProposer });
   const profileHref = buildProfileHref(proposer);
 
@@ -53,11 +57,14 @@ export function EditRequestHeader({ proposer, createdAt, status, locale, labels 
           </time>
         </span>
       </div>
-      <span
-        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
-      >
-        {labels.status}
-      </span>
+      <div className="flex items-center gap-2">
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
+        >
+          {labels.status}
+        </span>
+        {menu}
+      </div>
     </div>
   );
 }

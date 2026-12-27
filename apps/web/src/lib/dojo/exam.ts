@@ -44,8 +44,7 @@ import {
 } from '@blindfold-chess/features/dojo-journey';
 import 'server-only';
 
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getHighestRank } from '@/lib/dojo/highest-rank';
 import { insertStepCompletions } from '@/lib/dojo/step-completions';
 
 /**
@@ -80,7 +79,7 @@ export async function submitExamProblem(
   const { passed, accuracy } = gradeExamProblem(examProblem, answer);
   if (!passed) return { status: 'graded', passed, accuracy, recorded: false };
 
-  const highest = resolveHighestAchievedSlug(await getAchievedSlugsForUser(userId));
+  const highest = await getHighestRank(userId);
   if (!isExamEligible(examRank, highest ?? undefined)) {
     return { status: 'graded', passed, accuracy, recorded: false };
   }

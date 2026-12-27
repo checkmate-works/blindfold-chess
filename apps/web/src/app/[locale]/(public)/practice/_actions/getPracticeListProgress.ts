@@ -1,14 +1,12 @@
 'use server';
 
-import type { PracticeProgress, RankJourney } from '@blindfold-chess/features/dojo-journey';
-import { buildRankJourney, practiceProgress } from '@blindfold-chess/features/dojo-journey';
+import type { PracticeProgress, StageCount } from '@blindfold-chess/features/dojo-journey';
+import { currentStageCount, practiceProgress } from '@blindfold-chess/features/dojo-journey';
 import type { RankSlug } from '@blindfold-chess/features/dojo-ranks';
-import { EARNED_RANK_SLUGS, rankForPracticeMenuType } from '@blindfold-chess/features/dojo-ranks';
+import { nextRankSlug, rankForPracticeMenuType } from '@blindfold-chess/features/dojo-ranks';
 
 import { getOptionalUser } from '@/lib/auth';
-import { getJourneyInput } from '@/lib/dojo/journey-input';
-import { resolveHighestAchievedSlug } from '@/lib/dojo/rank-progression';
-import { getAchievedSlugsForUser } from '@/lib/dojo/rank-queries';
+import { getRankJourneys } from '@/lib/dojo/rank-journeys';
 import type { PracticeMenuType } from '@/lib/practice/registry';
 import { PRACTICE_MENU_TYPES } from '@/lib/practice/registry';
 
@@ -22,17 +20,23 @@ export type PracticeListProgress = {
    * to mukyu) is absent.
    */
   readonly progress: Partial<Record<PracticeMenuType, PracticeProgress>>;
+  /**
+   * The stage in progress of the rank to aim for, for the dojo's row over
+   * the list; `null` when none is left (the last rank is held, or every step
+   * of the next one is done and it is not granted yet).
+   */
+  readonly nextStage: StageCount | null;
 };
 
 /**
  * The signed-in viewer's rank and practice progress for the practice list's
- * cards and rank sheet, or `null` for a guest.
+ * cards, its rank sheet and the dojo's row over it, or `null` for a guest.
  *
  * @description
  * Called from the browser after hydration, so the list itself stays a static
  * page that reads nothing about its viewer. The progress is counted from each
  * rank's journey, built from the same input the dojo reads
- * (`getJourneyInput`), so a card agrees with the rank's "Practice n / N".
+ * (`getRankJourneys`), so a card agrees with the rank's "Practice n / N".
  * A guest has nothing here: their tries are kept by the app on the device,
  * and the web keeps none.
  */
@@ -40,18 +44,21 @@ export async function getPracticeListProgress(): Promise<PracticeListProgress | 
   const user = await getOptionalUser();
   if (!user) return null;
 
-  const highest = resolveHighestAchievedSlug(await getAchievedSlugsForUser(user.id)) ?? undefined;
-  const input = await getJourneyInput(user.id, highest);
-  const journeys = new Map<RankSlug, RankJourney>(
-    EARNED_RANK_SLUGS.map((rank) => [rank, buildRankJourney(rank, input)])
-  );
+  const { highest, journeys } = await getRankJourneys(user.id);
 
   const progress: Partial<Record<PracticeMenuType, PracticeProgress>> = {};
   for (const menuType of PRACTICE_MENU_TYPES) {
     const rank = rankForPracticeMenuType(menuType);
-    const journey = rank === undefined ? undefined : journeys.get(rank);
+    const journey = journeys.find((candidate) => candidate.rank === rank);
     const counted = journey && practiceProgress(journey, menuType);
     if (counted) progress[menuType] = counted;
   }
-  return { highest: highest ?? null, progress };
+
+  const next = nextRankSlug(highest ?? undefined);
+  const nextJourney = journeys.find((candidate) => candidate.rank === next);
+  return {
+    highest,
+    progress,
+    nextStage: (nextJourney && currentStageCount(nextJourney)) ?? null,
+  };
 }

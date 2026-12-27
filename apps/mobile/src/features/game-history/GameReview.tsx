@@ -1,16 +1,9 @@
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ScrollView,
   StyleSheet,
   Text,
   View,
-  type ScrollViewInstance,
   type ViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -45,6 +38,7 @@ import {
   operationLogsByMoveIndex,
   summarizeOperations,
 } from "./review-operations";
+import { hidPiecesAtAnyPoint, playedSettingsAt } from "./review-settings";
 import {
   lastPlyOf,
   moveIndexOfPly,
@@ -56,6 +50,7 @@ import type { ReviewedGame } from "./reviewed-game";
 import { SideMark } from "./SideMark";
 import { useAutoReplay } from "../recall/hooks/useAutoReplay";
 import { useContentWidth } from "../../layout";
+import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { HeaderIconButton } from "../../navigation/HeaderIconButton";
 import { useTheme, borderRadius, fontSize, spacing } from "../../theme";
 
@@ -118,30 +113,24 @@ export type GameReviewProps = {
 export type ReviewView = {
   /** The ply on the board: 0 for the start, n after the n-th move. */
   readonly ply: number;
+  /** Whether the board is turned to show Black at the bottom. */
+  readonly flipped: boolean;
   /**
    * Shows `ply` on the board and scrolls the page back up to the board, as
    * a change in the settings record does: the slot that calls it is below
    * the board, often far below.
    */
   readonly showPly: (ply: number) => void;
-  /**
-   * Scrolls the page by as little as brings `view` (drawn inside a slot)
-   * wholly into sight, a margin clear of the edges, or its top to the top
-   * when it is taller than the screen: a link to one comment opens the page
-   * on it, and the least scroll keeps as much of the board above it in
-   * sight as the screen allows. Does nothing for `null` or a view that
-   * cannot be measured against the page.
-   */
+  /** Brings `view`, drawn inside a slot, into sight ({@link useScrollIntoView}). */
   readonly scrollIntoView: (view: ViewInstance | null) => void;
 };
 
-const SCROLL_INTO_VIEW_MARGIN = spacing.md;
 /** `ListSection`'s own gap between its heading and its panel. */
 const LIST_SECTION_TITLE_GAP = 12;
 
 /**
- * One game, reviewed: its board stepped through from the start to the end
- * with every piece shown, the moves (a tap shows that position), the game's
+ * One game, reviewed: its board stepped through from the start to the end,
+ * the moves (a tap shows that position), the game's
  * facts, how it was played (the aid and mistakes recorded, the display
  * settings it started under and their changes) and its PGN, followed by
  * whatever the screen does with the game.
@@ -158,6 +147,13 @@ const LIST_SECTION_TITLE_GAP = 12;
  * move shown. The footer's action is pinned under the page, since the
  * review pushes everything after the board below the fold; the rarer
  * actions end the page. The board's flip is the header's, set here.
+ *
+ * The board opens as the player saw the game, as on the web: how blind it
+ * was played is what a member shares it for, and a board with every piece on
+ * it would look like any other game's. The settings follow the position, so
+ * a change made mid-game shows from the move it was made at. The eye in the
+ * header shows every piece instead, and is there only for a game that hid
+ * something, since otherwise it would change nothing.
  */
 export function GameReview({
   game,
@@ -192,24 +188,44 @@ export function GameReview({
       : Math.max(0, Math.min(initialPly, lastPly));
   const { ply, playing, goTo, togglePlay } = useAutoReplay(lastPly, openingPly);
   const [flipped, setFlipped] = useState(game.playerColor === "black");
+  const [asPlayed, setAsPlayed] = useState(true);
+  const canShowAsPlayed = useMemo(() => hidPiecesAtAnyPoint(game), [game]);
+  const playedUnder = useMemo(
+    () =>
+      canShowAsPlayed && asPlayed ? playedSettingsAt(game, ply) : undefined,
+    [canShowAsPlayed, asPlayed, game, ply],
+  );
   // The flip is in the header, as on the other boards' screens; it also
   // stays in reach there once the board has scrolled away.
   const navigation = useNavigation();
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <HeaderIconButton
-          icon="swap-vertical"
-          accessibilityLabel={t("gameHistory.review.flipBoard")}
-          onPress={() => setFlipped((f) => !f)}
-          testID="game-review-flip"
-        />
+        <View style={styles.headerActions}>
+          {canShowAsPlayed ? (
+            <HeaderIconButton
+              icon={asPlayed ? "eye-outline" : "eye-off-outline"}
+              accessibilityLabel={
+                asPlayed
+                  ? t("gameHistory.review.revealPieces")
+                  : t("gameHistory.review.showAsPlayed")
+              }
+              onPress={() => setAsPlayed((current) => !current)}
+              testID="game-review-board-view"
+            />
+          ) : null}
+          <HeaderIconButton
+            icon="swap-vertical"
+            accessibilityLabel={t("gameHistory.review.flipBoard")}
+            onPress={() => setFlipped((f) => !f)}
+            testID="game-review-flip"
+          />
+        </View>
       ),
     });
-  }, [navigation, t]);
+  }, [navigation, t, canShowAsPlayed, asPlayed]);
   const [pgnShown, setPgnShown] = useState(false);
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrollViewportHeight = useRef(0);
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
 
   const logsByMoveIndex = useMemo(
     () =>
@@ -235,21 +251,7 @@ export function GameReview({
     goTo(target);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
-  const scrollIntoView = (target: ViewInstance | null) => {
-    const scrollView = scrollRef.current;
-    const content = scrollView?.getInnerViewRef();
-    if (!target || !scrollView || !content) return;
-    target.measureLayout(content, (_x, top, _width, height) => {
-      const fromTop = top - SCROLL_INTO_VIEW_MARGIN;
-      const fromBottom =
-        top + height + SCROLL_INTO_VIEW_MARGIN - scrollViewportHeight.current;
-      scrollView.scrollTo({
-        y: Math.max(0, Math.min(fromTop, fromBottom)),
-        animated: true,
-      });
-    });
-  };
-  const view: ReviewView = { ply, showPly, scrollIntoView };
+  const view: ReviewView = { ply, flipped, showPly, scrollIntoView };
   const hasComments =
     commentedMoveIndexes !== undefined && commentedMoveIndexes.size > 0;
   const commentMark: MoveMark | undefined = hasComments
@@ -262,13 +264,12 @@ export function GameReview({
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.content}
-          onLayout={(event) => {
-            scrollViewportHeight.current = event.nativeEvent.layout.height;
-          }}
+          onLayout={onScrollViewLayout}
         >
           <ReviewBoard
             position={positions[ply] ?? positions[0]}
             playerColor={game.playerColor}
+            playedUnder={playedUnder}
             ply={ply}
             lastPly={lastPly}
             onPlyChange={goTo}
@@ -423,6 +424,9 @@ export function GameReview({
 const styles = StyleSheet.create({
   body: {
     flex: 1,
+  },
+  headerActions: {
+    flexDirection: "row",
   },
   content: {
     padding: spacing.md,

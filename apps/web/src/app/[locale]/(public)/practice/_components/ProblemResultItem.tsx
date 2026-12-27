@@ -1,14 +1,12 @@
 'use client';
 
 import { Button } from '@/app/_components';
-import { fenToLichessUrl } from '@blindfold-chess/features/chess-core/fen';
+import { EMPTY_BOARD_FEN, fenToLichessUrl } from '@blindfold-chess/features/chess-core/fen';
 import { FaChevronDown, FaChevronRight, FaExternalLinkAlt } from 'react-icons/fa';
 
 import type { PracticeCompleteLabels, ProblemResult } from '../_lib/practice-complete-types';
 import { AnimatedChessBoard } from './AnimatedChessBoard';
 import { EXTRA_SWATCH_COLOR, MISSING_BAR_COLOR, MISSING_BAR_TEXT } from './recreation-colors';
-
-const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
 type Props = {
   result: ProblemResult;
@@ -62,7 +60,7 @@ export function ProblemResultItem({ result, isExpanded, labels, onToggle }: Prop
                   {labels.yourRecreation}
                 </p>
                 <AnimatedChessBoard
-                  initialFen={result.skipped ? EMPTY_FEN : result.recreatedFen}
+                  initialFen={result.skipped ? EMPTY_BOARD_FEN : result.recreatedFen}
                   showCoordinates={false}
                   flipped={result.isBlackToMove}
                 />

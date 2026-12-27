@@ -12,6 +12,8 @@ import { readFile, readdir, writeFile, mkdir, copyFile } from "fs/promises";
 import { join, resolve } from "path";
 import { pathToFileURL } from "url";
 
+import type { LearnArticle } from "../src/features/learn/types";
+
 const WEB = resolve("../web");
 const CONTENT_DIR = join(WEB, "src/app/[locale]/(public)/learn/_content");
 const IMAGE_DIR = join(WEB, "public/images/learn");
@@ -24,23 +26,13 @@ const BADGE_DIR = join(WEB, "public/badges");
 const OUT_DIR = resolve("src/features/learn/generated");
 const LOCALES = ["en", "ja", "es"] as const;
 
-type Article = {
-  slug: string;
-  category: string;
-  difficulty: string;
-  publishedAt: string;
-  title: Record<string, string>;
-  excerpt: Record<string, string>;
-  body: Record<string, string>;
-};
-
 async function load<T>(path: string): Promise<T> {
   return (await import(pathToFileURL(path).href)) as T;
 }
 
 async function main() {
   const slugs = (await readdir(CONTENT_DIR)).sort();
-  const articles: Article[] = [];
+  const articles: LearnArticle[] = [];
   for (const slug of slugs) {
     const dir = join(CONTENT_DIR, slug);
     const { commonMetadata } = await load<{
@@ -50,7 +42,7 @@ async function main() {
         publishedAt: string;
       };
     }>(join(dir, "metadata.common.ts"));
-    const article: Article = {
+    const article: LearnArticle = {
       slug,
       category: commonMetadata.category,
       difficulty: commonMetadata.difficulty,

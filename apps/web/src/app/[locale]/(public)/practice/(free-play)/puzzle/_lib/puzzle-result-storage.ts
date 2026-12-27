@@ -1,8 +1,7 @@
 import type { Attempt } from '@blindfold-chess/features/puzzle';
 
+import type { PuzzleResultInput } from '@/lib/positions/puzzle-result';
 import { takeSessionItem, writeSessionItem } from '@/lib/storage/session-storage';
-
-import type { SavePuzzleResultInput } from '../_actions/savePuzzleResult';
 
 export type PuzzleResultPayload = {
   /** Full attempt history (correct and incorrect submits). */
@@ -40,7 +39,7 @@ export function writePuzzleResult(positionId: string, payload: PuzzleResultPaylo
  * happens.
  */
 export type PendingPuzzleSave = {
-  input: SavePuzzleResultInput;
+  input: PuzzleResultInput;
   /** The device time zone the original call would have sent. */
   timeZone: string | null;
 };

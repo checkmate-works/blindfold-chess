@@ -1,5 +1,7 @@
 'use client';
 
+import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
+
 import { SteppedTutorial } from '@/app/[locale]/(public)/practice/(challenge)/_components/SteppedTutorial';
 import { TutorialBoardFrame } from '@/app/[locale]/(public)/practice/(challenge)/_components/TutorialBoardFrame';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -11,8 +13,6 @@ type Props = {
 type TutorialStep = 'intro' | 'horizontal' | 'vertical' | 'point' | 'start';
 
 const STEPS: readonly TutorialStep[] = ['intro', 'horizontal', 'vertical', 'point', 'start'];
-
-const EMPTY_BOARD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
 const OVERLAY_CLASSES = 'absolute inset-0 w-full h-full pointer-events-none z-10';
 

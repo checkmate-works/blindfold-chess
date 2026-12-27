@@ -31,6 +31,7 @@ import {
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
+import { useScrollIntoView } from "../../../lib/use-scroll-into-view";
 import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
@@ -38,7 +39,8 @@ import { fontSize, spacing, useTheme } from "../../../theme";
  * `/topics/openings/<slug>/<id>`): one post under a square or an opening
  * with the replies in its thread. Pushed on the root stack from a row of
  * any list of posts and from a notification, as
- * `/topics/posts/<id>?kind=&key=`.
+ * `/topics/posts/<id>?kind=&key=`; a notification about a reply adds
+ * `&comment=<id>`, which opens the page on that reply.
  *
  * @description
  * The post is drawn whole (`TopicPostCard`): the text, an opening's
@@ -69,6 +71,7 @@ export default function TopicPostScreen() {
     postId: string;
     kind?: string;
     key?: string;
+    comment?: string;
   }>();
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -102,6 +105,7 @@ export default function TopicPostScreen() {
     likeCount: number;
   } | null>(null);
   const comments = useTopicCommentsController();
+  const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const [composing, setComposing] = useState<PostComposeTarget | null>(null);
   const left = useRef(false);
   const leaveWhenClosed = useRef(false);
@@ -177,7 +181,11 @@ export default function TopicPostScreen() {
           testID="topic-post-message"
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          onLayout={onScrollViewLayout}
+        >
           <ListSection>
             <TopicPostCard
               post={post}
@@ -209,6 +217,8 @@ export default function TopicPostScreen() {
               topic={threadTopic}
               {...comments.list}
               canWrite={loaded.canReply}
+              focusCommentId={params.comment}
+              scrollIntoView={scrollIntoView}
             />
           )}
         </ScrollView>

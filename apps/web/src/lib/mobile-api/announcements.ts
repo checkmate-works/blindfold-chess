@@ -1,11 +1,8 @@
 import { unstable_cache } from 'next/cache';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileAnnouncement,
   MobileAnnouncementPage,
-  MobileAnnouncementSummary,
 } from '@blindfold-chess/features/mobile-api';
 import { and, eq, sql } from 'drizzle-orm';
 import 'server-only';
@@ -14,9 +11,11 @@ import { ANNOUNCEMENTS_CACHE_TAG } from '@/lib/cache-tags';
 import { announcements, db } from '@/lib/db';
 import { getAnnouncementLikeCountsBySlug } from '@/lib/db/announcement-likes';
 import { publiclyVisibleAnnouncement } from '@/lib/db/announcements-visibility';
-import { paginateItems } from '@/lib/pagination';
+import { timestampToIso } from '@/lib/db/timestamp-iso';
 
-import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
+import { pickByLocale, pickOnePerSlug } from '@/app/[locale]/_lib/locale-utils';
+
+import { type ListingRow, toListingPage } from './listing-page';
 
 /**
  * The announcements the app shows: the public ones only. A members-only
@@ -38,62 +37,6 @@ import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
  */
 export const ANNOUNCEMENTS_PER_PAGE = 20;
 
-/** The listing row as the query hands it back. */
-export type AnnouncementListingRow = {
-  slug: string;
-  title: string;
-  locale: string;
-  pinnedAt: Date | string | null;
-  publishedAt: Date | string | null;
-};
-
-const toIso = (value: Date | string | null): string | null =>
-  value instanceof Date ? value.toISOString() : value;
-
-/** The `?locale=` the app sent, or the default for a missing or unknown one. */
-export function mobileAnnouncementLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
-}
-
-/**
- * One page of the list from every public row, already in the listing's order
- * (pinned first, then newest first). Picking a slug's locale here rather than
- * in SQL keeps a slug where its first row sits, which is where the order puts
- * the slug as a whole.
- *
- * `page` is expected to come from `parsePageParam`, and the slicing and the
- * clamp to the last page are `paginateItems`, so a `?page=` value picks the
- * same page here as on every web list and the mobile records API — `2.5`
- * reads as page 2 everywhere rather than as page 1 here alone. The one
- * difference kept from `paginateItems` is the empty list: it reports 0 pages,
- * while `MobileAnnouncementPage.totalPages` promises the app at least 1, so an
- * empty list answers as one empty page.
- */
-export function toMobileAnnouncementPage(
-  rows: readonly AnnouncementListingRow[],
-  locale: string,
-  page: number
-): MobileAnnouncementPage {
-  const bySlug = new Map<string, AnnouncementListingRow[]>();
-  for (const row of rows) {
-    const group = bySlug.get(row.slug);
-    if (group) group.push(row);
-    else bySlug.set(row.slug, [row]);
-  }
-  const items = [...bySlug.values()].flatMap((group): MobileAnnouncementSummary[] => {
-    const row = pickByLocale(group, locale);
-    const publishedAt = toIso(row.publishedAt);
-    if (publishedAt === null) return [];
-    return [{ slug: row.slug, title: row.title, publishedAt, pinned: row.pinnedAt !== null }];
-  });
-  const { paginatedItems, currentPage, totalPages } = paginateItems(
-    items,
-    ANNOUNCEMENTS_PER_PAGE,
-    page
-  );
-  return { items: paginatedItems, page: currentPage, totalPages: Math.max(1, totalPages) };
-}
-
 /**
  * Every public announcement's listing columns, every locale. The home tab
  * reads this each time it comes into focus, so it is cached on the
@@ -102,7 +45,7 @@ export function toMobileAnnouncementPage(
  * left out: the list shows none of it.
  */
 const getPublicAnnouncementRows = unstable_cache(
-  async (): Promise<AnnouncementListingRow[]> => {
+  async (): Promise<ListingRow[]> => {
     const rows = await db
       .select({
         slug: announcements.slug,
@@ -121,8 +64,8 @@ const getPublicAnnouncementRows = unstable_cache(
     // strings where a miss hands back Dates; normalise both to strings.
     return rows.map((row) => ({
       ...row,
-      pinnedAt: toIso(row.pinnedAt),
-      publishedAt: toIso(row.publishedAt),
+      pinnedAt: timestampToIso(row.pinnedAt),
+      publishedAt: timestampToIso(row.publishedAt),
     }));
   },
   ['mobile-public-announcements'],
@@ -133,7 +76,7 @@ export async function listMobileAnnouncements(
   locale: string,
   page: number
 ): Promise<MobileAnnouncementPage> {
-  return toMobileAnnouncementPage(await getPublicAnnouncementRows(), locale, page);
+  return toListingPage(await getPublicAnnouncementRows(), locale, page, ANNOUNCEMENTS_PER_PAGE);
 }
 
 const getPublicAnnouncementVariants = unstable_cache(
@@ -149,7 +92,7 @@ const getPublicAnnouncementVariants = unstable_cache(
       })
       .from(announcements)
       .where(and(eq(announcements.slug, slug), publiclyVisibleAnnouncement()));
-    return rows.map((row) => ({ ...row, publishedAt: toIso(row.publishedAt) }));
+    return rows.map((row) => ({ ...row, publishedAt: timestampToIso(row.publishedAt) }));
   },
   // Bumped when the row's shape changes: an entry cached under the old key
   // would lack the new column until it expired.
@@ -207,12 +150,6 @@ export async function getMobileAnnouncementTitles(
   locale: string
 ): Promise<Map<string, string>> {
   const wanted = new Set(slugs);
-  const bySlug = new Map<string, AnnouncementListingRow[]>();
-  for (const row of await getPublicAnnouncementRows()) {
-    if (!wanted.has(row.slug)) continue;
-    const group = bySlug.get(row.slug);
-    if (group) group.push(row);
-    else bySlug.set(row.slug, [row]);
-  }
-  return new Map([...bySlug].map(([slug, group]) => [slug, pickByLocale(group, locale).title]));
+  const rows = (await getPublicAnnouncementRows()).filter((row) => wanted.has(row.slug));
+  return new Map(pickOnePerSlug(rows, locale).map((row) => [row.slug, row.title]));
 }

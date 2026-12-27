@@ -9,6 +9,7 @@ import { OwnContentActions } from "../../components/OwnContentActions";
 import { confirmDelete } from "../../lib/confirm-delete";
 import { TermsAgreementField } from "../account/TermsAgreementField";
 import { useMountedRef } from "../../lib/use-mounted-ref";
+import { useSheetTarget } from "../../lib/use-sheet-target";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { CommentPly } from "./game-comment-thread";
 import {
@@ -95,22 +96,15 @@ export function CommentComposer({
   const { t } = useTranslation();
   const { colors } = useTheme();
 
-  // What the sheet shows stays while it slides away after `intent` turns
-  // null; a new opening starts from its own text.
-  const [openedFor, setOpenedFor] = useState(intent);
-  const [shown, setShown] = useState(intent);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  if (intent !== openedFor) {
-    setOpenedFor(intent);
-    if (intent) {
-      setShown(intent);
-      setText(intent.kind === "edit" ? intent.comment.body : "");
-      setBusy(false);
-      setProblem(null);
-    }
-  }
+  // A new opening starts from its own text.
+  const [shown, setShown] = useSheetTarget(intent, (opened) => {
+    setText(opened.kind === "edit" ? opened.comment.body : "");
+    setBusy(false);
+    setProblem(null);
+  });
 
   const terms = useTermsGate(intent !== null);
   const mounted = useMountedRef();

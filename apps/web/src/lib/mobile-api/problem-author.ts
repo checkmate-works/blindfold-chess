@@ -7,14 +7,14 @@ import type { MobileProblemAuthorResponse } from '@blindfold-chess/features/mobi
 import 'server-only';
 
 import { db } from '@/lib/db';
-import { checkedAvatarUrlOrNull, presentableProfileJoinOn } from '@/lib/db/profile-select';
+import { presentableProfileJoinOn } from '@/lib/db/profile-select';
 import { positions, profiles } from '@/lib/db/schema';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import type { PositionKind } from '@/lib/positions/kind';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { offeredProblemSql } from './offered-problem';
-import { toMobilePlayer } from './player';
+import { mobilePlayerColumns, toMobilePlayer } from './player';
 
 /** Which featured set a problem belongs to. */
 export type MobileProblemKind = PositionKind;
@@ -89,10 +89,7 @@ export async function loadMobileProblemAuthor(
     db
       .select({
         userId: positions.userId,
-        username: profiles.username,
-        displayName: profiles.displayName,
-        checkedAvatarUrl: checkedAvatarUrlOrNull(),
-        bannedAt: profiles.bannedAt,
+        ...mobilePlayerColumns(),
       })
       .from(positions)
       // A private or deleted profile joins as no profile at all, so its

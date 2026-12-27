@@ -25,7 +25,9 @@
     "previous": "Voltar",
     "sessionQuitNotice": "Sessão encerrada. Esta rodada não foi registrada.",
     "sessionQuitNoticeUnrecorded": "Sessão encerrada.",
-    "trainingEndedNotice": "Treinamento finalizado"
+    "trainingEndedNotice": "Treinamento finalizado",
+    "loadMore": "Carregar mais",
+    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente."
   },
   "tabs": {
     "home": "Início",
@@ -38,13 +40,14 @@
   "home": {
     "title": "Xadrez às Cegas",
     "welcome": "Bem-vindo de volta!",
-    "nextRankTitle": "Próximo objetivo",
-    "allAchievedBody": "Você tem o 1º Dan. Continue afiando contra o motor.",
-    "nextStep": {
-      "guideStart": "Ler o guia",
-      "guideContinue": "Continuar o guia",
-      "challenge": "Experimente {{challengeName}}",
-      "choosePractice": "Escolher um treino por conta própria"
+    "vsAi": {
+      "title": "VS IA",
+      "startGame": "Iniciar VS IA",
+      "resume": "Retomar",
+      "newGame": "Nova partida",
+      "allGames": "Todas as partidas",
+      "recent": "Recente",
+      "detail": "Nível {{level}} · {{moves}} lances"
     }
   },
   "feed": {
@@ -54,7 +57,7 @@
       "topicPost": "Publicou",
       "sharedGame": "Compartilhou uma partida",
       "problem": "Publicou um novo problema",
-      "chunkCreated": "Compartilhou um chunk",
+      "chunkCreated": "Publicou um rascunho de chunk",
       "chunkPublished": "Publicou um chunk",
       "article": "Publicou um artigo",
       "rankEntered": "Entrou no ranking",
@@ -64,18 +67,25 @@
     "rank": "#{{rank}}",
     "rankChange": "#{{previous}} → #{{rank}}",
     "age": {
-      "now": "agora",
-      "minutes": "{{n}} min",
-      "hours": "{{n}} h",
-      "days": "{{n}} d"
-    }
+      "now": "agora mesmo",
+      "minutes_one": "há {{count}} minuto",
+      "minutes_other": "há {{count}} minutos",
+      "hours_one": "há {{count}} hora",
+      "hours_other": "há {{count}} horas",
+      "days_one": "há {{count}} dia",
+      "days_other": "há {{count}} dias",
+      "months_one": "há {{count}} mês",
+      "months_other": "há {{count}} meses",
+      "years_one": "há {{count}} ano",
+      "years_other": "há {{count}} anos"
+    },
+    "showMore": "Mostrar mais"
   },
   "announcements": {
     "title": "Anúncios",
     "viewAll": "Ver todos os anúncios",
     "pinned": "Fixado",
     "empty": "Ainda não há anúncios.",
-    "loadMore": "Mostrar mais",
     "loadFailed": "Não foi possível carregar os anúncios. Puxe para tentar novamente.",
     "notFound": "Este anúncio não está mais disponível."
   },
@@ -303,7 +313,8 @@
     "details": "Ver detalhes",
     "rankSheet": {
       "openRank": "Ver detalhes da faixa",
-      "pillLabel": "Sobre {{rank}}"
+      "pillLabel": "Sobre {{rank}}",
+      "showPractices": "Filtrar práticas: {{rank}}"
     },
     "coordinateQuiz": {
       "title": "Quiz de coordenadas",
@@ -1345,6 +1356,8 @@
       "showPgn": "Mostrar PGN",
       "hidePgn": "Ocultar PGN",
       "flipBoard": "Girar o tabuleiro",
+      "revealPieces": "Mostrar toda a posição",
+      "showAsPlayed": "Ver como foi jogada",
       "startPosition": "Posição inicial",
       "statsTitle": "Como você jogou",
       "notRecorded": "Não registrado nesta partida",
@@ -1571,7 +1584,6 @@
     "noData": "Ainda não há registros.",
     "goToPractice": "Praticar",
     "takeChallenge": "Fazer o desafio",
-    "loading": "Carregando…",
     "loadFailed": "Não foi possível carregar seus recordes. Puxe para tentar de novo.",
     "results": {
       "title": "Resultados",
@@ -1618,7 +1630,8 @@
     "contact": "Fale conosco",
     "listNote": "Toque em um ranking para ver a posição de cada jogador.",
     "filterLabel": "Filtrar por prática",
-    "tryChallenge": "Experimentar Este Desafio"
+    "tryChallenge": "Experimentar Este Desafio",
+    "viewAll": "Ver ranking completo"
   },
   "expLeaderboard": {
     "title": "Ranking de Exp",
@@ -1695,7 +1708,6 @@
     "willRecord": "Sua pontuação será registrada no ranking.",
     "willRecordHidden": "Sua pontuação será registrada, mas você não aparecerá no ranking.",
     "leaderboardVisibility": {
-      "title": "Visibilidade no ranking",
       "show": "Mostrar-me nos rankings",
       "help": "Desativado, seu nome e sua posição deixam de aparecer em todos os rankings (desafios e Exp). Suas pontuações continuam sendo registradas e aparecem em Meus recordes. É a mesma configuração de Privacidade no site.",
       "failed": "Não foi possível alterar a configuração. Verifique sua conexão e tente novamente."
@@ -1825,6 +1837,15 @@
     "rankProgress": "{{done}} / {{total}}",
     "rankProgressValue": "{{rank}}, {{done}} de {{total}}",
     "nextRank": "Próximo objetivo",
+    "entry": {
+      "goal": "Próximo objetivo: {{rank}}",
+      "allAchieved": "{{rank}} · Todas as graduações conquistadas"
+    },
+    "nextStep": {
+      "guideStart": "Ler o guia",
+      "guideContinue": "Continuar o guia",
+      "challenge": "Experimente {{challengeName}}"
+    },
     "rankUp": {
       "openNext": "Ver o próximo objetivo"
     },
@@ -2188,7 +2209,7 @@
       },
       "goal": {
         "title": "Próximo objetivo",
-        "body": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Toque em uma etapa para abrir a lista dela."
+        "body": "A próxima faixa a buscar e o seu progresso. Você passa por Aprender, Praticar e Exame, nessa ordem. Toque em uma etapa para abrir a lista dela. O botão abaixo delas leva direto ao próximo passo."
       },
       "requirements": {
         "title": "Requisitos",
@@ -2335,8 +2356,6 @@
       "loadFailed": "Não foi possível carregar as partidas.",
       "tapToRetry": "Toque para tentar novamente",
       "retry": "Tentar novamente",
-      "loadMore": "Carregar mais",
-      "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} lances",
       "likes": "{{count}} curtidas",
@@ -2442,9 +2461,7 @@
   },
   "problemList": {
     "loadFailed": "Não foi possível carregar a lista.",
-    "tapToRetry": "Toque para tentar novamente",
-    "loadMore": "Carregar mais",
-    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente."
+    "tapToRetry": "Toque para tentar novamente"
   },
   "liked": {
     "title": "Curtidos",
@@ -2467,8 +2484,6 @@
     "title": "Artigos",
     "pinned": "Fixado",
     "empty": "Ainda não há artigos.",
-    "loadMore": "Mostrar mais",
-    "loading": "Carregando…",
     "loadFailed": "Não foi possível carregar os artigos. Verifique sua conexão e tente de novo.",
     "notFound": "Este artigo não está mais publicado.",
     "notTranslated": "Este artigo ainda não está disponível no seu idioma, por isso é mostrado em outro.",
@@ -2739,8 +2754,26 @@
       "descriptionDescription": "Necessária para publicar. Opcional enquanto você pede sugestões.",
       "descriptionPlaceholder": "Quando o padrão aparece e por que funciona",
       "boardLabel": "Posição representativa",
-      "boardDescription": "Coloque as peças que mostram o padrão. Os reis não são obrigatórios. Setas e círculos podem ser adicionados na web.",
-      "boardMarksKept": "As setas e os círculos desenhados na web são mantidos; podem ser alterados lá.",
+      "boardDescription": "Coloque as peças que mostram o padrão. Os reis não são obrigatórios. Setas e círculos podem destacar o que importa.",
+      "marks": {
+        "tools": {
+          "pieces": "Peças",
+          "arrow": "Seta",
+          "circle": "Círculo"
+        },
+        "color": "Cor",
+        "colors": {
+          "green": "Verde",
+          "red": "Vermelho",
+          "yellow": "Amarelo",
+          "blue": "Azul"
+        },
+        "circleHint": "Toque em uma casa para marcá-la com um círculo. Toque de novo com a mesma cor para removê-lo.",
+        "arrowStartHint": "Toque na casa onde a seta começa. Desenhar a mesma seta de novo a remove.",
+        "arrowEndHint": "De {{square}}: toque na casa para onde a seta aponta.",
+        "removeAll": "Remover todas as setas e círculos",
+        "restore": "Desfazer"
+      },
       "feedbackTitle": "Sobre o que você quer sugestões?",
       "feedbackFooter": "A página do chunk informa aos outros membros sobre quais itens você quer sugestões.",
       "feedbackTopics": {
@@ -2791,6 +2824,10 @@
           "message": "Não é possível desfazer. Depois você pode enviar outra.",
           "confirm": "Retirar"
         }
+      },
+      "report": {
+        "title": "Denunciar a sugestão de {{name}}",
+        "description": "O texto da sugestão vai para os moderadores com a sua denúncia."
       }
     },
     "report": {

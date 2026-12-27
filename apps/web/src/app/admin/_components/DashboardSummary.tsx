@@ -61,6 +61,13 @@ export async function DashboardSummary({ chart }: { chart: StatsChartId }) {
 
   const agreed = consent.byDecision.find(({ bucket }) => bucket === 'granted')?.count ?? 0;
   const answers = consent.byDecision.reduce((total, { count }) => total + count, 0);
+  const { opt_in: asked, opt_out: told } = consent.reach;
+  // An answer can arrive without a counted view (a page loaded before views
+  // were counted, or a change through "Cookie settings"), so each share is
+  // capped at the views it is a share of.
+  const answered = Math.min(asked.granted + asked.denied, asked.views);
+  const turnedOff = Math.min(told.denied, told.views);
+  const measured = Math.min(asked.granted, asked.views) + (told.views - turnedOff);
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -176,6 +183,30 @@ export async function DashboardSummary({ chart }: { chart: StatsChartId }) {
               rows={toRows(consent.byDecision, names.consentDecision)}
             />
           </>
+        )}
+        {consent.viewsSince !== null && (
+          <div className="mt-5 space-y-1">
+            <p className="mb-3 text-sm font-medium text-muted-foreground">
+              {t('dashboardKpi.consentReach')}
+            </p>
+            <Figure
+              value={formatShare(measured, asked.views + told.views) ?? '—'}
+              caption={t('dashboardKpi.summaryView.consentMeasured', {
+                count: asked.views + told.views,
+              })}
+            />
+            <Figure
+              value={formatShare(answered, asked.views) ?? '—'}
+              caption={t('dashboardKpi.summaryView.consentAnswered', { count: asked.views })}
+            />
+            <Figure
+              value={formatShare(turnedOff, told.views) ?? '—'}
+              caption={t('dashboardKpi.summaryView.consentTurnedOff', { count: told.views })}
+            />
+            <p className="pt-2 text-xs text-muted-foreground">
+              {t('dashboardKpi.summaryView.consentReachNote', { date: consent.viewsSince })}
+            </p>
+          </div>
         )}
       </Category>
     </div>

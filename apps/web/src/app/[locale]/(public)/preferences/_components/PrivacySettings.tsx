@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import type { ProfileVisibility } from '@/lib/users/profile-visibility';
@@ -18,6 +16,19 @@ import {
   setLeaderboardVisibility,
   setProfileVisibility,
 } from '../_actions';
+import { SettingLoadError } from './SettingLoadError';
+import { useLoadedSetting } from './use-loaded-setting';
+
+async function loadPrivacySettings(): Promise<{
+  leaderboardHidden: boolean;
+  profileVisibility: ProfileVisibility;
+}> {
+  const [leaderboardHidden, profileVisibility] = await Promise.all([
+    getLeaderboardVisibility(),
+    getProfileVisibility(),
+  ]);
+  return { leaderboardHidden, profileVisibility };
+}
 
 /**
  * Shaped identically to the real toggle rows below (same `py-3` height, same
@@ -80,47 +91,32 @@ function ToggleRow({
  */
 export function PrivacySettings() {
   const t = useTranslations('Preferences');
-  // null = still loading the current values.
-  const [settings, setSettings] = useState<{
-    leaderboardHidden: boolean;
-    profileVisibility: ProfileVisibility;
-  } | null>(null);
-  const [, startTransition] = useTransition();
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([getLeaderboardVisibility(), getProfileVisibility()]).then(
-      ([leaderboardHidden, profileVisibility]) => {
-        if (!cancelled) setSettings({ leaderboardHidden, profileVisibility });
-      }
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { value: settings, loadFailed, reload, save } = useLoadedSetting(loadPrivacySettings);
 
   function toggleLeaderboard() {
     if (settings === null) return;
     const next = !settings.leaderboardHidden;
-    setSettings({ ...settings, leaderboardHidden: next });
-    startTransition(async () => {
-      await setLeaderboardVisibility(next);
-    });
+    save(
+      (current) => ({ ...current, leaderboardHidden: next }),
+      () => setLeaderboardVisibility(next)
+    );
   }
 
   function toggleProfile() {
     if (settings === null) return;
     const next: ProfileVisibility = settings.profileVisibility === 'private' ? 'public' : 'private';
-    setSettings({ ...settings, profileVisibility: next });
-    startTransition(async () => {
-      await setProfileVisibility(next);
-    });
+    save(
+      (current) => ({ ...current, profileVisibility: next }),
+      () => setProfileVisibility(next)
+    );
   }
 
   return (
     <div>
       <p className="mb-4 text-sm text-muted-foreground">{t('privacy.description')}</p>
-      {settings === null ? (
+      {loadFailed ? (
+        <SettingLoadError onRetry={reload} />
+      ) : settings === null ? (
         <PrivacySettingsSkeleton />
       ) : (
         <ul className="divide-y divide-border">

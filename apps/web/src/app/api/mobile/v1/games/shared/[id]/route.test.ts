@@ -26,7 +26,6 @@ vi.mock('@/lib/content/check-unchecked-game-texts', () => ({
 const getMobileSharedGame = vi.fn();
 vi.mock('@/lib/mobile-api/shared-games', () => ({
   // Normalising the locale is the module's own (tested there); here it only marks what was read.
-  mobileSharedGamesLocale: (value: string | null) => `normalised:${value}`,
   getMobileSharedGame: (...args: unknown[]) => getMobileSharedGame(...args),
 }));
 
@@ -72,7 +71,7 @@ describe('GET /api/mobile/v1/games/shared/[id]', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ id: ID, title: 'A game' });
-    expect(getMobileSharedGame).toHaveBeenCalledWith('u1', ID, 'normalised:ja');
+    expect(getMobileSharedGame).toHaveBeenCalledWith('u1', ID, 'ja');
   });
 
   it('answers 404 notFound for a game the member may not be shown, whatever the reason', async () => {

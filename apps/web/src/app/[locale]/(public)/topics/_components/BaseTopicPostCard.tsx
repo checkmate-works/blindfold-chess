@@ -14,11 +14,11 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { LinkedText } from '@/app/[locale]/_components';
 import { ActivityCard } from '@/app/[locale]/_components/ActivityCard';
 import { CardAuthorAvatar } from '@/app/[locale]/_components/CardAuthorAvatar';
+import { CardTimePermalink } from '@/app/[locale]/_components/CardTimePermalink';
 import { HoverPrefetchIntlLink } from '@/app/[locale]/_components/HoverPrefetchIntlLink';
 import { CARD_PERMALINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import type { ToggleLikeAction } from '../_lib/action-types';
-import { formatRelativeTime } from '../_lib/relative-time';
 import { PostFooter } from './PostFooter';
 
 type Props = {
@@ -146,16 +146,13 @@ export function BaseTopicPostCard({
       locale={locale}
       author={<CardAuthorAvatar author={author} displayName={displayName} locale={locale} />}
       permalink={
-        <HoverPrefetchIntlLink
+        <CardTimePermalink
           href={postHref}
           locale={locale}
-          className={CARD_PERMALINK_CLASSES}
+          createdAt={createdAt}
+          justNowLabel={justNowLabel}
           aria-label={tTopics('permalinkAriaLabel')}
-        >
-          <time dateTime={createdAt.toISOString()}>
-            {formatRelativeTime(new Date(createdAt), locale, justNowLabel)}
-          </time>
-        </HoverPrefetchIntlLink>
+        />
       }
       footer={
         <PostFooter

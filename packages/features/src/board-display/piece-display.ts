@@ -1,8 +1,32 @@
 import type {
   BlindfoldDisplaySettings,
   DisplayablePiece,
+  PieceColor,
+  PieceColorMode,
   PieceDisplay,
+  PieceShapeMode,
 } from "./types";
+
+/** The colour a revealed piece is drawn in: its own, unless the settings force one on both sides. */
+export function shownPieceColor(
+  color: PieceColor,
+  pieceColors: PieceColorMode,
+): PieceColor {
+  if (pieceColors === "white-only") return "w";
+  if (pieceColors === "black-only") return "b";
+  return color;
+}
+
+/** Whether a side's revealed pieces are drawn as Go stones. */
+export function isShownAsCircle(
+  isOwnPiece: boolean,
+  pieceShapeMode: PieceShapeMode,
+): boolean {
+  return (
+    pieceShapeMode === "circles-all" ||
+    pieceShapeMode === (isOwnPiece ? "circles-own" : "circles-opponent")
+  );
+}
 
 /**
  * Core blindfold display rule: decides whether a piece is shown, and as what
@@ -45,18 +69,9 @@ export function resolvePieceDisplay(
   if (hidden && settings.hiddenPieceStyle === "absent")
     return { kind: "absent" };
 
-  let displayColor = piece.color;
-  if (settings.pieceColors === "white-only") {
-    displayColor = "w";
-  } else if (settings.pieceColors === "black-only") {
-    displayColor = "b";
-  }
+  const displayColor = shownPieceColor(piece.color, settings.pieceColors);
 
-  const showAsCircle =
-    settings.pieceShapeMode === "circles-all" ||
-    (settings.pieceShapeMode === "circles-own" && isOwnPiece) ||
-    (settings.pieceShapeMode === "circles-opponent" && !isOwnPiece);
-  if (showAsCircle) {
+  if (isShownAsCircle(isOwnPiece, settings.pieceShapeMode)) {
     return hidden
       ? { kind: "circle", color: displayColor, faint: true }
       : { kind: "circle", color: displayColor };

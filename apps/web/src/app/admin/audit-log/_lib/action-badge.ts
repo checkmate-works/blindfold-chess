@@ -38,6 +38,7 @@ const ACTION_BADGE_VARIANTS: Record<ModerationActionType, AdminBadgeVariant> = {
   // A member article taken down by an admin. Editorial articles are never
   // moderated: they are ours, not a member's post.
   remove_article: 'caution',
+  remove_chunk_edit_request: 'caution',
 };
 
 /**

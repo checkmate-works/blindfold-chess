@@ -1,12 +1,8 @@
-import type { MoveLogEntry } from "@blindfold-chess/features/recall";
-
-const STATUSES: readonly MoveLogEntry["status"][] = [
-  "correct",
-  "incorrect",
-  "auto",
-  "skipped",
-  "autoFilled",
-];
+import { isOneOf } from "@blindfold-chess/features/common";
+import {
+  MOVE_LOG_STATUSES,
+  type MoveLogEntry,
+} from "@blindfold-chess/features/recall";
 
 /** The session's move log as the result screen's `log` route param. */
 export function encodeRecallLog(log: readonly MoveLogEntry[]): string {
@@ -20,7 +16,7 @@ function isEntry(v: unknown): v is MoveLogEntry {
     typeof e.moveNumber === "number" &&
     typeof e.isWhiteMove === "boolean" &&
     typeof e.move === "string" &&
-    STATUSES.includes(e.status as MoveLogEntry["status"]) &&
+    isOneOf(MOVE_LOG_STATUSES, e.status) &&
     (e.incorrectMove === undefined || typeof e.incorrectMove === "string")
   );
 }

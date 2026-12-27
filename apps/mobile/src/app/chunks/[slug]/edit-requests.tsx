@@ -51,15 +51,15 @@ import {
  * @description
  * A request is text another member wrote, so the author is sent one only
  * once the text check has passed it, by a proposer the app can name, never
- * across a block, and never by a member the author has an open report on.
+ * across a block, and never one the author has an open report on, itself or
+ * its proposer.
  * The proposer's own request comes back at once, marked "In review" until
  * the check has passed it.
  *
  * Each request of another member has "⋯" for Report and Block. The report
- * names the proposer, not the request: the server has no report target for
- * an edit request yet, and a report of the member reaches the moderators
- * and takes all of that member's requests off this author's screen. A
- * request reported or whose proposer is blocked goes from the list at once.
+ * names the request, so the moderators get its text and can remove it; Block
+ * is on the proposer. A request reported or whose proposer is blocked goes
+ * from the list at once, and a report leaves the proposer's others.
  *
  * Accepting writes the proposed text into the chunk, which the next reader
  * sees, so it asks first; so does rejecting, since neither can be taken
@@ -77,9 +77,12 @@ export default function ChunkEditRequestsScreen() {
   >(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  // The members blocked or reported on this screen: their requests go at
-  // once; the server leaves them out of every later reading.
+  // The members blocked and the requests reported on this screen go at once;
+  // the server leaves them out of every later reading.
   const [hiddenUserIds, setHiddenUserIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
   const active = useRef(true);
@@ -176,7 +179,9 @@ export default function ChunkEditRequestsScreen() {
     );
   } else {
     const requests = answer.requests.filter(
-      (r) => r.proposer === null || !hiddenUserIds.has(r.proposer.userId),
+      (r) =>
+        !reportedIds.has(r.id) &&
+        (r.proposer === null || !hiddenUserIds.has(r.proposer.userId)),
     );
     body = (
       <>
@@ -217,7 +222,7 @@ export default function ChunkEditRequestsScreen() {
         onClose={() => setActionsFor(null)}
         onBlocked={hide}
         onUnblocked={unhide}
-        onReported={hide}
+        onReported={(id) => setReportedIds((ids) => new Set(ids).add(id))}
       />
       <ModerationSnackbar />
     </Screen>
@@ -307,7 +312,16 @@ function EditRequestCard({
         ) : null}
         {proposer ? (
           <MoreButton
-            onPress={() => onActions({ userId: proposer.userId, name })}
+            onPress={() =>
+              onActions({
+                userId: proposer.userId,
+                name,
+                reportTarget: {
+                  targetType: "chunk_edit_request",
+                  targetId: request.id,
+                },
+              })
+            }
             accessibilityLabel={t("leaderboard.actionsFor", { name })}
             testID={`chunk-edit-request-${request.id}-actions`}
           />

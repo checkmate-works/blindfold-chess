@@ -10,6 +10,8 @@ type Props = {
   entry: LeaderboardEntry;
   /** The signed-in account's own avatar, for the viewer's own row. */
   selfAvatarUrl?: string | null;
+  /** Called just before the row opens the member's profile. */
+  onOpenMember?: () => void;
 };
 
 /**
@@ -17,7 +19,7 @@ type Props = {
  * the row may show of another member, and why) with the wrong answers and
  * time under the name and the score at the end.
  */
-export function LeaderboardRow({ entry, selfAvatarUrl }: Props) {
+export function LeaderboardRow({ entry, selfAvatarUrl, onOpenMember }: Props) {
   const { t } = useTranslation();
   const details = `${t("leaderboard.incorrect", {
     count: entry.incorrectAnswers,
@@ -28,6 +30,7 @@ export function LeaderboardRow({ entry, selfAvatarUrl }: Props) {
       details={details}
       value={String(entry.score)}
       selfAvatarUrl={selfAvatarUrl}
+      onOpenMember={onOpenMember}
     />
   );
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { GoogleOAuthButton } from './GoogleOAuthButton';
@@ -6,6 +6,11 @@ import { GoogleOAuthButton } from './GoogleOAuthButton';
 const mockSignInWithOAuth = vi.fn().mockResolvedValue({ error: null });
 
 vi.mock('@/i18n/use-safe-translations');
+
+const mockShowToast = vi.fn();
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: mockShowToast }),
+}));
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
@@ -50,5 +55,27 @@ describe('GoogleOAuthButton', () => {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
+  });
+
+  it('can be pressed again when Back restores the page from the back/forward cache', async () => {
+    render(<GoogleOAuthButton namespace="signIn" />);
+    const button = screen.getByRole('button');
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+
+    fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
+
+    expect(button).not.toBeDisabled();
+    expect(screen.getByText('googleOAuth')).toBeInTheDocument();
+  });
+
+  it('says so and can be pressed again when the redirect cannot start', async () => {
+    mockSignInWithOAuth.mockRejectedValueOnce(new Error('storage refused'));
+    render(<GoogleOAuthButton namespace="signIn" />);
+
+    fireEvent.click(screen.getByRole('button'));
+
+    await waitFor(() => expect(mockShowToast).toHaveBeenCalledWith('authError', 'error'));
+    expect(screen.getByRole('button')).not.toBeDisabled();
   });
 });
