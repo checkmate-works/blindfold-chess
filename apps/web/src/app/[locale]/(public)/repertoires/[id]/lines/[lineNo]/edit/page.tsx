@@ -16,6 +16,7 @@ import {
   toLineFormAnnotationInputs,
 } from '@/lib/repertoires/annotation-queries';
 import { lineFallbackTitle } from '@/lib/repertoires/line-display-name';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 import { getRepertoireLineForViewer, listChaptersForRepertoire } from '@/lib/repertoires/queries';
 import { replayRepertoireLine } from '@/lib/repertoires/replay-line';
 
@@ -84,7 +85,7 @@ export default async function EditRepertoireLinePage({ params }: Props) {
       breadcrumb={[
         { label: t('title'), href: '/repertoires' },
         { label: repertoire.name, href: `/repertoires/${id}` },
-        { label: lineName, href: `/repertoires/${id}/lines/${lineNo}` },
+        { label: lineName, href: buildLineHref(id, lineNo) },
         { label: t('line.edit.breadcrumb') },
       ]}
     >

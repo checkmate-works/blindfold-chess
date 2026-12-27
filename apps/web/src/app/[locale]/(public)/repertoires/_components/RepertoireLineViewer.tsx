@@ -13,6 +13,7 @@ import { HiChevronDown, HiChevronRight, HiChevronUp } from 'react-icons/hi2';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
 import { lineFallbackTitle } from '@/lib/repertoires/line-display-name';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 
 import { HorizontalMoveList } from '@/app/[locale]/(public)/games/play/_components/HorizontalMoveList';
 import { MoveNavigationRow } from '@/app/[locale]/(public)/games/play/_components/MoveNavigationRow';
@@ -139,10 +140,7 @@ export function RepertoireLineViewer({ lines, side, repertoireId, locale, isOwne
           </div>
         </div>
 
-        <Link
-          href={`/${locale}/repertoires/${repertoireId}/lines/${line.lineNo}`}
-          className="block"
-        >
+        <Link href={`/${locale}${buildLineHref(repertoireId, line.lineNo)}`} className="block">
           <Button asChild variant="outline" fullWidth>
             {t('detail.openLine')}
           </Button>
@@ -190,7 +188,7 @@ export function RepertoireLineViewer({ lines, side, repertoireId, locale, isOwne
                       )}
                     </button>
                     <Link
-                      href={`/${locale}/repertoires/${repertoireId}/lines/${l.lineNo}`}
+                      href={`/${locale}${buildLineHref(repertoireId, l.lineNo)}`}
                       className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-3 transition-colors hover:bg-muted"
                     >
                       <span
@@ -208,7 +206,7 @@ export function RepertoireLineViewer({ lines, side, repertoireId, locale, isOwne
 
                   {isExpanded && (
                     <Link
-                      href={`/${locale}/repertoires/${repertoireId}/lines/${l.lineNo}`}
+                      href={`/${locale}${buildLineHref(repertoireId, l.lineNo)}`}
                       className="flex flex-wrap items-center gap-x-1 gap-y-0.5 p-3 text-sm transition-colors hover:bg-muted"
                     >
                       {previewPairs.map((pair) => (
