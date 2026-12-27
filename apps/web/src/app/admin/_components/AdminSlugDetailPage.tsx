@@ -9,6 +9,7 @@ import { SUPPORTED_LOCALES } from '@/config';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 
 import { formatDateTime } from '../_lib/format';
+import { isPublishedRow } from '../_lib/is-published-row';
 import { AdminBadge } from './AdminBadge';
 import { AdminDataTable } from './AdminDataTable';
 import type { AdminDeleteButton } from './AdminDeleteButton';
@@ -108,7 +109,7 @@ export function createAdminSlugDetailPage<T extends AdminSlugDetailRow>(
               </td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
-                  {item.status === 'published' && item.publishedAt != null && (
+                  {isPublishedRow(item) && (
                     <a
                       href={`/${item.locale}/${config.publicPathSegment}/${item.slug}`}
                       target="_blank"

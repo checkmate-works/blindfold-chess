@@ -20,6 +20,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
 import { formatDateTime } from '@/app/admin/_lib/format';
+import { isPublishedRow } from '@/app/admin/_lib/is-published-row';
 
 import { ARTICLE_STATUS_REMOVED } from '@/lib/articles/constants';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
@@ -96,7 +97,7 @@ export default async function AdminMemberArticlesPage({
               </td>
               <td className="px-4 py-3 text-muted-foreground">{formatDateTime(row.publishedAt)}</td>
               <td className="px-4 py-3">
-                {row.status === 'published' && row.publishedAt != null ? (
+                {isPublishedRow(row) ? (
                   <AdminExternalLink path={`/articles/${row.slug}`}>
                     {t('memberArticles.viewPublic')}
                   </AdminExternalLink>

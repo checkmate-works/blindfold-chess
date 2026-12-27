@@ -1,5 +1,6 @@
 'use client';
 
+import { isPublishedRow } from '../../_lib/is-published-row';
 import { updateAnnouncement } from '../_actions/updateAnnouncement';
 import { AnnouncementForm } from './AnnouncementForm';
 
@@ -20,7 +21,7 @@ type EditAnnouncementFormProps = {
 };
 
 export function EditAnnouncementForm({ id, defaultValues, labels }: EditAnnouncementFormProps) {
-  const isPublished = defaultValues.status === 'published' && defaultValues.publishedAt != null;
+  const isPublished = isPublishedRow(defaultValues);
 
   return (
     <AnnouncementForm
