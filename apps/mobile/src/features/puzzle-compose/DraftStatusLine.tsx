@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { PositionDraftSyncStatus } from "@blindfold-chess/features/position-draft";
 
 import { Button } from "../../components/Button";
 import { useFontScale } from "../../layout/use-font-scale";
@@ -12,9 +13,6 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-
-type DraftStatus =
-  "idle" | "saving" | "saved" | "pendingLocal" | "conflict" | "error";
 
 /**
  * Draft Status Line (下書きの保存状態): the one line at the top of each
@@ -43,7 +41,7 @@ export function DraftStatusLine({
   errorMessage,
   onRetry,
 }: {
-  status: DraftStatus;
+  status: PositionDraftSyncStatus;
   /** The translated reason, drawn while `status` is "error". Without it a general line stands in. */
   errorMessage?: string | null;
   /** Tries the save again. Without it no Retry button is drawn. */

@@ -55,3 +55,9 @@ export const POSITION_DRAFTS_MAX_PER_USER = 20;
  * so typing produces one save rather than one per keystroke.
  */
 export const POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS = 5000;
+
+/**
+ * How long to wait before retrying a save that failed for a transient reason
+ * (network, rate limit) when the author makes no further change.
+ */
+export const POSITION_DRAFT_RETRY_MS = 60_000;

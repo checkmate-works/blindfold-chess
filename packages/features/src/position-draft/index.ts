@@ -9,6 +9,7 @@ export {
   type PositionDraftReferenceReport,
   type PositionDraftSolutionMove,
   type PositionDraftSummary,
+  type PositionDraftSyncStatus,
   type PositionDraftUnreadableReason,
   type PositionDraftWriteError,
 } from "./types";
@@ -18,6 +19,7 @@ export {
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
   POSITION_DRAFT_MAX_TAG_IDS,
   POSITION_DRAFT_PAYLOAD_MAX_BYTES,
+  POSITION_DRAFT_RETRY_MS,
   POSITION_FEN_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
   PUZZLE_NOTE_MAX_LENGTH,

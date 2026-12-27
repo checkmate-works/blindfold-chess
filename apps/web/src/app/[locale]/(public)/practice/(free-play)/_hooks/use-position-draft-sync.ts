@@ -6,8 +6,10 @@ import { supportedLocaleFromPathname } from '@/i18n/locale-from-pathname';
 import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
+  POSITION_DRAFT_RETRY_MS,
   type PositionDraftKind,
   type PositionDraftPayload,
+  type PositionDraftSyncStatus,
   clearPendingPositionDraft,
   positionDraftPayloadKey,
   readPendingPositionDraft,
@@ -71,15 +73,6 @@ import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
 
 /** The server draft a creation flow is attached to, and the revision this tab last saw. */
 export type PositionDraftLink = { draftId: string; revision: number };
-
-export type PositionDraftSyncStatus =
-  'idle' | 'saving' | 'saved' | 'pendingLocal' | 'conflict' | 'error';
-
-/**
- * How long to wait before retrying a save that failed for a transient
- * reason (network, rate limit) when the author makes no further change.
- */
-export const POSITION_DRAFT_RETRY_MS = 60_000;
 
 export type UsePositionDraftSyncOptions = {
   kind: PositionDraftKind;

@@ -3,6 +3,7 @@ import type { MobilePositionDraft } from "@blindfold-chess/features/mobile-api";
 import {
   emptyPositionDraftPayload,
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS as DEBOUNCE_MS,
+  POSITION_DRAFT_RETRY_MS as RETRY_MS,
   readPendingPositionDraft,
   writePendingPositionDraft,
   type PositionDraftPayload,
@@ -10,7 +11,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  COMPOSE_RETRY_MS,
   createComposeSession,
   type ComposeSessionDeps,
 } from "./compose-session";
@@ -262,7 +262,7 @@ describe("saving", () => {
         baseRevision: 3,
         payload: { title: "A" },
       });
-      await tick(COMPOSE_RETRY_MS - 1);
+      await tick(RETRY_MS - 1);
       expect(api.saveDraft).toHaveBeenCalledOnce();
       await tick(1);
       expect(api.saveDraft).toHaveBeenCalledTimes(2);
@@ -282,7 +282,7 @@ describe("saving", () => {
     session.update({ title: "AB" });
     await tick(DEBOUNCE_MS);
     expect(api.saveDraft).toHaveBeenCalledTimes(2);
-    await tick(COMPOSE_RETRY_MS);
+    await tick(RETRY_MS);
     expect(api.saveDraft).toHaveBeenCalledTimes(2);
   });
 
@@ -297,7 +297,7 @@ describe("saving", () => {
       errorCode: "draftLimitReached",
     });
     expect((await pending(null))?.payload.title).toBe("A");
-    await tick(COMPOSE_RETRY_MS * 2);
+    await tick(RETRY_MS * 2);
     session.persistNow();
     await tick();
     expect(api.createDraft).toHaveBeenCalledOnce();
@@ -356,7 +356,7 @@ describe("a conflict", () => {
       serverReadable: true,
     });
     session.update({ title: "Mine still" });
-    await tick(COMPOSE_RETRY_MS);
+    await tick(RETRY_MS);
     expect(await session.flush()).toBe(false);
     expect(api.saveDraft).toHaveBeenCalledOnce();
     expect(await pending("d-1")).toMatchObject({
@@ -450,7 +450,7 @@ describe("opening a draft", () => {
       references: NO_DROPS,
       flipped: true,
     });
-    await tick(COMPOSE_RETRY_MS);
+    await tick(RETRY_MS);
     expect(api.saveDraft).not.toHaveBeenCalled();
   });
 
@@ -605,7 +605,7 @@ describe("discarding", () => {
     expect(session.getState()).toBeNull();
     expect(await pending("d-1")).toBeNull();
     expect(drafts).toHaveBeenCalledOnce();
-    await tick(COMPOSE_RETRY_MS);
+    await tick(RETRY_MS);
     expect(api.saveDraft).toHaveBeenCalledOnce();
   });
 
@@ -654,7 +654,7 @@ describe("leaving", () => {
     await tick();
     session.update({ title: "" });
     expect(session.leave()).toBe("empty");
-    await tick(COMPOSE_RETRY_MS);
+    await tick(RETRY_MS);
     expect(api.createDraft).toHaveBeenCalledOnce();
     expect(await pending(null)).toBeNull();
   });
@@ -698,7 +698,7 @@ describe("leaving", () => {
     api.saveDraft.mockResolvedValue({ error: "offline" });
     session.update({ title: "A" });
     expect(session.leave()).toBe("draft");
-    await tick(COMPOSE_RETRY_MS * 2);
+    await tick(RETRY_MS * 2);
     expect(api.saveDraft).toHaveBeenCalledOnce();
     expect((await pending("d-1"))?.payload.title).toBe("A");
   });
@@ -706,7 +706,7 @@ describe("leaving", () => {
   it("sends nothing when everything is saved", async () => {
     const { session, api } = await setUpOpen();
     expect(session.leave()).toBe("draft");
-    await tick(COMPOSE_RETRY_MS);
+    await tick(RETRY_MS);
     expect(api.saveDraft).not.toHaveBeenCalled();
   });
 });

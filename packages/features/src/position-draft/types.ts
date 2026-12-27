@@ -123,3 +123,18 @@ export type PendingPositionDraft = {
   /** ISO 8601. */
   savedAt: string;
 };
+
+/**
+ * Where the automatic saving of the draft being written stands:
+ *
+ * - `idle`: nothing has been saved since the draft was opened;
+ * - `saving`: a save is under way;
+ * - `saved`: the last save went through;
+ * - `pendingLocal`: the last save failed in passing, and the content is kept
+ *   on the device until one goes through;
+ * - `conflict`: the server has moved past the revision edited here, and the
+ *   author has to choose a version;
+ * - `error`: the last request failed, and repeating it as it is would again.
+ */
+export type PositionDraftSyncStatus =
+  "idle" | "saving" | "saved" | "pendingLocal" | "conflict" | "error";

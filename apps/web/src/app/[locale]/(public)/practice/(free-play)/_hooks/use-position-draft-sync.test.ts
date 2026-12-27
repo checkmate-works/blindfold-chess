@@ -6,7 +6,10 @@
  * content the server did not take is kept in localStorage until a save
  * succeeds.
  */
-import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
+import {
+  POSITION_DRAFT_RETRY_MS,
+  type PositionDraftPayload,
+} from '@blindfold-chess/features/position-draft';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,7 +18,6 @@ import { deletePositionDraft } from '../_actions/deletePositionDraft';
 import { savePositionDraft } from '../_actions/savePositionDraft';
 import { DRAFT_STORAGE_KEY as PUZZLE_SLOT_KEY } from '../puzzle/_lib/draft-storage';
 import {
-  POSITION_DRAFT_RETRY_MS,
   type PositionDraftLink,
   type UsePositionDraftSyncOptions,
   usePositionDraftSync,
