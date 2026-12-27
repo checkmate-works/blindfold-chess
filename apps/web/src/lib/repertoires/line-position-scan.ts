@@ -1,4 +1,6 @@
-import { parsePgn, replayMoves, toPositionKey } from '@blindfold-chess/features/chess-core';
+import { toPositionKey } from '@blindfold-chess/features/chess-core';
+
+import { replayRepertoireLine } from './replay-line';
 
 /** The subset of a `repertoire_lines` row the scan replays. */
 export type ScannableLine = {
@@ -36,11 +38,9 @@ export function scanLinesForPositionKeys(
 
   for (const line of lines) {
     if (wanted.size === 0) break;
-    // Skip a line whose stored PGN no longer parses.
-    const parsed = parsePgn(line.pgn);
-    if (!parsed.ok) continue;
-    const sans: string[] = parsed.value;
-    const positions = replayMoves(sans, line.startingFen ?? undefined);
+    // A line whose stored PGN no longer parses replays to its start alone, so
+    // nothing below matches it.
+    const { positions } = replayRepertoireLine(line);
     // positions[0] is the start; positions[ply] is the position after ply
     // (1-based) — ply 0 is not a linkable position (see the add action).
     for (let ply = 1; ply < positions.length; ply++) {

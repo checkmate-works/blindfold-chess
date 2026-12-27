@@ -1,4 +1,3 @@
-import { parsePgn, replayMoves } from '@blindfold-chess/features/chess-core';
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { db, repertoireChapters, repertoireLines } from '@/lib/db';
@@ -7,6 +6,7 @@ import type { LinePosition, ScannableLine } from './line-position-scan';
 import { scanLinesForPositionKeys } from './line-position-scan';
 import { positionHash } from './position-topic-key';
 import { linesInDisplayOrder } from './queries';
+import { replayRepertoireLine } from './replay-line';
 
 export type ResolvedLinePosition = { lineNo: number; ply: number };
 
@@ -43,11 +43,9 @@ export async function resolveLineForPosition(
   const lines = await fetchScannableLines(repertoireId);
 
   for (const line of lines) {
-    // Skip a line whose stored PGN no longer parses.
-    const parsed = parsePgn(line.pgn);
-    if (!parsed.ok) continue;
-    const sans: string[] = parsed.value;
-    const positions = replayMoves(sans, line.startingFen ?? undefined);
+    // A line whose stored PGN no longer parses replays to its start alone, so
+    // nothing below matches it.
+    const { positions } = replayRepertoireLine(line);
     // positions[0] is the start; positions[i] is the position after ply i.
     for (let ply = 1; ply < positions.length; ply++) {
       if (positionHash(positions[ply].fen) === targetHash) {

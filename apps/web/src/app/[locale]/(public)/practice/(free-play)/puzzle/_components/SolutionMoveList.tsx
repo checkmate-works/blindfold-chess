@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 
 import { SideMark } from '@/app/_components/ToneIcons';
-import type { PieceColor } from '@blindfold-chess/types';
+import { sideAtPly } from '@blindfold-chess/features/chess-core/move-numbering';
+import { type PieceColor, sideToPieceColor } from '@blindfold-chess/types';
 import { FaTimes } from 'react-icons/fa';
 
 type Props = {
@@ -42,12 +43,11 @@ export function SolutionMoveList({
   return (
     <ol className={listClass}>
       {moves.map((move, index) => {
-        const isWhiteMove = index % 2 === (firstTurn === 'w' ? 0 : 1);
         const isLast = index === moves.length - 1;
         return (
           <li key={index} className="flex items-center gap-1.5">
             <span className="text-muted-foreground">{index + 1}.</span>
-            <SideMark side={isWhiteMove ? 'w' : 'b'} />
+            <SideMark side={sideToPieceColor(sideAtPly(index, firstTurn === 'b'))} />
             <span className="font-mono text-foreground">{move}</span>
             {isLast && (
               <button
