@@ -40,5 +40,6 @@ export type {
 export {
   DIFFICULTY_LEVELS,
   DIFFICULTY_PRESETS,
+  NEUTRAL_PIECES,
   matchDifficultyPreset,
 } from "./difficulty-presets";
