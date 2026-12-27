@@ -1,9 +1,10 @@
 'use client';
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { usePathname } from 'next/navigation';
 
+import { useEscapeKey } from '@/_hooks/use-escape-key';
 import { FaBars, FaTimes } from 'react-icons/fa';
 
 import { ThemeToggle } from './ThemeToggle';
@@ -49,24 +50,14 @@ export function AdminShell({
   }, [pathname]);
 
   // Close on Escape for keyboard users while the drawer is open.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useEscapeKey(open, close);
 
   return (
     <div className="flex min-h-screen">
       {/* Backdrop — tablet/phone only, and only while the drawer is open. */}
       {open && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-          aria-hidden
-          onClick={() => setOpen(false)}
-        />
+        <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" aria-hidden onClick={close} />
       )}
 
       <aside
@@ -76,7 +67,7 @@ export function AdminShell({
       >
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={close}
           aria-label="Close menu"
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md hover:bg-background lg:hidden"
         >

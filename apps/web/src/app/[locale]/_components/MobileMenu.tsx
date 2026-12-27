@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { createPortal } from 'react-dom';
 
+import { useIsHydrated } from '../_hooks/use-is-hydrated';
 import { useScrollLock } from '../_hooks/use-scroll-lock';
 import { getIcon } from '../_lib/icon-mapping';
 import type { NavigationItem } from '../_lib/types';
@@ -17,12 +18,7 @@ type Props = {
 
 export function MobileMenu({ title, items }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
-    setMounted(true);
-  }, []);
+  const isHydrated = useIsHydrated();
 
   useScrollLock(isOpen);
 
@@ -54,7 +50,7 @@ export function MobileMenu({ title, items }: Props) {
       </button>
 
       {/* Mobile menu overlay */}
-      {mounted &&
+      {isHydrated &&
         createPortal(
           <>
             {isOpen && (
