@@ -14,6 +14,7 @@ import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
+import { UUID_RE } from '@/lib/validations/uuid';
 
 import { applyAcceptedProposal } from './apply-edit-proposal';
 import { getEditRequestById, getViewerPendingEditRequestForChunk } from './queries';
@@ -104,7 +105,9 @@ export async function submitEditRequestForUser(
   const termsError = await requireCurrentTermsAcceptance(user.id);
   if (termsError) return termsError;
 
-  if (!params.chunkId) {
+  // A Server Action takes whatever the network sends, and Postgres throws on
+  // an id that is not a UUID.
+  if (!UUID_RE.test(params.chunkId)) {
     return { error: 'notFound' };
   }
 

@@ -179,14 +179,15 @@ describe('submitEditRequestEntry', () => {
     expect(mockInsertValues).not.toHaveBeenCalled();
   });
 
-  it('returns notFound when the chunkId is empty', async () => {
-    const result = await submitEditRequestEntry({
-      chunkId: '',
-      payload: { proposedTitle: 'X' },
-    });
+  it.each(['', 'not-a-uuid'])(
+    'returns notFound for the chunkId %j without a query',
+    async (chunkId) => {
+      const result = await submitEditRequestEntry({ chunkId, payload: { proposedTitle: 'X' } });
 
-    expect(result).toEqual({ error: 'notFound' });
-  });
+      expect(result).toEqual({ error: 'notFound' });
+      expect(mockSelectLimit).not.toHaveBeenCalled();
+    }
+  );
 
   it('returns notFound when the chunk does not exist', async () => {
     mockSelectLimit.mockResolvedValue([]);
