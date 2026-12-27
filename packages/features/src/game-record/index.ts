@@ -46,6 +46,7 @@ export {
   normalizePlaySettingsLog,
   playSettingsAreNotable,
   playSettingsAtHalfMove,
+  playSettingsOf,
   resolvePlaySettingsChanges,
 } from "./play-settings-log";
 export {

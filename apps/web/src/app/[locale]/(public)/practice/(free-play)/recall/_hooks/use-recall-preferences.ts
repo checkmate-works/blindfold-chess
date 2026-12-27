@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { playSettingsOf } from '@blindfold-chess/features/game-record';
+
 import { mergePerGamePreferences } from '@/lib/games/per-game-preferences';
 import type { GamePlaySettings, PlaySettingsChangeEntry } from '@/lib/games/saved-game-types';
 
@@ -32,17 +34,6 @@ const DISPLAY_SETTING_KEYS = [
 
 function isDisplaySettingKey(key: string): key is (typeof DISPLAY_SETTING_KEYS)[number] {
   return (DISPLAY_SETTING_KEYS as readonly string[]).includes(key);
-}
-
-function toGamePlaySettings(preferences: GamePreferences): GamePlaySettings {
-  return {
-    boardVisibility: preferences.boardVisibility,
-    showOwnPieces: preferences.showOwnPieces,
-    showOpponentPieces: preferences.showOpponentPieces,
-    pieceShapeMode: preferences.pieceShapeMode,
-    pieceColors: preferences.pieceColors,
-    pawnHideMode: preferences.pawnHideMode,
-  };
 }
 
 /**
@@ -90,7 +81,7 @@ export function useRecallPreferences({
     const merged = mergePerGamePreferences(globalPreferences, perGame);
     // oxlint-disable-next-line react/set-state-in-effect -- written before this rule was enabled; not yet rewritten
     setPreferences(merged);
-    setInitialPlaySettings(toGamePlaySettings(merged));
+    setInitialPlaySettings(playSettingsOf(merged));
   }, [isHydrated, gameId, loadState, globalPreferences]);
 
   const handlePerGamePrefChange = useCallback(

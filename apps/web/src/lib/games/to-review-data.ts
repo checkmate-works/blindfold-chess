@@ -1,3 +1,4 @@
+import { playSettingsOf } from '@blindfold-chess/features/game-record';
 import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 
 import type { EngineConfig } from '@/lib/engines';
@@ -49,15 +50,8 @@ export type GameReviewData = {
  */
 function toPlaySettings(gp: Game['gamePreferences']): GamePlaySettings | null {
   if (!gp) return null;
-  return {
-    boardVisibility: gp.boardVisibility,
-    showOwnPieces: gp.showOwnPieces,
-    showOpponentPieces: gp.showOpponentPieces,
-    pieceShapeMode: gp.pieceShapeMode,
-    pieceColors: gp.pieceColors,
-    // Legacy snapshots predate pawnHideMode; treat a missing value as 'none'.
-    pawnHideMode: gp.pawnHideMode ?? 'none',
-  };
+  // Legacy snapshots predate pawnHideMode; treat a missing value as 'none'.
+  return playSettingsOf({ ...gp, pawnHideMode: gp.pawnHideMode ?? 'none' });
 }
 
 /**

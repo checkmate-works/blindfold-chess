@@ -9,6 +9,7 @@ import {
   type GameRankGoal,
   type GoalCondition,
 } from "@blindfold-chess/features/dojo-journey";
+import { playSettingsOf } from "@blindfold-chess/features/game-record";
 
 import { BottomSheet } from "../../../components/BottomSheet";
 import { Button } from "../../../components/Button";
@@ -16,7 +17,6 @@ import { DoneMark } from "../../../components/DoneMark";
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { BeltBadge } from "../../dojo/BeltBadge";
 import { requirementLabel } from "../../dojo/requirements";
-import { playSettingsOf } from "../lib/rank-evidence";
 
 type Props = {
   readonly visible: boolean;

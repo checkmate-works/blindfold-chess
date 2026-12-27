@@ -25,6 +25,23 @@ import type {
   PreferenceChangeLogEntry,
 } from "./types";
 
+/**
+ * The display settings of a wider preferences object: what a game is recorded
+ * under and graded on. Nothing else in the object comes along.
+ */
+export function playSettingsOf(
+  preferences: GamePlaySettings,
+): GamePlaySettings {
+  return {
+    boardVisibility: preferences.boardVisibility,
+    showOwnPieces: preferences.showOwnPieces,
+    showOpponentPieces: preferences.showOpponentPieces,
+    pieceShapeMode: preferences.pieceShapeMode,
+    pieceColors: preferences.pieceColors,
+    pawnHideMode: preferences.pawnHideMode,
+  };
+}
+
 function isPieceShapeMode(v: unknown): v is GamePlaySettings["pieceShapeMode"] {
   return PIECE_SHAPE_MODES.includes(v as (typeof PIECE_SHAPE_MODES)[number]);
 }
