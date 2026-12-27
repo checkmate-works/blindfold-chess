@@ -1,7 +1,11 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import type { GameStats, MoveMarker } from '@blindfold-chess/features/game-record';
+import {
+  type GameStats,
+  MOVE_MARKERS,
+  type MoveMarker,
+} from '@blindfold-chess/features/game-record';
 
 import type { MoveOperationLog } from '@/lib/games/saved-game-types';
 
@@ -47,9 +51,7 @@ export function EffortStrip({
   const t = useTranslations('play');
 
   // Legend entries for only the markers that appear in this game.
-  const presentMarkers = (['illegal', 'takeback', 'peek', 'hint', 'clean'] as MoveMarker[]).filter(
-    (m) => stats.perMove.includes(m)
-  );
+  const presentMarkers = MOVE_MARKERS.filter((m) => stats.perMove.includes(m));
   const markerLabel: Record<MoveMarker, string> = {
     clean: t('result.stats.legendClean'),
     peek: t('result.stats.legendPeek'),

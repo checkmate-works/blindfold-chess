@@ -1,12 +1,19 @@
 import type { MoveOperationLog } from "./types";
 
 /**
- * What stood out on a single player move, for the per-move effort strip.
- * Severity order (highest first): illegal → takeback → peek → hint → clean.
- * Each move surfaces only its most-severe marker so the strip reads at a
- * glance.
+ * What can stand out on a single player move, most severe first; `clean` is
+ * nothing. Each move surfaces only its most severe marker, so that a strip of
+ * moves reads at a glance, and a legend lists the markers in this order.
  */
-export type MoveMarker = "illegal" | "takeback" | "peek" | "hint" | "clean";
+export const MOVE_MARKERS = [
+  "illegal",
+  "takeback",
+  "peek",
+  "hint",
+  "clean",
+] as const;
+
+export type MoveMarker = (typeof MOVE_MARKERS)[number];
 
 export type GameStats = {
   /** One log per player move, so this is the player's move count. */
