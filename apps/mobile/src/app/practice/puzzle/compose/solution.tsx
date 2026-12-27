@@ -20,11 +20,8 @@ import {
 } from "../../../../features/move-input";
 import { settleBodyHeight } from "../../../../features/puzzle-compose/body-height";
 import type { ComposeState } from "../../../../features/puzzle-compose/compose-session";
-import {
-  composeErrorKey,
-  composePositionProblem,
-} from "../../../../features/puzzle-compose/compose-validation";
-import { DraftStatusLine } from "../../../../features/puzzle-compose/DraftStatusLine";
+import { composePositionProblem } from "../../../../features/puzzle-compose/compose-validation";
+import { ComposeStatusLine } from "../../../../features/puzzle-compose/ComposeStatusLine";
 import {
   appendSolutionMove,
   isSolutionPlayable,
@@ -231,13 +228,7 @@ function SolutionEditor({ state }: { state: ComposeState }) {
           boardStyle={styles.board}
           lead={
             <View style={styles.lead} onLayout={onLeadLayout}>
-              <DraftStatusLine
-                status={state.sync}
-                errorMessage={
-                  state.errorCode ? t(composeErrorKey(state.errorCode)) : null
-                }
-                onRetry={() => void composeSession.flush()}
-              />
+              <ComposeStatusLine state={state} />
             </View>
           }
           board={

@@ -34,7 +34,7 @@ import {
   composePositionProblem,
 } from "../../../../features/puzzle-compose/compose-validation";
 import { ComposeSignUpOffer } from "../../../../features/puzzle-compose/ComposeSignUpOffer";
-import { DraftStatusLine } from "../../../../features/puzzle-compose/DraftStatusLine";
+import { ComposeStatusLine } from "../../../../features/puzzle-compose/ComposeStatusLine";
 import { isSolutionPlayable } from "../../../../features/puzzle-compose/solution-line";
 import {
   composeSession,
@@ -241,7 +241,7 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { payload, sync, errorCode, flipped } = session;
+  const { payload, flipped } = session;
   const position = useSessionPosition(payload.fen);
   const { correctedSideToMove } = position;
   const fen = composedFen(position);
@@ -293,13 +293,7 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        <DraftStatusLine
-          status={sync}
-          errorMessage={
-            errorCode === null ? null : t(composeErrorKey(errorCode))
-          }
-          onRetry={() => void composeSession.flush()}
-        />
+        <ComposeStatusLine state={session} />
         <PositionSetupFields position={position} flipped={flipped} />
       </ScrollView>
       <BottomBar>

@@ -31,7 +31,7 @@ import {
   type PublishProblem,
 } from "../../../../features/puzzle-compose/compose-validation";
 import { ComposeSignUpOffer } from "../../../../features/puzzle-compose/ComposeSignUpOffer";
-import { DraftStatusLine } from "../../../../features/puzzle-compose/DraftStatusLine";
+import { ComposeStatusLine } from "../../../../features/puzzle-compose/ComposeStatusLine";
 import {
   composeSession,
   useComposeConflictAlert,
@@ -251,13 +251,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
         automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
       >
-        <DraftStatusLine
-          status={state.sync}
-          errorMessage={
-            state.errorCode ? t(composeErrorKey(state.errorCode)) : null
-          }
-          onRetry={() => void composeSession.flush()}
-        />
+        <ComposeStatusLine state={state} />
         {/* The server's version of a draft, taken over in a conflict, may
             have no position yet: there is no board to preview then. */}
         {composePositionProblem(fen) === null && (
