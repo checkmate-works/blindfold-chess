@@ -27,6 +27,7 @@ export {
 export {
   EMPTY_OPERATION_TOTALS,
   isOperationTotals,
+  readOperationTotals,
   sumOperationLogs,
 } from "./operation-totals";
 export {

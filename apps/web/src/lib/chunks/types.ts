@@ -1,4 +1,4 @@
-import type { AuthorProfile } from '@/lib/users/author-profile';
+import type { ChunkLink } from '@/lib/db/chunk-link-row';
 
 import type { ChunkStatus } from './validation';
 
@@ -30,26 +30,12 @@ export type ChunkOption = {
 };
 
 /**
- * The shape a "chunk linked to a position" list item needs to render as a
- * `ChunkLinkCard` — shared by `GameChunkItem` (`db/game-chunks.ts`, keyed by
- * `gameId` + `ply`) and `RepertoireChunkItem` (`db/repertoire-chunks.ts`,
- * keyed by `repertoireId` + `positionKey`). The card itself only ever reads
- * these fields, so it is written against this structural type rather than
- * either concrete item — letting both features share one card without a
- * union or a game/repertoire branch inside it.
+ * What a `ChunkLinkCard` renders, whatever the chunk is linked to: a game's
+ * move (`GameChunkItem`, `db/game-chunks.ts`) or a repertoire's position
+ * (`RepertoireChunkItem`, `db/repertoire-chunks.ts`). The anchor is left out,
+ * so both features share one card without a game/repertoire branch inside it.
  */
-export type ChunkLinkCardItem = {
-  id: string;
-  chunkId: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  representativeFen: string;
-  status: ChunkStatus;
-  createdAt: Date;
-  suggestedById: string | null;
-  suggester: AuthorProfile | null;
-};
+export type ChunkLinkCardItem = ChunkLink;
 
 /**
  * Which moment of a chunk's life an announcement is about: `created` when a

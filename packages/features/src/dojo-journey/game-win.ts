@@ -25,7 +25,7 @@ import type {
   PlaySettingsChangeEntry,
 } from "../game-record/types";
 import { qualifiesAsHiddenBoardWin } from "../game-record/hidden-board-win";
-import { isOperationTotals } from "../game-record/operation-totals";
+import { readOperationTotals } from "../game-record/operation-totals";
 import { POSITION_FEN_MAX_LENGTH } from "../position-draft/limits";
 import { isConstrainedPlaySettings } from "../game-record/play-settings-constraint";
 import {
@@ -178,7 +178,8 @@ export function parseGameWinEvidence(
 
   const playSettings = normalizePlaySettings(v.playSettings);
   if (!playSettings) return null;
-  if (!isOperationTotals(v.operationTotals)) return null;
+  const operationTotals = readOperationTotals(v.operationTotals);
+  if (!operationTotals) return null;
 
   let startingFen: string | null = null;
   if (v.startingFen != null) {
@@ -209,12 +210,7 @@ export function parseGameWinEvidence(
       clampLogAnchors(v.playSettingsLog, moveCount),
       moveCount,
     ),
-    operationTotals: {
-      peeks: v.operationTotals.peeks,
-      movePeeks: v.operationTotals.movePeeks,
-      undos: v.operationTotals.undos,
-      invalidMoves: v.operationTotals.invalidMoves,
-    },
+    operationTotals,
     startingFen,
     setupPlies,
   };

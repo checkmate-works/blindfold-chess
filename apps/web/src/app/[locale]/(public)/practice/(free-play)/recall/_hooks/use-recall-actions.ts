@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { computeMoveNumber } from '@blindfold-chess/features/chess-core/move-numbering';
-import { isRecallMoveMatch } from '@blindfold-chess/features/recall';
+import { type RecallMoveFeedback, isRecallMoveMatch } from '@blindfold-chess/features/recall';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 
 import type { MoveLogEntry } from '../_lib';
-import type { RecallMoveFeedback } from '../_lib/recall-feedback';
 
 type Props = {
   originalMoves: AlgebraicNotation[];

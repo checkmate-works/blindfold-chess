@@ -4,6 +4,7 @@ import type { replayMoves } from '@blindfold-chess/features/chess-core';
 import type { FormattedPgnMove } from '@blindfold-chess/features/chess-core';
 import { formatMovesToPgn } from '@blindfold-chess/features/chess-core';
 import { appliedPliesAt } from '@blindfold-chess/features/game-play';
+import type { RecallMoveFeedback } from '@blindfold-chess/features/recall';
 import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 
 import type { MoveSquares } from '@/lib/board/move-squares';
@@ -13,7 +14,6 @@ import { getMovingSide } from '@/app/[locale]/(public)/games/play/_lib/fen-utils
 
 import type { MoveLogEntry } from '../_lib';
 import { isPlayerTurn as computeIsPlayerTurn } from '../_lib';
-import type { RecallMoveFeedback } from '../_lib/recall-feedback';
 import { useRecallActions } from './use-recall-actions';
 import { useRecallInit } from './use-recall-init';
 import { useRecallSettings } from './use-recall-settings';

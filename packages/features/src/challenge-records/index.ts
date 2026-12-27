@@ -42,3 +42,4 @@ export {
   formatSignedDelta,
   signedDeltaTone,
 } from "./signed-delta";
+export { LAST_NUMBERED_RANK } from "./feed-rank";

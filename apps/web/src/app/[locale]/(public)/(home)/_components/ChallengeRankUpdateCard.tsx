@@ -4,6 +4,7 @@ import { memo } from 'react';
 
 import { MedalMark, TrophyMark, isMedalRank } from '@/app/_components/ToneIcons';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { LAST_NUMBERED_RANK } from '@blindfold-chess/features/challenge-records';
 
 import { resolveAuthorName } from '@/lib/users/display-name';
 
@@ -20,9 +21,6 @@ import type { EngagementCounterSize } from '@/app/[locale]/_components/Engagemen
 
 import { toggleRankUpdateLikeAction } from '../_actions/rankUpdateLike';
 import type { ChallengeRankUpdateData } from '../_lib/types';
-
-/** Ranks below the podium that still get a mark after the sentence. */
-const LAST_NUMBERED_RANK = 10;
 
 /**
  * The rank reached, after the sentence: a medal for the podium, the plain

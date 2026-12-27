@@ -6,8 +6,16 @@ import { saveFreePlayResult } from '@/lib/db/save-free-play-result';
 import { clampCount } from './clamp-count';
 
 export type PuzzleResultInput = {
+  /**
+   * Number of player half-moves in the solved solution line — this is the
+   * "size" signal fed to the EXP calculator as `correctCount`. A puzzle is
+   * only persisted on solve, so this is always the depth of the line the
+   * user actually completed (locked solution).
+   */
   playerMoveCount: number;
+  /** Number of incorrect move submissions made before the solve. */
   incorrectAttempts: number;
+  /** Number of times the board peek was used. Folded into `mistakes`. */
   peekCount: number;
 };
 

@@ -3,17 +3,11 @@ import {
   sideAtPly,
 } from "@blindfold-chess/features/chess-core/move-numbering";
 import { isRecallMoveMatch } from "@blindfold-chess/features/recall";
-import type { MoveLogEntry } from "@blindfold-chess/features/recall";
+import type {
+  MoveLogEntry,
+  RecallMoveFeedback,
+} from "@blindfold-chess/features/recall";
 import type { Side } from "@blindfold-chess/types";
-
-/** The result of the latest action, shown above the board. */
-export type RecallFeedback = {
-  type: "correct" | "incorrect" | "skipped";
-  moveNumber: number;
-  isWhiteMove: boolean;
-  /** The move entered (correct / incorrect) or the answer (skipped). */
-  move: string;
-};
 
 export type RecallState = {
   /** The game's moves in SAN, in order. */
@@ -30,7 +24,7 @@ export type RecallState = {
   log: MoveLogEntry[];
   /** "I don't know" presses; "Auto-fill All" is offered from the second. */
   dontKnowCount: number;
-  lastFeedback: RecallFeedback | null;
+  lastFeedback: RecallMoveFeedback | null;
 };
 
 export function sideOfPly(state: RecallState, ply: number): Side {

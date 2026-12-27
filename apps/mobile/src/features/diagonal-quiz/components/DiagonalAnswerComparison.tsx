@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { DiagonalLineKind } from "@blindfold-chess/features/diagonal-quiz";
 
 import {
   fontSize,
@@ -30,8 +31,6 @@ type DiagonalAnswerComparisonProps = {
    */
   answer?: DiagonalAnswer;
 };
-
-type LineKind = "diagonal" | "antiDiagonal";
 
 /**
  * The answer to a diagonal-quiz question, as two cards side by side, one
@@ -87,7 +86,7 @@ function LineCard({
   correct,
   answer,
 }: {
-  kind: LineKind;
+  kind: DiagonalLineKind;
   correct: string;
   answer?: { value?: string; isCorrect: boolean };
 }) {
