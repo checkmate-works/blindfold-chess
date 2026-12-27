@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Share, StyleSheet, Text, View } from "react-native";
+import { Share, StyleSheet, Text, View } from "react-native";
 import {
   Stack,
   useFocusEffect,
@@ -13,6 +13,7 @@ import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { MoreButton } from "../../../components/MoreButton";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { GameReview } from "../../../features/game-history/GameReview";
 import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
 import {
@@ -98,7 +99,6 @@ export default function SharedGameScreen() {
     comment?: string;
   }>();
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
   const locale = i18n.language;
@@ -146,28 +146,26 @@ export default function SharedGameScreen() {
   const result = answer?.request === request ? answer.result : null;
   if (result === null || typeof result === "string") {
     return (
-      <Screen edges={["bottom"]} style={styles.center}>
-        {result === null ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : (
-          <View style={styles.messageBody}>
-            <Text
-              style={[styles.messageText, { color: colors.foreground }]}
-              testID={`shared-game-${result}`}
-            >
-              {result === "notFound"
+      <Screen edges={["bottom"]}>
+        <ScreenMessage
+          message={
+            result === null
+              ? null
+              : result === "notFound"
                 ? t("sharedGames.detail.notFound")
-                : t("sharedGames.detail.loadFailed")}
-            </Text>
-            {result === "failed" ? (
+                : t("sharedGames.detail.loadFailed")
+          }
+          testID={`shared-game-${result}`}
+          action={
+            result === "failed" ? (
               <Button
                 title={t("sharedGames.list.retry")}
                 variant="outline"
                 onPress={() => setAttempt((n) => n + 1)}
               />
-            ) : null}
-          </View>
-        )}
+            ) : null
+          }
+        />
       </Screen>
     );
   }
@@ -467,23 +465,8 @@ function SharedGameReview({
 const AVATAR_SIZE = 32;
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
   message: {
     padding: spacing.md,
-  },
-  messageBody: {
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  messageText: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    textAlign: "center",
   },
   // A flat panel like the review's own sections.
   about: {

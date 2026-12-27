@@ -1,16 +1,11 @@
 import { useMemo, type ReactNode } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { MobileMemoryPosition } from "@blindfold-chess/features/mobile-api";
 
 import { BottomBar, Screen, SectionTitle } from "../../components";
+import { ScreenMessage } from "../../components/ScreenMessage";
 import type { useFetchedRecord } from "../../lib/use-fetched-record";
 import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { fontSize, spacing, useTheme } from "../../theme";
@@ -104,13 +99,7 @@ export function ProblemDetailScreen({
         }}
       />
       {loaded === null ? (
-        <View style={styles.center}>
-          {state === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text style={{ color: colors.foreground }}>{loadFailedText}</Text>
-          )}
-        </View>
+        <ScreenMessage message={state === null ? null : loadFailedText} />
       ) : (
         <>
           <View style={styles.scrolling}>
@@ -156,11 +145,6 @@ export function ProblemDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   scrolling: {
     flex: 1,
   },

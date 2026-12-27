@@ -1,17 +1,12 @@
 import { useFetchedRecord } from "../../lib/use-fetched-record";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../auth/use-auth";
 import { Screen } from "../../components";
+import { ScreenMessage } from "../../components/ScreenMessage";
 import { fetchAnnouncement } from "../../features/announcements/announcements-api";
 import { MarkdownView } from "../../features/learn/MarkdownView";
 import { LikeToggle } from "../../features/likes/LikeButton";
@@ -82,17 +77,15 @@ export default function AnnouncementScreen() {
         }}
       />
       {loaded === null ? (
-        <View style={styles.center}>
-          {announcement === null ? (
-            <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <Text style={{ color: colors.foreground }}>
-              {announcement === "notFound"
+        <ScreenMessage
+          message={
+            announcement === null
+              ? null
+              : announcement === "notFound"
                 ? t("announcements.notFound")
-                : t("announcements.loadFailed")}
-            </Text>
-          )}
-        </View>
+                : t("announcements.loadFailed")
+          }
+        />
       ) : (
         <ScrollView
           ref={scrollRef}
@@ -136,12 +129,6 @@ export default function AnnouncementScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
   content: {
     padding: spacing.lg,
     paddingBottom: spacing.xxl,

@@ -1,12 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   Stack,
   useFocusEffect,
@@ -27,6 +20,7 @@ import {
 } from "../../../components";
 import { MemberAvatar } from "../../../components/MemberAvatar";
 import { MoreButton } from "../../../components/MoreButton";
+import { ScreenMessage } from "../../../components/ScreenMessage";
 import { ChunkBoard } from "../../../features/chunks/ChunkBoard";
 import {
   chunkAuthorName,
@@ -108,7 +102,6 @@ export default function ChunkScreen() {
     comment?: string;
   }>();
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
@@ -173,29 +166,27 @@ export default function ChunkScreen() {
   const result = answer?.request === request ? answer.result : null;
   if (result === null || typeof result === "string") {
     return (
-      <Screen edges={["bottom"]} style={styles.center}>
+      <Screen edges={["bottom"]}>
         {header(result === null ? fallbackTitle : t("chunks.title"))}
-        {result === null ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : (
-          <View style={styles.messageBody}>
-            <Text
-              style={[styles.messageText, { color: colors.foreground }]}
-              testID={`chunk-${result}`}
-            >
-              {result === "notFound"
+        <ScreenMessage
+          message={
+            result === null
+              ? null
+              : result === "notFound"
                 ? t("chunks.detail.notFound")
-                : t("chunks.detail.loadFailed")}
-            </Text>
-            {result === "failed" ? (
+                : t("chunks.detail.loadFailed")
+          }
+          testID={`chunk-${result}`}
+          action={
+            result === "failed" ? (
               <Button
                 title={t("chunks.retry")}
                 variant="outline"
                 onPress={() => setAttempt((n) => n + 1)}
               />
-            ) : null}
-          </View>
-        )}
+            ) : null
+          }
+        />
       </Screen>
     );
   }
@@ -599,23 +590,8 @@ function ChunkPage({
 const AVATAR_SIZE = 32;
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
   message: {
     padding: spacing.md,
-  },
-  messageBody: {
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  messageText: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-    textAlign: "center",
   },
   content: {
     padding: SIDE_PADDING,
