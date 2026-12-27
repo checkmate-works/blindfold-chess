@@ -14,7 +14,6 @@
 import { TWO_PAWNS_VS_ONE_FEN } from '@blindfold-chess/features/dojo-guides';
 
 import type { RankSlug } from '@/lib/db/data/ranks';
-import { positionGameHref } from '@/lib/games/position-game-href';
 
 type GuideLinkKey = `${RankSlug}:${number}:${number}`;
 
@@ -150,11 +149,14 @@ const GUIDE_LINK_MAP: Partial<Record<GuideLinkKey, GuideLinkEntry>> = {
   },
   // 1kyu guide - page 3, start an AI game from the 2-vs-1 pawn endgame. Built
   // from the constant rather than a pasted string, so the href cannot drift
-  // from the FEN; the hrefs of this table have no leading slash.
+  // from the FEN. It is written out rather than taken from
+  // `positionGameHref` (`lib/games/position-game-href.ts`), whose URL it is:
+  // the app's `scripts/bundle-guides.ts` imports this file outside the web
+  // build, where a value imported through `@/` does not resolve.
   '1kyu:3:1': {
     inlineLinkKey: '1kyu',
     labelKey: 'newGameFromPositionLabel',
-    href: positionGameHref(TWO_PAWNS_VS_ONE_FEN).slice(1),
+    href: `games/new/position?fen=${encodeURIComponent(TWO_PAWNS_VS_ONE_FEN)}`,
   },
   // 2kyu guide - Chunks list (page 4, paragraph 1)
   '2kyu:4:1': {
