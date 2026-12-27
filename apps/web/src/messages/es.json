@@ -4153,6 +4153,7 @@
     "empty": "Aún no sigues a nadie.",
     "breadcrumbMypage": "Mi Página",
     "unfollow": "Dejar de Seguir",
+    "unfollowError": "No se pudo dejar de seguir. Inténtalo de nuevo más tarde.",
     "unfollowConfirmTitle": "Dejar de Seguir Usuario",
     "unfollowConfirmMessage": "¿Estás seguro de que quieres dejar de seguir a {name}?",
     "cancel": "Cancelar"
@@ -5339,6 +5340,7 @@
     "follow": "Seguir",
     "following": "Siguiendo",
     "unfollow": "Dejar de Seguir",
+    "followError": "No se pudo actualizar el seguimiento. Inténtalo de nuevo más tarde.",
     "followersPageTitle": "Seguidores",
     "noFollowers": "Aún no hay seguidores.",
     "followsYou": "Te sigue",

@@ -4153,6 +4153,7 @@
     "empty": "まだ誰もフォローしていません。",
     "breadcrumbMypage": "マイページ",
     "unfollow": "フォロー解除",
+    "unfollowError": "フォローを解除できませんでした。しばらくしてからもう一度お試しください。",
     "unfollowConfirmTitle": "フォロー解除",
     "unfollowConfirmMessage": "{name} のフォローを解除しますか？",
     "cancel": "キャンセル"
@@ -5339,6 +5340,7 @@
     "follow": "フォローする",
     "following": "フォロー中",
     "unfollow": "フォロー解除",
+    "followError": "フォローの状態を変更できませんでした。しばらくしてからもう一度お試しください。",
     "followersPageTitle": "フォロワー",
     "noFollowers": "まだフォロワーがいません。",
     "followsYou": "フォローされています",
