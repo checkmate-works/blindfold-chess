@@ -4655,6 +4655,7 @@
       "defaultRole": "user",
       "banned": "Banned",
       "active": "Active",
+      "completed": "本登録完了",
       "anonymous": "本登録未完了",
       "viewPosts": "投稿",
       "viewActivity": "アクティビティ",

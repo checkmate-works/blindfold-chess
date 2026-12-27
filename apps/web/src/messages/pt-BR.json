@@ -4683,6 +4683,7 @@
       "defaultRole": "usuário",
       "banned": "Suspenso",
       "active": "Ativo",
+      "completed": "Cadastro completo",
       "anonymous": "Cadastro incompleto",
       "viewPosts": "Publicações",
       "viewActivity": "Atividade",

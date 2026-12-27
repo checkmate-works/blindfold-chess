@@ -130,6 +130,7 @@ export async function UsersListTab({
         activeName={buildActiveMembersFilterName(activeFilter, t)}
         labels={{
           clearAll: t('filters.clearAll'),
+          completed: t('usersTable.completed'),
           active: t('usersTable.active'),
           banned: t('usersTable.banned'),
           anonymous: t('usersTable.anonymous'),

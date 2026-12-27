@@ -56,6 +56,7 @@ describe('createPopulationFilter', () => {
     const deletedAndBanned = makeProfile({ deletedAt: new Date(), bannedAt: new Date() });
 
     it.each([
+      ['completed', [true, true, true, true, false]],
       ['active', [true, false, false, false, false]],
       ['banned', [false, true, false, false, false]],
       ['deleted', [false, false, true, true, false]],

@@ -11,8 +11,9 @@
  *
  * @flow
  * 1. Admin navigates to /admin/users — sees the paginated user list.
- * 2. Admin can filter by status (active/banned/anonymous/deleted), signup
- *    method, signup platform (web / iOS / Android / not recorded), or search by username / email.
+ * 2. Admin can filter by status (completed/active/banned/anonymous/
+ *    deleted; completed covers active, banned and deleted), signup method,
+ *    signup platform (web / iOS / Android / not recorded), or search by username / email.
  * 3. Country, rank, level and streak filters are set by clicking a bar or
  *    a country on the dashboard's summary (or a country flag in the list).
  * 4. A region on the dashboard's map of active members links here with the
