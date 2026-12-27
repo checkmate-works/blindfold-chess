@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { STARTING_FEN } from "@blindfold-chess/features/chess-core/fen";
 import type { PieceColor } from "@blindfold-chess/types";
+import { EMPTY_PLACEMENT } from "@blindfold-chess/features/chess-core/fen";
 
 import {
   BottomBar,
@@ -15,10 +16,7 @@ import {
   TextField,
 } from "../../../components";
 import { PositionDetails } from "../../../features/ai-game/components/PositionDetails";
-import {
-  EMPTY_PLACEMENT,
-  usePositionStart,
-} from "../../../features/ai-game/hooks/usePositionStart";
+import { usePositionStart } from "../../../features/ai-game/hooks/usePositionStart";
 import { encodeStartParams } from "../../../features/ai-game/lib/start-params";
 import {
   BoardTools,

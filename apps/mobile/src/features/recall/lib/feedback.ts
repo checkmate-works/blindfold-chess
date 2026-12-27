@@ -2,7 +2,7 @@ import { formatMoveAnchor } from "@blindfold-chess/features/chess-core/move-numb
 import type { MoveLogEntry } from "@blindfold-chess/features/recall";
 import type { Side } from "@blindfold-chess/types";
 
-import type { RecallFeedback } from "../recall-state";
+import type { RecallMoveFeedback } from "@blindfold-chess/features/recall";
 
 type Translate = (key: string, values: Record<string, string>) => string;
 
@@ -14,7 +14,7 @@ type Translate = (key: string, values: Record<string, string>) => string;
  * moving on are the answer, and the row over the board shows the move.
  */
 export function recallNoticeMessage(
-  feedback: RecallFeedback,
+  feedback: RecallMoveFeedback,
   t: Translate,
 ): string | null {
   const values = {

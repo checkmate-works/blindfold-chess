@@ -32,6 +32,17 @@ export { decodeFenFromBase64Url, encodeFenToBase64Url } from "./fen-token";
 export const STARTING_FEN =
   "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
+/** The piece-placement field of a board with nothing on it. */
+export const EMPTY_PLACEMENT = "8/8/8/8/8/8/8/8";
+
+/**
+ * The FEN of a board with nothing on it, White to move: what a board editor
+ * starts from and clears to, and what a picture of a bare board is drawn
+ * from. It has no kings, so it fails a legal-position check; use it as a
+ * known-good value rather than validating it.
+ */
+export const EMPTY_BOARD_FEN = `${EMPTY_PLACEMENT} w - - 0 1`;
+
 /**
  * The first game offered to a newcomer: White's king and queen against the
  * lone black king, White to move.

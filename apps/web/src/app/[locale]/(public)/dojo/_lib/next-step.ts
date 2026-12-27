@@ -1,8 +1,10 @@
 import type { InterpolatingTranslator } from '@/i18n/translator';
 import {
   type RankJourney,
+  type RequirementKind,
   firstUndoneStep,
-  isGameWinRequirement,
+  isGuideStarted,
+  requirementKind,
 } from '@blindfold-chess/features/dojo-journey';
 import { challengeNameKey } from '@blindfold-chess/features/dojo-ranks';
 
@@ -12,7 +14,7 @@ import { buildRequirementItems } from '@/app/[locale]/(public)/dojo/ranks/_lib/r
 
 /** What the next-step button says, the kind of step it is, and where it goes. */
 export type NextStep = {
-  readonly kind: 'guide' | 'challenge' | 'score' | 'exam' | 'game';
+  readonly kind: 'guide' | 'challenge' | RequirementKind;
   readonly label: string;
   readonly href: string;
 };
@@ -56,10 +58,9 @@ export function nextStepOf(
   switch (step.kind) {
     case 'guidePage': {
       const guide = getRankGuide(guidesPages, step.guideRank);
-      const started = journey.stages.some(({ stage, done }) => stage === 'learn' && done > 0);
       return {
         kind: 'guide',
-        label: tDojo(started ? 'nextStep.guideContinue' : 'nextStep.guideStart'),
+        label: tDojo(isGuideStarted(journey) ? 'nextStep.guideContinue' : 'nextStep.guideStart'),
         href: guide
           ? buildGuideStepHref(locale, step.guideRank, guide, step.page)
           : buildGuidePath(locale, step.guideRank, { kind: 'root' }),
@@ -86,12 +87,7 @@ export function nextStepOf(
       const [item] = buildRequirementItems([requirement], locale, tRanks);
       if (!item) return undefined;
       return {
-        kind:
-          requirement.type === 'exam_problem'
-            ? 'exam'
-            : isGameWinRequirement(requirement)
-              ? 'game'
-              : 'score',
+        kind: requirementKind(requirement),
         label: item.label,
         href: item.href ?? `/${locale}/dojo/ranks/${journey.rank}`,
       };

@@ -147,11 +147,12 @@ const GUIDE_LINK_MAP: Partial<Record<GuideLinkKey, GuideLinkEntry>> = {
     labelKey: 'repertoiresLabel',
     href: 'repertoires',
   },
-  // 1kyu guide - page 3, start an AI game from the 2-vs-1 pawn endgame. The
-  // position editor pre-fills itself from `?fen=` (plain percent-encoded, not
-  // the Base64URL token position-memory uses), the same way getting-started and
-  // the position-memory/puzzle pages link into it. Built from the constant
-  // rather than a pasted string, so the href cannot drift from the FEN.
+  // 1kyu guide - page 3, start an AI game from the 2-vs-1 pawn endgame. Built
+  // from the constant rather than a pasted string, so the href cannot drift
+  // from the FEN. It is written out rather than taken from
+  // `positionGameHref` (`lib/games/position-game-href.ts`), whose URL it is:
+  // the app's `scripts/bundle-guides.ts` imports this file outside the web
+  // build, where a value imported through `@/` does not resolve.
   '1kyu:3:1': {
     inlineLinkKey: '1kyu',
     labelKey: 'newGameFromPositionLabel',

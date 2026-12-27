@@ -1,5 +1,6 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { chunkWritableTopic } from '@/lib/mobile-api/chunk-writes';
-import { mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
 import type { ResolveMobileTopic } from '@/lib/mobile-api/topic-comment-routes';
 
 /**
@@ -12,6 +13,6 @@ export const resolveChunkTopic: ResolveMobileTopic<{ slug: string }> = (
   { slug },
   viewerId
 ) => {
-  const locale = mobileSharedGamesLocale(new URL(request.url).searchParams.get('locale'));
+  const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
   return chunkWritableTopic(viewerId, locale, slug);
 };

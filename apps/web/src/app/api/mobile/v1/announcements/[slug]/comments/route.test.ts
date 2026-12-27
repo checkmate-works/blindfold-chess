@@ -29,7 +29,6 @@ vi.mock('@/lib/auth');
 
 const getMobileAnnouncementVariantId = vi.fn();
 vi.mock('@/lib/mobile-api/announcements', () => ({
-  mobileAnnouncementLocale: (value: string | null) => value ?? 'en',
   getMobileAnnouncementVariantId: (...args: unknown[]) => getMobileAnnouncementVariantId(...args),
 }));
 

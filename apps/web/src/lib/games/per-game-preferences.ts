@@ -5,7 +5,10 @@ import {
   PIECE_SHAPE_MODES,
 } from '@blindfold-chess/types';
 
-import type { PerGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
+import type {
+  GamePreferences,
+  PerGamePreferences,
+} from '@/app/[locale]/_contexts/GamePreferencesContext';
 
 import { DEFAULT_AI_REPLY_DURATION, isAiReplyDuration } from './ai-reply-duration';
 import { isBoardVisibility, legacyToBoardVisibility } from './board-visibility';
@@ -98,6 +101,35 @@ export function normalisePerGamePreferences(
     aiReplyDuration: isAiReplyDuration(p.aiReplyDuration)
       ? p.aiReplyDuration
       : defaults.aiReplyDuration,
+  };
+}
+
+/**
+ * The preferences in effect for one game: its own snapshot over the player's
+ * global ones, which also keep every setting that is not per-game.
+ *
+ * The fields read with `??` were added to {@link PerGamePreferences} after
+ * games had been saved without them, so an old record can lack them although
+ * the type says otherwise; the global value stands in until the player changes
+ * the setting in that game.
+ */
+export function mergePerGamePreferences(
+  global: GamePreferences,
+  perGame: PerGamePreferences | undefined
+): GamePreferences {
+  if (!perGame) return global;
+  return {
+    ...global,
+    boardVisibility: perGame.boardVisibility ?? global.boardVisibility,
+    highlightLastMove: perGame.highlightLastMove,
+    showPieceDestinations: perGame.showPieceDestinations ?? global.showPieceDestinations,
+    showOwnPieces: perGame.showOwnPieces,
+    showOpponentPieces: perGame.showOpponentPieces,
+    pieceShapeMode: perGame.pieceShapeMode,
+    pieceColors: perGame.pieceColors,
+    pawnHideMode: perGame.pawnHideMode ?? global.pawnHideMode,
+    moveInputMode: perGame.moveInputMode ?? global.moveInputMode,
+    aiReplyDuration: perGame.aiReplyDuration ?? global.aiReplyDuration,
   };
 }
 

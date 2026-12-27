@@ -190,7 +190,8 @@ end).
   input), `StaticBoard`, `UnreadDot`, `ProgressBar`, `ProblemDetailsList`,
   `PracticeSetupScreen`, `PracticeResultScreen`, `PagedSheet` (every help),
   `FormError` (a form's error that no one field owns), `SearchField` (a
-  search box, with its clear button on both platforms). Use it; don't draw
+  search box, with its clear button on both platforms), `LoadMoreRow` (the
+  end of a list read a page at a time). Use it; don't draw
   your own. For move input `ban/move-input` keeps screens from importing
   `ButtonInput`, the voice hooks or the dock's modules: a fix to an input
   method then reaches every screen, and voice cannot drift per screen.

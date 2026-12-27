@@ -1,3 +1,4 @@
+import { buildLineHref } from '@/lib/repertoires/line-href';
 import { REPERTOIRE_MOVE_TOPIC_TYPE, parseMoveTopicKey } from '@/lib/repertoires/move-topic-key';
 import { resolveLineForPosition } from '@/lib/repertoires/resolve-line-position';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -34,9 +35,13 @@ export async function resolveMoveLinePath(
 ): Promise<{ path: string; resolved: boolean }> {
   const resolved = await resolveLineForPosition(repertoireId, positionHash);
   if (!resolved) return { path: `/${locale}/repertoires/${repertoireId}`, resolved: false };
-  const move = withMove ? `?move=${resolved.ply}` : '';
+  const lineHref = buildLineHref(
+    repertoireId,
+    resolved.lineNo,
+    withMove ? resolved.ply : undefined
+  );
   return {
-    path: `/${locale}/repertoires/${repertoireId}/lines/${resolved.lineNo}${move}`,
+    path: `/${locale}${lineHref}`,
     resolved: true,
   };
 }
@@ -69,7 +74,7 @@ export async function buildMovePostConfig(opts: {
     isSpoiler: readSpoilerFlag(formData),
     topicAuthorId: repertoire?.userId,
     redirectPath: (postId: string) =>
-      `/${locale}/repertoires/${repertoireId}/lines/${lineNo}?move=${ply}&toast=post_created#post-${postId}`,
+      `/${locale}${buildLineHref(repertoireId, lineNo, ply)}&toast=post_created#post-${postId}`,
     formData,
   };
 }

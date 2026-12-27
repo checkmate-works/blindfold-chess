@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { isEditedSinceCreation } from '@/lib/edited-since-creation';
 import { listContentRevisionsForPosition } from '@/lib/positions/content-revision-queries';
 import type { PositionKind } from '@/lib/positions/kind';
 import { resolvePositionViewContext } from '@/lib/positions/view-context';
@@ -45,7 +46,7 @@ export async function PositionHistoryView({ positionId, positionType, locale }: 
     getTranslations({ locale, namespace }),
   ]);
 
-  const predatesTracking = position.updatedAt.getTime() - position.createdAt.getTime() > 1000;
+  const predatesTracking = isEditedSinceCreation(position);
 
   return (
     <PageLayout

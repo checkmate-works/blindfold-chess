@@ -36,7 +36,6 @@ vi.mock('@/lib/games/publish-game-for-author', () => ({
 const listMobileSharedGames = vi.fn();
 vi.mock('@/lib/mobile-api/shared-games', () => ({
   // Normalising the locale is the module's own (tested there); here it only marks what was read.
-  mobileSharedGamesLocale: (value: string | null) => `normalised:${value}`,
   listMobileSharedGames: (...args: unknown[]) => listMobileSharedGames(...args),
 }));
 
@@ -221,7 +220,7 @@ describe('GET /api/mobile/v1/games/shared', () => {
     expect(listMobileSharedGames).toHaveBeenCalledWith('u1', {
       sort: 'strong',
       page: 2,
-      locale: 'normalised:ja',
+      locale: 'ja',
     });
   });
 
@@ -231,7 +230,7 @@ describe('GET /api/mobile/v1/games/shared', () => {
     expect(listMobileSharedGames).toHaveBeenCalledWith('u1', {
       sort: 'new',
       page: 1,
-      locale: 'normalised:null',
+      locale: 'en',
     });
   });
 

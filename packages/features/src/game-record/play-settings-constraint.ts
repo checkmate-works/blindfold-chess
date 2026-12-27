@@ -1,3 +1,4 @@
+import { NEUTRAL_PIECES } from "../game-preferences/difficulty-presets";
 import type { GamePlaySettings, PlaySettingsChangeEntry } from "./types";
 
 /**
@@ -8,13 +9,9 @@ import type { GamePlaySettings, PlaySettingsChangeEntry } from "./types";
  * so a player who changes nothing is already playing under a constraint. Full
  * sight is something you have to deliberately turn on.
  */
-const FULLY_SIGHTED: GamePlaySettings = {
+export const FULLY_SIGHTED: GamePlaySettings = {
+  ...NEUTRAL_PIECES,
   boardVisibility: "always",
-  showOwnPieces: true,
-  showOpponentPieces: true,
-  pieceShapeMode: "normal",
-  pieceColors: "normal",
-  pawnHideMode: "none",
 };
 
 /**

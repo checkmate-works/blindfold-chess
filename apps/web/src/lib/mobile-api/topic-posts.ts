@@ -38,9 +38,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
-import { DEFAULT_LOCALE } from '@/config';
 import { isValidSquare } from '@blindfold-chess/features/common';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import {
   MOBILE_REPLY_PERMISSIONS,
   MOBILE_TOPIC_KINDS,
@@ -124,11 +122,6 @@ export async function resolveMobilePostTopic(
     return known ? { kind, topicType: 'opening', topicKey: key } : null;
   }
   return null;
-}
-
-/** The request's `?locale=`, or the default for none the site has. */
-export function mobileTopicLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
 }
 
 /** The request's `?sort=`, or `new` for none the list has. */

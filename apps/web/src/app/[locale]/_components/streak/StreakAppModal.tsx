@@ -4,13 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { InfoModal } from '@/app/_components/InfoModal';
-import {
-  ANDROID_BETA_PATH,
-  DEFAULT_LOCALE,
-  MOBILE_APP_SETTINGS_URL,
-  iosAppStoreUrl,
-} from '@/config';
-import { isSupportedLocale } from '@/i18n/supported-locale';
+import { ANDROID_BETA_PATH, MOBILE_APP_SETTINGS_URL, iosAppStoreUrl } from '@/config';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import { useSafeLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
@@ -53,8 +48,7 @@ type Props = {
  */
 export default function StreakAppModal({ isOpen, onClose }: Props) {
   const t = useTranslations('Streak');
-  const rawLocale = useSafeLocale();
-  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const locale = supportedLocaleOrDefault(useSafeLocale());
   const platform: AppPlatform = detectBrowserAppPlatform(navigator);
   const storeUrl = iosAppStoreUrl(locale);
   const badge = APP_STORE_BADGES[locale];

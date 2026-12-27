@@ -17,13 +17,10 @@
  */
 import { unstable_cache } from 'next/cache';
 
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileArticle,
   MobileArticleBody,
   MobileArticlePage,
-  MobileArticleSummary,
 } from '@blindfold-chess/features/mobile-api';
 import { and, eq, sql } from 'drizzle-orm';
 import 'server-only';
@@ -34,11 +31,12 @@ import {
   publiclyVisibleEditorialArticle,
   publiclyVisibleMemberArticle,
 } from '@/lib/db/articles-visibility';
-import { paginateItems } from '@/lib/pagination';
+import { timestampToIso } from '@/lib/db/timestamp-iso';
 
 import { pickByLocale } from '@/app/[locale]/_lib/locale-utils';
 
 import { toMobileArticleBlocks } from './article-blocks';
+import { type ListingRow, toListingPage, toListingSummary } from './listing-page';
 
 /**
  * How many articles one page holds: the web's `/articles` page size, so page
@@ -46,65 +44,12 @@ import { toMobileArticleBlocks } from './article-blocks';
  */
 export const MOBILE_ARTICLES_PER_PAGE = 20;
 
-/** The listing row as the query hands it back. */
-export type ArticleListingRow = {
-  slug: string;
-  title: string;
-  locale: string;
-  pinnedAt: Date | string | null;
-  publishedAt: Date | string | null;
-};
-
 /** One language version of an editorial article, body included. */
-export type EditorialArticleRow = ArticleListingRow & {
+export type EditorialArticleRow = ListingRow & {
   content: string;
   contentJson: unknown;
   contentFormat: string;
 };
-
-const toIso = (value: Date | string | null): string | null =>
-  value instanceof Date ? value.toISOString() : value;
-
-/** The `?locale=` the app sent, or the default for a missing or unknown one. */
-export function mobileArticleLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
-}
-
-function toSummary(row: ArticleListingRow): MobileArticleSummary | null {
-  const publishedAt = toIso(row.publishedAt);
-  if (publishedAt === null) return null;
-  return { slug: row.slug, title: row.title, publishedAt, pinned: row.pinnedAt !== null };
-}
-
-/**
- * One page of the list from every editorial row, already in the listing's
- * order (pinned first, then newest first). A slug stays where its first row
- * sits, which is where the order puts the slug as a whole. `page` comes from
- * `parsePageParam`; a page past the end is clamped to the last, and an empty
- * list answers as one empty page (`MobileArticlePage.totalPages`).
- */
-export function toMobileArticlePage(
-  rows: readonly ArticleListingRow[],
-  locale: string,
-  page: number
-): MobileArticlePage {
-  const bySlug = new Map<string, ArticleListingRow[]>();
-  for (const row of rows) {
-    const group = bySlug.get(row.slug);
-    if (group) group.push(row);
-    else bySlug.set(row.slug, [row]);
-  }
-  const items = [...bySlug.values()].flatMap((group): MobileArticleSummary[] => {
-    const summary = toSummary(pickByLocale(group, locale));
-    return summary ? [summary] : [];
-  });
-  const { paginatedItems, currentPage, totalPages } = paginateItems(
-    items,
-    MOBILE_ARTICLES_PER_PAGE,
-    page
-  );
-  return { items: paginatedItems, page: currentPage, totalPages: Math.max(1, totalPages) };
-}
 
 /**
  * The body in the form the row stores it: the block tree for an article
@@ -132,7 +77,7 @@ export function toMobileArticle(
 ): MobileArticle | null {
   if (rows.length === 0) return null;
   const row = pickByLocale([...rows], locale);
-  const summary = toSummary(row);
+  const summary = toListingSummary(row);
   if (summary === null) return null;
   return { ...summary, locale: row.locale, body: toEditorialArticleBody(row) };
 }
@@ -143,7 +88,7 @@ export function toMobileArticle(
  * timer is the safety net. The body is left out: the list shows none of it.
  */
 const getEditorialArticleRows = unstable_cache(
-  async (): Promise<ArticleListingRow[]> => {
+  async (): Promise<ListingRow[]> => {
     const rows = await db
       .select({
         slug: articles.slug,
@@ -159,8 +104,8 @@ const getEditorialArticleRows = unstable_cache(
     // strings where a miss hands back Dates; normalise both to strings.
     return rows.map((row) => ({
       ...row,
-      pinnedAt: toIso(row.pinnedAt),
-      publishedAt: toIso(row.publishedAt),
+      pinnedAt: timestampToIso(row.pinnedAt),
+      publishedAt: timestampToIso(row.publishedAt),
     }));
   },
   ['mobile-editorial-articles'],
@@ -168,7 +113,7 @@ const getEditorialArticleRows = unstable_cache(
 );
 
 export async function listMobileArticles(locale: string, page: number): Promise<MobileArticlePage> {
-  return toMobileArticlePage(await getEditorialArticleRows(), locale, page);
+  return toListingPage(await getEditorialArticleRows(), locale, page, MOBILE_ARTICLES_PER_PAGE);
 }
 
 const getEditorialArticleVariants = unstable_cache(
@@ -188,8 +133,8 @@ const getEditorialArticleVariants = unstable_cache(
       .where(and(eq(articles.slug, slug), publiclyVisibleEditorialArticle()));
     return rows.map((row) => ({
       ...row,
-      pinnedAt: toIso(row.pinnedAt),
-      publishedAt: toIso(row.publishedAt),
+      pinnedAt: timestampToIso(row.pinnedAt),
+      publishedAt: timestampToIso(row.publishedAt),
     }));
   },
   ['mobile-editorial-article'],

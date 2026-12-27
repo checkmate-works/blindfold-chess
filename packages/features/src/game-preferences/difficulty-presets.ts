@@ -60,7 +60,13 @@ export type DifficultyPresetSettings = Pick<
 export const DIFFICULTY_LEVELS = [1, 2, 3, 4, 5] as const;
 export type DifficultyLevel = (typeof DIFFICULTY_LEVELS)[number];
 
-const NEUTRAL_PIECES = {
+/**
+ * Every piece drawn as it is: both sides, no stones, both colours, no pawns
+ * hidden. The one list of the axes that hide or disguise a piece and of the
+ * value at which each does nothing, so that a new axis reaches the presets,
+ * the reveal of a finished game and the check for a blindfold game together.
+ */
+export const NEUTRAL_PIECES = {
   showOwnPieces: true,
   showOpponentPieces: true,
   pieceShapeMode: "normal",

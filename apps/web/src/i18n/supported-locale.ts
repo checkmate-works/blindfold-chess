@@ -1,3 +1,7 @@
+import { DEFAULT_LOCALE } from '@/config';
+import { isSupportedLocale } from '@blindfold-chess/features/locale';
+import type { Locale } from '@blindfold-chess/types';
+
 /**
  * The app's entry point to the shared locale-matching rules.
  *
@@ -15,3 +19,13 @@ export {
   isSupportedLocale,
   matchLanguageTag,
 } from '@blindfold-chess/features/locale';
+
+/**
+ * The locale a request or a stored row names, or the default for a missing
+ * or unknown one. For a value that decides only the language of the answer;
+ * one that decides whether to answer at all goes through
+ * `isSupportedLocale`, so that a bad value can be refused.
+ */
+export function supportedLocaleOrDefault(value: unknown): Locale {
+  return typeof value === 'string' && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
+}

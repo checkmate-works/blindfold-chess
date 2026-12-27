@@ -11,6 +11,7 @@ import {
   type PerGamePreferences,
   pickPerGamePreferences,
 } from "@blindfold-chess/features/game-preferences";
+import { playSettingsOf } from "@blindfold-chess/features/game-record";
 
 import {
   FormError,
@@ -33,7 +34,6 @@ import {
 } from "../../../features/game-history/game-history";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { encodeGamePrefsParam } from "../../../features/ai-game/lib/game-prefs-param";
-import { playSettingsOf } from "../../../features/ai-game/lib/rank-evidence";
 import {
   encodeStartParams,
   setupStartOf,

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { LAST_NUMBERED_RANK } from "@blindfold-chess/features/challenge-records";
 import { isBlackOpening } from "@blindfold-chess/features/chess-core/fen";
 import { playSettingsToThumbnailDisplay } from "@blindfold-chess/features/game-record";
 import { truncateContent } from "@blindfold-chess/features/utils";
@@ -37,9 +38,6 @@ import {
   type LikedFeedItem,
 } from "./feed-item-like";
 import { TimelineActions } from "./TimelineActions";
-
-/** Ranks below the podium that still get a mark after the sentence. */
-const LAST_NUMBERED_RANK = 10;
 
 /** What a card shows between its author and its footer, and what it opens. */
 type Content = {

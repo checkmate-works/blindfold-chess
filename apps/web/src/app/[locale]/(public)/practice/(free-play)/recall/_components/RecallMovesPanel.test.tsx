@@ -31,7 +31,6 @@ function renderPanel(currentPosition: number, displayFen: string | null) {
       ]}
       moves={['e4', 'e5']}
       currentPosition={currentPosition}
-      originalMovesLength={6}
       currentFen={LATEST_FEN}
       displayFen={displayFen}
       onNavigateToPosition={vi.fn()}

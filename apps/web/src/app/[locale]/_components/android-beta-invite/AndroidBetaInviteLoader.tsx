@@ -1,5 +1,5 @@
-import { ANDROID_BETA_PATH, DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@/i18n/supported-locale';
+import { ANDROID_BETA_PATH } from '@/config';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 
 import { AndroidBetaInvite } from './AndroidBetaInvite';
 import { getAndroidBetaInviteCopy } from './android-beta-invite-copy';
@@ -19,7 +19,7 @@ import { getAndroidBetaInviteCopy } from './android-beta-invite-copy';
  * imported by file path, never through the `_components` barrel.
  */
 export async function AndroidBetaInviteLoader({ locale }: { locale: string }) {
-  const appLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  const appLocale = supportedLocaleOrDefault(locale);
   const copy = await getAndroidBetaInviteCopy(appLocale);
   return <AndroidBetaInvite copy={copy} href={`/${appLocale}/${ANDROID_BETA_PATH}`} />;
 }

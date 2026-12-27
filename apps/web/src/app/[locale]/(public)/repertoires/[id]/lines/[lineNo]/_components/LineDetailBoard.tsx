@@ -14,6 +14,7 @@ import { FiRepeat } from 'react-icons/fi';
 
 import { EMPTY_BOARD_ANNOTATIONS } from '@/lib/board-annotations/types';
 import type { MoveSquares } from '@/lib/board/move-squares';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 
 import { HorizontalMoveList } from '@/app/[locale]/(public)/games/play/_components/HorizontalMoveList';
 import {
@@ -276,7 +277,7 @@ export function LineDetailBoard({
                   lineLabel: c.label,
                   link: (chunks) => (
                     <Link
-                      href={`/${locale}/repertoires/${repertoireId}/lines/${c.lineNo}?move=${c.ply}`}
+                      href={`/${locale}${buildLineHref(repertoireId, c.lineNo, c.ply)}`}
                       className={`font-medium ${TEXT_LINK_CLASSES}`}
                     >
                       {chunks}
@@ -298,7 +299,7 @@ export function LineDetailBoard({
                   lineLabel: s.label,
                   link: (chunks) => (
                     <Link
-                      href={`/${locale}/repertoires/${repertoireId}/lines/${s.lineNo}?move=${s.ply}`}
+                      href={`/${locale}${buildLineHref(repertoireId, s.lineNo, s.ply)}`}
                       className={`font-medium ${TEXT_LINK_CLASSES}`}
                     >
                       {chunks}

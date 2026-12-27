@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection } from "../../components";
+import { ListRow, ListSection, LoadMoreRow } from "../../components";
 import { CommentSkeleton } from "../../components/CommentSkeleton";
 import { postScreenNotice } from "../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
@@ -15,7 +15,6 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../moderation";
-import { LoadMoreRow } from "./LoadMoreRow";
 import { TopicPostCard } from "./TopicPostCard";
 import { visibleTopicPosts } from "./visible-topic-posts";
 import {

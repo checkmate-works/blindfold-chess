@@ -1,6 +1,6 @@
 'use client';
 
-import { FilterChips, PieceSelector } from '@/app/_components';
+import { FilterChips } from '@/app/_components';
 import type { PieceSelection } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { DASHBOARD_PERIODS } from '@blindfold-chess/features/challenge-records';
@@ -9,11 +9,9 @@ import type { BoardOrientation } from '@blindfold-chess/types';
 
 import type { ChallengeMenuType } from '@/lib/db/practice-menu-types';
 
-import { BoardOrientationSelector } from '@/app/[locale]/(public)/practice/(challenge)/_components/BoardOrientationSelector';
-
-import { ORIENTATION_FILTER_MENUS, PIECE_FILTER_MENUS } from '../_lib/keyed-menus';
 import type { DatePeriod } from '../_lib/period-utils';
 import { selectClassName } from '../_lib/ui-constants';
+import { ChallengeKeyFilters } from './ChallengeKeyFilters';
 
 type MenuOption = {
   value: ChallengeMenuType;
@@ -91,39 +89,14 @@ export function DashboardFilters({
         </div>
       )}
 
-      {selectedMenu && ORIENTATION_FILTER_MENUS.has(selectedMenu) && (
-        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <label className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-            {t('filters.boardOrientation')}
-          </label>
-          <BoardOrientationSelector
-            value={boardOrientationFilter}
-            onChange={setBoardOrientationFilter}
-            labels={{
-              title: t('filters.boardOrientation'),
-              white: t('filters.white'),
-              black: t('filters.black'),
-              random: t('filters.random'),
-            }}
-            size="compact"
-            hideLabel
-            hideOptionLabels
-          />
-        </div>
-      )}
-
-      {selectedMenu && PIECE_FILTER_MENUS.has(selectedMenu) && (
-        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <label className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-            {t('filters.selectedPiece')}
-          </label>
-          <PieceSelector
-            selected={pieceFilter}
-            onSelect={handlePieceSelect}
-            // Mypage.filters.pieces.<PieceSelection>: Mypage.filters.pieces.k, Mypage.filters.pieces.q, Mypage.filters.pieces.r, Mypage.filters.pieces.b, Mypage.filters.pieces.n, Mypage.filters.pieces.random
-            getLabel={(s) => t(`filters.pieces.${s}`)}
-          />
-        </div>
+      {selectedMenu && (
+        <ChallengeKeyFilters
+          menu={selectedMenu}
+          orientation={boardOrientationFilter}
+          onOrientationChange={setBoardOrientationFilter}
+          piece={pieceFilter}
+          onPieceSelect={handlePieceSelect}
+        />
       )}
     </>
   );

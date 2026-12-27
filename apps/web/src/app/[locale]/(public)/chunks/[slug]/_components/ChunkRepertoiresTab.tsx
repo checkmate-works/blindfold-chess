@@ -4,6 +4,7 @@ import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 
 import type { ChunkLinkedRepertoire } from '@/lib/repertoires/chunk-links';
+import { buildLineHref } from '@/lib/repertoires/line-href';
 
 import { RepertoireListCard } from '@/app/[locale]/(public)/repertoires/_components/RepertoireListCard';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -67,7 +68,7 @@ export async function ChunkRepertoiresTab({
                 {card.positions.map((p) => (
                   <Link
                     key={p.positionKey}
-                    href={`/repertoires/${card.repertoire.id}/lines/${p.lineNo}?move=${p.ply}`}
+                    href={buildLineHref(card.repertoire.id, p.lineNo, p.ply)}
                     locale={locale}
                     className="inline-flex items-center rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >

@@ -1,15 +1,9 @@
 import {
   boardFlatToFen,
+  fenCharToPiece,
   fenToBoardFlat,
   squareToBoardIndex,
 } from "../chess-core/fen-pure";
-
-/**
- * Empty-board FEN the recreation board starts from. It has no kings, so it
- * fails a legal-position check; the board editors treat it as a known-good
- * reset value rather than validating it.
- */
-export const EMPTY_BOARD_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
 
 /** The twelve FEN piece letters, White first, in palette order. */
 export const PALETTE_PIECES = [
@@ -28,6 +22,14 @@ export const PALETTE_PIECES = [
 ] as const;
 
 export type PalettePiece = (typeof PALETTE_PIECES)[number];
+
+/** The palette as the editors draw it: one row of keys per side. */
+export const WHITE_PALETTE_PIECES = PALETTE_PIECES.filter(
+  (piece) => fenCharToPiece(piece)?.color === "w",
+);
+export const BLACK_PALETTE_PIECES = PALETTE_PIECES.filter(
+  (piece) => fenCharToPiece(piece)?.color === "b",
+);
 
 /**
  * Put `piece` on `square`, or empty the square when `piece` is null. The

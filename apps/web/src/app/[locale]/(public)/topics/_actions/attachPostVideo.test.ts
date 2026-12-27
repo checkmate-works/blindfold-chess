@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { whereThenLimit } from '@/lib/db/__test-support__/query-chain';
-import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
@@ -16,24 +14,15 @@ const mockInsertReturning = vi.fn();
 
 vi.mock('@/lib/supabase/server');
 
-vi.mock('@/lib/db', async () => ({
-  ...(await actualDbSchema()),
-  db: {
-    select: () => ({
-      from: () => ({
-        where: whereThenLimit(mockSelectWhere),
-      }),
-    }),
-    insert: () => ({
-      values: (...args: unknown[]) => {
-        mockInsertValues(...args);
-        return {
-          returning: () => mockInsertReturning(),
-        };
-      },
-    }),
-  },
-}));
+vi.mock('@/lib/db', async () => {
+  const { postAttachmentDbMock } =
+    await import('@/lib/db/__test-support__/post-attachment-db-mock');
+  return postAttachmentDbMock(() => ({
+    selectWhere: mockSelectWhere,
+    insertValues: mockInsertValues,
+    insertReturning: mockInsertReturning,
+  }));
+});
 
 vi.mock('@/lib/moderation/ban');
 

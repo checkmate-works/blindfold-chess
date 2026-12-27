@@ -5,7 +5,6 @@ import { GET } from './route';
 const getMobileArticle = vi.fn();
 vi.mock('@/lib/mobile-api/articles', () => ({
   getMobileArticle: (...args: unknown[]) => getMobileArticle(...args),
-  mobileArticleLocale: (value: string | null) => value ?? 'en',
 }));
 
 const ARTICLE = {

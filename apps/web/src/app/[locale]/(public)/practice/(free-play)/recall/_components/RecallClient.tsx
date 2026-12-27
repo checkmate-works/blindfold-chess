@@ -8,6 +8,7 @@ import { Button, ProgressBar } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 import { appliedPliesAt } from '@blindfold-chess/features/game-play';
+import type { RecallMoveFeedback } from '@blindfold-chess/features/recall';
 import { sideToPieceColor } from '@blindfold-chess/types';
 import type { AlgebraicNotation, Side } from '@blindfold-chess/types';
 import { FaArrowRight, FaCheck, FaQuestionCircle, FaSpinner } from 'react-icons/fa';
@@ -34,7 +35,7 @@ import {
   countCurrentMoveMistakes,
   resolveModalPosition,
 } from '../_lib';
-import { type RecallFeedbackType, formatRecallFeedbackMessage } from '../_lib/recall-feedback';
+import { formatRecallFeedbackMessage } from '../_lib/recall-feedback';
 import { RecallMovesPanel } from './RecallMovesPanel';
 import { RecallSummary } from './RecallSummary';
 
@@ -43,7 +44,7 @@ import { RecallSummary } from './RecallSummary';
  * which shows live status as the H1). `tone` drives the title color.
  */
 export type RecallFeedback = {
-  tone: RecallFeedbackType;
+  tone: RecallMoveFeedback['type'];
   text: string;
 };
 
@@ -249,7 +250,7 @@ export function RecallClient({
       playerColor,
       lastMove: navigation.currentPosition === -1 ? currentLastMove : null,
       preferences,
-      originalMovesLength: originalMoves.length,
+      movesLength: gameProgress.userMoves.length,
       currentPosition: navigation.currentPosition,
       formattedPgn,
       navigation,
@@ -427,7 +428,6 @@ export function RecallClient({
             formattedPgn={formattedPgn}
             moves={gameProgress.userMoves}
             currentPosition={navigation.currentPosition}
-            originalMovesLength={originalMoves.length}
             currentFen={currentFen}
             displayFen={displayFen}
             startingFen={startingFen}

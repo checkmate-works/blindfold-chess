@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import type {
   MobilePublishGameRequest,
   MobilePublishGameResponse,
@@ -17,7 +18,7 @@ import {
   readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
-import { listMobileSharedGames, mobileSharedGamesLocale } from '@/lib/mobile-api/shared-games';
+import { listMobileSharedGames } from '@/lib/mobile-api/shared-games';
 import { parsePageParam } from '@/lib/pagination';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
       await listMobileSharedGames(auth.user.id, {
         sort: parseSharedGamesSort(query.get('sort') ?? undefined),
         page: parsePageParam(query.get('page')),
-        locale: mobileSharedGamesLocale(query.get('locale')),
+        locale: supportedLocaleOrDefault(query.get('locale')),
       })
     );
   });

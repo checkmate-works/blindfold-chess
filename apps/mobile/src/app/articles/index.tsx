@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   ListRow,
   ListSection,
+  LoadMoreRow,
   Screen,
   SkeletonListSection,
 } from "../../components";
@@ -89,17 +90,11 @@ export default function ArticleList() {
                   <ArticleRow key={article.slug} article={article} />
                 )),
                 list.page < list.totalPages ? (
-                  <ListRow
+                  <LoadMoreRow
                     key="more"
-                    testID="articles-more"
-                    title={
-                      loadingMore
-                        ? t("articles.loading")
-                        : t("articles.loadMore")
-                    }
-                    accessory="none"
-                    disabled={loadingMore}
+                    more={loadingMore ? "loading" : "idle"}
                     onPress={() => void loadMore(list)}
+                    testID="articles-more"
                   />
                 ) : null,
               ]

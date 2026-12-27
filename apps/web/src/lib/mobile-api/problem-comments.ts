@@ -11,6 +11,7 @@
  * member's problem that is not featured has no page in the app, so its
  * comments answer "not found" too.
  */
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import 'server-only';
 
 import type { PositionKind } from '@/lib/positions/kind';
@@ -21,7 +22,6 @@ import {
 } from '@/app/[locale]/(public)/practice/(free-play)/_lib/wrapper-config';
 
 import { readOfferedProblem } from './offered-problem';
-import { mobileSharedGamesLocale } from './shared-games';
 import type { ResolveMobileTopic } from './topic-comment-routes';
 import type { MobileWritableTopic } from './topic-comment-write';
 
@@ -55,7 +55,7 @@ export function resolveProblemTopic(kind: PositionKind): ResolveMobileTopic<{ id
     problemWritableTopic(
       kind,
       viewerId,
-      mobileSharedGamesLocale(new URL(request.url).searchParams.get('locale')),
+      supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale')),
       id
     );
 }

@@ -1,9 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import type { StreakSettings as StreakSettingsValue } from '@blindfold-chess/features/streak';
 
 import { Skeleton } from '@/app/[locale]/_components/Skeleton';
 import {
@@ -12,6 +9,7 @@ import {
 } from '@/app/[locale]/_components/toggle-switch-classes';
 
 import { getStreakSettings, setStreakDisplay } from '../_actions';
+import { useLoadedSetting } from './use-loaded-setting';
 
 /** Same footprint as the real toggle row, so nothing shifts when it loads. */
 function StreakSettingsSkeleton() {
@@ -34,27 +32,12 @@ function StreakSettingsSkeleton() {
  */
 export function StreakSettings() {
   const t = useTranslations('Preferences');
-  // null = still loading.
-  const [settings, setSettings] = useState<StreakSettingsValue | null>(null);
-  const [, startTransition] = useTransition();
-
-  useEffect(() => {
-    let cancelled = false;
-    getStreakSettings().then((value) => {
-      if (!cancelled) setSettings(value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { value: settings, save } = useLoadedSetting(getStreakSettings);
 
   function toggleDisplay() {
     if (!settings) return;
     const next = !settings.displayEnabled;
-    setSettings({ ...settings, displayEnabled: next });
-    startTransition(async () => {
-      await setStreakDisplay(next);
-    });
+    save({ ...settings, displayEnabled: next }, () => setStreakDisplay(next));
   }
 
   return (

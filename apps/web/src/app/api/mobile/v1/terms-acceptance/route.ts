@@ -11,19 +11,13 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { appPlatformOf } from '@/lib/users/signup-platform';
 
 export const dynamic = 'force-dynamic';
-
-/** The `termsVersion` field of the body, untyped: the core rejects anything but the current version. */
-function readTermsVersion(body: unknown): unknown {
-  if (typeof body !== 'object' || body === null) return undefined;
-  return (body as Partial<Record<keyof MobileTermsAcceptanceRequest, unknown>>).termsVersion;
-}
 
 /**
  * `{ currentVersion, accepted }` ({@link MobileTermsAcceptance}): the terms
@@ -66,11 +60,18 @@ export async function POST(request: Request) {
   return withMobileErrors('terms-acceptance', async () => {
     const auth = await authorizeMobileMember(request, { rateLimit: RATE_LIMITS.acceptTerms });
     if (!auth.ok) return auth.response;
-    const termsVersion = readTermsVersion(await readJsonBody(request));
-    const outcome = await recordTermsAcceptance(auth.user.id, termsVersion, appPlatformOf(request));
+    const body = await readJsonObject<keyof MobileTermsAcceptanceRequest>(request);
+    const outcome = await recordTermsAcceptance(
+      auth.user.id,
+      // Untyped: the core rejects anything but the current version.
+      body?.termsVersion,
+      appPlatformOf(request)
+    );
     if (outcome === 'versionMismatch') return mobileError(TERMS_VERSION_MISMATCH_ERROR, 409);
-    const body: MobileTermsAcceptance = { currentVersion: CURRENT_TERMS_VERSION, accepted: true };
-    return mobileJson(body);
+    return mobileJson({
+      currentVersion: CURRENT_TERMS_VERSION,
+      accepted: true,
+    } satisfies MobileTermsAcceptance);
   });
 }
 

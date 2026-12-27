@@ -23,6 +23,7 @@ export {
   MOVE_INPUT_MODES,
   PIECE_VISIBILITY_MODES,
   PIECE_VISIBILITY_PRESETS,
+  pieceVisibilityModeOf,
   isAiReplyDuration,
   isBoardVisibility,
   legacyToBoardVisibility,
@@ -39,5 +40,6 @@ export type {
 export {
   DIFFICULTY_LEVELS,
   DIFFICULTY_PRESETS,
+  NEUTRAL_PIECES,
   matchDifficultyPreset,
 } from "./difficulty-presets";

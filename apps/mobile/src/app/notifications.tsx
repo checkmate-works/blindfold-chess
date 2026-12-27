@@ -7,6 +7,7 @@ import { useAuth } from "../auth/use-auth";
 import {
   ListRow,
   ListSection,
+  LoadMoreRow,
   Screen,
   SegmentedControl,
   SkeletonListSection,
@@ -337,15 +338,11 @@ function PersonalList({
             />
           )),
           list.page < list.totalPages ? (
-            <ListRow
+            <LoadMoreRow
               key="more"
-              testID="notifications-more"
-              title={
-                loadingMore ? t("records.loading") : t("announcements.loadMore")
-              }
-              accessory="none"
-              disabled={loadingMore}
+              more={loadingMore ? "loading" : "idle"}
               onPress={() => void loadMore()}
+              testID="notifications-more"
             />
           ) : null,
         ]

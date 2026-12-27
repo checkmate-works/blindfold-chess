@@ -1,3 +1,5 @@
+import { buildLineHref } from '@/lib/repertoires/line-href';
+
 import type { CommentThreadWiring } from '@/app/[locale]/(public)/topics/_components/CommentTreeBatch';
 import type { MoveNotationLine } from '@/app/[locale]/(public)/topics/_lib/move-notation';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -38,7 +40,7 @@ export function moveCommentThread({
 }: Args): CommentThreadWiring {
   return {
     topicKey,
-    redirectPath: `/${locale}/repertoires/${repertoireId}/lines/${lineNo}?move=${ply}`,
+    redirectPath: `/${locale}${buildLineHref(repertoireId, lineNo, ply)}`,
     toggleLikeAction: toggleMovePostLike,
     replyAttachmentActions: {
       pgn: createMoveReplyWithAttachment,

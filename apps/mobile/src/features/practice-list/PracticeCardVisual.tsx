@@ -8,6 +8,7 @@ import {
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 import type { PieceType, Square } from "@blindfold-chess/types";
 import { boardThemeColors } from "@blindfold-chess/ui";
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 
 import { STATIC_BOARD_RADIUS, StaticBoard } from "../../components/StaticBoard";
 import { CorrectMark, IncorrectMark } from "../../components/ToneMarks";
@@ -30,7 +31,6 @@ const POSITION =
 const REBUILD = "4k3/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/4K3 w - - 0 1";
 const MATE =
   "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
-const EMPTY = "8/8/8/8/8/8/8/8 w - - 0 1";
 
 /**
  * The preview board's side. Small enough that a card stays a list row
@@ -45,7 +45,13 @@ const point = (square: Square) => ({
   y: (7 - squareToRankIndex(square) + 0.5) * 12,
 });
 
-function Board({ fen = EMPTY, path = [] }: { fen?: string; path?: Path }) {
+function Board({
+  fen = EMPTY_BOARD_FEN,
+  path = [],
+}: {
+  fen?: string;
+  path?: Path;
+}) {
   const { colors } = useTheme();
   const renderSquare = useFenSquares(fen);
   return (

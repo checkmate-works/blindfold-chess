@@ -14,7 +14,9 @@ export type {
 export {
   areDestinationsObscured,
   isBoardObfuscated,
+  isShownAsCircle,
   resolvePieceDisplay,
+  shownPieceColor,
 } from "./piece-display";
 export type { BoardClickAction } from "./click-policy";
 export { classifyBoardClick, classifyMoveAttempt } from "./click-policy";

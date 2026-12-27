@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_GAME_PREFERENCES } from "../game-preferences";
 import {
   gameUsedNotablePlaySettings,
   normalizePlaySettingsLog,
   playSettingsAreNotable,
   playSettingsAtHalfMove,
+  playSettingsOf,
   resolvePlaySettingsChanges,
 } from "./play-settings-log";
 import type { GamePlaySettings, PlaySettingsChangeEntry } from "./types";
@@ -17,6 +19,26 @@ const DEFAULT_SETTINGS: GamePlaySettings = {
   pieceColors: "normal",
   pawnHideMode: "none",
 };
+
+describe("playSettingsOf", () => {
+  it("keeps only the display settings a game is graded on", () => {
+    const settings = playSettingsOf({
+      ...DEFAULT_GAME_PREFERENCES,
+      boardVisibility: "never",
+    });
+    expect(Object.keys(settings).sort()).toEqual(
+      [
+        "boardVisibility",
+        "pawnHideMode",
+        "pieceColors",
+        "pieceShapeMode",
+        "showOpponentPieces",
+        "showOwnPieces",
+      ].sort(),
+    );
+    expect(settings.boardVisibility).toBe("never");
+  });
+});
 
 describe("normalizePlaySettingsLog", () => {
   it("returns null for non-array / empty input", () => {

@@ -40,6 +40,8 @@ import { mkdir, readFile, writeFile } from "fs/promises";
 import { join, resolve } from "path";
 import { pathToFileURL } from "url";
 
+import type { GuideInlineLink } from "../src/features/guides/types";
+
 const WEB = resolve("../web/src");
 const GUIDE_LIB = join(WEB, "app/[locale]/(public)/dojo/guides/[rank]/_lib");
 const OUT_DIR = resolve("src/features/guides/generated");
@@ -125,14 +127,13 @@ async function readVisualAids(): Promise<Record<string, VisualAid>> {
   return aids;
 }
 
-type LinkInfo = { label: string; href: string; leadIn?: string };
 type GetLink = (
   rank: string,
   page: number,
   index: number,
   locale: string,
   t: (key: string) => string,
-) => LinkInfo | null;
+) => GuideInlineLink | null;
 
 function lookup(dict: unknown, path: string): string {
   const value = path
@@ -167,7 +168,7 @@ async function main() {
     const t = (key: string) => lookup(g, key);
     const guides = readGuides(locale, g.pages as Record<string, unknown>);
 
-    const links: Record<string, LinkInfo> = {};
+    const links: Record<string, GuideInlineLink> = {};
     for (const [rank, guide] of Object.entries(guides)) {
       guide.pages.forEach((page, i) => {
         page.paragraphs.forEach((_, j) => {

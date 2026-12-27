@@ -2,7 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_BOARD_FEN } from "./board-edit";
+import { EMPTY_BOARD_FEN } from "../chess-core/fen-pure";
 import { useFenPracticeSession } from "./use-fen-practice-session";
 
 const POSITIONS = [

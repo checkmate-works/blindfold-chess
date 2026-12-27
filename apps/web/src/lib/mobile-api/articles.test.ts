@@ -1,14 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  type ArticleListingRow,
   type EditorialArticleRow,
-  MOBILE_ARTICLES_PER_PAGE,
   getMobileArticle,
-  mobileArticleLocale,
   toEditorialArticleBody,
   toMobileArticle,
-  toMobileArticlePage,
 } from './articles';
 
 vi.mock('server-only', () => ({}));
@@ -37,83 +33,16 @@ vi.mock('@/lib/db/articles-visibility', () => ({
   publiclyVisibleMemberArticle: () => 'member',
 }));
 
-const row = (overrides: Partial<ArticleListingRow>): ArticleListingRow => ({
+const full = (overrides: Partial<EditorialArticleRow>): EditorialArticleRow => ({
   slug: 'a',
   title: 'A',
   locale: 'en',
   pinnedAt: null,
   publishedAt: '2026-11-01T00:00:00.000Z',
-  ...overrides,
-});
-
-const full = (overrides: Partial<EditorialArticleRow>): EditorialArticleRow => ({
-  ...row({}),
   content: '# A\n\nBody',
   contentJson: null,
   contentFormat: 'markdown',
   ...overrides,
-});
-
-describe('mobileArticleLocale', () => {
-  it.each([
-    ['ja', 'ja'],
-    ['xx', 'en'],
-    [null, 'en'],
-  ])('reads %j as %s', (value, expected) => {
-    expect(mobileArticleLocale(value)).toBe(expected);
-  });
-});
-
-describe('toMobileArticlePage', () => {
-  it("shows each slug once, in the reader's language, keeping the slug's place", () => {
-    const page = toMobileArticlePage(
-      [
-        row({ slug: 'pinned', title: 'Pinned', pinnedAt: '2026-11-02T00:00:00.000Z' }),
-        row({ slug: 'new', title: 'New' }),
-        row({ slug: 'new', title: '新着', locale: 'ja' }),
-        row({ slug: 'old', title: 'Viejo', locale: 'es' }),
-      ],
-      'ja',
-      1
-    );
-
-    expect(page).toEqual({
-      items: [
-        { slug: 'pinned', title: 'Pinned', publishedAt: '2026-11-01T00:00:00.000Z', pinned: true },
-        { slug: 'new', title: '新着', publishedAt: '2026-11-01T00:00:00.000Z', pinned: false },
-        { slug: 'old', title: 'Viejo', publishedAt: '2026-11-01T00:00:00.000Z', pinned: false },
-      ],
-      page: 1,
-      totalPages: 1,
-    });
-  });
-
-  it('falls back to English before any other language', () => {
-    const page = toMobileArticlePage(
-      [row({ title: 'Español', locale: 'es' }), row({ title: 'English', locale: 'en' })],
-      'ja',
-      1
-    );
-
-    expect(page.items.map((item) => item.title)).toEqual(['English']);
-  });
-
-  it('pages by the size of the web list and clamps a page past the end', () => {
-    const rows = Array.from({ length: MOBILE_ARTICLES_PER_PAGE + 1 }, (_, i) =>
-      row({ slug: `s${i}` })
-    );
-
-    expect(toMobileArticlePage(rows, 'en', 1).items).toHaveLength(MOBILE_ARTICLES_PER_PAGE);
-    expect(toMobileArticlePage(rows, 'en', 9)).toMatchObject({
-      items: [{ slug: `s${MOBILE_ARTICLES_PER_PAGE}` }],
-      page: 2,
-      totalPages: 2,
-    });
-  });
-
-  it('answers an empty list as one empty page', () => {
-    expect(toMobileArticlePage([], 'en', 1)).toEqual({ items: [], page: 1, totalPages: 1 });
-  });
 });
 
 describe('toEditorialArticleBody', () => {

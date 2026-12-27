@@ -1,6 +1,7 @@
 import {
   PIECE_VISIBILITY_MODES,
   PIECE_VISIBILITY_PRESETS,
+  pieceVisibilityModeOf,
 } from '@blindfold-chess/features/game-preferences';
 import type { PieceVisibilityMode } from '@blindfold-chess/features/game-preferences';
 import { sideToPieceColor } from '@blindfold-chess/types';
@@ -65,14 +66,14 @@ export const PIECE_COLOR_SAMPLES: Record<PieceColorMode, ReadonlyArray<PieceColo
 };
 
 /**
- * Map the two underlying visibility booleans to the radio's single choice. The
- * neither-shown legacy combination (unreachable from the radio) falls back to
- * 'own' and self-heals on the next selection.
+ * The radio's choice for the two stored visibility booleans. The neither-shown
+ * legacy combination (unreachable from the radio) falls back to 'opponent' and
+ * self-heals on the next selection.
  */
 export function derivePieceVisibilityMode(
   settings: Pick<PieceAppearanceSettings, 'showOwnPieces' | 'showOpponentPieces'>
 ): PieceVisibilityMode {
-  return settings.showOwnPieces ? (settings.showOpponentPieces ? 'all' : 'own') : 'opponent';
+  return pieceVisibilityModeOf(settings) ?? 'opponent';
 }
 
 /**

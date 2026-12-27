@@ -1,12 +1,11 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import {
   ANNOUNCEMENT_LIKE_TARGET,
   getAnnouncementLikeMeta,
   toggleAnnouncementLike,
 } from '@/lib/db/announcement-likes';
-import {
-  getMobileAnnouncementVariantId,
-  mobileAnnouncementLocale,
-} from '@/lib/mobile-api/announcements';
+import { getMobileAnnouncementVariantId } from '@/lib/mobile-api/announcements';
 import { authorizeLiker, likeToggleResponse, readLikeViewer } from '@/lib/mobile-api/likes';
 import {
   mobileError,
@@ -30,7 +29,7 @@ export async function GET(request: Request, { params }: Params) {
     const { slug } = await params;
     const viewer = await readLikeViewer(request);
     if (!viewer.ok) return viewer.response;
-    const locale = mobileAnnouncementLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     if (!(await getMobileAnnouncementVariantId(slug, locale))) {
       return mobileError('notFound', 404);
     }
@@ -49,7 +48,7 @@ export async function POST(request: Request, { params }: Params) {
     const { slug } = await params;
     const liker = await authorizeLiker(request);
     if (!liker.ok) return liker.response;
-    const locale = mobileAnnouncementLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const variantId = await getMobileAnnouncementVariantId(slug, locale);
     if (!variantId) return mobileError('notFound', 404);
     const result = await toggleAnnouncementLike({

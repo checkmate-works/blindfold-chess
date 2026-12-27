@@ -9,13 +9,13 @@ import {
   type MobileProblemKind,
 } from "@blindfold-chess/features/mobile-api";
 
-import { callMobileApi } from "../../auth/api-client";
 import {
   isPageWithMore,
   isRecord,
   isTitledPositionSummary,
   parseMobilePlayer,
 } from "../../auth/json-guards";
+import { readMobileJson } from "../../auth/read-mobile-json";
 import {
   asMemberArticleSummary,
   type MemberArticleSummary,
@@ -284,12 +284,14 @@ export async function fetchFeedPage(
   locale: string,
 ): Promise<FeedPage | "signUp" | "failed"> {
   const query = new URLSearchParams({ page: String(page), locale });
-  const response = await callMobileApi(`/feed?${query.toString()}`);
-  if (response === "signedOut") return "signUp";
-  if (typeof response === "string") return "failed";
-  if (response.status === 401 || response.status === 403) return "signUp";
-  if (!response.ok) return "failed";
-  const body: unknown = await response.json().catch(() => undefined);
+  const result = await readMobileJson(`/feed?${query.toString()}`);
+  if ("error" in result) {
+    const { error, status } = result;
+    return error === "signedOut" || status === 401 || status === 403
+      ? "signUp"
+      : "failed";
+  }
+  const { body } = result;
   if (!isPageWithMore(body, "items")) {
     return "failed";
   }

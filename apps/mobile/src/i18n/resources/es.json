@@ -25,7 +25,9 @@
     "previous": "Atrás",
     "sessionQuitNotice": "Sesión abandonada. Esta partida no se registró.",
     "sessionQuitNoticeUnrecorded": "Sesión abandonada.",
-    "trainingEndedNotice": "Entrenamiento finalizado"
+    "trainingEndedNotice": "Entrenamiento finalizado",
+    "loadMore": "Cargar más",
+    "loadMoreFailed": "No se pudo cargar más. Toca para reintentar."
   },
   "tabs": {
     "home": "Inicio",
@@ -84,7 +86,6 @@
     "viewAll": "Ver todos los anuncios",
     "pinned": "Fijado",
     "empty": "Aún no hay anuncios.",
-    "loadMore": "Mostrar más",
     "loadFailed": "No se pudieron cargar los anuncios. Desliza hacia abajo para reintentar.",
     "notFound": "Este anuncio ya no está disponible."
   },
@@ -1582,7 +1583,6 @@
     "noData": "Aún no hay registros.",
     "goToPractice": "Practicar",
     "takeChallenge": "Hacer el desafío",
-    "loading": "Cargando…",
     "loadFailed": "No se pudieron cargar tus récords. Desliza para reintentar.",
     "results": {
       "title": "Resultados",
@@ -2355,8 +2355,6 @@
       "loadFailed": "No se pudieron cargar las partidas.",
       "tapToRetry": "Toca para reintentar",
       "retry": "Reintentar",
-      "loadMore": "Cargar más",
-      "loadMoreFailed": "No se pudo cargar más. Toca para reintentar.",
       "opponent": "{{engine}} (Elo {{elo}})",
       "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} jugadas",
       "likes": "{{count}} me gusta",
@@ -2462,9 +2460,7 @@
   },
   "problemList": {
     "loadFailed": "No se pudo cargar la lista.",
-    "tapToRetry": "Toca para reintentar",
-    "loadMore": "Cargar más",
-    "loadMoreFailed": "No se pudo cargar más. Toca para reintentar."
+    "tapToRetry": "Toca para reintentar"
   },
   "liked": {
     "title": "Me gusta",
@@ -2487,8 +2483,6 @@
     "title": "Artículos",
     "pinned": "Fijado",
     "empty": "Todavía no hay artículos.",
-    "loadMore": "Mostrar más",
-    "loading": "Cargando…",
     "loadFailed": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
     "notFound": "Este artículo ya no está publicado.",
     "notTranslated": "Este artículo aún no está disponible en tu idioma, así que se muestra en otro.",

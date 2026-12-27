@@ -2,6 +2,7 @@
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { DiagonalLastAnswer } from '@blindfold-chess/features/diagonal-quiz';
+import { useDiagonalQuestionInput } from '@blindfold-chess/features/diagonal-quiz/client';
 import type { Square } from '@blindfold-chess/types';
 
 import { AwaitingServerInputLock } from '@/app/[locale]/(public)/practice/(challenge)/_components/ChallengeAttemptGate';
@@ -13,7 +14,6 @@ import { ChallengeStatusHeader } from '@/app/[locale]/(public)/practice/(challen
 import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hooks/use-algebraic-keyboard-input';
 
 import { DiagonalAnswerPanel } from '../../_components/DiagonalAnswerPanel';
-import { useKeypadInput } from '../../_hooks/use-keypad-input';
 
 type Props = {
   currentSquare: Square;
@@ -75,10 +75,10 @@ export function DiagonalQuizPlaying({
   const antiDiagonalResult =
     showResult && lastAnswer ? (lastAnswer.isAntiDiagonalCorrect ? 'correct' : 'incorrect') : null;
 
-  const input = useKeypadInput({
+  const input = useDiagonalQuestionInput({
     currentSquare,
     showResult,
-    isDisabled,
+    disabled: isDisabled,
     onAnswer,
   });
 

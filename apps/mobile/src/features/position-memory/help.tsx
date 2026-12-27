@@ -1,3 +1,4 @@
+import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -15,7 +16,6 @@ import { DecorativePicture } from "../help/DecorativePicture";
  * by one on a loop the reader can follow, and spread over both sides.
  */
 const EXAMPLE_FEN = "6k1/8/8/3q4/8/2N5/8/3R2K1 w - - 0 1";
-const EMPTY_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
 
 /**
  * The example rebuilt one piece at a time, the square just filled with
@@ -58,7 +58,7 @@ function MemorizeThenRecreate() {
   return (
     <DecorativePicture style={styles.picture}>
       <FenBoard
-        fen={frame === 1 ? EMPTY_FEN : EXAMPLE_FEN}
+        fen={frame === 1 ? EMPTY_BOARD_FEN : EXAMPLE_FEN}
         maxSize={BOARD_MAX_SIZE}
         showCoordinates
       />
@@ -89,7 +89,7 @@ function PlacePieces() {
   return (
     <DecorativePicture style={styles.picture}>
       <FenBoard
-        fen={step?.fen ?? EMPTY_FEN}
+        fen={step?.fen ?? EMPTY_BOARD_FEN}
         maxSize={BOARD_MAX_SIZE}
         showCoordinates
         squareTint={(square) => (square === step?.square ? tint : undefined)}

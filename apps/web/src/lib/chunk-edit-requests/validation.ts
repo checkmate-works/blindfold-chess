@@ -1,5 +1,5 @@
 import { CHUNK_DESCRIPTION_MAX_LENGTH, CHUNK_TITLE_MAX_LENGTH } from '@/lib/chunks/validation';
-import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@/lib/edit-requests/shared';
+import { parseEditRequestComment } from '@/lib/edit-requests/shared';
 
 /**
  * Description length cap for a proposed edit. It is the chunk's own cap
@@ -123,16 +123,14 @@ export function validateSubmitEditRequest(
     return 'nothingProposed';
   }
 
-  const trimmedComment = typeof payload.comment === 'string' ? payload.comment.trim() : '';
-  if (trimmedComment.length > EDIT_REQUEST_COMMENT_MAX_LENGTH) {
-    return 'commentTooLong';
-  }
+  const parsed = parseEditRequestComment(payload.comment);
+  if (parsed === 'commentTooLong') return parsed;
 
   return {
     proposedTitle: titleSupplied ? trimmedTitle : null,
     proposedDescription: descriptionSupplied ? normalizedDescription : null,
     hasTitleProposal: titleSupplied,
     hasDescriptionProposal: descriptionSupplied,
-    comment: trimmedComment.length === 0 ? null : trimmedComment,
+    comment: parsed.comment,
   };
 }

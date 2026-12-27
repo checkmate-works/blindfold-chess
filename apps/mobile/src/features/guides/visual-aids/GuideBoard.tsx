@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Line, Polygon, Rect } from "react-native-svg";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
+import type { FenPlacement } from "@blindfold-chess/features/chess-core/fen";
 import { computeSquareColor } from "@blindfold-chess/features/common";
-import type { PieceColor, PieceType, Square } from "@blindfold-chess/types";
+import type { Square } from "@blindfold-chess/types";
 
 import { StaticBoard } from "../../../components";
 import { useGamePreferences } from "../../../lib/game-preferences";
@@ -51,16 +52,10 @@ export type GuideArrow = {
   readonly dash?: string;
 };
 
-export type PiecePlacement = {
-  readonly square: string;
-  readonly type: PieceType;
-  readonly color: PieceColor;
-};
-
 type GuideBoardProps = {
   fills?: readonly SquareFill[];
   arrows?: readonly GuideArrow[];
-  pieces?: readonly PiecePlacement[];
+  pieces?: readonly FenPlacement[];
   /** Squares ringed in yellow, the web's `last-move` highlight. */
   ringed?: readonly string[];
   /** Squares marked with a faint dot, the web's legal-move "・". */

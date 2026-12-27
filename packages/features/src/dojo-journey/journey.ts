@@ -20,7 +20,7 @@ import {
   type RankStanding,
   rankStanding,
 } from "../dojo-ranks/ranks";
-import { gameWinStepKey } from "./game-win";
+import { gameWinStepKey, isGameWinRequirement } from "./game-win";
 import {
   MAX_GUIDE_PAGES,
   challengeKey,
@@ -90,6 +90,32 @@ export type StageCount = {
   readonly done: number;
   readonly total: number;
 };
+
+/**
+ * How an exam of one requirement reads: passed or not, where every other
+ * stage reads "n / N" (`null` here). "0 / 1" would say there is a series to
+ * work through.
+ */
+export function singleExamOutcome({
+  stage,
+  done,
+  total,
+}: StageCount): "passed" | "notPassed" | null {
+  if (stage !== "exam" || total !== 1) return null;
+  return done === 1 ? "passed" : "notPassed";
+}
+
+/**
+ * What a requirement asks for: an exam problem passed, a game won against
+ * the AI, or a challenge's score. Its rows and the next-step button take
+ * their icon and hint from this.
+ */
+export type RequirementKind = "exam" | "game" | "score";
+
+export function requirementKind(requirement: RankRequirement): RequirementKind {
+  if (requirement.type === "exam_problem") return "exam";
+  return isGameWinRequirement(requirement) ? "game" : "score";
+}
 
 export type RankJourney = {
   rank: EarnedRankSlug;
@@ -295,4 +321,12 @@ export function currentStageCount(
 ): StageCount | undefined {
   const current = currentStage(journey);
   return journey.stages.find(({ stage }) => stage === current);
+}
+
+/**
+ * Whether a page of the rank's guides has been read, which is when the
+ * next-step button says "Continue the guide" for "Read the guide".
+ */
+export function isGuideStarted({ stages }: RankJourney): boolean {
+  return stages.some(({ stage, done }) => stage === "learn" && done > 0);
 }

@@ -3,14 +3,16 @@ import type { TFunction } from "i18next";
 import { challengeNameKey } from "@blindfold-chess/features/dojo-ranks";
 import {
   firstUndoneStep,
+  isGuideStarted,
+  requirementKind,
   type JourneyStep,
   type RankJourney,
+  type RequirementKind,
 } from "@blindfold-chess/features/dojo-journey";
 
 import {
   GAME_REQUIREMENT_ICON,
   guidePath,
-  isGameRequirement,
   requirementLabel,
   requirementTarget,
   type RequirementTarget,
@@ -23,6 +25,12 @@ export type NextStep = {
   readonly label: string;
   readonly icon: keyof typeof Ionicons.glyphMap;
   readonly target: RequirementTarget;
+};
+
+const KIND_ICON: Record<RequirementKind, NextStep["icon"]> = {
+  exam: "school-outline",
+  game: GAME_REQUIREMENT_ICON,
+  score: "trophy-outline",
 };
 
 /**
@@ -69,11 +77,11 @@ function stepAction(
 ): NextStep {
   switch (step.kind) {
     case "guidePage": {
-      const learn = journey.stages.find((s) => s.stage === "learn");
-      const started = (learn?.done ?? 0) > 0;
       return {
         label: t(
-          started ? "dojo.nextStep.guideContinue" : "dojo.nextStep.guideStart",
+          isGuideStarted(journey)
+            ? "dojo.nextStep.guideContinue"
+            : "dojo.nextStep.guideStart",
         ),
         icon: "book-outline",
         target: stepTarget(step),
@@ -97,11 +105,7 @@ function stepAction(
         icon:
           target.kind === "web"
             ? EXTERNAL_LINK_ICON
-            : step.requirement.type === "exam_problem"
-              ? "school-outline"
-              : isGameRequirement(step.requirement)
-                ? GAME_REQUIREMENT_ICON
-                : "trophy-outline",
+            : KIND_ICON[requirementKind(step.requirement)],
         target,
       };
     }

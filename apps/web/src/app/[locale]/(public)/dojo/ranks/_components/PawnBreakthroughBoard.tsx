@@ -1,7 +1,7 @@
+import { fenToPlacements } from '@blindfold-chess/features/chess-core/fen';
 import { PAWN_BREAKTHROUGH_FEN } from '@blindfold-chess/features/dojo-guides';
 
 import { StaticPositionBoard } from './_shared/StaticPositionBoard';
-import { fenToStaticPlacements } from './_shared/fen-to-static-placements';
 
 /**
  * Three white pawns facing three black pawns, kings tucked away on the kingside.
@@ -11,11 +11,9 @@ import { fenToStaticPlacements } from './_shared/fen-to-static-placements';
  *
  * Derived from {@link PAWN_BREAKTHROUGH_FEN} (rather than a hand-written
  * placement list) so the board and the guide's move-reference line — which
- * replays from the same FEN — can never drift apart. Placements are computed at
- * module scope inside this client component; `fenToStaticPlacements` must not be
- * called from a Server Component.
+ * replays from the same FEN — can never drift apart.
  */
-const PLACEMENTS = fenToStaticPlacements(PAWN_BREAKTHROUGH_FEN);
+const PLACEMENTS = fenToPlacements(PAWN_BREAKTHROUGH_FEN);
 
 type Props = {
   className?: string;

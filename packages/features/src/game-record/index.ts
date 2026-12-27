@@ -27,6 +27,7 @@ export {
 export {
   EMPTY_OPERATION_TOTALS,
   isOperationTotals,
+  readOperationTotals,
   sumOperationLogs,
 } from "./operation-totals";
 export {
@@ -46,6 +47,7 @@ export {
   normalizePlaySettingsLog,
   playSettingsAreNotable,
   playSettingsAtHalfMove,
+  playSettingsOf,
   resolvePlaySettingsChanges,
 } from "./play-settings-log";
 export {

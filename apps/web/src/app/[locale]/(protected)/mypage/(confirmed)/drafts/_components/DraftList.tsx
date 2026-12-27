@@ -15,6 +15,7 @@ import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 
 import { deletePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
+import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 
 /**
  * A draft row as the list shows it: the server summary plus its update time
@@ -68,40 +69,25 @@ const CONTINUE_PATH: Record<PositionDraftKind, string> = {
  */
 export function DraftList({ drafts, labels, locale }: Props) {
   const router = useRouter();
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const { isOpen, open, cancel, isPending, error, setError, run } = useConfirmAction();
 
   if (drafts.length === 0) {
     return <p className="text-muted-foreground text-center py-8">{labels.empty}</p>;
   }
 
-  const closeDialog = () => {
-    setPendingDelete(null);
-    setDeleteError(null);
-  };
-
   const handleDelete = async () => {
-    if (!pendingDelete) return;
-    setDeleting(true);
-    setDeleteError(null);
-    try {
-      const result = await deletePositionDraft({ id: pendingDelete });
-      // `notFound` means another device already published or discarded it:
-      // the row is gone either way, so the list just catches up.
-      if ('success' in result || result.error === 'notFound') {
-        closeDialog();
-        router.refresh();
-        return;
-      }
-      setDeleteError(
-        result.error === 'rateLimited' ? labels.deleteRateLimited : labels.deleteFailed
-      );
-    } catch {
-      setDeleteError(labels.deleteFailed);
-    } finally {
-      setDeleting(false);
-    }
+    if (!deleteTarget) return;
+    await run(
+      () => deletePositionDraft({ id: deleteTarget }).catch(() => ({ error: 'failed' as const })),
+      (result) => {
+        // `notFound` means another device already published or discarded it:
+        // the row is gone either way, so the list just catches up.
+        if ('success' in result || result.error === 'notFound') return null;
+        return result.error === 'rateLimited' ? labels.deleteRateLimited : labels.deleteFailed;
+      },
+      () => router.refresh()
+    );
   };
 
   return (
@@ -114,23 +100,24 @@ export function DraftList({ drafts, labels, locale }: Props) {
             labels={labels}
             locale={locale}
             onDelete={() => {
-              setDeleteError(null);
-              setPendingDelete(draft.id);
+              setError(null);
+              setDeleteTarget(draft.id);
+              open();
             }}
           />
         ))}
       </ul>
       <ConfirmationModal
-        isOpen={pendingDelete !== null}
+        isOpen={isOpen}
         title={labels.deleteConfirmTitle}
         message={labels.deleteConfirmMessage}
         confirmText={labels.deleteConfirm}
         cancelText={labels.deleteCancel}
         confirmVariant="danger"
-        isLoading={deleting}
-        error={deleteError}
+        isLoading={isPending}
+        error={error}
         onConfirm={() => void handleDelete()}
-        onCancel={closeDialog}
+        onCancel={cancel}
       />
     </>
   );

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Pressable,
@@ -7,7 +7,7 @@ import {
   View,
   type ViewInstance,
 } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
@@ -26,6 +26,7 @@ import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import { formatLocalDate } from "../../lib/format-local-date";
+import { useFocusedRead } from "../../lib/use-focused-read";
 import { useOpenedOnComment } from "../../lib/use-opened-on-comment";
 import {
   borderRadius,
@@ -179,46 +180,23 @@ export function useGameComments({
   const viewerId = auth.status === "signedIn" ? auth.account?.userId : null;
   const gameId = game.id;
 
-  // What was asked for and its answer; an answer for another game or
-  // account is not this list's.
-  const request = `${gameId}|${viewerId ?? ""}`;
-  const [answer, setAnswer] = useState<{
-    request: string;
-    comments: GameComment[] | "failed";
-  } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // Read on every focus: a block or a deletion made elsewhere shows at the
+  // next look. The page above says a game is gone; here that is a failure.
+  const {
+    result: all,
+    reload,
+    update,
+  } = useFocusedRead<GameComment[]>(`${gameId}|${viewerId ?? ""}`, async () => {
+    const comments = await fetchGameComments(gameId);
+    return comments === "notFound" ? "failed" : comments;
+  });
   const [hidden, setHidden] = useState<HiddenComments>(NOTHING_HIDDEN);
   const [intent, setIntent] = useState<ComposerIntent | null>(null);
   const [openedReference, setOpenedReference] =
     useState<OpenedMoveReference | null>(null);
 
-  // Read on every focus: a block or a deletion made elsewhere shows at the
-  // next look. A failed reading keeps the list already shown.
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void fetchGameComments(gameId).then((result) => {
-        if (!active) return;
-        const comments = Array.isArray(result) ? result : "failed";
-        setAnswer((prev) =>
-          comments === "failed" &&
-          prev?.request === request &&
-          Array.isArray(prev.comments)
-            ? prev
-            : { request, comments },
-        );
-      });
-      return () => {
-        active = false;
-      };
-      // `attempt` reads it again after a failure's retry.
-    }, [gameId, request, attempt]), // oxlint-disable-line react/exhaustive-deps
-  );
-
-  const all = answer?.request === request ? answer.comments : null;
   const visible = useMemo(
-    () =>
-      all === null || all === "failed" ? all : visibleGameComments(all, hidden),
+    () => (Array.isArray(all) ? visibleGameComments(all, hidden) : all),
     [all, hidden],
   );
   const threads = useMemo<ReadonlyMap<CommentPly, readonly CommentThread[]>>(
@@ -234,13 +212,6 @@ export function useGameComments({
       new Set([...threads.keys()].filter((ply): ply is number => ply !== null)),
     [threads],
   );
-
-  const update = (change: (comments: GameComment[]) => GameComment[]) =>
-    setAnswer((prev) =>
-      prev && Array.isArray(prev.comments)
-        ? { ...prev, comments: change(prev.comments) }
-        : prev,
-    );
 
   const pressLike = useLikePress();
   const like = (comment: GameComment) => {
@@ -280,8 +251,12 @@ export function useGameComments({
       setOpenedReference({ reference, flipped: view.flipped }),
     threads,
     state:
-      visible === null ? "loading" : visible === "failed" ? "failed" : "ready",
-    retry: () => setAttempt((n) => n + 1),
+      visible === null
+        ? "loading"
+        : Array.isArray(visible)
+          ? "ready"
+          : "failed",
+    retry: reload,
     startsAside,
     moveLabel: (ply) =>
       moveLabel(t, ply, game.moves, game.startingFen, startsAside),

@@ -18,6 +18,9 @@ export type DiagonalPair = {
   antiDiagonal: string;
 };
 
+/** One of the two lines. */
+export type DiagonalLineKind = keyof DiagonalPair;
+
 export type DiagonalQuizSettings = BasePracticeSettings;
 
 export const DEFAULT_DIAGONAL_QUIZ_SETTINGS: DiagonalQuizSettings = {

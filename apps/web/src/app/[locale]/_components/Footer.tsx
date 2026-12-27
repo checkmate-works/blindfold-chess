@@ -4,8 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { ConsentSettingsButton } from '@/app/_components/ConsentSettingsButton';
-import { DEFAULT_LOCALE, SITE_DOMAIN } from '@/config';
-import { isSupportedLocale } from '@/i18n/supported-locale';
+import { SITE_DOMAIN } from '@/config';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import { FaGithub } from 'react-icons/fa';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -53,7 +53,7 @@ export async function Footer({ locale, hideLanguageSwitcher }: Props) {
     already 404s in the layout, so this only decides what the badge would be
     in a case that never renders.
   */
-  const appLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  const appLocale = supportedLocaleOrDefault(locale);
 
   return (
     <footer className="bg-card border-t border-border mt-auto">

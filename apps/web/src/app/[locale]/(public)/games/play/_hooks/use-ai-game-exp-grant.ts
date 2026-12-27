@@ -4,15 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import { computeGameStats } from '@blindfold-chess/features/game-record';
-import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import type { EngineConfig } from '@/lib/engines';
 import type { FinishedGameEvidence } from '@/lib/games/guest-promotion';
-import { buildRankEvidence } from '@/lib/games/rank-evidence';
-import { captureError } from '@/lib/sentry/capture-error';
 
-import { saveGameResult } from '../result/_actions/save-game-result';
+import { reportGameResult } from '../_lib/report-game-result';
 
 type Params = {
   /** Review mode (`?finished=1`): never grants — the game was played earlier. */
@@ -81,31 +78,17 @@ export function useAiGameExpGrant({
     const stats = computeGameStats([...(evidence.operationLogs ?? [])]);
     if (stats.totalMoves <= 0) return;
     grantedRef.current = true;
-    const rankEvidence = buildRankEvidence(evidence);
-    saveGameResult(
-      {
-        gameId,
-        result,
-        engine: engineConfig,
-        playerMoveCount: stats.totalMoves,
-        aidedMoveCount: stats.aidedMoves,
-        ...(rankEvidence ? { rankEvidence } : {}),
-      },
-      currentTimeZone()
-    )
-      .then((res) => {
-        if (!res.success) return;
-        const ranks = res.grantedRanks ?? [];
-        const exp = res.exp ?? null;
-        if (ranks.length > 0 || exp) {
-          setGranted({ grantedRanks: ranks, expInfo: exp });
-        }
-      })
-      .catch((error: unknown) => {
-        // Best-effort: a failed grant must never break the finished screen, but
-        // it is still reported so a systemic grant failure does not go unseen.
-        captureError(error, '[useAiGameExpGrant] saveGameResult');
-      });
+    void reportGameResult({
+      gameId,
+      evidence: { ...evidence, result },
+      engine: engineConfig,
+      stats,
+      reporter: 'useAiGameExpGrant',
+    }).then((grant) => {
+      if (grant && (grant.grantedRanks.length > 0 || grant.exp)) {
+        setGranted({ grantedRanks: grant.grantedRanks, expInfo: grant.exp });
+      }
+    });
   }, [isFinishedView, isFinished, gameId, isAuthenticated, evidence, engineConfig]);
 
   return granted;

@@ -60,9 +60,7 @@
  */
 import { getTranslations } from 'next-intl/server';
 
-import { DEFAULT_LOCALE } from '@/config';
 import type { PlayerResult } from '@blindfold-chess/features/ai-game';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileFeedSharedGame,
   MobileLikeState,
@@ -105,11 +103,6 @@ import { viewerOpenReportSql } from './viewer-open-report';
 
 /** Games per page of the list and of `mine`. */
 export const MOBILE_SHARED_GAMES_PER_PAGE = 20;
-
-/** The `?locale=` the app sent, or the default (`en`) for a missing or unknown one. */
-export function mobileSharedGamesLocale(value: string | null): string {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
-}
 
 /**
  * Which of the viewer's own games a read shows: `'checked'` only those whose

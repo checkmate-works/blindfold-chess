@@ -1,23 +1,10 @@
 'use server';
 
 import { authenticateAndGuard } from '@/lib/auth';
+import type { PuzzleResultInput } from '@/lib/positions/puzzle-result';
 import { savePuzzleResultForUser } from '@/lib/positions/puzzle-result';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { handleServerActionError } from '@/lib/server-action-error';
-
-export type SavePuzzleResultInput = {
-  /**
-   * Number of player half-moves in the solved solution line — this is the
-   * "size" signal fed to the EXP calculator as `correctCount`. A puzzle is
-   * only persisted on solve, so this is always the depth of the line the
-   * user actually completed (locked solution).
-   */
-  playerMoveCount: number;
-  /** Number of incorrect move submissions made before the solve. */
-  incorrectAttempts: number;
-  /** Number of times the board peek was used. Folded into `mistakes`. */
-  peekCount: number;
-};
 
 export type SavePuzzleResultResponse =
   { success: true; expEventId?: string } | { success: false; error: string };
@@ -41,7 +28,7 @@ export type SavePuzzleResultResponse =
  * streak's practice day; the server validates it and falls back without it.
  */
 export async function savePuzzleResult(
-  input: SavePuzzleResultInput,
+  input: PuzzleResultInput,
   timeZone: string | null = null
 ): Promise<SavePuzzleResultResponse> {
   try {

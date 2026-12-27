@@ -1,7 +1,5 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm';
-
-import { chunks, glossaryTerms } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
+import { selectLiveChunkIds, selectLiveThemeIds } from '@/lib/positions/tag-validation';
 import { insertPositionTags } from '@/lib/positions/tag-writes';
 
 /**
@@ -67,29 +65,8 @@ export async function applyAcceptedPositionProposal(
   const proposedThemes = Array.from(new Set(request.proposedThemeIds));
   const proposedChunks = Array.from(new Set(request.proposedChunkIds));
 
-  let validThemeIds = new Set<string>();
-  if (proposedThemes.length > 0) {
-    const rows = await tx
-      .select({ id: glossaryTerms.id })
-      .from(glossaryTerms)
-      .where(and(inArray(glossaryTerms.id, proposedThemes), eq(glossaryTerms.isTheme, true)));
-    validThemeIds = new Set(rows.map((row) => row.id));
-  }
-
-  let validChunkIds = new Set<string>();
-  if (proposedChunks.length > 0) {
-    const rows = await tx
-      .select({ id: chunks.id })
-      .from(chunks)
-      .where(
-        and(
-          inArray(chunks.id, proposedChunks),
-          isNull(chunks.deletedAt),
-          eq(chunks.status, 'published')
-        )
-      );
-    validChunkIds = new Set(rows.map((row) => row.id));
-  }
+  const validThemeIds = await selectLiveThemeIds(tx, proposedThemes);
+  const validChunkIds = await selectLiveChunkIds(tx, proposedChunks, true);
 
   await insertPositionTags(
     tx,

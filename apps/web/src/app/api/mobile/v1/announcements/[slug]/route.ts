@@ -1,4 +1,6 @@
-import { getMobileAnnouncement, mobileAnnouncementLocale } from '@/lib/mobile-api/announcements';
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
+import { getMobileAnnouncement } from '@/lib/mobile-api/announcements';
 import {
   mobileError,
   mobileJson,
@@ -16,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   return withMobileErrors('announcements/[slug]', async () => {
     const { slug } = await params;
-    const locale = mobileAnnouncementLocale(new URL(request.url).searchParams.get('locale'));
+    const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
     const announcement = await getMobileAnnouncement(slug, locale);
     return announcement ? mobileJson(announcement) : mobileError('notFound', 404);
   });

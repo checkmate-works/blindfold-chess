@@ -5,7 +5,7 @@ import {
   mobileError,
   mobileJson,
   mobilePreflight,
-  readJsonBody,
+  readJsonObject,
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import {
@@ -34,9 +34,10 @@ export async function GET(request: Request) {
 type ParsedUpdate = { displayEnabled?: boolean; reminder?: ReminderUpdate };
 
 /** The body's parts, or null when it has neither or one is malformed. */
-function parseUpdate(body: unknown): ParsedUpdate | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const { displayEnabled, reminder } = body as Record<string, unknown>;
+function parseUpdate(
+  body: Partial<Record<'displayEnabled' | 'reminder', unknown>> = {}
+): ParsedUpdate | null {
+  const { displayEnabled, reminder } = body;
   const update: ParsedUpdate = {};
 
   if (displayEnabled !== undefined) {
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
   return withMobileErrors('streak-settings', async () => {
     const auth = await authorizeMobileRequest(request);
     if (!auth.ok) return auth.response;
-    const update = parseUpdate(await readJsonBody(request));
+    const update = parseUpdate(await readJsonObject(request));
     if (!update) return mobileError('invalid_input', 400);
 
     if (update.reminder) {

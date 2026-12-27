@@ -6,6 +6,7 @@ import { ChessPiece, Square } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isLightSquare } from '@blindfold-chess/features/common';
 import {
+  type DiagonalLineKind,
   type DiagonalQuestionResult as QuestionResult,
   getDiagonalSquares,
 } from '@blindfold-chess/features/diagonal-quiz';
@@ -110,7 +111,7 @@ export function DiagonalBoard({
   );
 }
 
-function DiagonalLabel({ type }: { type: 'diagonal' | 'antiDiagonal' }) {
+function DiagonalLabel({ type }: { type: DiagonalLineKind }) {
   const t = useTranslations('practice.diagonalQuiz');
   const isDiagonal = type === 'diagonal';
   return (

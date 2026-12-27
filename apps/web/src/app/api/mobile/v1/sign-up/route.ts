@@ -1,5 +1,4 @@
 import { SITE_URL } from '@/config';
-import { createClient } from '@supabase/supabase-js';
 
 import {
   mobileError,
@@ -10,6 +9,7 @@ import {
   withMobileErrors,
 } from '@/lib/mobile-api/response';
 import { guardByIpRateLimit } from '@/lib/security/rate-limit-ip';
+import { createStatelessClient } from '@/lib/supabase/stateless';
 import { registerEmailAccount } from '@/lib/users/email-sign-up';
 import { getPasswordValidationError } from '@/lib/validations/password';
 
@@ -56,12 +56,7 @@ export async function POST(request: Request) {
     const passwordError = getPasswordValidationError(password);
     if (passwordError) return mobileError(`password:${passwordError}`, 422);
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { persistSession: false, autoRefreshToken: false } }
-    );
-    const result = await registerEmailAccount(supabase, {
+    const result = await registerEmailAccount(createStatelessClient(), {
       email,
       password,
       emailRedirectTo: new URL('/auth/callback', SITE_URL).toString(),

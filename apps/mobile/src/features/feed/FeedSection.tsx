@@ -2,10 +2,9 @@ import { Children, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow } from "../../components";
+import { ListRow, LoadMoreRow } from "../../components";
 import { useTheme } from "../../theme";
 import { useLikePress } from "../likes/use-like-press";
-import { LoadMoreRow } from "../topics/LoadMoreRow";
 import { likeOf, sendLikeOf, type LikedFeedItem } from "./feed-item-like";
 import { FeedRow } from "./FeedRow";
 import { FeedRowSkeleton } from "./FeedRowSkeleton";

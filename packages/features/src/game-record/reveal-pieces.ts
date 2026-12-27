@@ -1,3 +1,4 @@
+import { FULLY_SIGHTED } from "./play-settings-constraint";
 import { foldBoardVisibility } from "./play-settings-log";
 import type { GamePlaySettings } from "./types";
 
@@ -23,15 +24,7 @@ export type RevealableAxes = GamePlaySettings;
  * not an excuse to restyle the board out from under the viewer.
  */
 export function revealPieces<T extends RevealableAxes>(preferences: T): T {
-  return {
-    ...preferences,
-    boardVisibility: "always",
-    showOwnPieces: true,
-    showOpponentPieces: true,
-    pieceShapeMode: "normal",
-    pieceColors: "normal",
-    pawnHideMode: "none",
-  };
+  return { ...preferences, ...FULLY_SIGHTED };
 }
 
 /**
