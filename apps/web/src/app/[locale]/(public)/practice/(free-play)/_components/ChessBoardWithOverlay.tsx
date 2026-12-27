@@ -1,9 +1,11 @@
 import { ChessPiece, Square } from '@/app/_components';
-import type { Color } from '@blindfold-chess/features/chess-core';
-import { boardIndexToSquare, fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
+import {
+  boardIndexToSquare,
+  fenCharToPiece,
+  fenToBoardFlat,
+} from '@blindfold-chess/features/chess-core/fen';
 import { isLightSquare } from '@blindfold-chess/features/common';
 import type { SquareDiff, SquareStatus } from '@blindfold-chess/features/common';
-import type { PieceType } from '@blindfold-chess/types';
 
 import type { BoardTheme } from '@/lib/games/board-themes';
 import { DEFAULT_BOARD_THEME, getBoardThemeColors } from '@/lib/games/board-themes';
@@ -34,16 +36,13 @@ export function ChessBoardWithOverlay({
   const getSquareStatus = (square: string): SquareStatus | undefined =>
     squareDifferences.find((d) => d.square === square)?.status;
 
-  const renderPiece = (piece: FenPieceChar) => {
+  const renderPiece = (char: FenPieceChar) => {
+    const piece = fenCharToPiece(char);
     if (!piece) return null;
-
-    const isWhite = piece === piece.toUpperCase();
-    const color: Color = (isWhite ? 'w' : 'b') as Color;
-    const type: PieceType = piece.toLowerCase() as PieceType;
 
     return (
       <div className="w-[80%] h-[80%] flex items-center justify-center">
-        <ChessPiece type={type} color={color} size={45} />
+        <ChessPiece {...piece} size={45} />
       </div>
     );
   };

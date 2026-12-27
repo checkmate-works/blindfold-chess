@@ -3,7 +3,9 @@ export { aggregateResults } from "./aggregate-results";
 export type { PalettePiece } from "./board-edit";
 export {
   EMPTY_BOARD_FEN,
+  BLACK_PALETTE_PIECES,
   PALETTE_PIECES,
+  WHITE_PALETTE_PIECES,
   applyBoardTap,
   setSquarePiece,
 } from "./board-edit";

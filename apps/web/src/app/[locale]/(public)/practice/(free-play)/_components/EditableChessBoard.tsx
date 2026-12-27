@@ -3,11 +3,13 @@
 import { useCallback, useState } from 'react';
 
 import { BoardFrame, ChessPiece, Square } from '@/app/_components';
-import type { Color } from '@blindfold-chess/features/chess-core';
-import { boardFlatToFen, fenToBoardFlat } from '@blindfold-chess/features/chess-core/fen';
+import {
+  boardFlatToFen,
+  fenCharToPiece,
+  fenToBoardFlat,
+} from '@blindfold-chess/features/chess-core/fen';
 import { isLightSquare } from '@blindfold-chess/features/common';
-import { PALETTE_PIECES } from '@blindfold-chess/features/fen-practice';
-import type { PieceType } from '@blindfold-chess/types';
+import { BLACK_PALETTE_PIECES, WHITE_PALETTE_PIECES } from '@blindfold-chess/features/fen-practice';
 import { createPortal } from 'react-dom';
 
 import { BoardAnnotationOverlay } from '@/lib/board-annotations/BoardAnnotationOverlay';
@@ -61,9 +63,6 @@ type Props = {
    */
   expandBoardOnMobile?: boolean;
 };
-
-const WHITE_PIECES = PALETTE_PIECES.filter((piece) => piece === piece.toUpperCase());
-const BLACK_PIECES = PALETTE_PIECES.filter((piece) => piece === piece.toLowerCase());
 
 // Helper function to convert board array to FEN
 function boardToFen(
@@ -195,30 +194,28 @@ export function EditableChessBoard({
     handlePointerDown(e);
   };
 
-  const renderPiece = (piece: FenPieceChar, faded = false) => {
+  const renderPiece = (char: FenPieceChar, faded = false) => {
+    const piece = fenCharToPiece(char);
     if (!piece) return null;
 
-    const isWhite = piece === piece.toUpperCase();
-    const color: Color = isWhite ? 'w' : 'b';
-    const type: PieceType = piece.toLowerCase() as PieceType;
     const grabClass = editable ? 'cursor-grab active:cursor-grabbing touch-none' : '';
     const fadeClass = faded ? 'opacity-30' : '';
 
     return (
       <div className={`w-[80%] h-[80%] flex items-center justify-center ${grabClass} ${fadeClass}`}>
-        <ChessPiece type={type} color={color} size={45} />
+        <ChessPiece {...piece} size={45} />
       </div>
     );
   };
 
   // Determine palette order based on board orientation
   const topPalette = flipped
-    ? { pieces: WHITE_PIECES, label: labels.whitePieces }
-    : { pieces: BLACK_PIECES, label: labels.blackPieces };
+    ? { pieces: WHITE_PALETTE_PIECES, label: labels.whitePieces }
+    : { pieces: BLACK_PALETTE_PIECES, label: labels.blackPieces };
 
   const bottomPalette = flipped
-    ? { pieces: BLACK_PIECES, label: labels.blackPieces }
-    : { pieces: WHITE_PIECES, label: labels.whitePieces };
+    ? { pieces: BLACK_PALETTE_PIECES, label: labels.blackPieces }
+    : { pieces: WHITE_PALETTE_PIECES, label: labels.whitePieces };
 
   const renderPalette = (pieces: FenPieceChar[], title: string) => (
     <div className="flex flex-col items-center gap-2">
@@ -236,26 +233,25 @@ export function EditableChessBoard({
         >
           ×
         </button>
-        {pieces.map((piece) => {
-          const isWhite = piece === piece.toUpperCase();
-          const color: Color = isWhite ? 'w' : 'b';
-          const type: PieceType = piece.toLowerCase() as PieceType;
+        {pieces.map((char) => {
+          const piece = fenCharToPiece(char);
+          if (!piece) return null;
 
           return (
             <button
               type="button"
-              key={piece}
-              data-palette-piece={piece}
-              onClick={() => handlePaletteSelect(piece)}
+              key={char}
+              data-palette-piece={char}
+              onClick={() => handlePaletteSelect(char)}
               className={`w-10 h-10 sm:w-12 sm:h-12 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors touch-none select-none cursor-grab active:cursor-grabbing ${
-                selectedPiece === piece
+                selectedPiece === char
                   ? 'border-foreground bg-foreground/10 scale-105'
                   : 'border-border hover:bg-muted'
               }`}
-              title={`Place ${piece.toUpperCase() === piece ? 'White' : 'Black'} ${piece.toUpperCase()}`}
+              title={`Place ${piece.color === 'w' ? 'White' : 'Black'} ${char.toUpperCase()}`}
             >
               <div className="w-full h-full flex items-center justify-center p-1">
-                <ChessPiece type={type} color={color} size={32} />
+                <ChessPiece {...piece} size={32} />
               </div>
             </button>
           );

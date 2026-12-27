@@ -2,13 +2,14 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useTranslation } from "react-i18next";
+import { fenCharToPiece } from "@blindfold-chess/features/chess-core/fen";
 import {
-  PALETTE_PIECES,
+  BLACK_PALETTE_PIECES,
+  WHITE_PALETTE_PIECES,
   applyBoardTap,
   type PalettePiece,
 } from "@blindfold-chess/features/fen-practice";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
-import type { PieceColor, PieceType } from "@blindfold-chess/icons";
 
 import {
   boardBleed,
@@ -27,9 +28,6 @@ type FenBoardEditorProps = {
   /** Orientation; the screen's flip button owns it. */
   flipped: boolean;
 };
-
-const WHITE_PIECES = PALETTE_PIECES.filter((p) => p === p.toUpperCase());
-const BLACK_PIECES = PALETTE_PIECES.filter((p) => p === p.toLowerCase());
 
 /**
  * One palette key, with a 32pt piece in it. The web's keys are `w-10 h-10`
@@ -127,7 +125,7 @@ export function FenEditorPalette({
   const white = (position === "bottom") !== flipped;
   return (
     <Palette
-      pieces={white ? WHITE_PIECES : BLACK_PIECES}
+      pieces={white ? WHITE_PALETTE_PIECES : BLACK_PALETTE_PIECES}
       label={
         white ? t("fen.session.whitePieces") : t("fen.session.blackPieces")
       }
@@ -217,20 +215,17 @@ function Palette({
       >
         <Text style={[styles.remove, { color: colors.foreground }]}>×</Text>
       </PaletteKey>
-      {pieces.map((piece) => {
-        const lower = piece.toLowerCase();
+      {pieces.map((char) => {
+        const piece = fenCharToPiece(char);
+        if (!piece) return null;
         return (
           <PaletteKey
-            key={piece}
-            selected={piece === selected}
-            onPress={() => onSelect(piece)}
-            accessibilityLabel={t(`fen.pieceNames.${piece}`)}
+            key={char}
+            selected={char === selected}
+            onPress={() => onSelect(char)}
+            accessibilityLabel={t(`fen.pieceNames.${char}`)}
           >
-            <ChessPieceIcon
-              type={lower as PieceType}
-              color={(piece === lower ? "b" : "w") as PieceColor}
-              size={32}
-            />
+            <ChessPieceIcon {...piece} size={32} />
           </PaletteKey>
         );
       })}

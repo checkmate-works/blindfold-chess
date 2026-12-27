@@ -1,5 +1,6 @@
 import {
   boardFlatToFen,
+  fenCharToPiece,
   fenToBoardFlat,
   squareToBoardIndex,
 } from "../chess-core/fen-pure";
@@ -28,6 +29,14 @@ export const PALETTE_PIECES = [
 ] as const;
 
 export type PalettePiece = (typeof PALETTE_PIECES)[number];
+
+/** The palette as the editors draw it: one row of keys per side. */
+export const WHITE_PALETTE_PIECES = PALETTE_PIECES.filter(
+  (piece) => fenCharToPiece(piece)?.color === "w",
+);
+export const BLACK_PALETTE_PIECES = PALETTE_PIECES.filter(
+  (piece) => fenCharToPiece(piece)?.color === "b",
+);
 
 /**
  * Put `piece` on `square`, or empty the square when `piece` is null. The
