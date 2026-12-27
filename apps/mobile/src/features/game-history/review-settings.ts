@@ -1,4 +1,5 @@
 import { formatChangeLogMoveLabel } from "@blindfold-chess/features/game-play";
+import { pieceVisibilityModeOf } from "@blindfold-chess/features/game-preferences";
 import {
   hidesAnyPiece,
   playSettingsAtHalfMove,
@@ -67,14 +68,10 @@ export type SettingLineId =
  * stored, so it has a value of its own here.
  */
 function pieceVisibilityKey(settings: GamePlaySettings): string {
-  const { showOwnPieces, showOpponentPieces } = settings;
-  // settings.board.pieceVisibilityModes.{all,own,opponent}
-  if (showOwnPieces && showOpponentPieces) {
-    return "settings.board.pieceVisibilityModes.all";
-  }
-  if (showOwnPieces) return "settings.board.pieceVisibilityModes.own";
-  if (showOpponentPieces) return "settings.board.pieceVisibilityModes.opponent";
-  return "gameHistory.review.settings.noPieces";
+  const mode = pieceVisibilityModeOf(settings);
+  if (mode === null) return "gameHistory.review.settings.noPieces";
+  // settings.board.pieceVisibilityModes.all, settings.board.pieceVisibilityModes.own, settings.board.pieceVisibilityModes.opponent
+  return `settings.board.pieceVisibilityModes.${mode}`;
 }
 
 /**

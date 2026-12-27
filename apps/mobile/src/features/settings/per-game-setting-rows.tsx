@@ -11,26 +11,12 @@ import {
   BOARD_VISIBILITY_VALUES,
   PIECE_VISIBILITY_MODES,
   PIECE_VISIBILITY_PRESETS,
+  pieceVisibilityModeOf,
   type PerGamePreferences,
   type PieceVisibilityMode,
 } from "@blindfold-chess/features/game-preferences";
 
 import { SelectRow, SwitchRow } from "../../components";
-
-/**
- * The piece-visibility choice the two stored booleans amount to. Hiding both
- * sides at once is not one of the choices, so a stored both-hidden state
- * simply selects no chip.
- */
-function pieceVisibilityMode(
-  preferences: Pick<PerGamePreferences, "showOwnPieces" | "showOpponentPieces">,
-): PieceVisibilityMode | null {
-  const { showOwnPieces, showOpponentPieces } = preferences;
-  if (showOwnPieces && showOpponentPieces) return "all";
-  if (showOwnPieces) return "own";
-  if (showOpponentPieces) return "opponent";
-  return null;
-}
 
 type Options = {
   t: TFunction;
@@ -66,11 +52,13 @@ export function difficultySettingRows({
       formatOption={(v) => t(`settings.board.boardVisibilities.${v}`)}
     />,
     // settings.board.pieceVisibilityModes.{all,own,opponent}
+    // Hiding both sides at once is not one of the choices, so a stored
+    // both-hidden state simply selects none.
     <SelectRow<PieceVisibilityMode>
       key="pieceVisibility"
       label={t("settings.board.pieceVisibility")}
       options={PIECE_VISIBILITY_MODES}
-      value={pieceVisibilityMode(preferences)}
+      value={pieceVisibilityModeOf(preferences)}
       onChange={(mode) => onChange(PIECE_VISIBILITY_PRESETS[mode])}
       formatOption={(v) => t(`settings.board.pieceVisibilityModes.${v}`)}
     />,

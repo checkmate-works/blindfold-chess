@@ -23,6 +23,7 @@ export {
   MOVE_INPUT_MODES,
   PIECE_VISIBILITY_MODES,
   PIECE_VISIBILITY_PRESETS,
+  pieceVisibilityModeOf,
   isAiReplyDuration,
   isBoardVisibility,
   legacyToBoardVisibility,
