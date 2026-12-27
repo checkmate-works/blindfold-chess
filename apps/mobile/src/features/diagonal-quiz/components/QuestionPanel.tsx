@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { UseDiagonalQuizReturn } from "@blindfold-chess/features/diagonal-quiz/client";
+import type { UseDiagonalQuestionInputReturn } from "@blindfold-chess/features/diagonal-quiz/client";
 
 import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import { DiagonalInputFields, type FieldResult } from "./DiagonalInputFields";
@@ -17,9 +17,7 @@ const SQUARE_LINE_HEIGHT = Math.round(SQUARE_SIZE * 1.2);
 type QuestionPanelProps = {
   /** The square asked about; null before the first one arrives. */
   square: string | null;
-  input: UseDiagonalQuizReturn["input"];
-  singleDiagonal: boolean;
-  singleAntiDiagonal: boolean;
+  input: UseDiagonalQuestionInputReturn;
   /** Fields and keypad take no input (countdown, verdict, server wait). */
   disabled: boolean;
   diagonalResult: FieldResult;
@@ -38,8 +36,6 @@ type QuestionPanelProps = {
 export function QuestionPanel({
   square,
   input,
-  singleDiagonal,
-  singleAntiDiagonal,
   disabled,
   diagonalResult,
   antiDiagonalResult,
@@ -81,8 +77,8 @@ export function QuestionPanel({
           isAntiDiagonalComplete={input.isAntiDiagonalComplete}
           isInputtingStart={input.isInputtingStart}
           isInputtingEnd={input.isInputtingEnd}
-          singleDiagonal={showSquare && singleDiagonal}
-          singleAntiDiagonal={showSquare && singleAntiDiagonal}
+          singleDiagonal={showSquare && input.singleDiagonal}
+          singleAntiDiagonal={showSquare && input.singleAntiDiagonal}
           disabled={disabled}
           onFieldPress={(field) => {
             if (!disabled) input.setActiveField(field);

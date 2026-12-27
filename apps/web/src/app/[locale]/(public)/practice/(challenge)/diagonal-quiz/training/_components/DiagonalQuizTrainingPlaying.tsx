@@ -1,6 +1,7 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { useDiagonalQuestionInput } from '@blindfold-chess/features/diagonal-quiz/client';
 import type { Square } from '@blindfold-chess/types';
 
 import { PracticeQuestionTitle } from '@/app/[locale]/(public)/practice/(challenge)/_components/PracticeQuestionTitle';
@@ -9,7 +10,6 @@ import { useAlgebraicKeyboardInput } from '@/app/[locale]/(public)/practice/_hoo
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { DiagonalAnswerPanel } from '../../_components/DiagonalAnswerPanel';
-import { useKeypadInput } from '../../_hooks/use-keypad-input';
 import { DiagonalQuizIncorrectResultView } from './DiagonalQuizIncorrectResultView';
 import { DiagonalQuizSkipResultView } from './DiagonalQuizSkipResultView';
 
@@ -59,7 +59,12 @@ export function DiagonalQuizTrainingPlaying({
   const fieldResult =
     showResult && lastAnswer ? (lastAnswer.correct ? 'correct' : 'incorrect') : null;
 
-  const input = useKeypadInput({ currentSquare, showResult, isDisabled, onAnswer });
+  const input = useDiagonalQuestionInput({
+    currentSquare,
+    showResult,
+    disabled: isDisabled,
+    onAnswer,
+  });
 
   useAlgebraicKeyboardInput({
     onFile: input.handleFilePress,

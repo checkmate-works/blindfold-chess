@@ -1,6 +1,6 @@
 'use client';
 
-import type { ActiveField } from '@blindfold-chess/features/diagonal-quiz';
+import type { UseDiagonalQuestionInputReturn } from '@blindfold-chess/features/diagonal-quiz/client';
 
 import { ChallengeCountdownNumber } from '@/app/[locale]/(public)/practice/(challenge)/_components/session/ChallengeCountdownNumber';
 import { AlgebraicKeyboardHint } from '@/app/[locale]/(public)/practice/_components/KeyboardHint';
@@ -8,36 +8,10 @@ import { AlgebraicKeyboardHint } from '@/app/[locale]/(public)/practice/_compone
 import { ChessCoordinateKeypad } from './ChessCoordinateKeypad';
 import { DiagonalInputField } from './DiagonalInputField';
 
-/**
- * Everything the answer panel needs from whichever input hook drives it.
- * Both the challenge and training screens get this object from
- * `useKeypadInput`, which owns input guards and per-question resets.
- */
-export type DiagonalInputState = {
-  singleDiagonal: boolean;
-  singleAntiDiagonal: boolean;
-  diagonalStartText: string;
-  diagonalEndText: string;
-  antiDiagonalStartText: string;
-  antiDiagonalEndText: string;
-  activeField: ActiveField;
-  isDiagonalComplete: boolean;
-  isAntiDiagonalComplete: boolean;
-  expectingFile: boolean;
-  expectingRank: boolean;
-  isInputtingStart: boolean;
-  isInputtingEnd: boolean;
-  handleFilePress: (file: string) => void;
-  handleRankPress: (rank: string) => void;
-  handleBackspace: () => void;
-  handleClear: () => void;
-  handleFieldClick: (field: ActiveField) => void;
-};
-
 type Props = {
   /** The square being asked about, shown large above the fields. */
   currentSquare: string;
-  input: DiagonalInputState;
+  input: UseDiagonalQuestionInputReturn;
   isDisabled: boolean;
   /**
    * Announced to screen readers when a result is showing — the caller builds
