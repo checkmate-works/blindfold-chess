@@ -5,6 +5,7 @@ import {
   parsePgn,
 } from "@blindfold-chess/features/chess-core";
 import type { ChessOpeningSeed } from "@blindfold-chess/features/openings";
+import { openingMatchesQuery } from "@blindfold-chess/features/openings/search";
 import type { Side } from "@blindfold-chess/types";
 
 import { type AiGameStartParams, encodeStartParams } from "./start-params";
@@ -41,12 +42,8 @@ export function openingSetupParams(
 }
 
 /**
- * The openings that match a search, in the list's own order (`sortOrder`).
- *
- * A query matches, ignoring case, anywhere in the name shown in the app's
- * language, the English name, the ECO code or the slug: a player who knows
- * an opening by its English name or its code finds it whatever language
- * the app is in. A blank query keeps every opening.
+ * The openings that match a search (`openingMatchesQuery`), in the list's own
+ * order (`sortOrder`).
  *
  * @param displayName - The opening's name in the app's language
  *   (`openingDisplayName` with the current locale).
@@ -56,16 +53,9 @@ export function searchOpenings(
   query: string,
   displayName: (opening: ChessOpeningSeed) => string,
 ): ChessOpeningSeed[] {
-  const q = query.trim().toLowerCase();
-  const matches = q
-    ? openings.filter((opening) =>
-        [
-          displayName(opening),
-          opening.name,
-          opening.ecoCode,
-          opening.slug,
-        ].some((text) => text.toLowerCase().includes(q)),
-      )
-    : [...openings];
-  return matches.sort((a, b) => a.sortOrder - b.sortOrder);
+  return openings
+    .filter((opening) =>
+      openingMatchesQuery(opening, displayName(opening), query),
+    )
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 }

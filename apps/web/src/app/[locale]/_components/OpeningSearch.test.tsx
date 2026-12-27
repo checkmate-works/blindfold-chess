@@ -63,6 +63,14 @@ describe('OpeningSearch', () => {
   });
 
   describe('filtering', () => {
+    it('should filter by ECO code', () => {
+      render(<OpeningSearch {...defaultProps} />);
+
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'c60' } });
+
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['ルイ・ロペス']);
+    });
+
     it('should filter by translated name', () => {
       render(<OpeningSearch {...defaultProps} />);
       const input = screen.getByRole('textbox');
