@@ -30,3 +30,5 @@ export {
 export type { SolutionPair } from "./solution-pairs";
 export { buildSolutionPairs } from "./solution-pairs";
 export { MAX_SOLUTION_MOVES } from "./limits";
+export type { SolutionLineEnd } from "./solution-line-end";
+export { solutionLineEnd } from "./solution-line-end";

@@ -69,12 +69,9 @@ export function PuzzleSolutionFields({
   const tPlay = useTranslations('play');
   const { preferences, updatePreferences } = useGamePreferences();
 
-  const reachedMaxMoves = solution.moves.length >= MAX_SOLUTION_MOVES;
-  // Checkmate ends the line — no further reply exists, so no further move
-  // can be added. Removing the mating move (Undo, via SolutionMoveList's
-  // "remove last") recomputes solution.currentFen away from checkmate and
-  // this flips back automatically.
-  const inputLocked = reachedMaxMoves || solution.isCheckmate;
+  // No further move can be added to a line that has ended. Removing the last
+  // move (Undo, via SolutionMoveList's "remove last") opens it again.
+  const inputLocked = solution.lineEndedMessage !== null;
   const display = useBoardDisplay(solution.viewedLastMove);
 
   return (
@@ -160,9 +157,7 @@ export function PuzzleSolutionFields({
           // otherwise apply to a position the author isn't looking at.
           <p className="text-sm text-muted-foreground">{t('viewingHistory')}</p>
         ) : inputLocked ? (
-          <p className="text-sm text-muted-foreground">
-            {solution.isCheckmate ? t('checkmateReached') : t('maxMovesReached')}
-          </p>
+          <p className="text-sm text-muted-foreground">{solution.lineEndedMessage}</p>
         ) : (
           <MoveInputPanel
             preferences={preferences}
