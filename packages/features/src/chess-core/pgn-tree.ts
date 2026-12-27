@@ -3,6 +3,7 @@ import { Chess, DEFAULT_POSITION } from "chess.js";
 
 import { type Result, err, ok } from "../utils/result";
 import { fullmoveNumberFromFen, isBlackToMoveFromFen } from "./fen-pure";
+import { formatMoveAnchor } from "./move-numbering";
 import { asEngineSan } from "./types";
 
 /**
@@ -358,10 +359,10 @@ function writeMoveToken(
   beforeFen: string,
   needsNumber: boolean,
 ): string {
-  const fullmove = fullmoveNumberFromFen(beforeFen);
-  if (!isBlackToMoveFromFen(beforeFen)) return `${fullmove}. ${san}`;
-  if (needsNumber) return `${fullmove}... ${san}`;
-  return san;
+  const isWhiteMove = !isBlackToMoveFromFen(beforeFen);
+  return isWhiteMove || needsNumber
+    ? `${formatMoveAnchor(fullmoveNumberFromFen(beforeFen), isWhiteMove)} ${san}`
+    : san;
 }
 
 /**

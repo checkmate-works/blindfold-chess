@@ -1,11 +1,11 @@
 import type { MoveTreeNode } from '@blindfold-chess/features/chess-core';
 import {
   executeMove,
-  fullmoveNumberFromFen,
   generatePgnFromTree,
   isBlackToMoveFromFen,
   parsePgnTree,
 } from '@blindfold-chess/features/chess-core';
+import { labelMoveAt } from '@blindfold-chess/features/game-play';
 import type { Square } from '@blindfold-chess/types';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 
@@ -201,10 +201,7 @@ export type MoveListToken =
 
 /** `"12."` for White, `"12..."` for a Black line opener, `null` otherwise. */
 function moveNumberIndicator(beforeFen: string, needsNumber: boolean): string | null {
-  const fullmove = fullmoveNumberFromFen(beforeFen);
-  if (!isBlackToMoveFromFen(beforeFen)) return `${fullmove}.`;
-  if (needsNumber) return `${fullmove}...`;
-  return null;
+  return needsNumber || !isBlackToMoveFromFen(beforeFen) ? labelMoveAt(0, beforeFen) : null;
 }
 
 export function flattenBuilderTree(children: BuilderNode[], rootFen: string): MoveListToken[] {
