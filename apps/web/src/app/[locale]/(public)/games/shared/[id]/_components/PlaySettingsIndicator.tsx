@@ -2,8 +2,9 @@
 
 import { DiscPiece } from '@/app/_components/chess/DiscPiece';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { isShownAsCircle, shownPieceColor } from '@blindfold-chess/features/board-display';
 import { ChessPieceIcon } from '@blindfold-chess/icons';
-import type { PieceColor, Side } from '@blindfold-chess/types';
+import type { Side } from '@blindfold-chess/types';
 import { FaEyeSlash } from 'react-icons/fa';
 
 import { BOARD_VISIBILITY_ICON } from '@/lib/games/board-visibility-icons';
@@ -46,15 +47,11 @@ export function PlaySettingsIndicator({ settings, playerColor, label }: Props) {
     settings.pieceShapeMode !== 'normal' ||
     settings.pieceColors !== 'normal';
 
-  const colorFor = (side: 'own' | 'opponent'): PieceColor => {
-    if (settings.pieceColors === 'white-only') return 'w';
-    if (settings.pieceColors === 'black-only') return 'b';
-    const ownIsWhite = playerColor === 'white';
-    return side === 'own' ? (ownIsWhite ? 'w' : 'b') : ownIsWhite ? 'b' : 'w';
-  };
-  const isDisc = (side: 'own' | 'opponent') =>
-    settings.pieceShapeMode === 'circles-all' ||
-    settings.pieceShapeMode === (side === 'own' ? 'circles-own' : 'circles-opponent');
+  const colorFor = (side: 'own' | 'opponent') =>
+    shownPieceColor(
+      (side === 'own') === (playerColor === 'white') ? 'w' : 'b',
+      settings.pieceColors
+    );
 
   // Piece appearance only matters when the board was visible at some point.
   const showPieceSample = settings.boardVisibility !== 'never' && piecesDeviate;
@@ -92,7 +89,7 @@ export function PlaySettingsIndicator({ settings, playerColor, label }: Props) {
                 aria-label={visible ? label : `${label} (${t('hidden')})`}
               >
                 <span className={visible ? '' : 'opacity-25'}>
-                  {isDisc(side) ? (
+                  {isShownAsCircle(side === 'own', settings.pieceShapeMode) ? (
                     <DiscPiece color={colorFor(side)} size={18} />
                   ) : (
                     <ChessPieceIcon type="p" color={colorFor(side)} size={20} />
