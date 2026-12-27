@@ -2,6 +2,7 @@ import {
   getLegalMoves,
   validateFen,
 } from "@blindfold-chess/features/chess-core";
+import { isBoardEmpty } from "@blindfold-chess/features/chess-core/fen";
 import {
   POSITION_DESCRIPTION_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
@@ -26,8 +27,7 @@ export type ComposePositionProblem =
 export function composePositionProblem(
   fen: string,
 ): null | ComposePositionProblem {
-  const placement = fen.trim().split(/\s+/)[0] ?? "";
-  if (!/[a-z]/i.test(placement)) return "positionEmpty";
+  if (isBoardEmpty(fen)) return "positionEmpty";
   if (!validateFen(fen)) return "positionInvalid";
   return getLegalMoves(fen).length === 0 ? "positionNoMoves" : null;
 }

@@ -8,6 +8,7 @@ import {
   EMPTY_PLACEMENT,
   boardFlatToFen,
   fenToBoardFlat,
+  isBoardEmpty,
 } from '@blindfold-chess/features/chess-core/fen';
 import { FaChessBoard, FaEraser } from 'react-icons/fa';
 
@@ -95,7 +96,7 @@ export function PositionMemoryRecreate({
   const editableBoardLabels = useEditableBoardLabels('practice.positionMemory');
 
   const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const isBoardEmpty = fenToBoardFlat(recreatedPosition).every((piece) => piece === '');
+  const boardEmpty = isBoardEmpty(recreatedPosition);
 
   // Both actions replace only the piece placement; the side-to-move / castling
   // fields keep tracking the original position, as every board edit does
@@ -123,8 +124,8 @@ export function PositionMemoryRecreate({
               <button
                 type="button"
                 onClick={() => replacePlacement(startFen)}
-                disabled={!isBoardEmpty}
-                title={isBoardEmpty ? undefined : t('loadStartPositionDisabled')}
+                disabled={!boardEmpty}
+                title={boardEmpty ? undefined : t('loadStartPositionDisabled')}
                 className={TOOL_BUTTON_CLASSES}
               >
                 <FaChessBoard className="h-4 w-4" aria-hidden />
@@ -135,7 +136,7 @@ export function PositionMemoryRecreate({
             <button
               type="button"
               onClick={() => setShowClearConfirm(true)}
-              disabled={isBoardEmpty}
+              disabled={boardEmpty}
               className={TOOL_BUTTON_CLASSES}
             >
               <FaEraser className="h-4 w-4" aria-hidden />

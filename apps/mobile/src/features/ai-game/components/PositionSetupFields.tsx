@@ -4,13 +4,13 @@ import { useTranslation } from "react-i18next";
 import {
   EMPTY_PLACEMENT,
   STARTING_FEN,
+  isBoardEmpty,
 } from "@blindfold-chess/features/chess-core/fen";
 import type { PieceColor } from "@blindfold-chess/types";
 
 import { ListSection, SegmentedControl, TextField } from "../../../components";
 import { spacing } from "../../../theme";
 import { BoardTools, FenBoardEditor } from "../../fen/components";
-import { isBoardEmpty } from "../../fen/lib/board";
 import type { PositionStart } from "../hooks/usePositionStart";
 import { PositionDetails } from "./PositionDetails";
 
