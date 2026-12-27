@@ -3,30 +3,19 @@ import { Link } from '@/i18n/routing';
 import { FaPlus } from 'react-icons/fa';
 
 import type { ChunkLinkedGame } from '@/lib/db/games-read';
-import type { LikeMeta } from '@/lib/db/like-queries';
-import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
+import type { SharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 import { sharedGameMovePath } from '@/lib/games/shared-game-path';
 
 import { SharedGameListCard } from '@/app/[locale]/(public)/games/shared/_components/SharedGameListCard';
+import type { SharedGameCardLabels } from '@/app/[locale]/(public)/games/shared/_lib/card-labels';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 type Props = {
   games: ChunkLinkedGame[];
-  likeMetaMap: Map<string, LikeMeta>;
-  replyMetaMap: Map<string, ReplyMeta>;
-  emptyReplyMeta: ReplyMeta;
-  /** Ids of the listed games that already have an AI review. */
-  reviewedGameIds: ReadonlySet<string>;
+  cardMetaOf: (gameId: string) => SharedGameCardMeta;
+  cardLabels: SharedGameCardLabels;
   locale: Locale;
-  justNowLabel: string;
-  /** `Common.anonymousUser`, for a game with no author to show. */
-  anonymousLabel: string;
-  colorLabels: { white: string; black: string };
-  /** Resolves an opening's localized display name from its slug + English fallback. */
-  resolveOpeningName: (slug: string, fallbackName: string) => string;
   emptyLabel: string;
-  /** Resolved `sharedGames.list.aiReviewedBadge`. */
-  aiReviewedBadgeLabel: string;
   /** Builds the "Move {n}" chip label for a 1-based move number. */
   moveLabel: (moveNumber: number) => string;
   /** Label for the "Start New Game" CTA shown alongside the empty state. */
@@ -45,17 +34,10 @@ type Props = {
  */
 export function RelatedGamesList({
   games,
-  likeMetaMap,
-  replyMetaMap,
-  emptyReplyMeta,
-  reviewedGameIds,
+  cardMetaOf,
+  cardLabels,
   locale,
-  justNowLabel,
-  anonymousLabel,
-  colorLabels,
-  resolveOpeningName,
   emptyLabel,
-  aiReviewedBadgeLabel,
   moveLabel,
   newGameLabel,
 }: Props) {
@@ -80,14 +62,8 @@ export function RelatedGamesList({
         <SharedGameListCard
           key={g.id}
           game={g}
-          likeMeta={likeMetaMap.get(g.id)}
-          replyMeta={replyMetaMap.get(g.id) ?? emptyReplyMeta}
-          reviewed={reviewedGameIds.has(g.id)}
-          aiReviewedBadgeLabel={aiReviewedBadgeLabel}
-          colorLabels={colorLabels}
-          resolveOpeningName={resolveOpeningName}
-          justNowLabel={justNowLabel}
-          anonymousLabel={anonymousLabel}
+          cardMeta={cardMetaOf(g.id)}
+          labels={cardLabels}
           locale={locale}
           extraMeta={
             g.plies.length > 0 && (

@@ -1,12 +1,10 @@
 import { and, inArray } from 'drizzle-orm';
 
-import { getReviewedGameIdSet } from '@/lib/ai-review/queries';
 import { SOCIAL_AUTHOR_COLUMNS, db, games, presentableProfileJoinOn, profiles } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
-import { EMPTY_LIKE_META, GAME_LIKE_TARGET, getLikeMetaMap } from '@/lib/db/like-queries';
-import { EMPTY_REPLY_META, getGameCommentMetaMap } from '@/lib/db/reply-meta-queries';
 import { finalFenOf } from '@/lib/games/final-fen';
 import { playSettingsToThumbnailDisplay } from '@/lib/games/play-settings-thumbnail';
+import { getSharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 import { toSocialAuthorProfile } from '@/lib/users/author-profile';
 
 import type { GameFeedData } from '../types';
@@ -44,14 +42,13 @@ export async function loadGamesForFeed(
     .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
     .where(and(inArray(games.id, gameIds), publiclyVisible()));
 
-  const foundIds = rows.map((r) => r.id);
-  const [likeMetaMap, commentMetaMap, reviewedIds] = await Promise.all([
-    getLikeMetaMap(GAME_LIKE_TARGET, foundIds, currentUserId),
-    getGameCommentMetaMap(foundIds),
-    getReviewedGameIdSet(foundIds),
-  ]);
+  const cardMetaOf = await getSharedGameCardMeta(
+    rows.map((r) => r.id),
+    currentUserId
+  );
 
   for (const row of rows) {
+    const { likeMeta, replyMeta, reviewed } = cardMetaOf(row.id);
     map.set(row.id, {
       id: row.id,
       title: row.title,
@@ -61,9 +58,9 @@ export async function loadGamesForFeed(
       result: row.result,
       createdAt: row.createdAt.toISOString(),
       author: toSocialAuthorProfile(row.author),
-      likeMeta: likeMetaMap.get(row.id) ?? EMPTY_LIKE_META,
-      replyMeta: commentMetaMap.get(row.id) ?? EMPTY_REPLY_META,
-      aiReviewed: reviewedIds.has(row.id),
+      likeMeta,
+      replyMeta,
+      aiReviewed: reviewed,
     });
   }
 

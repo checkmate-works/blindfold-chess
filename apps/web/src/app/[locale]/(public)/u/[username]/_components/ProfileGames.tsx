@@ -1,58 +1,37 @@
 import type { SharedGameListItem } from '@/lib/db/games-read';
-import type { LikeMeta } from '@/lib/db/like-queries';
-import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
+import type { SharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 
 import { SharedGameListCard } from '@/app/[locale]/(public)/games/shared/_components/SharedGameListCard';
+import type { SharedGameCardLabels } from '@/app/[locale]/(public)/games/shared/_lib/card-labels';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 type Props = {
   games: SharedGameListItem[];
-  likeMetaMap: Map<string, LikeMeta>;
-  replyMetaMap: Map<string, ReplyMeta>;
-  emptyReplyMeta: ReplyMeta;
-  /** Ids of the listed games that already have an AI review. */
-  reviewedGameIds: ReadonlySet<string>;
+  cardMetaOf: (gameId: string) => SharedGameCardMeta;
+  cardLabels: SharedGameCardLabels;
   currentPage: number;
   totalPages: number;
   locale: Locale;
   buildHref: (page: number) => string;
-  justNowLabel: string;
-  /** `Common.anonymousUser`, for a game with no author to show. */
-  anonymousLabel: string;
-  colorLabels: {
-    white: string;
-    black: string;
-  };
-  /** Resolves an opening's localized display name from its slug + English fallback. */
-  resolveOpeningName: (slug: string, fallbackName: string) => string;
-  labels: {
-    noGames: string;
-    aiReviewedBadge: string;
-  };
+  noGamesLabel: string;
 };
 
 /**
  * Games tab on a public profile — lists a user's publicly-shared games using the
  * same {@link SharedGameListCard} the shared-games gallery uses, with the player's
- * colour + detected opening on the meta row. Presentational: the caller resolves
- * the localized colour / opening / relative-time labels and passes them in.
+ * colour + detected opening on the meta row. Presentational: the caller reads
+ * the cards' counters and words and passes them in.
  */
 export function ProfileGames({
   games,
-  likeMetaMap,
-  replyMetaMap,
-  emptyReplyMeta,
-  reviewedGameIds,
+  cardMetaOf,
+  cardLabels,
   currentPage,
   totalPages,
   locale,
   buildHref,
-  justNowLabel,
-  anonymousLabel,
-  colorLabels,
-  resolveOpeningName,
-  labels,
+  noGamesLabel,
 }: Props) {
   return (
     <div>
@@ -62,19 +41,13 @@ export function ProfileGames({
             <SharedGameListCard
               key={g.id}
               game={g}
-              likeMeta={likeMetaMap.get(g.id)}
-              replyMeta={replyMetaMap.get(g.id) ?? emptyReplyMeta}
-              reviewed={reviewedGameIds.has(g.id)}
-              aiReviewedBadgeLabel={labels.aiReviewedBadge}
-              colorLabels={colorLabels}
-              resolveOpeningName={resolveOpeningName}
-              justNowLabel={justNowLabel}
-              anonymousLabel={anonymousLabel}
+              cardMeta={cardMetaOf(g.id)}
+              labels={cardLabels}
               locale={locale}
             />
           ))
         ) : (
-          <p className="py-8 text-center text-muted-foreground">{labels.noGames}</p>
+          <p className="py-8 text-center text-muted-foreground">{noGamesLabel}</p>
         )}
       </div>
 
