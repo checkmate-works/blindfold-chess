@@ -15,7 +15,9 @@ import {
   BoardThumb,
   Button,
   EXTERNAL_LINK_ICON,
+  ListIcon,
   ListRow,
+  ListSection,
 } from "../../components";
 import { LIST_FOOTNOTE_LINE } from "../../components/Skeleton";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
@@ -43,8 +45,12 @@ import { usePagedProblems } from "../problem-list/use-paged-problems";
  * many likes and comments it has. The side to move is left out for position
  * memory, as on the problem's page: the task is only to recall the position.
  *
- * The app has no screen to create or edit a problem, so the footer says
- * where that is done, and a member with none is given the way there.
+ * A puzzle is written in the app, so the puzzles have the way to create one
+ * and to the drafts above them (from the first frame, as they do not depend
+ * on the read), and a member with none is given the button too. Once
+ * published it is edited and deleted on the web, which the footer says. A
+ * position-memory problem has no screen in the app for any of these, so its
+ * footer and its empty state lead to the web.
  */
 export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
   // Keys here: ownProblems.puzzle.{footer,title,empty,emptyMessage,create},
@@ -64,6 +70,7 @@ export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
       contentContainerStyle={[styles.content, empty && styles.emptyContent]}
       refreshControl={<RefreshControl {...pullToRefresh} />}
     >
+      {kind === "puzzle" ? <WritePuzzleSection /> : null}
       <ProblemListSections
         list={list}
         renderRow={(problem) => (
@@ -76,6 +83,28 @@ export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
         testID="own-problems"
       />
     </ScrollView>
+  );
+}
+
+function WritePuzzleSection() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <ListSection>
+      <ListRow
+        title={t("puzzleCompose.entry.create")}
+        subtitle={t("puzzleCompose.entry.createDescription")}
+        leading={<ListIcon ionicon="create-outline" />}
+        onPress={() => router.push("/practice/puzzle/compose/position")}
+        testID="own-problems-new"
+      />
+      <ListRow
+        title={t("puzzleCompose.entry.drafts")}
+        leading={<ListIcon ionicon="document-text-outline" />}
+        onPress={() => router.push("/practice/puzzle/drafts")}
+        testID="own-problems-drafts"
+      />
+    </ListSection>
   );
 }
 
@@ -143,6 +172,8 @@ function Count({
 function NoProblems({ kind }: { kind: OwnProblemKind }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const router = useRouter();
+  const inApp = kind === "puzzle";
   return (
     <View style={styles.empty} testID="own-problems-empty">
       <Text
@@ -157,9 +188,14 @@ function NoProblems({ kind }: { kind: OwnProblemKind }) {
       <Button
         title={t(`ownProblems.${kind}.create`)}
         variant="secondary"
-        trailingIcon={EXTERNAL_LINK_ICON}
+        trailingIcon={inApp ? undefined : EXTERNAL_LINK_ICON}
         onPress={() =>
-          openWebPage(`${OWN_PROBLEM_ROUTES[kind].practice}/new`, i18n.language)
+          inApp
+            ? router.push("/practice/puzzle/compose/position")
+            : openWebPage(
+                `${OWN_PROBLEM_ROUTES[kind].practice}/new`,
+                i18n.language,
+              )
         }
         style={styles.emptyButton}
         testID="own-problems-create"
@@ -176,7 +212,6 @@ const styles = StyleSheet.create({
   },
   emptyContent: {
     flexGrow: 1,
-    justifyContent: "center",
   },
   counts: {
     flexDirection: "row",
@@ -193,6 +228,8 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   empty: {
+    flexGrow: 1,
+    justifyContent: "center",
     alignItems: "center",
     gap: spacing.sm,
     paddingHorizontal: spacing.md,

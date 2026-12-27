@@ -1812,7 +1812,7 @@
     },
     "daily": "Problema del día",
     "featured": "Problemas destacados",
-    "moreOnWeb": "Los problemas de todos y la creación de los tuyos están en el sitio web.",
+    "moreOnWeb": "Los problemas de todos están en el sitio web.",
     "loadFailed": "No se pudieron cargar los problemas. Desliza para reintentar.",
     "whiteToMove": "Juegan blancas",
     "blackToMove": "Juegan negras",
@@ -2443,9 +2443,9 @@
     "puzzle": {
       "title": "Tus problemas publicados",
       "empty": "Todavía no has publicado problemas",
-      "emptyMessage": "Los problemas que crees y publiques en el sitio web aparecerán aquí.",
-      "create": "Crear un problema en el sitio web",
-      "footer": "Los problemas se crean y editan en el sitio web."
+      "emptyMessage": "Los problemas que crees y publiques aparecerán aquí.",
+      "create": "Crear un problema",
+      "footer": "Los problemas publicados se editan y eliminan en el sitio web."
     },
     "memoryPosition": {
       "title": "Tus posiciones publicadas",
@@ -2872,6 +2872,135 @@
       "signedOut": "Inicia sesión con un nombre de usuario para continuar",
       "offline": "No tienes conexión. Revísala y vuelve a intentarlo.",
       "generic": "Algo salió mal. Vuelve a intentarlo."
+    }
+  },
+  "puzzleCompose": {
+    "errors": {
+      "positionEmpty": "Coloca las piezas en el tablero.",
+      "positionInvalid": "Esta posición no es legal. Revisa las piezas.",
+      "positionNoMoves": "El bando que mueve no tiene jugadas legales en esta posición.",
+      "solutionRequired": "Introduce al menos una jugada de la solución.",
+      "solutionInvalid": "La solución no se puede jugar desde esta posición. Introdúcela de nuevo.",
+      "titleRequired": "Introduce un título.",
+      "titleTooLong": "El título es demasiado largo.",
+      "descriptionTooLong": "La descripción es demasiado larga.",
+      "forkSourceUnavailable": "El problema del que se copió este ya no está disponible, así que no se puede publicar.",
+      "draftConflict": "Este borrador se modificó en otro dispositivo. Elige qué versión conservar.",
+      "draftLimitReached": "Has alcanzado el límite de borradores. Elimina uno que no necesites e inténtalo de nuevo.",
+      "draftNewerVersion": "Este borrador se guardó con una versión más reciente de la app. Actualiza la app para editarlo.",
+      "draftTagsChanged": "Algunos temas o chunks ya no existen y se han quitado. Revisa el borrador y vuelve a publicarlo.",
+      "draftUnreadable": "No se puede abrir este borrador.",
+      "profileRequired": "Elige tu nombre de usuario antes de crear un problema.",
+      "termsRequired": "Acepta los Términos de Servicio vigentes para publicar.",
+      "rateLimited": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+      "signedOut": "Has cerrado sesión. Inicia sesión e inténtalo de nuevo.",
+      "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
+      "notFound": "Este borrador ya no existe.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "conflict": {
+      "title": "Modificado en otro dispositivo",
+      "message": "Este borrador también se guardó en otro dispositivo ({{savedAt}}). Elige la versión que quieres conservar. La otra se perderá.",
+      "messageUnreadable": "Este borrador también se guardó en otro dispositivo ({{savedAt}}), pero esta app no puede abrir esa versión.",
+      "keepMine": "Conservar la de este dispositivo",
+      "useServer": "Usar la del servidor"
+    },
+    "notice": {
+      "draftSaved": "Guardado en borradores",
+      "draftDeleted": "Borrador eliminado",
+      "published": "Problema publicado"
+    },
+    "status": {
+      "saving": "Guardando…",
+      "saved": "Guardado en borradores",
+      "pendingLocal": "Sin conexión. Guardado en este dispositivo",
+      "conflict": "Actualizado en otro dispositivo",
+      "error": "No se pudo guardar",
+      "retry": "Reintentar"
+    },
+    "signUp": {
+      "signUpMessage": "Regístrate gratis para crear y publicar problemas",
+      "usernameMessage": "Elige un nombre de usuario para crear y publicar problemas"
+    },
+    "position": {
+      "clearSolution": {
+        "title": "¿Borrar la solución?",
+        "message": "Has cambiado la posición y la solución ya no se puede jugar desde ella. Si continúas, se borrarán sus jugadas y notas.",
+        "confirm": "Borrar y continuar"
+      }
+    },
+    "solution": {
+      "empty": "Introduce la primera jugada en el tablero o el teclado",
+      "countLabel": "{{moves}} de {{max}} jugadas",
+      "takeBack": "Deshacer una jugada",
+      "takenBack": "Se deshizo {{move}}",
+      "notes": "Notas",
+      "end": {
+        "checkmate": "Termina en jaque mate",
+        "noMoves": "No quedan jugadas legales",
+        "full": "Se alcanzaron las {{max}} jugadas"
+      }
+    },
+    "details": {
+      "preview": "Vista previa",
+      "titleLabel": "Título",
+      "titlePlaceholder": "p. ej., Mate en dos con el caballo",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "El origen de la posición o una pista",
+      "tagsNone": "Ninguno",
+      "tagsSelected": "Seleccionados: {{count}}",
+      "droppedTags": "Etiquetas quitadas porque ya no están disponibles: {{count}}",
+      "publishNote": "Una vez publicado, el problema aparece en la lista de problemas del sitio web. Allí puedes editarlo o eliminarlo.",
+      "publish": "Publicar",
+      "deleteDraft": "Eliminar borrador",
+      "deleteConfirm": {
+        "title": "¿Eliminar este borrador?",
+        "message": "Se eliminarán la posición, la solución y todo lo que has escrito. No se puede deshacer.",
+        "confirm": "Eliminar"
+      }
+    },
+    "tags": {
+      "themes": "Temas",
+      "chunks": "Chunks",
+      "selectedCount": "Seleccionados: {{count}} (máximo {{max}})",
+      "searchThemes": "Buscar temas",
+      "noThemes": "No hay temas que coincidan",
+      "selectedSection": "Seleccionados",
+      "allChunks": "Todos los chunks",
+      "chunkUnavailable": "No se puede mostrar este chunk",
+      "chunkUnavailableHint": "Toca para quitarlo o volver a añadirlo",
+      "openChunk": "Abrir «{{title}}»"
+    },
+    "entry": {
+      "title": "Tus problemas",
+      "create": "Crear un problema",
+      "createDescription": "Coloca una posición e introduce su solución",
+      "drafts": "Borradores",
+      "published": "Problemas publicados"
+    },
+    "drafts": {
+      "title": "Borradores de problemas",
+      "untitled": "Problema sin título",
+      "empty": "Todavía no hay borradores",
+      "full": "Puedes guardar hasta {{limit}} borradores. Elimina los que ya no necesites.",
+      "total": "Borradores: {{total}} de {{limit}}",
+      "memoryOnWeb": "Borradores de Memoria de posiciones incluidos: {{number}}. Ábrelos en el sitio web.",
+      "unreadable": {
+        "newerVersion": "Actualiza la app para abrirlo",
+        "invalid": "No se puede abrir en esta app"
+      },
+      "actionsFor": "Acciones para {{title}}",
+      "open": "Abrir",
+      "delete": "Eliminar",
+      "deleteConfirm": {
+        "title": "¿Eliminar este borrador?",
+        "message": "No se puede deshacer."
+      }
+    },
+    "steps": {
+      "position": "Posición · 1/3",
+      "solution": "Solución · 2/3",
+      "details": "Detalles · 3/3"
     }
   }
 }

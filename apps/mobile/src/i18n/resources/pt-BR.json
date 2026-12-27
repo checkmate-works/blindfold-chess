@@ -1812,7 +1812,7 @@
     },
     "daily": "Problema do dia",
     "featured": "Problemas em destaque",
-    "moreOnWeb": "Os problemas de todos e a criação dos seus estão no site.",
+    "moreOnWeb": "Os problemas de todos estão no site.",
     "loadFailed": "Não foi possível carregar os problemas. Puxe para tentar de novo.",
     "whiteToMove": "Brancas jogam",
     "blackToMove": "Pretas jogam",
@@ -2443,9 +2443,9 @@
     "puzzle": {
       "title": "Seus problemas publicados",
       "empty": "Você ainda não publicou problemas",
-      "emptyMessage": "Os problemas que você criar e publicar no site aparecem aqui.",
-      "create": "Criar um problema no site",
-      "footer": "Os problemas são criados e editados no site."
+      "emptyMessage": "Os problemas que você criar e publicar aparecem aqui.",
+      "create": "Criar um problema",
+      "footer": "Os problemas publicados são editados e excluídos no site."
     },
     "memoryPosition": {
       "title": "Suas posições publicadas",
@@ -2872,6 +2872,135 @@
       "signedOut": "Entre com um nome de usuário para continuar",
       "offline": "Você está offline. Verifique a conexão e tente novamente.",
       "generic": "Algo deu errado. Tente novamente."
+    }
+  },
+  "puzzleCompose": {
+    "errors": {
+      "positionEmpty": "Coloque as peças no tabuleiro.",
+      "positionInvalid": "Esta posição não é legal. Verifique as peças.",
+      "positionNoMoves": "O lado que joga não tem lances legais nesta posição.",
+      "solutionRequired": "Insira pelo menos um lance da solução.",
+      "solutionInvalid": "Não é possível jogar a solução a partir desta posição. Insira-a novamente.",
+      "titleRequired": "Insira um título.",
+      "titleTooLong": "O título é longo demais.",
+      "descriptionTooLong": "A descrição é longa demais.",
+      "forkSourceUnavailable": "O problema do qual este foi copiado não está mais disponível, por isso não pode ser publicado.",
+      "draftConflict": "Este rascunho foi alterado em outro dispositivo. Escolha qual versão manter.",
+      "draftLimitReached": "Você atingiu o limite de rascunhos. Exclua um de que não precise e tente novamente.",
+      "draftNewerVersion": "Este rascunho foi salvo por uma versão mais recente do app. Atualize o app para editá-lo.",
+      "draftTagsChanged": "Alguns temas ou chunks não existem mais e foram removidos. Verifique o rascunho e publique novamente.",
+      "draftUnreadable": "Não é possível abrir este rascunho.",
+      "profileRequired": "Escolha seu nome de usuário antes de criar um problema.",
+      "termsRequired": "Aceite os Termos de Serviço vigentes para publicar.",
+      "rateLimited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+      "signedOut": "Você saiu da conta. Entre e tente novamente.",
+      "offline": "Você está offline. Verifique sua conexão e tente novamente.",
+      "notFound": "Este rascunho não existe mais.",
+      "generic": "Algo deu errado. Tente novamente."
+    },
+    "conflict": {
+      "title": "Alterado em outro dispositivo",
+      "message": "Este rascunho também foi salvo em outro dispositivo ({{savedAt}}). Escolha a versão que deseja manter. A outra será perdida.",
+      "messageUnreadable": "Este rascunho também foi salvo em outro dispositivo ({{savedAt}}), mas este app não consegue abrir essa versão.",
+      "keepMine": "Manter a deste dispositivo",
+      "useServer": "Usar a do servidor"
+    },
+    "notice": {
+      "draftSaved": "Salvo nos rascunhos",
+      "draftDeleted": "Rascunho excluído",
+      "published": "Problema publicado"
+    },
+    "status": {
+      "saving": "Salvando…",
+      "saved": "Salvo nos rascunhos",
+      "pendingLocal": "Você está offline. Salvo neste dispositivo",
+      "conflict": "Atualizado em outro dispositivo",
+      "error": "Não foi possível salvar",
+      "retry": "Tentar novamente"
+    },
+    "signUp": {
+      "signUpMessage": "Cadastre-se grátis para criar e publicar problemas",
+      "usernameMessage": "Escolha um nome de usuário para criar e publicar problemas"
+    },
+    "position": {
+      "clearSolution": {
+        "title": "Apagar a solução?",
+        "message": "Você mudou a posição e não é mais possível jogar a solução a partir dela. Se continuar, os lances e as notas serão apagados.",
+        "confirm": "Apagar e continuar"
+      }
+    },
+    "solution": {
+      "empty": "Insira o primeiro lance no tabuleiro ou no teclado",
+      "countLabel": "{{moves}} de {{max}} lances",
+      "takeBack": "Desfazer um lance",
+      "takenBack": "{{move}} desfeito",
+      "notes": "Notas",
+      "end": {
+        "checkmate": "Termina em xeque-mate",
+        "noMoves": "Não há mais lances legais",
+        "full": "Limite de {{max}} lances atingido"
+      }
+    },
+    "details": {
+      "preview": "Pré-visualização",
+      "titleLabel": "Título",
+      "titlePlaceholder": "ex.: Mate em dois com o cavalo",
+      "descriptionLabel": "Descrição",
+      "descriptionPlaceholder": "A origem da posição ou uma dica",
+      "tagsNone": "Nenhum",
+      "tagsSelected": "Selecionados: {{count}}",
+      "droppedTags": "Tags removidas por não estarem mais disponíveis: {{count}}",
+      "publishNote": "Depois de publicado, o problema aparece na lista de problemas do site. Lá você pode editá-lo ou excluí-lo.",
+      "publish": "Publicar",
+      "deleteDraft": "Excluir rascunho",
+      "deleteConfirm": {
+        "title": "Excluir este rascunho?",
+        "message": "A posição, a solução e tudo o que você escreveu serão excluídos. Não dá para desfazer.",
+        "confirm": "Excluir"
+      }
+    },
+    "tags": {
+      "themes": "Temas",
+      "chunks": "Chunks",
+      "selectedCount": "Selecionados: {{count}} (máximo {{max}})",
+      "searchThemes": "Buscar temas",
+      "noThemes": "Nenhum tema encontrado",
+      "selectedSection": "Selecionados",
+      "allChunks": "Todos os chunks",
+      "chunkUnavailable": "Não é possível mostrar este chunk",
+      "chunkUnavailableHint": "Toque para removê-lo ou adicioná-lo de volta",
+      "openChunk": "Abrir “{{title}}”"
+    },
+    "entry": {
+      "title": "Seus problemas",
+      "create": "Criar um problema",
+      "createDescription": "Monte uma posição e insira a solução",
+      "drafts": "Rascunhos",
+      "published": "Problemas publicados"
+    },
+    "drafts": {
+      "title": "Rascunhos de problemas",
+      "untitled": "Problema sem título",
+      "empty": "Ainda não há rascunhos",
+      "full": "Você pode manter até {{limit}} rascunhos. Exclua os que não precisa mais.",
+      "total": "Rascunhos: {{total}} de {{limit}}",
+      "memoryOnWeb": "Rascunhos de Memória de posições incluídos: {{number}}. Abra-os no site.",
+      "unreadable": {
+        "newerVersion": "Atualize o app para abri-lo",
+        "invalid": "Não é possível abrir neste app"
+      },
+      "actionsFor": "Ações para {{title}}",
+      "open": "Abrir",
+      "delete": "Excluir",
+      "deleteConfirm": {
+        "title": "Excluir este rascunho?",
+        "message": "Não dá para desfazer."
+      }
+    },
+    "steps": {
+      "position": "Posição · 1/3",
+      "solution": "Solução · 2/3",
+      "details": "Detalhes · 3/3"
     }
   }
 }

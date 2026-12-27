@@ -156,6 +156,41 @@ describe("usePositionStart keeps the parts consistent", () => {
   });
 });
 
+describe("usePositionStart starts from a given position", () => {
+  function startFrom(initialFen: string | undefined) {
+    return renderHook((props) => usePositionStart(props), {
+      initialProps: { initialFen },
+    });
+  }
+
+  it("shows all of its parts from the first render", () => {
+    const { result } = startFrom(`${BOARD_WITH_E4_WHITE_PAWN} b Kq e3 4 20`);
+    expect(result.current.fen).toBe(`${BOARD_WITH_E4_WHITE_PAWN} b Kq e3 0 1`);
+  });
+
+  it("drops the rights and the target its board cannot support", () => {
+    const { result } = startFrom("4k3/8/8/8/8/8/8/R3K2R w KQkq e6 0 1");
+    expect(result.current.fen).toBe("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1");
+  });
+
+  it.each([undefined, "", "hello", "8/8/8 b - - 0 1"])(
+    "starts on the empty board, White to move, from %j",
+    (initialFen) => {
+      const { result } = startFrom(initialFen);
+      expect(result.current.fen).toBe("8/8/8/8/8/8/8/8 w - - 0 1");
+    },
+  );
+
+  it("does not follow a later value, which would undo the player's changes", () => {
+    const { result, rerender } = startFrom(
+      `${BOARD_WITH_E5_BLACK_PAWN} w - - 0 1`,
+    );
+    act(() => result.current.setSideToMove("b"));
+    rerender({ initialFen: `${BOARD_WITHOUT_E5_PAWN} w - - 0 1` });
+    expect(result.current.fen).toBe(`${BOARD_WITH_E5_BLACK_PAWN} b - - 0 1`);
+  });
+});
+
 describe("usePositionStart reads a pasted FEN", () => {
   it("replaces the board, the side to move, the rights and the target", () => {
     const { result } = setup();

@@ -8,6 +8,7 @@ import { BottomBar, Screen, SectionTitle } from "../../components";
 import { ScreenMessage } from "../../components/ScreenMessage";
 import type { useFetchedRecord } from "../../lib/use-fetched-record";
 import { useScrollIntoView } from "../../lib/use-scroll-into-view";
+import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { useHelpSheet } from "../help/ScreenHelp";
 import { OwnProblemWebSection } from "../own-problems/OwnProblemWebSection";
@@ -56,6 +57,10 @@ type Props = {
  * come last, as on the web, so that the settings and the start are not below
  * a thread. The snackbar a block answers with lies over the scrolling part,
  * above the footer.
+ *
+ * So does the notice of the action that led here (a puzzle just published).
+ * It is drawn before the problem has loaded too: a notice nobody takes within
+ * three seconds is dropped, and a slow read would lose it.
  */
 export function ProblemDetailScreen({
   kind,
@@ -98,11 +103,11 @@ export function ProblemDetailScreen({
           title: loaded?.title ?? title,
         }}
       />
-      {loaded === null ? (
-        <ScreenMessage message={state === null ? null : loadFailedText} />
-      ) : (
-        <>
-          <View style={styles.scrolling}>
+      <View style={styles.scrolling}>
+        {loaded === null ? (
+          <ScreenMessage message={state === null ? null : loadFailedText} />
+        ) : (
+          <>
             <ScrollView
               ref={scrollRef}
               contentContainerStyle={styles.content}
@@ -135,10 +140,11 @@ export function ProblemDetailScreen({
               ) : null}
             </ScrollView>
             <TopicCommentOverlays topic={commentTopic} controller={comments} />
-          </View>
-          <BottomBar>{footer}</BottomBar>
-        </>
-      )}
+          </>
+        )}
+        <ScreenNoticeSnackbar />
+      </View>
+      {loaded !== null && <BottomBar>{footer}</BottomBar>}
       {help.sheet}
     </Screen>
   );

@@ -120,6 +120,12 @@ function partsFromFen(
   };
 }
 
+/** What the screen starts from: `fen` when it can be read, else no pieces. */
+function initialParts(fen: string | undefined): PositionParts {
+  const parts = fen === undefined ? null : partsFromFen(fen, INITIAL_PARTS);
+  return parts ? clamped(parts) : INITIAL_PARTS;
+}
+
 /**
  * The state of the "from a position" screen: the board's placement, the side
  * to move, the castling rights and the en-passant target, kept as separate
@@ -155,9 +161,19 @@ function partsFromFen(
  * check: it is legal only with the other side to move, which is
  * `correctedSideToMove`. The web flips the player's colour for it; here the
  * screen asks the player to change the side to move.
+ *
+ * `initialFen` is the position to start from, read as a pasted FEN is, for a
+ * screen that comes back to one set up before (a puzzle's draft). Like
+ * `useState`'s, only the first render's counts: following it afterwards would
+ * make a second owner of the parts, and a parent that keeps a copy of `fen`
+ * would write its last one over the player's next change. A screen whose
+ * position is replaced from outside calls `applyFen`. Text that cannot be
+ * read starts the empty board, as leaving it out does.
  */
-export function usePositionStart() {
-  const [parts, dispatch] = useReducer(reducer, INITIAL_PARTS);
+export function usePositionStart({
+  initialFen,
+}: { readonly initialFen?: string } = {}) {
+  const [parts, dispatch] = useReducer(reducer, initialFen, initialParts);
   const { placement, sideToMove, castling, enPassant } = parts;
 
   const fen = useMemo(
@@ -244,3 +260,6 @@ export function usePositionStart() {
     applyFen,
   };
 }
+
+/** What {@link usePositionStart} returns, for the parts that draw it. */
+export type PositionStart = ReturnType<typeof usePositionStart>;

@@ -10,6 +10,7 @@ import type {
 } from "../position-draft/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
 import type { StreakDisplay, StreakSettings } from "../streak/types";
+import type { MobileChunkSummary } from "./chunks";
 import { MOBILE_PROBLEM_KINDS, type MobileProblemKind } from "./problem-kinds";
 
 export * from "./chunks";
@@ -1099,6 +1100,32 @@ export type MobilePositionDraftPublishRequest = {
 export type MobilePositionDraftPublishResponse = {
   positionId: string;
   kind: PositionDraftKind;
+};
+
+/**
+ * One theme a puzzle can be tagged with: a term of the operator's glossary,
+ * `label` and `definition` in the language asked for. `label` is the English
+ * term and `definition` is `null` where that language has none.
+ */
+export type MobilePositionTheme = {
+  id: string;
+  slug: string;
+  label: string;
+  /** The glossary's category, under which the picker groups the themes. */
+  category: string;
+  definition: string | null;
+};
+
+/**
+ * `GET /position-tags`: what the puzzle form's tag picker shows. `themes` is
+ * every theme there is. `chunks` is only those of the requested `chunkIds`
+ * the viewer may be shown, in the order requested, so the form can draw the
+ * chunks a draft already holds; an id that may not be shown is absent. The
+ * chunks to choose from are `GET /chunks`, page by page.
+ */
+export type MobilePositionTagsResponse = {
+  themes: MobilePositionTheme[];
+  chunks: MobileChunkSummary[];
 };
 
 /**

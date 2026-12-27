@@ -1,5 +1,8 @@
+import { createElement, useEffect } from "react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ScreenNoticeSnackbar } from "./ScreenNoticeSnackbar";
 import {
   NOTICE_CLAIM_WINDOW_MS,
   getScreenNotice,
@@ -8,7 +11,30 @@ import {
   takeScreenNotice,
 } from "./screen-notice";
 
+vi.mock("expo-router", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useFocusEffect: (effect: () => () => void) => useEffect(effect, [effect]),
+}));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("../components/Snackbar", () => ({
+  Snackbar: ({
+    message,
+    actionLabel,
+  }: {
+    message: string;
+    actionLabel?: string;
+  }) =>
+    createElement("div", { "data-testid": "snackbar" }, message, actionLabel),
+}));
+vi.mock("../features/game-history/game-history", () => ({
+  restoreSavedGame: vi.fn(),
+  restoreSavedGames: vi.fn(),
+}));
+
 afterEach(() => {
+  cleanup();
   takeScreenNotice();
 });
 
@@ -71,5 +97,20 @@ describe("screen notice", () => {
     expect(takeScreenNotice()).toBeNull();
     expect(listener).not.toHaveBeenCalled();
     unsubscribe();
+  });
+});
+
+describe("the snackbar of a notice about a puzzle being written", () => {
+  it.each([
+    ["puzzleDraftSaved", "puzzleCompose.notice.draftSaved"],
+    ["puzzleDraftDeleted", "puzzleCompose.notice.draftDeleted"],
+    ["puzzlePublished", "puzzleCompose.notice.published"],
+  ] as const)("says %s in one line with no action", (kind, message) => {
+    postScreenNotice({ kind });
+
+    render(createElement(ScreenNoticeSnackbar));
+
+    expect(screen.getByTestId("snackbar").textContent).toBe(message);
+    expect(getScreenNotice()).toBeNull();
   });
 });

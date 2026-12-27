@@ -26,14 +26,20 @@ const NOTICES = {
  * Shows the notice another screen (or a row on this one) posted to
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
  * ended", a saved game or several deleted (with Undo) or not, signed out, the account
- * deleted, a game published, its published text saved or withdrawn.
+ * deleted, a game published, its published text saved or withdrawn, a
+ * puzzle's draft kept or deleted, a puzzle published.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
- * setup (`PracticeSetupScreen` draws it), the home tab, the play tab, the
- * saved games and a saved game's page, a published game's page and the screens
- * it closes onto (the play tab, the player's published games, the
- * notifications), and settings (where signing out stays and deleting the
- * account lands).
+ * setup (`PracticeSetupScreen` draws it), the home, practice and play tabs,
+ * the saved games and a saved game's page, a published game's page and the
+ * screens it closes onto (the play tab, the player's published games, the
+ * notifications), the puzzles, the player's drafts and their published
+ * puzzles (where leaving the puzzle composer lands), a puzzle's or
+ * position-memory problem's page (`ProblemDetailScreen` draws it; publishing
+ * a puzzle lands there), the chunk lists, a chunk's page and the composer's
+ * chunk picker, which can open that page, the lists of topic posts
+ * (`TopicPostOverlays` draws it) and a post's page, and settings (where
+ * signing out stays and deleting the account lands).
  *
  * Only the focused screen takes the notice, so while the session modal is
  * still up nothing below it does, and of two screens mounted under one
@@ -165,5 +171,11 @@ function messageFor(
       return t("chunks.notices.editRequestSent");
     case "topicPostDeleted":
       return t("topics.post.deletedNotice");
+    case "puzzleDraftSaved":
+      return t("puzzleCompose.notice.draftSaved");
+    case "puzzleDraftDeleted":
+      return t("puzzleCompose.notice.draftDeleted");
+    case "puzzlePublished":
+      return t("puzzleCompose.notice.published");
   }
 }

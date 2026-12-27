@@ -32,6 +32,10 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  *
  * The viewer's own problem opens here too, featured or not (from their list,
  * `./mine`), and ends with the way to it on the web, where it is edited.
+ *
+ * Publishing a puzzle replaces the composer with this page, so that Back does
+ * not return to an emptied form; `ProblemDetailScreen` shows the notice that
+ * it was published.
  */
 export default function PuzzleDetail() {
   const { t } = useTranslation();

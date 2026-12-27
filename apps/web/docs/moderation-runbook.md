@@ -403,15 +403,16 @@ through reports.
 
 ## What the mobile app shows of other members
 
-The app shows other members in ten places only: the leaderboards (each
+The app shows other members in eleven places only: the leaderboards (each
 challenge board, its top three in the sheet of that challenge's setup screen
 under the board's own rules, and the Exp ranking of the experience members earned), the author line on the page of a featured puzzle or
 position-memory problem with the comments under it, the comments under an
 announcement, the posts under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's
-profile, which each of the other nine opens when its member is tapped, the
-chunks with their comments and the edit requests for the viewer's own chunk, a
-member's article, opened from the profile's list of them or from a link to
+profile, which each of the other ten opens when its member is tapped (the
+chunk picker only through the chunk's page), the
+chunks with their comments and the edit requests for the viewer's own chunk,
+the chunk picker of the puzzle form, a member's article, opened from the profile's list of them or from a link to
 it (the app's own list of articles has the operator's only), and the home
 screen's timeline of what members posted, shared and achieved. The
 leaderboards, the author line and the notifications show the same three
@@ -447,7 +448,11 @@ rules of its own list (repertoires are not sent): only a chunk whose current
 title and description passed the text check, by an author the app can name,
 not blocked either way and not under the viewer's open report, the author
 alone getting their own before the check, marked "In review". The comments
-under a chunk are sent as an announcement's are. An edit request shows the
+under a chunk are sent as an announcement's are. The chunk picker of the
+puzzle form, where a member chooses the chunks their puzzle is linked to,
+shows each chunk's title, position, status and author's name, for the same
+chunks as the chunk list and so under the same conditions; it adds no kind of
+content. An edit request shows the
 title, the description and the reason its sender proposed, once the three
 passed the text check, to the chunk's author only; its sender sees their
 own, and nobody else is sent any. The profile also has a button with which the viewer follows or
@@ -483,6 +488,7 @@ is filtered, and reports alone do not count as filtering.
 | Flair                                                          | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                                                                                                                          | Reset profile                                                 |
 | External account names                                         | None                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Not shown in the app                                          |
 | Chunk title and description                                    | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
+| Chunks in the picker of the puzzle form                        | No new field: the title, the board, the status and the author's name of a chunk, as the chunk list shows them; the description is in the answer but not drawn. The picker reads that list, and the chunks a draft already holds come from `GET /api/mobile/v1/position-tags`, which sends only those the list would show the same viewer (`src/lib/mobile-api/position-tags.ts`); one that may not be shown is left out                                                                                              | As a chunk: Remove content                                    |
 | Chunk edit request text                                        | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | Remove content (takes the request off every list)             |
 | Member article title, excerpt and body                         | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
 | Topic post text, under a square or an opening, and its replies | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A comment under a problem or a chunk is the same kind of row, under the same rules                                                                              | Remove content                                                |
