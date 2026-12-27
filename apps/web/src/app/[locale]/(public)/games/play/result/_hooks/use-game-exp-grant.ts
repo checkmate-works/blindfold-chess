@@ -4,14 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import type { GameStats } from '@blindfold-chess/features/game-record';
-import { currentTimeZone } from '@blindfold-chess/features/streak';
 
 import type { GrantedRank } from '@/lib/db/data/ranks';
-import { buildRankEvidence } from '@/lib/games/rank-evidence';
 import type { Game } from '@/lib/games/saved-game-types';
-import { captureError } from '@/lib/sentry/capture-error';
 
-import { saveGameResult } from '../_actions/save-game-result';
+import { reportGameResult } from '../../_lib/report-game-result';
 
 type Options = {
   gameId: string;
@@ -69,39 +66,25 @@ export function useGameExpGrant({
     savedRef.current = true;
 
     const result = game.status === 'win' ? 'win' : game.status === 'loss' ? 'loss' : 'draw';
-    const rankEvidence = buildRankEvidence({
-      result,
-      playSettings: game.gamePreferences,
-      changeLog: game.preferenceChangeLog,
-      operationLogs: game.operationLogs,
-      operationTotals: game.operationTotals,
-      moveCount: game.moves.length,
-      startingFen: game.startingFen,
-      setupPlies: game.setupPlies,
-    });
-
-    saveGameResult(
-      {
-        gameId,
+    void reportGameResult({
+      gameId,
+      evidence: {
         result,
-        // EngineConfig is structurally identical to GameExpEngine.
-        engine: game.engineConfig,
-        playerMoveCount: stats.totalMoves,
-        aidedMoveCount: stats.aidedMoves,
-        ...(rankEvidence ? { rankEvidence } : {}),
+        playSettings: game.gamePreferences,
+        changeLog: game.preferenceChangeLog,
+        operationLogs: game.operationLogs,
+        operationTotals: game.operationTotals,
+        moveCount: game.moves.length,
+        startingFen: game.startingFen,
+        setupPlies: game.setupPlies,
       },
-      currentTimeZone()
-    )
-      .then((res) => {
-        if (!res.success) return;
-        if (res.exp) setExp(res.exp);
-        if (res.grantedRanks && res.grantedRanks.length > 0) setGrantedRanks(res.grantedRanks);
-      })
-      .catch((error: unknown) => {
-        // Best-effort: a failed grant must never break the result screen, but
-        // it is still reported so a systemic grant failure does not go unseen.
-        captureError(error, '[useGameExpGrant] saveGameResult');
-      });
+      engine: game.engineConfig,
+      stats,
+      reporter: 'useGameExpGrant',
+    }).then((grant) => {
+      if (grant?.exp) setExp(grant.exp);
+      if (grant && grant.grantedRanks.length > 0) setGrantedRanks(grant.grantedRanks);
+    });
   }, [gameId, game, stats, isAuthenticated, initialExp]);
 
   return { exp, grantedRanks };
