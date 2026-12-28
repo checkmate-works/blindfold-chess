@@ -268,7 +268,14 @@ export function CreatePositionForm({
 
         <PositionFormFields board={board} fenError={submitError.messageFor('fen')} />
 
-        {draftsEnabled && <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />}
+        {/* A draft whose fork source is gone cannot reach the last step, where deleting is. */}
+        {draftsEnabled && (
+          <PositionDraftSaveBar
+            sync={sync}
+            listHref={DRAFTS_LIST_HREF}
+            canDelete={forkSourceUnavailable}
+          />
+        )}
 
         {/*
          * Only `pending`, a draft still opening and an unusable fork source

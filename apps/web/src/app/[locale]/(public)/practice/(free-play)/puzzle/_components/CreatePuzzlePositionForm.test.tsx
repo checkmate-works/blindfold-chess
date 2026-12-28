@@ -19,7 +19,6 @@ import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
-import { deletePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
 import {
   forgetServerCopies,
@@ -769,33 +768,10 @@ describe('CreatePuzzlePositionForm', () => {
       expect(readSlot()).toMatchObject({ fen: OTHER_VALID_FEN, moves: [], notes: [] });
     });
 
-    it('makes the content a new draft once it is changed after the opened one was deleted', async () => {
-      const newId = '33333333-3333-4333-8333-333333333333';
-      vi.mocked(deletePositionDraft).mockResolvedValue({ success: true } as never);
-      vi.mocked(createPositionDraft).mockResolvedValue({
-        success: true,
-        id: newId,
-        revision: 1,
-      } as never);
+    it('leaves deleting the draft to the last step', async () => {
       render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-
-      fireEvent.click(screen.getByRole('button', { name: 'deleteDraft' }));
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'deleteConfirm' }));
-      });
-      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new'));
-
-      expect(createPositionDraft).not.toHaveBeenCalled();
-      enterFen(OTHER_VALID_FEN);
-      await pressContinue();
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'positionChangedConfirmConfirm' }));
-      });
-      await waitFor(() =>
-        expect(mockReplace).toHaveBeenLastCalledWith(`/practice/puzzle/new?draft=${newId}`)
-      );
-      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('button', { name: 'deleteDraft' })).not.toBeInTheDocument();
     });
 
     // The server hands over the draft without a deleted tag while its row still
@@ -829,7 +805,7 @@ describe('CreatePuzzlePositionForm', () => {
       expect(readSlot()).toMatchObject({ draftId: DRAFT_ID, draftRevision: 4 });
     });
 
-    it('blocks moving on when the fork source is unavailable and says why', async () => {
+    it('blocks moving on when the fork source is unavailable and says why, while deleting stays available', async () => {
       render(
         <CreatePuzzlePositionForm
           draftSeed={makeSeed({

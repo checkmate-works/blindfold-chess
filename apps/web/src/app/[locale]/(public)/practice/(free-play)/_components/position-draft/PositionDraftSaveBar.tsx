@@ -27,22 +27,31 @@ type Props = {
   sync: PositionDraftSync;
   /** The drafts list, e.g. `/mypage/drafts`. */
   listHref: string;
+  /**
+   * Whether "Delete draft" is offered here once there is a draft: on the last
+   * step, and on a step the author cannot get past.
+   */
+  canDelete: boolean;
 };
 
 /**
- * The draft bar of a creation step: where the draft stands, "Delete draft"
- * once there is one, and a way to the drafts list. There is no save button,
- * as in the app: the work is saved by itself (`usePositionDraftSync`).
+ * The draft bar of a creation step: where the draft stands and, on the last
+ * step, "Delete draft". There is no save button, as in the app: the work is
+ * saved by itself (`usePositionDraftSync`).
  *
- * The status line is the only sign of that, so it also says when everything
+ * The app offers the same on the same steps. The drafts list is not linked
+ * from here, because it leads away from the work being edited, and the create
+ * button of the problem list and My Page both lead to it.
+ *
+ * The status line is the only sign of a save, so it also says when everything
  * is saved, and stops saying so while a newer change waits to be sent. It
  * changes without the author doing anything, so it is `aria-live="polite"`,
- * and it has the left side of the bar to itself, so that a line coming and
- * going moves nothing. Nothing is said before the first change, when there is
- * no draft. Reaching the per-user cap is shown with the list link next to it,
- * because deleting an old draft there is the only way forward.
+ * and its line keeps its height while empty, so that a text coming and going
+ * moves nothing. Nothing is said before the first change, when there is
+ * no draft. Reaching the per-user cap is the one message with a link to the
+ * list, because deleting an old draft there is the only way forward.
  */
-export function PositionDraftSaveBar({ sync, listHref }: Props) {
+export function PositionDraftSaveBar({ sync, listHref, canDelete }: Props) {
   const t = useTranslations('practice.positionDrafts');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -81,7 +90,10 @@ export function PositionDraftSaveBar({ sync, listHref }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
-      <p aria-live="polite" className={isError ? 'text-destructive' : 'text-muted-foreground'}>
+      <p
+        aria-live="polite"
+        className={`min-h-5 ${isError ? 'text-destructive' : 'text-muted-foreground'}`}
+      >
         {statusText}
         {isError && sync.errorCode === 'draftLimitReached' && (
           <>
@@ -92,20 +104,15 @@ export function PositionDraftSaveBar({ sync, listHref }: Props) {
           </>
         )}
       </p>
-      <div className="ml-auto flex items-center gap-3">
-        {sync.link !== null && (
-          <button
-            type="button"
-            onClick={() => setConfirmingDelete(true)}
-            className="text-destructive hover:text-destructive/80"
-          >
-            {t('deleteDraft')}
-          </button>
-        )}
-        <Link href={listHref} className="text-muted-foreground underline hover:text-foreground">
-          {t('listLink')}
-        </Link>
-      </div>
+      {canDelete && sync.link !== null && (
+        <button
+          type="button"
+          onClick={() => setConfirmingDelete(true)}
+          className="ml-auto text-destructive hover:text-destructive/80"
+        >
+          {t('deleteDraft')}
+        </button>
+      )}
       <ConfirmationModal
         isOpen={confirmingDelete}
         title={t('deleteConfirmTitle')}

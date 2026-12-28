@@ -398,7 +398,7 @@ function DetailsFields<Slot extends CreatableSlot>({
           labels={tagPickerLabels}
         />
 
-        <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />
+        <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} canDelete />
 
         <FormErrorBanner ref={submitError.summaryRef} message={submitError.formMessage} />
 
