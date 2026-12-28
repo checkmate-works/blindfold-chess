@@ -1,11 +1,14 @@
 {
-  "schema": 1,
-  "source": "dotagents",
-  "commit": "05b7840fe3a9a352df623fb9d0685465f202f57f",
-  "date": "2026-12-13",
+  "schema": 2,
+  "source": "https://github.com/k0kishima/dedupe-refactor",
+  "version": "0.1.0",
+  "commit": "60bf5f299a58cd4b3ba0c5c05ca7b1f883681aac",
+  "date": "2026-12-28",
+  "license": "MIT",
   "files": {
-    "ledger.py": "50532eedb0d730531d4e3c9e15748e853b1603812174f02f63e9dc155a61d5a6",
-    "procedure.md": "44a0176ae26e6fa4df7ad9a08e069007fb3470ffc7625e5f1d62cf2b7be9d2c4",
-    "runbook.md": "87fd1353510934baa633a7b42cf2006590eee4b244dcb953e332bf882f963ad3"
+    "ledger.py": "b7f1936dfe380710fdde0338c78457a582fbbe978546284b6d90c0f840d35a2e",
+    "procedure.md": "f884fadb4488e93f16d62e817f498855912e674e07d81fc4759614b1f847be7c",
+    "README.md": "6be9bd7b4b0851c861dcc812ac0600599eda429272d76cc3942fff85e108ef43",
+    "LICENSE": "ce15618069f9aac31faece4492c9731e1299b2ecef3f9ce1a1e6b31f7d19b6ae"
   }
 }
