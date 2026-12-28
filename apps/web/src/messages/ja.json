@@ -1587,7 +1587,7 @@
         "engine": {
           "toggle": "エンジンで解析",
           "hint": "Stockfish がこの端末の中で候補手を調べます。初回は約 7 MB をダウンロードします。",
-          "starting": "エンジンを準備しています…",
+          "analyzing": "解析しています…",
           "candidates": "エンジンの候補手",
           "addMove": "{move} を解答に追加（評価値 {evaluation}）",
           "depth": "深さ {depth}",

@@ -1587,7 +1587,7 @@
         "engine": {
           "toggle": "Analyze with engine",
           "hint": "Stockfish looks for the best moves on this device. The first use downloads about 7 MB.",
-          "starting": "Starting the engine…",
+          "analyzing": "Analyzing…",
           "candidates": "Engine moves",
           "addMove": "Add {move} to the solution (evaluation {evaluation})",
           "depth": "Depth {depth}",

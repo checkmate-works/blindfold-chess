@@ -1587,7 +1587,7 @@
         "engine": {
           "toggle": "Analisar com o motor",
           "hint": "O Stockfish procura os melhores lances neste dispositivo. O primeiro uso baixa cerca de 7 MB.",
-          "starting": "Iniciando o motor…",
+          "analyzing": "Analisando…",
           "candidates": "Lances do motor",
           "addMove": "Adicionar {move} à solução (avaliação {evaluation})",
           "depth": "Profundidade {depth}",

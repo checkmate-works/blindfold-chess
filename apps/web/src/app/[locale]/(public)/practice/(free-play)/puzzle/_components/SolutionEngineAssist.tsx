@@ -69,12 +69,16 @@ export function SolutionEngineAssist({ baseFen, solution, readOnly }: Props) {
 
       {engine.enabled && (
         <div className="space-y-3 px-3 pb-3">
-          <Candidates
-            live={engine.live}
-            readOnly={readOnly}
-            onPick={solution.handleMoveSubmit}
-            onRetry={engine.retry}
-          />
+          {/* The height of three candidates, so that the page below stays put
+              while the next position's are being looked for. */}
+          <div className="min-h-[9.5rem]">
+            <Candidates
+              live={engine.live}
+              readOnly={readOnly}
+              onPick={solution.handleMoveSubmit}
+              onRetry={engine.retry}
+            />
+          </div>
           {solution.moves.length > 0 && (
             <div className="space-y-2 border-t border-border pt-3">
               <Button
@@ -122,7 +126,7 @@ function Candidates({
   }
   const { analysis } = live;
   if (analysis === null) {
-    return <p className="text-sm text-muted-foreground">{t('starting')}</p>;
+    return <p className="text-sm text-muted-foreground">{t('analyzing')}</p>;
   }
   if (typeof analysis === 'string') {
     return <p className="text-sm text-muted-foreground">{t('gameOver')}</p>;

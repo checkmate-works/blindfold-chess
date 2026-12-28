@@ -1587,7 +1587,7 @@
         "engine": {
           "toggle": "Analizar con el motor",
           "hint": "Stockfish busca las mejores jugadas en este dispositivo. El primer uso descarga unos 7 MB.",
-          "starting": "Iniciando el motor…",
+          "analyzing": "Analizando…",
           "candidates": "Jugadas del motor",
           "addMove": "Añadir {move} a la solución (evaluación {evaluation})",
           "depth": "Profundidad {depth}",
