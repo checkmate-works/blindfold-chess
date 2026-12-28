@@ -88,10 +88,17 @@ import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
  *   chooses which version to keep (`conflict.keepMine()` /
  *   `conflict.useServer()`). Autosave stops until they choose. Last write
  *   wins was rejected because it silently throws away what was written on
- *   the other device.
+ *   the other device. A save whose answer was lost is no other device's: the
+ *   next one names its content, and the server saves on top of it.
  *
  * With `enabled: false` (a guest) every operation does nothing.
  */
+
+/**
+ * The most saves without an answer that the next one names. A key is as long
+ * as the content (64 KiB at most), and a Server Action's body may hold 1 MB.
+ */
+const UNANSWERED_KEYS_MAX = 5;
 
 /** The server draft a creation flow is attached to, and the revision this tab last saw. */
 export type PositionDraftLink = { draftId: string; revision: number };
@@ -241,6 +248,9 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   // kept on the device, `undefined` when it is not.
   const keptAsRef = useRef<string | null | undefined>(undefined);
   const limitReachedRef = useRef(false);
+  // What was sent for a draft without an answer coming back. The server may
+  // have stored it, and must not take it for another device's save.
+  const unansweredRef = useRef<{ draftId: string; keys: string[] } | null>(null);
   // The draft was published or deleted elsewhere: nothing to save into.
   const goneRef = useRef(false);
   const mountedRef = useRef(false);
@@ -441,19 +451,27 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
       if (!force && key === ackKeyRef.current) return true;
 
       setStatus('saving');
+      const unansweredKeys =
+        unansweredRef.current?.draftId === current.draftId ? unansweredRef.current.keys : [];
       let result: Awaited<ReturnType<typeof savePositionDraft>>;
       try {
         result = await savePositionDraft({
           id: current.draftId,
           baseRevision: current.revision,
           payload: content,
+          ...(unansweredKeys.length > 0 && { unansweredKeys }),
         });
       } catch {
+        unansweredRef.current = {
+          draftId: current.draftId,
+          keys: [...unansweredKeys.filter((k) => k !== key), key].slice(-UNANSWERED_KEYS_MAX),
+        };
         await keepAfterFailure(content, current, null);
         return false;
       }
 
       if ('success' in result && result.success) {
+        unansweredRef.current = null;
         const next = { draftId: current.draftId, revision: result.revision };
         rememberServerCopy(next.draftId, { revision: next.revision, payload: content });
         setLink(next);

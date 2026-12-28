@@ -11,6 +11,7 @@ import {
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
   POSITION_DRAFT_RETRY_MS,
   type PositionDraftPayload,
+  positionDraftPayloadKey,
 } from '@blindfold-chess/features/position-draft';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -328,6 +329,25 @@ describe('usePositionDraftSync', () => {
     expect(savePositionDraft).toHaveBeenCalledTimes(2);
     expect(result.current.status).toBe('saved');
     expect(pendingEntry(DRAFT_ID)).toBeNull();
+  });
+
+  it('names the saves that got no answer until one does', async () => {
+    vi.mocked(savePositionDraft)
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockResolvedValueOnce({ success: true, revision: 4 })
+      .mockResolvedValueOnce({ success: true, revision: 5 });
+    const link = { draftId: DRAFT_ID, revision: 1 };
+    const { rerender } = setup({ payload: payload('a'), link });
+    await flushMicrotasks();
+    for (const title of ['b', 'c', 'd', 'e']) {
+      rerender({ payload: payload(title), link });
+      await advance(5_000);
+    }
+
+    const sent = vi.mocked(savePositionDraft).mock.calls.map(([input]) => input.unansweredKeys);
+    const key = (title: string) => positionDraftPayloadKey(payload(title));
+    expect(sent).toEqual([undefined, [key('b')], [key('b'), key('c')], undefined]);
   });
 
   it('retries a rate-limited save with the next change instead of waiting a minute', async () => {

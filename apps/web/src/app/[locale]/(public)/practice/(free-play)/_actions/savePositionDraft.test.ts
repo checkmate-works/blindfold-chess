@@ -1,3 +1,4 @@
+import { positionDraftPayloadKey } from '@blindfold-chess/features/position-draft';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authenticateAndGuard as mockAuthenticateAndGuard } from '@/lib/__mocks__/auth';
@@ -69,6 +70,65 @@ describe('savePositionDraft', () => {
       error: 'draftConflict',
       currentRevision: 5,
       currentUpdatedAt: '2026-12-01T10:00:00.123Z',
+    });
+  });
+
+  describe('when the answer to an earlier save was lost', () => {
+    const conflictWith = (payload: unknown) => ({
+      ok: false,
+      error: 'draftConflict',
+      current: {
+        id: DRAFT_ID,
+        kind: 'memory',
+        revision: 4,
+        payloadVersion: 1,
+        payload,
+        updatedAt: new Date('2026-12-01T10:00:00.123Z'),
+      },
+    });
+
+    it('takes the same content sent again for saved', async () => {
+      mockSave.mockResolvedValue(conflictWith(PAYLOAD));
+
+      expect(await savePositionDraft({ id: DRAFT_ID, baseRevision: 3, payload: PAYLOAD })).toEqual({
+        success: true,
+        revision: 4,
+      });
+      expect(mockSave).toHaveBeenCalledTimes(1);
+    });
+
+    it('saves newer content on top of what that save stored', async () => {
+      mockSave
+        .mockResolvedValueOnce(conflictWith(PAYLOAD))
+        .mockResolvedValueOnce({ ok: true, revision: 5, updatedAt: new Date() });
+      const newer = { ...PAYLOAD, title: 'newer' };
+
+      const result = await savePositionDraft({
+        id: DRAFT_ID,
+        baseRevision: 3,
+        payload: newer,
+        unansweredKeys: [positionDraftPayloadKey(PAYLOAD)],
+      });
+
+      expect(result).toEqual({ success: true, revision: 5 });
+      expect(mockSave).toHaveBeenLastCalledWith(USER_ID, DRAFT_ID, {
+        baseRevision: 4,
+        payload: newer,
+      });
+    });
+
+    it('still answers a conflict when another device has saved since', async () => {
+      mockSave.mockResolvedValue(conflictWith({ ...PAYLOAD, title: 'from the phone' }));
+
+      const result = await savePositionDraft({
+        id: DRAFT_ID,
+        baseRevision: 3,
+        payload: { ...PAYLOAD, title: 'newer' },
+        unansweredKeys: [positionDraftPayloadKey(PAYLOAD)],
+      });
+
+      expect(result).toMatchObject({ error: 'draftConflict', currentRevision: 4 });
+      expect(mockSave).toHaveBeenCalledTimes(1);
     });
   });
 
