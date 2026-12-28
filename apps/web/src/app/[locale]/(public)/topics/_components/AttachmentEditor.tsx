@@ -111,10 +111,8 @@ export function AttachmentEditor({
   }
 
   // 1:0..1 kinds — render the read card and a confirm-then-remove affordance.
-  // Exhaustive like the sibling `render-attachment`: the nested ternary this
-  // replaces ended in an unguarded "otherwise it's a video", so a sixth kind
-  // would have rendered AttachedVideoCard with foreign data (and read
-  // `data.id` below, which a future 1:N kind does not have).
+  // A future 1:N kind needs a branch of its own like the images' above: it
+  // has no `data.id` to read below.
   const card = renderAttachment(attachment, fallbackVideoTitle);
 
   const attachmentId = attachment.data.id;
