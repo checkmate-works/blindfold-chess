@@ -1,3 +1,4 @@
+import { MATE_SCORE } from "../constants";
 import { parseUciScore } from "../uci-protocol";
 
 /**
@@ -7,7 +8,7 @@ import { parseUciScore } from "../uci-protocol";
  * subscription plumbing in `getEvaluation`, so they are testable with plain
  * strings:
  * - a `cp` score replaces any earlier value and clears a stale mate,
- * - a `mate` score is kept alongside a saturated ±10000 cp stand-in so
+ * - a `mate` score is kept alongside a saturated ±`MATE_SCORE` cp stand-in so
  *   downstream consumers that only read `score` still order mates above
  *   any centipawn evaluation.
  */
@@ -34,7 +35,7 @@ export function createEvaluationAccumulator(): EvaluationAccumulator {
         latestMate = undefined;
       } else {
         latestMate = score.value;
-        latestScore = score.value > 0 ? 10000 : -10000;
+        latestScore = score.value > 0 ? MATE_SCORE : -MATE_SCORE;
       }
     },
     get score() {

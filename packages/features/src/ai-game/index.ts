@@ -15,6 +15,7 @@ export { computeGameState, validateGameMove } from "./game-state-service";
 export { mapGameStatusToOutcome } from "./map-game-status-to-outcome";
 export {
   DEFAULT_TIME_LIMIT,
+  MATE_SCORE,
   STOCKFISH_MAX_ELO,
   STOCKFISH_MIN_ELO,
   formatSkillLevelElo,

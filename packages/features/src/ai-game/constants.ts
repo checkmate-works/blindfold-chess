@@ -3,6 +3,14 @@ import type { SkillLevel } from "./types";
 export const DEFAULT_TIME_LIMIT = 1000;
 
 /**
+ * The centipawns that stand in for a mate, above any evaluation, so that a
+ * reader of the score alone still orders a mate above everything else. The
+ * engine writes it and the game review reads a score at this value back as a
+ * mate, so both take it from here.
+ */
+export const MATE_SCORE = 10000;
+
+/**
  * The range Stockfish accepts for `UCI_Elo`, as the bundled Stockfish 17.1
  * reports it in its `uci` reply (`min 1320 max 3190`).
  *

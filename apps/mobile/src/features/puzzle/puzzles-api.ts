@@ -1,5 +1,6 @@
 import type {
   MobilePuzzle,
+  MobilePuzzleResultRequest,
   MobileTitledPositionSummary,
 } from "@blindfold-chess/features/mobile-api";
 import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
@@ -104,11 +105,9 @@ export async function fetchPuzzle(id: string): Promise<LoadResult<Puzzle>> {
  * Records a solved puzzle for the signed-in user (free-play EXP, as on the
  * web). Returns false when nothing was recorded (signed out, offline).
  */
-export async function savePuzzleResult(input: {
-  playerMoveCount: number;
-  incorrectAttempts: number;
-  peekCount: number;
-}): Promise<boolean> {
+export async function savePuzzleResult(
+  input: MobilePuzzleResultRequest,
+): Promise<boolean> {
   const response = await callMobileApi("/puzzles/results", {
     method: "POST",
     body: input,

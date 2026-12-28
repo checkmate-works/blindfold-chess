@@ -1,3 +1,5 @@
+import type { MobilePuzzleResultRequest } from '@blindfold-chess/features/mobile-api';
+
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import {
   mobileJson,
@@ -11,8 +13,8 @@ import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 
 /**
- * Records a solved puzzle (`{ playerMoveCount, incorrectAttempts,
- * peekCount }`) for the signed-in user — the web's `savePuzzleResult`.
+ * Records a solved puzzle ({@link MobilePuzzleResultRequest}) for the
+ * signed-in user — the web's `savePuzzleResult`.
  */
 export async function POST(request: Request) {
   return withMobileErrors('puzzles/results', async () => {
@@ -20,9 +22,7 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.savePracticeResult,
     });
     if (!auth.ok) return auth.response;
-    const body = await readJsonObject<'playerMoveCount' | 'incorrectAttempts' | 'peekCount'>(
-      request
-    );
+    const body = await readJsonObject<keyof MobilePuzzleResultRequest>(request);
     await savePuzzleResultForUser(
       auth.user.id,
       {

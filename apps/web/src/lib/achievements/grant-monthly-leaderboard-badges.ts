@@ -3,6 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 
 import { bestScoreOrderSql } from '@/lib/db/best-score-order';
 import { db } from '@/lib/db/index';
+import { listedOnLeaderboardPSql } from '@/lib/db/leaderboard-visibility';
 import { achievements, notifications, userAchievements } from '@/lib/db/schema';
 import type { DbTx } from '@/lib/db/types';
 
@@ -142,7 +143,7 @@ async function processAchievementDef(
           AND deleted_at IS NULL
         ORDER BY user_id, ${bestScoreOrderSql()}
       ) best
-      JOIN profiles p ON p.id = best.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
+      JOIN profiles p ON p.id = best.user_id AND ${listedOnLeaderboardPSql()}
     ) ranked
     WHERE rank = ${placement}
   `);

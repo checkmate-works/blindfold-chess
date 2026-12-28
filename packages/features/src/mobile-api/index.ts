@@ -1014,6 +1014,28 @@ export type MobileTermsAcceptance = {
 export type MobileTermsAcceptanceRequest = { termsVersion: string };
 
 /**
+ * `POST /api/mobile/v1/puzzles/results`: a puzzle solved by the signed-in
+ * user. The route records a count it cannot read as 0 and still answers
+ * success, so a field named differently on the two sides fails silently.
+ */
+export type MobilePuzzleResultRequest = {
+  playerMoveCount: number;
+  incorrectAttempts: number;
+  peekCount: number;
+};
+
+/**
+ * `POST /api/mobile/v1/position-memory/results`: a run finished on one of the
+ * problems the app offers. Counts are read as in
+ * {@link MobilePuzzleResultRequest}.
+ */
+export type MobilePositionMemoryResultRequest = {
+  positionId: string;
+  correctCount: number;
+  mistakes: number;
+};
+
+/**
  * `GET /streak`: the streak counted up to the day the device's time zone
  * (`X-Time-Zone`) is in, or `null` when the member turned the streak off.
  */

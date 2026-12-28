@@ -15,6 +15,7 @@
  * server mis-derive a judgment from a given score, and it cannot inject SAN
  * or prose anywhere.
  */
+import { MATE_SCORE } from '@blindfold-chess/features/ai-game';
 import type { Side } from '@blindfold-chess/types';
 
 /**
@@ -32,8 +33,8 @@ export type PositionEvaluation = {
   bestMoveUci?: string;
 };
 
-/** The saturation value `EvaluationAccumulator` substitutes for mate scores. */
-export const EVAL_SCORE_LIMIT = 10000;
+/** Scores are clamped to what the engine substitutes for a mate, so a score at the limit is a mate. */
+export const EVAL_SCORE_LIMIT = MATE_SCORE;
 
 /** Move grades, ordered best → worst. Thresholds: `EVALUATION_LOSS_THRESHOLDS`. */
 export const MOVE_JUDGMENTS = ['best', 'good', 'inaccuracy', 'mistake', 'blunder'] as const;

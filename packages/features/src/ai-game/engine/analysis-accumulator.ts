@@ -1,19 +1,17 @@
 import type { UciMove } from "@blindfold-chess/types";
 
+import { MATE_SCORE } from "../constants";
 import { parseUciInfo } from "../uci-protocol";
 
 /** One of the engine's candidate moves, scored from the side to move's view. */
 export type RawAnalysisLine = {
   depth: number;
-  /** Centipawns, or ±10000 for a mate. */
+  /** Centipawns, or ±{@link MATE_SCORE} for a mate. */
   score: number;
   mate?: number;
   /** The candidate itself first, then the play the engine expects. */
   pv: UciMove[];
 };
-
-/** The stand-in for a mate's centipawns, above any evaluation. */
-const MATE_SCORE = 10000;
 
 /**
  * Collects a MultiPV search's `info` lines into sets of candidates.
