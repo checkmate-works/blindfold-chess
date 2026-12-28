@@ -2972,11 +2972,11 @@
       "openChunk": "Abrir «{{title}}»"
     },
     "entry": {
-      "title": "Tus problemas",
       "create": "Crear un problema",
       "createDescription": "Coloca una posición e introduce su solución",
-      "drafts": "Borradores",
-      "published": "Problemas publicados"
+      "new": "Empezar un problema nuevo",
+      "continue": "Seguir con el último borrador",
+      "drafts": "Borradores"
     },
     "drafts": {
       "title": "Borradores de problemas",
