@@ -85,19 +85,22 @@ export function useFenBoardEditor({
   // `validate` (e.g. validateFen's king-count check), so the usual
   // FEN-validation path would skip setBoardFen. For this known-good
   // reset we bypass validation.
+  // Only the pieces go: whose move it is was chosen with its own control.
   function handleClearBoard() {
-    setFenInput(EMPTY_BOARD_FEN);
-    setBoardFen(EMPTY_BOARD_FEN);
-    setSideToMove('w');
+    const cleared = replaceSideToMove(EMPTY_BOARD_FEN, sideToMove);
+    setFenInput(cleared);
+    setBoardFen(cleared);
     setPositionError(false);
     onBoardChange?.();
   }
 
+  // The pieces stay as they are, whether or not they make an acceptable
+  // position yet: a board being set up has no kings for a while, and is
+  // checked by the form when the author goes on.
   function handleSideToMoveChange(next: SideToMove) {
     if (next === sideToMove) return;
     setSideToMove(next);
-    const sourceFen = boardFen && validate(boardFen) ? boardFen : EMPTY_BOARD_FEN;
-    const updated = replaceSideToMove(sourceFen, next);
+    const updated = replaceSideToMove(boardFen || EMPTY_BOARD_FEN, next);
     setBoardFen(updated);
     setFenInput(updated);
     if (next === 'b' && !userFlipped) {
