@@ -5,13 +5,22 @@ import 'server-only';
 
 import { parsePageParam } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
+import { RATE_LIMITS, type RateLimitConfig } from '@/lib/security/rate-limit';
 
 import { authorizeMobileRequest, readBearerToken } from './auth';
 import { listLikedMobileProblems } from './liked';
 import { authorizeMobileMember } from './member-auth';
 import { listOwnMobileProblems } from './own-problems';
 import { listMobileProblemCatalog } from './problem-catalog';
-import { mobileError, mobileJson, withMobileErrors } from './response';
+import {
+  deleteMobileProblem,
+  readProblemEditSource,
+  readProblemUpdateRequest,
+  updateMobileProblem,
+} from './problem-writes';
+import { mobileError, mobileJson, readJsonBody, withMobileErrors } from './response';
+
+type ProblemParams = { params: Promise<{ id: string }> };
 
 /**
  * The `GET` of `puzzles/[id]` and `position-memory/[id]`: a featured problem
@@ -28,10 +37,7 @@ export function problemGet<T extends object>(
   route: string,
   load: (id: string, viewerId?: string) => Promise<T | null>
 ) {
-  return (
-    request: Request,
-    { params }: { params: Promise<{ id: string }> }
-  ): Promise<NextResponse> =>
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
     withMobileErrors(route, async () => {
       const { id } = await params;
       const featured = await load(id);
@@ -89,4 +95,62 @@ export function browseProblemsGet(route: string, kind: PositionKind) {
   return memberProblemsGet(route, (viewerId, page, query) =>
     listMobileProblemCatalog(viewerId, kind, { sort: parseSort(query.get('sort')), page })
   );
+}
+
+/** The web's own limits, so the web and the app spend one budget per member. */
+const WRITE_LIMITS: Record<PositionKind, { update: RateLimitConfig; remove: RateLimitConfig }> = {
+  puzzle: { update: RATE_LIMITS.updatePuzzle, remove: RATE_LIMITS.deletePuzzle },
+  memory: { update: RATE_LIMITS.updatePosition, remove: RATE_LIMITS.deletePosition },
+};
+
+/**
+ * The `GET` of `puzzles/[id]/edit` and `position-memory/[id]/edit`: what the
+ * author's edit starts from (`MobileProblemEditSource`), for the author only.
+ * 404 `notFound` for any problem that is not theirs to edit, whatever the
+ * reason.
+ */
+export function problemEditGet(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const auth = await authorizeMobileRequest(request);
+      if (!auth.ok) return auth.response;
+      const { id } = await params;
+      const source = await readProblemEditSource(auth.user.id, kind, id);
+      return source ? mobileJson(source) : mobileError('notFound', 404);
+    });
+}
+
+/**
+ * The `PATCH` of `puzzles/[id]` and `position-memory/[id]`: the author's edit
+ * (`MobileProblemUpdateRequest`), answered with `MobileProblemUpdated`. The
+ * cache expiry and the text check are the shared core's, not repeated here.
+ */
+export function problemPatch(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const auth = await authorizeMobileRequest(request, { rateLimit: WRITE_LIMITS[kind].update });
+      if (!auth.ok) return auth.response;
+
+      const write = readProblemUpdateRequest(await readJsonBody(request), kind);
+      if ('error' in write) return mobileError(write.error, write.status);
+
+      const { id } = await params;
+      const result = await updateMobileProblem(auth.user.id, kind, id, write);
+      return 'error' in result ? mobileError(result.error, result.status) : mobileJson(result);
+    });
+}
+
+/**
+ * The `DELETE` of `puzzles/[id]` and `position-memory/[id]`: the author's
+ * deletion of their problem, 200 `{ success: true }`.
+ */
+export function problemDelete(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const auth = await authorizeMobileRequest(request, { rateLimit: WRITE_LIMITS[kind].remove });
+      if (!auth.ok) return auth.response;
+      const { id } = await params;
+      const result = await deleteMobileProblem(auth.user.id, kind, id);
+      return 'error' in result ? mobileError(result.error, result.status) : mobileJson(result);
+    });
 }

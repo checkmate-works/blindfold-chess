@@ -2455,19 +2455,32 @@
       "empty": "Você ainda não publicou problemas",
       "emptyMessage": "Os problemas que você criar e publicar aparecem aqui.",
       "create": "Criar um problema",
-      "footer": "Os problemas publicados são editados e excluídos no site."
+      "footer": "Abra um problema para editá-lo ou excluí-lo.",
+      "deleteConfirm": {
+        "title": "Excluir este problema?",
+        "message": "Ele sairá das listas e a página dele deixará de estar disponível. Não dá para desfazer.",
+        "confirm": "Excluir"
+      }
     },
     "memoryPosition": {
       "title": "Suas posições publicadas",
       "empty": "Você ainda não publicou posições",
       "emptyMessage": "As posições que você criar e publicar aparecem aqui.",
       "create": "Criar uma posição",
-      "footer": "As posições publicadas são editadas e excluídas no site."
+      "footer": "Abra uma posição para editá-la ou excluí-la.",
+      "deleteConfirm": {
+        "title": "Excluir esta posição?",
+        "message": "Ela sairá das listas e a página dela deixará de estar disponível. Não dá para desfazer.",
+        "confirm": "Excluir"
+      }
     },
     "likes": "{{count}} curtidas",
     "comments": "{{count}} comentários",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "deleteFailed": "Não foi possível excluir. Tente novamente.",
     "openOnWeb": "Abrir no site",
-    "openOnWebDescription": "Editar, excluir e ler os comentários"
+    "openOnWebDescription": "Histórico de edições e sugestões de edição"
   },
   "problemList": {
     "loadFailed": "Não foi possível carregar a lista.",
@@ -2910,6 +2923,7 @@
       "signedOut": "Você saiu da conta. Entre e tente novamente.",
       "offline": "Você está offline. Verifique sua conexão e tente novamente.",
       "notFound": "Este rascunho não existe mais.",
+      "problemNotFound": "Este problema não está mais disponível.",
       "generic": "Algo deu errado. Tente novamente."
     },
     "conflict": {
@@ -2940,10 +2954,19 @@
       "tagsSelected": "Selecionados: {{count}}",
       "droppedTags": "Tags removidas por não estarem mais disponíveis: {{count}}",
       "publish": "Publicar",
+      "saveChanges": "Salvar alterações",
+      "editNote": "Ao salvar, este conteúdo substitui o que está publicado.",
       "deleteDraft": "Excluir rascunho",
       "deleteConfirm": {
         "title": "Excluir este rascunho?",
         "confirm": "Excluir"
+      }
+    },
+    "edit": {
+      "discardConfirm": {
+        "title": "Descartar as alterações?",
+        "message": "O conteúdo publicado atualmente será mantido.",
+        "confirm": "Descartar"
       }
     },
     "tags": {
@@ -2982,7 +3005,9 @@
   },
   "puzzleCompose": {
     "notice": {
-      "published": "Problema publicado"
+      "published": "Problema publicado",
+      "updated": "Problema atualizado",
+      "deleted": "Problema excluído"
     },
     "signUp": {
       "signUpMessage": "Cadastre-se grátis para criar e publicar problemas",
@@ -3009,7 +3034,7 @@
     },
     "details": {
       "titlePlaceholder": "ex.: Mate em dois com o cavalo",
-      "publishNote": "Depois de publicado, o problema aparece na lista de problemas do site. Lá você pode editá-lo ou excluí-lo.",
+      "publishNote": "Depois de publicado, o problema aparece na lista de problemas do site. Depois, você ainda pode editá-lo ou excluí-lo na página dele.",
       "deleteMessage": "A posição, a solução e tudo o que você escreveu serão excluídos. Não dá para desfazer."
     },
     "entry": {
@@ -3029,7 +3054,9 @@
   },
   "memoryCompose": {
     "notice": {
-      "published": "Posição publicada"
+      "published": "Posição publicada",
+      "updated": "Posição atualizada",
+      "deleted": "Posição excluída"
     },
     "signUp": {
       "signUpMessage": "Cadastre-se grátis para criar e publicar posições para memorizar",
@@ -3037,7 +3064,7 @@
     },
     "details": {
       "titlePlaceholder": "ex.: Um final de torres básico",
-      "publishNote": "Depois de publicada, a posição aparece na lista de posições para memorizar do site. Lá você pode editá-la ou excluí-la.",
+      "publishNote": "Depois de publicada, a posição aparece na lista de posições para memorizar do site. Depois, você ainda pode editá-la ou excluí-la na página dela.",
       "deleteMessage": "A posição e tudo o que você escreveu serão excluídos. Não dá para desfazer."
     },
     "entry": {

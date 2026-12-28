@@ -54,7 +54,7 @@ import type * as DraftsApi from "./drafts-api";
  *
  * **Moving between steps does not wait for a save.** The web's next step
  * reads the server's copy, so it has to; here every step reads this store,
- * and writing goes on offline. Only {@link ComposeSession.publish} needs the
+ * and writing goes on offline. Only {@link DraftSession.publish} needs the
  * server to be up to date.
  *
  * **Saving.** At most one save is under way; what changes meanwhile goes out
@@ -72,6 +72,10 @@ import type * as DraftsApi from "./drafts-api";
  * Each problem being edited is one {@link Editing} object. A save still under
  * way when the session ends goes on acting on its own object, so its result
  * can never bring the ended session back or land in the next one.
+ *
+ * All of this is about drafts ({@link DraftSession}). A problem already
+ * published is edited through the same {@link ComposeSession} but follows the
+ * rules of `edit-session.ts`: nothing of it is saved by itself.
  */
 
 export type ComposeState = {
@@ -97,6 +101,15 @@ export type ComposeState = {
    * side to move (`COMPOSE_KINDS`).
    */
   readonly flipped: boolean;
+  /**
+   * The published problem being edited; `null` for a new problem or a draft.
+   * `changed` says whether the content differs from what it was opened with,
+   * which is what leaving would lose.
+   */
+  readonly target: {
+    readonly positionId: string;
+    readonly changed: boolean;
+  } | null;
 };
 
 export type ComposeOpenResult =
@@ -120,7 +133,8 @@ export type ComposeSessionDeps = Pick<
   readonly newId: () => string;
 };
 
-export type ComposeSession = {
+/** The session of a new problem or a draft. */
+export type DraftSession = {
   /** The problem being edited; `null` when there is none. */
   getState(): ComposeState | null;
   /** For `useSyncExternalStore`. */
@@ -169,6 +183,17 @@ export type ComposeSession = {
   leave(): "empty" | "draft" | "none";
   /** Writes unsaved content to the device, then tries to save it. */
   persistNow(): void;
+};
+
+/**
+ * What the composer's screens write a problem through: a new one or a draft,
+ * and also a published problem of the member's own. While one of those is
+ * edited (`ComposeState.target`), `publish` saves the changes to it, `leave`
+ * and `discard` drop them, and what saves a draft does nothing.
+ */
+export type ComposeSession = DraftSession & {
+  /** Opens a published problem of the member's own for editing. */
+  openPublished(positionId: string): Promise<ComposeOpenResult>;
 };
 
 const EMPTY_KEY = positionDraftPayloadKey(emptyPositionDraftPayload());
@@ -284,7 +309,7 @@ class Editing {
    * is going away, or move the revision the publish names.
    */
   private locked = false;
-  private publishing: ReturnType<ComposeSession["publish"]> | null = null;
+  private publishing: ReturnType<DraftSession["publish"]> | null = null;
   private readonly debounce = new Delay();
   private readonly retry = new Delay();
 
@@ -312,6 +337,7 @@ class Editing {
       conflict: null,
       references: from.references ?? null,
       flipped: isBlackToMoveFromFen(payload.fen),
+      target: null,
     };
   }
 
@@ -593,7 +619,7 @@ class Editing {
     else void this.requestSave();
   }
 
-  publish(): ReturnType<ComposeSession["publish"]> {
+  publish(): ReturnType<DraftSession["publish"]> {
     // A second tap waits for the first instead of publishing again.
     this.publishing ??= this.publishOnce().finally(() => {
       this.publishing = null;
@@ -601,7 +627,7 @@ class Editing {
     return this.publishing;
   }
 
-  private async publishOnce(): ReturnType<ComposeSession["publish"]> {
+  private async publishOnce(): ReturnType<DraftSession["publish"]> {
     const problem = publishProblem(this.state);
     if (problem !== null) return { error: problem.code };
     if (!(await this.flush())) {
@@ -704,7 +730,8 @@ class Editing {
   }
 }
 
-const OPEN_ERRORS: ReadonlyMap<string, ComposeOpenResult> = new Map([
+/** What opening comes to for an error of the read; any other is `failed`. */
+export const OPEN_ERRORS: ReadonlyMap<string, ComposeOpenResult> = new Map([
   ["notFound", "notFound"],
   ["signedOut", "signedOut"],
   ["offline", "offline"],
@@ -713,7 +740,7 @@ const OPEN_ERRORS: ReadonlyMap<string, ComposeOpenResult> = new Map([
 export function createComposeSession(
   kind: PositionDraftKind,
   deps: ComposeSessionDeps,
-): ComposeSession {
+): DraftSession {
   const stateListeners = createListeners();
   const draftListeners = createListeners();
 

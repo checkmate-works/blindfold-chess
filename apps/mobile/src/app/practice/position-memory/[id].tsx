@@ -4,6 +4,7 @@ import { parseDisplayMode } from "@blindfold-chess/features/position-memory";
 
 import { Button } from "../../../components";
 import { featuredProblemSessionParams } from "../../../features/fen/lib/route-params";
+import { useProblemRevision } from "../../../features/position-compose/problem-changes";
 import { MemorizeSettingsSection } from "../../../features/position-memory/MemorizeSettingsSection";
 import { fetchMemoryPosition } from "../../../features/position-memory/memory-positions-api";
 import { usePositionMemorySettings } from "../../../features/position-memory/settings";
@@ -26,7 +27,12 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  * comments are at the end of the page.
  *
  * The viewer's own problem opens here too, featured or not (from their list,
- * `./mine`), and ends with the way to it on the web, where it is edited.
+ * `./mine`), and has the ways to edit and delete it
+ * (`OwnProblemSection`). Saving an edit closes the composer onto this page,
+ * mounted under it with the content from before, so the page reads the problem
+ * again whenever one is saved: `useProblemRevision` is in the key of the read.
+ * Until the answer comes the old content stays, rather than a spinner.
+ *
  * Publishing one lands here, with the notice that says so
  * (`ProblemDetailScreen` draws it).
  */
@@ -36,7 +42,8 @@ export default function MemoryPositionDetail() {
   const router = useRouter();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const { settings, updateSettings } = usePositionMemorySettings();
-  const position = useFetchedRecord(id ?? "", () =>
+  const revision = useProblemRevision(id ?? "");
+  const position = useFetchedRecord(`${id}|${revision}`, () =>
     fetchMemoryPosition(id ?? ""),
   );
   const { loaded } = position;

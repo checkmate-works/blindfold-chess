@@ -1,3 +1,4 @@
+import type { MobileProblemKind } from "@blindfold-chess/features/mobile-api";
 import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
 
 type ComposeKind = {
@@ -19,6 +20,8 @@ type ComposeKind = {
    * that fit both kinds are in `positionCompose`.
    */
   readonly words: "puzzleCompose" | "memoryCompose";
+  /** Where the mobile API has the published problems of the kind. */
+  readonly api: "/puzzles" | "/position-memory";
   readonly routes: {
     /** The list whose "+" leads to the composer. */
     readonly list: string;
@@ -47,11 +50,13 @@ export const COMPOSE_KINDS = {
   puzzle: {
     hasSolution: true,
     words: "puzzleCompose",
+    api: "/puzzles",
     routes: routesUnder("/practice/puzzle"),
   },
   memory: {
     hasSolution: false,
     words: "memoryCompose",
+    api: "/position-memory",
     routes: routesUnder("/practice/position-memory"),
   },
 } as const satisfies Record<PositionDraftKind, ComposeKind>;
@@ -59,3 +64,11 @@ export const COMPOSE_KINDS = {
 /** The kind whose drafts count against the same limit. */
 export const otherKind = (kind: PositionDraftKind): PositionDraftKind =>
   kind === "puzzle" ? "memory" : "puzzle";
+
+/**
+ * What the composer calls the kind of a published problem. The pages and
+ * lists of problems say `memoryPosition` where the composer and the drafts
+ * say `memory`.
+ */
+export const composeKindOf = (kind: MobileProblemKind): PositionDraftKind =>
+  kind === "puzzle" ? "puzzle" : "memory";

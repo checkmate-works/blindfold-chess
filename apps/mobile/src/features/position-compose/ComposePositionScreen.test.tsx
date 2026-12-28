@@ -144,6 +144,7 @@ function open(kind: PositionDraftKind, fen: string) {
     conflict: null,
     references: null,
     flipped: false,
+    target: null,
   });
   render(<ComposePositionScreen kind={kind} />);
 }

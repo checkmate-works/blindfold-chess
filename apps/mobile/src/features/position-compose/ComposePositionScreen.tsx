@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import {
+  useLocalSearchParams,
+  useNavigation,
+  usePreventRemove,
+  useRouter,
+} from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   EMPTY_PLACEMENT,
@@ -28,7 +33,11 @@ import {
 import { useFlipHeaderButton } from "../fen/components";
 import { COMPOSE_KINDS } from "./compose-kinds";
 import type { ComposeOpenResult, ComposeState } from "./compose-session";
-import { composeErrorKey, composePositionProblem } from "./compose-validation";
+import {
+  composeErrorKey,
+  composePositionProblem,
+  publishedProblemError,
+} from "./compose-validation";
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
 import { ComposeStatusLine } from "./ComposeStatusLine";
 import { isSolutionPlayable } from "../puzzle-compose/solution-line";
@@ -43,7 +52,9 @@ import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
 /**
  * Problem Composer (問題を作る): writing a puzzle or a position-memory
  * problem, and this, its first step, the position. Opened with nothing for a
- * new one, or with `draft`, the id of a draft to go on with.
+ * new one, with `draft`, the id of a draft to go on with, or with `edit`, the
+ * id of a published problem of the member's own to change. `edit` counts when
+ * both are there.
  *
  * @description
  * **Each step is a route pushed on the root stack:** the position (this
@@ -64,11 +75,21 @@ import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
  *
  * **The problem lives in the kind's compose session, not in these screens.**
  * This one starts it, once, when it opens, and ends it when it is removed
- * from the stack, which is when the composer as a whole is left. Leaving is
- * never held up or asked about: the session saves by itself and the screen
- * landed on says the draft was kept. After a publish or a delete the session
- * is over before the screens close; this one then draws nothing and does not
- * start another.
+ * from the stack, which is when the composer as a whole is left. Leaving a
+ * new problem or a draft is never held up or asked about: the session saves
+ * by itself and the screen landed on says the draft was kept. After a
+ * publish or a delete the session is over before the screens close; this one
+ * then draws nothing and does not start another.
+ *
+ * **Leaving a published problem with changes asks first.** They are in the
+ * session's memory and nowhere else: an edit is not saved by itself, neither
+ * as a draft nor on the device, so leaving loses it for good, and what
+ * cannot be taken back is what the app asks about beforehand (the article
+ * editor does the same). With nothing changed there is nothing to lose and
+ * no question. Either way no notice follows: nothing was kept that it could
+ * tell of, and what was dropped the author has just confirmed. The question
+ * belongs to this screen because its removal is what ends the session; going
+ * back from a later step to this one loses nothing.
  *
  * **Next** needs a position `composePositionProblem` finds nothing wrong
  * with. For a puzzle it also stays off while the line asks for the other
@@ -93,7 +114,10 @@ import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
  * keeps no draft for anyone else; others are offered the sign-up instead.
  */
 export function ComposePositionScreen({ kind }: { kind: PositionDraftKind }) {
-  const { draft } = useLocalSearchParams<{ draft?: string }>();
+  const { draft, edit } = useLocalSearchParams<{
+    draft?: string;
+    edit?: string;
+  }>();
   const auth = useAuth();
   const session = useComposeSession(kind);
 
@@ -102,6 +126,9 @@ export function ComposePositionScreen({ kind }: { kind: PositionDraftKind }) {
 
   return (
     <Screen edges={[]}>
+      {session !== null && session.target !== null && (
+        <DiscardQuestion kind={kind} changed={session.target.changed} />
+      )}
       {auth.status === "loading" ? (
         <PositionFormSkeleton />
       ) : !mayHaveUsername(auth) ? (
@@ -109,7 +136,7 @@ export function ComposePositionScreen({ kind }: { kind: PositionDraftKind }) {
           <ComposeSignUpOffer kind={kind} />
         </View>
       ) : (
-        <PositionStep kind={kind} draft={draft} session={session} />
+        <PositionStep kind={kind} asked={{ draft, edit }} session={session} />
       )}
     </Screen>
   );
@@ -138,7 +165,50 @@ function useLeaveSessionWhenRemoved(kind: PositionDraftKind): void {
   }, [navigation, kind]);
 }
 
-/** Why no draft was opened, as a code `composeErrorKey` has words for. */
+/**
+ * Asks before the screen is removed while a published problem has changes
+ * that were not saved. It draws nothing, and is there only during an edit: a
+ * new problem and a draft are never asked about.
+ *
+ * Whether to ask is looked up in the store, not in `changed`: saving ends the
+ * session and closes the screens at once, which can come before this screen
+ * is drawn again without its changes. Asked then, the author would be
+ * offered to discard what was just saved.
+ */
+function DiscardQuestion({
+  kind,
+  changed,
+}: {
+  readonly kind: PositionDraftKind;
+  readonly changed: boolean;
+}) {
+  const { t } = useTranslation();
+  const [leaving, setLeaving] = useState(false);
+  usePreventRemove(changed && !leaving, ({ repeat }) => {
+    if (composeSessions[kind].getState()?.target?.changed !== true) {
+      repeat();
+      return;
+    }
+    Alert.alert(
+      t("positionCompose.edit.discardConfirm.title"),
+      t("positionCompose.edit.discardConfirm.message"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("positionCompose.edit.discardConfirm.confirm"),
+          style: "destructive",
+          onPress: () => {
+            setLeaving(true);
+            repeat();
+          },
+        },
+      ],
+    );
+  });
+  return null;
+}
+
+/** Why nothing was opened, as a code `composeErrorKey` has words for. */
 const OPEN_FAILURES: Record<Exclude<ComposeOpenResult, "ok">, string> = {
   notFound: "notFound",
   unreadable: "draftUnreadable",
@@ -150,38 +220,51 @@ const OPEN_FAILURES: Record<Exclude<ComposeOpenResult, "ok">, string> = {
   failed: "generic",
 };
 
-/** Whether what `draft` asks for is being edited already. */
+/** What the route's params ask for; with neither, a new problem. */
+type Asked = {
+  readonly draft: string | undefined;
+  readonly edit: string | undefined;
+};
+
+/** Whether what the params ask for is being edited already. */
 function isBeingEdited(
   kind: PositionDraftKind,
-  draft: string | undefined,
+  { draft, edit }: Asked,
 ): boolean {
   const session = composeSessions[kind].getState();
   if (session === null) return false;
+  if (edit !== undefined) return session.target?.positionId === edit;
+  // A published problem still in the session is neither a new one nor a
+  // draft: drawn as either, it would take what the author enters as changes
+  // to what is published.
+  if (session.target !== null) return false;
   return draft === undefined || session.link?.draftId === draft;
 }
 
 /** Starts or opens the problem once, and draws the form when it is there. */
 function PositionStep({
   kind,
-  draft,
+  asked: params,
   session,
 }: {
   readonly kind: PositionDraftKind;
-  readonly draft: string | undefined;
+  readonly asked: Asked;
   readonly session: ComposeState | null;
 }) {
   const { t } = useTranslation();
   // What the screen was opened for. A later value would leave the problem
   // being edited for another one under the author's hands.
-  const [asked] = useState(draft);
+  const [asked] = useState(params);
   const [start, setStart] = useState<"starting" | ComposeOpenResult>(() =>
-    isBeingEdited(kind, draft) ? "ok" : "starting",
+    isBeingEdited(kind, asked) ? "ok" : "starting",
   );
 
   useEffect(() => {
     if (start !== "starting") return;
     const begin = async (): Promise<ComposeOpenResult> => {
-      if (asked !== undefined) return composeSessions[kind].open(asked);
+      const { draft, edit } = asked;
+      if (edit !== undefined) return composeSessions[kind].openPublished(edit);
+      if (draft !== undefined) return composeSessions[kind].open(draft);
       await composeSessions[kind].startNew();
       return "ok";
     };
@@ -190,9 +273,13 @@ function PositionStep({
 
   if (start === "starting") return <PositionFormSkeleton />;
   if (start !== "ok") {
+    const failure = OPEN_FAILURES[start];
+    const code =
+      asked.edit === undefined ? failure : publishedProblemError(failure);
     return (
       <ScreenMessage
-        message={t(composeErrorKey(OPEN_FAILURES[start]))}
+        // The keys are listed at `composeErrorKey`.
+        message={t(composeErrorKey(code))}
         testID="compose-open-failed"
       />
     );

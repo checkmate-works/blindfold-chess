@@ -2455,19 +2455,32 @@
       "empty": "公開したパズルはまだありません",
       "emptyMessage": "作成して公開したパズルがここに並びます。",
       "create": "パズルを作る",
-      "footer": "公開したパズルの編集と削除は Web で行えます。"
+      "footer": "パズルを開くと編集と削除ができます。",
+      "deleteConfirm": {
+        "title": "このパズルを削除しますか？",
+        "message": "一覧とページから消え、元に戻せません。",
+        "confirm": "削除"
+      }
     },
     "memoryPosition": {
       "title": "公開したポジション",
       "empty": "公開したポジションはまだありません",
       "emptyMessage": "作成して公開した問題がここに並びます。",
       "create": "問題を作る",
-      "footer": "公開した問題の編集と削除は Web で行えます。"
+      "footer": "問題を開くと編集と削除ができます。",
+      "deleteConfirm": {
+        "title": "この問題を削除しますか？",
+        "message": "一覧とページから消え、元に戻せません。",
+        "confirm": "削除"
+      }
     },
     "likes": "いいね {{count}}件",
     "comments": "コメント {{count}}件",
+    "edit": "編集",
+    "delete": "削除",
+    "deleteFailed": "削除できませんでした。もう一度お試しください。",
     "openOnWeb": "Webサイトで開く",
-    "openOnWebDescription": "編集、削除、コメントの確認"
+    "openOnWebDescription": "編集履歴と編集リクエストの確認"
   },
   "problemList": {
     "loadFailed": "一覧を読み込めませんでした。",
@@ -2910,6 +2923,7 @@
       "signedOut": "サインアウトしています。サインインしてもう一度お試しください。",
       "offline": "オフラインです。接続を確認してもう一度お試しください。",
       "notFound": "この下書きはもうありません。",
+      "problemNotFound": "この問題はもうありません。",
       "generic": "問題が発生しました。もう一度お試しください。"
     },
     "conflict": {
@@ -2940,10 +2954,19 @@
       "tagsSelected": "{{count}} 件",
       "droppedTags": "使えなくなったタグを {{count}} 件外しました",
       "publish": "公開する",
+      "saveChanges": "変更を保存",
+      "editNote": "保存すると、公開中の問題がこの内容に置き換わります。",
       "deleteDraft": "下書きを削除",
       "deleteConfirm": {
         "title": "この下書きを削除しますか？",
         "confirm": "削除"
+      }
+    },
+    "edit": {
+      "discardConfirm": {
+        "title": "変更を破棄しますか？",
+        "message": "問題は公開中の内容のまま残ります。",
+        "confirm": "破棄"
       }
     },
     "tags": {
@@ -2982,7 +3005,9 @@
   },
   "puzzleCompose": {
     "notice": {
-      "published": "パズルを公開しました"
+      "published": "パズルを公開しました",
+      "updated": "パズルを更新しました",
+      "deleted": "パズルを削除しました"
     },
     "signUp": {
       "signUpMessage": "無料登録すると、パズルを作って公開できます",
@@ -3009,7 +3034,7 @@
     },
     "details": {
       "titlePlaceholder": "例: ナイトで決める 2 手メイト",
-      "publishNote": "公開すると Web のパズル一覧に載ります。公開後の編集と削除は Web で行えます。",
+      "publishNote": "公開すると Web のパズル一覧に載ります。公開後も、パズルのページから編集と削除ができます。",
       "deleteMessage": "局面、正解手順、入力した内容がすべて削除されます。元に戻せません。"
     },
     "entry": {
@@ -3029,7 +3054,9 @@
   },
   "memoryCompose": {
     "notice": {
-      "published": "問題を公開しました"
+      "published": "問題を公開しました",
+      "updated": "問題を更新しました",
+      "deleted": "問題を削除しました"
     },
     "signUp": {
       "signUpMessage": "無料登録すると、覚える問題を作って公開できます",
@@ -3037,7 +3064,7 @@
     },
     "details": {
       "titlePlaceholder": "例: ルークエンディングの基本形",
-      "publishNote": "公開すると Web のポジションの記憶の一覧に載ります。公開後の編集と削除は Web で行えます。",
+      "publishNote": "公開すると Web のポジションの記憶の一覧に載ります。公開後も、問題のページから編集と削除ができます。",
       "deleteMessage": "局面と入力した内容がすべて削除されます。元に戻せません。"
     },
     "entry": {

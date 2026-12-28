@@ -998,3 +998,94 @@ describe('createPositionEntryForUser', () => {
     expect(mockEvaluateRanksAfterCreate).not.toHaveBeenCalled();
   });
 });
+
+describe('updatePositionEntryForUser', () => {
+  beforeEach(() => {
+    mockValidateAndDedupeTagIds.mockResolvedValue({
+      ok: true,
+      deduped: { themeIds: undefined, chunkIds: undefined },
+    });
+    mockSelectLimit.mockResolvedValue([ownedRow]);
+  });
+
+  const baseCoreParams = {
+    userId: TEST_USER_ID,
+    kind: 'memory' as const,
+    data: baseUpdateParams.data,
+    validate: () => null,
+  };
+
+  it('updates the row for the given user without reading the cookie session', async () => {
+    const { updatePositionEntryForUser } = await import('./user-position-mutations');
+    const result = await updatePositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ success: true });
+    expect(mockAuthenticateAndGuard).not.toHaveBeenCalled();
+    expect(mockTxUpdateWhere).toHaveBeenCalledTimes(1);
+    expect(mockTxRevisionInsertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ positionId: TEST_POSITION_ID, editorId: TEST_USER_ID })
+    );
+  });
+
+  it("refuses another member's row as unauthorized", async () => {
+    mockSelectLimit.mockResolvedValue([{ ...ownedRow, userId: OTHER_USER_ID }]);
+
+    const { updatePositionEntryForUser } = await import('./user-position-mutations');
+    const result = await updatePositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ error: 'unauthorized' });
+    expect(mockTxUpdateWhere).not.toHaveBeenCalled();
+  });
+
+  it('requires the current terms itself, so every entry point that calls it inherits the check', async () => {
+    vi.mocked(requireCurrentTermsAcceptance).mockResolvedValueOnce({
+      error: TERMS_ACCEPTANCE_REQUIRED_ERROR,
+    });
+
+    const { updatePositionEntryForUser } = await import('./user-position-mutations');
+    const result = await updatePositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ error: TERMS_ACCEPTANCE_REQUIRED_ERROR });
+    expect(mockTxUpdateWhere).not.toHaveBeenCalled();
+  });
+
+  it('asks for no profile, so an author without one can still correct their problem', async () => {
+    const { updatePositionEntryForUser } = await import('./user-position-mutations');
+    await updatePositionEntryForUser(baseCoreParams);
+
+    expect(mockUserHasProfile).not.toHaveBeenCalled();
+  });
+});
+
+describe('deletePositionEntryForUser', () => {
+  const baseCoreParams = {
+    userId: TEST_USER_ID,
+    positionId: TEST_POSITION_ID,
+    kind: 'memory' as const,
+  };
+
+  it('soft-deletes the row for the given user, asking for no session, profile or terms', async () => {
+    mockSelectLimit.mockResolvedValue([ownedRow]);
+
+    const { deletePositionEntryForUser } = await import('./user-position-mutations');
+    const result = await deletePositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ success: true });
+    expect(mockTxUpdateWhere).toHaveBeenCalledWith(
+      expect.objectContaining({ values: { deletedAt: expect.any(Date) } })
+    );
+    expect(mockAuthenticateAndGuard).not.toHaveBeenCalled();
+    expect(mockUserHasProfile).not.toHaveBeenCalled();
+    expect(requireCurrentTermsAcceptance).not.toHaveBeenCalled();
+  });
+
+  it("refuses another member's row as unauthorized", async () => {
+    mockSelectLimit.mockResolvedValue([{ ...ownedRow, userId: OTHER_USER_ID }]);
+
+    const { deletePositionEntryForUser } = await import('./user-position-mutations');
+    const result = await deletePositionEntryForUser(baseCoreParams);
+
+    expect(result).toEqual({ error: 'unauthorized' });
+    expect(mockTxUpdateWhere).not.toHaveBeenCalled();
+  });
+});

@@ -55,8 +55,8 @@ import {
  * The viewer's own problem says "You" beside the account's own avatar, which
  * is the viewer's own content and shown to them checked or not.
  *
- * `isOwn` is for the page's way to the problem on the web, which only its
- * author is offered (`OwnProblemWebSection`).
+ * `isOwn` is for the page's section that only the author is offered: editing
+ * the problem, opening it on the web and deleting it (`OwnProblemSection`).
  *
  * The line is at least a touch target tall from the first frame, with or
  * without an author, and the heart is pinned to its right end, so the

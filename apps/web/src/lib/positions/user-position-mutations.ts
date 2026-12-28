@@ -292,9 +292,8 @@ export async function createPositionEntryForUser(params: {
   // A problem (puzzle / position-memory entry) is browsable by everyone and
   // shows its author, so the profile row that supplies that name has to exist
   // before the row lands — a provisional user (session, no `profiles` row)
-  // would author a problem attributed to "(deleted user)". Update and delete
-  // below stay on the plain guard: they act on a row the author already owns,
-  // and blocking those would strand them with content they cannot remove.
+  // would author a problem attributed to "(deleted user)". The update and
+  // delete cores below ask for no profile; their TSDoc says why.
   if (!(await userHasProfile(user.id))) {
     return { error: 'profileRequired' };
   }
@@ -408,7 +407,41 @@ export async function createPositionEntryForUser(params: {
 export type ExtraRevisionChanges = Record<string, { from: unknown; to: unknown }>;
 
 /**
- * Update a `positions` row of the given kind in place: validate, assert
+ * Update a `positions` row of the given kind from the web: authenticate,
+ * check the ban and charge `rateLimit` from the request's session, then hand
+ * over to {@link updatePositionEntryForUser}.
+ *
+ * Deliberately thin, like {@link createPositionEntry}: the terms, validation,
+ * ownership, kind and soft-delete checks, the revision row and the
+ * post-commit side effects live in the core, so the mobile API's bearer-token
+ * entry gets them without restating them, and an entry point added later
+ * cannot miss one.
+ */
+export async function updatePositionEntry(params: {
+  kind: PositionKind;
+  rateLimit: RateLimitRule;
+  data: UpdatePositionEntryData;
+  /** Returns an error key, or `null` when the input is valid. */
+  validate: (userId: string) => string | null;
+  /** See {@link updatePositionEntryForUser}. */
+  applyExtraWrites?: (tx: DbTx, positionId: string) => Promise<ExtraRevisionChanges | void>;
+}): Promise<UpdatePositionEntryResult> {
+  const guardResult = await authenticateAndGuard(params.rateLimit);
+  if ('error' in guardResult) {
+    return { error: guardResult.error };
+  }
+  return updatePositionEntryForUser({
+    userId: guardResult.user.id,
+    kind: params.kind,
+    data: params.data,
+    validate: params.validate,
+    applyExtraWrites: params.applyExtraWrites,
+  });
+}
+
+/**
+ * Update a `positions` row of the given kind in place for an already
+ * authenticated user: require the current terms, validate, assert
  * existence + ownership + not soft-deleted, then in one transaction write
  * the new fields, run `applyExtraWrites` (puzzles replace their
  * `puzzle_solutions` row and diff the old vs. new solution moves), replace
@@ -416,10 +449,18 @@ export type ExtraRevisionChanges = Record<string, { from: unknown; to: unknown }
  * `position_content_revisions` row. The revision insert lives in the same
  * transaction as the rest so the user-facing edit history can never record
  * an edit that didn't actually commit, or vice versa.
+ *
+ * The caller owns authentication, the ban check and the rate limit: this core
+ * takes a user id instead of reading the cookie session, so the web entry
+ * ({@link updatePositionEntry}) and the mobile API share it.
+ *
+ * Unlike {@link createPositionEntryForUser} it asks for no profile: it acts
+ * on a row the author already owns, and refusing an author without a profile
+ * row would strand them with content they cannot correct.
  */
-export async function updatePositionEntry(params: {
+export async function updatePositionEntryForUser(params: {
+  userId: string;
   kind: PositionKind;
-  rateLimit: RateLimitRule;
   data: UpdatePositionEntryData;
   /** Returns an error key, or `null` when the input is valid. */
   validate: (userId: string) => string | null;
@@ -433,12 +474,7 @@ export async function updatePositionEntry(params: {
 }): Promise<UpdatePositionEntryResult> {
   const config = POSITION_KINDS[params.kind];
   const { data } = params;
-
-  const guardResult = await authenticateAndGuard(params.rateLimit);
-  if ('error' in guardResult) {
-    return { error: guardResult.error };
-  }
-  const { user } = guardResult;
+  const user = { id: params.userId };
 
   // Positions are shown to other members, so writing one needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
@@ -519,23 +555,45 @@ export async function updatePositionEntry(params: {
 }
 
 /**
- * Soft-delete a `positions` row of the given kind: assert existence (the
- * `type` guard rejects an id of the wrong kind) + ownership + not already
- * deleted, then stamp `deletedAt`.
+ * Soft-delete a `positions` row of the given kind from the web: authenticate,
+ * check the ban and charge `rateLimit` from the request's session, then hand
+ * over to {@link deletePositionEntryForUser}. Thin for the same reason as
+ * {@link updatePositionEntry}.
  */
 export async function deletePositionEntry(params: {
   positionId: string;
   kind: PositionKind;
   rateLimit: RateLimitRule;
 }): Promise<ActionResult> {
-  const config = POSITION_KINDS[params.kind];
-  const { positionId } = params;
-
   const guardResult = await authenticateAndGuard(params.rateLimit);
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return deletePositionEntryForUser({
+    userId: guardResult.user.id,
+    positionId: params.positionId,
+    kind: params.kind,
+  });
+}
+
+/**
+ * Soft-delete a `positions` row of the given kind for an already
+ * authenticated user: assert existence (the `type` guard rejects an id of the
+ * wrong kind) + ownership + not already deleted, then stamp `deletedAt`.
+ *
+ * The caller owns authentication, the ban check and the rate limit, as for
+ * {@link updatePositionEntryForUser}. It asks for neither a profile nor the
+ * current terms: deleting publishes nothing, and refusing it would strand
+ * authors with content they cannot remove.
+ */
+export async function deletePositionEntryForUser(params: {
+  userId: string;
+  positionId: string;
+  kind: PositionKind;
+}): Promise<ActionResult> {
+  const config = POSITION_KINDS[params.kind];
+  const { positionId } = params;
+  const user = { id: params.userId };
 
   const loaded = await loadOwnedPosition(positionId, user.id, config.type);
   if ('error' in loaded) {
