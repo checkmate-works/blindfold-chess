@@ -6,31 +6,37 @@ import { isBoardEmpty } from "@blindfold-chess/features/chess-core/fen";
 import {
   POSITION_DESCRIPTION_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
+  type PositionDraftKind,
 } from "@blindfold-chess/features/position-draft";
 
 import { isTermsError } from "../account/terms-errors";
+import { COMPOSE_KINDS } from "./compose-kinds";
 import type { ComposeState } from "./compose-session";
-import { isSolutionPlayable } from "./solution-line";
+import { isSolutionPlayable } from "../puzzle-compose/solution-line";
 
 export type ComposePositionProblem =
   "positionEmpty" | "positionInvalid" | "positionNoMoves";
 
 /**
- * Why a puzzle cannot start from `fen`, or `null` when it can: the board is
- * empty, chess.js refuses the position, or the side to move has no legal
- * move.
+ * Why a problem of `kind` cannot have the position `fen`, or `null` when it
+ * can: the board is empty, chess.js refuses the position, or, for a puzzle,
+ * the side to move has no legal move.
  *
- * The last is stricter than the server, whose publish check only asks
- * whether the FEN is valid. A position that is already checkmate or
- * stalemate passes that, but no solution can be entered on it, so the author
- * would be let into the next step with nothing to do there.
+ * The first two are what the server and the web's forms ask of either kind.
+ * The last is stricter than the server. A position that is already checkmate
+ * or stalemate passes its check, but no solution can be entered on it, so a
+ * puzzle's author would be let into the next step with nothing to do there.
+ * A position to remember has no solution, and a mate is as good as any.
  */
 export function composePositionProblem(
+  kind: PositionDraftKind,
   fen: string,
 ): null | ComposePositionProblem {
   if (isBoardEmpty(fen)) return "positionEmpty";
   if (!validateFen(fen)) return "positionInvalid";
-  return getLegalMoves(fen).length === 0 ? "positionNoMoves" : null;
+  return COMPOSE_KINDS[kind].hasSolution && getLegalMoves(fen).length === 0
+    ? "positionNoMoves"
+    : null;
 }
 
 export type PublishProblem = {
@@ -40,24 +46,26 @@ export type PublishProblem = {
 };
 
 /**
- * The first thing that keeps the puzzle from being published, in the order of
+ * The first thing that keeps the problem from being published, in the order of
  * the steps it is made in, or `null` when it can be sent.
  *
- * The app never sets the source a puzzle was copied from (`forkedFromId`),
+ * The app never sets the source a problem was copied from (`forkedFromId`),
  * but a draft started on the web may carry one. It is kept as it is, and when
  * the source is no longer usable the publish stops here and says why.
- * Dropping the value instead would publish a copy of another member's puzzle
+ * Dropping the value instead would publish a copy of another member's problem
  * as an original.
  */
 export function publishProblem(state: ComposeState): null | PublishProblem {
   const { fen, solution, title, description } = state.payload;
-  const position = composePositionProblem(fen);
+  const position = composePositionProblem(state.kind, fen);
   if (position !== null) return { field: "position", code: position };
-  if (solution.length === 0) {
-    return { field: "solution", code: "solutionRequired" };
-  }
-  if (!isSolutionPlayable(fen, solution)) {
-    return { field: "solution", code: "solutionInvalid" };
+  if (COMPOSE_KINDS[state.kind].hasSolution) {
+    if (solution.length === 0) {
+      return { field: "solution", code: "solutionRequired" };
+    }
+    if (!isSolutionPlayable(fen, solution)) {
+      return { field: "solution", code: "solutionInvalid" };
+    }
   }
   if (title.trim() === "") return { field: "title", code: "titleRequired" };
   if (title.length > POSITION_TITLE_MAX_LENGTH) {
@@ -74,7 +82,7 @@ export function publishProblem(state: ComposeState): null | PublishProblem {
     : null;
 }
 
-/** The codes with words of their own under `puzzleCompose.errors`. */
+/** The codes with words of their own under `positionCompose.errors`. */
 const OWN_WORDS: ReadonlySet<string> = new Set([
   "positionEmpty",
   "positionInvalid",
@@ -109,7 +117,7 @@ function errorWord(code: string): string {
  * unknown reads as `generic` and is never shown itself: the server's 422
  * answers can carry an English sentence where a code is expected.
  *
- * Produces one of puzzleCompose.errors.{positionEmpty,positionInvalid,
+ * Produces one of positionCompose.errors.{positionEmpty,positionInvalid,
  * positionNoMoves,solutionRequired,solutionInvalid,titleRequired,
  * titleTooLong,descriptionTooLong,forkSourceUnavailable,draftConflict,
  * draftLimitReached,draftNewerVersion,draftTagsChanged,draftUnreadable,
@@ -117,5 +125,5 @@ function errorWord(code: string): string {
  * generic}.
  */
 export function composeErrorKey(code: string): string {
-  return `puzzleCompose.errors.${errorWord(code)}`;
+  return `positionCompose.errors.${errorWord(code)}`;
 }

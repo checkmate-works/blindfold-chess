@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
+import type {
+  PositionDraftKind,
+  PositionDraftSummary,
+} from "@blindfold-chess/features/position-draft";
 
-import { CreatePuzzleButton } from "./CreatePuzzleButton";
+import { CreateProblemButton } from "./CreateProblemButton";
 import type { DraftList } from "./use-draft-list";
 
 const push = vi.hoisted(() => vi.fn());
@@ -46,9 +49,12 @@ vi.mock("../../components", () => {
   };
 });
 
-const draft = (id: string): PositionDraftSummary => ({
+const draft = (
+  id: string,
+  kind: PositionDraftKind = "puzzle",
+): PositionDraftSummary => ({
   id,
-  kind: "puzzle",
+  kind,
   title: null,
   fen: null,
   revision: 1,
@@ -57,13 +63,13 @@ const draft = (id: string): PositionDraftSummary => ({
   unreadableReason: null,
 });
 const drafts = (ids: string[], limit = 20): DraftList => ({
-  drafts: ids.map(draft),
+  drafts: ids.map((id) => draft(id)),
   limit,
 });
 const press = (testID: string) => fireEvent.click(screen.getByTestId(testID));
 const COMPOSER = "/practice/puzzle/compose/position";
 
-describe("CreatePuzzleButton", () => {
+describe("CreateProblemButton", () => {
   beforeEach(() => {
     state.isMember = true;
     state.list = drafts([]);
@@ -74,7 +80,7 @@ describe("CreatePuzzleButton", () => {
   });
 
   it("opens an empty composer at once when there is no draft", () => {
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton kind="puzzle" />);
     press("puzzle-create");
     expect(push).toHaveBeenCalledWith({ pathname: COMPOSER, params: {} });
     expect(screen.queryByTestId("sheet")).toBeNull();
@@ -83,14 +89,14 @@ describe("CreatePuzzleButton", () => {
   it("sends a player without a username to the composer's sign-up", () => {
     state.isMember = false;
     state.list = null;
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton kind="puzzle" />);
     press("puzzle-create");
     expect(push).toHaveBeenCalledWith({ pathname: COMPOSER, params: {} });
   });
 
   it("goes on with the newest draft, closing the sheet", () => {
     state.list = drafts(["a", "b"]);
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton kind="puzzle" />);
     press("puzzle-create");
     expect(push).not.toHaveBeenCalled();
     press("puzzle-create-continue");
@@ -103,11 +109,34 @@ describe("CreatePuzzleButton", () => {
 
   it("leads to the drafts, and closes a new puzzle at the limit", () => {
     state.list = drafts(["a", "b"], 2);
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton kind="puzzle" />);
     press("puzzle-create");
     press("puzzle-create-new");
     expect(push).not.toHaveBeenCalled();
     press("puzzle-create-drafts");
     expect(push).toHaveBeenCalledWith("/practice/puzzle/drafts");
+  });
+
+  it("offers position memory its own drafts and leads to its own screens", () => {
+    state.list = {
+      drafts: [draft("p"), draft("m", "memory"), draft("n", "memory")],
+      limit: 20,
+    };
+    render(<CreateProblemButton kind="memory" />);
+    press("memory-create");
+    press("memory-create-continue");
+    expect(push).toHaveBeenLastCalledWith({
+      pathname: "/practice/position-memory/compose/position",
+      params: { draft: "m" },
+    });
+    press("memory-create");
+    press("memory-create-new");
+    expect(push).toHaveBeenLastCalledWith({
+      pathname: "/practice/position-memory/compose/position",
+      params: {},
+    });
+    press("memory-create");
+    press("memory-create-drafts");
+    expect(push).toHaveBeenLastCalledWith("/practice/position-memory/drafts");
   });
 });

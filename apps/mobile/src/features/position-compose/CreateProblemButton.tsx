@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
 
 import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
@@ -12,18 +13,16 @@ import {
   ListSection,
 } from "../../components";
 import { formatLocalDate } from "../../lib/format-local-date";
-import {
-  createPuzzleChoices,
-  type CreatePuzzleChoices,
-} from "./create-puzzle-choices";
+import { COMPOSE_KINDS } from "./compose-kinds";
+import { createChoices, type CreateChoices } from "./create-choices";
 import { useDraftList } from "./use-draft-list";
 
-type Choices = Extract<CreatePuzzleChoices, { kind: "choose" }>;
+type Choices = Extract<CreateChoices, { kind: "choose" }>;
 
 /**
- * The puzzle list's "+": begins a puzzle, or, for a member with drafts,
- * first asks in a sheet whether to go on with one (`createPuzzleChoices` has
- * the rules).
+ * The "+" of a list of problems: begins one of `kind`, or, for a member with
+ * drafts, first asks in a sheet whether to go on with one (`createChoices`
+ * has the rules).
  *
  * @description
  * The drafts are read when the screen gains the focus, not on the press, so
@@ -34,7 +33,12 @@ type Choices = Extract<CreatePuzzleChoices, { kind: "choose" }>;
  * Anyone without a username goes straight to the composer, whose first step
  * offers them the sign-up.
  */
-export function CreatePuzzleButton() {
+export function CreateProblemButton({ kind }: { kind: PositionDraftKind }) {
+  // Keys here: puzzleCompose.entry.{create,createDescription,new},
+  // puzzleCompose.drafts.untitled,
+  // memoryCompose.entry.{create,createDescription,new},
+  // memoryCompose.drafts.untitled
+  const { words, routes } = COMPOSE_KINDS[kind];
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const isMember = mayHaveUsername(useAuth());
@@ -45,13 +49,13 @@ export function CreatePuzzleButton() {
 
   const compose = (draft?: string) =>
     router.push({
-      pathname: "/practice/puzzle/compose/position",
+      pathname: `${routes.compose}/position`,
       params: draft === undefined ? {} : { draft },
     });
 
   const handlePress = () => {
-    const next: CreatePuzzleChoices = isMember
-      ? createPuzzleChoices(list)
+    const next: CreateChoices = isMember
+      ? createChoices(kind, list)
       : { kind: "compose" };
     if (next.kind === "compose") {
       compose();
@@ -73,50 +77,50 @@ export function CreatePuzzleButton() {
       <FloatingActionButton
         icon="add"
         onPress={handlePress}
-        accessibilityLabel={t("puzzleCompose.entry.create")}
-        testID="puzzle-create"
+        accessibilityLabel={t(`${words}.entry.create`)}
+        testID={`${kind}-create`}
       />
       <BottomSheet
         visible={visible}
         onClose={() => setVisible(false)}
-        title={t("puzzleCompose.entry.create")}
+        title={t(`${words}.entry.create`)}
       >
         {choices && (
           <ListSection
             footer={
               choices.fullAt === null
                 ? undefined
-                : t("puzzleCompose.drafts.full", { limit: choices.fullAt })
+                : t("positionCompose.drafts.full", { limit: choices.fullAt })
             }
           >
             <ListRow
-              title={t("puzzleCompose.entry.new")}
-              subtitle={t("puzzleCompose.entry.createDescription")}
+              title={t(`${words}.entry.new`)}
+              subtitle={t(`${words}.entry.createDescription`)}
               leading={<ListIcon ionicon="add" />}
               onPress={closeAnd(() => compose())}
               disabled={choices.fullAt !== null}
-              testID="puzzle-create-new"
+              testID={`${kind}-create-new`}
             />
             {choices.latest && (
               <ListRow
-                title={t("puzzleCompose.entry.continue")}
+                title={t("positionCompose.entry.continue")}
                 subtitle={`${
-                  choices.latest.title ?? t("puzzleCompose.drafts.untitled")
+                  choices.latest.title ?? t(`${words}.drafts.untitled`)
                 } · ${formatLocalDate(choices.latest.updatedAt, i18n.language)}`}
                 leading={<ListIcon ionicon="create-outline" />}
                 onPress={closeAnd(() => compose(choices.latest?.id))}
-                testID="puzzle-create-continue"
+                testID={`${kind}-create-continue`}
               />
             )}
             {choices.all !== null && (
               <ListRow
-                title={t("puzzleCompose.entry.allDrafts")}
+                title={t("positionCompose.entry.allDrafts")}
                 value={
                   choices.all === "unknown" ? undefined : String(choices.all)
                 }
                 leading={<ListIcon ionicon="document-text-outline" />}
-                onPress={closeAnd(() => router.push("/practice/puzzle/drafts"))}
-                testID="puzzle-create-drafts"
+                onPress={closeAnd(() => router.push(routes.drafts))}
+                testID={`${kind}-create-drafts`}
               />
             )}
           </ListSection>

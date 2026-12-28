@@ -709,6 +709,7 @@
         "none": "None",
         "fenLabel": "Paste a FEN",
         "fenHint": "Sets the board, the side to move and the advanced settings from the FEN.",
+        "fenHintBoardOnly": "Sets the board from the FEN, seen from the side to move.",
         "fenApply": "Set up the board",
         "fenUnreadable": "This FEN could not be read. Check the piece placement.",
         "positionValid": "Valid position",
@@ -1195,7 +1196,7 @@
     },
     "list": {
       "featured": "Featured problems",
-      "moreOnWeb": "Everyone's problems, and creating your own, are on the website.",
+      "moreOnWeb": "Everyone's problems are on the website.",
       "empty": "No problems available yet",
       "loadFailed": "Could not load problems."
     },
@@ -2450,9 +2451,9 @@
     "memoryPosition": {
       "title": "Your published positions",
       "empty": "No published positions yet",
-      "emptyMessage": "Problems you create and publish on the website appear here.",
-      "create": "Create a problem on the website",
-      "footer": "Create and edit problems on the website."
+      "emptyMessage": "Problems you create and publish appear here.",
+      "create": "Create a problem",
+      "footer": "Edit and delete published problems on the website."
     },
     "likes": "{{count}} likes",
     "comments": "{{count}} comments",
@@ -2874,7 +2875,7 @@
       "generic": "Something went wrong. Please try again."
     }
   },
-  "puzzleCompose": {
+  "positionCompose": {
     "errors": {
       "positionEmpty": "Place the pieces on the board.",
       "positionInvalid": "This position isn't legal. Check the pieces.",
@@ -2884,13 +2885,13 @@
       "titleRequired": "Enter a title.",
       "titleTooLong": "The title is too long.",
       "descriptionTooLong": "The description is too long.",
-      "forkSourceUnavailable": "The puzzle this one was copied from is no longer available, so it can't be published.",
+      "forkSourceUnavailable": "The problem this one was copied from is no longer available, so it can't be published.",
       "draftConflict": "This draft was changed on another device. Choose which version to keep.",
       "draftLimitReached": "You've reached the limit on drafts. Delete one you don't need, then try again.",
       "draftNewerVersion": "This draft was saved by a newer version of the app. Update the app to edit it.",
       "draftTagsChanged": "Some themes or chunks no longer exist and were removed. Check the draft, then publish again.",
       "draftUnreadable": "This draft can't be opened.",
-      "profileRequired": "Set your username before creating a puzzle.",
+      "profileRequired": "Set your username before creating a problem.",
       "termsRequired": "Agree to the current Terms of Service to publish.",
       "rateLimited": "Too many requests. Wait a moment and try again.",
       "signedOut": "You're signed out. Sign in and try again.",
@@ -2907,8 +2908,7 @@
     },
     "notice": {
       "draftSaved": "Saved to drafts",
-      "draftDeleted": "Draft deleted",
-      "published": "Puzzle published"
+      "draftDeleted": "Draft deleted"
     },
     "status": {
       "saving": "Saving…",
@@ -2917,6 +2917,59 @@
       "conflict": "Updated on another device",
       "error": "Couldn't save",
       "retry": "Retry"
+    },
+    "details": {
+      "preview": "Preview",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Where the position comes from, or a hint",
+      "tagsNone": "None",
+      "tagsSelected": "{{count}} selected",
+      "droppedTags": "Tags removed because they are no longer available: {{count}}",
+      "publish": "Publish",
+      "deleteDraft": "Delete draft",
+      "deleteConfirm": {
+        "title": "Delete this draft?",
+        "confirm": "Delete"
+      }
+    },
+    "tags": {
+      "themes": "Themes",
+      "chunks": "Chunks",
+      "selectedCount": "{{count}} selected (up to {{max}})",
+      "searchThemes": "Search themes",
+      "noThemes": "No matching themes",
+      "selectedSection": "Selected",
+      "allChunks": "All chunks",
+      "chunkUnavailable": "This chunk can't be shown",
+      "chunkUnavailableHint": "Tap to remove it or add it back",
+      "openChunk": "Open “{{title}}”"
+    },
+    "entry": {
+      "continue": "Continue your latest draft",
+      "drafts": "Drafts",
+      "allDrafts": "All drafts"
+    },
+    "drafts": {
+      "empty": "No drafts yet",
+      "full": "You can keep up to {{limit}} drafts. Delete ones you no longer need.",
+      "total": "{{total}} of {{limit}} drafts, position memory and puzzles together",
+      "unreadable": {
+        "newerVersion": "Update the app to open it",
+        "invalid": "Can't be opened in this app"
+      },
+      "actionsFor": "Actions for {{title}}",
+      "open": "Open",
+      "delete": "Delete",
+      "deleteConfirm": {
+        "title": "Delete this draft?",
+        "message": "You can't undo this."
+      }
+    }
+  },
+  "puzzleCompose": {
+    "notice": {
+      "published": "Puzzle published"
     },
     "signUp": {
       "signUpMessage": "Sign up free to create and publish puzzles",
@@ -2942,66 +2995,50 @@
       }
     },
     "details": {
-      "preview": "Preview",
-      "titleLabel": "Title",
       "titlePlaceholder": "e.g. Mate in two with the knight",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Where the position comes from, or a hint",
-      "tagsNone": "None",
-      "tagsSelected": "{{count}} selected",
-      "droppedTags": "Tags removed because they are no longer available: {{count}}",
       "publishNote": "Once published, the puzzle appears in the puzzle list on the website. You can edit or delete it there.",
-      "publish": "Publish",
-      "deleteDraft": "Delete draft",
-      "deleteConfirm": {
-        "title": "Delete this draft?",
-        "message": "The position, the solution and everything you wrote are deleted. This can't be undone.",
-        "confirm": "Delete"
-      }
-    },
-    "tags": {
-      "themes": "Themes",
-      "chunks": "Chunks",
-      "selectedCount": "{{count}} selected (up to {{max}})",
-      "searchThemes": "Search themes",
-      "noThemes": "No matching themes",
-      "selectedSection": "Selected",
-      "allChunks": "All chunks",
-      "chunkUnavailable": "This chunk can't be shown",
-      "chunkUnavailableHint": "Tap to remove it or add it back",
-      "openChunk": "Open “{{title}}”"
+      "deleteMessage": "The position, the solution and everything you wrote are deleted. This can't be undone."
     },
     "entry": {
       "create": "Create a puzzle",
       "createDescription": "Set up a position and enter its solution",
-      "new": "Start a new puzzle",
-      "continue": "Continue your latest draft",
-      "drafts": "Drafts",
-      "allDrafts": "All drafts"
+      "new": "Start a new puzzle"
     },
     "drafts": {
       "title": "Puzzle drafts",
-      "untitled": "Untitled puzzle",
-      "empty": "No drafts yet",
-      "full": "You can keep up to {{limit}} drafts. Delete ones you no longer need.",
-      "total": "Drafts: {{total}} of {{limit}}",
-      "memoryOnWeb": "Including Position Memory drafts: {{number}}. Open them on the website.",
-      "unreadable": {
-        "newerVersion": "Update the app to open it",
-        "invalid": "Can't be opened in this app"
-      },
-      "actionsFor": "Actions for {{title}}",
-      "open": "Open",
-      "delete": "Delete",
-      "deleteConfirm": {
-        "title": "Delete this draft?",
-        "message": "You can't undo this."
-      }
+      "untitled": "Untitled puzzle"
     },
     "steps": {
       "position": "Position · 1/3",
       "solution": "Solution · 2/3",
       "details": "Details · 3/3"
+    }
+  },
+  "memoryCompose": {
+    "notice": {
+      "published": "Problem published"
+    },
+    "signUp": {
+      "signUpMessage": "Sign up free to create and publish positions to memorize",
+      "usernameMessage": "Choose a username to create and publish positions to memorize"
+    },
+    "details": {
+      "titlePlaceholder": "e.g. A basic rook endgame",
+      "publishNote": "Once published, the problem appears in the Position Memory list on the website. You can edit or delete it there.",
+      "deleteMessage": "The position and everything you wrote are deleted. This can't be undone."
+    },
+    "entry": {
+      "create": "Create a problem",
+      "createDescription": "Set up a position to memorize",
+      "new": "Start a new problem"
+    },
+    "drafts": {
+      "title": "Position Memory drafts",
+      "untitled": "Untitled problem"
+    },
+    "steps": {
+      "position": "Position · 1/2",
+      "details": "Details · 2/2"
     }
   }
 }

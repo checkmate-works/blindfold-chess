@@ -83,7 +83,7 @@ describe("DraftStatusLine", () => {
   ] as const)("says %s in its own words, in %s", (status, color) => {
     render(<DraftStatusLine status={status} />);
 
-    const text = screen.getByText(`puzzleCompose.status.${status}`);
+    const text = screen.getByText(`positionCompose.status.${status}`);
     expect(text.style.color).toBe(color);
   });
 
@@ -103,7 +103,7 @@ describe("DraftStatusLine", () => {
     render(<DraftStatusLine status="error" errorMessage="Too many drafts" />);
 
     expect(screen.getByText("Too many drafts")).toBeTruthy();
-    expect(screen.queryByText("puzzleCompose.status.error")).toBeNull();
+    expect(screen.queryByText("positionCompose.status.error")).toBeNull();
   });
 
   it("does not show a leftover error message once the save succeeded", () => {
@@ -143,6 +143,6 @@ describe("DraftStatusLine", () => {
     expect(announced).toHaveBeenLastCalledWith(null);
 
     rerender(<DraftStatusLine status="saved" />);
-    expect(announced).toHaveBeenLastCalledWith("puzzleCompose.status.saved");
+    expect(announced).toHaveBeenLastCalledWith("positionCompose.status.saved");
   });
 });

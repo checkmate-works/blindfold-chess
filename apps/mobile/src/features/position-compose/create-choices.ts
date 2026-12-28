@@ -1,15 +1,16 @@
 import {
   positionDraftOffer,
+  type PositionDraftKind,
   type PositionDraftSummary,
 } from "@blindfold-chess/features/position-draft";
 
 import type { DraftList } from "./use-draft-list";
 
 /**
- * What the puzzle list's "+" leads to: straight to an empty composer, or to a
+ * What a problem list's "+" leads to: straight to an empty composer, or to a
  * sheet that offers the member's drafts beside it.
  */
-export type CreatePuzzleChoices =
+export type CreateChoices =
   | { readonly kind: "compose" }
   | {
       readonly kind: "choose";
@@ -18,10 +19,10 @@ export type CreatePuzzleChoices =
        * cannot begin another; `null` while there is room.
        */
       readonly fullAt: number | null;
-      /** The puzzle draft changed last, of those this app can open. */
+      /** The draft of the kind changed last, of those this app can open. */
       readonly latest: PositionDraftSummary | null;
       /**
-       * The way to the list of drafts: how many puzzles it holds, `"unknown"`
+       * The way to the list of drafts of the kind: how many it holds, `"unknown"`
        * when the drafts could not be read, or `null` for no such row, when
        * `latest` is all there is.
        */
@@ -32,24 +33,26 @@ export type CreatePuzzleChoices =
  * Decides it from the drafts as they are known when the "+" is pressed.
  *
  * @description
- * - No puzzle draft: there is nothing to choose, so the composer opens.
+ * - No draft of the kind: there is nothing to choose, so the composer opens.
  * - Drafts not read yet, or not readable (offline): the sheet offers the list
  *   of drafts without a number. Opening the composer instead would leave
  *   someone who came back for a draft in front of an empty board.
- * - The limit counts position-memory drafts too, which the app does not list.
- *   A member at the limit therefore always gets the sheet, even with no
- *   puzzle draft: it says why no puzzle can be begun, and the list of drafts
- *   says where the others are.
+ * - The limit counts the drafts of both kinds, while the list has one. A
+ *   member at the limit therefore always gets the sheet, even with no draft
+ *   of the kind: it says why nothing can be begun, and the list leads to the
+ *   other kind's.
  *
+ * @param kind - What the "+" creates.
  * @param list - The member's drafts of both kinds, newest first.
  */
-export function createPuzzleChoices(
+export function createChoices(
+  kind: PositionDraftKind,
   list: DraftList | "failed" | null,
-): CreatePuzzleChoices {
+): CreateChoices {
   if (list === null || list === "failed") {
     return { kind: "choose", fullAt: null, latest: null, all: "unknown" };
   }
-  const offer = positionDraftOffer(list.drafts, "puzzle");
+  const offer = positionDraftOffer(list.drafts, kind);
   const isFull = list.drafts.length >= list.limit;
   if (offer === null && !isFull) return { kind: "compose" };
   return {

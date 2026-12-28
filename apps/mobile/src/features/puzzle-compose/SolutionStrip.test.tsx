@@ -122,7 +122,7 @@ describe("SolutionStrip", () => {
   it("says that a line with an illegal move cannot be played", () => {
     draw(WHITE_FIRST, moves("e4", "Qh4"));
     expect(text("solution-caption")).toBe(
-      "puzzleCompose.errors.solutionInvalid",
+      "positionCompose.errors.solutionInvalid",
     );
   });
 

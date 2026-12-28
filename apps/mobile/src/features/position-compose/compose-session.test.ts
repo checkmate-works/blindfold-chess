@@ -6,6 +6,7 @@ import {
   POSITION_DRAFT_RETRY_MS as RETRY_MS,
   readPendingPositionDraft,
   writePendingPositionDraft,
+  type PositionDraftKind,
   type PositionDraftPayload,
 } from "@blindfold-chess/features/position-draft";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,8 +57,11 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function setUp() {
-  const entries = new Map<string, string>();
+function setUp(
+  kind: PositionDraftKind = "puzzle",
+  /** The device's storage, to share one between two sessions. */
+  entries = new Map<string, string>(),
+) {
   const storage = {
     get: vi.fn(async (key: string) => entries.get(key) ?? null),
     set: vi.fn(async (key: string, value: string) => {
@@ -65,7 +69,9 @@ function setUp() {
     }),
   };
   const api = {
-    fetchDraft: vi.fn<ComposeSessionDeps["fetchDraft"]>(async () => draftOf()),
+    fetchDraft: vi.fn<ComposeSessionDeps["fetchDraft"]>(async () =>
+      draftOf({ kind }),
+    ),
     createDraft: vi.fn<ComposeSessionDeps["createDraft"]>(async () =>
       savedAs(1),
     ),
@@ -77,7 +83,11 @@ function setUp() {
       positionId: "p-1",
     })),
   };
-  const session = createComposeSession({ ...api, storage, now: Date.now });
+  const session = createComposeSession(kind, {
+    ...api,
+    storage,
+    now: Date.now,
+  });
   const drafts = vi.fn();
   session.onDraftsChanged(drafts);
   return {
@@ -86,7 +96,7 @@ function setUp() {
     session,
     drafts,
     pending: (draftId: string | null) =>
-      readPendingPositionDraft(storage, "puzzle", draftId),
+      readPendingPositionDraft(storage, kind, draftId),
     keep: (
       draftId: string | null,
       baseRevision: number | null,
@@ -94,7 +104,7 @@ function setUp() {
     ) =>
       writePendingPositionDraft(storage, {
         v: 1,
-        kind: "puzzle",
+        kind,
         draftId,
         baseRevision,
         payload,
@@ -159,6 +169,7 @@ describe("a new puzzle", () => {
     expect(api.createDraft).not.toHaveBeenCalled();
     await tick(1);
     expect(api.createDraft).toHaveBeenCalledExactlyOnceWith(
+      "puzzle",
       payloadOf({ title: "AB" }),
     );
     expect(session.getState()).toMatchObject({
@@ -442,6 +453,7 @@ describe("opening a draft", () => {
     api.fetchDraft.mockResolvedValue(draftOf({ payload: payloadOf({ fen }) }));
     expect(await session.open("d-1")).toBe("ok");
     expect(session.getState()).toEqual({
+      kind: "puzzle",
       payload: payloadOf({ fen }),
       link: { draftId: "d-1", revision: 3 },
       sync: "idle",
@@ -525,7 +537,11 @@ describe("publishing", () => {
     session.update({ title: "Final" });
     expect(await session.publish()).toEqual({ positionId: "p-1" });
     expect(api.saveDraft).toHaveBeenCalledOnce();
-    expect(api.publishDraft).toHaveBeenCalledExactlyOnceWith("d-1", 4);
+    expect(api.publishDraft).toHaveBeenCalledExactlyOnceWith(
+      "puzzle",
+      "d-1",
+      4,
+    );
     expect(session.getState()).toBeNull();
     expect(drafts).toHaveBeenCalledTimes(2);
   });
@@ -581,7 +597,7 @@ describe("publishing", () => {
     // The server's row still names the tag, so it has to be saved first.
     expect(await session.publish()).toEqual({ positionId: "p-1" });
     expect(api.saveDraft).toHaveBeenCalledExactlyOnceWith("d-1", 3, cleaned);
-    expect(api.publishDraft).toHaveBeenLastCalledWith("d-1", 4);
+    expect(api.publishDraft).toHaveBeenLastCalledWith("puzzle", "d-1", 4);
   });
 
   it("goes on editing after any other refusal", async () => {
@@ -708,5 +724,60 @@ describe("leaving", () => {
     expect(session.leave()).toBe("draft");
     await tick(RETRY_MS);
     expect(api.saveDraft).not.toHaveBeenCalled();
+  });
+});
+
+describe("a position-memory problem", () => {
+  const TO_REMEMBER = { fen: STARTING_FEN, title: "Open game" };
+
+  it("is saved and published as one, without a solution", async () => {
+    const { session, api } = setUp("memory");
+    await session.startNew();
+    expect(session.getState()?.kind).toBe("memory");
+    session.update(TO_REMEMBER);
+    expect(await session.publish()).toEqual({ positionId: "p-1" });
+    expect(api.createDraft).toHaveBeenCalledExactlyOnceWith(
+      "memory",
+      payloadOf(TO_REMEMBER),
+    );
+    expect(api.publishDraft).toHaveBeenCalledExactlyOnceWith(
+      "memory",
+      "d-1",
+      1,
+    );
+  });
+
+  it("does not open a puzzle's draft, nor a puzzle one of its", async () => {
+    const memory = setUp("memory");
+    memory.api.fetchDraft.mockResolvedValue(draftOf({ kind: "puzzle" }));
+    expect(await memory.session.open("d-1")).toBe("wrongKind");
+    const puzzle = setUp("puzzle");
+    puzzle.api.fetchDraft.mockResolvedValue(draftOf({ kind: "memory" }));
+    expect(await puzzle.session.open("d-1")).toBe("wrongKind");
+  });
+
+  it("keeps its unsent content apart from a puzzle's on one device", async () => {
+    const device = new Map<string, string>();
+    const puzzle = setUp("puzzle", device);
+    const memory = setUp("memory", device);
+    for (const { api } of [puzzle, memory]) {
+      api.createDraft.mockResolvedValue({ error: "offline" });
+    }
+    await puzzle.session.startNew();
+    puzzle.session.update({ title: "To solve" });
+    puzzle.session.leave();
+    await tick();
+    await memory.session.startNew();
+    expect(memory.session.getState()?.payload).toEqual(payloadOf());
+    memory.session.update({ title: "To remember" });
+    memory.session.leave();
+    await tick();
+
+    expect((await puzzle.pending(null))?.payload.title).toBe("To solve");
+    expect((await memory.pending(null))?.payload.title).toBe("To remember");
+    await puzzle.session.startNew();
+    await memory.session.startNew();
+    expect(puzzle.session.getState()?.payload.title).toBe("To solve");
+    expect(memory.session.getState()?.payload.title).toBe("To remember");
   });
 });

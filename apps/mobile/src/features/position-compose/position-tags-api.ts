@@ -33,7 +33,7 @@ function asTheme(value: unknown): MobilePositionTheme | null {
 }
 
 /**
- * The tags of the puzzle form (`GET /position-tags`): every theme, named in
+ * The tags of the composer (`GET /position-tags`): every theme, named in
  * `locale`, and those of `chunkIds` the viewer may be shown. Never rejects.
  *
  * The server leaves out a chunk the viewer may not see (its author blocked,

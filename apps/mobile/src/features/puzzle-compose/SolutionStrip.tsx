@@ -21,7 +21,7 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { composeErrorKey } from "./compose-validation";
+import { composeErrorKey } from "../position-compose/compose-validation";
 import { isSolutionPlayable, solutionEnd } from "./solution-line";
 
 const MOVES_LINE_HEIGHT = 22;

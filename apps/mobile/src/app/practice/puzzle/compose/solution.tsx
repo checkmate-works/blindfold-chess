@@ -19,9 +19,9 @@ import {
   type MoveInputSource,
 } from "../../../../features/move-input";
 import { settleBodyHeight } from "../../../../features/puzzle-compose/body-height";
-import type { ComposeState } from "../../../../features/puzzle-compose/compose-session";
-import { composePositionProblem } from "../../../../features/puzzle-compose/compose-validation";
-import { ComposeStatusLine } from "../../../../features/puzzle-compose/ComposeStatusLine";
+import type { ComposeState } from "../../../../features/position-compose/compose-session";
+import { composePositionProblem } from "../../../../features/position-compose/compose-validation";
+import { ComposeStatusLine } from "../../../../features/position-compose/ComposeStatusLine";
 import {
   appendSolutionMove,
   isSolutionPlayable,
@@ -31,10 +31,10 @@ import {
 import { SolutionNotesSheet } from "../../../../features/puzzle-compose/SolutionNotesSheet";
 import { SolutionStrip } from "../../../../features/puzzle-compose/SolutionStrip";
 import {
-  composeSession,
+  composeSessions,
   useComposeConflictAlert,
   useRequireComposeSession,
-} from "../../../../features/puzzle-compose/use-compose-session";
+} from "../../../../features/position-compose/use-compose-session";
 import { useBoardSizeLimit, useContentSize } from "../../../../layout";
 import { moveRejectedHaptics } from "../../../../lib/haptics";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";
@@ -73,8 +73,8 @@ import { boardSideInset, spacing, touchTarget } from "../../../../theme";
 export default function PuzzleSolutionStep() {
   const router = useRouter();
   const focused = useIsFocused();
-  const state = useRequireComposeSession();
-  useComposeConflictAlert();
+  const state = useRequireComposeSession("puzzle");
+  useComposeConflictAlert("puzzle");
 
   // Checked for as long as the screen is in front, not only on arrival: the
   // server's version taken after a conflict brings its own position. Behind
@@ -89,7 +89,8 @@ export default function PuzzleSolutionStep() {
   // parameter, which it reads only when it opens, and shows the session's
   // position.
   const unusable =
-    state !== null && composePositionProblem(state.payload.fen) !== null;
+    state !== null &&
+    composePositionProblem("puzzle", state.payload.fen) !== null;
   useEffect(() => {
     if (unusable && focused)
       router.dismissTo("/practice/puzzle/compose/position");
@@ -100,6 +101,9 @@ export default function PuzzleSolutionStep() {
   }
   return <SolutionEditor state={state} />;
 }
+
+/** The puzzles' session, which holds the line being entered. */
+const composeSession = composeSessions.puzzle;
 
 /** What the snackbar is about; `count` keys it, so each one is a new one. */
 type Notice = { count: number } & (

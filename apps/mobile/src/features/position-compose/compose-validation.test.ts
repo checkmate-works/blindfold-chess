@@ -19,6 +19,7 @@ const state = (
   payload: Partial<PositionDraftPayload> = {},
   rest: Partial<ComposeState> = {},
 ): ComposeState => ({
+  kind: "puzzle",
   payload: {
     ...emptyPositionDraftPayload(),
     fen: STARTING_FEN,
@@ -35,32 +36,41 @@ const state = (
   ...rest,
 });
 
-describe("composePositionProblem", () => {
-  it("accepts a legal position the side to move can play from", () => {
-    expect(composePositionProblem(STARTING_FEN)).toBeNull();
+const CHECKMATE = "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1";
+const STALEMATE = "7k/8/6Q1/8/8/8/8/K7 b - - 0 1";
+
+describe.each(["puzzle", "memory"] as const)(
+  "composePositionProblem of a %s",
+  (kind) => {
+    it("accepts a legal position the side to move can play from", () => {
+      expect(composePositionProblem(kind, STARTING_FEN)).toBeNull();
+    });
+
+    it("calls no FEN and a board without pieces empty", () => {
+      expect(composePositionProblem(kind, "")).toBe("positionEmpty");
+      expect(composePositionProblem(kind, "8/8/8/8/8/8/8/8 w - - 0 1")).toBe(
+        "positionEmpty",
+      );
+    });
+
+    it("refuses what is not a legal position", () => {
+      expect(composePositionProblem(kind, "4k3/8/8/8/8/8/8/8 w - - 0 1")).toBe(
+        "positionInvalid",
+      );
+      expect(composePositionProblem(kind, "not a fen")).toBe("positionInvalid");
+    });
+  },
+);
+
+describe("composePositionProblem of checkmate and stalemate", () => {
+  it("refuses them for a puzzle, which could be given no solution", () => {
+    expect(composePositionProblem("puzzle", CHECKMATE)).toBe("positionNoMoves");
+    expect(composePositionProblem("puzzle", STALEMATE)).toBe("positionNoMoves");
   });
 
-  it("calls no FEN and a board without pieces empty", () => {
-    expect(composePositionProblem("")).toBe("positionEmpty");
-    expect(composePositionProblem("8/8/8/8/8/8/8/8 w - - 0 1")).toBe(
-      "positionEmpty",
-    );
-  });
-
-  it("refuses what is not a legal position", () => {
-    expect(composePositionProblem("4k3/8/8/8/8/8/8/8 w - - 0 1")).toBe(
-      "positionInvalid",
-    );
-    expect(composePositionProblem("not a fen")).toBe("positionInvalid");
-  });
-
-  it("refuses checkmate and stalemate, where no solution can be entered", () => {
-    expect(composePositionProblem("R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1")).toBe(
-      "positionNoMoves",
-    );
-    expect(composePositionProblem("7k/8/6Q1/8/8/8/8/K7 b - - 0 1")).toBe(
-      "positionNoMoves",
-    );
+  it("accepts them as positions to remember, as the server does", () => {
+    expect(composePositionProblem("memory", CHECKMATE)).toBeNull();
+    expect(composePositionProblem("memory", STALEMATE)).toBeNull();
   });
 });
 
@@ -83,6 +93,19 @@ describe("publishProblem", () => {
       ),
     ).toEqual({ field: "solution", code: "solutionInvalid" });
     expect(publishProblem(state({ title: "  " }))).toEqual({
+      field: "title",
+      code: "titleRequired",
+    });
+  });
+
+  it("asks no solution of a position-memory problem, and the rest alike", () => {
+    const memory = { kind: "memory" } as const;
+    expect(publishProblem(state({ solution: [] }, memory))).toBeNull();
+    expect(publishProblem(state({ fen: "", solution: [] }, memory))).toEqual({
+      field: "position",
+      code: "positionEmpty",
+    });
+    expect(publishProblem(state({ title: "", solution: [] }, memory))).toEqual({
       field: "title",
       code: "titleRequired",
     });
@@ -124,25 +147,25 @@ describe("publishProblem", () => {
 describe("composeErrorKey", () => {
   it("keeps the codes that have words of their own", () => {
     expect(composeErrorKey("titleRequired")).toBe(
-      "puzzleCompose.errors.titleRequired",
+      "positionCompose.errors.titleRequired",
     );
     expect(composeErrorKey("draftLimitReached")).toBe(
-      "puzzleCompose.errors.draftLimitReached",
+      "positionCompose.errors.draftLimitReached",
     );
   });
 
   it("reads the refusals over the terms and over the source as one each", () => {
     expect(composeErrorKey("moderation.termsAcceptanceRequired")).toBe(
-      "puzzleCompose.errors.termsRequired",
+      "positionCompose.errors.termsRequired",
     );
     expect(composeErrorKey("fork_source_forks_disabled")).toBe(
-      "puzzleCompose.errors.forkSourceUnavailable",
+      "positionCompose.errors.forkSourceUnavailable",
     );
   });
 
   it("never lets an unknown answer of the server through", () => {
     expect(composeErrorKey("Title must be 255 characters or fewer")).toBe(
-      "puzzleCompose.errors.generic",
+      "positionCompose.errors.generic",
     );
   });
 
@@ -169,16 +192,16 @@ describe("composeErrorKey", () => {
     "termsAcceptanceRequired",
     "an unknown code",
   ])("has words for the key it produces from %s", (code) => {
-    const word = composeErrorKey(code).slice("puzzleCompose.errors.".length);
-    expect(en.puzzleCompose.errors).toHaveProperty(word, expect.any(String));
+    const word = composeErrorKey(code).slice("positionCompose.errors.".length);
+    expect(en.positionCompose.errors).toHaveProperty(word, expect.any(String));
   });
 
   it("produces every key the dictionary has words for", () => {
-    const words = Object.keys(en.puzzleCompose.errors);
+    const words = Object.keys(en.positionCompose.errors);
     for (const code of words) {
       // These two are reached from other codes, never from their own name.
       if (code === "termsRequired" || code === "generic") continue;
-      expect(composeErrorKey(code)).toBe(`puzzleCompose.errors.${code}`);
+      expect(composeErrorKey(code)).toBe(`positionCompose.errors.${code}`);
     }
     expect(words).toContain("termsRequired");
     expect(words).toContain("generic");

@@ -23,9 +23,9 @@ import { PositionDetails } from "./PositionDetails";
  * (`PositionDetails`), and a box to paste a FEN into.
  *
  * @description
- * The game from a position and the first step of writing a puzzle both draw
+ * The game from a position and the first step of writing a problem both draw
  * it, so placing pieces works one way in the app and what one screen learns
- * to do the other does too. For the puzzle this also adds what the web's
+ * to do the other does too. For a puzzle this also adds what the web's
  * puzzle editor lacks: it has a control for the side to move only, and there
  * a castling right means writing the FEN by hand.
  *
@@ -47,14 +47,21 @@ import { PositionDetails } from "./PositionDetails";
  *
  * It draws no box of its own around the parts: the spacing between them is
  * the `gap` of the container it is put in.
+ *
+ * With `boardOnly` the side to move and the advanced settings are left out,
+ * for a position nobody plays from (a position-memory problem's). The FEN box
+ * still takes a whole FEN; its side to move is then the side the board is
+ * seen from, which the hint says.
  */
 export function PositionSetupFields({
   position,
   flipped,
+  boardOnly = false,
 }: {
   readonly position: PositionStart;
   /** Orientation; the screen's flip button owns it. */
   readonly flipped: boolean;
+  readonly boardOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const [fenText, setFenText] = useState("");
@@ -89,24 +96,28 @@ export function PositionSetupFields({
           flipped={flipped}
         />
       </View>
-      <ListSection title={t("aiGame.starts.position.sideToMove")}>
-        <View style={styles.panelBody}>
-          <SegmentedControl
-            options={sideOptions}
-            value={position.sideToMove}
-            onChange={position.setSideToMove}
-            testIDPrefix="position-side-"
+      {!boardOnly && (
+        <>
+          <ListSection title={t("aiGame.starts.position.sideToMove")}>
+            <View style={styles.panelBody}>
+              <SegmentedControl
+                options={sideOptions}
+                value={position.sideToMove}
+                onChange={position.setSideToMove}
+                testIDPrefix="position-side-"
+              />
+            </View>
+          </ListSection>
+          <PositionDetails
+            castling={position.castling}
+            castlingAvailability={position.castlingAvailability}
+            onCastlingChange={position.setCastlingRight}
+            enPassant={position.enPassant}
+            enPassantSquares={position.enPassantSquares}
+            onEnPassantChange={position.setEnPassant}
           />
-        </View>
-      </ListSection>
-      <PositionDetails
-        castling={position.castling}
-        castlingAvailability={position.castlingAvailability}
-        onCastlingChange={position.setCastlingRight}
-        enPassant={position.enPassant}
-        enPassantSquares={position.enPassantSquares}
-        onEnPassantChange={position.setEnPassant}
-      />
+        </>
+      )}
       <TextField
         label={t("aiGame.starts.position.fenLabel")}
         value={fenText}
@@ -124,7 +135,9 @@ export function PositionSetupFields({
         hint={
           fenUnreadable
             ? t("aiGame.starts.position.fenUnreadable")
-            : t("aiGame.starts.position.fenHint")
+            : boardOnly
+              ? t("aiGame.starts.position.fenHintBoardOnly")
+              : t("aiGame.starts.position.fenHint")
         }
         hintAction={
           fenText.trim() === ""

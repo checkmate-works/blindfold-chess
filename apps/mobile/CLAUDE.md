@@ -44,8 +44,8 @@ end).
   (`app/chunks/`: the list, a chunk's page with the comments on it, those
   the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
   own chunk, `app/chunks/[slug]/edit-requests.tsx`), the chunks a puzzle
-  being written can be tagged with
-  (`app/practice/puzzle/compose/chunks.tsx`: title, board, status and the
+  or a position-memory problem being written can be tagged with
+  (`features/position-compose/ComposeChunksScreen.tsx`: title, board, status and the
   author's name, under the chunk list's rules; the description is sent but
   not drawn, and a button on each row opens the chunk's page), a member's
   article (`app/articles/[slug].tsx`, reached from the profile's article
@@ -166,9 +166,9 @@ end).
   accepted and rejected, all through the web's own cores, so the rules are
   the web's (a published chunk is locked; a slug changes only before that).
   An edit that did not touch the arrows and circles sends none, and the
-  server keeps the stored ones. Puzzles are drafted and published in the app
-  (`app/practice/puzzle/compose/`); a published one is edited and deleted on
-  the web. A member the
+  server keeps the stored ones. Puzzles and position-memory problems are drafted and
+  published in the app (`features/position-compose/`); a published one is
+  edited and deleted on the web. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
   upload for an article's image, and through the web's own create, save,
@@ -366,11 +366,13 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   position-memory problems): `features/own-problems/PublishedSection.tsx`,
   `OwnProblemsList.tsx`; the server side
   `apps/web/src/lib/mobile-api/own-problems.ts` and `offered-problem.ts`
-- Writing a puzzle (three steps, the drafts):
-  `features/puzzle-compose/CreatePuzzleButton.tsx` (the puzzle list's "+"),
-  `app/practice/puzzle/compose/position.tsx`, then
-  `features/puzzle-compose/compose-session.ts` (the puzzle being written, its
-  automatic saving and publishing) and `app/practice/puzzle/drafts.tsx`; the
+- Writing a puzzle or a position-memory problem (the steps, the drafts):
+  `features/position-compose/compose-kinds.ts` (what differs between the two),
+  `CreateProblemButton.tsx` (a problem list's "+"),
+  `ComposePositionScreen.tsx`, then `compose-session.ts` (the problem being
+  written, its automatic saving and publishing) and `DraftsScreen.tsx`; the
+  puzzle's solution step, `app/practice/puzzle/compose/solution.tsx` with
+  `features/puzzle-compose/`; the
   server side `apps/web/src/lib/position-drafts/`, and for the themes and
   chunks it is tagged with `apps/web/src/lib/mobile-api/position-tags.ts`
 - What the viewer has liked: `app/liked.tsx`, `features/liked/liked-api.ts`;

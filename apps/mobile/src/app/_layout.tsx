@@ -155,15 +155,37 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         <Stack.Screen
           name="practice/puzzle/compose/themes"
-          options={{ title: t("puzzleCompose.tags.themes") }}
+          options={{ title: t("positionCompose.tags.themes") }}
         />
         <Stack.Screen
           name="practice/puzzle/compose/chunks"
-          options={{ title: t("puzzleCompose.tags.chunks") }}
+          options={{ title: t("positionCompose.tags.chunks") }}
         />
         <Stack.Screen
           name="practice/position-memory/mine"
           options={{ title: t("ownProblems.memoryPosition.title") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/drafts"
+          options={{ title: t("memoryCompose.drafts.title") }}
+        />
+        {/* Writing a position-memory problem: a puzzle's steps without the
+          solution. */}
+        <Stack.Screen
+          name="practice/position-memory/compose/position"
+          options={{ title: t("memoryCompose.steps.position") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/compose/details"
+          options={{ title: t("memoryCompose.steps.details") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/compose/themes"
+          options={{ title: t("positionCompose.tags.themes") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/compose/chunks"
+          options={{ title: t("positionCompose.tags.chunks") }}
         />
         {/* The play tab's other ways to start, each opening the AI-game
           setup with the start it chose. */}

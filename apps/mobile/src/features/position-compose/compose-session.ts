@@ -11,6 +11,7 @@ import {
   readPositionDraftPayload,
   resolveInitialPositionDraft,
   writePendingPositionDraft,
+  type PositionDraftKind,
   type PositionDraftPayload,
   type PositionDraftReferenceReport,
   type PositionDraftSyncStatus,
@@ -21,16 +22,20 @@ import { publishProblem } from "./compose-validation";
 import type * as DraftsApi from "./drafts-api";
 
 /**
- * Compose session (作成中のパズル): the puzzle being written, its automatic
- * saving as a draft on the server, and its publishing.
+ * Compose session (作成中の問題): the puzzle or position-memory problem being
+ * written, its automatic saving as a draft on the server, and its publishing.
  *
- * **One store at module level.** The three steps (position, solution,
- * details) are separate routes, so no React state is common to them. The
- * store also outlives the screens: the last save is still sent after the
- * first screen has closed. It is plain TypeScript with the API and the
- * device storage passed in, so its transitions are tested without a screen;
- * `use-compose-session.ts` makes the app's one instance and reads it from
- * React.
+ * **One store per kind, at module level.** The steps (position, a puzzle's
+ * solution, details) are separate routes, so no React state is common to
+ * them. The store also outlives the screens: the last save is still sent
+ * after the first screen has closed. It is plain TypeScript with the API and
+ * the device storage passed in, so its transitions are tested without a
+ * screen; `use-compose-session.ts` makes the app's two instances and reads
+ * them from React.
+ *
+ * A session writes one kind only, and names it in everything it sends and
+ * keeps: the server's draft, the publish request and the entry on the
+ * device. A draft of the other kind does not open in it (`wrongKind`).
  *
  * **There is no save button.** The draft row is created by itself
  * {@link POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS} after the content stops being
@@ -57,12 +62,13 @@ import type * as DraftsApi from "./drafts-api";
  * next change. A save on top of a revision the server has moved past is a
  * conflict, and saving stops until the author picks a version.
  *
- * Each puzzle being edited is one {@link Editing} object. A save still under
+ * Each problem being edited is one {@link Editing} object. A save still under
  * way when the session ends goes on acting on its own object, so its result
  * can never bring the ended session back or land in the next one.
  */
 
 export type ComposeState = {
+  readonly kind: PositionDraftKind;
   readonly payload: PositionDraftPayload;
   /** The server's row and the revision last seen; `null` before it exists. */
   readonly link: { readonly draftId: string; readonly revision: number } | null;
@@ -78,7 +84,11 @@ export type ComposeState = {
   } | null;
   /** What opening the draft found about its tags and source; `null` when new. */
   readonly references: PositionDraftReferenceReport | null;
-  /** The board seen from Black's side. Never saved: it belongs to the view. */
+  /**
+   * The board seen from Black's side. Never saved: it belongs to the view.
+   * Only a puzzle's steps read it; a position to remember is seen from its
+   * side to move (`COMPOSE_KINDS`).
+   */
   readonly flipped: boolean;
 };
 
@@ -102,13 +112,13 @@ export type ComposeSessionDeps = Pick<
 };
 
 export type ComposeSession = {
-  /** The puzzle being edited; `null` when there is none. */
+  /** The problem being edited; `null` when there is none. */
   getState(): ComposeState | null;
   /** For `useSyncExternalStore`. */
   subscribe(listener: () => void): () => void;
   /** Calls `listener` whenever a draft was created, saved, deleted or published. */
   onDraftsChanged(listener: () => void): () => void;
-  /** Starts a puzzle, from content that never reached the server if there is any. */
+  /** Starts a problem, from content that never reached the server if there is any. */
   startNew(): Promise<void>;
   /** Opens a draft. Nothing is being edited afterwards unless it is `"ok"`. */
   open(draftId: string): Promise<ComposeOpenResult>;
@@ -127,7 +137,7 @@ export type ComposeSession = {
    */
   useServer(): void;
   /**
-   * Publishes the puzzle and ends the session.
+   * Publishes the problem and ends the session.
    *
    * This is the one operation that needs the server to hold the latest
    * content, because it publishes the server's row at a revision rather than
@@ -152,7 +162,6 @@ export type ComposeSession = {
   persistNow(): void;
 };
 
-const KIND = "puzzle";
 const EMPTY_KEY = positionDraftPayloadKey(emptyPositionDraftPayload());
 
 /**
@@ -195,10 +204,11 @@ const ackKeyOf = (
  * conflict with itself; there is nothing to choose between then.
  */
 function revisionHolding(
+  kind: PositionDraftKind,
   server: MobilePositionDraft,
   payload: PositionDraftPayload,
 ): number | null {
-  const read = readPositionDraftPayload(KIND, server.payload);
+  const read = readPositionDraftPayload(kind, server.payload);
   return read.status === "ok" &&
     ackKeyOf(read.payload, server.references) ===
       positionDraftPayloadKey(payload)
@@ -230,10 +240,11 @@ class Delay {
 
 /** What an {@link Editing} needs of the store it belongs to. */
 type Host = {
+  readonly kind: PositionDraftKind;
   readonly deps: ComposeSessionDeps;
   /** Runs one operation on the device storage, after those asked for before. */
   onDevice<T>(run: () => Promise<T>): Promise<T | null>;
-  /** Whether it is the puzzle being edited, not one already left. */
+  /** Whether it is the problem being edited, not one already left. */
   isCurrent(editing: Editing): boolean;
   stateChanged(): void;
   draftsChanged(): void;
@@ -241,10 +252,10 @@ type Host = {
   end(editing: Editing): void;
 };
 
-/** One puzzle being edited, with its saves. */
+/** One problem being edited, with its saves. */
 class Editing {
   state: ComposeState;
-  /** Whether this puzzle has an entry on the device. */
+  /** Whether this problem has an entry on the device. */
   onDevice: boolean;
   inFlight: Promise<boolean> | null = null;
 
@@ -275,6 +286,7 @@ class Editing {
     this.ackKey = from.ackKey ?? null;
     this.onDevice = from.onDevice ?? false;
     this.state = {
+      kind: host.kind,
       payload,
       link: from.link ?? null,
       sync: "idle",
@@ -312,7 +324,7 @@ class Editing {
     void this.host.onDevice(() =>
       writePendingPositionDraft(deps.storage, {
         v: 1,
-        kind: KIND,
+        kind: this.host.kind,
         draftId: link?.draftId ?? null,
         baseRevision: link?.revision ?? null,
         payload,
@@ -322,16 +334,20 @@ class Editing {
   }
 
   /**
-   * Forgets this puzzle's device entry. The slot of a puzzle not yet on the
-   * server is shared by all of them, so it is cleared only when this one
-   * wrote it or was started from it: otherwise it holds another puzzle.
+   * Forgets this problem's device entry. The slot of one not yet on the
+   * server is shared by all of its kind, so it is cleared only when this one
+   * wrote it or was started from it: otherwise it holds another problem.
    */
   forgetOnDevice(): void {
     const draftId = this.state.link?.draftId ?? null;
     if (draftId === null && !this.onDevice) return;
     this.onDevice = false;
     void this.host.onDevice(() =>
-      clearPendingPositionDraft(this.host.deps.storage, KIND, draftId),
+      clearPendingPositionDraft(
+        this.host.deps.storage,
+        this.host.kind,
+        draftId,
+      ),
     );
   }
 
@@ -396,7 +412,7 @@ class Editing {
     this.setState({ sync: "saving" });
     const result =
       link === null
-        ? await deps.createDraft(payload)
+        ? await deps.createDraft(this.host.kind, payload)
         : await deps.saveDraft(link.draftId, link.revision, payload);
 
     if ("id" in result) {
@@ -407,7 +423,7 @@ class Editing {
       return true;
     }
     if ("current" in result) {
-      const revision = revisionHolding(result.current, payload);
+      const revision = revisionHolding(this.host.kind, result.current, payload);
       if (link === null || revision === null) {
         this.raiseConflict(result.current);
         return false;
@@ -459,7 +475,7 @@ class Editing {
     // On the device too: the app may be closed before the author chooses, and
     // opening the draft again then leads back here instead of losing this.
     this.keepOnDevice();
-    const read = readPositionDraftPayload(KIND, server.payload);
+    const read = readPositionDraftPayload(this.host.kind, server.payload);
     this.serverCopy = {
       revision: server.revision,
       payload: read.status === "ok" ? read.payload : null,
@@ -551,6 +567,7 @@ class Editing {
     this.clearTimers();
     const sentKey = this.key;
     const result = await this.host.deps.publishDraft(
+      this.host.kind,
       link.draftId,
       link.revision,
     );
@@ -577,7 +594,7 @@ class Editing {
   private async reload(draftId: string, sentKey: string): Promise<void> {
     const draft = await this.host.deps.fetchDraft(draftId);
     if ("error" in draft || this.key !== sentKey) return;
-    const read = readPositionDraftPayload(KIND, draft.payload);
+    const read = readPositionDraftPayload(this.host.kind, draft.payload);
     if (read.status !== "ok") return;
     this.ackKey = ackKeyOf(read.payload, draft.references);
     this.setState({
@@ -629,7 +646,10 @@ const OPEN_ERRORS: ReadonlyMap<string, ComposeOpenResult> = new Map([
   ["offline", "offline"],
 ]);
 
-export function createComposeSession(deps: ComposeSessionDeps): ComposeSession {
+export function createComposeSession(
+  kind: PositionDraftKind,
+  deps: ComposeSessionDeps,
+): ComposeSession {
   const stateListeners = createListeners();
   const draftListeners = createListeners();
 
@@ -662,6 +682,7 @@ export function createComposeSession(deps: ComposeSessionDeps): ComposeSession {
   }
 
   const host: Host = {
+    kind,
     deps,
     onDevice,
     isCurrent: (editing) => editing === current,
@@ -696,8 +717,8 @@ export function createComposeSession(deps: ComposeSessionDeps): ComposeSession {
 
   /**
    * Waits for the last save of an ended session of the same draft (or, for
-   * `null`, of a puzzle not on the server yet). Read before it is through,
-   * the device entry and the server would show content halfway: a new puzzle
+   * `null`, of one not on the server yet). Read before it is through,
+   * the device entry and the server would show content halfway: a new problem
    * would start as a second copy of the one just left, and a draft reopened
    * at once would run into a conflict with its own save.
    */
@@ -740,7 +761,7 @@ export function createComposeSession(deps: ComposeSessionDeps): ComposeSession {
 
   async function loadNew(): Promise<Editing> {
     const pending = await onDevice(() =>
-      readPendingPositionDraft(deps.storage, KIND, null),
+      readPendingPositionDraft(deps.storage, kind, null),
     );
     return pending === null
       ? new Editing(host, emptyPositionDraftPayload())
@@ -752,13 +773,13 @@ export function createComposeSession(deps: ComposeSessionDeps): ComposeSession {
   ): Promise<Editing | ComposeOpenResult> {
     const draft = await deps.fetchDraft(draftId);
     if ("error" in draft) return OPEN_ERRORS.get(draft.error) ?? "failed";
-    if (draft.kind !== KIND) return "wrongKind";
-    const read = readPositionDraftPayload(KIND, draft.payload);
+    if (draft.kind !== kind) return "wrongKind";
+    const read = readPositionDraftPayload(kind, draft.payload);
     if (read.status !== "ok") {
       return read.reason === "newerVersion" ? "newerVersion" : "unreadable";
     }
     const pending = await onDevice(() =>
-      readPendingPositionDraft(deps.storage, KIND, draftId),
+      readPendingPositionDraft(deps.storage, kind, draftId),
     );
     const initial = resolveInitialPositionDraft(
       { revision: draft.revision, payload: read.payload },
@@ -768,7 +789,7 @@ export function createComposeSession(deps: ComposeSessionDeps): ComposeSession {
       // The server has this content. Left behind, the entry would come up
       // again as unsaved work once the draft has moved on elsewhere.
       void onDevice(() =>
-        clearPendingPositionDraft(deps.storage, KIND, draftId),
+        clearPendingPositionDraft(deps.storage, kind, draftId),
       );
     }
     return new Editing(host, initial.payload, {

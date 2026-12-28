@@ -1,7 +1,7 @@
 import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
 import { describe, expect, it } from "vitest";
 
-import { createPuzzleChoices } from "./create-puzzle-choices";
+import { createChoices } from "./create-choices";
 
 const draft = (
   id: string,
@@ -21,12 +21,14 @@ const memory = (id: string) => draft(id, { kind: "memory" });
 const unreadable = (id: string) =>
   draft(id, { readable: false, unreadableReason: "newerVersion" });
 
-describe("createPuzzleChoices", () => {
+describe("createChoices", () => {
   it("opens the composer when there is no puzzle draft", () => {
-    expect(createPuzzleChoices({ drafts: [], limit: 20 })).toEqual({
+    expect(createChoices("puzzle", { drafts: [], limit: 20 })).toEqual({
       kind: "compose",
     });
-    expect(createPuzzleChoices({ drafts: [memory("m")], limit: 20 })).toEqual({
+    expect(
+      createChoices("puzzle", { drafts: [memory("m")], limit: 20 }),
+    ).toEqual({
       kind: "compose",
     });
   });
@@ -34,7 +36,7 @@ describe("createPuzzleChoices", () => {
   it.each([null, "failed"] as const)(
     "offers the list without a number while the drafts are %s",
     (list) => {
-      expect(createPuzzleChoices(list)).toEqual({
+      expect(createChoices("puzzle", list)).toEqual({
         kind: "choose",
         fullAt: null,
         latest: null,
@@ -46,14 +48,19 @@ describe("createPuzzleChoices", () => {
   it("offers a single draft alone", () => {
     const only = draft("a");
     expect(
-      createPuzzleChoices({ drafts: [memory("m"), only], limit: 20 }),
-    ).toEqual({ kind: "choose", fullAt: null, latest: only, all: null });
+      createChoices("puzzle", { drafts: [memory("m"), only], limit: 20 }),
+    ).toEqual({
+      kind: "choose",
+      fullAt: null,
+      latest: only,
+      all: null,
+    });
   });
 
   it("offers the newest of several and the list of puzzles", () => {
     const newest = draft("a");
     expect(
-      createPuzzleChoices({
+      createChoices("puzzle", {
         drafts: [memory("m"), newest, draft("b")],
         limit: 20,
       }),
@@ -63,19 +70,38 @@ describe("createPuzzleChoices", () => {
   it("passes over a draft this app cannot open, which the list explains", () => {
     const readable = draft("b");
     expect(
-      createPuzzleChoices({ drafts: [unreadable("a"), readable], limit: 20 }),
+      createChoices("puzzle", {
+        drafts: [unreadable("a"), readable],
+        limit: 20,
+      }),
     ).toMatchObject({ latest: readable, all: 2 });
     expect(
-      createPuzzleChoices({ drafts: [unreadable("a")], limit: 20 }),
+      createChoices("puzzle", { drafts: [unreadable("a")], limit: 20 }),
     ).toMatchObject({ latest: null, all: 1 });
   });
 
   it("closes a new puzzle at the limit and always leads to the list", () => {
     expect(
-      createPuzzleChoices({ drafts: [draft("a"), memory("m")], limit: 2 }),
+      createChoices("puzzle", { drafts: [draft("a"), memory("m")], limit: 2 }),
     ).toMatchObject({ fullAt: 2, latest: { id: "a" }, all: 1 });
     expect(
-      createPuzzleChoices({ drafts: [memory("m"), memory("n")], limit: 2 }),
+      createChoices("puzzle", { drafts: [memory("m"), memory("n")], limit: 2 }),
     ).toEqual({ kind: "choose", fullAt: 2, latest: null, all: 0 });
+  });
+
+  it("offers the drafts of the kind the list is about, and only those", () => {
+    const list = { drafts: [draft("a"), memory("m"), draft("b")], limit: 20 };
+    expect(createChoices("memory", list)).toEqual({
+      kind: "choose",
+      fullAt: null,
+      latest: memory("m"),
+      all: null,
+    });
+    expect(
+      createChoices("memory", { drafts: [draft("a")], limit: 20 }),
+    ).toEqual({ kind: "compose" });
+    expect(createChoices("memory", { drafts: [draft("a")], limit: 1 })).toEqual(
+      { kind: "choose", fullAt: 1, latest: null, all: 0 },
+    );
   });
 });
