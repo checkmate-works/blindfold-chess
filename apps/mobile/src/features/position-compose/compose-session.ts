@@ -198,22 +198,21 @@ const ackKeyOf = (
     : positionDraftPayloadKey(payload);
 
 /**
- * The revision of the server's copy when it is the very content `payload`
- * holds, otherwise `null`. A save whose answer was lost on the way (the
- * request timed out) is sent again on the old revision and refused as a
- * conflict with itself; there is nothing to choose between then.
+ * The server's content when it is one of `sentKeys`, otherwise `null`. A save
+ * whose answer was lost on the way (the request timed out) may have been
+ * stored. The next one goes out on the old revision and is refused as a
+ * conflict with this editor's own content; there is nothing to choose between
+ * then.
  */
-function revisionHolding(
+function ownContent(
   kind: PositionDraftKind,
   server: MobilePositionDraft,
-  payload: PositionDraftPayload,
-): number | null {
+  sentKeys: ReadonlySet<string>,
+): PositionDraftPayload | null {
   const read = readPositionDraftPayload(kind, server.payload);
-  return read.status === "ok" &&
-    ackKeyOf(read.payload, server.references) ===
-      positionDraftPayloadKey(payload)
-    ? server.revision
-    : null;
+  if (read.status !== "ok") return null;
+  const key = ackKeyOf(read.payload, server.references);
+  return key !== null && sentKeys.has(key) ? read.payload : null;
 }
 
 /** A timer that is set again by replacing the one waiting. */
@@ -263,6 +262,8 @@ class Editing {
   /** The content key the server last took; `null` when it must be sent. */
   private ackKey: string | null;
   private serverCopy: ServerCopy | null = null;
+  /** The keys of what was sent since the last save that got through. */
+  private readonly sentKeys = new Set<string>();
   /** A save was asked for while one was under way. */
   private again = false;
   /**
@@ -410,6 +411,8 @@ class Editing {
     const { deps } = this.host;
     const { payload, link } = this.state;
     this.setState({ sync: "saving" });
+    const sentKey = positionDraftPayloadKey(payload);
+    this.sentKeys.add(sentKey);
     const result =
       link === null
         ? await deps.createDraft(this.host.kind, payload)
@@ -423,12 +426,21 @@ class Editing {
       return true;
     }
     if ("current" in result) {
-      const revision = revisionHolding(this.host.kind, result.current, payload);
-      if (link === null || revision === null) {
-        this.raiseConflict(result.current);
+      const { current } = result;
+      const stored = ownContent(this.host.kind, current, this.sentKeys);
+      if (link === null || stored === null) {
+        this.raiseConflict(current);
         return false;
       }
-      this.saved(payload, { draftId: link.draftId, revision });
+      this.saved(stored, {
+        draftId: link.draftId,
+        revision: current.revision,
+      });
+      // An earlier save was the one stored: this one goes out on top of it,
+      // unless the draft is being deleted.
+      if (positionDraftPayloadKey(stored) !== sentKey && !this.locked) {
+        this.again = true;
+      }
       return true;
     }
     this.keepOnDevice();
@@ -462,6 +474,7 @@ class Editing {
     // Under the old link, so a created draft leaves the slot of new ones.
     this.forgetOnDevice();
     this.retry.clear();
+    this.sentKeys.clear();
     this.ackKey = positionDraftPayloadKey(payload);
     this.setState({ link, sync: "saved", errorCode: null });
     // The entry may have held a later change than the one just taken: keep

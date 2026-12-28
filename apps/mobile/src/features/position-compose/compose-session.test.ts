@@ -444,6 +444,74 @@ describe("a conflict", () => {
       conflict: null,
     });
   });
+
+  /** "A" and then "B" were sent without an answer; "C" is refused over `title`. */
+  async function setUpEditedOn(title: string) {
+    const t = await setUpOpen();
+    t.api.saveDraft
+      .mockResolvedValueOnce({ error: "offline" })
+      .mockResolvedValueOnce({ error: "offline" })
+      .mockResolvedValueOnce({
+        error: "draftConflict",
+        current: draftOf({
+          revision: 4,
+          payload: payloadOf({ ...FINISHED, title }),
+        }),
+      });
+    for (const next of ["A", "B", "C"]) {
+      t.session.update({ title: next });
+      await tick(DEBOUNCE_MS);
+    }
+    return t;
+  }
+
+  it.each(["A", "B"])(
+    "is not raised over the unanswered save of %s when edited on since",
+    async (stored) => {
+      const { session, api, pending } = await setUpEditedOn(stored);
+      expect(api.saveDraft).toHaveBeenCalledTimes(4);
+      expect(api.saveDraft).toHaveBeenLastCalledWith(
+        "d-1",
+        4,
+        payloadOf({ ...FINISHED, title: "C" }),
+      );
+      expect(session.getState()).toMatchObject({
+        payload: { title: "C" },
+        link: { revision: 5 },
+        sync: "saved",
+        conflict: null,
+      });
+      expect(await pending("d-1")).toBeNull();
+    },
+  );
+
+  it("is raised over another device's save after saves without an answer", async () => {
+    const { session, api } = await setUpEditedOn("Theirs");
+    expect(api.saveDraft).toHaveBeenCalledTimes(3);
+    expect(session.getState()?.sync).toBe("conflict");
+  });
+
+  it("does not save again into a draft being deleted", async () => {
+    const { session, api } = await setUpOpen();
+    api.saveDraft.mockResolvedValueOnce({ error: "offline" });
+    session.update({ title: "A" });
+    await tick(DEBOUNCE_MS);
+    const answer =
+      deferred<Awaited<ReturnType<ComposeSessionDeps["saveDraft"]>>>();
+    api.saveDraft.mockReturnValueOnce(answer.promise);
+    session.update({ title: "B" });
+    await tick(DEBOUNCE_MS);
+    const discarded = session.discard();
+    answer.resolve({
+      error: "draftConflict",
+      current: draftOf({
+        revision: 4,
+        payload: payloadOf({ ...FINISHED, title: "A" }),
+      }),
+    });
+    expect(await discarded).toBeNull();
+    expect(api.saveDraft).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("opening a draft", () => {
