@@ -13,23 +13,12 @@ import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import { updateArticle } from '../_actions/updateArticle';
-import type { ContentFormat, TiptapJsonContent } from '../_lib/types';
+import type { ArticleMutationData, ArticlePublishFields } from '../_lib/types';
 
 type ArticlePublishFormProps = {
   id: string;
   slug: string;
-  articleData: {
-    slug: string;
-    title: string;
-    content: string;
-    contentJson: TiptapJsonContent | null;
-    contentFormat: ContentFormat;
-    locale: string;
-    excerpt: string | null;
-    description: string | null;
-    categoryId: string | null;
-    icon: string | null;
-  };
+  articleData: Omit<ArticleMutationData, keyof ArticlePublishFields>;
   defaultValues: {
     pinnedAt: string;
     publishedAt: string;

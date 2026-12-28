@@ -8,9 +8,9 @@ import {
   mutationSuccess,
 } from '../../_lib/action-factories';
 import type { MutationResult } from '../../_lib/action-factories';
-import type { AnnouncementMutationData } from '../_lib/mutation-helpers';
 import { buildAnnouncementMutationValues, maybeNotifyAnnouncement } from '../_lib/mutation-helpers';
 import { revalidateAnnouncements } from '../_lib/revalidate';
+import type { AnnouncementMutationData } from '../_lib/types';
 import { validateAnnouncementData } from '../_lib/validation';
 
 export async function createAnnouncement(data: AnnouncementMutationData): Promise<MutationResult> {

@@ -9,15 +9,11 @@ import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 
 import { formatDateTimeLocal } from '../../_lib/format';
 import { updateAnnouncement } from '../_actions/updateAnnouncement';
+import type { AnnouncementEditData } from '../_lib/types';
 
 type AnnouncementPreviewFormProps = {
   id: string;
-  announcementData: {
-    slug: string;
-    title: string;
-    content: string;
-    locale: string;
-  };
+  announcementData: AnnouncementEditData;
   defaultValues: {
     status: string;
     visibility: string;

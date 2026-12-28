@@ -2,21 +2,12 @@
 
 import { isPublishedRow } from '../../_lib/is-published-row';
 import { updateAnnouncement } from '../_actions/updateAnnouncement';
+import type { AnnouncementUpdateData } from '../_lib/types';
 import { AnnouncementForm } from './AnnouncementForm';
 
 type EditAnnouncementFormProps = {
   id: string;
-  defaultValues: {
-    slug: string;
-    title: string;
-    content: string;
-    locale: string;
-    status: string;
-    visibility: string;
-    showAsBanner: boolean;
-    pinnedAt: string | null;
-    publishedAt: string | null;
-  };
+  defaultValues: Omit<AnnouncementUpdateData, 'sendNotification'>;
   labels: React.ComponentProps<typeof AnnouncementForm>['labels'];
 };
 

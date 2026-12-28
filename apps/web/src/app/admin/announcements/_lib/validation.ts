@@ -7,17 +7,11 @@ import {
   validateTitle,
 } from '@/app/admin/_lib/validators';
 
+import type { AnnouncementMutationData } from './types';
+
 const VALID_VISIBILITIES = ['public', 'members_only'] as const;
 
-type AnnouncementData = {
-  slug: string;
-  title: string;
-  content: string;
-  locale: string;
-  status: string;
-  visibility: string;
-  publishedAt: string | null;
-};
+type AnnouncementData = Omit<AnnouncementMutationData, 'pinnedAt' | 'sendNotification'>;
 
 /**
  * @returns An {@link AdminValidationIssue} naming the offending field, or
