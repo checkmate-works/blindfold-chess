@@ -62,6 +62,18 @@ for (const v of viewports) {
       { name: consentCookie, value: env("CONSENT_COOKIE_VALUE"), url: base },
     ]);
   }
+  // EXTRA_COOKIES from config.sh, independent of the consent decision: these
+  // carry state the app reads on the server, so --show-consent must not drop
+  // them. Split on the first "=" only; values such as base64 contain more.
+  const extraCookies = env("EXTRA_COOKIES_LINES")
+    .split("\n")
+    .filter(Boolean)
+    .map((pair) => {
+      const at = pair.indexOf("=");
+      if (at <= 0) throw new Error(`EXTRA_COOKIES entry is not NAME=VALUE: ${pair}`);
+      return { name: pair.slice(0, at), value: pair.slice(at + 1), url: base };
+    });
+  if (extraCookies.length > 0) await context.addCookies(extraCookies);
   const page = await context.newPage();
 
   if (values.login) {

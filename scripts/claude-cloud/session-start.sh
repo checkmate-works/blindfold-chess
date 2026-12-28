@@ -113,6 +113,10 @@ fi
 
 # --- summary handed to Claude ----------------------------------------------
 project_id="$(sed -n 's/^project_id *= *"\(.*\)"/\1/p' "$APP_DIR/supabase/config.toml" 2>/dev/null)"
+# The local DB port: [db] port in config.toml (repositories move it off 54322
+# to run several Supabase stacks side by side), else the CLI's default.
+db_port="$(awk '/^\[db\]/{f=1;next} /^\[/{f=0} f && /^port *=/{gsub(/[^0-9]/,"");print;exit}' "$APP_DIR/supabase/config.toml" 2>/dev/null)"
+db_port="${db_port:-54322}"
 first_user="${SEED_USERS%% *}"
 cat <<SUMMARY
 
@@ -121,7 +125,9 @@ Cloud session setup for ${CLOUD_PROJECT_NAME}
 - Quality gates (run before finishing, fix until green): ${QUALITY_GATES}
 - The full app can run here, but is not started by default. 'bash $HERE/stack-up.sh' starts local Supabase in Docker, applies migrations and seeds (including dev-seed users), and runs 'next dev' on ${APP_URL}. It is idempotent; the first run in a fresh VM pulls images and takes a few minutes, so run it in the background.
 - When a task changes UI, look at the result: 'bash $HERE/screenshot.sh <path> [--viewport desktop|mobile|both] [--login ${first_user}]', then open each printed PNG with the Read tool so the user sees it in chat. Check both viewports, and show screenshots when proposing or finishing a UI change.
-- With the stack up, the database is readable directly: psql postgresql://postgres:postgres@127.0.0.1:55322/postgres (or, without psql on the VM, docker exec supabase_db_${project_id} psql -U postgres -c '<sql>').
+- With the stack up, the database is readable directly: psql postgresql://postgres:postgres@127.0.0.1:${db_port}/postgres (psql 16 is preinstalled; or use docker exec supabase_db_${project_id} psql -U postgres -c '<sql>').
+- GitHub from this VM: gh passes REST only (GraphQL is 403), so 'gh pr create' and 'gh release download' fail. Open and merge PRs through the GitHub connector, or open one with REST: gh api repos/<owner>/<repo>/pulls -f title=... -f head=<branch> -f base=<base> -f body=...; script downloads with 'gh api' (release assets: releases/tags/<tag> for the asset id, then releases/assets/<id> with 'Accept: application/octet-stream'). Only the repositories attached to the session are reachable.
+- Docker Hub may answer 429 (anonymous pull limit on a shared IP). Official images can be pulled from mirror.gcr.io/library/<image>:<tag> and re-tagged with 'docker tag'.
 - Still not available: production secrets (OAuth, payments, email, analytics) and anything that calls those services.
 SUMMARY
 if declare -F cloud_extra_summary >/dev/null; then
