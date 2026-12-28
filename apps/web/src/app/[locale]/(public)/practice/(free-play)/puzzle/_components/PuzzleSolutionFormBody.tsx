@@ -67,6 +67,7 @@ export function PuzzleSolutionFormBody({ flow, step, onContinue, continueLabel, 
         <FormErrorBanner message={step.error} />
 
         <PuzzleSolutionFields
+          baseFen={step.draft?.fen ?? ''}
           flipped={step.flipped}
           onFlip={step.toggleFlip}
           solution={step.solution}

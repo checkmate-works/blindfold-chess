@@ -15,9 +15,12 @@ import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
 
 import type { usePuzzleSolutionMoves } from '../_hooks/use-puzzle-solution-moves';
 import { SideToMoveIndicator } from './SideToMoveIndicator';
+import { SolutionEngineAssist } from './SolutionEngineAssist';
 import { SolutionMoveList } from './SolutionMoveList';
 
 type Props = {
+  /** The position the solution starts from. */
+  baseFen: string;
   flipped: boolean;
   onFlip: () => void;
   solution: ReturnType<typeof usePuzzleSolutionMoves>;
@@ -54,6 +57,7 @@ type Props = {
  * navigation with no confirmation needed.
  */
 export function PuzzleSolutionFields({
+  baseFen,
   flipped,
   onFlip,
   solution,
@@ -117,6 +121,12 @@ export function PuzzleSolutionFields({
           />
         )}
       </BoardFrame>
+
+      <SolutionEngineAssist
+        baseFen={baseFen}
+        solution={solution}
+        readOnly={pending || inputLocked || solution.isViewingHistory}
+      />
 
       <div className="space-y-3">
         <div className="flex items-baseline justify-between">
