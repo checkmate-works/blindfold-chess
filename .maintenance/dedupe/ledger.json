@@ -8368,7 +8368,7 @@
       "title": "Edit request buttons may stay disabled after leaving the screen while a request is handled",
       "location": "apps/mobile/src/app/chunks/[slug]/edit-requests.tsx:138",
       "note": "active.current is false after a blur, so setBusyId(null) is skipped; read in the code, not reproduced",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28"
     },
@@ -8377,7 +8377,7 @@
       "title": "A draft save whose answer is lost may show a conflict with its own content on the web",
       "location": "apps/web/src/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-sync.ts:377",
       "note": "Mobile treats an identical stored copy as saved; reported by a scan agent, not reproduced",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28"
     }
