@@ -37,6 +37,13 @@ export type ChunkOption = {
  */
 export type ChunkLinkCardItem = ChunkLink;
 
+/** What linking a chunk to a game's move or a repertoire's position answers. */
+export type AddChunkLinkResult =
+  { success: true; id: string; createdAt: string } | { success: false; error: string };
+
+/** What removing such a link answers. */
+export type DeleteChunkLinkResult = { success: true } | { success: false; error: string };
+
 /**
  * Which moment of a chunk's life an announcement is about: `created` when a
  * draft is submitted (a call for edit requests), `published` when the chunk
