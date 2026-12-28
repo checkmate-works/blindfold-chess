@@ -22,6 +22,7 @@ import {
 
 import { useTheme, fontSize, fontWeight, spacing } from "../theme";
 import {
+  firstLayoutMaxWidth,
   measuredSheetWidth,
   sheetPlacement,
   type SheetFrame,
@@ -171,14 +172,28 @@ type BottomSheetProps = {
  * **Content is laid out at the sheet's width, not the window's.** Since a
  * sheet can be narrower than the window, nothing inside it takes the
  * window's width: the content's own width is measured on layout and handed
- * down through `useSheetWidth`. The first layout cannot be trusted (iOS
- * reports a width of 0, Android the content's unconstrained width, wider
- * than the window; the next one is the real 580pt or 640dp), so such reports
- * are dropped (`measuredSheetWidth`) and the window's width stands in until a
- * real one arrives. Where the sheet sits cannot be measured: `measureInWindow`
+ * down through `useSheetWidth`. The first layout cannot be trusted (it runs
+ * before the sheet has a width: a report of 0, or the content's own width up
+ * to the cap below; the next one is the real 580pt or 640dp), so a report of
+ * 0 or wider than the window is dropped (`measuredSheetWidth`) and the
+ * window's width stands in until a real one arrives. Where the sheet sits cannot be measured: `measureInWindow`
  * on any view inside it returns (0, 0), the origin of its host view. Its
  * placement is worked out from its width instead (`sheetPlacement`) and
  * reported with its size through `onFrame`.
+ *
+ * **The first layout is capped in width** (`firstLayoutMaxWidth`), because
+ * it decides how text wraps in the later ones too. Without a cap the content
+ * is laid out with no width at all, and a `flex: 1` column in a row (a
+ * `ListRow`'s texts) takes its longest line, unwrapped, as its flex basis.
+ * Yoga keeps that basis for as long as the column itself does not change
+ * (`computedFlexBasis` is recalculated only when undefined), and `flex: 1`
+ * does not shrink below its basis in React Native, so once the sheet's real
+ * width arrived the text still ran off the right edge on one line and pushed
+ * the row's chevron out of sight. With any definite width to measure against
+ * the basis is 0 and the column follows the sheet. Content mounted after the
+ * sheet has its width never had the problem, so look at a sheet's first
+ * content when checking this. Fixed here and not with a `flexShrink` in
+ * `ListRow`, as every row inside a sheet is exposed to it.
  *
  * A sheet may be closed in the same step as its screen is left (a button
  * in it that sets `visible` to false and navigates away). On Android,
@@ -307,6 +322,7 @@ export function BottomSheet({
           onLayout={onLayout}
           style={[
             styles.sheet,
+            { maxWidth: firstLayoutMaxWidth(windowWidth) },
             size === "content"
               ? { maxHeight: windowHeight * TALL_HEIGHT_RATIO }
               : sizesFromContent

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { measuredSheetWidth, sheetPlacement } from "./sheet-frame";
+import {
+  firstLayoutMaxWidth,
+  measuredSheetWidth,
+  sheetPlacement,
+} from "./sheet-frame";
 
 describe("measuredSheetWidth", () => {
   it("throws away the zero width iOS reports before the sheet is laid out", () => {
@@ -18,6 +22,17 @@ describe("measuredSheetWidth", () => {
   it("takes a sheet a rounding wider than the window as the window's width", () => {
     expect(measuredSheetWidth(411.43, 411.42857)).toBe(411.42857);
   });
+});
+
+describe("firstLayoutMaxWidth", () => {
+  it.each([402, 411.42857, 820])(
+    "caps the first layout in a %ipt window at a width not taken for the sheet's",
+    (windowWidth) => {
+      const cap = firstLayoutMaxWidth(windowWidth);
+      expect(cap).toBeGreaterThan(windowWidth);
+      expect(measuredSheetWidth(cap, windowWidth)).toBeNull();
+    },
+  );
 });
 
 describe("sheetPlacement", () => {
