@@ -1,3 +1,5 @@
+import type { MobilePositionMemoryResultRequest } from '@blindfold-chess/features/mobile-api';
+
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
 import { isMobileMemoryPosition } from '@/lib/mobile-api/memory-positions';
 import {
@@ -16,7 +18,7 @@ import { timeZoneFromRequest } from '@/lib/streak/time-zone';
 /**
  * Records a finished run on a position-memory problem, featured or the
  * caller's own,
- * (`{ positionId, correctCount, mistakes }`) for the signed-in user — the
+ * ({@link MobilePositionMemoryResultRequest}) for the signed-in user — the
  * web's `savePositionMemoryResult` for a saved position. The position must
  * be one the app offers: as on the web, a run on the built-in presets or a
  * custom FEN earns nothing, and the counts alone cannot tell those apart
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.savePracticeResult,
     });
     if (!auth.ok) return auth.response;
-    const body = await readJsonObject<'positionId' | 'correctCount' | 'mistakes'>(request);
+    const body = await readJsonObject<keyof MobilePositionMemoryResultRequest>(request);
     const positionId = stringField(body, 'positionId') ?? '';
     if (!(await isMobileMemoryPosition(positionId, auth.user.id)))
       return mobileError('notFound', 404);

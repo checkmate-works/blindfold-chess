@@ -1,5 +1,6 @@
 import type {
   MobileMemoryPosition,
+  MobilePositionMemoryResultRequest,
   MobileTitledPositionSummary,
 } from "@blindfold-chess/features/mobile-api";
 
@@ -71,11 +72,9 @@ export async function fetchMemoryPosition(
  * (free-play EXP, as the web grants for a saved position). Returns false
  * when nothing was recorded (signed out, offline, no longer featured).
  */
-export async function saveMemoryPositionResult(input: {
-  positionId: string;
-  correctCount: number;
-  mistakes: number;
-}): Promise<boolean> {
+export async function saveMemoryPositionResult(
+  input: MobilePositionMemoryResultRequest,
+): Promise<boolean> {
   const response = await callMobileApi("/position-memory/results", {
     method: "POST",
     body: input,
