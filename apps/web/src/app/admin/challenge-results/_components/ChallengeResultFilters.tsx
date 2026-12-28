@@ -17,6 +17,10 @@ type Props = {
     signal: string;
     /** The pace bound as text; empty when there is none. */
     pace: string;
+    platform: string;
+    /** UTC days (`YYYY-MM-DD`) the attempt was started in; empty when open. */
+    from: string;
+    to: string;
     status: string;
     sort: string;
   };
@@ -24,6 +28,7 @@ type Props = {
   /** The selected menu's leaderboard keys; empty when no menu is selected. */
   keyOptions: readonly string[];
   signalOptions: readonly Option[];
+  platformOptions: readonly Option[];
   statusOptions: readonly Option[];
   sortOptions: readonly Option[];
   /** The values that are the default and so are dropped from the URL. */
@@ -35,6 +40,10 @@ type Props = {
     allKeys: string;
     signal: string;
     allSignals: string;
+    platform: string;
+    allPlatforms: string;
+    startedFrom: string;
+    startedTo: string;
     status: string;
     sort: string;
     sortHint: string;
@@ -51,7 +60,7 @@ type Props = {
  *
  * Each select writes its value to the URL on change and resets `?page=`, so
  * the list restarts from its first page (as `QuerySelectFilter` does); the
- * player box and the pace bound commit together on submit, so typing does not
+ * player box, the pace bound and the dates commit together on submit, so typing does not
  * reload the list per key. A pace that is not a positive number is dropped
  * rather than sent, as the server would ignore it anyway.
  * Changing the menu also clears `?key=`, because a key belongs to one menu and
@@ -62,6 +71,7 @@ export function ChallengeResultFilters({
   menuOptions,
   keyOptions,
   signalOptions,
+  platformOptions,
   statusOptions,
   sortOptions,
   defaults,
@@ -73,6 +83,9 @@ export function ChallengeResultFilters({
     user: parseAsString,
     signal: parseAsString,
     pace: parseAsString,
+    platform: parseAsString,
+    from: parseAsString,
+    to: parseAsString,
     status: parseAsString,
     sort: parseAsString,
     page: parseAsInteger,
@@ -90,6 +103,8 @@ export function ChallengeResultFilters({
     update({
       user: trimmed || null,
       pace: Number.isFinite(pace) && pace > 0 ? String(pace) : null,
+      from: (formData.get('from') as string | null) || null,
+      to: (formData.get('to') as string | null) || null,
     });
   }
 
@@ -145,6 +160,22 @@ export function ChallengeResultFilters({
             ))}
           </Select>
         </Field>
+        <Field label={labels.platform} htmlFor="challenge-result-platform-filter">
+          <Select
+            surface="card"
+            fullWidth={false}
+            id="challenge-result-platform-filter"
+            value={current.platform}
+            onChange={(e) => update({ platform: e.target.value || null })}
+          >
+            <option value="">{labels.allPlatforms}</option>
+            {platformOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
         <Field label={labels.status} htmlFor="challenge-result-status-filter">
           <Select
             surface="card"
@@ -181,7 +212,7 @@ export function ChallengeResultFilters({
         </Field>
       </div>
       <p className="text-xs text-muted-foreground">{labels.sortHint}</p>
-      <form onSubmit={handleUserSubmit} className="flex gap-4 items-end" role="search">
+      <form onSubmit={handleUserSubmit} className="flex gap-4 items-end flex-wrap" role="search">
         <Field label={labels.user} htmlFor="challenge-result-user-filter">
           <Input
             surface="card"
@@ -207,6 +238,28 @@ export function ChallengeResultFilters({
             inputMode="decimal"
             defaultValue={current.pace}
             placeholder={labels.maxPacePlaceholder}
+          />
+        </Field>
+        <Field label={labels.startedFrom} htmlFor="challenge-result-from-filter">
+          <Input
+            surface="card"
+            fullWidth={false}
+            key={`from:${current.from}`}
+            id="challenge-result-from-filter"
+            name="from"
+            type="date"
+            defaultValue={current.from}
+          />
+        </Field>
+        <Field label={labels.startedTo} htmlFor="challenge-result-to-filter">
+          <Input
+            surface="card"
+            fullWidth={false}
+            key={`to:${current.to}`}
+            id="challenge-result-to-filter"
+            name="to"
+            type="date"
+            defaultValue={current.to}
           />
         </Field>
         <Button type="submit" variant="primary">
