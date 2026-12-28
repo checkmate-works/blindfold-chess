@@ -177,7 +177,8 @@ end).
   An edit that did not touch the arrows and circles sends none, and the
   server keeps the stored ones. Puzzles and position-memory problems are drafted and
   published in the app (`features/position-compose/`); a published one is
-  edited and deleted on the web. A member the
+  edited and deleted from its own page, the edit on the same screens that
+  write a new one, without making a draft. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
   upload for an article's image, and through the web's own create, save,
@@ -384,10 +385,13 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/position-compose/compose-kinds.ts` (what differs between the two),
   `CreateProblemButton.tsx` (a problem list's "+"),
   `ComposePositionScreen.tsx`, then `compose-session.ts` (the problem being
-  written, its automatic saving and publishing) and `DraftsScreen.tsx`; the
-  puzzle's solution step, `app/practice/puzzle/compose/solution.tsx` with
+  written, its automatic saving and publishing), `edit-session.ts` (a
+  published one being edited) and `DraftsScreen.tsx`; the way in to editing
+  and deleting a published one, `features/own-problems/OwnProblemSection.tsx`;
+  the puzzle's solution step, `app/practice/puzzle/compose/solution.tsx` with
   `features/puzzle-compose/`; the
-  server side `apps/web/src/lib/position-drafts/`, and for the themes and
+  server side `apps/web/src/lib/position-drafts/`, for a published problem
+  `apps/web/src/lib/mobile-api/problem-writes.ts`, and for the themes and
   chunks it is tagged with `apps/web/src/lib/mobile-api/position-tags.ts`
 - What the viewer has liked: `app/liked.tsx`, `features/liked/liked-api.ts`;
   the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
