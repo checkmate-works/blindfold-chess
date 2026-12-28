@@ -215,7 +215,11 @@
     "failed": "No se pudo actualizar el me gusta. Inténtalo de nuevo."
   },
   "problemAuthor": {
-    "label": "Creado por {{name}}"
+    "label": "Creado por {{name}}",
+    "report": {
+      "title": "Denunciar el problema de {{name}}",
+      "description": "El título y la descripción del problema llegan a los moderadores con tu denuncia."
+    }
   },
   "memberProfile": {
     "title": "Perfil",
@@ -1805,7 +1809,15 @@
     },
     "list": {
       "title": "Puzzle",
-      "empty": "Aun no hay puzzles disponibles"
+      "empty": "Aun no hay puzzles disponibles",
+      "sorts": {
+        "new": "Nuevos",
+        "popular": "Populares",
+        "active": "Activos"
+      },
+      "sortLabel": "Ordenar problemas",
+      "signUpMessage": "Regístrate gratis para ver los problemas que crearon otros miembros",
+      "usernameMessage": "Elige un nombre de usuario para ver los problemas que crearon otros miembros"
     },
     "title": "Puzzle",
     "description": "Encuentra la mejor jugada en la posición",
@@ -1814,7 +1826,6 @@
     },
     "daily": "Problema del día",
     "featured": "Problemas destacados",
-    "moreOnWeb": "Los problemas de todos están en el sitio web.",
     "loadFailed": "No se pudieron cargar los problemas. Desliza para reintentar.",
     "whiteToMove": "Juegan blancas",
     "blackToMove": "Juegan negras",

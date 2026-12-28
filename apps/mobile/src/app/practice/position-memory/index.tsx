@@ -9,6 +9,7 @@ import {
 } from "../../../components";
 import { PracticeArticlesSection } from "../../../features/learn/RequiredKnowledgeSection";
 import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
+import { ModerationSnackbar } from "../../../features/moderation";
 import { FeaturedPositionsSection } from "../../../features/position-memory/FeaturedPositionsSection";
 import { usePositionMemoryHelp } from "../../../features/position-memory/use-position-memory-help";
 import { CreateProblemButton } from "../../../features/position-compose/CreateProblemButton";
@@ -26,7 +27,7 @@ import { spacing } from "../../../theme";
  * is drawn whatever became of the read and for a signed-out player too, and
  * the viewer's published problems are reached from My Page, not from here.
  * The composer is left back to here, so the screen shows its notice, above
- * the button.
+ * the button, and that of a block made on a problem's page, which closes.
  *
  * The web's setup form is not ported. Its multi-problem session over the
  * built-in positions or the player's own FENs does not suit a phone, where a
@@ -60,6 +61,7 @@ export default function PositionMemoryList() {
       <CreateProblemButton kind="memory" />
       <AboveFloatingActionButton>
         <ScreenNoticeSnackbar />
+        <ModerationSnackbar />
       </AboveFloatingActionButton>
       {help.sheet}
     </Screen>

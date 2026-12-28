@@ -6,14 +6,14 @@ import type {
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
-/** The two kinds of featured problem that have an author line. */
+/** The two kinds of problem that have an author line. */
 export type AuthoredProblem = {
   kind: MobileProblemKind;
   id: string;
 };
 
 /**
- * Who wrote a featured problem, as this viewer may see them: another member
+ * Who wrote a problem, as this viewer may see them: another member
  * (`player`), the viewer (`self`), or no one the app may show (`player`
  * null and `self` false: a deleted account, a private profile, a suspended
  * author, or a member either side has blocked).
@@ -42,7 +42,7 @@ export function parseProblemAuthor(body: unknown): ProblemAuthor | undefined {
 }
 
 /**
- * The author of a featured problem (`GET /puzzles/[id]/author`,
+ * The author of a problem (`GET /puzzles/[id]/author`,
  * `GET /position-memory/[id]/author`), for a signed-in member with a
  * username; the server refuses anyone else, who could neither report nor
  * block the member it names.

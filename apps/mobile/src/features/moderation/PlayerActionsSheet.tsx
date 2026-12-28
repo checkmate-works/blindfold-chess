@@ -67,14 +67,15 @@ const INITIAL_STATE: SheetState = {
  * Report or block another member: the sheet behind the "⋯" button beside the
  * name on a member's profile, on another member's comment (under an
  * announcement or on a published game), and on the author line of another
- * member's published game or article on its page.
+ * member's published game, chunk, puzzle, position-memory problem or article
+ * on its page.
  *
  * @description
- * Those five are the only entries. A line that shows only a member (a ranking
- * row, a problem's author line, a notification) has none: tapping the name or
+ * Those are the only entries. A line that shows only a member (a ranking
+ * row, a notification) has none: tapping the name or
  * avatar opens the profile, whose report names the same target, the member.
- * A row of a list of published games has none either: tapping it opens the
- * game's page, which shows the listed title and description and has the
+ * A row of a list of published games or of puzzles has none either: tapping
+ * it opens the page, which shows the listed title and description and has the
  * "⋯". Nor has any item of the home timeline, a post included: the post's
  * page, one tap away, has it. App Store Guideline 1.2 asks for a way to
  * report and to block, not for an entry on every line.
@@ -190,11 +191,13 @@ export function PlayerActionsSheet({
             ? t("sharedGames.detail.report.title", { name })
             : reportsWhat === "chunk"
               ? t("chunks.report.title", { name })
-              : reportsWhat === "article"
-                ? t("articles.report.title", { name })
-                : reportsWhat === "editRequest"
-                  ? t("chunks.editRequests.report.title", { name })
-                  : t("moderation.report.title", { name })
+              : reportsWhat === "problem"
+                ? t("problemAuthor.report.title", { name })
+                : reportsWhat === "article"
+                  ? t("articles.report.title", { name })
+                  : reportsWhat === "editRequest"
+                    ? t("chunks.editRequests.report.title", { name })
+                    : t("moderation.report.title", { name })
         : t("moderation.report.sentTitle");
 
   const blockSpinner = state.blocking ? (
@@ -238,11 +241,13 @@ export function PlayerActionsSheet({
                   ? t("sharedGames.detail.report.description")
                   : reportsWhat === "chunk"
                     ? t("chunks.report.description")
-                    : reportsWhat === "article"
-                      ? t("articles.report.description")
-                      : reportsWhat === "editRequest"
-                        ? t("chunks.editRequests.report.description")
-                        : undefined
+                    : reportsWhat === "problem"
+                      ? t("problemAuthor.report.description")
+                      : reportsWhat === "article"
+                        ? t("articles.report.description")
+                        : reportsWhat === "editRequest"
+                          ? t("chunks.editRequests.report.description")
+                          : undefined
             }
             leading={<ListIcon ionicon="flag" />}
             onPress={() => update({ step: "report" })}
@@ -309,7 +314,14 @@ export function PlayerActionsSheet({
  */
 function reportedThing(
   target: ModeratedPlayer["reportTarget"],
-): "comment" | "game" | "chunk" | "article" | "editRequest" | "user" {
+):
+  | "comment"
+  | "game"
+  | "chunk"
+  | "problem"
+  | "article"
+  | "editRequest"
+  | "user" {
   switch (target?.targetType) {
     case "topic_post":
     case "game_comment":
@@ -318,6 +330,8 @@ function reportedThing(
       return "game";
     case "chunk":
       return "chunk";
+    case "position":
+      return "problem";
     case "article":
       return "article";
     case "chunk_edit_request":

@@ -215,7 +215,11 @@
     "failed": "いいねを更新できませんでした。もう一度お試しください。"
   },
   "problemAuthor": {
-    "label": "作者: {{name}}"
+    "label": "作者: {{name}}",
+    "report": {
+      "title": "{{name}} の問題を通報",
+      "description": "問題のタイトルと説明が通報とともに運営に届きます。"
+    }
   },
   "memberProfile": {
     "title": "プロフィール",
@@ -1805,7 +1809,15 @@
     },
     "list": {
       "title": "パズル",
-      "empty": "パズルはまだありません"
+      "empty": "パズルはまだありません",
+      "sorts": {
+        "new": "新着",
+        "popular": "人気",
+        "active": "活発"
+      },
+      "sortLabel": "パズルの並び替え",
+      "signUpMessage": "無料登録すると、他のメンバーが作ったパズルを見られます",
+      "usernameMessage": "ユーザー名を決めると、他のメンバーが作ったパズルを見られます"
     },
     "title": "パズル",
     "description": "ポジションで最善手を見つけよう",
@@ -1814,7 +1826,6 @@
     },
     "daily": "今日のパズル",
     "featured": "おすすめのパズル",
-    "moreOnWeb": "みんなが作ったパズルの一覧はWebサイトで利用できます。",
     "loadFailed": "パズルを読み込めませんでした。引っ張って再読み込みしてください。",
     "whiteToMove": "白番",
     "blackToMove": "黒番",

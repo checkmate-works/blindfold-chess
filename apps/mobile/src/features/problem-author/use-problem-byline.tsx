@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { hasUsername, viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MoreButton } from "../../components/MoreButton";
 import { SkeletonBlock, SkeletonText } from "../../components/Skeleton";
 import { memberName } from "../../lib/member-name";
 import {
@@ -18,6 +19,7 @@ import {
 } from "../../theme";
 import { LikeToggle } from "../likes/LikeButton";
 import { MemberLink } from "../members/MemberLink";
+import type { ModeratedPlayer } from "../moderation";
 import type { LikeTarget } from "../likes/likes-api";
 import {
   fetchProblemAuthor,
@@ -27,26 +29,24 @@ import {
 } from "./problem-author-api";
 
 /**
- * The line under the board of a featured problem's page: who wrote it, on
- * the left, and the heart with the like count, on the right (the web's
- * author and like under a puzzle's board).
+ * The line under the board of a problem's page: who wrote it, on the left,
+ * and the heart with the like count and "⋯", on the right (the web's author
+ * and like under a puzzle's board).
  *
  * @description
- * The author is the second place the app shows another member, after the
- * challenge leaderboards, and follows the same three rules:
+ * The author is shown under the rules of every place the app shows another
+ * member:
  *
  * - Only a signed-in member with a username is shown an author. Anyone else
  *   could neither report nor block the member, so the author is not even
  *   asked for and the line holds the heart alone.
  * - The server answers with no one for a member either side has blocked
- *   (also for a private profile, a deleted or a suspended account). The
- *   problem stays: it is in the app because an operator featured it.
- * - Report and Block are on the member's profile, which a tap on the name
- *   opens (`MemberLink`), as from a leaderboard row. The line shows nothing
- *   of the member but their name and avatar, so a report made from it would
- *   be about the member, exactly as the profile's is, and App Store
- *   Guideline 1.2 asks for a way to report and block, not for one beside
- *   every name.
+ *   (also for a private profile, a deleted or a suspended account). A
+ *   featured problem stays: it is in the app because an operator featured
+ *   it.
+ * - "⋯" opens Report and Block. The title and the description on the page are
+ *   the member's text, so the report names the problem and the moderators
+ *   get that text; Block is on the author.
  *
  * Of the member the line draws the display name (or the username when
  * there is none) and the avatar, and nothing else: those are what pass a
@@ -69,11 +69,15 @@ import {
 export function useProblemByline(
   problem: AuthoredProblem | null,
   /** The like count the problem's page came with (`MobileLikeCount`). */
-  likeCount?: number,
+  likeCount: number | undefined,
+  /** "⋯" was pressed: open the sheet with Report and Block. */
+  onActions: (player: ModeratedPlayer) => void,
 ): {
   row: ReactNode;
   /** The viewer wrote the problem; false until the author has loaded. */
   isOwn: boolean;
+  /** The other member who wrote it; null until loaded, or when not named. */
+  authorId: string | null;
 } {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -164,10 +168,27 @@ export function useProblemByline(
           />
         ) : null}
       </View>
+      {problem && player && name !== null ? (
+        <MoreButton
+          onPress={() =>
+            onActions({
+              userId: player.userId,
+              name,
+              reportTarget: { targetType: "position", targetId: problem.id },
+            })
+          }
+          accessibilityLabel={t("leaderboard.actionsFor", { name })}
+          testID="problem-actions"
+        />
+      ) : null}
     </View>
   );
 
-  return { row, isOwn: author?.self ?? false };
+  return {
+    row,
+    isOwn: author?.self ?? false,
+    authorId: player?.userId ?? null,
+  };
 }
 
 /** A leaderboard row's avatar and name sizes: the same member, drawn alike. */

@@ -215,7 +215,11 @@
     "failed": "Não foi possível atualizar a curtida. Tente de novo."
   },
   "problemAuthor": {
-    "label": "Criado por {{name}}"
+    "label": "Criado por {{name}}",
+    "report": {
+      "title": "Denunciar o problema de {{name}}",
+      "description": "O título e a descrição do problema vão para os moderadores com a sua denúncia."
+    }
   },
   "memberProfile": {
     "title": "Perfil",
@@ -1805,7 +1809,15 @@
     },
     "list": {
       "title": "Puzzle",
-      "empty": "Nenhum puzzle disponível ainda"
+      "empty": "Nenhum puzzle disponível ainda",
+      "sorts": {
+        "new": "Novos",
+        "popular": "Populares",
+        "active": "Ativos"
+      },
+      "sortLabel": "Ordenar problemas",
+      "signUpMessage": "Cadastre-se grátis para ver os problemas que outros membros criaram",
+      "usernameMessage": "Escolha um nome de usuário para ver os problemas que outros membros criaram"
     },
     "title": "Puzzle",
     "description": "Encontre o melhor lance na posição",
@@ -1814,7 +1826,6 @@
     },
     "daily": "Problema do dia",
     "featured": "Problemas em destaque",
-    "moreOnWeb": "Os problemas de todos estão no site.",
     "loadFailed": "Não foi possível carregar os problemas. Puxe para tentar de novo.",
     "whiteToMove": "Brancas jogam",
     "blackToMove": "Pretas jogam",

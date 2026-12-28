@@ -117,6 +117,17 @@ describe("PlayerActionsSheet", () => {
     expect(onAnnouncement).toEqual(onGame);
   });
 
+  it("says a puzzle or a position-memory problem is reported as the problem", () => {
+    renderSheet({
+      ...bob,
+      reportTarget: { targetType: "position", targetId: "p1" },
+    });
+    expect(reportWording()).toEqual({
+      subtitle: "problemAuthor.report.description",
+      title: 'problemAuthor.report.title {"name":"Bob"}',
+    });
+  });
+
   it("says a member's article is reported as the article", () => {
     renderSheet({
       ...bob,
