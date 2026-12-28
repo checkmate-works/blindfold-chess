@@ -377,7 +377,7 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
   `shared-games.ts`. The list itself, shared with the viewer's own problems:
   `features/problem-list/`
-- Chunks (the list, a chunk's page, writing one, edit requests):
+- Chunks (the list, whose "+" writes one, a chunk's page, edit requests):
   `app/chunks/`, `features/chunks/chunks-api.ts`, `ChunkForm.tsx`,
   `ChunkBoardEditor.tsx` (the form's board, where the arrows and circles are
   drawn) and `ChunkBoard.tsx` (the board of a page); the server side
