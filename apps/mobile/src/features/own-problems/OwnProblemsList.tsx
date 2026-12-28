@@ -10,18 +10,17 @@ import {
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
+import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
 
 import {
   BoardThumb,
   Button,
-  EXTERNAL_LINK_ICON,
   ListIcon,
   ListRow,
   ListSection,
 } from "../../components";
 import { LIST_FOOTNOTE_LINE } from "../../components/Skeleton";
 import { usePullToRefresh } from "../../lib/use-pull-to-refresh";
-import { openWebPage } from "../../lib/web-pages";
 import { formatLocalDate } from "../../lib/format-local-date";
 import { fontSize, fontWeight, spacing, useTheme } from "../../theme";
 import {
@@ -30,8 +29,15 @@ import {
   type OwnProblem,
   type OwnProblemKind,
 } from "./own-problems-api";
+import { COMPOSE_KINDS } from "../position-compose/compose-kinds";
 import { ProblemListSections } from "../problem-list/ProblemListSections";
 import { usePagedProblems } from "../problem-list/use-paged-problems";
+
+/** What the composer and the drafts call each kind. */
+const COMPOSED_AS = {
+  puzzle: "puzzle",
+  memoryPosition: "memory",
+} as const satisfies Record<OwnProblemKind, PositionDraftKind>;
 
 /**
  * The problems of one kind the viewer has published (the web's
@@ -45,12 +51,10 @@ import { usePagedProblems } from "../problem-list/use-paged-problems";
  * many likes and comments it has. The side to move is left out for position
  * memory, as on the problem's page: the task is only to recall the position.
  *
- * A puzzle is written in the app, so the puzzles have the way to create one
- * and to the drafts above them (from the first frame, as they do not depend
- * on the read), and a member with none is given the button too. Once
- * published it is edited and deleted on the web, which the footer says. A
- * position-memory problem has no screen in the app for any of these, so its
- * footer and its empty state lead to the web.
+ * Above the problems are the way to create one and to the drafts (from the
+ * first frame, as they do not depend on the read), and a member with none is
+ * given the button too. Once published a problem is edited and deleted on the
+ * web, which the footer says.
  */
 export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
   // Keys here: ownProblems.puzzle.{footer,title,empty,emptyMessage,create},
@@ -70,7 +74,7 @@ export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
       contentContainerStyle={[styles.content, empty && styles.emptyContent]}
       refreshControl={<RefreshControl {...pullToRefresh} />}
     >
-      {kind === "puzzle" ? <WritePuzzleSection /> : null}
+      <WriteProblemSection kind={kind} />
       <ProblemListSections
         list={list}
         renderRow={(problem) => (
@@ -86,22 +90,25 @@ export function OwnProblemsList({ kind }: { kind: OwnProblemKind }) {
   );
 }
 
-function WritePuzzleSection() {
+function WriteProblemSection({ kind }: { kind: OwnProblemKind }) {
+  // Keys here: puzzleCompose.entry.{create,createDescription},
+  // memoryCompose.entry.{create,createDescription}
+  const { words, routes } = COMPOSE_KINDS[COMPOSED_AS[kind]];
   const { t } = useTranslation();
   const router = useRouter();
   return (
     <ListSection>
       <ListRow
-        title={t("puzzleCompose.entry.create")}
-        subtitle={t("puzzleCompose.entry.createDescription")}
+        title={t(`${words}.entry.create`)}
+        subtitle={t(`${words}.entry.createDescription`)}
         leading={<ListIcon ionicon="create-outline" />}
-        onPress={() => router.push("/practice/puzzle/compose/position")}
+        onPress={() => router.push(`${routes.compose}/position`)}
         testID="own-problems-new"
       />
       <ListRow
         title={t("positionCompose.entry.drafts")}
         leading={<ListIcon ionicon="document-text-outline" />}
-        onPress={() => router.push("/practice/puzzle/drafts")}
+        onPress={() => router.push(routes.drafts)}
         testID="own-problems-drafts"
       />
     </ListSection>
@@ -170,10 +177,10 @@ function Count({
 }
 
 function NoProblems({ kind }: { kind: OwnProblemKind }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const inApp = kind === "puzzle";
+  const { routes } = COMPOSE_KINDS[COMPOSED_AS[kind]];
   return (
     <View style={styles.empty} testID="own-problems-empty">
       <Text
@@ -188,15 +195,7 @@ function NoProblems({ kind }: { kind: OwnProblemKind }) {
       <Button
         title={t(`ownProblems.${kind}.create`)}
         variant="secondary"
-        trailingIcon={inApp ? undefined : EXTERNAL_LINK_ICON}
-        onPress={() =>
-          inApp
-            ? router.push("/practice/puzzle/compose/position")
-            : openWebPage(
-                `${OWN_PROBLEM_ROUTES[kind].practice}/new`,
-                i18n.language,
-              )
-        }
+        onPress={() => router.push(`${routes.compose}/position`)}
         style={styles.emptyButton}
         testID="own-problems-create"
       />

@@ -709,6 +709,7 @@
         "none": "Ninguna",
         "fenLabel": "Pegar un FEN",
         "fenHint": "Coloca el tablero, el turno y la configuración avanzada según el FEN.",
+        "fenHintBoardOnly": "Coloca el tablero según el FEN, visto desde el bando al que le toca mover.",
         "fenApply": "Colocar en el tablero",
         "fenUnreadable": "No se pudo leer este FEN. Revisa la colocación de las piezas.",
         "positionValid": "Posición válida",
@@ -1195,7 +1196,7 @@
     },
     "list": {
       "featured": "Problemas destacados",
-      "moreOnWeb": "Los problemas de todos, y crear los tuyos, están en el sitio web.",
+      "moreOnWeb": "Los problemas de todos están en el sitio web.",
       "empty": "Aún no hay problemas disponibles",
       "loadFailed": "No se pudieron cargar los problemas."
     },
@@ -2450,9 +2451,9 @@
     "memoryPosition": {
       "title": "Tus posiciones publicadas",
       "empty": "Todavía no has publicado posiciones",
-      "emptyMessage": "Las posiciones que crees y publiques en el sitio web aparecerán aquí.",
-      "create": "Crear una posición en el sitio web",
-      "footer": "Las posiciones se crean y editan en el sitio web."
+      "emptyMessage": "Las posiciones que crees y publiques aparecerán aquí.",
+      "create": "Crear una posición",
+      "footer": "Las posiciones publicadas se editan y eliminan en el sitio web."
     },
     "likes": "{{count}} me gusta",
     "comments": "{{count}} comentarios",
@@ -3011,6 +3012,33 @@
       "position": "Posición · 1/3",
       "solution": "Solución · 2/3",
       "details": "Detalles · 3/3"
+    }
+  },
+  "memoryCompose": {
+    "notice": {
+      "published": "Posición publicada"
+    },
+    "signUp": {
+      "signUpMessage": "Regístrate gratis para crear y publicar posiciones para memorizar",
+      "usernameMessage": "Elige un nombre de usuario para crear y publicar posiciones para memorizar"
+    },
+    "details": {
+      "titlePlaceholder": "p. ej., Un final de torres básico",
+      "publishNote": "Una vez publicada, la posición aparece en la lista de posiciones para memorizar del sitio web. Allí puedes editarla o eliminarla.",
+      "deleteMessage": "Se eliminarán la posición y todo lo que has escrito. No se puede deshacer."
+    },
+    "entry": {
+      "create": "Crear una posición",
+      "createDescription": "Coloca una posición para memorizar",
+      "new": "Empezar una posición nueva"
+    },
+    "drafts": {
+      "title": "Borradores de posiciones",
+      "untitled": "Posición sin título"
+    },
+    "steps": {
+      "position": "Posición · 1/2",
+      "details": "Detalles · 2/2"
     }
   }
 }

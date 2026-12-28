@@ -709,6 +709,7 @@
         "none": "なし",
         "fenLabel": "FEN を貼り付ける",
         "fenHint": "盤・手番・詳細設定をこの FEN の内容に置き換えます。",
+        "fenHintBoardOnly": "盤をこの FEN の局面に置き換えます。FEN の手番の側が手前になります。",
         "fenApply": "盤に反映する",
         "fenUnreadable": "この FEN を読み取れませんでした。駒の配置を確認してください。",
         "positionValid": "有効なポジション",
@@ -1195,7 +1196,7 @@
     },
     "list": {
       "featured": "おすすめの問題",
-      "moreOnWeb": "みんなの問題や自分の問題の作成はウェブサイトで。",
+      "moreOnWeb": "みんなが作った問題の一覧はWebサイトで利用できます。",
       "empty": "まだ問題がありません",
       "loadFailed": "問題を読み込めませんでした。"
     },
@@ -2450,9 +2451,9 @@
     "memoryPosition": {
       "title": "公開したポジション",
       "empty": "公開したポジションはまだありません",
-      "emptyMessage": "Webサイトで作成して公開すると、ここに並びます。",
-      "create": "Webサイトで問題を作る",
-      "footer": "問題の作成と編集はWebサイトで行えます。"
+      "emptyMessage": "作成して公開した問題がここに並びます。",
+      "create": "問題を作る",
+      "footer": "公開した問題の編集と削除は Web で行えます。"
     },
     "likes": "いいね {{count}}件",
     "comments": "コメント {{count}}件",
@@ -3011,6 +3012,33 @@
       "position": "局面 · 1/3",
       "solution": "正解手順 · 2/3",
       "details": "仕上げ · 3/3"
+    }
+  },
+  "memoryCompose": {
+    "notice": {
+      "published": "問題を公開しました"
+    },
+    "signUp": {
+      "signUpMessage": "無料登録すると、覚える問題を作って公開できます",
+      "usernameMessage": "ユーザー名を決めると、覚える問題を作って公開できます"
+    },
+    "details": {
+      "titlePlaceholder": "例: ルークエンディングの基本形",
+      "publishNote": "公開すると Web のポジションの記憶の一覧に載ります。公開後の編集と削除は Web で行えます。",
+      "deleteMessage": "局面と入力した内容がすべて削除されます。元に戻せません。"
+    },
+    "entry": {
+      "create": "問題を作る",
+      "createDescription": "覚える局面を並べる",
+      "new": "新しく作る"
+    },
+    "drafts": {
+      "title": "ポジションの記憶の下書き",
+      "untitled": "無題の問題"
+    },
+    "steps": {
+      "position": "局面 · 1/2",
+      "details": "仕上げ · 2/2"
     }
   }
 }

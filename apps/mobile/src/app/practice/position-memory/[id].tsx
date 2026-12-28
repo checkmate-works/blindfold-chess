@@ -28,6 +28,8 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  *
  * The viewer's own problem opens here too, featured or not (from their list,
  * `./mine`), and ends with the way to it on the web, where it is edited.
+ * Publishing one lands here, with the notice that says so
+ * (`ProblemDetailScreen` draws it).
  */
 export default function MemoryPositionDetail() {
   const { t } = useTranslation();

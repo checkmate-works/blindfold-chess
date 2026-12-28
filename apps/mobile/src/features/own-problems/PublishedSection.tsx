@@ -34,7 +34,7 @@ const NO_COUNT = "–";
  * shows no error; it leaves the last counts, or a dash. They are read again
  * on every focus, as a game may just have been published or withdrawn.
  *
- * Drafts have no row here: a puzzle's are opened from the list its row leads
+ * Drafts have no row here: a kind's are opened from the list its row leads
  * to (`OwnProblemsList`). Posts under topics are left out because the app has
  * no topics.
  */

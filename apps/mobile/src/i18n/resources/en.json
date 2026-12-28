@@ -709,6 +709,7 @@
         "none": "None",
         "fenLabel": "Paste a FEN",
         "fenHint": "Sets the board, the side to move and the advanced settings from the FEN.",
+        "fenHintBoardOnly": "Sets the board from the FEN, seen from the side to move.",
         "fenApply": "Set up the board",
         "fenUnreadable": "This FEN could not be read. Check the piece placement.",
         "positionValid": "Valid position",
@@ -1195,7 +1196,7 @@
     },
     "list": {
       "featured": "Featured problems",
-      "moreOnWeb": "Everyone's problems, and creating your own, are on the website.",
+      "moreOnWeb": "Everyone's problems are on the website.",
       "empty": "No problems available yet",
       "loadFailed": "Could not load problems."
     },
@@ -2450,9 +2451,9 @@
     "memoryPosition": {
       "title": "Your published positions",
       "empty": "No published positions yet",
-      "emptyMessage": "Problems you create and publish on the website appear here.",
-      "create": "Create a problem on the website",
-      "footer": "Create and edit problems on the website."
+      "emptyMessage": "Problems you create and publish appear here.",
+      "create": "Create a problem",
+      "footer": "Edit and delete published problems on the website."
     },
     "likes": "{{count}} likes",
     "comments": "{{count}} comments",
@@ -3011,6 +3012,33 @@
       "position": "Position · 1/3",
       "solution": "Solution · 2/3",
       "details": "Details · 3/3"
+    }
+  },
+  "memoryCompose": {
+    "notice": {
+      "published": "Problem published"
+    },
+    "signUp": {
+      "signUpMessage": "Sign up free to create and publish positions to memorize",
+      "usernameMessage": "Choose a username to create and publish positions to memorize"
+    },
+    "details": {
+      "titlePlaceholder": "e.g. A basic rook endgame",
+      "publishNote": "Once published, the problem appears in the Position Memory list on the website. You can edit or delete it there.",
+      "deleteMessage": "The position and everything you wrote are deleted. This can't be undone."
+    },
+    "entry": {
+      "create": "Create a problem",
+      "createDescription": "Set up a position to memorize",
+      "new": "Start a new problem"
+    },
+    "drafts": {
+      "title": "Position Memory drafts",
+      "untitled": "Untitled problem"
+    },
+    "steps": {
+      "position": "Position · 1/2",
+      "details": "Details · 2/2"
     }
   }
 }
