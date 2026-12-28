@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ModeButtonRow } from "../../../components";
 import { ProblemDetailScreen } from "../../../features/problem-detail/ProblemDetailScreen";
+import { useProblemRevision } from "../../../features/position-compose/problem-changes";
 import { fetchPuzzle } from "../../../features/puzzle/puzzles-api";
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
@@ -30,7 +31,11 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  * before it is solved, as on the web, and not only from the result screen.
  *
  * The viewer's own problem opens here too, featured or not (from their list,
- * `./mine`), and ends with the way to it on the web, where it is edited.
+ * `./mine`), and has the ways to edit and delete it
+ * (`OwnProblemSection`). Saving an edit closes the composer onto this page,
+ * mounted under it with the content from before, so the page reads the puzzle
+ * again whenever one is saved: `useProblemRevision` is in the key of the read.
+ * Until the answer comes the old content stays, rather than a spinner.
  *
  * Publishing a puzzle replaces the composer with this page, so that Back does
  * not return to an emptied form; `ProblemDetailScreen` shows the notice that
@@ -41,7 +46,10 @@ export default function PuzzleDetail() {
   const help = usePuzzleHelp();
   const router = useRouter();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  const puzzle = useFetchedRecord(id ?? "", () => fetchPuzzle(id ?? ""));
+  const revision = useProblemRevision(id ?? "");
+  const puzzle = useFetchedRecord(`${id}|${revision}`, () =>
+    fetchPuzzle(id ?? ""),
+  );
   const { loaded } = puzzle;
 
   return (
