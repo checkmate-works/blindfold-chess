@@ -12,6 +12,7 @@ import { type SQL, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
+import { listedOnLeaderboardPSql } from '@/lib/db/leaderboard-visibility';
 import { startOfCurrentMonth, startOfCurrentWeek } from '@/lib/db/period-range';
 
 import type { LeaderboardPeriod } from '../../_lib/types';
@@ -24,13 +25,6 @@ export type ExpViewerRank = {
   level: number;
 };
 
-/**
- * Who the ranking lists, against an aliased `profiles p`: the raw-SQL
- * spelling of `listedOnLeaderboard` (`@/lib/db/leaderboard-visibility`),
- * which notes the places that spell it out and keeps them in step.
- */
-const LISTED_P = sql.raw('NOT p.hidden_from_leaderboard AND p.banned_at IS NULL');
-
 /** `(user_id, total)` of every listed member with Exp in `period`. */
 function totalsSql(period: LeaderboardPeriod): SQL {
   if (period === 'all-time') {
@@ -38,14 +32,14 @@ function totalsSql(period: LeaderboardPeriod): SQL {
       SELECT ue.user_id, ue.total_exp AS total
       FROM user_exp ue
       INNER JOIN profiles p ON p.id = ue.user_id
-      WHERE ${LISTED_P}`;
+      WHERE ${listedOnLeaderboardPSql()}`;
   }
   const start = period === 'weekly' ? startOfCurrentWeek() : startOfCurrentMonth();
   return sql`
     SELECT e.user_id, cast(coalesce(sum(e.amount), 0) as int) AS total
     FROM exp_events e
     INNER JOIN profiles p ON p.id = e.user_id
-    WHERE e.created_at >= ${start.toISOString()} AND ${LISTED_P}
+    WHERE e.created_at >= ${start.toISOString()} AND ${listedOnLeaderboardPSql()}
     GROUP BY e.user_id`;
 }
 

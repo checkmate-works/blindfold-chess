@@ -3,7 +3,7 @@ import { and, asc, eq, gte, sql } from 'drizzle-orm';
 
 import { bestScoreOrderSql, byBestScore } from '@/lib/db/best-score-order';
 import { liveChallengeResult } from '@/lib/db/challenge-results-visibility';
-import { listedOnLeaderboard } from '@/lib/db/leaderboard-visibility';
+import { listedOnLeaderboard, listedOnLeaderboardPSql } from '@/lib/db/leaderboard-visibility';
 
 import { db } from './index';
 import { startOfCurrentMonth, startOfCurrentWeek } from './period-range';
@@ -115,7 +115,7 @@ function allTimeBestScoresSql(menuType: string, leaderboardKey: string): SQL {
   return sql`(
       SELECT b.user_id, b.score, b.incorrect_answers, b.time_taken
       FROM challenge_best_scores b
-      JOIN profiles p ON p.id = b.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
+      JOIN profiles p ON p.id = b.user_id AND ${listedOnLeaderboardPSql()}
       WHERE b.menu_type = ${menuType}
         AND b.leaderboard_key = ${leaderboardKey}
     ) all_time_best`;
@@ -140,7 +140,7 @@ function periodBestScoresSql(menuType: string, leaderboardKey: string, periodSta
       SELECT DISTINCT ON (r.user_id)
         r.user_id, r.score, r.incorrect_answers, r.time_taken
       FROM challenge_results r
-      JOIN profiles p ON p.id = r.user_id AND NOT p.hidden_from_leaderboard AND p.banned_at IS NULL
+      JOIN profiles p ON p.id = r.user_id AND ${listedOnLeaderboardPSql()}
       WHERE r.menu_type = ${menuType}
         AND r.leaderboard_key = ${leaderboardKey}
         AND r.created_at >= ${periodStart.toISOString()}

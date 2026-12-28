@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { type SQL, and, eq, isNull, sql } from 'drizzle-orm';
 
 import { profiles } from './schema';
 
@@ -19,13 +19,9 @@ import { profiles } from './schema';
  * empty trailing pages. Five call sites each wrote the comparison out, which is
  * what makes that easy to get half-right.
  *
- * The raw-SQL rankings (`./challenge-queries`, and the Exp ranking's
- * viewer rank, `exp/_lib/exp-viewer-rank.ts` under the leaderboard pages)
- * spell it as
- * `NOT p.hidden_from_leaderboard AND p.banned_at IS NULL` against an aliased
- * `profiles p`, so they cannot compose a drizzle predicate built on the
- * unaliased table and deliberately keep their own spelling. A condition added
- * here is added there too.
+ * Raw-SQL rankings read an aliased `profiles p`, which a predicate built on
+ * the unaliased table cannot target; they compose
+ * {@link listedOnLeaderboardPSql}. A condition added here is added there too.
  *
  * Whoever changes either column expires the ranking caches
  * (`expireLeaderboards`), or the boards keep the old list for the cache's
@@ -36,3 +32,7 @@ import { profiles } from './schema';
 export function listedOnLeaderboard() {
   return and(eq(profiles.hiddenFromLeaderboard, false), isNull(profiles.bannedAt));
 }
+
+/** The raw-SQL spelling of {@link listedOnLeaderboard} against `profiles p`. */
+export const listedOnLeaderboardPSql = (): SQL =>
+  sql.raw('(NOT p.hidden_from_leaderboard AND p.banned_at IS NULL)');
