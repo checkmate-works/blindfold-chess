@@ -8106,7 +8106,7 @@
       "title": "The ±10000 centipawns that stand in for a mate are declared three times",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/ai-game/engine/analysis-accumulator.ts:16",
         "packages/features/src/ai-game/engine/evaluation-accumulator.ts:37",
@@ -8115,7 +8115,7 @@
       "plan": "One constant in ai-game/constants.ts used by both accumulators and by the web analysis; 3 -> 1. The web reads a score at the limit as a mate, so a value changed in the engine alone prints mates as pawns",
       "impact": "about 6 files; accumulator and analysis tests exist",
       "createdRun": "2026-12-28-1ce1ec22132e",
-      "updatedRun": "2026-12-28-1ce1ec22132e",
+      "updatedRun": "2026-12-28-d71a85dcfd2f",
       "branch": "worktree-dedupe-2026-12-28b",
       "commit": "a87d6c5e8",
       "pr": null,
@@ -8134,7 +8134,7 @@
       "title": "Raw-SQL condition of who a leaderboard lists is spelled in four queries",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/db/challenge-queries.ts:118",
         "apps/web/src/lib/db/challenge-queries.ts:143",
@@ -8144,7 +8144,7 @@
       "plan": "One raw fragment beside listedOnLeaderboard; 4 -> 1. The note there does not name the monthly badges, whose grants are never revoked",
       "impact": "5 files; a test checks that each raw spelling has both conditions",
       "createdRun": "2026-12-28-1ce1ec22132e",
-      "updatedRun": "2026-12-28-1ce1ec22132e",
+      "updatedRun": "2026-12-28-d71a85dcfd2f",
       "branch": "worktree-dedupe-2026-12-28b",
       "commit": "096620c11",
       "pr": null,
@@ -8163,7 +8163,7 @@
       "title": "Bodies of the two practice result requests are typed on mobile and again in the routes",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/features/puzzle/puzzles-api.ts:107",
         "apps/web/src/app/api/mobile/v1/puzzles/results/route.ts:28",
@@ -8173,7 +8173,7 @@
       "plan": "MobilePuzzleResultRequest and MobilePositionMemoryResultRequest in mobile-api; 4 -> 2. A field renamed on one side is recorded as 0 without an error",
       "impact": "5 files; types only",
       "createdRun": "2026-12-28-1ce1ec22132e",
-      "updatedRun": "2026-12-28-1ce1ec22132e",
+      "updatedRun": "2026-12-28-d71a85dcfd2f",
       "branch": "worktree-dedupe-2026-12-28b",
       "commit": "b11cdf0d9",
       "pr": null,
@@ -8678,7 +8678,7 @@
       "title": "Glossary term pages keep linked problems for up to 7 days after a problem changes",
       "location": "apps/web/src/lib/glossary/term-positions.ts:65",
       "note": "Creating, retagging, editing or deleting a problem expires no glossaryPositionsTag, so a deleted problem stays linked until the entry's lifetime ends or a deploy",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28-1ce1ec22132e"
     },
@@ -8687,7 +8687,7 @@
       "title": "Daily puzzle shows a problem its author deleted or edited for up to an hour",
       "location": "apps/web/src/lib/positions/user-position-mutations.ts:496",
       "note": "Only the admin writes call expireDailyPuzzle; the comment on selectDailyPuzzle accepts the hour as a backstop",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28-1ce1ec22132e"
     },
@@ -8696,7 +8696,7 @@
       "title": "Leaderboards keep the old name after an account deletion or a profile edit",
       "location": "apps/web/src/lib/users/delete-account.ts:379",
       "note": "Neither anonymiseProfile nor updateProfile calls expireLeaderboards, so the old name stays until the cache's lifetime ends",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28-1ce1ec22132e"
     },
@@ -8705,7 +8705,7 @@
       "title": "Game review writes an evaluation that rounds to zero as +0.0 or -0.0",
       "location": "apps/web/src/app/[locale]/(public)/games/shared/[id]/_components/ReviewMomentFacts.tsx:10",
       "note": "formatEval(-3) gives -0.0; the puzzle editor's formatEvaluation writes 0.0",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28-1ce1ec22132e"
     },
@@ -8714,7 +8714,7 @@
       "title": "Two test mocks have a shape the real function never returns",
       "location": "apps/web/src/lib/games/get-attachments-for-posts.test.ts:20",
       "note": "parsePgnWithFen is mocked without its Result, so the PGN success branch never runs; guardAdminApiMutation is mocked with user instead of userId in the insert-failure test of the admin article images route",
-      "status": "open",
+      "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28-1ce1ec22132e"
     }
