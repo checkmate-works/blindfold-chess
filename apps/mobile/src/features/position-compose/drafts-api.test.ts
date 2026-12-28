@@ -85,15 +85,15 @@ describe("the error of a failed call", () => {
 
   it("is the name in the body, or serverError without one", async () => {
     api.mockResolvedValueOnce(json({ error: "draftLimitReached" }, 409));
-    expect(await createDraft("puzzle", payload)).toEqual({
+    expect(await createDraft("puzzle", payload, "n-1")).toEqual({
       error: "draftLimitReached",
     });
     api.mockResolvedValueOnce(json({ error: { code: "500" } }, 500));
-    expect(await createDraft("puzzle", payload)).toEqual({
+    expect(await createDraft("puzzle", payload, "n-1")).toEqual({
       error: "serverError",
     });
     api.mockResolvedValueOnce(new Response("<html>", { status: 502 }));
-    expect(await createDraft("puzzle", payload)).toEqual({
+    expect(await createDraft("puzzle", payload, "n-1")).toEqual({
       error: "serverError",
     });
   });
@@ -123,10 +123,10 @@ describe("fetchDraft", () => {
 describe("createDraft and saveDraft", () => {
   it.each(["puzzle", "memory"] as const)("creates a %s draft", async (kind) => {
     api.mockResolvedValue(json(saved, 201));
-    expect(await createDraft(kind, payload)).toEqual(saved);
+    expect(await createDraft(kind, payload, "n-1")).toEqual(saved);
     expect(api).toHaveBeenCalledWith("/position-drafts", {
       method: "POST",
-      body: { kind, payload },
+      body: { id: "n-1", kind, payload },
     });
   });
 

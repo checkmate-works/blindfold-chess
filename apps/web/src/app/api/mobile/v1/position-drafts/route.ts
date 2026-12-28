@@ -37,8 +37,9 @@ export async function GET(request: Request) {
 }
 
 /**
- * Starts a draft from `{ kind, payload }` and answers 201 with its id and
- * first revision. The body is checked by the store, not here, so the web and
+ * Starts a draft from `{ id, kind, payload }` and answers 201 with its id and
+ * first revision. A draft the app has already created under that `id`, without
+ * hearing the answer, is 409 `draftExists`; older app versions send no `id`. The body is checked by the store, not here, so the web and
  * the app refuse the same drafts: 400 `draftInvalid` /
  * `draftVersionUnsupported`, 413 `draftTooLarge`, 409 `draftLimitReached`,
  * 403 `profileRequired`.
@@ -49,8 +50,9 @@ export async function POST(request: Request) {
       rateLimit: RATE_LIMITS.createPositionDraft,
     });
     if (!auth.ok) return auth.response;
-    const body = await readJsonObject<'kind' | 'payload'>(request);
+    const body = await readJsonObject<'id' | 'kind' | 'payload'>(request);
     const result = await createPositionDraftForUser(auth.user.id, {
+      id: body?.id,
       kind: body?.kind,
       payload: body?.payload,
     });

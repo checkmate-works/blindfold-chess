@@ -1074,8 +1074,14 @@ export type MobilePositionDraft = {
   references: PositionDraftReferenceReport | null;
 };
 
-/** Starts a position draft. */
+/**
+ * Starts a position draft. The app chooses the draft's `id` (a UUID) and sends
+ * it again after a request without an answer; a draft that already exists is
+ * then answered with 409 `draftExists` and left as it is, to be saved into on
+ * top of revision 1. App versions that send no `id` are given one.
+ */
 export type MobilePositionDraftCreateRequest = {
+  id?: string;
   kind: PositionDraftKind;
   payload: unknown;
 };

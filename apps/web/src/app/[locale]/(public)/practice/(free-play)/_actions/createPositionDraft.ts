@@ -17,10 +17,15 @@ import { handleServerActionError } from '@/lib/server-action-error';
  * Called by a creation flow once its content has changed, never on opening
  * the editor: an empty row per visit would eat into the per-user draft cap. The kind and payload are re-validated by the store; its error
  * codes (`draftInvalid`, `draftTooLarge`, `draftVersionUnsupported`,
- * `draftLimitReached`, `profileRequired`) and the guard's (`signInRequired`,
+ * `draftExists`, `draftLimitReached`, `profileRequired`) and the guard's (`signInRequired`,
  * `banned`, `rateLimited`) are passed through as-is for the editor to map.
+ *
+ * @param input.id - A UUID the editor chose for the draft. Sent again after a
+ *   lost answer, it is refused as `draftExists` instead of creating a second
+ *   draft.
  */
 export async function createPositionDraft(input: {
+  id: string;
   kind: PositionDraftKind;
   payload: PositionDraftPayload;
 }): Promise<{ success: true; id: string; revision: number } | { error: string }> {
@@ -30,6 +35,7 @@ export async function createPositionDraft(input: {
       return { error: guardResult.error };
     }
     const result = await createPositionDraftForUser(guardResult.user.id, {
+      id: input?.id,
       kind: input?.kind,
       payload: input?.payload,
     });

@@ -192,12 +192,16 @@ async function write(
     : SERVER_ERROR;
 }
 
-/** Creates a draft of `kind` on the server. */
+/**
+ * Creates a draft of `kind` on the server under `id`, a UUID the app chose.
+ * `draftExists` when an earlier try got through without its answer.
+ */
 export function createDraft(
   kind: PositionDraftKind,
   payload: PositionDraftPayload,
+  id: string,
 ): Promise<DraftWriteResult> {
-  const body: MobilePositionDraftCreateRequest = { kind, payload };
+  const body: MobilePositionDraftCreateRequest = { id, kind, payload };
   return write("", { method: "POST", body });
 }
 

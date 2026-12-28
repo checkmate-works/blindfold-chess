@@ -57,6 +57,9 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+/** Numbers the ids of new drafts, across sessions. */
+let ids = 0;
+
 function setUp(
   kind: PositionDraftKind = "puzzle",
   /** The device's storage, to share one between two sessions. */
@@ -87,6 +90,7 @@ function setUp(
     ...api,
     storage,
     now: Date.now,
+    newId: () => `n-${(ids += 1)}`,
   });
   const drafts = vi.fn();
   session.onDraftsChanged(drafts);
@@ -171,6 +175,7 @@ describe("a new puzzle", () => {
     expect(api.createDraft).toHaveBeenCalledExactlyOnceWith(
       "puzzle",
       payloadOf({ title: "AB" }),
+      expect.any(String),
     );
     expect(session.getState()).toMatchObject({
       link: { draftId: "d-1", revision: 1 },
@@ -544,6 +549,81 @@ describe("a conflict", () => {
   });
 });
 
+describe("a first save without an answer", () => {
+  /** "A" was sent as a new draft; whether the server has it is not known. */
+  async function setUpUnanswered(entries = new Map<string, string>()) {
+    const t = setUp("puzzle", entries);
+    t.api.createDraft.mockResolvedValueOnce({ error: "offline" });
+    await t.session.startNew();
+    t.session.update({ title: "A" });
+    await tick(DEBOUNCE_MS);
+    return { ...t, id: t.api.createDraft.mock.calls[0]![2] };
+  }
+
+  it("goes on as the draft it has made after all", async () => {
+    const { session, api, id, pending } = await setUpUnanswered();
+    api.createDraft.mockResolvedValueOnce({ error: "draftExists" });
+    session.update({ title: "B" });
+    await tick(DEBOUNCE_MS);
+    expect(api.createDraft).toHaveBeenLastCalledWith(
+      "puzzle",
+      payloadOf({ title: "B" }),
+      id,
+    );
+    expect(api.saveDraft).toHaveBeenCalledExactlyOnceWith(
+      id,
+      1,
+      payloadOf({ title: "B" }),
+    );
+    expect(session.getState()).toMatchObject({
+      link: { draftId: id, revision: 2 },
+      sync: "saved",
+    });
+    expect(await pending(null)).toBeNull();
+    expect(await pending(id)).toBeNull();
+  });
+
+  it("is sent under the same id after the app was closed", async () => {
+    const entries = new Map<string, string>();
+    const { id } = await setUpUnanswered(entries);
+    const { session, api } = setUp("puzzle", entries);
+    await session.startNew();
+    await tick();
+    expect(api.createDraft.mock.calls[0]![2]).toBe(id);
+    session.leave();
+    await session.startNew();
+    session.update({ title: "Other" });
+    await tick(DEBOUNCE_MS);
+    expect(api.createDraft.mock.calls[1]![2]).not.toBe(id);
+  });
+
+  it("is kept under the draft when saving into that one fails", async () => {
+    const { api, id, pending } = await setUpUnanswered();
+    api.createDraft.mockResolvedValueOnce({ error: "draftExists" });
+    api.saveDraft.mockResolvedValueOnce({ error: "offline" });
+    await tick(RETRY_MS);
+    expect(await pending(null)).toBeNull();
+    expect(await pending(id)).toMatchObject({
+      baseRevision: 1,
+      payload: { title: "A" },
+    });
+  });
+
+  it("is deleted with the draft it turns out to have made", async () => {
+    const { session, api, id } = await setUpUnanswered();
+    const answer =
+      deferred<Awaited<ReturnType<ComposeSessionDeps["createDraft"]>>>();
+    api.createDraft.mockReturnValueOnce(answer.promise);
+    session.update({ title: "B" });
+    await tick(DEBOUNCE_MS);
+    const discarded = session.discard();
+    answer.resolve({ error: "draftExists" });
+    expect(await discarded).toBeNull();
+    expect(api.saveDraft).not.toHaveBeenCalled();
+    expect(api.deleteDraft).toHaveBeenCalledExactlyOnceWith(id);
+  });
+});
+
 describe("opening a draft", () => {
   it("shows the server's copy, from the side to move, and saves nothing", async () => {
     const { session, api } = setUp();
@@ -837,6 +917,7 @@ describe("a position-memory problem", () => {
     expect(api.createDraft).toHaveBeenCalledExactlyOnceWith(
       "memory",
       payloadOf(TO_REMEMBER),
+      expect.any(String),
     );
     expect(api.publishDraft).toHaveBeenCalledExactlyOnceWith(
       "memory",

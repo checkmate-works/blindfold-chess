@@ -96,7 +96,7 @@ export async function getPositionDraftForUser(
 }
 
 /**
- * Start a draft. The checks run in this order: the kind, the payload (see
+ * Start a draft. The checks run in this order: the id, the kind, the payload (see
  * `validatePositionDraftPayloadForWrite`; it is stored under the version it
  * was sent as), the profile, then the per-user cap.
  *
@@ -112,14 +112,33 @@ export async function getPositionDraftForUser(
  * insert, ending a few rows over. That is accepted: the create rate limit
  * bounds how far over it can go, and an extra private draft harms nobody,
  * whereas a lock or a serializable transaction would cost every save.
+ *
+ * The editor chooses the `id`. When the answer to a create is lost it cannot
+ * tell whether the draft exists, and sends it again under the same id: the
+ * draft is then not created twice but reported as `draftExists`, before the
+ * cap, which that very draft may have reached. The row is left alone, since it
+ * may have been edited elsewhere by now; the editor saves into it on top of
+ * revision 1, the one its own create wrote, with the conflict check of any
+ * save. Comparing contents instead of ids was rejected: it misses a create
+ * that was edited on before it was sent again, and merges two drafts made
+ * alike on purpose.
+ *
+ * @param input.id - Absent from app versions that let the server choose it.
  */
 export async function createPositionDraftForUser(
   userId: string,
-  input: { kind: unknown; payload: unknown }
+  input: { id?: unknown; kind: unknown; payload: unknown }
 ): Promise<
   | { ok: true; draft: PositionDraftRow }
-  | { ok: false; error: PositionDraftWriteError | 'draftLimitReached' | 'profileRequired' }
+  | {
+      ok: false;
+      error: PositionDraftWriteError | 'draftExists' | 'draftLimitReached' | 'profileRequired';
+    }
 > {
+  const { id } = input;
+  if (id !== undefined && (typeof id !== 'string' || !UUID_RE.test(id))) {
+    return { ok: false, error: 'draftInvalid' };
+  }
   if (!isPositionDraftKind(input.kind)) {
     return { ok: false, error: 'draftInvalid' };
   }
@@ -133,14 +152,20 @@ export async function createPositionDraftForUser(
   }
 
   const inserted = await db.execute<{ id: string; revision: number; updated_at: string }>(sql`
-    INSERT INTO ${positionDrafts} (user_id, kind, payload_version, payload)
-    SELECT ${userId}::uuid, ${kind}, ${checked.version}, ${JSON.stringify(input.payload)}::jsonb
+    INSERT INTO ${positionDrafts} (id, user_id, kind, payload_version, payload)
+    SELECT coalesce(${id ?? null}::uuid, gen_random_uuid()), ${userId}::uuid, ${kind}, ${checked.version}, ${JSON.stringify(input.payload)}::jsonb
     WHERE (SELECT count(*) FROM ${positionDrafts} WHERE user_id = ${userId}::uuid)
       < ${POSITION_DRAFTS_MAX_PER_USER}
+    ON CONFLICT (id) DO NOTHING
     RETURNING id, revision, updated_at
   `);
   const [row] = inserted;
   if (!row) {
+    if (id !== undefined && (await getPositionDraftForUser(userId, id)) !== null) {
+      return { ok: false, error: 'draftExists' };
+    }
+    // Also for an id taken by another member's draft, whose existence is not
+    // revealed. Ids are random, so nobody meets this by accident.
     return { ok: false, error: 'draftLimitReached' };
   }
   return {

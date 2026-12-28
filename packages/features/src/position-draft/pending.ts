@@ -28,7 +28,8 @@ import {
  * their own work.
  *
  * One entry per draft, keyed by its id; a draft not yet created on the server
- * has one slot per kind.
+ * has one slot per kind. The answer to a create can be lost like that to a
+ * save, so that entry names the id the draft was sent under (`newDraftId`).
  */
 const KEY_PREFIX = "blindfold_chess_position_draft_pending_";
 
@@ -98,6 +99,10 @@ export async function readPendingPositionDraft(
     v: 1,
     kind,
     draftId,
+    ...(draftId === null &&
+      typeof parsed.newDraftId === "string" && {
+        newDraftId: parsed.newDraftId,
+      }),
     baseRevision,
     payload: read.payload,
     ...(unansweredKeys.length > 0 && { unansweredKeys }),

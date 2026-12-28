@@ -52,17 +52,21 @@ describe('createPositionDraft', () => {
       },
     });
 
-    const result = await createPositionDraft({ kind: 'memory', payload: PAYLOAD });
+    const result = await createPositionDraft({ id: DRAFT_ID, kind: 'memory', payload: PAYLOAD });
 
     expect(mockAuthenticateAndGuard).toHaveBeenCalledWith(RATE_LIMITS.createPositionDraft);
-    expect(mockCreate).toHaveBeenCalledWith(USER_ID, { kind: 'memory', payload: PAYLOAD });
+    expect(mockCreate).toHaveBeenCalledWith(USER_ID, {
+      id: DRAFT_ID,
+      kind: 'memory',
+      payload: PAYLOAD,
+    });
     expect(result).toEqual({ success: true, id: DRAFT_ID, revision: 1 });
   });
 
   it('returns the guard error without touching the store', async () => {
     mockAuthenticateAndGuard.mockResolvedValue({ error: 'rateLimited' });
 
-    expect(await createPositionDraft({ kind: 'memory', payload: PAYLOAD })).toEqual({
+    expect(await createPositionDraft({ id: DRAFT_ID, kind: 'memory', payload: PAYLOAD })).toEqual({
       error: 'rateLimited',
     });
     expect(mockCreate).not.toHaveBeenCalled();
@@ -71,7 +75,7 @@ describe('createPositionDraft', () => {
   it('passes the store error code through', async () => {
     mockCreate.mockResolvedValue({ ok: false, error: 'draftLimitReached' });
 
-    expect(await createPositionDraft({ kind: 'puzzle', payload: PAYLOAD })).toEqual({
+    expect(await createPositionDraft({ id: DRAFT_ID, kind: 'puzzle', payload: PAYLOAD })).toEqual({
       error: 'draftLimitReached',
     });
   });
@@ -81,7 +85,7 @@ describe('createPositionDraft', () => {
     mockCreate.mockRejectedValue(boom);
     mockHandleServerActionError.mockReturnValue({ success: false, error: 'unexpected_error' });
 
-    const result = await createPositionDraft({ kind: 'memory', payload: PAYLOAD });
+    const result = await createPositionDraft({ id: DRAFT_ID, kind: 'memory', payload: PAYLOAD });
 
     expect(mockHandleServerActionError).toHaveBeenCalledWith(boom, '[createPositionDraft]');
     expect(result).toEqual({ success: false, error: 'unexpected_error' });

@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, AppState } from "react-native";
+import * as Crypto from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
@@ -28,6 +29,7 @@ const sessionOf = (kind: PositionDraftKind) =>
     publishDraft,
     storage: asyncStorageAdapter,
     now: Date.now,
+    newId: () => Crypto.randomUUID(),
   });
 
 /**

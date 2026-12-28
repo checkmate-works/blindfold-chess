@@ -115,8 +115,14 @@ export type PositionDraftReferenceReport = {
 export type PendingPositionDraft = {
   v: 1;
   kind: PositionDraftKind;
-  /** `null` while the draft has not been created on the server yet. */
+  /** `null` while the draft is not known to exist on the server. */
   draftId: string | null;
+  /**
+   * With `draftId: null`: the id the draft was, or is being, sent to the
+   * server under. It may exist there without this device having heard so, and
+   * is sent under the same id again so that it is not created twice.
+   */
+  newDraftId?: string;
   /** The server revision the content was edited on top of; `null` when new. */
   baseRevision: number | null;
   payload: PositionDraftPayload;

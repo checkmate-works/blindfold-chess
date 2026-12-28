@@ -104,6 +104,23 @@ describe("pending position draft storage", () => {
     }
   });
 
+  it("keeps the id a new draft was sent under, and none for a draft that exists", async () => {
+    const { storage } = syncStorage();
+    const fresh = entry({
+      draftId: null,
+      baseRevision: null,
+      newDraftId: "n1",
+    });
+    await writePendingPositionDraft(storage, fresh);
+    await expect(
+      readPendingPositionDraft(storage, "memory", null),
+    ).resolves.toEqual(fresh);
+    await writePendingPositionDraft(storage, entry({ newDraftId: "n1" }));
+    await expect(
+      readPendingPositionDraft(storage, "memory", "d1"),
+    ).resolves.toEqual(entry());
+  });
+
   it("keeps an unsaved new draft apart from each kind and each saved draft", async () => {
     const { storage } = syncStorage();
     const newPuzzle = entry({

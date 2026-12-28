@@ -1,5 +1,6 @@
-import { POSITION_DRAFTS_MAX_PER_USER } from '@blindfold-chess/features/position-draft';
 import { NextResponse } from 'next/server';
+
+import { POSITION_DRAFTS_MAX_PER_USER } from '@blindfold-chess/features/position-draft';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
@@ -63,7 +64,9 @@ describe('/api/mobile/v1/position-drafts', () => {
       };
       listPositionDraftsForUser.mockResolvedValue([summary]);
 
-      const response = await GET(new Request(DRAFTS_URL, { headers: { Authorization: 'Bearer t' } }));
+      const response = await GET(
+        new Request(DRAFTS_URL, { headers: { Authorization: 'Bearer t' } })
+      );
 
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({
@@ -89,7 +92,7 @@ describe('/api/mobile/v1/position-drafts', () => {
   describe('POST', () => {
     it('creates the draft for the token user and answers 201 with its id and revision', async () => {
       const payload = { version: 1, title: 'x' };
-      const response = await POST(postRequest(JSON.stringify({ kind: 'puzzle', payload })));
+      const response = await POST(postRequest(JSON.stringify({ id: ID, kind: 'puzzle', payload })));
 
       expect(response.status).toBe(201);
       expect(await response.json()).toEqual({
@@ -97,7 +100,11 @@ describe('/api/mobile/v1/position-drafts', () => {
         revision: 1,
         updatedAt: UPDATED_AT.toISOString(),
       });
-      expect(createPositionDraftForUser).toHaveBeenCalledWith('u1', { kind: 'puzzle', payload });
+      expect(createPositionDraftForUser).toHaveBeenCalledWith('u1', {
+        id: ID,
+        kind: 'puzzle',
+        payload,
+      });
     });
 
     it('spends the draft-create rate limit', async () => {
@@ -114,6 +121,7 @@ describe('/api/mobile/v1/position-drafts', () => {
       const response = await POST(postRequest('not json'));
 
       expect(createPositionDraftForUser).toHaveBeenCalledWith('u1', {
+        id: undefined,
         kind: undefined,
         payload: undefined,
       });
@@ -126,6 +134,7 @@ describe('/api/mobile/v1/position-drafts', () => {
       ['draftVersionUnsupported', 400],
       ['draftTooLarge', 413],
       ['draftLimitReached', 409],
+      ['draftExists', 409],
       ['profileRequired', 403],
     ])('answers the store refusal %s with %i', async (error, status) => {
       createPositionDraftForUser.mockResolvedValue({ ok: false, error });
