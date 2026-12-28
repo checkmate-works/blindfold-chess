@@ -5,57 +5,37 @@ import { useCallback } from 'react';
 import { BoardFrame, BoardSkeleton } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import type { ChunkOption } from '@/lib/chunks/types';
-import type { ThemeOption } from '@/lib/themes/types';
-
-import { PositionEditorFields } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionEditorFields';
+import {
+  type PositionDetailsInput,
+  PositionEditorFields,
+} from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionEditorFields';
 import type { useFenBoardEditor } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-fen-board-editor';
-import type { useTagSelection } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-tag-selection';
 
 import { useEditableBoardLabels } from '../../_hooks/use-editable-board-labels';
-import type { PositionFormField } from '../_lib/position-form-validation';
 
 type Props = {
   board: ReturnType<typeof useFenBoardEditor>;
-  tags: ReturnType<typeof useTagSelection>;
-  title: string;
-  onTitleChange: (value: string) => void;
-  description: string;
-  onDescriptionChange: (value: string) => void;
-  pending: boolean;
-  availableThemes: ThemeOption[];
-  availableChunks: ChunkOption[];
+  /** The title, description and tags: the edit form asks for them here too. */
+  details?: PositionDetailsInput;
   /**
-   * The submit gate's verdict per control (`useSubmitError.messageFor`).
-   * Drives the highlight, the `aria-invalid` / `aria-describedby` pair,
-   * and the message rendered directly under the control.
+   * Why the position was refused (`useSubmitError.messageFor`). Drives the
+   * highlight, the `aria-invalid` / `aria-describedby` pair, and the message
+   * rendered directly under the control.
    */
-  messageFor: (field: PositionFormField) => string | null;
+  fenError: string | null;
 };
 
 /**
- * The shared field body of the create and edit position-memory forms —
- * title, description, board/FEN editor, and the tag picker. Both forms
- * wrap this in their own `<form>` with form-specific banners and submit
- * button. All strings come from the `practice.positionMemory.create`
+ * The shared field body of the create flow's position step and the edit
+ * form: the board/FEN editor, with the title, description and tags around it
+ * in the edit form only. Each adds its own banners and buttons. All strings come from the `practice.positionMemory.create`
  * namespace, which both forms reuse.
  *
  * Rendering lives in `PositionEditorFields`, shared with the puzzle
  * authoring form; this component only binds it to this feature's messages
  * and flip semantics.
  */
-export function PositionFormFields({
-  board,
-  tags,
-  title,
-  onTitleChange,
-  description,
-  onDescriptionChange,
-  pending,
-  availableThemes,
-  availableChunks,
-  messageFor,
-}: Props) {
+export function PositionFormFields({ board, details, fenError }: Props) {
   const t = useTranslations('practice.positionMemory.create');
 
   const boardLabels = useEditableBoardLabels('practice.positionMemory');
@@ -78,16 +58,8 @@ export function PositionFormFields({
       t={t}
       board={board}
       boardLabels={boardLabels}
-      tags={tags}
-      title={title}
-      onTitleChange={onTitleChange}
-      description={description}
-      onDescriptionChange={onDescriptionChange}
-      pending={pending}
-      availableThemes={availableThemes}
-      availableChunks={availableChunks}
-      titleError={messageFor('title')}
-      fenError={messageFor('fen')}
+      details={details}
+      fenError={fenError}
       onFlip={handleFlip}
       boardSkeleton={
         <BoardFrame>

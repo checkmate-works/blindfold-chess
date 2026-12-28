@@ -294,15 +294,18 @@ export function CreatePositionForm({
 
         <PositionFormFields
           board={board}
-          tags={tags}
-          title={title}
-          onTitleChange={setTitle}
-          description={description}
-          onDescriptionChange={setDescription}
-          pending={pending}
-          availableThemes={availableThemes}
-          availableChunks={availableChunks}
-          messageFor={submitError.messageFor}
+          details={{
+            title,
+            onTitleChange: setTitle,
+            titleError: submitError.messageFor('title'),
+            description,
+            onDescriptionChange: setDescription,
+            tags,
+            availableThemes,
+            availableChunks,
+            pending,
+          }}
+          fenError={submitError.messageFor('fen')}
         />
 
         {draftsEnabled && <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />}

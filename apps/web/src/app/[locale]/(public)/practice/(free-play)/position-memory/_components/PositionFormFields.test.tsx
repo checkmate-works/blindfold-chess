@@ -16,7 +16,7 @@ vi.mock('@/app/[locale]/(public)/practice/(free-play)/_components/TagPicker', ()
   TagPicker: () => <div data-testid="tag-picker" />,
 }));
 
-function renderFields(board: Partial<FenBoardEditor> = {}) {
+function renderFields(board: Partial<FenBoardEditor> = {}, { withDetails = false } = {}) {
   const handleSideToMoveChange = vi.fn();
   const setFlipped = vi.fn();
 
@@ -47,15 +47,22 @@ function renderFields(board: Partial<FenBoardEditor> = {}) {
   render(
     <PositionFormFields
       board={boardEditor}
-      tags={tags}
-      title=""
-      onTitleChange={vi.fn()}
-      description=""
-      onDescriptionChange={vi.fn()}
-      pending={false}
-      availableThemes={[]}
-      availableChunks={[]}
-      messageFor={() => null}
+      details={
+        withDetails
+          ? {
+              title: '',
+              onTitleChange: vi.fn(),
+              titleError: null,
+              description: '',
+              onDescriptionChange: vi.fn(),
+              tags,
+              availableThemes: [],
+              availableChunks: [],
+              pending: false,
+            }
+          : undefined
+      }
+      fenError={null}
     />
   );
 
@@ -91,8 +98,17 @@ describe('PositionFormFields', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
-  it('renders the title, description, board and tag picker', () => {
+  it('renders only the board without `details`, as on the create flow', () => {
     renderFields();
+
+    expect(screen.getByTestId('editable-board')).toBeTruthy();
+    expect(screen.queryByLabelText(/titleLabel/)).toBeNull();
+    expect(screen.queryByLabelText('descriptionLabel')).toBeNull();
+    expect(screen.queryByTestId('tag-picker')).toBeNull();
+  });
+
+  it('renders the title, description and tag picker around the board with `details`', () => {
+    renderFields({}, { withDetails: true });
 
     expect(screen.getByLabelText(/titleLabel/)).toBeTruthy();
     expect(screen.getByLabelText('descriptionLabel')).toBeTruthy();

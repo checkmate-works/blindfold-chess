@@ -397,17 +397,21 @@ export function CreatePuzzlePositionForm({
 
         <PuzzlePositionFields
           board={board}
-          tags={tags}
-          title={title}
-          onTitleChange={setTitle}
-          description={description}
-          onDescriptionChange={setDescription}
+          details={{
+            title,
+            onTitleChange: setTitle,
+            titleError: step.submitError.messageFor('title'),
+            description,
+            onDescriptionChange: setDescription,
+            tags,
+            availableThemes,
+            availableChunks,
+            pending: step.pending,
+          }}
           pending={step.pending}
-          availableThemes={availableThemes}
-          availableChunks={availableChunks}
           onContinue={handleContinue}
           continueLabel={t('continueToSolution')}
-          messageFor={step.submitError.messageFor}
+          fenError={step.submitError.messageFor('fen')}
           draftBar={
             draftsEnabled && (
               <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />

@@ -5,29 +5,22 @@ import type { ReactNode } from 'react';
 import { Button, FormActionFooter } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import type { ChunkOption } from '@/lib/chunks/types';
-import type { ThemeOption } from '@/lib/themes/types';
-
 import { EditableBoardSkeleton } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableBoardSkeleton';
-import { PositionEditorFields } from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionEditorFields';
+import {
+  type PositionDetailsInput,
+  PositionEditorFields,
+} from '@/app/[locale]/(public)/practice/(free-play)/_components/PositionEditorFields';
 
 import { SideToMoveToggle } from '../../_components/SideToMoveToggle';
 import { useEditableBoardLabels } from '../../_hooks/use-editable-board-labels';
 import type { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
-import type { useTagSelection } from '../../_hooks/use-tag-selection';
-import type { PuzzlePositionField } from '../_lib/validate-puzzle-form';
 import { SideToMoveIndicator } from './SideToMoveIndicator';
 
 type Props = {
   board: ReturnType<typeof useFenBoardEditor>;
-  tags: ReturnType<typeof useTagSelection>;
-  title: string;
-  onTitleChange: (value: string) => void;
-  description: string;
-  onDescriptionChange: (value: string) => void;
+  /** The title, description and tags: the edit flow asks for them here too. */
+  details?: PositionDetailsInput;
   pending: boolean;
-  availableThemes: ThemeOption[];
-  availableChunks: ChunkOption[];
   onContinue: () => void;
   continueLabel: string;
   /**
@@ -38,11 +31,11 @@ type Props = {
   onCancel?: () => void;
   cancelLabel?: string;
   /**
-   * The submit gate's verdict per control (`useSubmitError.messageFor`).
-   * Drives the highlight, the `aria-invalid` / `aria-describedby` pair,
-   * and the message rendered directly under the control.
+   * Why the position was refused (`useSubmitError.messageFor`). Drives the
+   * highlight, the `aria-invalid` / `aria-describedby` pair, and the message
+   * rendered directly under the control.
    */
-  messageFor: (field: PuzzlePositionField) => string | null;
+  fenError: string | null;
   /**
    * Rendered right above the continue button: the create flow's
    * server-draft controls. The edit flow has no server draft.
@@ -60,9 +53,9 @@ type Props = {
 };
 
 /**
- * The shared field body of the position step — title, description, board/FEN
- * editor, and the tag picker — used by both the create and edit flows'
- * position-step wrapper components. Continue is the only exit; it is up to
+ * The shared field body of the position step, used by both the create and
+ * edit flows' position-step wrapper components: the board/FEN editor, with
+ * the title, description and tags around it in the edit flow only. Continue is the only exit; it is up to
  * the caller to decide (via `onContinue`) whether advancing needs a
  * confirmation first (e.g. the position changed under already-entered
  * solution moves) since only the caller tracks that carried-through state.
@@ -74,19 +67,13 @@ type Props = {
  */
 export function PuzzlePositionFields({
   board,
-  tags,
-  title,
-  onTitleChange,
-  description,
-  onDescriptionChange,
+  details,
   pending,
-  availableThemes,
-  availableChunks,
   onContinue,
   continueLabel,
   onCancel,
   cancelLabel,
-  messageFor,
+  fenError,
   draftBar,
   continueDisabled = false,
   continueDescribedBy,
@@ -100,16 +87,8 @@ export function PuzzlePositionFields({
       t={t}
       board={board}
       boardLabels={boardLabels}
-      tags={tags}
-      title={title}
-      onTitleChange={onTitleChange}
-      description={description}
-      onDescriptionChange={onDescriptionChange}
-      pending={pending}
-      availableThemes={availableThemes}
-      availableChunks={availableChunks}
-      titleError={messageFor('title')}
-      fenError={messageFor('fen')}
+      details={details}
+      fenError={fenError}
       onFlip={board.handleFlip}
       boardSkeleton={<EditableBoardSkeleton />}
       boardToolbarStart={
