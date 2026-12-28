@@ -1,3 +1,19 @@
+diff --git a/dist/hooks/useInterceptLinkClicks.js b/dist/hooks/useInterceptLinkClicks.js
+index b4e5fd5326e3d01d3eceaef729c10a6120ad3a5d..e7047a143a86d68c3d9577e43fa9c3e39eb6a60f 100644
+--- a/dist/hooks/useInterceptLinkClicks.js
++++ b/dist/hooks/useInterceptLinkClicks.js
+@@ -169,6 +169,11 @@ function useInterceptLinkClicks({ guardMapRef, }) {
+             (0, debug_1.debug)('Cleaning up link click interceptor');
+             document.removeEventListener('click', handleLinkClick, true);
+             observer.disconnect();
++            // PATCH(strict-mode): React may run this effect again after a cleanup
++            // with the refs kept (StrictMode does so on every mount in
++            // development). Left at true, the second run returned early and no
++            // link click was guarded.
++            isSetup.current = false;
+         };
+     }, [guardMapRef]);
+ }
 diff --git a/dist/hooks/useInterceptPopState.js b/dist/hooks/useInterceptPopState.js
 index 9fbf9f7b0027fdde96177e20e4802e5dbc14887f..d2fc8c62a631909bf10d7b7ff27f9b85fb247425 100644
 --- a/dist/hooks/useInterceptPopState.js
