@@ -63,7 +63,7 @@ type Props = {
  *
  * Rendering lives in `PositionEditorFields`, shared with the position-memory
  * authoring form; this component adds what is specific to puzzles — the
- * side-to-move picker, the turn indicator, and the continue / cancel
+ * side-to-move switch, the turn indicator, and the continue / cancel
  * actions — through that component's slots.
  */
 export function PuzzlePositionFields({
@@ -92,7 +92,7 @@ export function PuzzlePositionFields({
       fenError={fenError}
       onFlip={board.handleFlip}
       boardSkeleton={<EditableBoardSkeleton />}
-      boardToolbarStart={
+      sideToMove={
         <SideToMoveToggle
           value={board.sideToMove}
           onChange={board.handleSideToMoveChange}

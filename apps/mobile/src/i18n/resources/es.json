@@ -698,7 +698,7 @@
       "position": {
         "title": "Desde una posición",
         "description": "Juega desde una posición que coloques en el tablero",
-        "sideToMove": "Turno de",
+        "sideToMove": "Mueve primero",
         "details": "Configuración avanzada",
         "castling": "Derechos de enroque",
         "whiteKingside": "Blancas O-O (flanco de rey)",

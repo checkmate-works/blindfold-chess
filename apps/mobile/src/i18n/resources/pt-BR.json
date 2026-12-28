@@ -698,7 +698,7 @@
       "position": {
         "title": "A partir de uma posição",
         "description": "Jogue a partir de uma posição que você montar no tabuleiro",
-        "sideToMove": "Vez de",
+        "sideToMove": "Joga primeiro",
         "details": "Configuração avançada",
         "castling": "Direitos de roque",
         "whiteKingside": "Brancas O-O (flanco do rei)",

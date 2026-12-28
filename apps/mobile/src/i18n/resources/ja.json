@@ -698,7 +698,7 @@
       "position": {
         "title": "局面から",
         "description": "盤に並べた局面から対局します",
-        "sideToMove": "手番",
+        "sideToMove": "最初の手番",
         "details": "詳細設定",
         "castling": "キャスリング権",
         "whiteKingside": "白 O-O（キングサイド）",

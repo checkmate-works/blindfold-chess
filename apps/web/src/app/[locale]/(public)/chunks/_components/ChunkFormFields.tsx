@@ -69,8 +69,8 @@ type Props = {
 /**
  * Shared body of `ChunkForm` — title, description, board / FEN editor,
  * and the slug field. The position is entered through the same
- * `BoardFenEditor` as a puzzle's, with the side-to-move toggle in its
- * toolbar. Annotations are intentionally
+ * `BoardFenEditor` as a puzzle's, with the side-to-move toggle over its
+ * tools, but no "Starting position": a chunk is a few pieces. Annotations are intentionally
  * not editable from the user-facing form (defaulting to the empty
  * shape) — chunk annotations remain admin-only for now.
  */
@@ -157,18 +157,20 @@ export function ChunkFormFields({
           positionInvalid: t('errors.invalidFen'),
           fen: t('fields.fen'),
           fenInvalid: t('errors.invalidFen'),
-          clearBoard: t('clearBoard'),
-          clearConfirmTitle: t('clearBoardConfirmTitle'),
-          clearConfirmMessage: t('clearBoardConfirmMessage'),
-          clearConfirm: t('clearBoardConfirm'),
-          clearCancel: t('clearBoardCancel'),
+          clearBoard: {
+            clear: t('clearBoard'),
+            confirmTitle: t('clearBoardConfirmTitle'),
+            confirmMessage: t('clearBoardConfirmMessage'),
+            confirm: t('clearBoardConfirm'),
+            cancel: t('clearBoardCancel'),
+          },
         }}
         fenError={fenError}
         boardLabels={editableBoardLabels}
         onFlip={board.handleFlip}
         boardSkeleton={<EditableBoardSkeleton />}
         heading={<span className="block text-sm font-medium mb-1">{t('positionLabel')}</span>}
-        toolbarStart={
+        sideToMove={
           <SideToMoveToggle
             value={board.sideToMove}
             onChange={board.handleSideToMoveChange}

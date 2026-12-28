@@ -30,7 +30,7 @@ describe('useFenBoardEditor', () => {
     expect(result.current.isFenValid).toBe(true);
   });
 
-  it('keeps the side to move when the board is cleared', () => {
+  it('keeps the side to move when the board is cleared or filled', () => {
     const { result } = renderHook(() =>
       useFenBoardEditor({ initialFen: '4k3/8/8/8/8/8/8/4K2R b - - 0 1' })
     );
@@ -38,5 +38,10 @@ describe('useFenBoardEditor', () => {
     act(() => result.current.handleClearBoard());
     expect(result.current.sideToMove).toBe('b');
     expect(result.current.boardFen).toBe('8/8/8/8/8/8/8/8 b - - 0 1');
+
+    act(() => result.current.handleLoadStart());
+    expect(result.current.boardFen).toBe(
+      'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1'
+    );
   });
 });

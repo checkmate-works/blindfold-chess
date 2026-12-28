@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { getTurnFromFen, validateFen } from '@blindfold-chess/features/chess-core';
-import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
+import { EMPTY_BOARD_FEN, STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
 
 import type { EditorTab, SideToMove } from '../_lib/board-editor-constants';
 import { readSideToMove, replaceSideToMove } from '../_lib/fen-utils';
@@ -94,6 +94,15 @@ export function useFenBoardEditor({
     onBoardChange?.();
   }
 
+  /** The starting position, with the side to move chosen so far. */
+  function handleLoadStart() {
+    const start = replaceSideToMove(STARTING_FEN, sideToMove);
+    setFenInput(start);
+    setBoardFen(start);
+    setPositionError(false);
+    onBoardChange?.();
+  }
+
   // The pieces stay as they are, whether or not they make an acceptable
   // position yet: a board being set up has no kings for a while, and is
   // checked by the form when the author goes on.
@@ -145,6 +154,7 @@ export function useFenBoardEditor({
     handleFenInputChange,
     handleBoardChange,
     handleClearBoard,
+    handleLoadStart,
     handleSideToMoveChange,
     resetBoard,
   };

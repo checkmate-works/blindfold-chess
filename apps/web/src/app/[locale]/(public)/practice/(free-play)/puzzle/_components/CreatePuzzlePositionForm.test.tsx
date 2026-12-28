@@ -357,6 +357,9 @@ describe('CreatePuzzlePositionForm', () => {
   describe('Clear Board confirmation modal', () => {
     it('clicking Clear Board opens the confirmation modal', () => {
       render(<CreatePuzzlePositionForm />);
+      // There is something to clear only once a piece is on the board.
+      expect(screen.getByRole('button', { name: 'clearBoard' })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: /loadStartPosition/ }));
 
       expect(
         screen.queryByRole('dialog', { name: 'clearBoardConfirmTitle' })
