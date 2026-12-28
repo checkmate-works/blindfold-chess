@@ -13,4 +13,9 @@ export {
   INIT_RETRY_DELAYS_MS,
   MAX_INIT_ATTEMPTS,
 } from "./chess-engine";
-export type { ChessEngineOptions, EvaluationResult } from "./chess-engine";
+export type {
+  AnalysisLine,
+  AnalyzeOptions,
+  ChessEngineOptions,
+  EvaluationResult,
+} from "./chess-engine";

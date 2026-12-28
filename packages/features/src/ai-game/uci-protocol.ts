@@ -1,3 +1,5 @@
+import type { UciMove } from "@blindfold-chess/types";
+
 /** Which UCI response a message corresponds to. */
 export type UciResponseType = "uciok" | "readyok" | "bestmove" | "info";
 
@@ -70,6 +72,35 @@ export function parseUciScore(infoLine: string): UciScore | null {
   return null;
 }
 
+/** A search `info` line: one candidate move at one depth. */
+export type UciInfo = {
+  depth: number;
+  /** The candidate's rank, from 1. Always 1 unless `MultiPV` was raised. */
+  multiPv: number;
+  /** From the side to move's point of view, like {@link UciScore}. */
+  score: UciScore;
+  /** The score is only a limit (`lowerbound` / `upperbound`), not a value. */
+  bound: boolean;
+  pv: UciMove[];
+};
+
+/** Read a UCI `info` line, or `null` when it carries no depth and score. */
+export function parseUciInfo(infoLine: string): UciInfo | null {
+  const score = parseUciScore(infoLine);
+  const depth = infoLine.match(/\bdepth (\d+)/);
+  if (!score || !depth) return null;
+
+  const multiPv = infoLine.match(/\bmultipv (\d+)/);
+  const pv = infoLine.match(/\bpv (.+)$/);
+  return {
+    depth: parseInt(depth[1], 10),
+    multiPv: multiPv ? parseInt(multiPv[1], 10) : 1,
+    score,
+    bound: /\b(?:lower|upper)bound\b/.test(infoLine),
+    pv: pv ? (pv[1].trim().split(/\s+/) as UciMove[]) : [],
+  };
+}
+
 /**
  * Build the UCI "position" command string.
  */
@@ -81,12 +112,16 @@ export function buildPositionCommand(fen: string, uciMoves?: string[]): string {
 }
 
 /**
- * Build the UCI "go" command string.
+ * Build the UCI "go" command string. With both limits the search ends at
+ * whichever comes first.
  */
 export function buildGoCommand(options: {
   movetime?: number;
   depth?: number;
 }): string {
+  if (options.depth !== undefined && options.movetime !== undefined) {
+    return `go depth ${options.depth} movetime ${options.movetime}`;
+  }
   if (options.depth !== undefined) {
     return `go depth ${options.depth}`;
   }

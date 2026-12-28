@@ -32,3 +32,10 @@ export { buildSolutionPairs } from "./solution-pairs";
 export { MAX_SOLUTION_MOVES } from "./limits";
 export type { SolutionLineEnd } from "./solution-line-end";
 export { solutionLineEnd } from "./solution-line-end";
+export type {
+  ReviewCandidate,
+  ReviewPosition,
+  ReviewScore,
+  SolutionFinding,
+} from "./solution-review";
+export { reviewSolution } from "./solution-review";
