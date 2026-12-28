@@ -2,14 +2,18 @@ import type { ReactNode } from 'react';
 
 import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
-import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
+import {
+  forgetServerCopies,
+  rememberServerCopy,
+  trackLeavingSave,
+} from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { DRAFT_STORAGE_KEY, type PositionMemoryDraftV1 } from '../_lib/draft-storage';
 import { CreatePositionForm } from './CreatePositionForm';
@@ -131,6 +135,14 @@ function enterFen(fen: string) {
   fireEvent.change(fenInput(), { target: { value: fen } });
 }
 
+/** Keeps the draft from opening, as a save still on its way from the page before does. */
+function holdOpening() {
+  let sent!: () => void;
+  trackLeavingSave('memory', DRAFT_ID, new Promise<void>((resolve) => (sent = resolve)));
+  onTestFinished(() => sent());
+  return () => act(async () => sent());
+}
+
 async function pressContinue() {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'continueToDetails' }));
@@ -177,6 +189,47 @@ describe('CreatePositionForm', () => {
         description: 'Slot description',
         themeIds: ['live'],
       });
+    });
+
+    it('saves an edit that arrives with the opened draft, before that is on screen', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      const input = fenInput();
+      // Outside `act`: the draft opens, and React has not rendered it yet.
+      vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+      vi.unstubAllGlobals();
+      fireEvent.change(input, { target: { value: OTHER_FEN } });
+      await pressContinue();
+
+      expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          baseRevision: 3,
+          payload: expect.objectContaining({ fen: OTHER_FEN }),
+        })
+      );
+    });
+
+    it('keeps an edit made while the draft is still opening, and what a newer copy changed', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 5 } as never);
+      rememberServerCopy(DRAFT_ID, {
+        revision: 4,
+        payload: makePayload({ title: 'Newer title' }),
+      });
+      const opening = holdOpening();
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      enterFen(OTHER_FEN);
+      expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeDisabled();
+      await opening();
+
+      expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          baseRevision: 4,
+          payload: expect.objectContaining({ fen: OTHER_FEN, title: 'Newer title' }),
+        })
+      );
+      expect(fenInput()).toHaveValue(OTHER_FEN);
+      expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeEnabled();
     });
 
     it('restores the slot that names the opened draft and saves it on top of its revision', async () => {

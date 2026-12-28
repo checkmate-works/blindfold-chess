@@ -12,6 +12,7 @@ import {
 
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 
+import { withEditsWhileOpening } from '../_lib/edits-while-opening';
 import { newestServerCopy, settledDeviceCopy } from '../_lib/leaving-saves';
 import { useDraftUrl, useSyncFollowedByUrl } from './use-draft-url';
 import {
@@ -37,12 +38,18 @@ export type PositionDraftAttachment = {
    * guard does not ask the author about a navigation they did not make.
    */
   replacingUrl: boolean;
+  /**
+   * The form's content and link are settled; at once when it opened no draft.
+   * The step must not be left before: it would go on without its draft.
+   */
+  opened: boolean;
   /** For {@link useAttachedPositionDraftSync} only. */
   internal: {
     /** An opened draft's initial content is on screen. */
     settled: boolean;
     saveOnMount: boolean;
-    open: (link: PositionDraftLink, saveOnMount: boolean) => void;
+    openedContent: PositionDraftPayload | null;
+    open: (link: PositionDraftLink, content: PositionDraftPayload, saveOnMount: boolean) => void;
     update: (link: PositionDraftLink) => void;
     detach: () => void;
     /** Make the URL name `draftId`, or no draft; does nothing when it already does. */
@@ -73,6 +80,7 @@ export function usePositionDraftAttachment({
   const [link, setLink] = useState<PositionDraftLink | null>(null);
   const [settled, setSettled] = useState(false);
   const [saveOnMount, setSaveOnMount] = useState(false);
+  const [openedContent, setOpenedContent] = useState<PositionDraftPayload | null>(null);
   const { replacingUrl, pointUrlAt, urlSettled } = useDraftUrl(
     firstStepPath,
     draftSeed?.id ?? null
@@ -84,8 +92,9 @@ export function usePositionDraftAttachment({
     setLink(next);
   }, []);
   const open = useCallback(
-    (opened: PositionDraftLink, save: boolean) => {
+    (opened: PositionDraftLink, content: PositionDraftPayload, save: boolean) => {
       update(opened);
+      setOpenedContent(content);
       setSettled(true);
       setSaveOnMount(save);
     },
@@ -108,13 +117,28 @@ export function usePositionDraftAttachment({
     currentLink,
     slotLink,
     replacingUrl,
-    internal: { settled, saveOnMount, open, update, detach, pointUrlAt, urlSettled },
+    opened: openedSeed === undefined || settled,
+    internal: {
+      settled,
+      saveOnMount,
+      openedContent,
+      open,
+      update,
+      detach,
+      pointUrlAt,
+      urlSettled,
+    },
   };
 }
 
 type OpenedContent<Slot> = {
-  /** The content to show: the server's, or a newer copy this device holds. */
+  /**
+   * The content to show: the server's, or a newer copy this device holds, with
+   * what the author has edited on screen since the form appeared.
+   */
   payload: PositionDraftPayload;
+  /** `payload` without those edits: the position its solution was entered for. */
+  stored: PositionDraftPayload;
   /** `payload` is not what the form was seeded with, so the fields need it applied. */
   changed: boolean;
   /** The hand-off slot, when it belongs to this draft: the view state to return to. */
@@ -155,7 +179,7 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
 ): PositionDraftSync {
   const { kind, draftsEnabled, firstStepPath, payload } = options;
   const { openedSeed, link } = attachment;
-  const { settled, saveOnMount, open, update, detach, pointUrlAt, urlSettled } =
+  const { settled, saveOnMount, openedContent, open, update, detach, pointUrlAt, urlSettled } =
     attachment.internal;
   // Read by the stable callbacks below, which would otherwise see the
   // options (and through them the fields) of an older render.
@@ -167,16 +191,16 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
   // it is written on every failed save and cleared by every successful one).
   // The slot counts only when it names this draft: another draft's leftovers
   // must not be saved into it. `resolveInitialPositionDraft` decides which
-  // content to show; it is applied before the link is handed to the sync
-  // hook, because the hook takes the editor's content at that moment as what
-  // the server has.
+  // content to show. The sync hook is told what the server has of it, and does
+  // not go by the screen: the author may be typing already.
   //
-  // That does not hold for a draft some of whose tags were deleted: the seed
+  // The seed is not what the server has for a draft some of whose tags were deleted: the seed
   // comes without them while the row still has them, and the server refuses
   // to publish such a row (`draftTagsChanged`), so it is saved right away.
   useEffect(() => {
     if (!openedSeed || !draftsEnabled) return;
     let cancelled = false;
+    const shown = payload;
     const slot = optionsRef.current.readSlot();
     const ownSlot = slot !== null && slot.draftId === openedSeed.id ? slot : null;
     void settledDeviceCopy(kind, openedSeed.id).then((deviceCopy) => {
@@ -195,14 +219,21 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
         local
       );
       const rowHasDeletedTags = countDroppedTags(openedSeed.references) > 0;
+      const content = withEditsWhileOpening(resolved.payload, shown, optionsRef.current.payload);
       optionsRef.current.applyOpened({
-        payload: resolved.payload,
+        payload: content,
+        stored: resolved.payload,
         changed: resolved.payload !== openedSeed.payload,
         ownSlot,
       });
       open(
         { draftId: openedSeed.id, revision: resolved.revision },
-        resolved.saveOnMount || rowHasDeletedTags
+        // The seed as the form writes it. The solution is not in the form
+        // until `applyOpened` has put it there.
+        resolved.payload === openedSeed.payload
+          ? { ...shown, solution: openedSeed.payload.solution }
+          : resolved.payload,
+        resolved.saveOnMount || content !== resolved.payload || rowHasDeletedTags
       );
     });
     return () => {
@@ -259,6 +290,7 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
     // new draft once the author goes on with it.
     enabled: draftsEnabled && (openedSeed ? settled : options.contentReady),
     link,
+    openedContent,
     payload,
     saveOnMount,
     firstStepPath,

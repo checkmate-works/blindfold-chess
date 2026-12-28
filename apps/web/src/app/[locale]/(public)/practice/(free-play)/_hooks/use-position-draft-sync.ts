@@ -121,6 +121,13 @@ export type UsePositionDraftSyncOptions = {
    */
   payload: PositionDraftPayload;
   /**
+   * What the server holds of the draft in `link`, as the editor writes it.
+   * Later changes are measured against this and not against what is on screen
+   * when the draft is adopted: the author may have typed by then, and that
+   * would pass for saved. Without it, the screen is taken for the server's copy.
+   */
+  openedContent?: PositionDraftPayload | null;
+  /**
    * The content the draft is opened with is not what the server holds: save it
    * right away, and count it as unsaved until a save goes through.
    */
@@ -623,6 +630,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   // link this hook created itself (the caller echoes that one back).
   const propLinkId = options.link?.draftId ?? null;
   const propLinkRef = useLatestRef(options.link);
+  const openedContentRef = useLatestRef(options.openedContent);
   useEffect(() => {
     if (!enabled) return;
     if (adoptedPropIdRef.current === propLinkId) return;
@@ -656,7 +664,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
 
     if (linkRef.current?.draftId === propLink.draftId) return;
     setLink(propLink);
-    setAckKey(positionDraftPayloadKey(payloadRef.current));
+    setAckKey(positionDraftPayloadKey(openedContentRef.current ?? payloadRef.current));
     setConflict(null);
     void readPendingPositionDraft(localStorageAdapter, kind, propLink.draftId)
       .then((entry) => {
@@ -670,6 +678,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     kind,
     propLinkId,
     propLinkRef,
+    openedContentRef,
     payloadRef,
     requestSave,
     setLink,

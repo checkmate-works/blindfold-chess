@@ -5,7 +5,7 @@ import {
   writePendingPositionDraft,
 } from '@blindfold-chess/features/position-draft';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -13,7 +13,11 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
-import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
+import {
+  forgetServerCopies,
+  rememberServerCopy,
+  trackLeavingSave,
+} from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { createPosition } from '../_actions/createPosition';
 import { DRAFT_STORAGE_KEY, type PositionMemoryDraftV1 } from '../_lib/draft-storage';
@@ -110,6 +114,14 @@ async function press(name: string) {
   await act(async () => {
     fireEvent.click(button);
   });
+}
+
+/** Keeps the draft from opening, as a save still on its way from the page before does. */
+function holdOpening() {
+  let sent!: () => void;
+  trackLeavingSave('memory', DRAFT_ID, new Promise<void>((resolve) => (sent = resolve)));
+  onTestFinished(() => sent());
+  return () => act(async () => sent());
 }
 
 /** The unsaved-changes guard's state as of the most recent render. */
@@ -244,6 +256,102 @@ describe('CreatePositionDetailsForm', () => {
       expect(publishPositionDraft).toHaveBeenCalledWith(
         expect.objectContaining({ baseRevision: 6 })
       );
+    });
+
+    describe('edited while the draft is still opening', () => {
+      const newer = (overrides: { fen?: string; description?: string }) =>
+        rememberServerCopy(DRAFT_ID, {
+          revision: 6,
+          payload: {
+            version: 1,
+            fen: VALID_FEN,
+            title: 'Slot title',
+            description: '',
+            themeIds: [],
+            chunkIds: [],
+            forkedFromId: null,
+            solution: [],
+            ...overrides,
+          },
+        });
+      const openAndEdit = async () => {
+        const opening = holdOpening();
+        writeSlot({ draftId: DRAFT_ID, draftRevision: 5 });
+        openStep(`?draft=${DRAFT_ID}`);
+        renderStep();
+        fireEvent.change(await titleInput(), { target: { value: 'Edited here' } });
+        await opening();
+      };
+
+      it('saves the edit before publishing', async () => {
+        vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 6 } as never);
+        vi.mocked(publishPositionDraft).mockResolvedValue({ error: 'notFound' });
+        await openAndEdit();
+        await press('publishCta');
+
+        expect(savePositionDraft).toHaveBeenCalledWith(
+          expect.objectContaining({
+            baseRevision: 5,
+            payload: expect.objectContaining({ title: 'Edited here' }),
+          })
+        );
+        expect(publishPositionDraft).toHaveBeenCalledWith(
+          expect.objectContaining({ baseRevision: 6 })
+        );
+      });
+
+      it('saves an edit that arrives with the opened draft, before that is on screen', async () => {
+        vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 6 } as never);
+        writeSlot({ draftId: DRAFT_ID, draftRevision: 5 });
+        openStep(`?draft=${DRAFT_ID}`);
+        renderStep();
+        const input = screen.getByLabelText(/titleLabel/);
+        // Outside `act`: the draft opens, and React has not rendered it yet.
+        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', false);
+        for (let i = 0; i < 20; i++) await Promise.resolve();
+        vi.unstubAllGlobals();
+        fireEvent.change(input, { target: { value: 'Edited here' } });
+        await press('backCta');
+
+        expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({
+            baseRevision: 5,
+            payload: expect.objectContaining({ title: 'Edited here' }),
+          })
+        );
+      });
+
+      it('keeps the edit along with what a newer copy changed elsewhere', async () => {
+        vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 7 } as never);
+        newer({ description: 'Newer description' });
+        await openAndEdit();
+
+        expect((await titleInput()).value).toBe('Edited here');
+        expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({
+            baseRevision: 6,
+            payload: expect.objectContaining({
+              title: 'Edited here',
+              description: 'Newer description',
+            }),
+          })
+        );
+      });
+
+      it('takes the edit along to the first step when only that can open the newer copy', async () => {
+        const fen = '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1';
+        newer({ fen });
+        await openAndEdit();
+
+        await waitFor(() =>
+          expect(mockReplace).toHaveBeenCalledWith(
+            `/practice/position-memory/new?draft=${DRAFT_ID}`
+          )
+        );
+        expect(
+          await readPendingPositionDraft(localStorageAdapter, 'memory', DRAFT_ID)
+        ).toMatchObject({ baseRevision: 6, payload: { title: 'Edited here', fen } });
+      });
     });
 
     it('does not publish the older revision when the edits could not be saved', async () => {

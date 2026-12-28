@@ -93,7 +93,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
     beforeNavigate: draftsEnabled ? flushBeforeLeaving : undefined,
   });
 
-  const { sync } = useLaterStepDraftSync<PuzzleDraftV1>(stepLink, {
+  const { sync, opened } = useLaterStepDraftSync<PuzzleDraftV1>(stepLink, {
     kind: 'puzzle',
     draftsEnabled,
     firstStepPath: FIRST_STEP_PATH,
@@ -130,6 +130,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
       flow="create"
       step={{
         ...step,
+        pending: step.pending || (draftsEnabled && !opened),
         isBlocking: guard.isBlocking,
         confirmLeave: guard.confirm,
         cancelLeave: guard.cancel,
