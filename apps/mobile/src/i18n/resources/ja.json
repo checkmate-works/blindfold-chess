@@ -707,10 +707,11 @@
         "blackQueenside": "黒 O-O-O（クイーンサイド）",
         "enPassant": "アンパッサン対象マス",
         "none": "なし",
-        "fenLabel": "FEN を貼り付ける",
+        "tabBoard": "ボード",
+        "tabFen": "FEN",
+        "fenLabel": "FEN",
         "fenHint": "盤・手番・詳細設定をこの FEN の内容に置き換えます。",
         "fenHintBoardOnly": "盤をこの FEN の局面に置き換えます。FEN の手番の側が手前になります。",
-        "fenApply": "盤に反映する",
         "fenUnreadable": "この FEN を読み取れませんでした。駒の配置を確認してください。",
         "positionValid": "有効なポジション",
         "errors": {

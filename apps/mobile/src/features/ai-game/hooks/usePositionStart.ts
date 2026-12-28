@@ -230,15 +230,23 @@ export function usePositionStart({
   /**
    * Replaces every part with a pasted FEN's.
    *
-   * @returns false, changing nothing, when the text is not a FEN whose
+   * @returns what `fen` becomes, which is not always the text (a right the
+   *   placement cannot support is dropped, the move counters are not kept),
+   *   or `null`, changing nothing, when the text is not a FEN whose
    *   placement can be read.
    */
   const applyFen = useCallback(
-    (text: string): boolean => {
-      const next = partsFromFen(text, parts);
-      if (!next) return false;
+    (text: string): string | null => {
+      const read = partsFromFen(text, parts);
+      if (!read) return null;
+      const next = clamped(read);
       dispatch({ type: "replace", parts: next });
-      return true;
+      return buildFenFromParts(
+        next.placement,
+        next.sideToMove,
+        next.castling,
+        next.enPassant,
+      );
     },
     [parts],
   );

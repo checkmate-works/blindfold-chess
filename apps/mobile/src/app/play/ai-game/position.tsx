@@ -86,6 +86,7 @@ export default function PositionStartScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
       >
         <PositionSetupFields position={position} flipped={flipped} />

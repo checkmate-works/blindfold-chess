@@ -55,13 +55,14 @@ describe("usePositionStart keeps the parts consistent", () => {
 
   it("keeps a pasted FEN's target although its side to move differs from the one shown", () => {
     const { result } = setup();
-    let applied = false;
+    let applied: string | null = null;
     act(() => {
       applied = result.current.applyFen(
-        `${BOARD_WITH_E4_WHITE_PAWN} b - e3 0 1`,
+        `${BOARD_WITH_E4_WHITE_PAWN} b - e3 5 9`,
       );
     });
-    expect(applied).toBe(true);
+    expect(applied).toBe(`${BOARD_WITH_E4_WHITE_PAWN} b - e3 0 1`);
+    expect(applied).toBe(result.current.fen);
     expect(result.current.sideToMove).toBe("b");
     expect(result.current.enPassant).toBe("e3");
 
@@ -228,11 +229,11 @@ describe("usePositionStart reads a pasted FEN", () => {
       "8/8/8 w - - 0 1",
       "9/8/8/8/8/8/8/8 w",
     ]) {
-      let applied = true;
+      let applied: string | null = "not called";
       act(() => {
         applied = result.current.applyFen(text);
       });
-      expect(applied).toBe(false);
+      expect(applied).toBeNull();
       expect(result.current.placement).toBe(BOARD_WITH_E5_BLACK_PAWN);
     }
   });
