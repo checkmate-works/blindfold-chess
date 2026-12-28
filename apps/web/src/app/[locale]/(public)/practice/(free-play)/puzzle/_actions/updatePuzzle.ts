@@ -1,10 +1,7 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
-
 import type { ActionResult } from '@/lib/action-types';
-import { puzzleSolutions } from '@/lib/db';
-import { diffSolutionMoves } from '@/lib/db/diff-fields';
+import { replacePuzzleSolution } from '@/lib/positions/puzzle-solution-writes';
 import type { UpdatePositionEntryData } from '@/lib/positions/user-position-mutations';
 import { updatePositionEntry } from '@/lib/positions/user-position-mutations';
 import { normalizePuzzleMoves, validatePuzzleMutationData } from '@/lib/positions/validation';
@@ -19,15 +16,6 @@ export type UpdatePuzzleResult = ActionResult;
  * full editorial control and any drift between an edited puzzle and existing
  * comments is left to readers to interpret in light of the edit history at
  * `/history` (see `updatePositionEntry`'s `position_content_revisions` write).
- *
- * The `puzzle_solutions` row is replaced wholesale (delete + insert in the
- * same transaction) rather than diff-applied — there is at most one row per
- * puzzle in normal use, and replacing keeps the action symmetric with
- * `createPuzzle`. The rows are still read back before the delete so the old
- * vs. new solution moves can be diffed for the revision history; the schema
- * allows more than one row per position (alternative solutions), so the
- * diff compares the full old vs. new row sets rather than assuming a single
- * row.
  */
 export async function updatePuzzle(
   data: UpdatePositionEntryData & {
@@ -55,23 +43,6 @@ export async function updatePuzzle(
         solutionMoves: normalizedMoves,
         userId,
       }),
-    applyExtraWrites: async (tx, positionId) => {
-      const existingRows = await tx
-        .select({ solutionMoves: puzzleSolutions.solutionMoves })
-        .from(puzzleSolutions)
-        .where(eq(puzzleSolutions.positionId, positionId));
-
-      await tx.delete(puzzleSolutions).where(eq(puzzleSolutions.positionId, positionId));
-      await tx.insert(puzzleSolutions).values({
-        positionId,
-        solutionMoves: normalizedMoves,
-      });
-
-      const solutionMovesChange = diffSolutionMoves(
-        existingRows.map((row) => row.solutionMoves),
-        [normalizedMoves]
-      );
-      return solutionMovesChange ? { solutionMoves: solutionMovesChange } : undefined;
-    },
+    applyExtraWrites: (tx, positionId) => replacePuzzleSolution(tx, positionId, normalizedMoves),
   });
 }
