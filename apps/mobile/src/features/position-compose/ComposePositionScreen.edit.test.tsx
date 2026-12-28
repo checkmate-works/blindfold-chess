@@ -207,7 +207,7 @@ describe("ComposePositionScreen on a published problem", () => {
   });
 
   it.each([
-    ["notFound", "positionCompose.errors.notFound"],
+    ["notFound", "positionCompose.errors.problemNotFound"],
     ["signedOut", "positionCompose.errors.signedOut"],
     ["offline", "positionCompose.errors.offline"],
     ["failed", "positionCompose.errors.generic"],
@@ -216,6 +216,15 @@ describe("ComposePositionScreen on a published problem", () => {
     await renderScreen();
     expect(screen.getByTestId("compose-open-failed").textContent).toBe(message);
     expect(form()).toBeNull();
+  });
+
+  it("still speaks of a draft when it is a draft that is gone", async () => {
+    seen.params = { draft: "d1" };
+    session.open.mockResolvedValue("notFound");
+    await renderScreen();
+    expect(screen.getByTestId("compose-open-failed").textContent).toBe(
+      "positionCompose.errors.notFound",
+    );
   });
 
   it("lets the author leave without a question or a notice when nothing changed", async () => {

@@ -279,9 +279,27 @@ describe("ComposeDetailsScreen", () => {
       expect(seen.router.dismiss).not.toHaveBeenCalled();
       expect(button().disabled).toBe(false);
     });
+
+    it("says that the problem is gone when it was deleted meanwhile", async () => {
+      session.publish.mockResolvedValue({ error: "notFound" });
+      open(CHANGED);
+      await press();
+      expect(screen.getByTestId("compose-error").textContent).toBe(
+        "positionCompose.errors.problemNotFound",
+      );
+    });
   });
 
   describe("on a new problem or a draft", () => {
+    it("says that the draft is gone when it was deleted meanwhile", async () => {
+      session.publish.mockResolvedValue({ error: "notFound" });
+      open(null);
+      await press();
+      expect(screen.getByTestId("compose-error").textContent).toBe(
+        "positionCompose.errors.notFound",
+      );
+    });
+
     it("publishes, and puts the problem's page in place of the steps", async () => {
       open(null);
       expect(button().textContent).toBe("positionCompose.details.publish");

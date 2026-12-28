@@ -2921,6 +2921,7 @@
       "signedOut": "You're signed out. Sign in and try again.",
       "offline": "You're offline. Check your connection and try again.",
       "notFound": "This draft is no longer there.",
+      "problemNotFound": "This problem is no longer available.",
       "generic": "Something went wrong. Try again."
     },
     "conflict": {

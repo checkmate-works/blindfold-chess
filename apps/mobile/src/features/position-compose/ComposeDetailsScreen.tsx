@@ -30,6 +30,7 @@ import type { ComposeState } from "./compose-session";
 import {
   composeErrorKey,
   composePositionProblem,
+  publishedProblemError,
   publishProblem,
   type PublishProblem,
 } from "./compose-validation";
@@ -252,7 +253,13 @@ function DetailsForm({ state }: { state: ComposeState }) {
     );
 
   // The keys are listed at `composeErrorKey`.
-  const problemText = problem && t(composeErrorKey(problem.code));
+  const problemText =
+    problem &&
+    t(
+      composeErrorKey(
+        target === null ? problem.code : publishedProblemError(problem.code),
+      ),
+    );
   const problemOf = (field: "title" | "description") =>
     problem?.field === field ? (problemText ?? undefined) : undefined;
   const formProblem =
