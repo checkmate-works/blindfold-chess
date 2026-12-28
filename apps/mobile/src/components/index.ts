@@ -12,6 +12,10 @@ export { CoordinateKeyRow, coordinateKeypadStyles } from "./CoordinateKeyRow";
 export { CountdownOverlay } from "./CountdownOverlay";
 export { FilterChips } from "./FilterChips";
 export type { FilterChipOption } from "./FilterChips";
+export {
+  FloatingActionButton,
+  useFloatingActionButtonClearance,
+} from "./FloatingActionButton";
 export { HowToPlaySection } from "./HowToPlaySection";
 export { OptionsField } from "./OptionsField";
 export { QuizTimer } from "./QuizTimer";
