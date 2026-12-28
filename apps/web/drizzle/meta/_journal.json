@@ -806,6 +806,13 @@
       "when": 1798324369856,
       "tag": "20261226223249_count_consent_views_by_regime",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798459938644,
+      "tag": "20261228121218_add_text_check_to_positions",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@
  * @description
  * The review queue of what the automated checks flagged: who wrote it, what
  * it says or shows, and what it was flagged for, one tab per kind
- * (`?kind=avatar|bio|post|game|game_comment|chunk|chunk_edit_request|article`,
+ * (`?kind=avatar|bio|post|game|game_comment|chunk|chunk_edit_request|puzzle|article`,
  * posts by default). It lists what is flagged now, so an item leaves when it
  * is removed, allowed or edited. Whether the checks are running is
  * `/admin/content-checks`.
@@ -185,6 +185,7 @@ const PUBLIC_LINK_TARGET_TYPES: Record<FlaggedContentKind, string> = {
   game_comment: 'game_comment',
   chunk: 'chunk',
   chunk_edit_request: 'chunk_edit_request',
+  puzzle: 'position',
   article: 'article',
 };
 

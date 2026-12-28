@@ -6,6 +6,7 @@ import 'server-only';
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard, userHasProfile } from '@/lib/auth';
 import { expireDailyPuzzle, expireGlossaryTermPositions } from '@/lib/cache-expire';
+import { checkPuzzleTextNow } from '@/lib/content/check-unchecked-puzzle-texts';
 import { db, feedItems, positionContentRevisions, positions } from '@/lib/db';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { diffFields } from '@/lib/db/diff-fields';
@@ -165,6 +166,16 @@ function expirePagesShowingPosition(
     expireGlossaryTermPositions(termSlugs);
     if (write === 'change' && kind === 'puzzle') expireDailyPuzzle();
   });
+}
+
+/**
+ * Have the text check read a puzzle that was just written, once the response
+ * is sent: the app shows it to other members only after it passed, and the
+ * cron behind this may be ten minutes away. The write neither waits for the
+ * check nor fails with it. A position-memory problem is not checked.
+ */
+function checkTextAfterWrite(kind: PositionKind, positionId: string): void {
+  if (kind === 'puzzle') after(() => checkPuzzleTextNow(positionId));
 }
 
 /** The fields of a new `positions` row a caller supplies. */
@@ -352,6 +363,7 @@ export async function createPositionEntryForUser(params: {
   });
 
   expirePagesShowingPosition('create', config.type, termSlugs);
+  checkTextAfterWrite(config.type, txResult.position.id);
 
   notifyFollowersOfNewPosition({
     actorId: user.id,
@@ -491,6 +503,7 @@ export async function updatePositionEntry(params: {
   });
 
   expirePagesShowingPosition('change', config.type, termSlugs);
+  checkTextAfterWrite(config.type, data.id);
 
   if (Object.keys(scalarChanges).length > 0) {
     logActivityEvent({

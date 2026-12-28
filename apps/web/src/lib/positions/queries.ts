@@ -8,6 +8,7 @@ import { type SQL, and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { DAILY_PUZZLE_CACHE_TAG } from '@/lib/cache-tags';
 import {
   AUTHOR_PROFILE_COLUMNS,
+  PUBLIC_POSITION_COLUMNS,
   db,
   featuredMemoryPositions,
   featuredPuzzles,
@@ -56,7 +57,7 @@ export const getPositionById = cache(async (options: GetPositionByIdOptions) => 
   if (!UUID_RE.test(options.id)) return null;
 
   const [row] = await db
-    .select()
+    .select(PUBLIC_POSITION_COLUMNS)
     .from(positions)
     .where(and(...buildByIdConditions(options)))
     .limit(1);
@@ -102,8 +103,11 @@ type ListPositionsOptions = {
  * `active` ordering requires `topicType` (derived from the position `type`,
  * e.g. `puzzle` → `position_puzzle`); without it there is no thread to rank
  * by, so it falls back to `new`.
+ *
+ * Exported for the app's puzzle list (`lib/mobile-api/puzzle-catalog.ts`),
+ * which offers the same three orders and must mean the same by them.
  */
-function buildPositionOrderBy(sort: PositionSortMode, topicType: string | undefined): SQL[] {
+export function buildPositionOrderBy(sort: PositionSortMode, topicType: string | undefined): SQL[] {
   if (sort === 'popular') {
     const likeCount = sql<number>`(
       select count(*) from ${likes}
@@ -152,7 +156,7 @@ export async function listPositions({
   offset,
 }: ListPositionsOptions) {
   const where = buildListConditions({ type, includeDeleted, userId, forkedFromId });
-  return runPaginatedSelect(db.select().from(positions).$dynamic(), {
+  return runPaginatedSelect(db.select(PUBLIC_POSITION_COLUMNS).from(positions).$dynamic(), {
     where,
     orderBy: [desc(positions.createdAt)],
     limit,
@@ -186,7 +190,7 @@ export async function listPositionsWithProfile({
   const topicType = type ? `position_${type}` : undefined;
   const query = db
     .select({
-      position: positions,
+      position: PUBLIC_POSITION_COLUMNS,
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(positions)
@@ -223,7 +227,7 @@ export const getPositionWithProfileById = cache(async (options: GetPositionByIdO
 
   const [row] = await db
     .select({
-      position: positions,
+      position: PUBLIC_POSITION_COLUMNS,
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(positions)
@@ -300,7 +304,7 @@ export function utcDayKey(now: Date = new Date()): string {
 const selectDailyPuzzle = unstable_cache(
   async (dayKey: string) => {
     const [row] = await db
-      .select({ position: positions })
+      .select({ position: PUBLIC_POSITION_COLUMNS })
       .from(featuredPuzzles)
       .innerJoin(positions, eq(positions.id, featuredPuzzles.positionId))
       .where(and(eq(positions.type, 'puzzle'), isNull(positions.deletedAt)))

@@ -11,7 +11,7 @@ import { formatDateTime } from '@/app/admin/_lib/format';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 
 import { truncateContent } from '@/lib/content/truncate-content';
-import type { Position } from '@/lib/db';
+import type { PublicPosition } from '@/lib/db';
 import { pageSearchParamsCache } from '@/lib/page-search-params';
 import { DEFAULT_PAGE_SIZE, getPaginationParams } from '@/lib/pagination';
 import { countPositions, listPositions } from '@/lib/positions/queries';
@@ -35,7 +35,7 @@ type PositionsListPageProps = {
    * the puzzle list's Daily Puzzle featured toggle). Plain server-to-server
    * function prop — this page and its callers all render on the server.
    */
-  renderRowAction?: (position: Position) => ReactNode;
+  renderRowAction?: (position: PublicPosition) => ReactNode;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 

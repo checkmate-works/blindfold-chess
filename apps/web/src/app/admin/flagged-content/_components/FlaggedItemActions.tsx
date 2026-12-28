@@ -6,6 +6,7 @@ import { ReasonConfirmButton } from '@/app/admin/_components/ReasonConfirmButton
 import { adminErrorMessageFor } from '@/app/admin/_lib/action-errors';
 import { deleteChunk } from '@/app/admin/chunks/_actions/deleteChunk';
 import { removeMemberArticle } from '@/app/admin/member-articles/_actions/removeMemberArticle';
+import { deletePuzzle } from '@/app/admin/positions/puzzle/_actions/deletePuzzle';
 import { deleteGameAdmin } from '@/app/admin/reports/_actions/deleteGameAdmin';
 import { deleteGameCommentAdmin } from '@/app/admin/reports/_actions/deleteGameCommentAdmin';
 import { removeChunkEditRequestAdmin } from '@/app/admin/reports/_actions/removeChunkEditRequestAdmin';
@@ -40,8 +41,8 @@ const COMMON_LABELS = {
  * Banning the author is not offered here; the author's link leads to the user
  * page, which has it.
  *
- * A chunk is soft-deleted by the chunk list's own admin delete, which here is
- * given the moderator's reason. A member article is taken down by the member
+ * A chunk and a puzzle are soft-deleted by the admin delete of their own
+ * lists, which here is given the moderator's reason. A member article is taken down by the member
  * article list's own action: its status becomes `removed` and the row stays,
  * so it is the one kind whose button does not say the content is deleted.
  *
@@ -59,6 +60,7 @@ const REMOVE_ACTIONS: Record<
   game_comment: deleteGameCommentAdmin,
   chunk: deleteChunk,
   chunk_edit_request: removeChunkEditRequestAdmin,
+  puzzle: deletePuzzle,
   article: removeMemberArticle,
 };
 

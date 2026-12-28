@@ -4,6 +4,7 @@
 // Puzzle solution moves — sibling table to `positions` that stores per-puzzle
 // solution lines.
 import type { PuzzleSolutionMove } from '@blindfold-chess/features/puzzle';
+import { type SQL, sql } from 'drizzle-orm';
 import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 import { createdAtOnly } from './columns';
@@ -80,6 +81,55 @@ export const puzzleSolutions = pgTable(
 
 export type PuzzleSolution = typeof puzzleSolutions.$inferSelect;
 export type NewPuzzleSolution = typeof puzzleSolutions.$inferInsert;
+
+/**
+ * SQL: the text of a puzzle that the text check judges — the title, a
+ * newline, the description (empty when there is none), then every note on a
+ * solution's moves, each after a newline, in the order of the solutions and
+ * of their moves. For a query or an UPDATE whose rows are `positions`.
+ *
+ * What is judged, what is hashed ({@link puzzleTextHashSql}) and what is
+ * compared before a verdict is written are this one expression.
+ *
+ * @design The notes are part of the text
+ * They are the author's own words, shown to whoever solves the puzzle. A
+ * verdict over the title and description alone would let a note through
+ * unread. The moves themselves are left out: they were verified as legal
+ * chess moves when the puzzle was written.
+ *
+ * @design `positions.id` is spelled out inside the subquery
+ * Drizzle drops the table name of a column it renders in a query over a
+ * single table. Inside the subquery a bare `id` would mean
+ * `puzzle_solutions.id`, and every puzzle would come out without notes. For
+ * the same reason the subquery names its own columns by hand.
+ */
+export const puzzleTextSql = (): SQL<string> =>
+  sql<string>`(${positions.title} || E'\\n' || coalesce(${positions.description}, '') || coalesce((
+    select string_agg(E'\\n' || (move.value ->> 'note'), '' order by solution.created_at, solution.id, move.position)
+    from ${puzzleSolutions} as solution
+    cross join lateral jsonb_array_elements(
+      case jsonb_typeof(solution.solution_moves) when 'array' then solution.solution_moves else '[]'::jsonb end
+    ) with ordinality as move(value, position)
+    where solution.position_id = ${positions}.${sql.identifier('id')}
+      and move.value ->> 'note' <> ''
+  ), ''))`;
+
+/**
+ * SQL: the SHA-256 (hex) of the puzzle's current {@link puzzleTextSql}, as
+ * Postgres computes it. Store this — not a hash computed in JavaScript — in
+ * `positions.content_check_hash`, so that the value written and the value
+ * compared against come from the same function over the same bytes.
+ */
+export const puzzleTextHashSql = (): SQL<string> =>
+  sql<string>`encode(sha256(convert_to(${puzzleTextSql()}, 'UTF8')), 'hex')`;
+
+/**
+ * SQL: the puzzle's current title, description and notes were judged
+ * `passed`. Not true for a flagged puzzle, a never-checked one, and one whose
+ * text changed since its check (its hash no longer matches).
+ */
+export const puzzleTextPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${positions.contentCheckVerdict} = 'passed' and ${positions.contentCheckHash} = ${puzzleTextHashSql()})`;
 
 /**
  * Featured Puzzles — the admin-curated pool the Daily Puzzle is drawn from.

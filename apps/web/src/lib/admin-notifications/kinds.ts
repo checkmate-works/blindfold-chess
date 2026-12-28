@@ -102,7 +102,7 @@ export const ADMIN_NOTIFICATION_KINDS = {
   /**
    * The periodic avatar check flagged an avatar that is already public.
    *
-   * Like the seven flagged-text kinds below, it links to its kind's tab of the
+   * Like the other flagged-text kinds below, it links to its kind's tab of the
    * review queue, where the moderator sees whose content it is and decides.
    * The row itself still carries no id and names no member, because it is
    * copied into the inbox and the emails: it says only that something waits.
@@ -183,6 +183,20 @@ export const ADMIN_NOTIFICATION_KINDS = {
     resolution: 'none',
     href: () => flaggedContentHref('chunk_edit_request'),
     listHref: flaggedContentHref('chunk_edit_request'),
+  },
+  /**
+   * The text check flagged a puzzle: its title, its description or a note on
+   * one of its solution's moves. The row carries no id; the puzzles are on
+   * their own tab of the review queue, where one is removed by the puzzle
+   * list's admin delete.
+   */
+  puzzle_text_flagged: {
+    label: 'Puzzle flagged by the text check',
+    emailNoun: ['flagged puzzle', 'flagged puzzles'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => flaggedContentHref('puzzle'),
+    listHref: flaggedContentHref('puzzle'),
   },
   /**
    * The text check flagged a published member article: its title, excerpt or
