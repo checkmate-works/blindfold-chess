@@ -1,11 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import {
-  clearPendingPositionDraft,
-  type PositionDraftSummary,
-} from "@blindfold-chess/features/position-draft";
+import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
 
 import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
@@ -16,12 +13,11 @@ import {
   DraftActionsSheet,
   DraftRow,
 } from "../../../features/puzzle-compose/DraftRow";
+import { deleteDraft } from "../../../features/puzzle-compose/drafts-api";
 import {
-  deleteDraft,
-  fetchDrafts,
-} from "../../../features/puzzle-compose/drafts-api";
-import { onDraftsChanged } from "../../../features/puzzle-compose/use-compose-session";
-import { asyncStorageAdapter } from "../../../lib/persistent-settings/async-storage-adapter";
+  useDraftList,
+  type DraftList,
+} from "../../../features/puzzle-compose/use-draft-list";
 import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
@@ -32,9 +28,9 @@ import { spacing } from "../../../theme";
  * published, most recently changed first, under the way to begin another. A
  * row goes on with its draft from the position step.
  *
- * @flow Opened from the puzzle list (`./index`) and from the member's
- * published puzzles (`./mine`); also where the composer is left to when it
- * was opened from here, hence the snackbar.
+ * @flow Opened from the sheet of the puzzle list's "+" (`./index`) and from
+ * the member's published puzzles (`./mine`); also where the composer is left
+ * to when it was opened from here, hence the snackbar.
  *
  * @description
  * Only puzzles are listed, as the app cannot write a position-memory
@@ -143,64 +139,6 @@ export default function PuzzleDrafts() {
       <ScreenNoticeSnackbar />
     </Screen>
   );
-}
-
-type DraftList = {
-  readonly drafts: readonly PositionDraftSummary[];
-  /** How many drafts of either kind one member may keep. */
-  readonly limit: number;
-};
-
-/**
- * The member's drafts of both kinds, read on every focus and, while the
- * screen has it, whenever a draft changes: leaving the composer saves in the
- * background, so its last save can land after this list was read. The
- * changes are not followed from under another screen, where each automatic
- * save would read a list nobody sees; the next focus reads it.
- *
- * Only the latest read's answer is used, so one begun before a deletion
- * cannot bring the row back.
- */
-function useDraftList(enabled: boolean) {
-  const [list, setList] = useState<DraftList | "failed" | null>(null);
-  const reads = useRef(0);
-
-  const reload = useCallback(async () => {
-    const read = ++reads.current;
-    const answer = await fetchDrafts();
-    if (read !== reads.current) return;
-    setList((shown) => {
-      if (!("error" in answer)) return answer;
-      return shown === null ? "failed" : shown;
-    });
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled) return;
-      void reload();
-      return onDraftsChanged(() => void reload());
-    }, [enabled, reload]),
-  );
-
-  /** Takes a deleted draft off the list, and its unsent copy off the device. */
-  const remove = useCallback(
-    (id: string) => {
-      setList((shown) =>
-        shown === null || shown === "failed"
-          ? shown
-          : { ...shown, drafts: shown.drafts.filter((d) => d.id !== id) },
-      );
-      // A copy that cannot be cleared is never opened again: its draft is gone.
-      void clearPendingPositionDraft(asyncStorageAdapter, "puzzle", id).catch(
-        () => undefined,
-      );
-      void reload();
-    },
-    [reload],
-  );
-
-  return { list, reload, remove };
 }
 
 function DraftsPanel({
