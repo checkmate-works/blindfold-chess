@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 
 import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
+import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { DRAFT_STORAGE_KEY, type PositionMemoryDraftV1 } from '../_lib/draft-storage';
 import { CreatePositionForm } from './CreatePositionForm';
@@ -30,10 +31,6 @@ vi.mock('@/i18n/routing', () => {
 });
 
 vi.mock('@/i18n/use-safe-translations');
-// The draft save bar confirms a save with a toast.
-vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
-  useToast: () => ({ showToast: vi.fn() }),
-}));
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_components/EditableChessBoard');
 vi.mock('@/app/[locale]/_components/ConfirmationModal');
@@ -144,8 +141,10 @@ beforeEach(() => {
   mockPush.mockReset();
   mockReplace.mockReset();
   mockNavigationGuard.mockClear();
-  vi.mocked(createPositionDraft).mockReset();
+  // By default the work stays without a draft, carried by the slot alone.
+  vi.mocked(createPositionDraft).mockReset().mockResolvedValue({ error: 'draftLimitReached' });
   vi.mocked(savePositionDraft).mockReset();
+  forgetServerCopies();
   sessionStorage.clear();
   localStorage.clear();
 });
@@ -245,7 +244,7 @@ describe('CreatePositionForm', () => {
       });
     });
 
-    it('blocks moving on with a draft whose fork source is unavailable and says why, while saving and deleting stay available', async () => {
+    it('blocks moving on with a draft whose fork source is unavailable and says why, while deleting stays available', async () => {
       render(
         <CreatePositionForm
           draftSeed={makeSeed({
@@ -260,7 +259,6 @@ describe('CreatePositionForm', () => {
       expect(continueButton).toBeDisabled();
       // Once in the notice above the form and once next to the disabled button.
       expect(screen.getAllByText('forkSourceUnavailable').length).toBeGreaterThan(0);
-      expect(screen.getByRole('button', { name: 'saveDraft' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'deleteDraft' })).toBeInTheDocument();
       // There is deliberately no way to drop the fork and publish as an original.
       expect(screen.queryByRole('button', { name: /fork/i })).not.toBeInTheDocument();
@@ -342,7 +340,7 @@ describe('CreatePositionForm', () => {
       expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it('keeps the unattached flow unchanged: no draft link and no ?draft=', async () => {
+    it('moves on without a draft when the server refuses to start one', async () => {
       render(<CreatePositionForm />);
       enterFen(VALID_FEN);
 
@@ -358,6 +356,13 @@ describe('CreatePositionForm', () => {
   });
 
   describe('the hand-off slot after a save', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     /** A slot as a "Continue" leaves it: the server's content at revision 3. */
     function writeContinuedSlot() {
       writeSlot({
@@ -370,9 +375,9 @@ describe('CreatePositionForm', () => {
       });
     }
 
-    async function saveDraftNow() {
+    async function autosave() {
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'saveDraft' }));
+        await vi.advanceTimersByTimeAsync(5_000);
       });
     }
 
@@ -383,7 +388,7 @@ describe('CreatePositionForm', () => {
       await act(async () => {});
       enterFen(OTHER_FEN);
 
-      await saveDraftNow();
+      await autosave();
 
       await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
       const sent = vi.mocked(savePositionDraft).mock.calls[0]?.[0];
@@ -406,7 +411,7 @@ describe('CreatePositionForm', () => {
       const first = render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
       enterFen(OTHER_FEN);
-      await saveDraftNow();
+      await autosave();
       await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
       expect(readSlot()?.fen).toBe(OTHER_FEN);
       first.unmount();
@@ -433,7 +438,7 @@ describe('CreatePositionForm', () => {
       render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
       enterFen(OTHER_FEN);
-      await saveDraftNow();
+      await autosave();
       await waitFor(() => expect(savePositionDraft).toHaveBeenCalledTimes(1));
 
       enterFen(THIRD_FEN);
@@ -446,27 +451,80 @@ describe('CreatePositionForm', () => {
     });
   });
 
-  describe('the first "Save draft"', () => {
-    it('creates the draft and puts its id in the URL', async () => {
+  describe('becoming a draft by itself', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
       vi.mocked(createPositionDraft).mockResolvedValue({
         success: true,
         id: DRAFT_ID,
         revision: 1,
-      } as never);
-      render(<CreatePositionForm />);
-
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'saveDraft' }));
       });
-
-      await waitFor(() =>
-        expect(mockReplace).toHaveBeenCalledWith(`/practice/position-memory/new?draft=${DRAFT_ID}`)
-      );
+    });
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
-    it('offers no draft controls to a guest', () => {
+    async function pass(ms: number) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    }
+
+    it('does not happen to a form that is opened and left', async () => {
+      const { unmount } = render(<CreatePositionForm displayName="Alice" />);
+      await pass(60_000);
+      unmount();
+      expect(createPositionDraft).not.toHaveBeenCalled();
+    });
+
+    it('happens after a change, and puts the id in the URL', async () => {
+      render(<CreatePositionForm displayName="Alice" />);
+      await pass(0);
+      enterFen(VALID_FEN);
+      await pass(5_000);
+
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith(`/practice/position-memory/new?draft=${DRAFT_ID}`);
+    });
+
+    it('happens on moving on before the wait is over, and the details get the draft', async () => {
+      render(<CreatePositionForm displayName="Alice" />);
+      await pass(0);
+      enterFen(VALID_FEN);
+      await pressContinue();
+
+      await waitFor(() =>
+        expect(mockPush).toHaveBeenCalledWith(
+          `/practice/position-memory/new/details?draft=${DRAFT_ID}`
+        )
+      );
+      expect(readSlot()).toMatchObject({ fen: VALID_FEN, draftId: DRAFT_ID, draftRevision: 1 });
+    });
+
+    it('never happens for a guest, who sees no draft bar', async () => {
       render(<CreatePositionForm disableUnsavedGuard />);
-      expect(screen.queryByRole('button', { name: 'saveDraft' })).not.toBeInTheDocument();
+      await pass(0);
+      enterFen(VALID_FEN);
+      await pass(60_000);
+      expect(createPositionDraft).not.toHaveBeenCalled();
+      expect(screen.queryByRole('link', { name: 'listLink' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe("coming back with the browser's back button", () => {
+    // The router's cache brings the page back with the draft as it was first rendered.
+    it('shows what was saved since, not the version the page was rendered with', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      const first = render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+      enterFen(OTHER_FEN);
+      first.unmount();
+
+      render(<CreatePositionForm draftSeed={makeSeed()} />);
+      await act(async () => {});
+
+      expect(fenInput().value).toBe(OTHER_FEN);
+      expect(savePositionDraft).toHaveBeenCalledTimes(1);
     });
   });
 });

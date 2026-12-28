@@ -43,9 +43,9 @@ function exceptSolutionKey(payload: PositionDraftPayload): string {
 /**
  * Puzzle creation, step two: the solution moves and their notes.
  *
- * When the work is a saved draft (the slot and the URL's `?draft=` name it),
- * the solution autosaves to it and is saved again before moving to another
- * step; "Save draft" here also creates one for an unattached form.
+ * The solution is saved by itself to the draft the slot and the URL's
+ * `?draft=` name, and again before moving to another step. Work that came
+ * here without a draft becomes one with the first change.
  */
 export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props = {}) {
   const t = useTranslations('practice.puzzle.create');
@@ -82,14 +82,15 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
     write: (draft, moves, notes) => writeDraft(stepLink.withLink({ ...draft, moves, notes })),
     // `?resumed=1` tells the position step this is an in-session Back, so
     // it hydrates silently without the "continuing from a draft" banner.
-    backPath: stepLink.link
-      ? `${stepLink.withDraftParam(FIRST_STEP_PATH)}&resumed=1`
-      : `${FIRST_STEP_PATH}?resumed=1`,
-    // This form runs the guard itself (below): attached to a draft, "unsaved"
+    backPath: () => {
+      const path = stepLink.withDraftParam(FIRST_STEP_PATH);
+      return `${path}${path.includes('?') ? '&' : '?'}resumed=1`;
+    },
+    // This form runs the guard itself (below): whether anything could be lost
     // is the sync's verdict, which only exists after this hook has run.
     disableUnsavedGuard: true,
     draftWriteFailedMessage: t('draftWriteFailed'),
-    beforeNavigate: stepLink.link ? flushBeforeLeaving : undefined,
+    beforeNavigate: draftsEnabled ? flushBeforeLeaving : undefined,
   });
 
   const { sync } = useLaterStepDraftSync<PuzzleDraftV1>(stepLink, {
@@ -108,22 +109,20 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
       step.solution.setNotes(solution.notes);
       return true;
     },
+    paused: step.submitted,
   });
   useEffect(() => {
     syncRef.current = sync;
   });
 
-  // Attached to a draft, "unsaved" means "not yet on the server" — the
-  // baseline moves with every successful save. Unattached, it means the
-  // solution changed since the step opened, as before drafts existed.
-  const contentDirty = sync.link !== null ? sync.isDirty : step.solutionChanged;
-  const isDirty = !step.submitted && !stepLink.replacingUrl && contentDirty;
-  const guard = useUnsavedChanges({ isDirty: disableUnsavedGuard ? false : isDirty });
+  const guard = useUnsavedChanges({
+    isDirty: !step.submitted && !stepLink.replacingUrl && sync.unsavedAtRisk,
+  });
 
   function handleContinue() {
     setContinueBlockedBySave(false);
     if (!validatePuzzleSolution(step.solution, t('solutionRequired'))) return;
-    step.persistAndNavigate(stepLink.withDraftParam(DETAILS_PATH));
+    step.persistAndNavigate(() => stepLink.withDraftParam(DETAILS_PATH));
   }
 
   return (
@@ -141,7 +140,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
         draftsEnabled && (
           <>
             <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
-            <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />
+            <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />
             <PositionDraftConflictDialog conflict={sync.conflict} />
           </>
         )

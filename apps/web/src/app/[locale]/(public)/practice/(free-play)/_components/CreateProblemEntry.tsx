@@ -25,9 +25,9 @@ import { RefreshOnDraftChange } from './RefreshOnDraftChange';
  *
  * @description
  * A member at the limit of drafts can still start a new problem, unlike in
- * the app: the app saves a draft by itself from the first change and
- * publishes that draft, while here a problem is published without one, and
- * "Save draft" says what to do when there is no room.
+ * the app: the app publishes the draft itself, while here a problem can be
+ * published without ever becoming one. The editor says that there is no room
+ * for a draft, and links to the list.
  */
 export async function CreateProblemEntry({
   kind,

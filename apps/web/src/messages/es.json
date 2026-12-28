@@ -2205,9 +2205,8 @@
         "continue": "Seguir con el último borrador",
         "all": "Todos los borradores"
       },
-      "saveDraft": "Guardar borrador",
       "statusSaving": "Guardando…",
-      "statusSaved": "Borrador guardado",
+      "statusSaved": "Guardado en borradores",
       "statusPendingLocal": "Guardado en este dispositivo. Se sincronizará cuando vuelvas a estar en línea.",
       "statusError": "No se pudo guardar el borrador",
       "listLink": "Borradores",

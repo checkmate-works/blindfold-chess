@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useRouter } from '@/i18n/routing';
 import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftKind,
@@ -10,11 +9,12 @@ import {
   readPendingPositionDraft,
   resolveInitialPositionDraft,
 } from '@blindfold-chess/features/position-draft';
-import { flushSync } from 'react-dom';
 
 import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 
+import { leavingSaveSettled, newestServerCopy } from '../_lib/leaving-saves';
+import { useDraftUrl } from './use-draft-url';
 import {
   type PositionDraftLink,
   type PositionDraftSync,
@@ -23,10 +23,6 @@ import {
 
 /** The draft link inside a hand-off slot: absent for work that is not a saved draft. */
 type SlotDraftLink = { draftId?: string; draftRevision?: number };
-
-export function withDraftParam(path: string, draftId: string): string {
-  return `${path}?draft=${encodeURIComponent(draftId)}`;
-}
 
 export type PositionDraftAttachment = {
   /** The draft the page opened with, fixed for the life of the form. */
@@ -52,6 +48,8 @@ export type PositionDraftAttachment = {
     detach: () => void;
     /** Make the URL name `draftId`, or no draft; does nothing when it already does. */
     pointUrlAt: (draftId: string | null) => void;
+    /** Resolves once the URL says what `pointUrlAt` last asked for. */
+    urlSettled: () => Promise<void>;
   };
 };
 
@@ -72,15 +70,15 @@ export function usePositionDraftAttachment({
   draftSeed: PositionDraftSeed | undefined;
   firstStepPath: string;
 }): PositionDraftAttachment {
-  const router = useRouter();
   const [openedSeed] = useState(draftSeed);
   const [link, setLink] = useState<PositionDraftLink | null>(null);
   const [settled, setSettled] = useState(false);
   const [saveOnMount, setSaveOnMount] = useState(false);
-  const [replacingUrl, setReplacingUrl] = useState(false);
+  const { replacingUrl, pointUrlAt, urlSettled } = useDraftUrl(
+    firstStepPath,
+    draftSeed?.id ?? null
+  );
   const latestLinkRef = useRef<PositionDraftLink | null>(null);
-  // The draft id the URL currently names.
-  const urlDraftIdRef = useRef<string | null>(draftSeed?.id ?? null);
 
   const update = useCallback((next: PositionDraftLink) => {
     latestLinkRef.current = next;
@@ -98,16 +96,6 @@ export function usePositionDraftAttachment({
     latestLinkRef.current = null;
     setLink(null);
   }, []);
-  const pointUrlAt = useCallback(
-    (draftId: string | null) => {
-      if (urlDraftIdRef.current === draftId) return;
-      urlDraftIdRef.current = draftId;
-      flushSync(() => setReplacingUrl(true));
-      router.replace(draftId === null ? firstStepPath : withDraftParam(firstStepPath, draftId));
-      setReplacingUrl(false);
-    },
-    [router, firstStepPath]
-  );
 
   const currentLink = useCallback(() => latestLinkRef.current, []);
   const slotLink = useCallback((): SlotDraftLink => {
@@ -121,7 +109,7 @@ export function usePositionDraftAttachment({
     currentLink,
     slotLink,
     replacingUrl,
-    internal: { settled, saveOnMount, open, update, detach, pointUrlAt },
+    internal: { settled, saveOnMount, open, update, detach, pointUrlAt, urlSettled },
   };
 }
 
@@ -147,6 +135,14 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
     /** `false` for a guest, who has no drafts. */
     draftsEnabled: boolean;
     firstStepPath: string;
+    /**
+     * A form that opened no draft shows its initial content, a slot restored
+     * into it included. What is on screen then is what the author's changes
+     * are measured against.
+     */
+    contentReady: boolean;
+    /** The author is moving on to the next step: nothing is saved by itself. */
+    paused: boolean;
     /** The editor's current content. */
     payload: PositionDraftPayload;
     readSlot: () => Slot | null;
@@ -160,7 +156,8 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
 ): PositionDraftSync {
   const { kind, draftsEnabled, firstStepPath, payload } = options;
   const { openedSeed, link } = attachment;
-  const { settled, saveOnMount, open, update, detach, pointUrlAt } = attachment.internal;
+  const { settled, saveOnMount, open, update, detach, pointUrlAt, urlSettled } =
+    attachment.internal;
   // Read by the stable callbacks below, which would otherwise see the
   // options (and through them the fields) of an older render.
   const optionsRef = useLatestRef(options);
@@ -183,7 +180,8 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
     let cancelled = false;
     const slot = optionsRef.current.readSlot();
     const ownSlot = slot !== null && slot.draftId === openedSeed.id ? slot : null;
-    void readPendingPositionDraft(localStorageAdapter, kind, openedSeed.id)
+    void leavingSaveSettled(kind, openedSeed.id)
+      .then(() => readPendingPositionDraft(localStorageAdapter, kind, openedSeed.id))
       .catch(() => null)
       .then((pendingEntry) => {
         if (cancelled) return;
@@ -196,7 +194,10 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
               }
             : null;
         const resolved = resolveInitialPositionDraft(
-          { revision: openedSeed.revision, payload: openedSeed.payload },
+          newestServerCopy(openedSeed.id, {
+            revision: openedSeed.revision,
+            payload: openedSeed.payload,
+          }),
           local
         );
         const { droppedThemeIds, droppedChunkIds } = openedSeed.references;
@@ -261,13 +262,14 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
     kind,
     // An opened draft waits until its initial content is settled, so the
     // hook never sees it as a new, unattached form. It stays enabled after
-    // the draft is deleted: the content is still in the editor and can be
-    // saved as a new draft.
-    enabled: draftsEnabled && (!openedSeed || settled),
+    // the draft is deleted: the content is still in the editor and becomes a
+    // new draft once the author goes on with it.
+    enabled: draftsEnabled && (openedSeed ? settled : options.contentReady),
     link,
     payload,
     saveOnMount,
     firstStepPath,
+    paused: options.paused,
     onLinkChange: handleLinkChange,
   });
 
@@ -276,6 +278,11 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
   return useMemo<PositionDraftSync>(
     () => ({
       ...sync,
+      flush: async (flushOptions) => {
+        const saved = await sync.flush(flushOptions);
+        await urlSettled();
+        return saved;
+      },
       remove: async () => {
         const removed = await sync.remove();
         if (removed) {
@@ -285,6 +292,6 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
         return removed;
       },
     }),
-    [sync, detach, pointUrlAt]
+    [sync, detach, pointUrlAt, urlSettled]
   );
 }

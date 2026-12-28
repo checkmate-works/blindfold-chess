@@ -11,7 +11,6 @@ import type { ThemeOption } from '@/lib/themes/types';
 
 import type { EditorTab } from '../_lib/board-editor-constants';
 import { buildDefaultPracticeTitle } from '../_lib/default-title';
-import { normalizeBaselineFen, toSortedIdKey } from '../_lib/dirty-baseline';
 import { readSideToMove } from '../_lib/fen-utils';
 import { resolveOptionsByIds } from '../_lib/resolve-options';
 import { useFenBoardEditor } from './use-fen-board-editor';
@@ -83,15 +82,7 @@ function boardSeedForDraftFen(fen: string): {
 /**
  * The board, tags, title and description of a create form, seeded from a
  * saved draft (`?draft=`), a fork, an injected `?fen=` / `?chunk=`, or the
- * default title, together with the baseline the unsaved-changes guard
- * compares them against while the form is not attached to a saved draft.
- *
- * The form starts pre-populated — a default title is always present, and a
- * fork seeds every field — so "dirty" means "differs from what the form was
- * seeded with", not "non-empty". Every baseline is captured once on mount:
- * comparing against "empty" would make an untouched `/new` visit dirty (the
- * generated title is non-empty) and trip the guard on the first navigation
- * away.
+ * default title.
  *
  * What happens next differs per form — position-memory goes straight to the
  * details step, a puzzle first asks for its solution — so this hook stops at the
@@ -156,8 +147,6 @@ export function usePositionCreateState({
         : buildDefaultPracticeTitle(titlePrefix, displayName)
   );
   const defaultDescriptionRef = useRef(draftPayload?.description ?? forkSeed?.description ?? '');
-  const initialThemeIdsRef = useRef(toSortedIdKey(seededThemes));
-  const initialChunkIdsRef = useRef(toSortedIdKey(seededChunks));
 
   const [title, setTitle] = useState(defaultTitleRef.current);
   const [description, setDescription] = useState(defaultDescriptionRef.current);
@@ -170,13 +159,6 @@ export function usePositionCreateState({
   );
 
   const seedFen = draftBoardSeed ? (draftBoardSeed.text ?? seededFen ?? '') : (seededFen ?? '');
-
-  const fieldsChanged =
-    title.trim() !== defaultTitleRef.current.trim() ||
-    description.trim() !== defaultDescriptionRef.current.trim() ||
-    normalizeBaselineFen(board.fenInput) !== normalizeBaselineFen(seedFen) ||
-    toSortedIdKey(tags.selectedThemes) !== initialThemeIdsRef.current ||
-    toSortedIdKey(tags.selectedChunks) !== initialChunkIdsRef.current;
 
   /**
    * Restore the shared fields from a recovered draft. Side to move is left to
@@ -276,8 +258,6 @@ export function usePositionCreateState({
     seeded: Boolean(draftPayload || forkSeed || injectedFen),
     defaultTitle: defaultTitleRef.current,
     defaultDescription: defaultDescriptionRef.current,
-    /** Whether any shared field differs from the value it was seeded with. */
-    fieldsChanged,
     applyDraft,
     applyPayload,
     contentPayload,

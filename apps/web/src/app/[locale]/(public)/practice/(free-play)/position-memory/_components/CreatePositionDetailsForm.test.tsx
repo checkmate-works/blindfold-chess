@@ -13,6 +13,7 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
+import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { createPosition } from '../_actions/createPosition';
 import { DRAFT_STORAGE_KEY, type PositionMemoryDraftV1 } from '../_lib/draft-storage';
@@ -41,9 +42,6 @@ const { mockNavigationGuard } = vi.hoisted(() => ({
   })),
 }));
 vi.mock('next-navigation-guard', () => ({ useNavigationGuard: mockNavigationGuard }));
-vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
-  useToast: () => ({ showToast: vi.fn() }),
-}));
 vi.mock('@/app/_components');
 vi.mock('@/app/[locale]/_components');
 vi.mock('@/app/[locale]/_components/ConfirmationModal');
@@ -121,7 +119,9 @@ function guardEnabled(): boolean {
 
 beforeEach(() => {
   mockNavigationGuard.mockClear();
-  vi.mocked(createPositionDraft).mockReset();
+  // By default the work stays without a draft, carried by the slot alone.
+  vi.mocked(createPositionDraft).mockReset().mockResolvedValue({ error: 'draftLimitReached' });
+  forgetServerCopies();
   vi.mocked(savePositionDraft).mockReset();
   mockPush.mockReset();
   mockReplace.mockReset();
@@ -356,14 +356,16 @@ describe('CreatePositionDetailsForm', () => {
       );
     });
 
-    it('guards against leaving only while an edit is unsaved', async () => {
+    it('asks before leaving only when the server refused an edit', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ error: 'notFound' });
       writeSlot({ draftId: DRAFT_ID, draftRevision: 5 });
       openStep(`?draft=${DRAFT_ID}`);
       renderStep();
       await act(async () => {});
-      expect(guardEnabled()).toBe(false);
 
       fireEvent.change(await titleInput(), { target: { value: 'Edited here' } });
+      expect(guardEnabled()).toBe(false);
+      await press('publishCta');
       expect(guardEnabled()).toBe(true);
     });
   });
@@ -482,33 +484,56 @@ describe('CreatePositionDetailsForm', () => {
       expect(readSlot()).toMatchObject({ title: 'Half a title', themeIds: ['live-theme'] });
     });
 
-    it('guards against leaving, since the work is only in this tab', async () => {
+    it('does not ask before leaving what was not changed', async () => {
       writeSlot();
       renderStep();
       await titleInput();
-      expect(guardEnabled()).toBe(true);
+      expect(guardEnabled()).toBe(false);
     });
 
-    it('becomes a saved draft with "Save draft", in the slot and in the URL', async () => {
-      vi.mocked(createPositionDraft).mockResolvedValue({
+    it('becomes a draft by itself after a change, in the slot and in the URL', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        vi.mocked(createPositionDraft).mockResolvedValue({
+          success: true,
+          id: DRAFT_ID,
+          revision: 1,
+        });
+        writeSlot();
+        renderStep();
+        fireEvent.change(await titleInput(), { target: { value: 'Worth keeping' } });
+
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(5_000);
+        });
+
+        expect(mockReplace).toHaveBeenCalledWith(`${DETAILS_PATH}?draft=${DRAFT_ID}`);
+        expect(readSlot()).toMatchObject({
+          title: 'Worth keeping',
+          draftId: DRAFT_ID,
+          draftRevision: 1,
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('is published without starting a draft first, leaving no copy on the device', async () => {
+      vi.mocked(createPosition).mockResolvedValue({
         success: true,
-        id: DRAFT_ID,
-        revision: 1,
+        id: 'new-position',
+        grantedRanks: [],
       } as never);
       writeSlot();
-      renderStep();
-      fireEvent.change(await titleInput(), { target: { value: 'Worth keeping' } });
+      const { unmount } = renderStep();
+      fireEvent.change(await titleInput(), { target: { value: 'Rook endgame' } });
+      await press('publishCta');
+      unmount();
+      await act(async () => {});
 
-      await press('saveDraft');
-
-      await waitFor(() =>
-        expect(mockReplace).toHaveBeenCalledWith(`${DETAILS_PATH}?draft=${DRAFT_ID}`)
-      );
-      expect(readSlot()).toMatchObject({
-        title: 'Worth keeping',
-        draftId: DRAFT_ID,
-        draftRevision: 1,
-      });
+      expect(createPosition).toHaveBeenCalledTimes(1);
+      expect(createPositionDraft).not.toHaveBeenCalled();
+      expect(localStorage.getItem('blindfold_chess_position_draft_pending_new_memory')).toBeFalsy();
     });
 
     it('cuts the title at the stored limit', async () => {

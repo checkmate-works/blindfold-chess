@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
+import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
@@ -24,10 +26,6 @@ vi.mock('@/i18n/routing', async () => {
 });
 
 vi.mock('@/i18n/use-safe-translations');
-// The draft save bar confirms a save with a toast.
-vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
-  useToast: () => ({ showToast: vi.fn() }),
-}));
 
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
@@ -99,7 +97,10 @@ function seedMoveValue(value: string) {
 beforeEach(() => {
   mockPush.mockReset();
   mockReplace.mockReset();
+  // By default the work stays without a draft, carried by the slot alone.
+  vi.mocked(createPositionDraft).mockReset().mockResolvedValue({ error: 'draftLimitReached' });
   vi.mocked(savePositionDraft).mockReset();
+  forgetServerCopies();
   sessionStorage.clear();
   localStorage.clear();
   window.history.replaceState(null, '', '/');
@@ -234,14 +235,16 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
   });
 
-  it('Back persists newly-entered moves to the draft and navigates to /new?resumed=1', () => {
+  it('Back persists newly-entered moves to the draft and navigates to /new?resumed=1', async () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
     render(<CreatePuzzleSolutionForm />);
 
     seedMoveValue('Nf3');
     fireEvent.click(screen.getByTestId('stub-submit'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'backToPosition' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'backToPosition' }));
+    });
 
     expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/new?resumed=1');
     const parsed = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)!);
@@ -255,7 +258,7 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeDisabled();
   });
 
-  it('Continue writes the draft and navigates to /new/details once a move is entered', () => {
+  it('Continue writes the draft and navigates to /new/details once a move is entered', async () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
     render(<CreatePuzzleSolutionForm />);
 
@@ -264,7 +267,9 @@ describe('CreatePuzzleSolutionForm', () => {
 
     const continueBtn = screen.getByRole('button', { name: 'continueToDetails' });
     expect(continueBtn).not.toBeDisabled();
-    fireEvent.click(continueBtn);
+    await act(async () => {
+      fireEvent.click(continueBtn);
+    });
 
     expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/new/details');
     const parsed = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)!);
@@ -426,6 +431,30 @@ describe('CreatePuzzleSolutionForm', () => {
       );
       expect(savePositionDraft).toHaveBeenCalled();
       expect(readSlot()).toMatchObject({ moves: ['Nf3'], draftId: DRAFT_ID });
+    });
+
+    it('becomes a draft with the first move of work that came without one', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      });
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
+      render(<CreatePuzzleSolutionForm />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(createPositionDraft).not.toHaveBeenCalled();
+
+      enterMove('Nf3');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`);
+      expect(readSlot()).toMatchObject({ moves: ['Nf3'], draftId: DRAFT_ID, draftRevision: 1 });
     });
 
     it('shows the draft controls on the solution step', async () => {

@@ -11,10 +11,11 @@ import {
   readPendingPositionDraft,
   resolveInitialPositionDraft,
 } from '@blindfold-chess/features/position-draft';
-import { flushSync } from 'react-dom';
 
 import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 
+import { leavingSaveSettled, newestServerCopy } from '../_lib/leaving-saves';
+import { useDraftUrl, withDraftParam } from './use-draft-url';
 import {
   type PositionDraftLink,
   type PositionDraftSync,
@@ -26,10 +27,6 @@ type DraftSlot = { draftId?: string; draftRevision?: number };
 
 /** Stands in for the content until the slot is read; the sync is off meanwhile. */
 const NO_CONTENT = emptyPositionDraftPayload();
-
-function withOptionalDraftParam(path: string, draftId: string | null): string {
-  return draftId === null ? path : `${path}?draft=${encodeURIComponent(draftId)}`;
-}
 
 export type LaterStepDraftLink<Slot extends DraftSlot> = {
   /** The draft the step is attached to, or `null` while it is not a saved draft. */
@@ -64,6 +61,8 @@ export type LaterStepDraftLink<Slot extends DraftSlot> = {
     attach: (link: PositionDraftLink | null) => void;
     /** Make the URL name `draftId`, or no draft; does nothing when it already does. */
     pointUrlAt: (draftId: string | null) => void;
+    /** Resolves once the URL says what `pointUrlAt` last asked for. */
+    urlSettled: () => Promise<void>;
   };
 };
 
@@ -87,41 +86,32 @@ export function useLaterStepDraftLink<Slot extends DraftSlot>({
   /** This step's own route, without locale or `?draft=`. */
   stepPath: string;
 }): LaterStepDraftLink<Slot> {
-  const router = useRouter();
   const [link, setLink] = useState<PositionDraftLink | null>(null);
-  const [replacingUrl, setReplacingUrl] = useState(false);
+  // Which draft the URL names is read with the slot, after mount.
+  const { replacingUrl, namedDraftId, setNamed, pointUrlAt, urlSettled } = useDraftUrl(
+    stepPath,
+    null
+  );
   const latestLinkRef = useRef<PositionDraftLink | null>(null);
-  // The draft id the URL names, read with the slot after mount.
-  const urlDraftIdRef = useRef<string | null>(null);
 
   const attach = useCallback((next: PositionDraftLink | null) => {
     latestLinkRef.current = next;
     setLink(next);
   }, []);
-  const pointUrlAt = useCallback(
-    (draftId: string | null) => {
-      if (urlDraftIdRef.current === draftId) return;
-      urlDraftIdRef.current = draftId;
-      flushSync(() => setReplacingUrl(true));
-      router.replace(withOptionalDraftParam(stepPath, draftId));
-      setReplacingUrl(false);
-    },
-    [router, stepPath]
-  );
 
   return {
     link,
     currentLink: () => latestLinkRef.current,
     readOwnSlot: () => {
       const urlDraftId = new URLSearchParams(window.location.search).get('draft');
-      urlDraftIdRef.current = urlDraftId;
+      setNamed(urlDraftId);
       const slot = readSlot();
       if (slot === null || (slot.draftId ?? null) !== urlDraftId) return null;
       if (slot.draftId !== undefined && slot.draftRevision === undefined) return null;
       return slot;
     },
-    firstStepOfUrlDraft: () => withOptionalDraftParam(firstStepPath, urlDraftIdRef.current),
-    withDraftParam: (path) => withOptionalDraftParam(path, latestLinkRef.current?.draftId ?? null),
+    firstStepOfUrlDraft: () => withDraftParam(firstStepPath, namedDraftId()),
+    withDraftParam: (path) => withDraftParam(path, latestLinkRef.current?.draftId ?? null),
     withLink: (slot) => {
       const attached = latestLinkRef.current;
       return {
@@ -131,7 +121,7 @@ export function useLaterStepDraftLink<Slot extends DraftSlot>({
       };
     },
     replacingUrl,
-    internal: { attach, pointUrlAt },
+    internal: { attach, pointUrlAt, urlSettled },
   };
 }
 
@@ -156,14 +146,20 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     /** `slot` with what is on screen in this step's fields. */
     withEdits: (slot: Slot) => Slot;
     /**
-     * Show `device`, a copy of the draft kept on this device after a failed
-     * save and newer than the slot's content `fromSlot`. Return `false` when
+     * Show `device`, a copy of the draft newer than the slot's content
+     * `fromSlot`: kept on this device after a failed save, or saved by a step
+     * the author left with the browser's back button. Return `false` when
      * the two differ in something this step does not edit: the author is then
      * sent to the first step, which opens the draft preferring that copy.
      */
     adoptDeviceCopy: (device: PositionDraftPayload, fromSlot: PositionDraftPayload) => boolean;
     /** What the step shows on opening is not what the server holds: save it right away. */
     saveOnOpen?: boolean;
+    /**
+     * The content is being published, or the author is moving to another step:
+     * nothing is saved by itself.
+     */
+    paused: boolean;
   }
 ): {
   sync: PositionDraftSync;
@@ -176,7 +172,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
   const router = useRouter();
   const { kind, draftsEnabled, firstStepPath, slot, slotToPayload, withEdits } = options;
   const { link } = stepLink;
-  const { attach, pointUrlAt } = stepLink.internal;
+  const { attach, pointUrlAt, urlSettled } = stepLink.internal;
   const [saveOnMount, setSaveOnMount] = useState(false);
   const [linkSettled, setLinkSettled] = useState(false);
   // Read by the stable callbacks below, which would otherwise see the
@@ -193,11 +189,12 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     const draftId = slot.draftId;
     const slotRevision = slot.draftRevision;
     const slotPayload = slotToPayload(slot);
-    void readPendingPositionDraft(localStorageAdapter, kind, draftId)
+    void leavingSaveSettled(kind, draftId)
+      .then(() => readPendingPositionDraft(localStorageAdapter, kind, draftId))
       .catch(() => null)
       .then((pendingEntry) => {
         const resolved = resolveInitialPositionDraft(
-          { revision: slotRevision, payload: slotPayload },
+          newestServerCopy(draftId, { revision: slotRevision, payload: slotPayload }),
           pendingEntry
             ? { baseRevision: pendingEntry.baseRevision, payload: pendingEntry.payload }
             : null
@@ -206,7 +203,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
           resolved.payload !== slotPayload &&
           !optionsRef.current.adoptDeviceCopy(resolved.payload, slotPayload)
         ) {
-          router.replace(withOptionalDraftParam(firstStepPath, draftId));
+          router.replace(withDraftParam(firstStepPath, draftId));
           return;
         }
         attach({ draftId, revision: resolved.revision });
@@ -222,7 +219,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
       attach(next);
       // Keep the slot pointing at the draft, so a reload of any step finds
       // it. The slot is this step's own when it names this draft, or names
-      // none because "Save draft" here has just created the draft; a slot
+      // none because this step has just created the draft; a slot
       // deleted with its draft stays gone until the next move writes it.
       // What is on screen goes in with the new revision: a reload takes the
       // slot for the server's copy at that revision, so older content left
@@ -249,6 +246,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     payload: slot === null ? NO_CONTENT : slotToPayload(withEdits(slot)),
     saveOnMount,
     firstStepPath,
+    paused: options.paused,
     onLinkChange: handleLinkChange,
   });
 
@@ -258,6 +256,11 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
   const stepSync = useMemo<PositionDraftSync>(
     () => ({
       ...sync,
+      flush: async (flushOptions) => {
+        const saved = await sync.flush(flushOptions);
+        await urlSettled();
+        return saved;
+      },
       remove: async () => {
         const removed = await sync.remove();
         if (removed) {
@@ -267,7 +270,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
         return removed;
       },
     }),
-    [sync, attach, pointUrlAt]
+    [sync, attach, pointUrlAt, urlSettled]
   );
 
   return { sync: stepSync, opened };

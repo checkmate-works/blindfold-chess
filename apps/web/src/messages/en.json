@@ -2205,9 +2205,8 @@
         "continue": "Continue your latest draft",
         "all": "All drafts"
       },
-      "saveDraft": "Save draft",
       "statusSaving": "Saving…",
-      "statusSaved": "Draft saved",
+      "statusSaved": "Saved to drafts",
       "statusPendingLocal": "Saved on this device. It will sync when you are back online.",
       "statusError": "Could not save the draft",
       "listLink": "Drafts",

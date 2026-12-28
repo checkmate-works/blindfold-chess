@@ -7,6 +7,7 @@ import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
+import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 import { takeGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
 
 import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
@@ -50,9 +51,6 @@ vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft
 }));
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft', () => ({
   deletePositionDraft: vi.fn(),
-}));
-vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
-  useToast: () => ({ showToast: vi.fn() }),
 }));
 vi.mock('@/app/[locale]/_components/ConfirmationModal');
 vi.mock('@/app/[locale]/_components/Modal', () => ({
@@ -114,6 +112,7 @@ beforeEach(() => {
   mockReplace.mockReset();
   mockCreatePuzzle.mockReset();
   vi.mocked(publishPositionDraft).mockReset();
+  forgetServerCopies();
   sessionStorage.clear();
   window.history.replaceState(null, '', '/practice/puzzle/new/details');
 });
@@ -215,12 +214,12 @@ describe('CreatePuzzleDetailsForm', () => {
   });
 
   describe('Back to edit', () => {
-    it('calls router.push("/practice/puzzle/new/solution") and does NOT clear the draft', () => {
+    it('calls router.push("/practice/puzzle/new/solution") and does NOT clear the draft', async () => {
       seedDraft();
 
       render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
-      fireEvent.click(screen.getByRole('button', { name: 'backCta' }));
+      await press('backCta');
 
       expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/new/solution');
       // Draft remains intact so the solution step can rehydrate it.

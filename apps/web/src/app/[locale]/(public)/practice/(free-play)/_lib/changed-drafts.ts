@@ -1,23 +1,28 @@
 import type { PositionDraftKind } from '@blindfold-chess/features/position-draft';
 
+/** Who reads drafts: a problem list, those of its kind; the list of drafts, `'any'`. */
+export type DraftsReader = PositionDraftKind | 'any';
+
 /**
- * The kinds of draft this tab has saved, deleted or published since a problem
- * list last read them.
+ * The readers that have not read again since this tab saved, deleted or
+ * published a draft of theirs.
  *
  * The browser's back button brings a list back as it was, from the router's
  * cache and without asking the server, so its create button would still offer
  * the drafts from before: none right after the first one is saved, or one that
- * is already published. The list reads this mark on coming back and refreshes
- * itself (`RefreshOnDraftChange`). It lives in memory only: a full page load
+ * is already published. The list reads this mark on coming up and refreshes
+ * itself (`RefreshOnDraftChange`). The same goes for a page that was read
+ * while the save sent on leaving an editor was still under way. It lives in memory only: a full page load
  * reads the drafts anew and has nothing to catch up with.
  */
-const changedKinds = new Set<PositionDraftKind>();
+const outdatedReaders = new Set<DraftsReader>();
 
 export function markDraftsChanged(kind: PositionDraftKind): void {
-  changedKinds.add(kind);
+  outdatedReaders.add(kind);
+  outdatedReaders.add('any');
 }
 
-/** Whether drafts of `kind` changed; the mark is gone afterwards. */
-export function takeDraftsChanged(kind: PositionDraftKind): boolean {
-  return changedKinds.delete(kind);
+/** Whether `reader` has drafts to read again; the mark is gone afterwards. */
+export function takeDraftsChanged(reader: DraftsReader): boolean {
+  return outdatedReaders.delete(reader);
 }

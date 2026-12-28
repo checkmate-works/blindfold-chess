@@ -37,6 +37,8 @@ type Return = {
    */
   hydratedFromDraft: boolean;
   resetHydrated: () => void;
+  /** The slot has been looked at, and what it held is on screen. */
+  ready: boolean;
 };
 
 /**
@@ -52,24 +54,28 @@ type Return = {
 export function usePositionDraftHydration<T>({ read, apply, enabled = true }: Options<T>): Return {
   const didHydrate = useRef(false);
   const [hydratedFromDraft, setHydratedFromDraft] = useState(false);
+  const [ready, setReady] = useState(false);
 
   // Mirror callbacks into refs so the once-on-mount effect can call the
   // latest closures without listing them in deps and re-firing every render.
   const applyRef = useLatestRef(apply);
   const readRef = useLatestRef(read);
+  const enabledRef = useLatestRef(enabled);
 
   useEffect(() => {
-    if (!enabled) return;
     if (didHydrate.current) return;
     didHydrate.current = true;
-    const draft = readRef.current();
+    // Rendered together with what `apply` changes.
+    setReady(true);
+    const draft = enabledRef.current ? readRef.current() : null;
     if (!draft) return;
     applyRef.current(draft);
     setHydratedFromDraft(true);
-  }, [enabled, applyRef, readRef]);
+  }, [enabledRef, applyRef, readRef]);
 
   return {
     hydratedFromDraft,
     resetHydrated: () => setHydratedFromDraft(false),
+    ready,
   };
 }

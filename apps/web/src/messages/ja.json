@@ -2205,9 +2205,8 @@
         "continue": "下書きの続きから",
         "all": "すべての下書き"
       },
-      "saveDraft": "下書き保存",
       "statusSaving": "保存中…",
-      "statusSaved": "下書きを保存しました",
+      "statusSaved": "下書きに保存済み",
       "statusPendingLocal": "この端末に保存しました。接続が戻ると同期します",
       "statusError": "下書きを保存できませんでした",
       "listLink": "下書き一覧",

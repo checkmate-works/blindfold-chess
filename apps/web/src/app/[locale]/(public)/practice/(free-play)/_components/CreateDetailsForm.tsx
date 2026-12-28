@@ -11,14 +11,12 @@ import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftKind,
   type PositionDraftPayload,
-  clearPendingPositionDraft,
   positionDraftPayloadKey,
 } from '@blindfold-chess/features/position-draft';
 import { flushSync } from 'react-dom';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import { localizeActionError } from '@/lib/i18n/localize-action-error';
-import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { CreatePositionEntryResult } from '@/lib/positions/user-position-mutations';
 import type { ThemeOption } from '@/lib/themes/types';
 
@@ -259,13 +257,13 @@ function DetailsFields<Slot extends CreatableSlot>({
     // The row still has the deleted tags, and the server refuses to publish
     // it like that (`draftTagsChanged`).
     saveOnOpen: dropped.droppedThemeIds.length + dropped.droppedChunkIds.length > 0,
+    // Publishing deletes the draft; one saved or created meanwhile would be
+    // left behind, or move the revision the publish names.
+    paused: pending || submitted,
   });
 
-  // Attached to a draft, "unsaved" means "not yet on the server". Unattached,
-  // the work of every step so far is only in this tab.
-  const contentDirty = sync.link === null || sync.isDirty;
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
-    isDirty: !submitted && !stepLink.replacingUrl && contentDirty,
+    isDirty: !submitted && !stepLink.replacingUrl && sync.unsavedAtRisk,
   });
 
   /**
@@ -293,11 +291,12 @@ function DetailsFields<Slot extends CreatableSlot>({
    * deletes the draft, and a save made elsewhere since is caught as a
    * conflict rather than overwritten. So the edits of this step are saved
    * first, and a save that did not get through stops here; publishing anyway
-   * would succeed with the older content. Work that is not a saved draft is
-   * created from the slot and these fields.
+   * would succeed with the older content. Work that is no draft (nothing was
+   * changed, or the server refused to start one, as it does when the drafts
+   * list is full) is created from the slot and these fields.
    */
   async function publish(): Promise<boolean> {
-    if (!(await sync.flush())) {
+    if (!(await sync.flush({ createDraft: false }))) {
       setPublishBlockedBySave(true);
       return false;
     }
@@ -325,12 +324,10 @@ function DetailsFields<Slot extends CreatableSlot>({
     // For the `RankAchievementModal` on the destination page.
     stashGrantedRanks(result.grantedRanks);
     clearSlot();
-    if (attached) {
-      markDraftsChanged(kind);
-      // The published draft is gone; a copy of it kept on this device after
-      // a failed save would otherwise be offered back forever.
-      await clearPendingPositionDraft(localStorageAdapter, kind, attached.draftId).catch(() => {});
-    }
+    if (attached) markDraftsChanged(kind);
+    // A copy kept on this device after a failed save would otherwise be
+    // offered back as unsaved work.
+    await sync.forgetPublished();
     leave(`${detailBasePath}/${result.id}?toast=position_created`);
     return true;
   }
@@ -362,7 +359,7 @@ function DetailsFields<Slot extends CreatableSlot>({
   async function handleBack() {
     submitError.clear();
     setPending(true);
-    if (stepLink.currentLink() !== null) await sync.flush();
+    await sync.flush();
     if (!writeSlot(stepLink.withLink(withEdits(slot)))) {
       setPending(false);
       submitError.report(null, tCreate('draftWriteFailed'));
@@ -400,7 +397,7 @@ function DetailsFields<Slot extends CreatableSlot>({
           labels={tagPickerLabels}
         />
 
-        <PositionDraftSaveBar sync={sync} canSave={!pending} listHref={DRAFTS_LIST_HREF} />
+        <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />
 
         <FormErrorBanner ref={submitError.summaryRef} message={submitError.formMessage} />
 

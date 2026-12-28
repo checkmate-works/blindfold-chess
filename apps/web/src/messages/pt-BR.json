@@ -2205,9 +2205,8 @@
         "continue": "Continuar o último rascunho",
         "all": "Todos os rascunhos"
       },
-      "saveDraft": "Salvar rascunho",
       "statusSaving": "Salvando…",
-      "statusSaved": "Rascunho salvo",
+      "statusSaved": "Salvo nos rascunhos",
       "statusPendingLocal": "Salvo neste dispositivo. Será sincronizado quando você voltar a ficar online.",
       "statusError": "Não foi possível salvar o rascunho",
       "listLink": "Rascunhos",

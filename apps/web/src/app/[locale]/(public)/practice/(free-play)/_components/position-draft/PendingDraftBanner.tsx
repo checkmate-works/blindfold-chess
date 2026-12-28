@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 import { FiInfo } from 'react-icons/fi';
@@ -16,16 +14,12 @@ type Props = {
 
 /**
  * Offers back content whose first save failed on an earlier visit (it never
- * became a server draft, so it lives only on this device).
- *
- * Restoring hides the banner but leaves the device copy in place until a
- * save succeeds, so closing the tab right after restoring still loses
- * nothing. Discarding forgets the copy.
+ * became a server draft, so it lives only on this device). Restored, it is
+ * saved like anything else in the editor; discarded, it is forgotten.
  */
 export function PendingDraftBanner({ pendingNew, onRestore }: Props) {
   const t = useTranslations('practice.positionDrafts');
-  const [restored, setRestored] = useState(false);
-  if (pendingNew === null || restored) return null;
+  if (pendingNew === null) return null;
 
   return (
     <div
@@ -42,7 +36,7 @@ export function PendingDraftBanner({ pendingNew, onRestore }: Props) {
           type="button"
           onClick={() => {
             onRestore(pendingNew.payload);
-            setRestored(true);
+            pendingNew.adopt();
           }}
           className="rounded border border-primary px-2 py-1 text-xs text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
         >

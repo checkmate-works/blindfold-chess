@@ -22,11 +22,11 @@ import {
   PositionDraftNotices,
   PositionDraftSaveBar,
 } from '@/app/[locale]/(public)/practice/(free-play)/_components/position-draft';
+import { withDraftParam } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-draft-url';
 import { usePositionCreateState } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-create-state';
 import {
   useAttachedPositionDraftSync,
   usePositionDraftAttachment,
-  withDraftParam,
 } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-attachment';
 import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 import { memorySlotToPayload } from '@/app/[locale]/(public)/practice/(free-play)/_lib/position-draft-payload';
@@ -111,10 +111,11 @@ function readUnattachedSlot(): PositionMemoryDraftV1 | null {
  * whatever seeds the form (the default title, a fork, `?chunk=`, a draft) or
  * from the slot on the way back.
  *
- * A signed-in author can keep the work as a server draft ("Save draft"
- * creates it; after that it autosaves and saves again before moving on), and reopen it with `?draft=<id>` on this or another device.
- * Without a draft the form behaves as it always has: the hand-off slot alone
- * carries it to the details.
+ * A signed-in author's work is kept as a server draft without being asked:
+ * from the first change on it is saved by itself, and again before moving on,
+ * and it reopens with `?draft=<id>` on this or another device. Work that is
+ * no draft (nothing changed yet, or the server refused to start one) is
+ * carried to the details by the hand-off slot alone.
  */
 export function CreatePositionForm({
   displayName,
@@ -130,7 +131,7 @@ export function CreatePositionForm({
   const t = useTranslations('practice.positionMemory.create');
   const tDrafts = useTranslations('practice.positionDrafts');
 
-  const { board, seeded, fieldsChanged, applyDraft, applyPayload, contentPayload, draftFields } =
+  const { board, seeded, applyDraft, applyPayload, contentPayload, draftFields } =
     usePositionCreateState({
       titlePrefix: 'Position',
       displayName,
@@ -164,7 +165,7 @@ export function CreatePositionForm({
   // NOT cleared here — it is cleared only on a successful create (see the
   // details step). Position-memory has no side-to-move control, so the side
   // is read back from the FEN.
-  usePositionDraftHydration({
+  const { ready: contentReady } = usePositionDraftHydration({
     read: readUnattachedSlot,
     enabled: !seeded,
     apply: (draft) => {
@@ -177,6 +178,8 @@ export function CreatePositionForm({
     kind: 'memory',
     draftsEnabled,
     firstStepPath: FIRST_STEP_PATH,
+    contentReady,
+    paused: submitted,
     payload: contentPayload([]),
     readSlot: readDraft,
     writeSlot: writeDraft,
@@ -205,14 +208,8 @@ export function CreatePositionForm({
   // (`fork_source_*`); stopping here says why before the next step.
   const forkSourceUnavailable = draftSeed?.references.forkSource === 'unavailable';
 
-  // Attached to a draft, "unsaved" means "not yet on the server" — the
-  // baseline moves with every successful save. Unattached, it means
-  // "changed from what the form was seeded with", as before drafts existed.
-  const contentDirty = sync.link !== null ? sync.isDirty : fieldsChanged;
-  const isDirty = !submitted && !attachment.replacingUrl && contentDirty;
-
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
-    isDirty: disableUnsavedGuard ? false : isDirty,
+    isDirty: !submitted && !attachment.replacingUrl && sync.unsavedAtRisk,
   });
 
   async function handleContinue() {
@@ -241,14 +238,13 @@ export function CreatePositionForm({
     // the last edits were left out. The content
     // stays on this device and the save bar says what went wrong (a conflict
     // opens its own dialog); "Continue" works again once a save goes through.
-    // An unattached form resolves `true` and moves on as before.
+    // Work that could not become a draft at all moves on: the slot carries it.
     const saved = await sync.flush();
     if (!saved) {
       setPending(false);
       setContinueBlockedBySave(true);
       return;
     }
-    const attached = attachment.currentLink();
 
     const ok = writeDraft({
       version: 1,
@@ -265,7 +261,7 @@ export function CreatePositionForm({
     // router.push triggers the navigation guard check — otherwise the
     // intentional push would fire the LocalizedUnsavedChangesDialog.
     flushSync(() => setSubmitted(true));
-    router.push(attached ? withDraftParam(DETAILS_PATH, attached.draftId) : DETAILS_PATH);
+    router.push(withDraftParam(DETAILS_PATH, attachment.currentLink()?.draftId ?? null));
   }
 
   return (
@@ -284,7 +280,7 @@ export function CreatePositionForm({
 
         <PositionFormFields board={board} fenError={submitError.messageFor('fen')} />
 
-        {draftsEnabled && <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />}
+        {draftsEnabled && <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />}
 
         {/*
          * Only `pending` and an unusable fork source disable this. Blocking
