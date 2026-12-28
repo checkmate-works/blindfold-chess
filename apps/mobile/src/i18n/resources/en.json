@@ -2458,19 +2458,32 @@
       "empty": "No published puzzles yet",
       "emptyMessage": "Puzzles you create and publish appear here.",
       "create": "Create a puzzle",
-      "footer": "Edit and delete published puzzles on the website."
+      "footer": "Open a puzzle to edit or delete it.",
+      "deleteConfirm": {
+        "title": "Delete this puzzle?",
+        "message": "It will be removed from the lists and its page. This cannot be undone.",
+        "confirm": "Delete"
+      }
     },
     "memoryPosition": {
       "title": "Your published positions",
       "empty": "No published positions yet",
       "emptyMessage": "Problems you create and publish appear here.",
       "create": "Create a problem",
-      "footer": "Edit and delete published problems on the website."
+      "footer": "Open a problem to edit or delete it.",
+      "deleteConfirm": {
+        "title": "Delete this problem?",
+        "message": "It will be removed from the lists and its page. This cannot be undone.",
+        "confirm": "Delete"
+      }
     },
     "likes": "{{count}} likes",
     "comments": "{{count}} comments",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteFailed": "Could not delete it. Please try again.",
     "openOnWeb": "Open on the website",
-    "openOnWebDescription": "Edit, delete and read comments"
+    "openOnWebDescription": "Edit history and edit requests"
   },
   "problemList": {
     "loadFailed": "Couldn't load the list.",
@@ -2938,10 +2951,19 @@
       "tagsSelected": "{{count}} selected",
       "droppedTags": "Tags removed because they are no longer available: {{count}}",
       "publish": "Publish",
+      "saveChanges": "Save changes",
+      "editNote": "Saving replaces the published problem with this content.",
       "deleteDraft": "Delete draft",
       "deleteConfirm": {
         "title": "Delete this draft?",
         "confirm": "Delete"
+      }
+    },
+    "edit": {
+      "discardConfirm": {
+        "title": "Discard your changes?",
+        "message": "The problem stays as it is published now.",
+        "confirm": "Discard"
       }
     },
     "tags": {
@@ -2980,7 +3002,9 @@
   },
   "puzzleCompose": {
     "notice": {
-      "published": "Puzzle published"
+      "published": "Puzzle published",
+      "updated": "Puzzle updated",
+      "deleted": "Puzzle deleted"
     },
     "signUp": {
       "signUpMessage": "Sign up free to create and publish puzzles",
@@ -3007,7 +3031,7 @@
     },
     "details": {
       "titlePlaceholder": "e.g. Mate in two with the knight",
-      "publishNote": "Once published, the puzzle appears in the puzzle list on the website. You can edit or delete it there.",
+      "publishNote": "Once published, the puzzle appears in the puzzle list on the website. You can still edit or delete it afterwards from its page.",
       "deleteMessage": "The position, the solution and everything you wrote are deleted. This can't be undone."
     },
     "entry": {
@@ -3027,7 +3051,9 @@
   },
   "memoryCompose": {
     "notice": {
-      "published": "Problem published"
+      "published": "Problem published",
+      "updated": "Problem updated",
+      "deleted": "Problem deleted"
     },
     "signUp": {
       "signUpMessage": "Sign up free to create and publish positions to memorize",
@@ -3035,7 +3061,7 @@
     },
     "details": {
       "titlePlaceholder": "e.g. A basic rook endgame",
-      "publishNote": "Once published, the problem appears in the Position Memory list on the website. You can edit or delete it there.",
+      "publishNote": "Once published, the problem appears in the Position Memory list on the website. You can still edit or delete it afterwards from its page.",
       "deleteMessage": "The position and everything you wrote are deleted. This can't be undone."
     },
     "entry": {

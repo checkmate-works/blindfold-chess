@@ -2458,19 +2458,32 @@
       "empty": "Todavía no has publicado problemas",
       "emptyMessage": "Los problemas que crees y publiques aparecerán aquí.",
       "create": "Crear un problema",
-      "footer": "Los problemas publicados se editan y eliminan en el sitio web."
+      "footer": "Abre un problema para editarlo o eliminarlo.",
+      "deleteConfirm": {
+        "title": "¿Eliminar este problema?",
+        "message": "Desaparecerá de las listas y su página dejará de estar disponible. No se puede deshacer.",
+        "confirm": "Eliminar"
+      }
     },
     "memoryPosition": {
       "title": "Tus posiciones publicadas",
       "empty": "Todavía no has publicado posiciones",
       "emptyMessage": "Las posiciones que crees y publiques aparecerán aquí.",
       "create": "Crear una posición",
-      "footer": "Las posiciones publicadas se editan y eliminan en el sitio web."
+      "footer": "Abre una posición para editarla o eliminarla.",
+      "deleteConfirm": {
+        "title": "¿Eliminar esta posición?",
+        "message": "Desaparecerá de las listas y su página dejará de estar disponible. No se puede deshacer.",
+        "confirm": "Eliminar"
+      }
     },
     "likes": "{{count}} me gusta",
     "comments": "{{count}} comentarios",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
     "openOnWeb": "Abrir en el sitio web",
-    "openOnWebDescription": "Editar, eliminar y leer los comentarios"
+    "openOnWebDescription": "Historial de ediciones y sugerencias de edición"
   },
   "problemList": {
     "loadFailed": "No se pudo cargar la lista.",
@@ -2938,10 +2951,19 @@
       "tagsSelected": "Seleccionados: {{count}}",
       "droppedTags": "Etiquetas quitadas porque ya no están disponibles: {{count}}",
       "publish": "Publicar",
+      "saveChanges": "Guardar cambios",
+      "editNote": "Al guardar, este contenido sustituye al publicado.",
       "deleteDraft": "Eliminar borrador",
       "deleteConfirm": {
         "title": "¿Eliminar este borrador?",
         "confirm": "Eliminar"
+      }
+    },
+    "edit": {
+      "discardConfirm": {
+        "title": "¿Descartar los cambios?",
+        "message": "Se mantendrá el contenido publicado actualmente.",
+        "confirm": "Descartar"
       }
     },
     "tags": {
@@ -2980,7 +3002,9 @@
   },
   "puzzleCompose": {
     "notice": {
-      "published": "Problema publicado"
+      "published": "Problema publicado",
+      "updated": "Problema actualizado",
+      "deleted": "Problema eliminado"
     },
     "signUp": {
       "signUpMessage": "Regístrate gratis para crear y publicar problemas",
@@ -3007,7 +3031,7 @@
     },
     "details": {
       "titlePlaceholder": "p. ej., Mate en dos con el caballo",
-      "publishNote": "Una vez publicado, el problema aparece en la lista de problemas del sitio web. Allí puedes editarlo o eliminarlo.",
+      "publishNote": "Una vez publicado, el problema aparece en la lista de problemas del sitio web. Después podrás seguir editándolo o eliminarlo desde su página.",
       "deleteMessage": "Se eliminarán la posición, la solución y todo lo que has escrito. No se puede deshacer."
     },
     "entry": {
@@ -3027,7 +3051,9 @@
   },
   "memoryCompose": {
     "notice": {
-      "published": "Posición publicada"
+      "published": "Posición publicada",
+      "updated": "Posición actualizada",
+      "deleted": "Posición eliminada"
     },
     "signUp": {
       "signUpMessage": "Regístrate gratis para crear y publicar posiciones para memorizar",
@@ -3035,7 +3061,7 @@
     },
     "details": {
       "titlePlaceholder": "p. ej., Un final de torres básico",
-      "publishNote": "Una vez publicada, la posición aparece en la lista de posiciones para memorizar del sitio web. Allí puedes editarla o eliminarla.",
+      "publishNote": "Una vez publicada, la posición aparece en la lista de posiciones para memorizar del sitio web. Después podrás seguir editándola o eliminarla desde su página.",
       "deleteMessage": "Se eliminarán la posición y todo lo que has escrito. No se puede deshacer."
     },
     "entry": {
