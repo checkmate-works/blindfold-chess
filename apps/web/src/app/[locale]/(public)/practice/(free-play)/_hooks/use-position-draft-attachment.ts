@@ -1,21 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftKind,
   type PositionDraftPayload,
   countDroppedTags,
-  readPendingPositionDraft,
   resolveInitialPositionDraft,
 } from '@blindfold-chess/features/position-draft';
 
-import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
 
-import { leavingSaveSettled, newestServerCopy } from '../_lib/leaving-saves';
-import { useDraftUrl } from './use-draft-url';
+import { newestServerCopy, settledDeviceCopy } from '../_lib/leaving-saves';
+import { useDraftUrl, useSyncFollowedByUrl } from './use-draft-url';
 import {
   type PositionDraftLink,
   type PositionDraftSync,
@@ -181,37 +179,32 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
     let cancelled = false;
     const slot = optionsRef.current.readSlot();
     const ownSlot = slot !== null && slot.draftId === openedSeed.id ? slot : null;
-    void leavingSaveSettled(kind, openedSeed.id)
-      .then(() => readPendingPositionDraft(localStorageAdapter, kind, openedSeed.id))
-      .catch(() => null)
-      .then((pendingEntry) => {
-        if (cancelled) return;
-        const local = pendingEntry
-          ? { baseRevision: pendingEntry.baseRevision, payload: pendingEntry.payload }
-          : ownSlot
-            ? {
-                baseRevision: ownSlot.draftRevision ?? null,
-                payload: optionsRef.current.slotToPayload(ownSlot),
-              }
-            : null;
-        const resolved = resolveInitialPositionDraft(
-          newestServerCopy(openedSeed.id, {
-            revision: openedSeed.revision,
-            payload: openedSeed.payload,
-          }),
-          local
-        );
-        const rowHasDeletedTags = countDroppedTags(openedSeed.references) > 0;
-        optionsRef.current.applyOpened({
-          payload: resolved.payload,
-          changed: resolved.payload !== openedSeed.payload,
-          ownSlot,
+    void settledDeviceCopy(kind, openedSeed.id).then((deviceCopy) => {
+      if (cancelled) return;
+      const local =
+        deviceCopy ??
+        (ownSlot && {
+          baseRevision: ownSlot.draftRevision ?? null,
+          payload: optionsRef.current.slotToPayload(ownSlot),
         });
-        open(
-          { draftId: openedSeed.id, revision: resolved.revision },
-          resolved.saveOnMount || rowHasDeletedTags
-        );
+      const resolved = resolveInitialPositionDraft(
+        newestServerCopy(openedSeed.id, {
+          revision: openedSeed.revision,
+          payload: openedSeed.payload,
+        }),
+        local
+      );
+      const rowHasDeletedTags = countDroppedTags(openedSeed.references) > 0;
+      optionsRef.current.applyOpened({
+        payload: resolved.payload,
+        changed: resolved.payload !== openedSeed.payload,
+        ownSlot,
       });
+      open(
+        { draftId: openedSeed.id, revision: resolved.revision },
+        resolved.saveOnMount || rowHasDeletedTags
+      );
+    });
     return () => {
       cancelled = true;
     };
@@ -273,25 +266,6 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
     onLinkChange: handleLinkChange,
   });
 
-  // Deleting the draft leaves the URL naming a row that no longer exists;
-  // a reload would be a 404. The editor content stays, unattached.
-  return useMemo<PositionDraftSync>(
-    () => ({
-      ...sync,
-      flush: async (flushOptions) => {
-        const saved = await sync.flush(flushOptions);
-        await urlSettled();
-        return saved;
-      },
-      remove: async () => {
-        const removed = await sync.remove();
-        if (removed) {
-          detach();
-          pointUrlAt(null);
-        }
-        return removed;
-      },
-    }),
-    [sync, detach, pointUrlAt, urlSettled]
-  );
+  // After a deletion the editor content stays, unattached.
+  return useSyncFollowedByUrl(sync, { detach, pointUrlAt, urlSettled });
 }

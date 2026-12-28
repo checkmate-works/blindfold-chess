@@ -30,6 +30,7 @@ import {
 } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-attachment';
 import { usePositionDraftHydration } from '@/app/[locale]/(public)/practice/(free-play)/_hooks/use-position-draft-hydration';
 import { memorySlotToPayload } from '@/app/[locale]/(public)/practice/(free-play)/_lib/position-draft-payload';
+import { unattachedSlot } from '@/app/[locale]/(public)/practice/(free-play)/_lib/unattached-slot';
 
 import type { CreateForkSeed } from '../../_hooks/use-position-create-state';
 import { type PositionMemoryDraftV1, readDraft, writeDraft } from '../_lib/draft-storage';
@@ -93,19 +94,6 @@ const DETAILS_PATH = '/practice/position-memory/new/details';
 const DRAFTS_LIST_HREF = '/mypage/drafts';
 
 /**
- * The hand-off slot this page may restore when it was opened without
- * `?draft=`. A slot that names a draft belongs to that draft's page only:
- * restoring it here would put draft A's leftovers (or those of a draft
- * already published) into a new, unattached form, and its next save would
- * create a copy. The slot keeps its shape — the draft link is two optional
- * fields — because the editing flows read slots through the same hooks.
- */
-function readUnattachedSlot(): PositionMemoryDraftV1 | null {
-  const slot = readDraft();
-  return slot !== null && slot.draftId === undefined ? slot : null;
-}
-
-/**
  * Position-memory creation, step one: the board. The title, description and
  * tags are asked for on the details step; this one only carries them, from
  * whatever seeds the form (the default title, a fork, `?chunk=`, a draft) or
@@ -161,12 +149,12 @@ export function CreatePositionForm({
   // is shown. Skipped when the form is seeded from a draft/fork/injection —
   // the seed owns initial state and an unrelated leftover slot would silently
   // overwrite it (an opened draft reads its own slot below). Only a slot that
-  // names no draft is restored here (see `readUnattachedSlot`). The slot is
+  // names no draft is restored here (see `unattachedSlot`). The slot is
   // NOT cleared here — it is cleared only on a successful create (see the
   // details step). Position-memory has no side-to-move control, so the side
   // is read back from the FEN.
   const { ready: contentReady } = usePositionDraftHydration({
-    read: readUnattachedSlot,
+    read: () => unattachedSlot(readDraft()),
     enabled: !seeded,
     apply: (draft) => {
       applyDraft(draft);

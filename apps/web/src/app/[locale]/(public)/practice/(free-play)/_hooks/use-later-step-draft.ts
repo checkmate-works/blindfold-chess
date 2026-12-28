@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useRouter } from '@/i18n/routing';
 import { useLatestRef } from '@blindfold-chess/features/common/client';
@@ -8,14 +8,11 @@ import {
   type PositionDraftKind,
   type PositionDraftPayload,
   emptyPositionDraftPayload,
-  readPendingPositionDraft,
   resolveInitialPositionDraft,
 } from '@blindfold-chess/features/position-draft';
 
-import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
-
-import { leavingSaveSettled, newestServerCopy } from '../_lib/leaving-saves';
-import { useDraftUrl, withDraftParam } from './use-draft-url';
+import { newestServerCopy, settledDeviceCopy } from '../_lib/leaving-saves';
+import { useDraftUrl, useSyncFollowedByUrl, withDraftParam } from './use-draft-url';
 import {
   type PositionDraftLink,
   type PositionDraftSync,
@@ -189,27 +186,22 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     const draftId = slot.draftId;
     const slotRevision = slot.draftRevision;
     const slotPayload = slotToPayload(slot);
-    void leavingSaveSettled(kind, draftId)
-      .then(() => readPendingPositionDraft(localStorageAdapter, kind, draftId))
-      .catch(() => null)
-      .then((pendingEntry) => {
-        const resolved = resolveInitialPositionDraft(
-          newestServerCopy(draftId, { revision: slotRevision, payload: slotPayload }),
-          pendingEntry
-            ? { baseRevision: pendingEntry.baseRevision, payload: pendingEntry.payload }
-            : null
-        );
-        if (
-          resolved.payload !== slotPayload &&
-          !optionsRef.current.adoptDeviceCopy(resolved.payload, slotPayload)
-        ) {
-          router.replace(withDraftParam(firstStepPath, draftId));
-          return;
-        }
-        attach({ draftId, revision: resolved.revision });
-        setSaveOnMount(resolved.saveOnMount || optionsRef.current.saveOnOpen === true);
-        setLinkSettled(true);
-      });
+    void settledDeviceCopy(kind, draftId).then((deviceCopy) => {
+      const resolved = resolveInitialPositionDraft(
+        newestServerCopy(draftId, { revision: slotRevision, payload: slotPayload }),
+        deviceCopy
+      );
+      if (
+        resolved.payload !== slotPayload &&
+        !optionsRef.current.adoptDeviceCopy(resolved.payload, slotPayload)
+      ) {
+        router.replace(withDraftParam(firstStepPath, draftId));
+        return;
+      }
+      attach({ draftId, revision: resolved.revision });
+      setSaveOnMount(resolved.saveOnMount || optionsRef.current.saveOnOpen === true);
+      setLinkSettled(true);
+    });
     // Once, when the slot has been read; the setters are stable.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [slotRead]);
@@ -250,28 +242,10 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     onLinkChange: handleLinkChange,
   });
 
-  // Deleting the draft leaves the URL naming a row that no longer exists;
-  // a reload would be a 404. The step's content stays, unattached (the
-  // hook also cleared the slot; the next move writes it again).
-  const stepSync = useMemo<PositionDraftSync>(
-    () => ({
-      ...sync,
-      flush: async (flushOptions) => {
-        const saved = await sync.flush(flushOptions);
-        await urlSettled();
-        return saved;
-      },
-      remove: async () => {
-        const removed = await sync.remove();
-        if (removed) {
-          attach(null);
-          pointUrlAt(null);
-        }
-        return removed;
-      },
-    }),
-    [sync, attach, pointUrlAt, urlSettled]
-  );
+  // After a deletion the step's content stays, unattached (the hook also
+  // cleared the slot; the next move writes it again).
+  const detach = useCallback(() => attach(null), [attach]);
+  const stepSync = useSyncFollowedByUrl(sync, { detach, pointUrlAt, urlSettled });
 
   return { sync: stepSync, opened };
 }

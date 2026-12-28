@@ -37,6 +37,7 @@ import {
 import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
 import type { PositionDraftSync } from '../../_hooks/use-position-draft-sync';
 import { payloadToSlotFields, puzzleSlotToPayload } from '../../_lib/position-draft-payload';
+import { unattachedSlot } from '../../_lib/unattached-slot';
 import { usePuzzlePositionStep } from '../_hooks/use-puzzle-position-step';
 import { clearDraft, readDraft, writeDraft } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
@@ -128,19 +129,6 @@ const FIRST_STEP_PATH = '/practice/puzzle/new';
 const SOLUTION_PATH = '/practice/puzzle/new/solution';
 /** Where the member's saved drafts are listed. */
 const DRAFTS_LIST_HREF = '/mypage/drafts';
-
-/**
- * The hand-off slot this page may restore when it was opened without
- * `?draft=`. A slot that names a draft belongs to that draft's page only:
- * restoring it here would put draft A's leftovers (or those of a draft
- * already published) into a new, unattached form, and its next save would
- * create a copy. The slot keeps its shape — the draft link is two optional
- * fields — because the editing flows read slots through the same hooks.
- */
-function readUnattachedSlot(): PuzzleDraftV1 | null {
-  const slot = readDraft();
-  return slot !== null && slot.draftId === undefined ? slot : null;
-}
 
 /**
  * Puzzle creation, step one: board and side to move, with the solution
@@ -265,13 +253,13 @@ export function CreatePuzzlePositionForm({
   // Skipped entirely when a draft, a fork or an injection seeds the form —
   // the seed owns initial state and an unrelated leftover slot would
   // silently overwrite it (an opened draft reads its own slot below). Only a
-  // slot that names no draft is restored here (see `readUnattachedSlot`).
+  // slot that names no draft is restored here (see `unattachedSlot`).
   const {
     hydratedFromDraft,
     resetHydrated,
     ready: contentReady,
   } = usePositionDraftHydration<PuzzleDraftV1>({
-    read: readUnattachedSlot,
+    read: () => unattachedSlot(readDraft()),
     enabled: !seeded,
     apply: (draft) => {
       applyDraft(draft);

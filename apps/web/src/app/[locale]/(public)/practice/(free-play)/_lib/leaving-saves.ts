@@ -1,7 +1,10 @@
-import type {
-  PositionDraftKind,
-  PositionDraftPayload,
+import {
+  type PositionDraftKind,
+  type PositionDraftPayload,
+  readPendingPositionDraft,
 } from '@blindfold-chess/features/position-draft';
+
+import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
 
 /**
  * What this tab knows about drafts beyond the screen that edits them: the
@@ -41,6 +44,24 @@ export async function leavingSaveSettled(
   draftId: string | null
 ): Promise<void> {
   await leavingSaves.get(keyOf(kind, draftId));
+}
+
+/**
+ * The content of a draft this device keeps because saving it failed, once a
+ * save sent on leaving the draft is through. `null` when there is none, or it
+ * cannot be read.
+ */
+export async function settledDeviceCopy(
+  kind: PositionDraftKind,
+  draftId: string
+): Promise<{ baseRevision: number | null; payload: PositionDraftPayload } | null> {
+  try {
+    await leavingSaveSettled(kind, draftId);
+    const pending = await readPendingPositionDraft(localStorageAdapter, kind, draftId);
+    return pending && { baseRevision: pending.baseRevision, payload: pending.payload };
+  } catch {
+    return null;
+  }
 }
 
 /** Every save still on its way, or `null` when there is none. */
