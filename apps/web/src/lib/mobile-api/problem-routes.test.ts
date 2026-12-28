@@ -2,8 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
+import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
-import { likedProblemsGet, ownProblemsGet, problemGet } from './problem-routes';
+import {
+  likedProblemsGet,
+  ownProblemsGet,
+  problemDelete,
+  problemEditGet,
+  problemGet,
+  problemPatch,
+} from './problem-routes';
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/mobile-api/auth');
@@ -18,6 +26,14 @@ vi.mock('./liked', () => ({
   listLikedMobileProblems: (...args: unknown[]) => listLikedMobileProblems(...args),
 }));
 
+const writes = vi.hoisted(() => ({
+  readProblemEditSource: vi.fn(),
+  readProblemUpdateRequest: vi.fn(),
+  updateMobileProblem: vi.fn(),
+  deleteMobileProblem: vi.fn(),
+}));
+vi.mock('./problem-writes', () => writes);
+
 const PROBLEM = { id: 'p1', title: 'Mate in two' };
 const request = (query = '', headers: HeadersInit = { Authorization: 'Bearer t' }) =>
   new Request(`http://localhost/api/mobile/v1/x${query}`, { headers });
@@ -27,6 +43,12 @@ beforeEach(() => {
   authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
   userHasProfile.mockReset().mockResolvedValue(true);
   listOwnMobileProblems.mockReset();
+  for (const mock of Object.values(writes)) mock.mockReset();
+});
+
+const refusedToken = () => ({
+  ok: false,
+  response: Response.json({ error: 'unauthorized' }, { status: 401 }),
 });
 
 describe('problemGet', () => {
@@ -102,5 +124,113 @@ describe('likedProblemsGet', () => {
     });
     expect((await likedProblemsGet('x', 'memory')(request('', {}))).status).toBe(401);
     expect(listLikedMobileProblems).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('problemEditGet', () => {
+  it("answers the author's edit source, charging no rate limit and asking for no profile", async () => {
+    userHasProfile.mockResolvedValue(false);
+    writes.readProblemEditSource.mockResolvedValue(PROBLEM);
+    const sent = request();
+    const response = await problemEditGet('x', 'memory')(sent, params);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(PROBLEM);
+    expect(writes.readProblemEditSource).toHaveBeenCalledExactlyOnceWith('u1', 'memory', 'p1');
+    expect(authorizeMobileRequest).toHaveBeenCalledExactlyOnceWith(sent);
+  });
+
+  it('answers 404 for a problem that is not the caller’s to edit', async () => {
+    writes.readProblemEditSource.mockResolvedValue(null);
+    const response = await problemEditGet('x', 'puzzle')(request(), params);
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'notFound' });
+  });
+
+  it('reads nothing for a refused token', async () => {
+    authorizeMobileRequest.mockResolvedValue(refusedToken());
+    expect((await problemEditGet('x', 'puzzle')(request(), params)).status).toBe(401);
+    expect(writes.readProblemEditSource).not.toHaveBeenCalled();
+  });
+});
+
+describe('problemPatch', () => {
+  const WRITE = { title: 'Mate in three' };
+  const patch = (body: string) =>
+    new Request('http://localhost/api/mobile/v1/x', { method: 'PATCH', body });
+
+  it.each([
+    ['puzzle', RATE_LIMITS.updatePuzzle],
+    ['memory', RATE_LIMITS.updatePosition],
+  ] as const)("saves the edit of a %s, charging the web's own limit", async (kind, rateLimit) => {
+    writes.readProblemUpdateRequest.mockReturnValue(WRITE);
+    writes.updateMobileProblem.mockResolvedValue({ id: 'p1' });
+    const sent = patch('{"title":"Mate in three"}');
+    const response = await problemPatch('x', kind)(sent, params);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: 'p1' });
+    expect(authorizeMobileRequest).toHaveBeenCalledExactlyOnceWith(sent, { rateLimit });
+    expect(writes.readProblemUpdateRequest).toHaveBeenCalledExactlyOnceWith(WRITE, kind);
+    expect(writes.updateMobileProblem).toHaveBeenCalledExactlyOnceWith('u1', kind, 'p1', WRITE);
+  });
+
+  it('answers a refused body under its own name and status, writing nothing', async () => {
+    writes.readProblemUpdateRequest.mockReturnValue({ error: 'titleRequired', status: 422 });
+    const response = await problemPatch('x', 'puzzle')(patch('not json'), params);
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: 'titleRequired' });
+    expect(writes.readProblemUpdateRequest).toHaveBeenCalledExactlyOnceWith(undefined, 'puzzle');
+    expect(writes.updateMobileProblem).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['notFound', 404],
+    ['moderation.termsAcceptanceRequired', 403],
+  ])('answers %s from the write with %d', async (error, status) => {
+    writes.readProblemUpdateRequest.mockReturnValue(WRITE);
+    writes.updateMobileProblem.mockResolvedValue({ error, status });
+    const response = await problemPatch('x', 'puzzle')(patch('{}'), params);
+
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error });
+  });
+
+  it('writes nothing for a refused token', async () => {
+    authorizeMobileRequest.mockResolvedValue(refusedToken());
+    expect((await problemPatch('x', 'puzzle')(patch('{}'), params)).status).toBe(401);
+    expect(writes.updateMobileProblem).not.toHaveBeenCalled();
+  });
+});
+
+describe('problemDelete', () => {
+  it.each([
+    ['puzzle', RATE_LIMITS.deletePuzzle],
+    ['memory', RATE_LIMITS.deletePosition],
+  ] as const)("deletes a %s, charging the web's own limit", async (kind, rateLimit) => {
+    writes.deleteMobileProblem.mockResolvedValue({ success: true });
+    const sent = request();
+    const response = await problemDelete('x', kind)(sent, params);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ success: true });
+    expect(authorizeMobileRequest).toHaveBeenCalledExactlyOnceWith(sent, { rateLimit });
+    expect(writes.deleteMobileProblem).toHaveBeenCalledExactlyOnceWith('u1', kind, 'p1');
+  });
+
+  it('answers 404 for a problem that is not the caller’s', async () => {
+    writes.deleteMobileProblem.mockResolvedValue({ error: 'notFound', status: 404 });
+    const response = await problemDelete('x', 'puzzle')(request(), params);
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'notFound' });
+  });
+
+  it('deletes nothing for a refused token', async () => {
+    authorizeMobileRequest.mockResolvedValue(refusedToken());
+    expect((await problemDelete('x', 'puzzle')(request(), params)).status).toBe(401);
+    expect(writes.deleteMobileProblem).not.toHaveBeenCalled();
   });
 });
