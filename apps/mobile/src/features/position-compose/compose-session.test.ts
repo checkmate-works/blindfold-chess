@@ -662,6 +662,7 @@ describe("opening a draft", () => {
       conflict: null,
       references: NO_DROPS,
       flipped: true,
+      target: null,
     });
     await tick(RETRY_MS);
     expect(api.saveDraft).not.toHaveBeenCalled();

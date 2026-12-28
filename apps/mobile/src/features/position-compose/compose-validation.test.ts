@@ -33,6 +33,7 @@ const state = (
   conflict: null,
   references: null,
   flipped: false,
+  target: null,
   ...rest,
 });
 
