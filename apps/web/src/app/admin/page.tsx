@@ -29,7 +29,8 @@
  *    likes and challenges started.
  * 3. A link beside the chart's title, or a breakdown row's name, opens the
  *    admin page where what is counted is managed. For new users the row opens
- *    the user list filtered to that row.
+ *    the user list filtered to that row. For challenges a platform's name and
+ *    its recorded count open the results recorded from it in the period.
  * 4. A circle, continent or country under active members opens the user list
  *    showing the members counted there. A name among the most active opens
  *    that member's page, "All active members" the list of everyone counted.

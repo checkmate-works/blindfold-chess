@@ -1,8 +1,10 @@
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 
-import { formatShare } from '../_lib/kpi-math';
+import { type PeriodRange, formatShare } from '../_lib/kpi-math';
 import { buildChallengePlatformNames } from '../_lib/kpi-names';
 import { type ChallengePlatformCounts, sumAttempts } from '../_lib/queries';
+import { recordedResultsHref } from '../challenge-results/_lib/list-href';
 import { AdminDataTable } from './AdminDataTable';
 
 /**
@@ -10,8 +12,19 @@ import { AdminDataTable } from './AdminDataTable';
  * total. Two rows say what is not known rather than hiding it: "App (OS
  * unknown)" and "Not tracked". What each platform value means is on
  * `challengeAttempts.platform` (`@/lib/db/schema/rankings`).
+ *
+ * A recorded count opens the results it counts. `period` is the one the rows
+ * were counted over; omit it for all time. The all-time total is no link: the
+ * unfiltered list also holds results from before attempts were recorded, so
+ * it would show more than the total says.
  */
-export async function ChallengePlatformTable({ rows }: { rows: ChallengePlatformCounts[] }) {
+export async function ChallengePlatformTable({
+  rows,
+  period,
+}: {
+  rows: ChallengePlatformCounts[];
+  period?: PeriodRange;
+}) {
   const t = await getTranslations({ locale: 'en', namespace: 'Admin' });
   const names = buildChallengePlatformNames(t);
   const total = sumAttempts(rows);
@@ -45,7 +58,18 @@ export async function ChallengePlatformTable({ rows }: { rows: ChallengePlatform
             <td className="px-4 py-3 tabular-nums">
               {formatShare(row.finished, row.started) ?? '—'}
             </td>
-            <td className="px-4 py-3 tabular-nums">{row.recorded.toLocaleString('en')}</td>
+            <td className="px-4 py-3 tabular-nums">
+              {row.recorded > 0 && (row.platform || period) ? (
+                <Link
+                  href={recordedResultsHref({ platform: row.platform, period })}
+                  className="underline underline-offset-4"
+                >
+                  {row.recorded.toLocaleString('en')}
+                </Link>
+              ) : (
+                row.recorded.toLocaleString('en')
+              )}
+            </td>
           </tr>
         )}
       />

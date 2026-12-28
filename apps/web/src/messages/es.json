@@ -4655,6 +4655,7 @@
       "finishedCard": "{share} terminados",
       "challengesNote": "Cuenta los intentos iniciados, no los miembros. Los iniciados en los últimos 10 minutos no se incluyen porque todavía pueden terminarse.",
       "challengesByPlatform": "Desafíos iniciados por plataforma",
+      "challengesByPlatformNote": "Cada plataforma abre los resultados que registraron sus desafíos en este periodo. Los desafíos sin resultado registrado se cuentan aquí, pero no aparecen en esa lista.",
       "challengeOutcomes": "Desafíos terminados y registrados"
     },
     "usersTable": {
