@@ -2921,6 +2921,7 @@
       "signedOut": "Você saiu da conta. Entre e tente novamente.",
       "offline": "Você está offline. Verifique sua conexão e tente novamente.",
       "notFound": "Este rascunho não existe mais.",
+      "problemNotFound": "Este problema não está mais disponível.",
       "generic": "Algo deu errado. Tente novamente."
     },
     "conflict": {

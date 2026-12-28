@@ -11,6 +11,7 @@ import en from "../../i18n/resources/en.json";
 import type { ComposeState } from "./compose-session";
 import {
   composeErrorKey,
+  publishedProblemError,
   composePositionProblem,
   publishProblem,
 } from "./compose-validation";
@@ -190,6 +191,7 @@ describe("composeErrorKey", () => {
     "signedOut",
     "offline",
     "notFound",
+    "problemNotFound",
     "termsAcceptanceRequired",
     "an unknown code",
   ])("has words for the key it produces from %s", (code) => {
@@ -206,5 +208,17 @@ describe("composeErrorKey", () => {
     }
     expect(words).toContain("termsRequired");
     expect(words).toContain("generic");
+  });
+});
+
+describe("publishedProblemError", () => {
+  it("speaks of the problem, not of a draft, when it is gone", () => {
+    expect(composeErrorKey(publishedProblemError("notFound"))).toBe(
+      "positionCompose.errors.problemNotFound",
+    );
+  });
+
+  it("leaves every other error as it is", () => {
+    expect(publishedProblemError("offline")).toBe("offline");
   });
 });

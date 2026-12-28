@@ -2921,6 +2921,7 @@
       "signedOut": "Has cerrado sesión. Inicia sesión e inténtalo de nuevo.",
       "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
       "notFound": "Este borrador ya no existe.",
+      "problemNotFound": "Este problema ya no está disponible.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "conflict": {

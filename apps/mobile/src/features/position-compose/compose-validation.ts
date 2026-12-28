@@ -103,6 +103,7 @@ const OWN_WORDS: ReadonlySet<string> = new Set([
   "signedOut",
   "offline",
   "notFound",
+  "problemNotFound",
 ]);
 
 function errorWord(code: string): string {
@@ -122,8 +123,18 @@ function errorWord(code: string): string {
  * titleTooLong,descriptionTooLong,forkSourceUnavailable,draftConflict,
  * draftLimitReached,draftNewerVersion,draftTagsChanged,draftUnreadable,
  * profileRequired,termsRequired,rateLimited,signedOut,offline,notFound,
- * generic}.
+ * problemNotFound,generic}.
  */
 export function composeErrorKey(code: string): string {
   return `positionCompose.errors.${errorWord(code)}`;
+}
+
+/**
+ * The code to give {@link composeErrorKey} for an error met while editing a
+ * published problem. The sessions answer `notFound` for a draft and for a
+ * published problem alike, and its words speak of a draft; an author whose
+ * problem was deleted on another device never had one.
+ */
+export function publishedProblemError(code: string): string {
+  return code === "notFound" ? "problemNotFound" : code;
 }

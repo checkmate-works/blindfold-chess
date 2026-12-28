@@ -1,4 +1,7 @@
-import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core/fen";
+import {
+  isBlackToMoveFromFen,
+  toPositionKey,
+} from "@blindfold-chess/features/chess-core/fen";
 import type {
   MobileProblemEditSource,
   MobileProblemUpdateRequest,
@@ -81,10 +84,24 @@ const inOrder = (ids: readonly string[]) => [...ids].sort();
 const sameTags = (a: readonly string[], b: readonly string[]) =>
   JSON.stringify(inOrder(a)) === JSON.stringify(inOrder(b));
 
-/** Equal for two contents that would leave the same problem on the server. */
+/**
+ * Equal for two contents that are the same problem to its author.
+ *
+ * The FEN is compared without its move counters. The position form always
+ * writes them as `0 1`, while a published problem can have any (one made from
+ * a position in a game does), so moving a piece and putting it back does not
+ * give the original string again. Compared as strings, the problem would stay
+ * changed: a question before leaving, and a save that changes nothing. Only
+ * the comparison drops them; what is held and sent keeps its FEN as it is.
+ *
+ * Known limit: a problem whose castling rights or en-passant square do not fit
+ * its board counts as changed as soon as it is opened, because the form drops
+ * them. Such problems are rare.
+ */
 const contentKey = (payload: PositionDraftPayload) =>
   positionDraftPayloadKey({
     ...payload,
+    fen: toPositionKey(payload.fen),
     themeIds: inOrder(payload.themeIds),
     chunkIds: inOrder(payload.chunkIds),
   });

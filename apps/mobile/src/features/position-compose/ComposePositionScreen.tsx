@@ -33,7 +33,11 @@ import {
 import { useFlipHeaderButton } from "../fen/components";
 import { COMPOSE_KINDS } from "./compose-kinds";
 import type { ComposeOpenResult, ComposeState } from "./compose-session";
-import { composeErrorKey, composePositionProblem } from "./compose-validation";
+import {
+  composeErrorKey,
+  composePositionProblem,
+  publishedProblemError,
+} from "./compose-validation";
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
 import { ComposeStatusLine } from "./ComposeStatusLine";
 import { isSolutionPlayable } from "../puzzle-compose/solution-line";
@@ -269,9 +273,13 @@ function PositionStep({
 
   if (start === "starting") return <PositionFormSkeleton />;
   if (start !== "ok") {
+    const failure = OPEN_FAILURES[start];
+    const code =
+      asked.edit === undefined ? failure : publishedProblemError(failure);
     return (
       <ScreenMessage
-        message={t(composeErrorKey(OPEN_FAILURES[start]))}
+        // The keys are listed at `composeErrorKey`.
+        message={t(composeErrorKey(code))}
         testID="compose-open-failed"
       />
     );
