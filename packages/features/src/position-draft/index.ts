@@ -38,3 +38,4 @@ export {
   writePendingPositionDraft,
 } from "./pending";
 export { resolveInitialPositionDraft } from "./initial";
+export { positionDraftOffer, type PositionDraftOffer } from "./offer";

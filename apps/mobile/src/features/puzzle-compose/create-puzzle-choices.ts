@@ -1,4 +1,7 @@
-import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
+import {
+  positionDraftOffer,
+  type PositionDraftSummary,
+} from "@blindfold-chess/features/position-draft";
 
 import type { DraftList } from "./use-draft-list";
 
@@ -46,15 +49,13 @@ export function createPuzzleChoices(
   if (list === null || list === "failed") {
     return { kind: "choose", fullAt: null, latest: null, all: "unknown" };
   }
-  const puzzles = list.drafts.filter((draft) => draft.kind === "puzzle");
+  const offer = positionDraftOffer(list.drafts, "puzzle");
   const isFull = list.drafts.length >= list.limit;
-  if (puzzles.length === 0 && !isFull) return { kind: "compose" };
-  const latest = puzzles.find((draft) => draft.readable) ?? null;
-  const onlyLatest = puzzles.length === 1 && latest !== null;
+  if (offer === null && !isFull) return { kind: "compose" };
   return {
     kind: "choose",
     fullAt: isFull ? list.limit : null,
-    latest,
-    all: onlyLatest && !isFull ? null : puzzles.length,
+    latest: offer?.latest ?? null,
+    all: isFull || offer?.hasMore ? (offer?.count ?? 0) : null,
   };
 }
