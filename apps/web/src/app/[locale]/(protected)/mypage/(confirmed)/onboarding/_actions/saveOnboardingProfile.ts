@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndCheckBan } from '@/lib/auth';
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import type { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
@@ -68,9 +68,11 @@ export async function saveOnboardingProfile(
     .returning({ username: profiles.username });
 
   // Both columns are rendered on the public profile, which caches the row per
-  // username (see `profileCacheTag`).
+  // username (see `profileCacheTag`). The leaderboards cache the country
+  // beside the score.
   if (updated) {
     expireProfileCache(updated.username);
+    expireLeaderboards();
   }
 
   return { success: true };

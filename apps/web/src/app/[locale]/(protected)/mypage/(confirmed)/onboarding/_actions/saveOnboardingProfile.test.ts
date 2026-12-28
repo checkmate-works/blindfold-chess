@@ -2,7 +2,11 @@ import { revalidateTag } from 'next/cache';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { profileCacheTag } from '@/lib/cache-tags';
+import {
+  EXP_LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_CACHE_TAG,
+  profileCacheTag,
+} from '@/lib/cache-tags';
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
@@ -133,6 +137,13 @@ describe('saveOnboardingProfile', () => {
         expect.objectContaining({ country: 'JP', bio: 'I love chess' })
       );
       expect(revalidateTag).toHaveBeenCalledWith(profileCacheTag('tester'), { expire: 0 });
+    });
+
+    it('expires both leaderboards, whose cached rows carry the country', async () => {
+      await saveOnboardingProfile({ country: 'JP', bio: '' });
+
+      expect(revalidateTag).toHaveBeenCalledWith(LEADERBOARD_CACHE_TAG, { expire: 0 });
+      expect(revalidateTag).toHaveBeenCalledWith(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
     });
   });
 });

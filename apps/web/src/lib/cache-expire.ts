@@ -26,10 +26,11 @@ export function expireProfileCache(username: string): void {
  * Expire both leaderboard caches immediately: the module rankings
  * ({@link LEADERBOARD_CACHE_TAG}) and the EXP ranking
  * ({@link EXP_LEADERBOARD_CACHE_TAG}). Everything that changes who appears
- * on them, under what name or with what score calls this — recording a
+ * on them, how they are shown or with what score calls this — recording a
  * challenge, removing a recorded result, a player hiding from or returning to
- * the leaderboards, editing or hiding their profile or deleting their account,
- * an account being suspended or reinstated —
+ * the leaderboards, editing (onboarding, the avatar and the supporter badge
+ * included) or hiding their profile or deleting their account, an admin
+ * resetting a profile, an account being suspended or reinstated —
  * so the change shows on the next read rather than after the cache's
  * lifetime.
  */

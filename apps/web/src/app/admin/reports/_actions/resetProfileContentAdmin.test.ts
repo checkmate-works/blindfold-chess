@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   logModerationAction: vi.fn(),
   clearAvatar: vi.fn(),
   expireProfileCache: vi.fn(),
+  expireLeaderboards: vi.fn(),
   handleAdminActionError: vi.fn(),
 }));
 
@@ -27,7 +28,10 @@ vi.mock('@/lib/db', async () => {
 });
 vi.mock('@/lib/moderation/audit', () => ({ logModerationAction: mocks.logModerationAction }));
 vi.mock('@/lib/users/avatar-update', () => ({ clearAvatar: mocks.clearAvatar }));
-vi.mock('@/lib/cache-expire', () => ({ expireProfileCache: mocks.expireProfileCache }));
+vi.mock('@/lib/cache-expire', () => ({
+  expireProfileCache: mocks.expireProfileCache,
+  expireLeaderboards: mocks.expireLeaderboards,
+}));
 vi.mock('@/lib/server-action-error', () => ({
   handleAdminActionError: (error: unknown, context: string, message: string) => {
     mocks.handleAdminActionError(error, context, message);
@@ -104,6 +108,14 @@ describe('resetProfileContentAdmin', () => {
     });
     expect(mocks.logModerationAction).toHaveBeenCalled();
     expect(mocks.handleAdminActionError).toHaveBeenCalled();
+  });
+
+  it('expires the leaderboards, which cache the cleared name, even when the avatar removal fails', async () => {
+    mocks.clearAvatar.mockRejectedValue(new Error('storage down'));
+
+    await resetProfileContentAdmin(USER_ID, 'Offensive bio');
+
+    expect(mocks.expireLeaderboards).toHaveBeenCalledTimes(1);
   });
 
   it('answers profileNotFound for a missing or deleted profile, writing nothing', async () => {

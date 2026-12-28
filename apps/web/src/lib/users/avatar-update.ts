@@ -158,9 +158,11 @@ export async function replaceAvatar(
 
   // The avatar is part of the cached public-profile row (`profileCacheTag`),
   // so a new upload has to expire it — the cache-busting `?t=` on the URL only
-  // helps once the new URL is actually served.
+  // helps once the new URL is actually served. Leaderboard rows cache the
+  // avatar too; an expired row also stops pointing at the replaced image.
   if (updated) {
     expireProfileCache(updated.username);
+    expireLeaderboards();
   }
 
   return { avatarUrl };
