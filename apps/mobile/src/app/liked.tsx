@@ -69,8 +69,7 @@ import { fontSize, spacing, useTheme } from "../theme";
  * rows are placeholders, and a chip tapped meanwhile wins.
  *
  * A like made on the web can be on something the app may not show (another
- * member's problem that is not featured, a game its text check has not
- * passed). The server leaves those out, so the note under the list says that
+ * member's problem or game that the text check has not passed). The server leaves those out, so the note under the list says that
  * it holds what the app can show, and My Page's row shows no count.
  *
  * A like is taken back on the thing's own page; the list is read again on the

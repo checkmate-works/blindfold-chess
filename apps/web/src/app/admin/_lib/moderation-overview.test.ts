@@ -60,7 +60,7 @@ beforeEach(() => {
     game_comment: 0,
     chunk: 0,
     chunk_edit_request: 0,
-    puzzle: 0,
+    problem: 0,
     article: 0,
   });
   mocks.getAvatarCheckStatus.mockResolvedValue({ oldestWaitingSince: null });
@@ -82,7 +82,7 @@ describe('getModerationOverview: decisions', () => {
       ['Flagged game comments', '/admin/flagged-content?kind=game_comment'],
       ['Flagged chunks', '/admin/flagged-content?kind=chunk'],
       ['Flagged chunk edit requests', '/admin/flagged-content?kind=chunk_edit_request'],
-      ['Flagged puzzles', '/admin/flagged-content?kind=puzzle'],
+      ['Flagged problems', '/admin/flagged-content?kind=problem'],
       ['Flagged member articles', '/admin/flagged-content?kind=article'],
     ]);
   });
@@ -106,7 +106,7 @@ describe('getModerationOverview: decisions', () => {
       game_comment: 3,
       chunk: 0,
       chunk_edit_request: 2,
-      puzzle: 0,
+      problem: 0,
       article: 1,
     });
 

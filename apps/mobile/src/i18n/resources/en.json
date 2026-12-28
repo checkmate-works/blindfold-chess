@@ -1201,9 +1201,11 @@
     },
     "list": {
       "featured": "Featured problems",
-      "moreOnWeb": "Everyone's problems are on the website.",
       "empty": "No problems available yet",
-      "loadFailed": "Could not load problems."
+      "loadFailed": "Could not load problems.",
+      "sortLabel": "Sort problems",
+      "signUpMessage": "Sign up free to see the problems other members made",
+      "usernameMessage": "Choose a username to see the problems other members made"
     },
     "detail": {
       "descriptionSection": "Position Description",
@@ -1810,11 +1812,6 @@
     "list": {
       "title": "Puzzle",
       "empty": "No puzzles available yet",
-      "sorts": {
-        "new": "New",
-        "popular": "Popular",
-        "active": "Active"
-      },
       "sortLabel": "Sort puzzles",
       "signUpMessage": "Sign up free to see the puzzles other members made",
       "usernameMessage": "Choose a username to see the puzzles other members made"
@@ -2474,7 +2471,12 @@
   },
   "problemList": {
     "loadFailed": "Couldn't load the list.",
-    "tapToRetry": "Tap to try again"
+    "tapToRetry": "Tap to try again",
+    "sorts": {
+      "new": "New",
+      "popular": "Popular",
+      "active": "Active"
+    }
   },
   "liked": {
     "title": "Liked",

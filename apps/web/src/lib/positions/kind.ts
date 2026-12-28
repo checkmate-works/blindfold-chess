@@ -33,7 +33,8 @@ export const POSITION_KIND_CONFIG: Record<PositionKind, PositionKindConfig> = {
   puzzle: { slug: 'puzzle', namespace: 'practice.puzzle', topicType: 'position_puzzle' },
 };
 
-const POSITION_KINDS = Object.keys(POSITION_KIND_CONFIG) as readonly PositionKind[];
+/** Every {@link PositionKind}. */
+export const POSITION_KINDS = Object.keys(POSITION_KIND_CONFIG) as readonly PositionKind[];
 
 /** Narrow an untyped `positions.type` value to a kind that has pages. */
 export function isPositionKind(value: string): value is PositionKind {

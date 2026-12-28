@@ -7,8 +7,8 @@ import {
   featuredMemoryPositions,
   featuredPuzzles,
   positions,
+  problemTextPassedSql,
   profiles,
-  puzzleTextPassedSql,
   userBlocks,
 } from '@/lib/db/schema';
 import type { PositionKind } from '@/lib/positions/kind';
@@ -31,27 +31,27 @@ export function featuredProblemSql(kind: PositionKind): SQL {
 }
 
 /**
- * Another member's puzzle that nobody featured, as a member may be shown it.
+ * Another member's problem that nobody featured, as a member may be shown it.
  * The rules are those of a chunk (`chunks.ts`), all of which must hold:
  *
- * - **The puzzle's current text passed the text check** (the title, the
- *   description and the notes on its moves, `puzzleTextPassedSql`).
+ * - **The problem's current text passed the text check** (the title, the
+ *   description and the notes on a puzzle's moves, `problemTextPassedSql`).
  * - **Its author can be named**: an account, a public profile with a
- *   username, and no suspension. Nobody could be blocked for a puzzle whose
+ *   username, and no suspension. Nobody could be blocked for a problem whose
  *   author cannot be.
  * - **The viewer and the author are not in a block relationship**, either way.
  * - **The viewer has no open report on it.**
  * - **The viewer is a registered member** (a username, no suspension): only
- *   one can report the puzzle or block its author. It is a condition here,
- *   not left to the routes, because a puzzle's page and its like are read
+ *   one can report the problem or block its author. It is a condition here,
+ *   not left to the routes, because a problem's page and its like are read
  *   without asking for a username.
  *
  * The blocks are read inside the condition, so every caller of
  * {@link offeredProblemsSql} applies them without having to pass them in.
  */
-function memberPuzzleSql(viewerId: string): SQL {
+function memberProblemSql(viewerId: string): SQL {
   return and(
-    puzzleTextPassedSql(),
+    problemTextPassedSql(),
     exists(
       db
         .select({ id: profiles.id })
@@ -90,17 +90,13 @@ function memberPuzzleSql(viewerId: string): SQL {
 /**
  * The `WHERE` on `positions` for the problems of `kind` the app offers
  * `viewerId`: the live ones that an operator featured, that the viewer
- * wrote, or, of puzzles, that another member wrote and that pass
- * {@link memberPuzzleSql}. Without a viewer, only the featured set.
+ * wrote, or that another member wrote and that pass
+ * {@link memberProblemSql}. Without a viewer, only the featured set.
  *
  * This is the one gate of a problem in the app: its page, its like, its
  * author, its comments, and every list, feed item and notification that
- * leads to it. What a list shows therefore always opens.
- *
- * Another member's position-memory problem still needs featuring: its title
- * and description pass no check, and the app shows of another member only
- * what does (apps/mobile/CLAUDE.md). The viewer's own is their own content,
- * which needs none.
+ * leads to it. What a list shows therefore always opens. The viewer's own is
+ * their own content and needs no check.
  */
 export function offeredProblemsSql(kind: PositionKind, viewerId?: string): SQL {
   const featured = featuredProblemSql(kind);
@@ -109,11 +105,7 @@ export function offeredProblemsSql(kind: PositionKind, viewerId?: string): SQL {
     isNull(positions.deletedAt),
     viewerId === undefined
       ? featured
-      : or(
-          featured,
-          eq(positions.userId, viewerId),
-          kind === 'puzzle' ? memberPuzzleSql(viewerId) : undefined
-        )
+      : or(featured, eq(positions.userId, viewerId), memberProblemSql(viewerId))
   ) as SQL;
 }
 

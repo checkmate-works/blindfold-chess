@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ current: {} as unknown }));
-const fetchPuzzleCatalog = vi.hoisted(() => vi.fn());
+const fetchProblemCatalog = vi.hoisted(() => vi.fn());
 const setContentLike = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
 
@@ -149,7 +149,7 @@ vi.mock("./use-puzzle-list", () => ({
     reload: vi.fn(),
   }),
 }));
-vi.mock("./puzzles-api", () => ({ fetchPuzzleCatalog }));
+vi.mock("../problem-list/problem-catalog-api", () => ({ fetchProblemCatalog }));
 
 // The screen's test lives here because every file under `src/app` is a route.
 import PuzzleList from "../../app/practice/puzzle/index";
@@ -172,18 +172,20 @@ const puzzle = (id: string, extra: object = {}) => ({
 describe("the puzzle list", () => {
   beforeEach(() => {
     auth.current = { status: "signedIn", account: { username: "me" } };
-    fetchPuzzleCatalog.mockReset().mockImplementation(async (sort: string) => ({
-      problems: [puzzle(sort)],
-      page: 1,
-      hasMore: false,
-    }));
+    fetchProblemCatalog
+      .mockReset()
+      .mockImplementation(async (_kind: string, sort: string) => ({
+        problems: [puzzle(sort)],
+        page: 1,
+        hasMore: false,
+      }));
   });
   afterEach(cleanup);
 
   it("lists what members submitted, newest first, in place of the featured set", async () => {
     render(<PuzzleList />);
     expect(await screen.findByText("Puzzle new")).toBeDefined();
-    expect(fetchPuzzleCatalog.mock.calls).toEqual([["new", 1]]);
+    expect(fetchProblemCatalog.mock.calls).toEqual([["puzzle", "new", 1]]);
     expect(screen.getByTestId("daily")).toBeDefined();
     expect(screen.queryByText("Featured one")).toBeNull();
     expect(screen.queryByTestId("offer")).toBeNull();
@@ -198,13 +200,17 @@ describe("the puzzle list", () => {
   it("reads the list again in the order chosen", async () => {
     render(<PuzzleList />);
     await screen.findByText("Puzzle new");
-    fireEvent.click(screen.getByText("puzzle.list.sorts.popular"));
+    fireEvent.click(screen.getByText("problemList.sorts.popular"));
     expect(await screen.findByText("Puzzle popular")).toBeDefined();
-    expect(fetchPuzzleCatalog).toHaveBeenLastCalledWith("popular", 1);
+    expect(fetchProblemCatalog).toHaveBeenLastCalledWith(
+      "puzzle",
+      "popular",
+      1,
+    );
   });
 
   it("marks the viewer's own puzzle until others are shown it", async () => {
-    fetchPuzzleCatalog.mockResolvedValue({
+    fetchProblemCatalog.mockResolvedValue({
       problems: [puzzle("own", { self: true, checked: false, author: null })],
       page: 1,
       hasMore: false,
@@ -244,6 +250,6 @@ describe("the puzzle list", () => {
     render(<PuzzleList />);
     expect(screen.getByText("Featured one")).toBeDefined();
     expect(screen.getByTestId("offer")).toBeDefined();
-    expect(fetchPuzzleCatalog).not.toHaveBeenCalled();
+    expect(fetchProblemCatalog).not.toHaveBeenCalled();
   });
 });

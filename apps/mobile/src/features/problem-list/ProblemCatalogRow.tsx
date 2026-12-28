@@ -11,32 +11,36 @@ import { ActivityAuthor, ActivityCard } from "../feed/ActivityCard";
 import { PositionThumbnail } from "../feed/ActivityThumbnail";
 import { TimelineActions } from "../feed/TimelineActions";
 import { problemPage } from "../problem-detail/problem-page";
-import type { CatalogPuzzle } from "./puzzles-api";
+import type { OwnProblemKind } from "../own-problems/own-problems-api";
+import type { CatalogProblem } from "./problem-catalog-api";
 
 /**
- * One puzzle of the list of what members submitted, drawn as the web's
- * `/practice/puzzle` draws it (`CatalogListCard`): the position at the
+ * One problem of the list of what members submitted, drawn as the web's
+ * `/practice/puzzle` and `/practice/position-memory` draw it
+ * (`CatalogListCard`): the position at the
  * leading edge, and beside it the author, how long ago it was submitted, the
  * title, two lines of the description, and the heart and the comments under
  * a line. The frame and the footer are the home timeline's, whose cards are
  * the web's too.
  *
- * The whole card opens the puzzle and the name its author's profile. It has
- * no "⋯": the puzzle's page does, where the report names the puzzle.
+ * The whole card opens the problem and the name its author's profile. It has
+ * no "⋯": the problem's page does, where the report names the problem.
  */
-export function PuzzleCatalogRow({
-  puzzle,
+export function ProblemCatalogRow({
+  kind,
+  problem,
   onLike,
 }: {
-  readonly puzzle: CatalogPuzzle;
-  readonly onLike: (puzzle: CatalogPuzzle) => void;
+  readonly kind: OwnProblemKind;
+  readonly problem: CatalogProblem;
+  readonly onLike: (problem: CatalogProblem) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const { account } = useAuth();
-  const { id, title, description, author, self, commentCount } = puzzle;
-  const testID = `puzzle-${id}`;
+  const { id, title, description, author, self, commentCount } = problem;
+  const testID = `${kind === "puzzle" ? "puzzle" : "memory-position"}-${id}`;
 
   const name = self
     ? (account?.username ?? t("leaderboard.you"))
@@ -44,14 +48,14 @@ export function PuzzleCatalogRow({
       ? memberName(author)
       : t("leaderboard.anonymous");
   const time = [
-    formatTimelineAge(t, puzzle.createdAt),
-    ...(self && !puzzle.checked ? [t("topicComments.inReview")] : []),
+    formatTimelineAge(t, problem.createdAt),
+    ...(self && !problem.checked ? [t("topicComments.inReview")] : []),
   ].join(" · ");
-  const open = () => router.push(problemPage("puzzle", id, title));
+  const open = () => router.push(problemPage(kind, id, title));
 
   return (
     <ActivityCard
-      thumbnail={<PositionThumbnail fen={puzzle.fen} />}
+      thumbnail={<PositionThumbnail fen={problem.fen} />}
       author={
         <ActivityAuthor
           username={author?.username ?? null}
@@ -63,9 +67,9 @@ export function PuzzleCatalogRow({
       footer={
         <TimelineActions
           heart={{
-            liked: puzzle.liked,
-            likeCount: puzzle.likeCount,
-            onPress: () => onLike(puzzle),
+            liked: problem.liked,
+            likeCount: problem.likeCount,
+            onPress: () => onLike(problem),
             testID: `${testID}-like`,
           }}
           comments={{
@@ -81,9 +85,12 @@ export function PuzzleCatalogRow({
       onPress={open}
       accessibilityLabel={[
         title,
-        isBlackToMoveFromFen(puzzle.fen)
-          ? t("puzzle.blackToMove")
-          : t("puzzle.whiteToMove"),
+        // In a position to remember the side to move only turns the board.
+        kind === "memoryPosition"
+          ? ""
+          : isBlackToMoveFromFen(problem.fen)
+            ? t("puzzle.blackToMove")
+            : t("puzzle.whiteToMove"),
         name,
         time,
         description ?? "",

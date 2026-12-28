@@ -19,8 +19,9 @@ end).
   challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
   the sheet of a challenge's setup,
   `features/leaderboard/LeaderboardPreviewSection.tsx`, and the Exp
-  ranking, `app/leaderboard/exp.tsx`), the puzzles members submitted
-  (`features/puzzle/PuzzleCatalog.tsx`), the author line on a puzzle's or
+  ranking, `app/leaderboard/exp.tsx`), the puzzles and
+  position-memory problems members submitted
+  (`features/problem-list/ProblemCatalog.tsx`), the author line on a puzzle's or
   position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`) and the comments at
   its end (`features/problem-detail/ProblemDetailScreen.tsx`), the comments
@@ -76,11 +77,11 @@ end).
   an open report on; the viewer's own comes unchecked to them alone (`self`,
   `checked: false`, shown "In review"). A puzzle shows
   its author as the leaderboards do, plus its title, its description and the
-  notes on its solution's moves, under a chunk's rules: the text check, a
+  notes on its solution's moves, and a position-memory problem the same
+  without the notes, under a chunk's rules: the text check, a
   nameable author, no block, no open report, the viewer's own marked "In
-  review" in the list. A featured puzzle needs no check and is the only kind
-  a signed-out player is sent; a position-memory problem has no check, so
-  another member's is shown only once featured. An edit request shows its proposer
+  review" in the list. A featured problem needs no check and is the only kind
+  a signed-out player is sent. An edit request shows its proposer
   the same way, plus the title, the description and the reason they
   proposed, once the text check has passed the three, and only to the
   chunk's author (the proposer sees their own, nobody else sees any); one
@@ -146,11 +147,11 @@ end).
   author line of a puzzle's or a position-memory problem's page (it names the
   problem; Block, its author), on each
   comment under a chunk or a problem, as under an announcement, and on the proposer line
-  of an edit request (it names the request; Block, its proposer). A ranking row, a row of the puzzle list, a
+  of an edit request (it names the request; Block, its proposer). A ranking row, a row of the lists of problems, a
   row of a list of games and a notification's row have no
-  "⋯": they show the name and avatar (a game's or a puzzle's row, its title and
+  "⋯": they show the name and avatar (a game's or a problem's row, its title and
   description too), and tapping the name opens the profile, or the row the
-  page of the game or the puzzle, where the entry is. A line that shows only a member needs no
+  page of the game or the problem, where the entry is. A line that shows only a member needs no
   entry of its own, since the profile's report has the same target; what a
   member wrote keeps one, so that the report names it, the moderators get
   its text and it leaves the reporter's screen. A block is lifted from the
@@ -320,9 +321,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   (a name opens the profile, which has Report and Block),
   `features/moderation/PlayerActionsSheet.tsx`; the server side
   `apps/web/src/lib/mobile-api/leaderboard.ts` and `exp-leaderboard.ts`
-- The puzzles members submitted: `app/practice/puzzle/index.tsx`,
-  `features/puzzle/PuzzleCatalog.tsx`; the server side
-  `apps/web/src/lib/mobile-api/puzzle-catalog.ts` and `offered-problem.ts`
+- The puzzles and position-memory problems members submitted:
+  `app/practice/puzzle/index.tsx`, `app/practice/position-memory/index.tsx`,
+  `features/problem-list/ProblemCatalog.tsx`; the server side
+  `apps/web/src/lib/mobile-api/problem-catalog.ts` and `offered-problem.ts`
 - A problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
 - A member's profile: `app/members/[username]/index.tsx`, opened through

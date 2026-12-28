@@ -58,14 +58,14 @@ import {
   getChunkEditRequestTextCheckStatus,
   getChunkTextCheckStatus,
   getPostTextCheckStatus,
-  getPuzzleTextCheckStatus,
+  getProblemTextCheckStatus,
 } from './_lib/queries';
 
 export default async function AdminContentChecksPage() {
   await requireAdminPage();
 
   const now = new Date();
-  const [t, avatar, postText, bioText, chunkText, chunkEditRequestText, puzzleText, articleText] =
+  const [t, avatar, postText, bioText, chunkText, chunkEditRequestText, problemText, articleText] =
     await Promise.all([
       getTranslations({ locale: 'en', namespace: 'Admin' }),
       getAvatarCheckStatus(),
@@ -73,7 +73,7 @@ export default async function AdminContentChecksPage() {
       getBioTextCheckStatus(),
       getChunkTextCheckStatus(),
       getChunkEditRequestTextCheckStatus(),
-      getPuzzleTextCheckStatus(),
+      getProblemTextCheckStatus(),
       getArticleTextCheckStatus(),
     ]);
   const avatarConfig = avatarCheckConfiguration();
@@ -89,7 +89,7 @@ export default async function AdminContentChecksPage() {
       <p className="text-sm text-muted-foreground">
         Read from this deployment&apos;s environment and the database; AWS is not called from this
         page. Counts cover live members and posts only (bios: live, unbanned members; chunks: not
-        deleted, with an author; chunk edit requests: on a draft chunk; puzzles: not deleted, with
+        deleted, with an author; chunk edit requests: on a draft chunk; problems: not deleted, with
         an author; member articles: published). What the checks flagged is reviewed on{' '}
         <Link href={flaggedContentHref()} className="text-primary underline">
           Flagged content
@@ -129,7 +129,7 @@ export default async function AdminContentChecksPage() {
       <CheckSection
         id="post-text-check"
         title="Post text check"
-        service="Amazon Bedrock Guardrails · posts, published games, game comments, chunks, chunk edit requests, puzzles, member articles, then profile bios, judged every 10 minutes by /api/cron/check-post-texts; all but posts and bios also right after they are written"
+        service="Amazon Bedrock Guardrails · posts, published games, game comments, chunks, chunk edit requests, problems, member articles, then profile bios, judged every 10 minutes by /api/cron/check-post-texts; all but posts and bios also right after they are written"
         config={postTextConfig}
         stubVariable="TEXT_CHECK_STUB"
       >
@@ -165,9 +165,9 @@ export default async function AdminContentChecksPage() {
           sinceHelp="Since it was submitted"
         />
         <QueuedTextStats
-          title="Puzzles: title, description and move notes (from the same budget)"
-          status={puzzleText}
-          flaggedHref={flaggedContentHref('puzzle')}
+          title="Problems (puzzles and position memory): title, description and move notes (from the same budget)"
+          status={problemText}
+          flaggedHref={flaggedContentHref('problem')}
           now={now}
           sinceHelp="Since it was last written"
         />

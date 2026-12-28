@@ -102,24 +102,18 @@ export const positions = pgTable(
      */
     forksDisabledAt: timestamp('forks_disabled_at', { withTimezone: true }),
 
-    // --- Text check of what a puzzle's author wrote ---
+    // --- Text check of what the author wrote ---
     /**
      * The SHA-256 (lowercase hex) of the text the text check last judged,
-     * `puzzleTextSql()` (`./puzzles`): the title, the description and the
-     * notes on the solution's moves. `content_check_verdict` is what it found
+     * `problemTextSql()` (`./puzzles`): the title, the description and,
+     * of a puzzle, the notes on the solution's moves. `content_check_verdict` is what it found
      * (`'passed'` or `'flagged'`). Same types and meaning as the `chunks`
-     * columns of the same names. A puzzle's text counts as checked only when
-     * `puzzleTextPassedSql()` holds. Both `null` means never checked.
-     *
-     * @design Puzzles only
-     * A position-memory problem is not judged, so these stay `null` on its
-     * row: nothing reads a verdict for one. The app shows other members'
-     * puzzles in its list and only the featured memory problems, and judging
-     * a text no reader asks about would only spend the check's daily budget.
+     * columns of the same names. A problem's text counts as checked only when
+     * `problemTextPassedSql()` holds. Both `null` means never checked.
      *
      * @design The verdict is bound to the text it was made for
      * No write path resets these columns. After an edit of the title, the
-     * description or a note the hash no longer matches, and the puzzle is
+     * description or a note the hash no longer matches, and the problem is
      * unchecked on its own until the new text is judged.
      *
      * @design Never sent to visitors
@@ -130,14 +124,14 @@ export const positions = pgTable(
     contentCheckHash: varchar('content_check_hash', { length: 64 }),
     contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
     /**
-     * The categories the text check flagged the puzzle for
+     * The categories the text check flagged the problem for
      * (`TextCheckCategory` names, e.g. `INSULTS`), for the moderator who
      * decides about it. Written with the verdict, with a value only for
      * `'flagged'`.
      */
     contentCheckCategories: text('content_check_categories').array(),
     /**
-     * When the text check last failed to judge this puzzle; `null` when it
+     * When the text check last failed to judge this problem; `null` when it
      * has not failed since its last verdict. The check skips the row for
      * `TEXT_CHECK_RETRY_AFTER_HOURS` after a failure, so a text the service
      * keeps rejecting does not stay at the head of the queue.

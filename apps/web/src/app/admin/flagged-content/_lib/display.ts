@@ -10,7 +10,7 @@ export const KIND_LABELS: Record<FlaggedContentKind, string> = {
   game_comment: 'Game comments',
   chunk: 'Chunks',
   chunk_edit_request: 'Chunk edit requests',
-  puzzle: 'Puzzles',
+  problem: 'Problems',
   article: 'Member articles',
 };
 

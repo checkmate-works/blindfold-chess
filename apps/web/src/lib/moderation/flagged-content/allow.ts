@@ -71,7 +71,7 @@ export async function markFlaggedContentPassed(
  * on every UPDATE it builds unless the column is set explicitly, and a moved
  * `updated_at` reads as an edit, which a moderator's decision is not. The web
  * and the app label such a post or comment as edited, a chunk, an edit
- * request and a puzzle sort and age by it, and an article's is its "last modified" date in
+ * request and a problem sort and age by it, and an article's is its "last modified" date in
  * the page's metadata.
  */
 const PASSED = {
@@ -107,7 +107,7 @@ const PASSED = {
     contentCheckCategories: null,
     updatedAt: sql`${chunkEditRequests.updatedAt}`,
   } satisfies PgUpdateSetSource<typeof chunkEditRequests>,
-  puzzle: {
+  problem: {
     contentCheckVerdict: 'passed',
     contentCheckCategories: null,
     updatedAt: sql`${positions.updatedAt}`,

@@ -19,7 +19,7 @@ import type { LoadResult } from "../../lib/use-fetched-record";
 /** A featured position-memory problem as a list row draws it. */
 export type MemoryPositionSummary = MobileTitledPositionSummary;
 
-/** A featured problem's page: the row plus the author's description. */
+/** A problem's page: the row plus the author's description. */
 export type MemoryPosition = MobileMemoryPosition;
 
 // As in the puzzles' client: a 2xx is not proof of a JSON body from our API
@@ -54,8 +54,8 @@ export async function fetchMemoryPositionList(): Promise<
 }
 
 /**
- * One featured problem, or one of the viewer's own; "notFound" for any other
- * (no longer featured, deleted). "failed" as for the list.
+ * One problem: a featured one, the viewer's own, or for a member one whose
+ * text passed the check; "notFound" for any other. "failed" as for the list.
  */
 export async function fetchMemoryPosition(
   id: string,
@@ -68,9 +68,9 @@ export async function fetchMemoryPosition(
 }
 
 /**
- * Records a finished run on a featured problem for the signed-in user
+ * Records a finished run on a problem for the signed-in user
  * (free-play EXP, as the web grants for a saved position). Returns false
- * when nothing was recorded (signed out, offline, no longer featured).
+ * when nothing was recorded (signed out, offline, no longer shown).
  */
 export async function saveMemoryPositionResult(
   input: MobilePositionMemoryResultRequest,
