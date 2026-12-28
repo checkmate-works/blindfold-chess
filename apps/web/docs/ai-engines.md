@@ -7,6 +7,14 @@ factory in `apps/web/src/lib/engines/`; the consumer hook
 selection. Stockfish runs as wasm from `public/stockfish.js`; Maia is an
 ONNX model that needs the operational setup below.
 
+## Stockfish for puzzle authors
+
+The solution step of the puzzle wizard can analyse with the same wasm build
+(`createPositionAnalyzer`), at full strength and only in the author's
+browser: no server search, and nothing is stored. What it finds is advice
+and never blocks publishing; the reason is on `reviewSolution` in
+`packages/features/src/puzzle/solution-review.ts`.
+
 ## Maia 3
 
 - **Model file**: `apps/web/engines/maia/maia3_simplified.onnx`

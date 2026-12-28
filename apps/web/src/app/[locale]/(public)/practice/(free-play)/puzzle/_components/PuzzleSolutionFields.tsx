@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { BoardFrame, Button, ChessBoard, FlipBoardButton } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { MAX_SOLUTION_MOVES } from '@blindfold-chess/features/puzzle';
@@ -14,10 +16,15 @@ import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesCont
 import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
 
 import type { usePuzzleSolutionMoves } from '../_hooks/use-puzzle-solution-moves';
+import { useSolutionEngine } from '../_hooks/use-solution-engine';
+import { engineArrows } from '../_lib/engine-arrows';
 import { SideToMoveIndicator } from './SideToMoveIndicator';
+import { SolutionEngineAssist } from './SolutionEngineAssist';
 import { SolutionMoveList } from './SolutionMoveList';
 
 type Props = {
+  /** The position the solution starts from. */
+  baseFen: string;
   flipped: boolean;
   onFlip: () => void;
   solution: ReturnType<typeof usePuzzleSolutionMoves>;
@@ -54,6 +61,7 @@ type Props = {
  * navigation with no confirmation needed.
  */
 export function PuzzleSolutionFields({
+  baseFen,
   flipped,
   onFlip,
   solution,
@@ -74,6 +82,11 @@ export function PuzzleSolutionFields({
   const inputLocked = solution.lineEndedMessage !== null;
   const display = useBoardDisplay(solution.viewedLastMove);
 
+  const { viewedFen } = solution;
+  const engine = useSolutionEngine({ baseFen, moves: solution.moves, viewedFen });
+  const analysis = engine.enabled && 'analysis' in engine.live ? engine.live.analysis : null;
+  const arrows = useMemo(() => engineArrows(viewedFen, analysis), [viewedFen, analysis]);
+
   return (
     <>
       <div className="flex items-center justify-between gap-2 mb-2">
@@ -89,7 +102,8 @@ export function PuzzleSolutionFields({
           onNavigateToPosition={(position) => solution.goToPly(position + 1)}
         />
         <ChessBoard
-          fen={solution.viewedFen}
+          fen={viewedFen}
+          annotations={arrows}
           flipped={flipped}
           {...display}
           showOwnPieces={true}
@@ -117,6 +131,12 @@ export function PuzzleSolutionFields({
           />
         )}
       </BoardFrame>
+
+      <SolutionEngineAssist
+        engine={engine}
+        solution={solution}
+        readOnly={pending || inputLocked || solution.isViewingHistory}
+      />
 
       <div className="space-y-3">
         <div className="flex items-baseline justify-between">

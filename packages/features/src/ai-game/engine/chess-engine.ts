@@ -10,6 +10,10 @@ import { buildGoCommand, buildPositionCommand } from "../uci-protocol";
 import { buildSkillLevelCommands } from "../skill-level";
 import { DEFAULT_SKILL_LEVEL, type SkillLevel } from "../types";
 
+import {
+  createAnalysisAccumulator,
+  type RawAnalysisLine,
+} from "./analysis-accumulator";
 import { createEvaluationAccumulator } from "./evaluation-accumulator";
 import type { UciMessageChannel } from "./message-channel";
 import { UciTransport } from "./uci-transport";
@@ -44,6 +48,36 @@ export function toWhitePerspectiveEvaluation(
     bestMove,
   };
 }
+
+/** One candidate move of {@link ChessEngine.analyze}, best first in its list. */
+export type AnalysisLine = {
+  /** Depth the candidate was searched to, in plies. */
+  depth: number;
+  /** Centipawns from white's perspective; ±10000 for a mate. */
+  score: number;
+  /** Mate in N moves (positive = white wins, negative = black wins). */
+  mate?: number;
+  /** The candidate itself first, then the play the engine expects. */
+  pv: UciMove[];
+};
+
+export type AnalyzeOptions = {
+  /** How many candidate moves to report. */
+  multiPv: number;
+  /** The search ends at this depth or after `movetimeMs`, whichever is first. */
+  depth: number;
+  movetimeMs: number;
+  /** Called with each deeper set of candidates while the search runs. */
+  onUpdate?: (lines: AnalysisLine[]) => void;
+  /** Ends the search early; the candidates found so far are the result. */
+  signal?: AbortSignal;
+};
+
+/**
+ * How long past its own budget an analysis may take before the engine counts
+ * as hung. Long enough for a tab in the background, whose worker is slowed.
+ */
+const ANALYSIS_GRACE_MS = 20000;
 
 /**
  * Thrown by {@link ChessEngine.getBestMove} / {@link ChessEngine.getEvaluation}
@@ -389,6 +423,63 @@ export class ChessEngine {
         unsubscribe();
       }
     } finally {
+      this.isProcessing = false;
+    }
+  }
+
+  /**
+   * Search `fen` for its best `multiPv` moves.
+   *
+   * Plays no part in a game: the caller sets full strength itself
+   * (`setSkillLevel(20)`), as a level below it also weakens the analysis.
+   * `fen` needs a legal move: on a finished game Stockfish answers
+   * `bestmove (none)`, which settles nothing and runs into the deadline.
+   */
+  async analyze(
+    fen: Fen,
+    { multiPv, depth, movetimeMs, onUpdate, signal }: AnalyzeOptions,
+  ): Promise<AnalysisLine[]> {
+    await this.ensureInitialized();
+    if (signal?.aborted) return [];
+    if (this.isProcessing) throw new EngineBusyError();
+    if (!this.transport) throw new Error("Engine not initialized");
+
+    const transport = this.transport;
+    const accumulator = createAnalysisAccumulator(multiPv);
+    const toLines = (raw: RawAnalysisLine[]): AnalysisLine[] =>
+      raw.map(({ depth: reached, score, mate, pv }) => {
+        const white = toWhitePerspectiveEvaluation(fen, score, mate, undefined);
+        return {
+          depth: reached,
+          score: white.score,
+          ...(white.mate === undefined ? {} : { mate: white.mate }),
+          pv,
+        };
+      });
+    const stop = () => {
+      if (!transport.isDead()) transport.send("stop");
+    };
+
+    this.isProcessing = true;
+    const unsubscribe = transport.subscribeInfo((message) => {
+      const raw = accumulator.onInfo(message);
+      if (raw && !signal?.aborted) onUpdate?.(toLines(raw));
+    });
+    try {
+      transport.send(`setoption name MultiPV value ${multiPv}`);
+      transport.send(buildPositionCommand(fen));
+      const settled = transport.waitForBestMove(
+        buildGoCommand({ depth, movetime: movetimeMs }),
+        movetimeMs + ANALYSIS_GRACE_MS,
+      );
+      signal?.addEventListener("abort", stop, { once: true });
+      await settled;
+      return toLines(accumulator.finish());
+    } finally {
+      signal?.removeEventListener("abort", stop);
+      unsubscribe();
+      // The other requests read a single line; more would only slow them.
+      if (!transport.isDead()) transport.send("setoption name MultiPV value 1");
       this.isProcessing = false;
     }
   }

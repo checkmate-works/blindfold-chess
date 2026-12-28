@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildGoCommand,
   buildPositionCommand,
+  parseUciInfo,
   parseUciResponse,
   parseUciScore,
 } from "./uci-protocol";
@@ -198,10 +199,6 @@ describe("buildGoCommand", () => {
     expect(buildGoCommand({ depth: 15 })).toBe("go depth 15");
   });
 
-  it("should prefer depth over movetime", () => {
-    expect(buildGoCommand({ depth: 10, movetime: 2000 })).toBe("go depth 10");
-  });
-
   it("should default to movetime 1000 when no options", () => {
     expect(buildGoCommand({})).toBe("go movetime 1000");
   });
@@ -220,5 +217,42 @@ describe("buildGoCommand", () => {
 
   it("should handle movetime 0", () => {
     expect(buildGoCommand({ movetime: 0 })).toBe("go movetime 0");
+  });
+});
+
+describe("parseUciInfo", () => {
+  it("reads the rank, depth, score and line of a candidate", () => {
+    expect(
+      parseUciInfo(
+        "info depth 14 seldepth 19 multipv 2 score cp -96 nodes 26343 time 37 pv h5h4 c6d4",
+      ),
+    ).toEqual({
+      depth: 14,
+      multiPv: 2,
+      score: { kind: "cp", value: -96 },
+      bound: false,
+      pv: ["h5h4", "c6d4"],
+    });
+  });
+
+  it("marks a score that is only a bound", () => {
+    expect(
+      parseUciInfo("info depth 9 score cp 30 lowerbound nodes 1 pv e2e4")
+        ?.bound,
+    ).toBe(true);
+  });
+
+  it("ignores a line without a score", () => {
+    expect(
+      parseUciInfo("info depth 9 currmove e2e4 currmovenumber 1"),
+    ).toBeNull();
+  });
+});
+
+describe("buildGoCommand with a depth and a time", () => {
+  it("sends both", () => {
+    expect(buildGoCommand({ depth: 18, movetime: 2000 })).toBe(
+      "go depth 18 movetime 2000",
+    );
   });
 });
