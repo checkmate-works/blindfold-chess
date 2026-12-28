@@ -16,14 +16,20 @@ import { PositionSetupFields } from "./PositionSetupFields";
 
 vi.mock("react-native", () => ({
   StyleSheet: { create: (styles: unknown) => styles },
+  Text: ({ children }: { children: ReactNode }) => children,
   View: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("../../../theme", () => ({ spacing: {} }));
+vi.mock("../../../theme", () => ({
+  fontSize: {},
+  fontWeight: {},
+  spacing: {},
+  useTheme: () => ({ colors: {} }),
+}));
 vi.mock("../../../components", () => ({
-  ListSection: ({ children }: { children: ReactNode }) => children,
+  SideMark: () => null,
   SegmentedControl: (p: {
     options: { value: string }[];
     onChange: (value: string) => void;
@@ -54,7 +60,12 @@ vi.mock("../../../components", () => ({
 }));
 vi.mock("../../fen/components", () => ({
   FEN_EDITOR_BOARD_MAX_SIZE: 448,
-  BoardTools: () => null,
+  BoardTools: (p: { onClear: () => void; onLoadStart: () => void }) => (
+    <>
+      <button data-testid="clear" onClick={p.onClear} />
+      <button data-testid="load-start" onClick={p.onLoadStart} />
+    </>
+  ),
   FenBoard: ({ fen }: { fen: string }) => <p data-testid="preview">{fen}</p>,
   FenBoardEditor: () => <p data-testid="editor" />,
 }));
@@ -90,6 +101,19 @@ describe("PositionSetupFields", () => {
     expect(screen.queryByTestId("editor")).toBeNull();
     expect(screen.queryByTestId("position-side-w")).toBeNull();
     expect(box().value).toBe("");
+  });
+
+  it("keeps the side to move when the board is filled or cleared", () => {
+    render(<Host />);
+    fireEvent.click(screen.getByTestId("position-side-b"));
+
+    fireEvent.click(screen.getByTestId("load-start"));
+    expect(position.fen).toBe(
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
+    );
+
+    fireEvent.click(screen.getByTestId("clear"));
+    expect(position.fen).toBe("8/8/8/8/8/8/8/8 b - - 0 1");
   });
 
   it("opens the box on the FEN of the position already set up", () => {

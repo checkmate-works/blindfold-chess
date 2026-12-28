@@ -10,14 +10,13 @@ import {
   fenToBoardFlat,
   isBoardEmpty,
 } from '@blindfold-chess/features/chess-core/fen';
-import { FaChessBoard, FaEraser } from 'react-icons/fa';
 
 import type { BoardTheme } from '@/lib/games/board-themes';
 import { DEFAULT_BOARD_THEME } from '@/lib/games/board-themes';
 
+import { BoardTools } from '@/app/[locale]/(public)/practice/(free-play)/_components/BoardTools';
 import { EditableChessBoard } from '@/app/[locale]/(public)/practice/(free-play)/_components/EditableChessBoard';
 import { ProgressBar } from '@/app/[locale]/(public)/practice/_components/ProgressBar';
-import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { useEditableBoardLabels } from '../../../_hooks/use-editable-board-labels';
@@ -64,10 +63,6 @@ type Props = {
   onQuit: () => void;
 };
 
-/** Sized to sit in one row with {@link FlipBoardButton} (same padding/border). */
-const TOOL_BUTTON_CLASSES =
-  'inline-flex items-center gap-1.5 p-2 border border-border rounded-md text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground';
-
 export function PositionMemoryRecreate({
   originalPosition,
   recreatedPosition,
@@ -95,7 +90,6 @@ export function PositionMemoryRecreate({
 
   const editableBoardLabels = useEditableBoardLabels('practice.positionMemory');
 
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const boardEmpty = isBoardEmpty(recreatedPosition);
 
   // Both actions replace only the piece placement; the side-to-move / castling
@@ -105,10 +99,6 @@ export function PositionMemoryRecreate({
     onPositionChange(
       boardFlatToFen(fenToBoardFlat(placementFen), { preserveFrom: originalPosition.fen })
     );
-  const handleConfirmClear = () => {
-    setShowClearConfirm(false);
-    replacePlacement(EMPTY_PLACEMENT);
-  };
 
   return (
     <div className="space-y-4">
@@ -120,28 +110,27 @@ export function PositionMemoryRecreate({
         <div className="flex items-center justify-between gap-2">
           <p className="text-lg text-muted-foreground">{t('recreatePosition')}</p>
           <div className="flex shrink-0 items-center gap-2">
-            {startFen && (
-              <button
-                type="button"
-                onClick={() => replacePlacement(startFen)}
-                disabled={!boardEmpty}
-                title={boardEmpty ? undefined : t('loadStartPositionDisabled')}
-                className={TOOL_BUTTON_CLASSES}
-              >
-                <FaChessBoard className="h-4 w-4" aria-hidden />
-                <span className="hidden sm:inline">{t('loadStartPosition')}</span>
-                <span className="sm:hidden">{t('loadStartPositionShort')}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowClearConfirm(true)}
-              disabled={boardEmpty}
-              className={TOOL_BUTTON_CLASSES}
-            >
-              <FaEraser className="h-4 w-4" aria-hidden />
-              <span>{t('clearBoard')}</span>
-            </button>
+            <BoardTools
+              boardEmpty={boardEmpty}
+              onClear={() => replacePlacement(EMPTY_PLACEMENT)}
+              clearLabels={{
+                clear: t('clearBoard'),
+                confirmTitle: t('clearBoardConfirmTitle'),
+                confirmMessage: t('clearBoardConfirmMessage'),
+                confirm: t('clearBoardConfirmYes'),
+                cancel: t('clearBoardConfirmNo'),
+              }}
+              loadStart={
+                startFen
+                  ? {
+                      onLoad: () => replacePlacement(startFen),
+                      label: t('loadStartPosition'),
+                      shortLabel: t('loadStartPositionShort'),
+                      disabledReason: t('loadStartPositionDisabled'),
+                    }
+                  : undefined
+              }
+            />
             <FlipBoardButton onClick={() => setFlipped((prev) => !prev)} title={t('flipBoard')} />
           </div>
         </div>
@@ -185,17 +174,6 @@ export function PositionMemoryRecreate({
           )}
         </div>
       )}
-
-      <ConfirmationModal
-        isOpen={showClearConfirm}
-        title={t('clearBoardConfirmTitle')}
-        message={t('clearBoardConfirmMessage')}
-        confirmText={t('clearBoardConfirmYes')}
-        cancelText={t('clearBoardConfirmNo')}
-        confirmVariant="danger"
-        onConfirm={handleConfirmClear}
-        onCancel={() => setShowClearConfirm(false)}
-      />
     </div>
   );
 }

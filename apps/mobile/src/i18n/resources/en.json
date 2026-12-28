@@ -698,7 +698,7 @@
       "position": {
         "title": "From a position",
         "description": "Play on from a position you set up on a board",
-        "sideToMove": "Side to move",
+        "sideToMove": "First to move",
         "details": "Advanced settings",
         "castling": "Castling rights",
         "whiteKingside": "White O-O (kingside)",

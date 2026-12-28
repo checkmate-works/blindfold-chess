@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import type { ClientTranslator } from '@/i18n/translator';
+import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -54,8 +55,8 @@ type Props = {
   onFlip: () => void;
   /** Rendered in place of the board until game preferences have loaded. */
   boardSkeleton: ReactNode;
-  /** Slot at the start of the board toolbar (puzzle's side-to-move picker). */
-  boardToolbarStart?: ReactNode;
+  /** Slot over the board's tools (puzzle's side-to-move switch). */
+  sideToMove?: ReactNode;
   /** Slot right after the position editor (puzzle's turn indicator). */
   afterPositionEditor?: ReactNode;
   /** Slot at the end of the form (puzzle's continue / cancel actions). */
@@ -68,7 +69,7 @@ type Props = {
  * forms, the title and description above it and the tag picker below.
  *
  * Both features render the same controls with the same accessibility wiring;
- * what differs is bounded and passed in as slots (`boardToolbarStart`,
+ * what differs is bounded and passed in as slots (`sideToMove`,
  * `afterPositionEditor`, `children`) plus the flip behaviour. The position
  * itself is entered through `BoardFenEditor`, which the chunk form uses too.
  */
@@ -80,11 +81,13 @@ export function PositionEditorFields({
   fenError,
   onFlip,
   boardSkeleton,
-  boardToolbarStart,
+  sideToMove,
   afterPositionEditor,
   children,
 }: Props) {
   const tagPickerLabels = useTagPickerLabels();
+  // The recreation board of position memory has the same button.
+  const tStart = useTranslations('practice.positionMemory');
 
   return (
     <>
@@ -115,17 +118,24 @@ export function PositionEditorFields({
           positionInvalid: t('positionInvalid'),
           fen: t('fenLabel'),
           fenInvalid: t('fenInvalid'),
-          clearBoard: t('clearBoard'),
-          clearConfirmTitle: t('clearBoardConfirmTitle'),
-          clearConfirmMessage: t('clearBoardConfirmMessage'),
-          clearConfirm: t('clearBoardConfirmConfirm'),
-          clearCancel: t('clearBoardConfirmCancel'),
+          clearBoard: {
+            clear: t('clearBoard'),
+            confirmTitle: t('clearBoardConfirmTitle'),
+            confirmMessage: t('clearBoardConfirmMessage'),
+            confirm: t('clearBoardConfirmConfirm'),
+            cancel: t('clearBoardConfirmCancel'),
+          },
+          loadStart: {
+            label: tStart('loadStartPosition'),
+            shortLabel: tStart('loadStartPositionShort'),
+            disabledReason: tStart('loadStartPositionDisabled'),
+          },
         }}
         fenError={fenError}
         boardLabels={boardLabels}
         onFlip={onFlip}
         boardSkeleton={boardSkeleton}
-        toolbarStart={boardToolbarStart}
+        sideToMove={sideToMove}
       />
 
       {afterPositionEditor}

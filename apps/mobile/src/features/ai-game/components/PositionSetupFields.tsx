@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   EMPTY_PLACEMENT,
   STARTING_FEN,
   isBoardEmpty,
+  withSideToMove,
 } from "@blindfold-chess/features/chess-core/fen";
 import type { PieceColor } from "@blindfold-chess/types";
 
-import { ListSection, SegmentedControl, TextField } from "../../../components";
-import { spacing } from "../../../theme";
+import { SegmentedControl, SideMark, TextField } from "../../../components";
+import { fontSize, fontWeight, spacing, useTheme } from "../../../theme";
 import {
   BoardTools,
   FEN_EDITOR_BOARD_MAX_SIZE,
@@ -35,10 +36,10 @@ type TypedFen = {
  * the scrolling content of a screen that does only that. A switch at the top
  * chooses how it is entered, as the tabs of the web's `BoardFenEditor` do:
  *
- * - **Board:** the tools that clear the board or load the starting position,
- *   the board editor (`FenBoardEditor`), the side to move (White / Black),
- *   and the castling rights and the en-passant target behind a closed
- *   "Advanced settings" row (`PositionDetails`).
+ * - **Board:** the side to move (White / Black), the tools that load the
+ *   starting position or clear the board, the board editor
+ *   (`FenBoardEditor`), and the castling rights and the en-passant target
+ *   behind a closed "Advanced settings" row (`PositionDetails`).
  * - **FEN:** a text box, and under it the board as it stands.
  *
  * @description
@@ -47,6 +48,12 @@ type TypedFen = {
  * to do the other does too. For a puzzle this also adds what the web's
  * puzzle editor lacks: it has a control for the side to move only, and there
  * a castling right means writing the FEN by hand.
+ *
+ * **The side to move is over the board,** as on the web: it decides what the
+ * position is about, and under the editor, which fills a phone's screen, it
+ * was out of sight. Its name stands beside it, since "White" and "Black"
+ * alone do not say what is being chosen. Loading the starting position and
+ * clearing the board both leave it as chosen.
  *
  * What the position is for stays with the screen: whether it is good enough
  * to go on, the line that says so and the Next button. The two differ there
@@ -132,19 +139,21 @@ type EntryProps = {
 
 /** Placing the pieces by hand, with the settings a board does not show. */
 function BoardEntry({ position, flipped, boardOnly }: EntryProps) {
-  const { t } = useTranslation();
-  const sideOptions: readonly { value: PieceColor; label: string }[] = [
-    { value: "w", label: t("aiGame.setup.white") },
-    { value: "b", label: t("aiGame.setup.black") },
-  ];
-
   return (
     <>
+      {!boardOnly && (
+        <SideToMoveRow
+          value={position.sideToMove}
+          onChange={position.setSideToMove}
+        />
+      )}
       <View style={styles.board}>
         <BoardTools
           boardEmpty={isBoardEmpty(position.fen)}
           onClear={() => position.setBoard(EMPTY_PLACEMENT)}
-          onLoadStart={() => position.applyFen(STARTING_FEN)}
+          onLoadStart={() =>
+            position.applyFen(withSideToMove(STARTING_FEN, position.sideToMove))
+          }
         />
         <FenBoardEditor
           fen={position.fen}
@@ -153,28 +162,54 @@ function BoardEntry({ position, flipped, boardOnly }: EntryProps) {
         />
       </View>
       {!boardOnly && (
-        <>
-          <ListSection title={t("aiGame.starts.position.sideToMove")}>
-            <View style={styles.panelBody}>
-              <SegmentedControl
-                options={sideOptions}
-                value={position.sideToMove}
-                onChange={position.setSideToMove}
-                testIDPrefix="position-side-"
-              />
-            </View>
-          </ListSection>
-          <PositionDetails
-            castling={position.castling}
-            castlingAvailability={position.castlingAvailability}
-            onCastlingChange={position.setCastlingRight}
-            enPassant={position.enPassant}
-            enPassantSquares={position.enPassantSquares}
-            onEnPassantChange={position.setEnPassant}
-          />
-        </>
+        <PositionDetails
+          castling={position.castling}
+          castlingAvailability={position.castlingAvailability}
+          onCastlingChange={position.setCastlingRight}
+          enPassant={position.enPassant}
+          enPassantSquares={position.enPassantSquares}
+          onEnPassantChange={position.setEnPassant}
+        />
       )}
     </>
+  );
+}
+
+/** Whose move it is, with its name beside the switch. */
+function SideToMoveRow({
+  value,
+  onChange,
+}: {
+  readonly value: PieceColor;
+  readonly onChange: (side: PieceColor) => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const name = t("aiGame.starts.position.sideToMove");
+  const option = (side: PieceColor, label: string) => ({
+    value: side,
+    label,
+    accessibilityLabel: `${name}: ${label}`,
+    icon: <SideMark side={side} />,
+  });
+
+  return (
+    <View style={styles.sideRow}>
+      <Text style={[styles.sideName, { color: colors.foreground }]}>
+        {name}
+      </Text>
+      <View style={styles.sideSwitch}>
+        <SegmentedControl
+          options={[
+            option("w", t("aiGame.setup.white")),
+            option("b", t("aiGame.setup.black")),
+          ]}
+          value={value}
+          onChange={onChange}
+          testIDPrefix="position-side-"
+        />
+      </View>
+    </View>
   );
 }
 
@@ -235,8 +270,21 @@ const styles = StyleSheet.create({
   board: {
     gap: spacing.sm,
   },
-  panelBody: {
-    padding: spacing.md,
+  // Wraps when enlarged text leaves the switch too little room.
+  sideRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: spacing.md,
+    rowGap: spacing.xs,
+  },
+  sideName: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+  },
+  sideSwitch: {
+    flexGrow: 1,
+    minWidth: 192,
   },
   // Two lines of the field's 16pt text with its padding, what a FEN takes on
   // a phone: the board below does not move as the text goes in.

@@ -3,12 +3,18 @@ import { isBlackToMoveFromFen, withSideToMove } from '@blindfold-chess/features/
 import type { SideToMove } from './board-editor-constants';
 
 /**
- * Swap the side-to-move byte in a FEN string. Returns the input
+ * Swap the side-to-move byte in a FEN string. When the side changes, the
+ * en-passant target is dropped: it was left by the double step of the side
+ * that has just moved, and no FEN is legal with the other side's. Returns the input
  * unchanged when the FEN has fewer than the two leading whitespace-
  * separated fields (placement + side) needed to perform the swap.
  */
 export function replaceSideToMove(fen: string, side: SideToMove): string {
-  return withSideToMove(fen, side);
+  const replaced = withSideToMove(fen, side);
+  if (readSideToMove(fen) === side) return replaced;
+  const fields = replaced.split(' ');
+  if (fields.length > 3) fields[3] = '-';
+  return fields.join(' ');
 }
 
 /**
