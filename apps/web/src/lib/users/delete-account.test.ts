@@ -3,7 +3,11 @@ import { revalidateTag } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { profileCacheTag } from '@/lib/cache-tags';
+import {
+  EXP_LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_CACHE_TAG,
+  profileCacheTag,
+} from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import {
   chunks,
@@ -308,6 +312,13 @@ describe('deleteAccount', () => {
       await deleteAccount(testUserId);
 
       expect(revalidateTag).toHaveBeenCalledWith(profileCacheTag('retained-name'), { expire: 0 });
+    });
+
+    it('expires both leaderboards, whose cached rows carry the name', async () => {
+      await deleteAccount(testUserId);
+
+      expect(revalidateTag).toHaveBeenCalledWith(LEADERBOARD_CACHE_TAG, { expire: 0 });
+      expect(revalidateTag).toHaveBeenCalledWith(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
     });
 
     it('does not touch username or bannedAt', async () => {

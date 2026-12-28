@@ -24,6 +24,9 @@
  *   `finishChallengeAttempt` when a challenge is recorded, so the user sees
  *   fresh ranks immediately, and by the admin `deleteChallengeResult` when
  *   moderation removes one, so the removed score leaves the rankings at once.
+ *   The rows also carry each player's name, avatar, flair and country, and
+ *   leave out hidden and suspended players, so the writers of those columns
+ *   expire it too (`expireLeaderboards` lists them).
  * - {@link EXP_LEADERBOARD_CACHE_TAG} — global EXP ranking cache
  *   (`getExpLeaderboard`). Also invalidated by `finishChallengeAttempt`
  *   since every recorded challenge grants EXP, and by `deleteChallengeResult`
