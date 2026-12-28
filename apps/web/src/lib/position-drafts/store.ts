@@ -263,20 +263,32 @@ export async function savePositionDraftForUser(
 }
 
 /**
- * Discard a draft. Unconditional on the revision: discarding is an explicit
+ * Discard a draft. By default whatever its revision: discarding is an explicit
  * choice about the draft as a whole, not an edit that could overwrite
  * another device's.
+ *
+ * @param revision - Delete the draft only at this revision; at any other it is
+ *   left alone and answered as `notFound`. For an editor whose create got no
+ *   answer: it cannot tell whether there is a draft, so the author's choice was
+ *   not about one, and a draft saved since then is somebody's later work.
  */
 export async function deletePositionDraftForUser(
   userId: string,
-  id: string
+  id: string,
+  revision?: unknown
 ): Promise<{ ok: true } | { ok: false; error: 'notFound' }> {
-  if (!UUID_RE.test(id)) {
+  if (!UUID_RE.test(id) || (revision !== undefined && !isPositiveInteger(revision))) {
     return { ok: false, error: 'notFound' };
   }
   const deleted = await db
     .delete(positionDrafts)
-    .where(and(eq(positionDrafts.id, id), eq(positionDrafts.userId, userId)))
+    .where(
+      and(
+        eq(positionDrafts.id, id),
+        eq(positionDrafts.userId, userId),
+        revision === undefined ? undefined : eq(positionDrafts.revision, revision)
+      )
+    )
     .returning({ id: positionDrafts.id });
   return deleted.length > 0 ? { ok: true } : { ok: false, error: 'notFound' };
 }

@@ -9,7 +9,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
-import { createPositionDraftForUser } from './store';
+import {
+  createPositionDraftForUser,
+  deletePositionDraftForUser,
+  savePositionDraftForUser,
+} from './store';
 
 // Runs only through `pnpm --filter web test:db`, against an isolated copy of
 // the table in the local Supabase.
@@ -43,7 +47,7 @@ const stored = async () =>
     title: row.title,
   }));
 
-describe('creating a position draft in PostgreSQL', () => {
+describe('position drafts in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE position_drafts (LIKE public.position_drafts INCLUDING ALL)`;
@@ -85,5 +89,23 @@ describe('creating a position draft in PostgreSQL', () => {
     await create(id, 'Theirs', randomUUID());
     expect(await create(id, 'Mine')).toEqual({ ok: false, error: 'draftLimitReached' });
     expect(await stored()).toEqual([{ id, title: 'Theirs' }]);
+  });
+
+  it('deletes a draft at the revision named, and leaves one saved since alone', async () => {
+    const untouched = randomUUID();
+    const editedOn = randomUUID();
+    await create(untouched, 'Untouched');
+    await create(editedOn, 'First');
+    await savePositionDraftForUser(me, editedOn, {
+      baseRevision: 1,
+      payload: { ...emptyPositionDraftPayload(), title: 'Edited on' },
+    });
+
+    expect(await deletePositionDraftForUser(me, untouched, 1)).toEqual({ ok: true });
+    expect(await deletePositionDraftForUser(me, editedOn, 1)).toEqual({
+      ok: false,
+      error: 'notFound',
+    });
+    expect(await stored()).toEqual([{ id: editedOn, title: 'Edited on' }]);
   });
 });

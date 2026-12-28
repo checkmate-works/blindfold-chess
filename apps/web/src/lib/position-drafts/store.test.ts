@@ -314,6 +314,16 @@ describe('deletePositionDraftForUser', () => {
     expect(render(mockDelete.mock.calls[0][0]).params).toEqual([DRAFT_ID, USER_ID]);
   });
 
+  it('deletes nothing for a revision that is none, rather than any revision', async () => {
+    for (const revision of [null, 0, 1.5, Number.NaN, '1']) {
+      expect(await deletePositionDraftForUser(USER_ID, DRAFT_ID, revision)).toEqual({
+        ok: false,
+        error: 'notFound',
+      });
+    }
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
   it('answers notFound when nothing was deleted', async () => {
     mockDelete.mockResolvedValue([]);
     expect(await deletePositionDraftForUser(USER_ID, DRAFT_ID)).toEqual({

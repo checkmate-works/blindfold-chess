@@ -96,7 +96,8 @@ import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
  * - **A create whose answer was lost does not make a second draft.** The
  *   editor chooses the draft's id and sends the create again under it, also
  *   from a later visit. The server says when the draft exists already, and
- *   the content is saved into that one.
+ *   the content is saved into that one. When the work is published without a
+ *   draft or given up instead, the draft that may exist is deleted.
  *
  * With `enabled: false` (a guest) every operation does nothing.
  */
@@ -391,6 +392,39 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     },
     [kind]
   );
+
+  /**
+   * Delete the draft a create without an answer may have made, whose work is
+   * published or given up: the drafts list would go on showing it. Only as
+   * that create wrote it, at revision 1: the author may have found the draft
+   * in the list and gone on with it there. Never rejects. When it fails, the
+   * draft stays in the list, where it can be deleted by hand; that must not
+   * hold up what the author is doing.
+   */
+  const deleteUnanswered = useCallback(
+    async (id: string | null | undefined, unansweredKeys: readonly string[] = []) => {
+      if (!id || unansweredKeys.length === 0) return;
+      try {
+        const result = await deletePositionDraft({ id, revision: 1 });
+        if ('success' in result && result.success) markDraftsChanged(kind);
+      } catch {
+        // See above.
+      }
+    },
+    [kind]
+  );
+
+  /** This editor's work will not become a draft: what comes next is other work. */
+  const giveUpNewDraft = useCallback(async (): Promise<void> => {
+    const id = newDraftIdRef.current;
+    if (id === null) return;
+    newDraftIdRef.current = null;
+    // A create under way may still be answered, and the editor linked to it.
+    await inFlightRef.current?.catch(() => false);
+    const unanswered = unansweredRef.current;
+    if (linkRef.current !== null || unanswered?.draftId !== id) return;
+    await deleteUnanswered(id, unanswered.keys);
+  }, [deleteUnanswered]);
 
   /** The saves of a draft without an answer, those of an earlier visit included. */
   const unansweredKeysOf = useCallback(
@@ -742,12 +776,13 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     const kept = keptAsRef.current;
     if (kept === undefined || inFlightRef.current !== null) return;
     clearRetry();
+    if (kept === null) void giveUpNewDraft();
     void forgetOnDevice(kept).then(() => {
       if (isDirtyNow() || inFlightRef.current !== null) return;
       setStatus(linkRef.current === null ? 'idle' : 'saved');
       setErrorCode(null);
     });
-  }, [enabled, isDirty, inConflict, clearRetry, forgetOnDevice, isDirtyNow]);
+  }, [enabled, isDirty, inConflict, clearRetry, forgetOnDevice, giveUpNewDraft, isDirtyNow]);
 
   /** Copy unsaved changes to the device; synchronous up to the write itself. */
   const keepUnsaved = useCallback(() => {
@@ -889,20 +924,21 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     if (linkRef.current !== null) return;
     clearDebounce();
     clearRetry();
-    // What comes next is other work, not a later state of the one reset.
-    newDraftIdRef.current = null;
+    void giveUpNewDraft();
     setUntouchedKey(untouchedContentKey(payloadRef.current));
     setStatus('idle');
     setErrorCode(null);
     if (keptAsRef.current === null) void forgetOnDevice(null);
-  }, [clearDebounce, clearRetry, setUntouchedKey, payloadRef, forgetOnDevice]);
+  }, [clearDebounce, clearRetry, giveUpNewDraft, setUntouchedKey, payloadRef, forgetOnDevice]);
 
   const forgetPublished = useCallback(async (): Promise<void> => {
     clearDebounce();
     clearRetry();
     const draftId = linkRef.current?.draftId ?? null;
     if (draftId !== null || keptAsRef.current === null) await forgetOnDevice(draftId);
-  }, [clearDebounce, clearRetry, forgetOnDevice]);
+    // Waited for, so that the page gone to next does not list the draft.
+    await giveUpNewDraft();
+  }, [clearDebounce, clearRetry, forgetOnDevice, giveUpNewDraft]);
 
   const keepMine = useCallback(async (): Promise<void> => {
     const current = linkRef.current;
@@ -956,9 +992,10 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
               setPendingNew(null);
               // Unless this editor's content has already taken its place.
               if (keptAsRef.current !== null) void forgetOnDevice(null);
+              void deleteUnanswered(pendingNewEntry.newDraftId, pendingNewEntry.unansweredKeys);
             },
           },
-    [pendingNewEntry, link, forgetOnDevice, setPendingNew, takeOverNew]
+    [pendingNewEntry, link, forgetOnDevice, deleteUnanswered, setPendingNew, takeOverNew]
   );
 
   if (!enabled) {

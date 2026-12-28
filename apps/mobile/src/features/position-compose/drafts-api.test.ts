@@ -170,6 +170,14 @@ describe("deleteDraft", () => {
     api.mockResolvedValueOnce(json({ error: "rateLimited" }, 429));
     expect(await deleteDraft("d-1")).toBe("rateLimited");
   });
+
+  it("names the only revision to delete", async () => {
+    api.mockResolvedValue(json({ success: true }));
+    await deleteDraft("d-1", 1);
+    expect(api.mock.lastCall![0]).toMatch(/\/d-1\?revision=1$/);
+    await deleteDraft("d-1");
+    expect(api.mock.lastCall![0]).toMatch(/\/d-1$/);
+  });
 });
 
 describe("publishDraft", () => {

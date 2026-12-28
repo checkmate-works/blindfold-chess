@@ -199,10 +199,16 @@ describe('/api/mobile/v1/position-drafts/[id]', () => {
 
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ success: true });
-      expect(deletePositionDraftForUser).toHaveBeenCalledWith('u1', ID);
+      expect(deletePositionDraftForUser).toHaveBeenCalledWith('u1', ID, undefined);
       expect(authorizeMobileRequest).toHaveBeenCalledWith(expect.any(Request), {
         rateLimit: { action: 'delete_position_draft' },
       });
+    });
+
+    it('passes on the only revision to delete', async () => {
+      const url = 'https://example.com/api/mobile/v1/position-drafts/x?revision=1';
+      await DELETE(new Request(url, { method: 'DELETE' }), paramsFor(ID));
+      expect(deletePositionDraftForUser).toHaveBeenCalledWith('u1', ID, 1);
     });
 
     it("answers 404 for a draft that is not the token user's", async () => {
