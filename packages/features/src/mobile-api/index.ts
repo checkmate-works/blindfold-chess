@@ -6,6 +6,7 @@ import type { ExpInfo } from "../exp/types";
 import type {
   PositionDraftKind,
   PositionDraftReferenceReport,
+  PositionDraftSolutionMove,
   PositionDraftSummary,
 } from "../position-draft/types";
 import type { PuzzleSolutionMove } from "../puzzle/types";
@@ -1183,6 +1184,40 @@ export type MobilePositionDraftPublishResponse = {
   positionId: string;
   kind: PositionDraftKind;
 };
+
+/**
+ * What the author's edit of a published problem starts from
+ * (`GET …/[id]/edit`). `description` is `""` when there is none, `solution`
+ * is empty for a position-memory problem, and the tag ids are only those that
+ * can be attached now.
+ */
+export type MobileProblemEditSource = {
+  id: string;
+  fen: string;
+  title: string;
+  description: string;
+  /** A move without a note has `note: ""`. */
+  solution: PositionDraftSolutionMove[];
+  themeIds: string[];
+  chunkIds: string[];
+};
+
+/**
+ * The author's edit of a published problem (`PATCH …/[id]`). A tag list left
+ * out is left as it is on the server; one that is sent replaces the whole list.
+ */
+export type MobileProblemUpdateRequest = {
+  fen: string;
+  title: string;
+  description: string;
+  /** Required for a puzzle; not read for a position-memory problem. */
+  solution?: PositionDraftSolutionMove[];
+  themeIds?: string[];
+  chunkIds?: string[];
+};
+
+/** The answer to an edit: the problem that was updated. */
+export type MobileProblemUpdated = { id: string };
 
 /**
  * One theme a puzzle can be tagged with: a term of the operator's glossary,
