@@ -14,12 +14,11 @@ import { getDailyPuzzle } from '@/lib/positions/queries';
 import { readOfferedProblem } from './offered-problem';
 
 /**
- * The puzzles the app offers: the Daily Puzzle and the rest of the featured
- * set — the ones the operators picked (`featured_puzzles`). The app does not
- * browse the whole user-submitted pool: everything it shows is curated, so
- * it carries no unmoderated user content (apps/mobile/CLAUDE.md). The one
- * addition is a member's own puzzles, which are read for them alone
- * (`own-problems.ts`, and `viewerId` below). The comments under a puzzle are
+ * The puzzles the app offers everyone: the Daily Puzzle and the rest of the
+ * featured set — the ones the operators picked (`featured_puzzles`). What
+ * members submitted is for registered members, once its text passed the
+ * check: the list is `puzzle-catalog.ts`, and `viewerId` below opens one of
+ * its puzzles, or the viewer's own. The comments under a puzzle are
  * not a field of it either: a registered member reads them from their own
  * route, once their text is checked (`problem-comments.ts`). A puzzle's page carries its like count,
  * which is the same for everyone; the like's own route (`puzzles/[id]/like`)
@@ -51,7 +50,7 @@ export async function listMobilePuzzles(): Promise<{
   };
 }
 
-/** Whether `id` is a puzzle the app offers `viewerId`: a featured one, or their own. */
+/** Whether `id` is a puzzle the app offers `viewerId` (`offeredProblemsSql`). */
 export async function isMobilePuzzle(id: string, viewerId?: string): Promise<boolean> {
   return (await readOfferedProblem('puzzle', id, viewerId)) !== null;
 }

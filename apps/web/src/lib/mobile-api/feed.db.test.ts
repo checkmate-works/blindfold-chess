@@ -71,7 +71,7 @@ const client = postgres(LOCAL_DATABASE_URL, {
   connect_timeout: 3,
 });
 
-const CHECKED_TABLES = ['topic_posts', 'games', 'game_comments', 'chunks', 'articles'];
+const CHECKED_TABLES = ['topic_posts', 'games', 'game_comments', 'chunks', 'articles', 'positions'];
 const TABLES = [
   ...CHECKED_TABLES,
   'feed_items',
@@ -79,7 +79,8 @@ const TABLES = [
   'content_reports',
   'likes',
   'topic_post_ratings',
-  'positions',
+  'puzzle_solutions',
+  'user_blocks',
   'featured_puzzles',
   'featured_memory_positions',
   'challenge_results',

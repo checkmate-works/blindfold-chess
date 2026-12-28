@@ -1,6 +1,5 @@
 /**
- * The author of a featured puzzle or position-memory problem as the app is
- * sent it: the second place, after the challenge leaderboards, where the app
+ * The author of a puzzle or position-memory problem as the app is sent it: the second place, after the challenge leaderboards, where the app
  * shows another member.
  */
 import type { MobileProblemAuthorResponse } from '@blindfold-chess/features/mobile-api';
@@ -47,9 +46,10 @@ const NOBODY: MobileProblemAuthorResponse = { author: null, self: false };
  * - the author is suspended: a ban is how a moderator takes a bad username
  *   out of the app at once, so it must take it off here as it takes the
  *   member off the leaderboards;
- * - the viewer and the author are in a block relationship, either way. The
- *   problem itself stays: it is in the app because an operator featured it,
- *   and a block hides the member, not the operator's selection;
+ * - the viewer and the author are in a block relationship, either way. A
+ *   featured problem itself stays: it is in the app because an operator
+ *   featured it, and a block hides the member, not the operator's selection
+ *   (one nobody featured is not offered at all);
  * - the viewer is the author. `self` is then true and the app names the
  *   viewer from the account it already holds, own avatar included whether
  *   or not it passed the check, as on the viewer's own leaderboard row.
@@ -69,8 +69,8 @@ export function toMobileProblemAuthor(
 /**
  * The author of the problem `id` for a signed-in viewer
  * (`GET /puzzles/[id]/author`, `GET /position-memory/[id]/author`), or
- * `undefined` when `id` is neither a live featured problem of `kind` nor the
- * viewer's own (which answers `self`).
+ * `undefined` when `id` is not a problem of `kind` the app offers the viewer.
+ * Their own answers `self`.
  *
  * A failed read of the viewer's blocks is thrown, not degraded, as on the
  * leaderboard: an answer that could not apply them would show the viewer a

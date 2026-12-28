@@ -4,7 +4,7 @@ import { mobilePreflight } from '@/lib/mobile-api/response';
 
 export const dynamic = 'force-dynamic';
 
-/** A featured puzzle's like: see {@link problemLikeHandlers}. */
-export const { GET, POST } = problemLikeHandlers('puzzles/[id]/like', isMobilePuzzle);
+/** A puzzle's like: see {@link problemLikeHandlers}. */
+export const { GET, POST, PUT, DELETE } = problemLikeHandlers('puzzles/[id]/like', isMobilePuzzle);
 
 export const OPTIONS = mobilePreflight;

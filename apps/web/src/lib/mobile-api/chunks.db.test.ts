@@ -72,11 +72,13 @@ const TABLES = [
   'content_reports',
   'likes',
   'positions',
+  'puzzle_solutions',
+  'user_blocks',
   'position_chunks',
   'featured_puzzles',
   'featured_memory_positions',
 ];
-const CHECKED_TABLES = ['chunks', 'chunk_edit_requests'];
+const CHECKED_TABLES = ['chunks', 'chunk_edit_requests', 'positions'];
 
 const viewer = randomUUID();
 const author = randomUUID();

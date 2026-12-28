@@ -6,10 +6,9 @@
  * (`topic-comment-routes.ts`) need to write to one. Everything else, from who
  * sees a comment to the rate limits, is theirs.
  *
- * A thread is open exactly where the problem's page is: on a problem an
- * operator featured, and on the viewer's own (`offeredProblemsSql`). Another
- * member's problem that is not featured has no page in the app, so its
- * comments answer "not found" too.
+ * A thread is open exactly where the problem's page is
+ * (`offeredProblemsSql`). A problem the app does not offer the viewer has no
+ * page there, so its comments answer "not found" too.
  */
 import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import 'server-only';

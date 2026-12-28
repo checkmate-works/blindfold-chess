@@ -13,7 +13,9 @@ import { mobileError, mobileJson, withMobileErrors } from './response';
 
 /**
  * The `GET` of `puzzles/[id]` and `position-memory/[id]`: a featured problem
- * for anyone, or the caller's own for the caller. 404 for any other.
+ * for anyone, or one the app offers the caller (`offeredProblemsSql`: their
+ * own, or a puzzle of another member that passed the text check). 404 for any
+ * other.
  *
  * The featured set is read first and without looking at the token, so a page
  * open to everyone costs no call to the Auth server and still opens for an
@@ -36,8 +38,8 @@ export function problemGet<T extends object>(
       if (!readBearerToken(request)) return mobileError('notFound', 404);
       const auth = await authorizeMobileRequest(request);
       if (!auth.ok) return auth.response;
-      const own = await load(id, auth.user.id);
-      return own ? mobileJson(own) : mobileError('notFound', 404);
+      const offered = await load(id, auth.user.id);
+      return offered ? mobileJson(offered) : mobileError('notFound', 404);
     });
 }
 
