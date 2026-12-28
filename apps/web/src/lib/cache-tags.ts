@@ -32,10 +32,10 @@
  *   since every recorded challenge grants EXP, and by `deleteChallengeResult`
  *   since a removal takes that EXP back.
  * - {@link DAILY_PUZZLE_CACHE_TAG} — the day's puzzle pick (`getDailyPuzzle`).
- *   Invalidated by the admin feature/unfeature toggle (`setPuzzleFeatured`)
- *   and by the admin puzzle soft-delete (`deletePuzzle`) so pool changes and
- *   removals swap the featured card immediately instead of at the hourly
- *   revalidate.
+ *   Invalidated by the admin feature/unfeature toggle (`setPuzzleFeatured`),
+ *   by the admin puzzle soft-delete (`deletePuzzle`) and by an author's edit
+ *   or delete of their own puzzle, so pool changes, edits and removals reach
+ *   the featured card immediately instead of at the hourly revalidate.
  * - {@link ARTICLES_CACHE_TAG} — the public article list queries
  *   (`getLatestPublishedArticles`, `getPublishedArticleCount`). Invalidated by
  *   the admin article create / update / delete actions. Note this covers the
