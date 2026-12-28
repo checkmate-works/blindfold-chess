@@ -13,6 +13,7 @@ export { CountdownOverlay } from "./CountdownOverlay";
 export { FilterChips } from "./FilterChips";
 export type { FilterChipOption } from "./FilterChips";
 export {
+  AboveFloatingActionButton,
   FloatingActionButton,
   useFloatingActionButtonClearance,
 } from "./FloatingActionButton";

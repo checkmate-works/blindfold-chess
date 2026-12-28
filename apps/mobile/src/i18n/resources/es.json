@@ -2976,7 +2976,8 @@
       "createDescription": "Coloca una posición e introduce su solución",
       "new": "Empezar un problema nuevo",
       "continue": "Seguir con el último borrador",
-      "drafts": "Borradores"
+      "drafts": "Borradores",
+      "allDrafts": "Todos los borradores"
     },
     "drafts": {
       "title": "Borradores de problemas",

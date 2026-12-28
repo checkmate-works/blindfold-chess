@@ -2976,7 +2976,8 @@
       "createDescription": "局面を並べて正解手順を入力する",
       "new": "新しく作る",
       "continue": "下書きの続きから",
-      "drafts": "下書き"
+      "drafts": "下書き",
+      "allDrafts": "すべての下書き"
     },
     "drafts": {
       "title": "パズルの下書き",

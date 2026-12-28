@@ -2976,7 +2976,8 @@
       "createDescription": "Set up a position and enter its solution",
       "new": "Start a new puzzle",
       "continue": "Continue your latest draft",
-      "drafts": "Drafts"
+      "drafts": "Drafts",
+      "allDrafts": "All drafts"
     },
     "drafts": {
       "title": "Puzzle drafts",

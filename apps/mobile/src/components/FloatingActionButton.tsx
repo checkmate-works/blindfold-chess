@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -34,10 +35,10 @@ type Props = {
  *
  * Render it as a child of a pushed `Screen` whose `edges` leave out the
  * bottom, after the scrolling content; it keeps clear of the home indicator
- * itself. Two things on the screen have to make room for it, both by
- * `useFloatingActionButtonClearance`: the scrolling content pads its end, so
- * that the last row can be scrolled out from under the button, and a
- * `Snackbar` goes in a container that ends above it.
+ * itself. Two things on the screen have to make room for it: the scrolling
+ * content pads its end by `useFloatingActionButtonClearance`, so that the
+ * last row can be scrolled out from under the button, and a `Snackbar` goes
+ * in an `AboveFloatingActionButton`.
  */
 export function FloatingActionButton({
   icon,
@@ -80,7 +81,35 @@ export function useFloatingActionButtonClearance(): number {
   return useSafeAreaInsets().bottom + MARGIN + SIZE;
 }
 
+/**
+ * The area of the screen that ends at the button's top, for the `Snackbar`
+ * that would otherwise cover the button. Touches outside the children pass
+ * through to what is under it.
+ *
+ * It is lifted by the button and its margin alone: the snackbar's own
+ * `SafeAreaView` adds the bottom inset wherever it is laid out, since both
+ * platforms take that inset from the screen and not from the view's frame.
+ */
+export function AboveFloatingActionButton({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <View pointerEvents="box-none" style={styles.above}>
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  above: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: MARGIN + SIZE,
+  },
   host: {
     position: "absolute",
     right: 0,

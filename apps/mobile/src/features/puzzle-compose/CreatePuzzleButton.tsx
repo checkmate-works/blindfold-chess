@@ -110,7 +110,7 @@ export function CreatePuzzleButton() {
             )}
             {choices.all !== null && (
               <ListRow
-                title={t("puzzleCompose.entry.drafts")}
+                title={t("puzzleCompose.entry.allDrafts")}
                 value={
                   choices.all === "unknown" ? undefined : String(choices.all)
                 }

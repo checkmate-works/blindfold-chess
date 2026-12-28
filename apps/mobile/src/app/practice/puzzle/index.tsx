@@ -1,10 +1,11 @@
 import { useLayoutEffect } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import {
+  AboveFloatingActionButton,
   BOARD_THUMB_SIZE,
   BoardThumb,
   ListRow,
@@ -139,12 +140,9 @@ export default function PuzzleList() {
         )}
       </ScrollView>
       <CreatePuzzleButton />
-      <View
-        pointerEvents="box-none"
-        style={[styles.notice, { bottom: buttonClearance }]}
-      >
+      <AboveFloatingActionButton>
         <ScreenNoticeSnackbar />
-      </View>
+      </AboveFloatingActionButton>
       {help.sheet}
     </Screen>
   );
@@ -154,11 +152,5 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     gap: spacing.lg,
-  },
-  notice: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
   },
 });

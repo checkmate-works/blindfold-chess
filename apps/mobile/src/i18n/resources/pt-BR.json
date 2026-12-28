@@ -2976,7 +2976,8 @@
       "createDescription": "Monte uma posição e insira a solução",
       "new": "Começar um novo problema",
       "continue": "Continuar o último rascunho",
-      "drafts": "Rascunhos"
+      "drafts": "Rascunhos",
+      "allDrafts": "Todos os rascunhos"
     },
     "drafts": {
       "title": "Rascunhos de problemas",
