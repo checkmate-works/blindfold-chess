@@ -11,7 +11,7 @@ import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { useHelpSheet } from "../help/ScreenHelp";
-import { OwnProblemWebSection } from "../own-problems/OwnProblemWebSection";
+import { OwnProblemSection } from "../own-problems/OwnProblemSection";
 import {
   OWN_PROBLEM_ROUTES,
   type OwnProblemKind,
@@ -52,8 +52,9 @@ type Props = {
  * A problem's page, a puzzle's or a position-memory problem's: the board at
  * the top under its cover, the line with the author and the heart, the
  * author's description (running text under its heading, on no panel: a
- * `ListSection` panel holds rows, not prose), the way to the viewer's own
- * problem on the web, the comments, and the actions in the footer.
+ * `ListSection` panel holds rows, not prose), what the viewer can do with a
+ * problem of their own (edit it, open it on the web, delete it), the
+ * comments, and the actions in the footer.
  *
  * The comments are other members' text, shown to signed-in members only and
  * once checked, each with its own Report and Block (`TopicComments`). They
@@ -66,10 +67,13 @@ type Props = {
  * opened, which reads itself again: from then on the server no longer offers
  * the problem to this viewer (a featured one keeps its page, without the
  * author). The block's notice, with Undo, is left to the screen underneath.
+ * The viewer deleting their own problem closes it the same way, and the
+ * notice that it was deleted is left to that screen too.
  *
- * So does the notice of the action that led here (a puzzle just published).
- * It is drawn before the problem has loaded too: a notice nobody takes within
- * three seconds is dropped, and a slow read would lose it.
+ * The notice of the action that led here (a problem just published, or its
+ * changes saved) shows on this page. It is drawn before the problem has
+ * loaded too: a notice nobody takes within three seconds is dropped, and a
+ * slow read would lose it.
  */
 export function ProblemDetailScreen({
   kind,
@@ -165,7 +169,11 @@ export function ProblemDetailScreen({
               ) : null}
               {children}
               {byline.isOwn ? (
-                <OwnProblemWebSection kind={kind} id={loaded.id} />
+                <OwnProblemSection
+                  kind={kind}
+                  id={loaded.id}
+                  onDeleted={leave}
+                />
               ) : null}
               {commentTopic ? (
                 <TopicComments

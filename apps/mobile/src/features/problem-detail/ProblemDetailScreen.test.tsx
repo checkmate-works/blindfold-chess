@@ -39,12 +39,14 @@ vi.mock("../../theme", () => ({
   fontSize: {},
   spacing: {},
 }));
-vi.mock("../own-problems/OwnProblemWebSection", () => ({
-  OwnProblemWebSection: () => null,
+vi.mock("../own-problems/OwnProblemSection", () => ({
+  OwnProblemSection: ({ onDeleted }: { onDeleted: () => void }) => (
+    <button onClick={onDeleted}>deleted</button>
+  ),
 }));
 vi.mock("../own-problems/own-problems-api", () => ({ OWN_PROBLEM_ROUTES: {} }));
 vi.mock("../problem-author/use-problem-byline", () => ({
-  useProblemByline: () => ({ row: null, isOwn: false, authorId: "author" }),
+  useProblemByline: () => ({ row: null, isOwn: true, authorId: "author" }),
 }));
 vi.mock("../puzzle/components/DetailBoard", () => ({
   useDetailBoard: () => ({ board: null }),
@@ -86,7 +88,7 @@ import { ProblemDetailScreen } from "./ProblemDetailScreen";
 
 const problem = { id: "p1", title: "Mate", fen: "", description: null };
 
-describe("a problem's page after Report or Block", () => {
+describe("a problem's page after Report, Block or its deletion", () => {
   beforeEach(() => {
     back.mockReset();
     commentBlocked.mockReset();
@@ -117,6 +119,11 @@ describe("a problem's page after Report or Block", () => {
   it("closes with the sheet once the problem is reported", () => {
     fireEvent.click(screen.getByText("report"));
     fireEvent.click(screen.getByText("close"));
+    expect(back).toHaveBeenCalledOnce();
+  });
+
+  it("closes once the viewer has deleted the problem", () => {
+    fireEvent.click(screen.getByText("deleted"));
     expect(back).toHaveBeenCalledOnce();
   });
 
