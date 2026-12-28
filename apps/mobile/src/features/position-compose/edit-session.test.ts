@@ -214,6 +214,57 @@ describe("changing a published problem", () => {
     });
   });
 
+  describe("whose move counters are not the form's 0 1", () => {
+    const board = "r3k3/8/8/8/8/8/4P3/4K2R";
+    const original = `${board} w Kq - 12 34`;
+
+    async function setUpCounters() {
+      const t = setUp();
+      t.api.fetchProblemEditSource.mockResolvedValue({
+        ...source,
+        fen: original,
+        solution: [{ san: "e4", note: "" }],
+      });
+      await t.session.openPublished("p-1");
+      const changedBy = (fen: string) => {
+        t.session.update({ fen });
+        return t.session.getState()?.target?.changed;
+      };
+      return { ...t, changedBy };
+    }
+
+    it("is not changed by the counters alone", async () => {
+      const { changedBy } = await setUpCounters();
+      expect(changedBy(`${board} w Kq - 0 1`)).toBe(false);
+    });
+
+    it("is changed by moving a piece until it is put back", async () => {
+      const { changedBy } = await setUpCounters();
+      expect(changedBy("r3k3/8/8/8/8/4P3/8/4K2R w Kq - 0 1")).toBe(true);
+      expect(changedBy(`${board} w Kq - 0 1`)).toBe(false);
+    });
+
+    it.each([
+      ["the side to move", `${board} b Kq - 12 34`],
+      ["the castling rights", `${board} w K - 12 34`],
+      ["an emptied board", ""],
+    ])("is changed by %s", async (_what, fen) => {
+      const { changedBy } = await setUpCounters();
+      expect(changedBy(fen)).toBe(true);
+    });
+
+    it("sends the original counters when the position was not touched", async () => {
+      const { session, api } = await setUpCounters();
+      session.update({ title: "Another" });
+      await session.publish();
+      expect(api.updateProblem).toHaveBeenCalledExactlyOnceWith(
+        "puzzle",
+        "p-1",
+        expect.objectContaining({ fen: original }),
+      );
+    });
+  });
+
   it("is never saved as a draft or kept on the device", async () => {
     const { session, api, drafts, storage } = await setUpOpen();
     session.update({ title: "Another" });
