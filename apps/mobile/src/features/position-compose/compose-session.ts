@@ -43,12 +43,12 @@ import type * as DraftsApi from "./drafts-api";
  * it saves, and the screen landed on says so. Leaving with nothing entered
  * creates nothing.
  *
- * The web follows the same rules for conflicts, retries and the device copy
- * but creates the row only on an explicit "Save draft" and asks before
- * leaving without one. Its reason is that a row per visit would fill the
- * member's few draft places with empty drafts; waiting for content avoids
- * that too. Its way does not suit a phone, where an app sent to the
- * background can be killed with no chance to ask.
+ * The web follows the same rules, conflicts, retries and the device copy
+ * included, with two differences. What starts its draft is a change from what
+ * the form opened with, because its forms open filled in (a default title, a
+ * copied problem) and are never empty. And it still asks before leaving while
+ * the server refuses the content or a conflict waits: its editor is one
+ * browser tab, and closing that takes the author away from the message.
  *
  * **Moving between steps does not wait for a save.** The web's next step
  * reads the server's copy, so it has to; here every step reads this store,
