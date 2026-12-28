@@ -491,6 +491,36 @@ describe("a conflict", () => {
     expect(session.getState()?.sync).toBe("conflict");
   });
 
+  it("is not raised over an unanswered save after the app was closed", async () => {
+    const entries = new Map<string, string>();
+    const first = setUp("puzzle", entries);
+    expect(await first.session.open("d-1")).toBe("ok");
+    // Stored by the server, but the answer never comes.
+    first.api.saveDraft.mockReturnValue(new Promise(() => {}));
+    first.session.update({ title: "A" });
+    await tick(DEBOUNCE_MS);
+    first.session.update({ title: "B" });
+    first.session.persistNow();
+    await tick();
+
+    const { session, api, pending } = setUp("puzzle", entries);
+    api.fetchDraft.mockResolvedValue(
+      draftOf({
+        revision: 4,
+        payload: payloadOf({ ...FINISHED, title: "A" }),
+      }),
+    );
+    expect(await session.open("d-1")).toBe("ok");
+    await tick();
+    expect(api.saveDraft).toHaveBeenCalledExactlyOnceWith(
+      "d-1",
+      4,
+      payloadOf({ ...FINISHED, title: "B" }),
+    );
+    expect(session.getState()).toMatchObject({ sync: "saved", conflict: null });
+    expect(await pending("d-1")).toBeNull();
+  });
+
   it("does not save again into a draft being deleted", async () => {
     const { session, api } = await setUpOpen();
     api.saveDraft.mockResolvedValueOnce({ error: "offline" });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveInitialPositionDraft } from "./initial";
-import { emptyPositionDraftPayload } from "./payload";
+import { emptyPositionDraftPayload, positionDraftPayloadKey } from "./payload";
 import type { PositionDraftPayload } from "./types";
 
 function payload(title: string): PositionDraftPayload {
@@ -44,6 +44,37 @@ describe("resolveInitialPositionDraft", () => {
       revision: 5,
       saveOnMount: true,
     });
+  });
+
+  it("saves on top of the server's copy when it is this device's own unanswered save", () => {
+    const local = {
+      baseRevision: 6,
+      payload: payload("Edited on since"),
+      unansweredKeys: [positionDraftPayloadKey(server.payload)],
+    };
+    expect(resolveInitialPositionDraft(server, local)).toEqual({
+      payload: local.payload,
+      revision: 7,
+      saveOnMount: true,
+    });
+  });
+
+  it("keeps the newer base revision over an older copy with the same content as an unanswered save", () => {
+    const local = {
+      baseRevision: 8,
+      payload: payload("Edited on since"),
+      unansweredKeys: [positionDraftPayloadKey(server.payload)],
+    };
+    expect(resolveInitialPositionDraft(server, local).revision).toBe(8);
+  });
+
+  it("still surfaces a conflict when the server holds none of the unanswered saves", () => {
+    const local = {
+      baseRevision: 6,
+      payload: payload("Edited on since"),
+      unansweredKeys: [positionDraftPayloadKey(payload("Never arrived"))],
+    };
+    expect(resolveInitialPositionDraft(server, local).revision).toBe(6);
   });
 
   it("saves content of a draft that had no server revision on top of the current one", () => {

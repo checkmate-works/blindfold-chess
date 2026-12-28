@@ -350,6 +350,40 @@ describe('usePositionDraftSync', () => {
     expect(sent).toEqual([undefined, [key('b')], [key('b'), key('c')], undefined]);
   });
 
+  it.each([
+    ['its answer is lost', () => Promise.reject(new Error('Failed to fetch'))],
+    ['it is still on its way', () => new Promise<never>(() => {})],
+  ])('names a save to the next visit when the tab is closed after %s', async (_, answer) => {
+    vi.mocked(savePositionDraft)
+      .mockImplementationOnce(answer)
+      .mockResolvedValue({ success: true, revision: 3 });
+    const link = { draftId: DRAFT_ID, revision: 1 };
+    const first = setup({ payload: payload('a'), link });
+    await flushMicrotasks();
+    first.rerender({ payload: payload('b'), link });
+    await advance(5_000);
+    first.rerender({ payload: payload('c'), link });
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    await flushMicrotasks();
+    // The tab is gone with all it held in memory; only the device's copy is left.
+    vi.mocked(savePositionDraft).mockClear();
+    const kept = pendingEntry(DRAFT_ID);
+    expect(kept.payload).toEqual(payload('c'));
+
+    const next = setup({ payload: kept.payload, link, saveOnMount: true });
+    await flushMicrotasks();
+    expect(vi.mocked(savePositionDraft).mock.calls[0]![0]).toEqual({
+      id: DRAFT_ID,
+      baseRevision: 1,
+      payload: payload('c'),
+      unansweredKeys: [positionDraftPayloadKey(payload('b'))],
+    });
+    expect(next.result.current.status).toBe('saved');
+    expect(pendingEntry(DRAFT_ID)).toBeNull();
+  });
+
   it('retries a rate-limited save with the next change instead of waiting a minute', async () => {
     vi.mocked(savePositionDraft)
       .mockResolvedValueOnce({ error: 'rateLimited' })

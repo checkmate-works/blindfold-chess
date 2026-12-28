@@ -120,6 +120,12 @@ export type PendingPositionDraft = {
   /** The server revision the content was edited on top of; `null` when new. */
   baseRevision: number | null;
   payload: PositionDraftPayload;
+  /**
+   * The `positionDraftPayloadKey` of each content sent for the draft without
+   * an answer so far, oldest first; absent when there is none. The server may
+   * have stored any of them, and its copy is then this device's own work.
+   */
+  unansweredKeys?: string[];
   /** ISO 8601. */
   savedAt: string;
 };

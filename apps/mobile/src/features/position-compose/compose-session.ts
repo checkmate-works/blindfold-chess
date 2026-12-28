@@ -2,6 +2,7 @@ import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core/fen";
 import type { PersistentStorage } from "@blindfold-chess/features/common";
 import type { MobilePositionDraft } from "@blindfold-chess/features/mobile-api";
 import {
+  addUnansweredKey,
   clearPendingPositionDraft,
   countDroppedTags,
   emptyPositionDraftPayload,
@@ -207,12 +208,12 @@ const ackKeyOf = (
 function ownContent(
   kind: PositionDraftKind,
   server: MobilePositionDraft,
-  sentKeys: ReadonlySet<string>,
+  sentKeys: readonly string[],
 ): PositionDraftPayload | null {
   const read = readPositionDraftPayload(kind, server.payload);
   if (read.status !== "ok") return null;
   const key = ackKeyOf(read.payload, server.references);
-  return key !== null && sentKeys.has(key) ? read.payload : null;
+  return key !== null && sentKeys.includes(key) ? read.payload : null;
 }
 
 /** A timer that is set again by replacing the one waiting. */
@@ -262,8 +263,11 @@ class Editing {
   /** The content key the server last took; `null` when it must be sent. */
   private ackKey: string | null;
   private serverCopy: ServerCopy | null = null;
-  /** The keys of what was sent since the last save that got through. */
-  private readonly sentKeys = new Set<string>();
+  /**
+   * The keys of what was sent since the last save that got through, those
+   * from before the app was closed included.
+   */
+  private sentKeys: readonly string[];
   /** A save was asked for while one was under way. */
   private again = false;
   /**
@@ -281,11 +285,13 @@ class Editing {
     from: Partial<Pick<ComposeState, "link" | "references">> & {
       ackKey?: string | null;
       onDevice?: boolean;
+      sentKeys?: readonly string[];
     } = {},
   ) {
     this.host = host;
     this.ackKey = from.ackKey ?? null;
     this.onDevice = from.onDevice ?? false;
+    this.sentKeys = from.sentKeys ?? [];
     this.state = {
       kind: host.kind,
       payload,
@@ -321,6 +327,7 @@ class Editing {
     const { deps } = this.host;
     const { link, payload } = this.state;
     const savedAt = new Date(deps.now()).toISOString();
+    const unansweredKeys = link === null ? [] : [...this.sentKeys];
     this.onDevice = true;
     void this.host.onDevice(() =>
       writePendingPositionDraft(deps.storage, {
@@ -329,6 +336,7 @@ class Editing {
         draftId: link?.draftId ?? null,
         baseRevision: link?.revision ?? null,
         payload,
+        ...(unansweredKeys.length > 0 && { unansweredKeys }),
         savedAt,
       }),
     );
@@ -412,7 +420,7 @@ class Editing {
     const { payload, link } = this.state;
     this.setState({ sync: "saving" });
     const sentKey = positionDraftPayloadKey(payload);
-    this.sentKeys.add(sentKey);
+    this.sentKeys = addUnansweredKey(this.sentKeys, sentKey);
     const result =
       link === null
         ? await deps.createDraft(this.host.kind, payload)
@@ -474,7 +482,7 @@ class Editing {
     // Under the old link, so a created draft leaves the slot of new ones.
     this.forgetOnDevice();
     this.retry.clear();
-    this.sentKeys.clear();
+    this.sentKeys = [];
     this.ackKey = positionDraftPayloadKey(payload);
     this.setState({ link, sync: "saved", errorCode: null });
     // The entry may have held a later change than the one just taken: keep
@@ -810,6 +818,7 @@ export function createComposeSession(
       references: draft.references,
       ackKey: ackKeyOf(read.payload, draft.references),
       onDevice: initial.saveOnMount,
+      sentKeys: pending?.unansweredKeys,
     });
   }
 

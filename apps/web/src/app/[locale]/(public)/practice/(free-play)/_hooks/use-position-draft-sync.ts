@@ -10,6 +10,7 @@ import {
   type PositionDraftKind,
   type PositionDraftPayload,
   type PositionDraftSyncStatus,
+  addUnansweredKey,
   clearPendingPositionDraft,
   positionDraftPayloadKey,
   readPendingPositionDraft,
@@ -89,16 +90,11 @@ import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
  *   `conflict.useServer()`). Autosave stops until they choose. Last write
  *   wins was rejected because it silently throws away what was written on
  *   the other device. A save whose answer was lost is no other device's: the
- *   next one names its content, and the server saves on top of it.
+ *   next one names its content, and the server saves on top of it. The device's
+ *   copy names it too, for the next one may come from a later visit.
  *
  * With `enabled: false` (a guest) every operation does nothing.
  */
-
-/**
- * The most saves without an answer that the next one names. A key is as long
- * as the content (64 KiB at most), and a Server Action's body may hold 1 MB.
- */
-const UNANSWERED_KEYS_MAX = 5;
 
 /** The server draft a creation flow is attached to, and the revision this tab last saw. */
 export type PositionDraftLink = { draftId: string; revision: number };
@@ -248,8 +244,9 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   // kept on the device, `undefined` when it is not.
   const keptAsRef = useRef<string | null | undefined>(undefined);
   const limitReachedRef = useRef(false);
-  // What was sent for a draft without an answer coming back. The server may
-  // have stored it, and must not take it for another device's save.
+  // What was sent for a draft without an answer so far. The server may have
+  // stored it, and must not take it for another device's save. Of another
+  // draft, or `null`, until the first save has looked at the device's copy.
   const unansweredRef = useRef<{ draftId: string; keys: string[] } | null>(null);
   // The draft was published or deleted elsewhere: nothing to save into.
   const goneRef = useRef(false);
@@ -316,6 +313,9 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   const keepOnDevice = useCallback(
     async (content: PositionDraftPayload, target: PositionDraftLink | null): Promise<boolean> => {
       keptAsRef.current = target?.draftId ?? null;
+      const unanswered = unansweredRef.current;
+      const unansweredKeys =
+        unanswered !== null && unanswered.draftId === target?.draftId ? unanswered.keys : [];
       try {
         await writePendingPositionDraft(localStorageAdapter, {
           v: 1,
@@ -323,6 +323,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           draftId: target?.draftId ?? null,
           baseRevision: target?.revision ?? null,
           payload: content,
+          ...(unansweredKeys.length > 0 && { unansweredKeys }),
           savedAt: new Date().toISOString(),
         });
         // Read back, because the storage port swallows a refused write.
@@ -362,6 +363,20 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
         }
       } catch {
         // A stale entry is re-sent or compared on the next open; harmless.
+      }
+    },
+    [kind]
+  );
+
+  /** The saves of a draft without an answer, those of an earlier visit included. */
+  const unansweredKeysOf = useCallback(
+    async (draftId: string): Promise<string[]> => {
+      if (unansweredRef.current?.draftId === draftId) return unansweredRef.current.keys;
+      try {
+        const kept = await readPendingPositionDraft(localStorageAdapter, kind, draftId);
+        return kept?.unansweredKeys ?? [];
+      } catch {
+        return [];
       }
     },
     [kind]
@@ -431,6 +446,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           const next = { draftId: created.id, revision: created.revision };
           rememberServerCopy(next.draftId, { revision: next.revision, payload: content });
           limitReachedRef.current = false;
+          unansweredRef.current = { draftId: next.draftId, keys: [] };
           setLink(next);
           setAckKey(key);
           clearRetry();
@@ -451,8 +467,12 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
       if (!force && key === ackKeyRef.current) return true;
 
       setStatus('saving');
-      const unansweredKeys =
-        unansweredRef.current?.draftId === current.draftId ? unansweredRef.current.keys : [];
+      const unansweredKeys = await unansweredKeysOf(current.draftId);
+      // Named before the answer: the tab may be closed while waiting for it.
+      unansweredRef.current = {
+        draftId: current.draftId,
+        keys: addUnansweredKey(unansweredKeys, key),
+      };
       let result: Awaited<ReturnType<typeof savePositionDraft>>;
       try {
         result = await savePositionDraft({
@@ -462,16 +482,13 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           ...(unansweredKeys.length > 0 && { unansweredKeys }),
         });
       } catch {
-        unansweredRef.current = {
-          draftId: current.draftId,
-          keys: [...unansweredKeys.filter((k) => k !== key), key].slice(-UNANSWERED_KEYS_MAX),
-        };
         await keepAfterFailure(content, current, null);
         return false;
       }
 
+      const saved = 'success' in result && result.success;
+      unansweredRef.current = { draftId: current.draftId, keys: saved ? [] : unansweredKeys };
       if ('success' in result && result.success) {
-        unansweredRef.current = null;
         const next = { draftId: current.draftId, revision: result.revision };
         rememberServerCopy(next.draftId, { revision: next.revision, payload: content });
         setLink(next);
@@ -520,6 +537,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
       keepOnDevice,
       keepAfterFailure,
       forgetOnDevice,
+      unansweredKeysOf,
       clearRetry,
       setLink,
       setAckKey,

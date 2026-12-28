@@ -13,6 +13,9 @@ import type { PositionDraftPayload } from "./types";
  *   revision is still the server's, the save simply goes through; when the
  *   server has moved on, the save is refused as a conflict and the user
  *   chooses which version to keep — local work is never dropped silently.
+ *   A server copy that is one of this device's own saves, stored without the
+ *   answer coming back (`unansweredKeys`), is nothing to choose against: the
+ *   local content is a later state of it and is saved on top.
  *   Local content of a draft that did not exist on the server yet has no
  *   base revision and is saved on top of the server's current one.
  */
@@ -21,22 +24,26 @@ export function resolveInitialPositionDraft(
   local: {
     baseRevision: number | null;
     payload: PositionDraftPayload;
+    unansweredKeys?: readonly string[];
   } | null,
 ): { payload: PositionDraftPayload; revision: number; saveOnMount: boolean } {
-  if (
-    local === null ||
-    positionDraftPayloadKey(local.payload) ===
-      positionDraftPayloadKey(server.payload)
-  ) {
+  const serverKey = positionDraftPayloadKey(server.payload);
+  if (local === null || positionDraftPayloadKey(local.payload) === serverKey) {
     return {
       payload: server.payload,
       revision: server.revision,
       saveOnMount: false,
     };
   }
+  const baseRevision = local.baseRevision ?? server.revision;
+  // `server` may be a copy older than the local base (a hand-off slot), whose
+  // revision must not be taken for the current one.
+  const ownSave =
+    server.revision > baseRevision &&
+    local.unansweredKeys?.includes(serverKey) === true;
   return {
     payload: local.payload,
-    revision: local.baseRevision ?? server.revision,
+    revision: ownSave ? server.revision : baseRevision,
     saveOnMount: true,
   };
 }

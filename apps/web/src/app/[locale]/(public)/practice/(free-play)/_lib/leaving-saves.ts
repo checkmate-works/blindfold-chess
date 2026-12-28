@@ -1,4 +1,5 @@
 import {
+  type PendingPositionDraft,
   type PositionDraftKind,
   type PositionDraftPayload,
   readPendingPositionDraft,
@@ -54,11 +55,10 @@ export async function leavingSaveSettled(
 export async function settledDeviceCopy(
   kind: PositionDraftKind,
   draftId: string
-): Promise<{ baseRevision: number | null; payload: PositionDraftPayload } | null> {
+): Promise<Pick<PendingPositionDraft, 'baseRevision' | 'payload' | 'unansweredKeys'> | null> {
   try {
     await leavingSaveSettled(kind, draftId);
-    const pending = await readPendingPositionDraft(localStorageAdapter, kind, draftId);
-    return pending && { baseRevision: pending.baseRevision, payload: pending.payload };
+    return await readPendingPositionDraft(localStorageAdapter, kind, draftId);
   } catch {
     return null;
   }

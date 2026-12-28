@@ -20,6 +20,7 @@ export {
   POSITION_DRAFT_MAX_TAG_IDS,
   POSITION_DRAFT_PAYLOAD_MAX_BYTES,
   POSITION_DRAFT_RETRY_MS,
+  POSITION_DRAFT_UNANSWERED_MAX,
   POSITION_FEN_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
   PUZZLE_NOTE_MAX_LENGTH,
@@ -34,6 +35,7 @@ export {
 export { countDroppedTags } from "./references";
 export { summarizePositionDraft } from "./summary";
 export {
+  addUnansweredKey,
   clearPendingPositionDraft,
   readPendingPositionDraft,
   writePendingPositionDraft,
