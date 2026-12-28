@@ -15,6 +15,9 @@
  * first step explains what a puzzle is; the second points at the Create Puzzle
  * CTA and is shown only to signed-in users.
  *
+ * The create button leads to the empty form; a member with drafts of this
+ * kind is first offered to go on with one (`CreateProblemEntry`).
+ *
  * The page body is shared with the position-memory list via
  * `createPositionListPage` — see that factory for the rendering logic.
  */

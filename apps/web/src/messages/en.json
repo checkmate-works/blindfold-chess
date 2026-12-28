@@ -1441,6 +1441,7 @@
         "empty": "No positions available yet",
         "tutorialLink": "View Tutorial",
         "submittedBy": "submitted",
+        "createDescription": "Set up a position to memorize",
         "createButton": "Create Problem"
       },
       "help": {
@@ -1549,6 +1550,7 @@
         "betaNotice": "This feature is in beta. The UI and functionality may change.",
         "empty": "No puzzles available yet",
         "submittedBy": "submitted",
+        "createDescription": "Set up a position and enter its solution",
         "createButton": "Create Puzzle"
       },
       "help": {
@@ -2192,6 +2194,11 @@
       }
     },
     "positionDrafts": {
+      "chooser": {
+        "new": "Start a new one",
+        "continue": "Continue your latest draft",
+        "all": "All drafts"
+      },
       "saveDraft": "Save draft",
       "statusSaving": "Saving…",
       "statusSaved": "Draft saved",

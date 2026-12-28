@@ -18,6 +18,7 @@ import { stashGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted
 
 import { useDraftPreview } from '../_hooks/use-draft-preview';
 import { useResolvedDraftTags } from '../_hooks/use-resolved-draft-tags';
+import { markDraftsChanged } from '../_lib/changed-drafts';
 import type { DraftConflictResult } from '../_lib/draft-conflict-result';
 import { DraftPreviewLayout, DraftPreviewSkeleton } from './DraftPreviewLayout';
 import { PositionDraftNotices } from './position-draft';
@@ -219,6 +220,7 @@ export function CreateDraftPreview<TDraft extends CreatableDraft>({
       stashGrantedRanks(result.grantedRanks);
       clearDraft();
       if (attached && draftKind) {
+        markDraftsChanged(draftKind);
         // The published draft is gone; a copy of it kept on this device
         // after a failed save would otherwise be offered back forever.
         await clearPendingPositionDraft(localStorageAdapter, draftKind, attached.draftId).catch(

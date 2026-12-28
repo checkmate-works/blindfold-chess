@@ -21,6 +21,7 @@ import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-ada
 import { createPositionDraft } from '../_actions/createPositionDraft';
 import { deletePositionDraft } from '../_actions/deletePositionDraft';
 import { savePositionDraft } from '../_actions/savePositionDraft';
+import { markDraftsChanged } from '../_lib/changed-drafts';
 import { clearDraft as clearMemorySlot } from '../position-memory/_lib/draft-storage';
 import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
 
@@ -278,6 +279,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           setPendingNewPayload(null);
           setStatus('saved');
           setErrorCode(null);
+          markDraftsChanged(kind);
           onLinkChangeRef.current(next);
           return true;
         }
@@ -321,6 +323,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
         await forgetOnDevice(current.draftId);
         setStatus('saved');
         setErrorCode(null);
+        markDraftsChanged(kind);
         onLinkChangeRef.current(next);
         return true;
       }
@@ -552,6 +555,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     ) {
       clearDebounce();
       clearRetry();
+      markDraftsChanged(kind);
       clearHandOffSlot(kind);
       await forgetOnDevice(current.draftId);
       setLink(null);
