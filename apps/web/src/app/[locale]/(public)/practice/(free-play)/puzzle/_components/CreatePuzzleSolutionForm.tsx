@@ -31,7 +31,7 @@ type Props = {
 /** The flow's first step, without locale or `?draft=`. */
 const FIRST_STEP_PATH = '/practice/puzzle/new';
 const SOLUTION_PATH = '/practice/puzzle/new/solution';
-const PREVIEW_PATH = '/practice/puzzle/new/preview';
+const DETAILS_PATH = '/practice/puzzle/new/details';
 /** Where the member's saved drafts are listed. */
 const DRAFTS_LIST_HREF = '/mypage/drafts';
 
@@ -68,8 +68,8 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
       // written with what is on screen, the content is also kept on this
       // device, and the first step opens the draft preferring that copy and
       // saves it again. Holding the author here would only trap them while
-      // offline. Continue is different: the preview publishes the server's
-      // copy.
+      // offline. Continue is different: the details step takes the slot for
+      // the server's copy and publishes the latter.
       return true;
     }
     if (!saved) setContinueBlockedBySave(true);
@@ -120,10 +120,10 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
   const isDirty = !step.submitted && !stepLink.replacingUrl && contentDirty;
   const guard = useUnsavedChanges({ isDirty: disableUnsavedGuard ? false : isDirty });
 
-  function handleContinueToPreview() {
+  function handleContinue() {
     setContinueBlockedBySave(false);
     if (!validatePuzzleSolution(step.solution, t('solutionRequired'))) return;
-    step.persistAndNavigate(stepLink.withDraftParam(PREVIEW_PATH));
+    step.persistAndNavigate(stepLink.withDraftParam(DETAILS_PATH));
   }
 
   return (
@@ -135,7 +135,8 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
         confirmLeave: guard.confirm,
         cancelLeave: guard.cancel,
       }}
-      onContinueToPreview={handleContinueToPreview}
+      onContinue={handleContinue}
+      continueLabel={t('continueToDetails')}
       draftBar={
         draftsEnabled && (
           <>

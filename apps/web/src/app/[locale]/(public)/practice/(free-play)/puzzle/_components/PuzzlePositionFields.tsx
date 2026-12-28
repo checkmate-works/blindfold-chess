@@ -53,12 +53,13 @@ type Props = {
 };
 
 /**
- * The shared field body of the position step, used by both the create and
- * edit flows' position-step wrapper components: the board/FEN editor, with
- * the title, description and tags around it in the edit flow only. Continue is the only exit; it is up to
- * the caller to decide (via `onContinue`) whether advancing needs a
- * confirmation first (e.g. the position changed under already-entered
- * solution moves) since only the caller tracks that carried-through state.
+ * The shared field body of the position step, used by both the create and edit
+ * flows' position-step wrapper components: the board/FEN editor, with the
+ * title, description and tags around it in the edit flow only. Continue is the
+ * only exit; it is up to the caller to decide (via `onContinue`) whether
+ * advancing needs a confirmation first (e.g. the position changed under
+ * already-entered solution moves) since only the caller tracks that
+ * carried-through state.
  *
  * Rendering lives in `PositionEditorFields`, shared with the position-memory
  * authoring form; this component adds what is specific to puzzles — the
@@ -113,8 +114,8 @@ export function PuzzlePositionFields({
         {/*
          * Only `pending` and `continueDisabled` (a reason stated next to
          * the button) disable this. Blocking the click on an invalid
-         * position or an empty title would be silent about which of the
-         * two is missing; `onContinue` says so and moves focus there.
+         * position (or, in the edit flow, an empty title) would be silent
+         * about what is missing; `onContinue` says so and moves focus there.
          */}
         <Button
           type="button"

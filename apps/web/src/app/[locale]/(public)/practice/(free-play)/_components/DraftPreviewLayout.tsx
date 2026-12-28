@@ -43,16 +43,14 @@ type Props = {
     confirm: () => void;
     cancel: () => void;
   };
-  /** The draft itself: a static board for position-memory, a replay for puzzles. */
+  /** The draft itself. */
   children: ReactNode;
 };
 
 /**
- * The read-only "confirm your draft before it goes live" step, shared by the
- * position-memory create flow and both puzzle flows. Everything around the
- * draft body is the same in all three — heading, step indicator, description,
- * tag list, error banner, submit/back pair, and the unsaved-changes dialog —
- * so only the body is a slot.
+ * The read-only "confirm your draft before it goes live" step that ends the
+ * puzzle edit flow. The create flows end on `CreateDetailsForm` instead,
+ * where the title, description and tags are still to be written.
  *
  * Pair it with `useDraftPreview`, which owns the matching state machine.
  */

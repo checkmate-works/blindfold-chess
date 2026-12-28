@@ -33,7 +33,7 @@ import { memorySlotToPayload } from '@/app/[locale]/(public)/practice/(free-play
 
 import type { CreateForkSeed } from '../../_hooks/use-position-create-state';
 import { type PositionMemoryDraftV1, readDraft, writeDraft } from '../_lib/draft-storage';
-import { type PositionFormField, validatePositionForm } from '../_lib/position-form-validation';
+import { validatePositionFen } from '../_lib/position-form-validation';
 import { PositionFormFields } from './PositionFormFields';
 import { PositionMemoryStepIndicator } from './PositionMemoryStepIndicator';
 
@@ -59,7 +59,7 @@ type Props = {
   /**
    * Fork-source data when the form is opened via `?from=<id>`. When
    * present, every field is seeded from the source row and the default
-   * title generator is bypassed. `sourceId` rides through to the preview's
+   * title generator is bypassed. `sourceId` rides through to the details step's
    * `createPosition` call as `forkedFromId` and is re-validated server-side.
    * Draft hydration is skipped so an unrelated leftover draft never silently
    * overwrites the fork's initial state.
@@ -88,7 +88,7 @@ type Props = {
 
 /** The flow's first step, without locale or `?draft=`. */
 const FIRST_STEP_PATH = '/practice/position-memory/new';
-const PREVIEW_PATH = '/practice/position-memory/new/preview';
+const DETAILS_PATH = '/practice/position-memory/new/details';
 /** Where the member's saved drafts are listed. */
 const DRAFTS_LIST_HREF = '/mypage/drafts';
 
@@ -106,13 +106,15 @@ function readUnattachedSlot(): PositionMemoryDraftV1 | null {
 }
 
 /**
- * Position-memory creation, step one: board, title, description and tags.
+ * Position-memory creation, step one: the board. The title, description and
+ * tags are asked for on the details step; this one only carries them, from
+ * whatever seeds the form (the default title, a fork, `?chunk=`, a draft) or
+ * from the slot on the way back.
  *
  * A signed-in author can keep the work as a server draft ("Save draft"
- * creates it; after that it autosaves and saves again before moving to the
- * preview), and reopen it with `?draft=<id>` on this or another device.
+ * creates it; after that it autosaves and saves again before moving on), and reopen it with `?draft=<id>` on this or another device.
  * Without a draft the form behaves as it always has: the hand-off slot alone
- * carries it to the preview.
+ * carries it to the details.
  */
 export function CreatePositionForm({
   displayName,
@@ -128,29 +130,17 @@ export function CreatePositionForm({
   const t = useTranslations('practice.positionMemory.create');
   const tDrafts = useTranslations('practice.positionDrafts');
 
-  const {
-    board,
-    tags,
-    title,
-    setTitle,
-    description,
-    setDescription,
-    seeded,
-    fieldsChanged,
-    applyDraft,
-    applyPayload,
-    contentPayload,
-    draftFields,
-  } = usePositionCreateState({
-    titlePrefix: 'Position',
-    displayName,
-    availableThemes,
-    availableChunks,
-    forkSeed,
-    injectedFen,
-    injectedChunkIds,
-    draftSeed,
-  });
+  const { board, seeded, fieldsChanged, applyDraft, applyPayload, contentPayload, draftFields } =
+    usePositionCreateState({
+      titlePrefix: 'Position',
+      displayName,
+      availableThemes,
+      availableChunks,
+      forkSeed,
+      injectedFen,
+      injectedChunkIds,
+      draftSeed,
+    });
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   // The last "Continue" stopped because the draft could not be saved.
@@ -160,19 +150,19 @@ export function CreatePositionForm({
 
   // A rejected position has no text control to focus while the board tab
   // is showing, so it anchors on the position block instead.
-  const submitError = useSubmitError<PositionFormField>((field) =>
-    field === 'title' ? 'title' : board.activeTab === 'board' ? 'position-editor' : 'fen'
+  const submitError = useSubmitError<'fen'>(() =>
+    board.activeTab === 'board' ? 'position-editor' : 'fen'
   );
 
   // Slot hydration is silent by design. The slot only exists to carry the
-  // form's fields across the `/new → /new/preview` hop, so restoring it on a
+  // form's fields across the `/new → /new/details` hop, so restoring it on a
   // "Back to edit" return is the expected, unremarkable behavior; no banner
   // is shown. Skipped when the form is seeded from a draft/fork/injection —
   // the seed owns initial state and an unrelated leftover slot would silently
   // overwrite it (an opened draft reads its own slot below). Only a slot that
   // names no draft is restored here (see `readUnattachedSlot`). The slot is
   // NOT cleared here — it is cleared only on a successful create (see the
-  // preview step). Position-memory has no side-to-move control, so the side
+  // details step). Position-memory has no side-to-move control, so the side
   // is read back from the FEN.
   usePositionDraftHydration({
     read: readUnattachedSlot,
@@ -212,7 +202,7 @@ export function CreatePositionForm({
   // published, and the form deliberately offers no way to drop the fork and
   // publish the content as an original: that would let a copy of someone
   // else's problem go out as the author's own. The server refuses it too
-  // (`fork_source_*`); stopping here says why before the preview.
+  // (`fork_source_*`); stopping here says why before the next step.
   const forkSourceUnavailable = draftSeed?.references.forkSource === 'unavailable';
 
   // Attached to a draft, "unsaved" means "not yet on the server" — the
@@ -231,10 +221,9 @@ export function CreatePositionForm({
     board.setPositionError(false);
     if (forkSourceUnavailable) return;
 
-    const invalid = validatePositionForm({
+    const invalid = validatePositionFen({
       trimmedFen: board.trimmedFen,
       isFenValid: board.isFenValid,
-      title,
     });
     if (invalid) {
       submitError.report(invalid.field, t(invalid.key));
@@ -246,9 +235,10 @@ export function CreatePositionForm({
     // Save the draft before leaving the step: a draft continued on another
     // device must open with what was on screen here, not with the content of
     // the last autosave up to five seconds earlier. A save that did not reach
-    // the server stops here, because the preview publishes the server's copy:
-    // going on would publish the previous revision, and successfully, so the
-    // author would never learn the last edits were left out. The content
+    // the server stops here, because the details step takes the slot for the
+    // server's copy at the revision named in it: going on would publish the
+    // previous revision, and successfully, so the author would never learn
+    // the last edits were left out. The content
     // stays on this device and the save bar says what went wrong (a conflict
     // opens its own dialog); "Continue" works again once a save goes through.
     // An unattached form resolves `true` and moves on as before.
@@ -275,7 +265,7 @@ export function CreatePositionForm({
     // router.push triggers the navigation guard check — otherwise the
     // intentional push would fire the LocalizedUnsavedChangesDialog.
     flushSync(() => setSubmitted(true));
-    router.push(attached ? withDraftParam(PREVIEW_PATH, attached.draftId) : PREVIEW_PATH);
+    router.push(attached ? withDraftParam(DETAILS_PATH, attached.draftId) : DETAILS_PATH);
   }
 
   return (
@@ -292,29 +282,14 @@ export function CreatePositionForm({
 
         <FormErrorBanner ref={submitError.summaryRef} message={submitError.formMessage} />
 
-        <PositionFormFields
-          board={board}
-          details={{
-            title,
-            onTitleChange: setTitle,
-            titleError: submitError.messageFor('title'),
-            description,
-            onDescriptionChange: setDescription,
-            tags,
-            availableThemes,
-            availableChunks,
-            pending,
-          }}
-          fenError={submitError.messageFor('fen')}
-        />
+        <PositionFormFields board={board} fenError={submitError.messageFor('fen')} />
 
         {draftsEnabled && <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />}
 
         {/*
          * Only `pending` and an unusable fork source disable this. Blocking
-         * the click on an invalid position or an empty title would be silent
-         * about which of the two is missing; `handleContinue` says so and
-         * moves focus there. The fork case has no fix in this form, so it is
+         * the click on an invalid position would be silent about what is
+         * missing; `handleContinue` says so and moves focus there. The fork case has no fix in this form, so it is
          * stated next to the button instead.
          */}
         <Button
@@ -326,7 +301,7 @@ export function CreatePositionForm({
           aria-describedby={forkSourceUnavailable ? 'fork-source-unavailable' : undefined}
           onClick={() => void handleContinue()}
         >
-          {t('continueToPreview')}
+          {t('continueToDetails')}
         </Button>
         {forkSourceUnavailable && (
           <p id="fork-source-unavailable" className="text-sm text-destructive">

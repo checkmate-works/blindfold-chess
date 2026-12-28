@@ -14,8 +14,11 @@ type BoardEditor = ReturnType<typeof useFenBoardEditor>;
 
 type Options = {
   board: BoardEditor;
-  /** Current title field value — the step's other hard requirement. */
-  title: string;
+  /**
+   * Current title field value, the step's other hard requirement in the edit
+   * flow. Left out by the create flow, which asks for it on its last step.
+   */
+  title?: string;
   /**
    * Solution moves/notes carried through this step untouched — seeded from
    * the edit flow's DB row, or the create flow's fork/injection payload.
@@ -48,7 +51,7 @@ type Options = {
    * move matters because a draft continued on another device must open with
    * what was on screen when the author moved on, not with the last autosave;
    * and a save that did not reach the server has to stop the move, because
-   * the preview publishes the server's copy, so going on would publish an
+   * the last step publishes the server's copy, so going on would publish an
    * older revision without any error. Saying why it stopped is the caller's
    * job. Omitted (the edit flow, an unattached create form), Continue writes
    * the slot and navigates synchronously, as it always has.

@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
+import type { ThemeOption } from '@/lib/themes/types';
 
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
@@ -64,9 +65,22 @@ vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDra
 }));
 
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const OTHER_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+const THIRD_FEN = '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1';
 const DRAFT_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_DRAFT_ID = '33333333-3333-4333-8333-333333333333';
 const FORK_SOURCE_ID = '11111111-1111-4111-8111-111111111111';
+
+const LIVE_THEME: ThemeOption = {
+  id: 'live',
+  slug: 'pin',
+  label: 'Pin',
+  category: 'tactics',
+  previewFen: null,
+  definition: null,
+  reading: null,
+  positions: [],
+};
 
 function makePayload(overrides: Partial<PositionDraftPayload> = {}): PositionDraftPayload {
   return {
@@ -111,8 +125,19 @@ function readSlot(): PositionMemoryDraftV1 | null {
   return raw === null ? null : (JSON.parse(raw) as PositionMemoryDraftV1);
 }
 
-function titleInput(): HTMLInputElement {
-  return screen.getByLabelText(/titleLabel/) as HTMLInputElement;
+function fenInput(): HTMLInputElement {
+  fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
+  return screen.getByLabelText('fenLabel') as HTMLInputElement;
+}
+
+function enterFen(fen: string) {
+  fireEvent.change(fenInput(), { target: { value: fen } });
+}
+
+async function pressContinue() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'continueToDetails' }));
+  });
 }
 
 beforeEach(() => {
@@ -128,15 +153,31 @@ beforeEach(() => {
 describe('CreatePositionForm', () => {
   describe('restoring the hand-off slot', () => {
     it('restores a slot that names no draft when the page has no ?draft=', () => {
-      writeSlot();
+      writeSlot({ fen: OTHER_FEN });
       render(<CreatePositionForm />);
-      expect(titleInput().value).toBe('Slot title');
+      expect(fenInput().value).toBe(OTHER_FEN);
     });
 
     it('does not restore a slot that names a draft when the page has no ?draft=', () => {
-      writeSlot({ draftId: DRAFT_ID, draftRevision: 3 });
+      writeSlot({ fen: OTHER_FEN, draftId: DRAFT_ID, draftRevision: 3 });
       render(<CreatePositionForm displayName="Alice" />);
-      expect(titleInput().value).not.toBe('Slot title');
+      expect(fenInput().value).not.toBe(OTHER_FEN);
+    });
+
+    // They are entered on the details step and come back here with "Back".
+    it('carries the title, description and tags of the slot through', async () => {
+      writeSlot({ themeIds: ['live'] });
+      render(<CreatePositionForm availableThemes={[LIVE_THEME]} />);
+      enterFen(OTHER_FEN);
+
+      await pressContinue();
+
+      expect(readSlot()).toMatchObject({
+        fen: OTHER_FEN,
+        title: 'Slot title',
+        description: 'Slot description',
+        themeIds: ['live'],
+      });
     });
 
     it('restores the slot that names the opened draft and saves it on top of its revision', async () => {
@@ -145,7 +186,6 @@ describe('CreatePositionForm', () => {
 
       render(<CreatePositionForm draftSeed={makeSeed()} />);
 
-      await waitFor(() => expect(titleInput().value).toBe('Slot title'));
       await waitFor(() =>
         expect(savePositionDraft).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -158,15 +198,17 @@ describe('CreatePositionForm', () => {
     });
 
     it('opens the server copy when the slot names another draft', async () => {
-      writeSlot({ draftId: OTHER_DRAFT_ID, draftRevision: 1 });
+      writeSlot({ fen: OTHER_FEN, draftId: OTHER_DRAFT_ID, draftRevision: 1 });
 
       render(<CreatePositionForm draftSeed={makeSeed()} />);
 
-      expect(titleInput().value).toBe('Server title');
+      expect(fenInput().value).toBe(VALID_FEN);
       // Settle the opening (it reads the device's pending copy first).
       await act(async () => {});
-      expect(titleInput().value).toBe('Server title');
+      expect(fenInput().value).toBe(VALID_FEN);
       expect(savePositionDraft).not.toHaveBeenCalled();
+      await pressContinue();
+      expect(readSlot()?.title).toBe('Server title');
     });
   });
 
@@ -188,18 +230,7 @@ describe('CreatePositionForm', () => {
 
       render(
         <CreatePositionForm
-          availableThemes={[
-            {
-              id: 'live',
-              slug: 'pin',
-              label: 'Pin',
-              category: 'tactics',
-              previewFen: null,
-              definition: null,
-              reading: null,
-              positions: [],
-            },
-          ]}
+          availableThemes={[LIVE_THEME]}
           draftSeed={makeSeed({
             payload: makePayload({ themeIds: ['live'] }),
             references: { droppedThemeIds: ['gone'], droppedChunkIds: [], forkSource: 'none' },
@@ -214,7 +245,7 @@ describe('CreatePositionForm', () => {
       });
     });
 
-    it('blocks the preview of a draft whose fork source is unavailable and says why, while saving and deleting stay available', async () => {
+    it('blocks moving on with a draft whose fork source is unavailable and says why, while saving and deleting stay available', async () => {
       render(
         <CreatePositionForm
           draftSeed={makeSeed({
@@ -225,7 +256,7 @@ describe('CreatePositionForm', () => {
       );
       await act(async () => {});
 
-      const continueButton = screen.getByRole('button', { name: 'continueToPreview' });
+      const continueButton = screen.getByRole('button', { name: 'continueToDetails' });
       expect(continueButton).toBeDisabled();
       // Once in the notice above the form and once next to the disabled button.
       expect(screen.getAllByText('forkSourceUnavailable').length).toBeGreaterThan(0);
@@ -239,18 +270,16 @@ describe('CreatePositionForm', () => {
     });
   });
 
-  describe('moving to the preview', () => {
-    it('writes the draft link into the slot and carries ?draft= to the preview', async () => {
+  describe('moving to the details', () => {
+    it('writes the draft link into the slot and carries ?draft= to the details step', async () => {
       render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
 
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
-      });
+      await pressContinue();
 
       await waitFor(() =>
         expect(mockPush).toHaveBeenCalledWith(
-          `/practice/position-memory/new/preview?draft=${DRAFT_ID}`
+          `/practice/position-memory/new/details?draft=${DRAFT_ID}`
         )
       );
       expect(readSlot()).toMatchObject({
@@ -264,57 +293,63 @@ describe('CreatePositionForm', () => {
       vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
       render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      enterFen(OTHER_FEN);
 
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
-      });
+      await pressContinue();
 
       await waitFor(() =>
         expect(mockPush).toHaveBeenCalledWith(
-          `/practice/position-memory/new/preview?draft=${DRAFT_ID}`
+          `/practice/position-memory/new/details?draft=${DRAFT_ID}`
         )
       );
       expect(savePositionDraft).toHaveBeenCalledWith(
         expect.objectContaining({
           id: DRAFT_ID,
           baseRevision: 3,
-          payload: expect.objectContaining({ title: 'Edited title' }),
+          payload: expect.objectContaining({ fen: OTHER_FEN, title: 'Server title' }),
         })
       );
-      expect(readSlot()).toMatchObject({ title: 'Edited title', draftRevision: 4 });
+      expect(readSlot()).toMatchObject({ fen: OTHER_FEN, draftRevision: 4 });
     });
 
-    it('stays on the step when the draft could not be saved, so the preview cannot publish an older revision', async () => {
+    it('stays on the step when the draft could not be saved, so an older revision cannot be published', async () => {
       vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
       render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      enterFen(OTHER_FEN);
 
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
-      });
+      await pressContinue();
 
       await waitFor(() => expect(savePositionDraft).toHaveBeenCalled());
       await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('statusError'));
       expect(screen.getByText('statusPendingLocal')).toBeInTheDocument();
       expect(mockPush).not.toHaveBeenCalled();
       expect(readSlot()).toBeNull();
-      expect(screen.getByRole('button', { name: 'continueToPreview' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeEnabled();
+    });
+
+    it('asks for no title, description or tags, which the details step does', async () => {
+      render(<CreatePositionForm />);
+      expect(screen.queryByLabelText(/titleLabel/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/descriptionLabel/)).not.toBeInTheDocument();
+      expect(screen.queryByText('section')).not.toBeInTheDocument();
+    });
+
+    it('names a missing position and stays', async () => {
+      render(<CreatePositionForm />);
+      await pressContinue();
+      expect(screen.getByRole('alert')).toHaveTextContent('fenRequired');
+      expect(mockPush).not.toHaveBeenCalled();
     });
 
     it('keeps the unattached flow unchanged: no draft link and no ?draft=', async () => {
       render(<CreatePositionForm />);
-      fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-      fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: VALID_FEN } });
-      fireEvent.change(titleInput(), { target: { value: 'Opening' } });
+      enterFen(VALID_FEN);
 
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'continueToPreview' }));
-      });
+      await pressContinue();
 
       await waitFor(() =>
-        expect(mockPush).toHaveBeenCalledWith('/practice/position-memory/new/preview')
+        expect(mockPush).toHaveBeenCalledWith('/practice/position-memory/new/details')
       );
       const slot = readSlot();
       expect(slot?.fen).toBe(VALID_FEN);
@@ -346,13 +381,13 @@ describe('CreatePositionForm', () => {
       writeContinuedSlot();
       render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      enterFen(OTHER_FEN);
 
       await saveDraftNow();
 
       await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
       const sent = vi.mocked(savePositionDraft).mock.calls[0]?.[0];
-      expect(sent?.payload).toMatchObject({ title: 'Edited title' });
+      expect(sent?.payload).toMatchObject({ fen: OTHER_FEN });
       expect(readSlot()).toMatchObject({
         draftId: DRAFT_ID,
         draftRevision: 4,
@@ -365,27 +400,27 @@ describe('CreatePositionForm', () => {
     });
 
     it('never pairs the content a "Back to edit" left with a newer revision, so a reload does not overwrite the newer save', async () => {
-      // Back from the preview (slot: revision 3), edit, autosave → revision 4.
+      // Back from the details (slot: revision 3), edit, autosave → revision 4.
       vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
       writeContinuedSlot();
       const first = render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      enterFen(OTHER_FEN);
       await saveDraftNow();
       await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
-      expect(readSlot()?.title).toBe('Edited title');
+      expect(readSlot()?.fen).toBe(OTHER_FEN);
       first.unmount();
 
       // Reload: the server holds the edit at revision 4.
       vi.mocked(savePositionDraft).mockClear();
       render(
         <CreatePositionForm
-          draftSeed={makeSeed({ revision: 4, payload: makePayload({ title: 'Edited title' }) })}
+          draftSeed={makeSeed({ revision: 4, payload: makePayload({ fen: OTHER_FEN }) })}
         />
       );
       await act(async () => {});
 
-      expect(titleInput().value).toBe('Edited title');
+      expect(fenInput().value).toBe(OTHER_FEN);
       expect(savePositionDraft).not.toHaveBeenCalled();
     });
 
@@ -397,17 +432,17 @@ describe('CreatePositionForm', () => {
       writeContinuedSlot();
       render(<CreatePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-      fireEvent.change(titleInput(), { target: { value: 'Edited title' } });
+      enterFen(OTHER_FEN);
       await saveDraftNow();
       await waitFor(() => expect(savePositionDraft).toHaveBeenCalledTimes(1));
 
-      fireEvent.change(titleInput(), { target: { value: 'Typed during the save' } });
+      enterFen(THIRD_FEN);
       await act(async () => {
         resolveSave({ success: true, revision: 4 });
       });
 
       await waitFor(() => expect(readSlot()?.draftRevision).toBe(4));
-      expect(readSlot()?.title).toBe('Typed during the save');
+      expect(readSlot()?.fen).toBe(THIRD_FEN);
     });
   });
 

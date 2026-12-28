@@ -51,7 +51,7 @@ type Options<T extends SolutionStepDraft> = {
    * move matters because a draft continued on another device must open with
    * what was on screen when the author moved on, not with the last autosave;
    * and a save that did not reach the server has to stop Continue, because
-   * the preview publishes the server's copy. Whether a failed save also stops
+   * the last step publishes the server's copy. Whether a failed save also stops
    * Back is the caller's call. Omitted (the edit flow, an unattached create
    * form), both moves write and navigate synchronously, as they always have.
    */

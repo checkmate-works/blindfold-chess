@@ -31,6 +31,11 @@ describe('validatePuzzlePosition', () => {
     });
   });
 
+  it('asks for no title when the step has none (the create flow)', () => {
+    const { title: _title, ...withoutTitle } = valid;
+    expect(validatePuzzlePosition(withoutTitle)).toBeNull();
+  });
+
   it('gates the position before the title', () => {
     expect(validatePuzzlePosition({ trimmedFen: '', isFenValid: false, title: '' })?.field).toBe(
       'fen'

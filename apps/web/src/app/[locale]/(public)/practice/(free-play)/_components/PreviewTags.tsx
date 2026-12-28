@@ -14,7 +14,7 @@ type Props = {
 
 /**
  * Read-only card list of the themes and chunks attached to a draft, shown on
- * the create/edit preview steps so the author can confirm the tags that will
+ * the puzzle edit flow's preview step so the author can confirm the tags that will
  * ride along with the save. Reuses the detail page's `RelatedTagCard` for a
  * consistent look, but renders the cards static (non-navigable) since a click
  * mid-author would trip the unsaved-changes guard. Themes lead, chunks follow

@@ -32,9 +32,7 @@ type Props = {
 
 /**
  * Final step of the puzzle edit flow — replays the draft one last time before
- * committing it via `updatePuzzle`. Mirrors `PuzzlePreviewClient` (the create
- * flow's preview) but reads the ID-scoped edit draft and saves through the
- * update action instead of the create action. `EditPuzzleSolutionForm`
+ * committing it via `updatePuzzle`. It reads the ID-scoped edit draft. `EditPuzzleSolutionForm`
  * persists the draft before pushing here; a direct URL hit with no draft
  * bounces back to the position step.
  */

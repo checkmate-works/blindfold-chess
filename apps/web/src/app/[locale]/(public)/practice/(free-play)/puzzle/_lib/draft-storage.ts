@@ -14,7 +14,7 @@ import {
 /**
  * The puzzle creation **hand-off slot**: a sessionStorage slot that carries
  * the form between `/practice/puzzle/new` and its later steps
- * (`/new/solution`, `/new/preview`). Single slot per browser — only one
+ * (`/new/solution`, `/new/details`). Single slot per browser — only one
  * puzzle is authored at a time on this device. The slot name uses the
  * project's `blindfold_chess_` prefix (see sibling `session-storage-keys.ts`
  * in `practice/_lib/`) to keep the devtools storage inspector consistent.

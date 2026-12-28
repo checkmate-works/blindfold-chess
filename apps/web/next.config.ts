@@ -188,6 +188,16 @@ const nextConfig: NextConfig = {
         destination: '/:locale/dojo/guides/:slug/:page',
         permanent: true,
       },
+      // The last step of creating a problem moved (added 2026-12-28): the
+      // read-only preview became the details step. Only a tab that was in the
+      // middle of a create flow during the deploy asks for the old path; its
+      // work is in sessionStorage, and `?draft=` is carried over, so it goes
+      // on from there. Safe to remove after a month.
+      {
+        source: '/:locale/practice/:kind(puzzle|position-memory)/new/preview',
+        destination: '/:locale/practice/:kind/new/details',
+        permanent: false,
+      },
       // Dojo namespace migration (added 2026-07-21).
       // /ranks and /guides moved under /dojo: they are both facets of the
       // belt-progression section (credentials vs curriculum), and nesting

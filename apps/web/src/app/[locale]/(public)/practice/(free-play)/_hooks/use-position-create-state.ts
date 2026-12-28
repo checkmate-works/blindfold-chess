@@ -94,7 +94,7 @@ function boardSeedForDraftFen(fen: string): {
  * away.
  *
  * What happens next differs per form — position-memory goes straight to the
- * preview, a puzzle first asks for its solution — so this hook stops at the
+ * details step, a puzzle first asks for its solution — so this hook stops at the
  * shared state; each form keeps its own continue/submit step.
  */
 export function usePositionCreateState({

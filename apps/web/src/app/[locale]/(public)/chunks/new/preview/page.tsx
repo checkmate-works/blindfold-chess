@@ -16,8 +16,7 @@ import type { LocalePageProps as Props } from '@/app/[locale]/_lib/types';
 import { ChunkPreviewClient } from '../../_components/ChunkPreviewClient';
 
 /**
- * Preview step in the chunk authoring flow (mirrors
- * `/practice/puzzle/new/preview`).
+ * Preview step in the chunk authoring flow.
  *
  * The shell auth-guards the page (guests are redirected to sign-in) and
  * lays out the title + breadcrumb. The actual draft read and the call

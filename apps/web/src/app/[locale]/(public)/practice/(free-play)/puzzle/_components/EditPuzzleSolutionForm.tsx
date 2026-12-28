@@ -32,6 +32,11 @@ export function EditPuzzleSolutionForm({ positionId }: Props) {
   }
 
   return (
-    <PuzzleSolutionFormBody flow="edit" step={step} onContinueToPreview={handleContinueToPreview} />
+    <PuzzleSolutionFormBody
+      flow="edit"
+      step={step}
+      onContinue={handleContinueToPreview}
+      continueLabel={t('continueToPreview')}
+    />
   );
 }

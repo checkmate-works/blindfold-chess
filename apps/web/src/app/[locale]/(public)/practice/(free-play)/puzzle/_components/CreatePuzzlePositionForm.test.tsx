@@ -157,21 +157,33 @@ function readSlot(): PuzzleDraftV1 | null {
   return raw === null ? null : (JSON.parse(raw) as PuzzleDraftV1);
 }
 
+function enterFen(fen: string) {
+  fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
+  fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: fen } });
+}
+
+/**
+ * The slot as Continue leaves it for the next step. The title, description
+ * and tags are not on this screen, so this is where they can be seen.
+ */
+function slotAfterContinue(): PuzzleDraftV1 {
+  fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+  return readSlot()!;
+}
+
 describe('CreatePuzzlePositionForm', () => {
   describe('Continue flow', () => {
     it('writes a draft to sessionStorage and pushes to /new/solution', () => {
       render(<CreatePuzzlePositionForm />);
 
-      fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-      fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: VALID_FEN } });
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Mate in 1' } });
+      enterFen(VALID_FEN);
 
       fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
 
       const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
       expect(raw).not.toBeNull();
       const parsed = JSON.parse(raw!);
-      expect(parsed).toMatchObject({ version: 1, fen: VALID_FEN, title: 'Mate in 1', moves: [] });
+      expect(parsed).toMatchObject({ version: 1, fen: VALID_FEN, title: '', moves: [] });
 
       expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/new/solution');
     });
@@ -186,35 +198,22 @@ describe('CreatePuzzlePositionForm', () => {
       fireEvent.click(continueButton);
       expect(screen.getByRole('alert')).toHaveTextContent('positionInvalid');
 
-      fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-      fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: VALID_FEN } });
-      fireEvent.click(continueButton);
-      expect(screen.getByRole('alert')).toHaveTextContent('titleRequired');
-      expect(document.activeElement).toBe(screen.getByLabelText(/titleLabel/));
-
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Titled' } });
+      enterFen(VALID_FEN);
       fireEvent.click(continueButton);
       expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/new/solution');
     });
 
-    it('clicking Continue with no title set does not navigate or write a draft', () => {
+    it('asks for no title, description or tags, which the details step does', () => {
       render(<CreatePuzzlePositionForm />);
-
-      fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-      fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: VALID_FEN } });
-
-      fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
-
-      expect(mockPush).not.toHaveBeenCalled();
-      expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+      expect(screen.queryByLabelText(/titleLabel/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/descriptionLabel/)).not.toBeInTheDocument();
+      expect(screen.queryByText('section')).not.toBeInTheDocument();
     });
 
     it('stays on the form and surfaces draftWriteFailed when sessionStorage.setItem throws', () => {
       render(<CreatePuzzlePositionForm />);
 
-      fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-      fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: VALID_FEN } });
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'quota test' } });
+      enterFen(VALID_FEN);
 
       const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('quota exceeded');
@@ -289,10 +288,12 @@ describe('CreatePuzzlePositionForm', () => {
 
       render(<CreatePuzzlePositionForm />);
 
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Hydrated title');
-      expect(screen.getByLabelText(/descriptionLabel/)).toHaveValue('Hydrated desc');
       expect(screen.getByLabelText('fenLabel')).toHaveValue(VALID_FEN);
       expect(screen.getByRole('status')).toHaveTextContent('draftRestoredBanner');
+      expect(slotAfterContinue()).toMatchObject({
+        title: 'Hydrated title',
+        description: 'Hydrated desc',
+      });
     });
 
     it('suppresses the banner (but still hydrates) when ?resumed=1 and strips the param', () => {
@@ -304,9 +305,9 @@ describe('CreatePuzzlePositionForm', () => {
 
       render(<CreatePuzzlePositionForm />);
 
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Resumed title');
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
       expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new');
+      expect(slotAfterContinue().title).toBe('Resumed title');
     });
 
     it('clicking Discard opens the confirmation modal, and confirming resets the form and slot', () => {
@@ -321,33 +322,9 @@ describe('CreatePuzzlePositionForm', () => {
       fireEvent.click(screen.getByRole('button', { name: 'startOverConfirm' }));
 
       expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('');
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    });
-  });
-
-  describe('field order', () => {
-    it('renders TagPicker before the Continue button', () => {
-      const { container } = render(<CreatePuzzlePositionForm />);
-
-      const tagPickerSection = screen.getByText('section');
-      const continueButton = screen.getByRole('button', { name: 'continueToSolution' });
-      const FOLLOWING = Node.DOCUMENT_POSITION_FOLLOWING;
-      expect(tagPickerSection.compareDocumentPosition(continueButton) & FOLLOWING).toBe(FOLLOWING);
-      expect(container).toBeInTheDocument();
-    });
-
-    it('renders title before description, and both before the position editor (tabs / FEN)', () => {
-      const { container } = render(<CreatePuzzlePositionForm />);
-
-      const title = screen.getByLabelText(/titleLabel/);
-      const description = screen.getByLabelText(/descriptionLabel/);
-      const tablist = container.querySelector('[role="tablist"]') as HTMLElement | null;
-      expect(tablist).not.toBeNull();
-
-      const FOLLOWING = Node.DOCUMENT_POSITION_FOLLOWING;
-      expect(title.compareDocumentPosition(description) & FOLLOWING).toBe(FOLLOWING);
-      expect(description.compareDocumentPosition(tablist!) & FOLLOWING).toBe(FOLLOWING);
+      enterFen(VALID_FEN);
+      expect(slotAfterContinue()).toMatchObject({ title: '', description: '', moves: [] });
     });
   });
 
@@ -391,21 +368,26 @@ describe('CreatePuzzlePositionForm', () => {
 
     it('starts with an empty title when displayName is undefined', () => {
       render(<CreatePuzzlePositionForm />);
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('');
+      enterFen(VALID_FEN);
+      expect(slotAfterContinue().title).toBe('');
     });
 
     it('seeds the title with "Puzzle YYYY-MM-DD - <displayName>" for a simple name', () => {
       render(<CreatePuzzlePositionForm displayName="alice" />);
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Puzzle 2026-04-25 - alice');
+      enterFen(VALID_FEN);
+      expect(slotAfterContinue().title).toBe('Puzzle 2026-04-25 - alice');
     });
   });
 
   describe('forkSeed', () => {
-    it('prefills title, description, and position from the fork seed', () => {
+    it('carries the title, description and position of the fork seed', () => {
       render(<CreatePuzzlePositionForm displayName="alice" forkSeed={makeForkSeed()} />);
 
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Source Puzzle');
-      expect(screen.getByLabelText(/descriptionLabel/)).toHaveValue('Source description');
+      expect(slotAfterContinue()).toMatchObject({
+        fen: VALID_FEN,
+        title: 'Source Puzzle',
+        description: 'Source description',
+      });
     });
 
     // The "forked from …" line is page-level, rendered into PageLayout's
@@ -440,8 +422,8 @@ describe('CreatePuzzlePositionForm', () => {
 
       render(<CreatePuzzlePositionForm forkSeed={makeForkSeed()} />);
 
-      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Source Puzzle');
       expect(screen.queryByText('draftRestoredBanner')).not.toBeInTheDocument();
+      expect(slotAfterContinue().title).toBe('Source Puzzle');
     });
   });
 
@@ -449,7 +431,6 @@ describe('CreatePuzzlePositionForm', () => {
     it('seeds the board position and carries the injected solution through to the draft', () => {
       render(<CreatePuzzlePositionForm injectedFen={VALID_FEN} injectedSolution={['e4']} />);
 
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'From game' } });
       fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
 
       const parsed = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY)!);
@@ -515,14 +496,10 @@ describe('CreatePuzzlePositionForm', () => {
       expect(guardEnabled()).toBe(false);
     });
 
-    it('turns on once the user edits a fork-seeded field', () => {
-      render(<CreatePuzzlePositionForm displayName="alice" forkSeed={makeForkSeed()} />);
-      expect(guardEnabled()).toBe(false);
-
-      fireEvent.change(screen.getByLabelText(/descriptionLabel/), {
-        target: { value: 'My own take' },
-      });
-      expect(guardEnabled()).toBe(true);
+    it('carries an injected chunk to the next step', () => {
+      render(<CreatePuzzlePositionForm availableChunks={[CHUNK]} injectedChunkIds={[CHUNK.id]} />);
+      enterFen(VALID_FEN);
+      expect(slotAfterContinue().chunkIds).toEqual([CHUNK.id]);
     });
 
     it('turns on when the fork-seeded position is replaced', () => {
@@ -533,17 +510,17 @@ describe('CreatePuzzlePositionForm', () => {
       expect(guardEnabled()).toBe(true);
     });
 
-    it('turns on when the user types into a blank form', () => {
+    it('turns on when a position is entered into a blank form', () => {
       render(<CreatePuzzlePositionForm displayName="alice" />);
 
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Mate in 1' } });
+      enterFen(VALID_FEN);
       expect(guardEnabled()).toBe(true);
     });
 
     it('stays off when disableUnsavedGuard is set, even after an edit', () => {
       render(<CreatePuzzlePositionForm disableUnsavedGuard forkSeed={makeForkSeed()} />);
 
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'edited' } });
+      enterFen(OTHER_VALID_FEN);
       expect(guardEnabled()).toBe(false);
     });
   });
@@ -551,7 +528,6 @@ describe('CreatePuzzlePositionForm', () => {
     it("carries the draft's solution to the solution step with the draft link", async () => {
       render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});
-      expect((screen.getByLabelText(/titleLabel/) as HTMLInputElement).value).toBe('Server title');
 
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
@@ -573,9 +549,13 @@ describe('CreatePuzzlePositionForm', () => {
 
     it('saves an edited draft before moving on and hands the new revision over', async () => {
       vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
-      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      render(
+        <CreatePuzzlePositionForm
+          draftSeed={makeSeed({ payload: makePayload({ solution: [] }) })}
+        />
+      );
       await act(async () => {});
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Edited title' } });
+      enterFen(OTHER_VALID_FEN);
 
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
@@ -587,8 +567,8 @@ describe('CreatePuzzlePositionForm', () => {
           id: DRAFT_ID,
           baseRevision: 3,
           payload: expect.objectContaining({
-            title: 'Edited title',
-            solution: [{ san: 'Nf3', note: 'develop' }],
+            fen: OTHER_VALID_FEN,
+            title: 'Server title',
           }),
         })
       );
@@ -596,14 +576,18 @@ describe('CreatePuzzlePositionForm', () => {
       expect(vi.mocked(savePositionDraft).mock.invocationCallOrder[0]).toBeLessThan(
         mockPush.mock.invocationCallOrder[0]!
       );
-      expect(readSlot()).toMatchObject({ title: 'Edited title', draftRevision: 4 });
+      expect(readSlot()).toMatchObject({ fen: OTHER_VALID_FEN, draftRevision: 4 });
     });
 
     it('stays on the step when the save did not reach the server, and says so', async () => {
       vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
-      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      render(
+        <CreatePuzzlePositionForm
+          draftSeed={makeSeed({ payload: makePayload({ solution: [] }) })}
+        />
+      );
       await act(async () => {});
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Edited title' } });
+      enterFen(OTHER_VALID_FEN);
 
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
@@ -748,17 +732,8 @@ describe('CreatePuzzlePositionForm', () => {
         JSON.stringify(makeDraft({ title: 'Slot title', draftId: DRAFT_ID, draftRevision: 3 }))
       );
       render(<CreatePuzzlePositionForm displayName="Alice" />);
-      expect((screen.getByLabelText(/titleLabel/) as HTMLInputElement).value).not.toBe(
-        'Slot title'
-      );
-    });
-  });
-
-  describe('field limits', () => {
-    it('cuts the title at the stored limit', () => {
-      render(<CreatePuzzlePositionForm />);
-      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'x'.repeat(300) } });
-      expect((screen.getByLabelText(/titleLabel/) as HTMLInputElement).value).toHaveLength(255);
+      enterFen(VALID_FEN);
+      expect(slotAfterContinue().title).not.toBe('Slot title');
     });
   });
 });

@@ -15,7 +15,7 @@ describe('PuzzleStepIndicator', () => {
     expect(items).toHaveLength(3);
     expect(items[0]!.textContent).toContain('stepPosition');
     expect(items[1]!.textContent).toContain('stepSolution');
-    expect(items[2]!.textContent).toContain('stepPreview');
+    expect(items[2]!.textContent).toContain('stepDetails');
   });
 
   it('renders the three edit-flow steps in order', () => {

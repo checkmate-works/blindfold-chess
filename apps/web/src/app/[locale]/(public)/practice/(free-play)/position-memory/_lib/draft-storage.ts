@@ -11,7 +11,7 @@ import {
 /**
  * The position-memory creation **hand-off slot**: a sessionStorage slot that
  * carries the form between `/practice/position-memory/new` and
- * `/practice/position-memory/new/preview`. Single slot per browser — only one
+ * `/practice/position-memory/new/details`. Single slot per browser — only one
  * position is authored at a time on this device. The slot name uses the
  * project's `blindfold_chess_` prefix (see sibling `session-storage-keys.ts`
  * in `practice/_lib/`) to keep the devtools storage inspector consistent.

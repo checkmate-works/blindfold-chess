@@ -62,11 +62,11 @@ const PUBLIC_PAGES_REQUIRING_SIGN_IN = [
   'chunks/[slug]/edit/preview/page.tsx',
   'chunks/new/preview/page.tsx',
   'practice/(free-play)/position-memory/[id]/edit/page.tsx',
-  'practice/(free-play)/position-memory/new/preview/page.tsx',
+  'practice/(free-play)/position-memory/new/details/page.tsx',
   'practice/(free-play)/puzzle/[id]/edit/page.tsx',
   'practice/(free-play)/puzzle/[id]/edit/preview/page.tsx',
   'practice/(free-play)/puzzle/[id]/edit/solution/page.tsx',
-  'practice/(free-play)/puzzle/new/preview/page.tsx',
+  'practice/(free-play)/puzzle/new/details/page.tsx',
   'repertoires/new/page.tsx',
   'report/page.tsx',
 ];

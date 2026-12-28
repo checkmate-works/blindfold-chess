@@ -45,7 +45,7 @@ type Return = {
  *
  * `didHydrate` guards against remounts (e.g. Fast Refresh during dev)
  * clobbering user edits mid-authoring. The draft is intentionally NOT
- * cleared here — it survives `/new ↔ /new/preview` round-trips and is only
+ * cleared here — it survives round-trips between `/new` and the later steps and is only
  * cleared by explicit "Start over", successful create, or `read` rejecting
  * the blob as corrupt.
  */

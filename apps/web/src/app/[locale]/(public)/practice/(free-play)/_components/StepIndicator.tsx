@@ -12,7 +12,7 @@ type Props = {
 };
 
 /**
- * "1 Position › 2 Preview" progress line shown under the page heading of the
+ * "1 Position › 2 Details" progress line shown under the page heading of the
  * free-play authoring flows. Purely informational — the steps are not links,
  * since moving between them must go through each form's own Continue/Back
  * actions (which persist the draft, and in the puzzle flow run the

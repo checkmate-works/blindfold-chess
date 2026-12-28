@@ -143,8 +143,11 @@ function readUnattachedSlot(): PuzzleDraftV1 | null {
 }
 
 /**
- * Puzzle creation, step one: board, side to move, title, description and
- * tags, with the solution carried through to the next step.
+ * Puzzle creation, step one: board and side to move, with the solution
+ * carried through to the next step. The title, description and tags are asked
+ * for on the details step; this one only carries them, from whatever seeds
+ * the form (the default title, a fork, `?chunk=`, a draft) or from the slot
+ * on the way back.
  *
  * A signed-in author can keep the work as a server draft ("Save draft"
  * creates it; after that it autosaves and saves again before moving on),
@@ -192,9 +195,7 @@ export function CreatePuzzlePositionForm({
   const {
     board,
     tags,
-    title,
     setTitle,
-    description,
     setDescription,
     setForkedFromId,
     seedFen,
@@ -229,7 +230,7 @@ export function CreatePuzzlePositionForm({
   const syncRef = useRef<PositionDraftSync | null>(null);
   const flushBeforeContinue = useCallback(async () => {
     const saved = (await syncRef.current?.flush()) ?? true;
-    // Stop here when the server did not take the content: the preview
+    // Stop here when the server did not take the content: the last step
     // publishes the server's copy, so going on would publish the previous
     // revision, and successfully, so the author would never learn the last
     // edits were left out. The content stays on this device and the save
@@ -250,7 +251,6 @@ export function CreatePuzzlePositionForm({
 
   const step = usePuzzlePositionStep({
     board,
-    title,
     initialMoves: seedMoves,
     initialNotes: seedNotes,
     initialFen: seedFen,
@@ -397,17 +397,6 @@ export function CreatePuzzlePositionForm({
 
         <PuzzlePositionFields
           board={board}
-          details={{
-            title,
-            onTitleChange: setTitle,
-            titleError: step.submitError.messageFor('title'),
-            description,
-            onDescriptionChange: setDescription,
-            tags,
-            availableThemes,
-            availableChunks,
-            pending: step.pending,
-          }}
           pending={step.pending}
           onContinue={handleContinue}
           continueLabel={t('continueToSolution')}

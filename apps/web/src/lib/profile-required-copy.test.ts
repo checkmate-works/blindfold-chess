@@ -27,8 +27,8 @@ const MESSAGE_PATHS = [
   // submitPositionEditRequestEntry, via PositionEditRequestForm.
   ['practice', 'positionEditRequests', 'errors', 'profileRequired'],
   // createPositionEntry, one path per authoring flow.
-  ['practice', 'positionMemory', 'preview', 'errors', 'profileRequired'],
-  ['practice', 'puzzle', 'preview', 'errors', 'profileRequired'],
+  ['practice', 'positionMemory', 'details', 'errors', 'profileRequired'],
+  ['practice', 'puzzle', 'details', 'errors', 'profileRequired'],
 ] as const;
 
 const LOCALES = { en, ja, es, 'pt-BR': ptBR } as const;

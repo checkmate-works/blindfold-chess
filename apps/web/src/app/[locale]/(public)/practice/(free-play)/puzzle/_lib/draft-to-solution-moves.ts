@@ -3,8 +3,8 @@ import type { PuzzleSolutionMove } from '@/lib/db/schema/positions';
 /**
  * Map a draft's parallel `moves`/`notes` arrays into the
  * `PuzzleSolutionMove[]` shape the replay and mutation actions expect,
- * trimming blank notes to `null`. Shared by the create and edit preview
- * clients, whose draft payloads both carry `moves` + `notes`.
+ * trimming blank notes to `null`. Shared by the last step of the
+ * create flow and of the edit flow, whose draft payloads both carry `moves` + `notes`.
  */
 export function draftToSolutionMoves(draft: {
   moves: string[];

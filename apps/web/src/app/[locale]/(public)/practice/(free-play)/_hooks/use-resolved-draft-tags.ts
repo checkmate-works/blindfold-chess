@@ -20,9 +20,7 @@ type TaggedDraft = {
  * caller.
  *
  * Each list is memoised on its own ID array so a catalog or ID change on one
- * side does not rebuild the other — the three preview screens (puzzle create,
- * puzzle edit, position-memory create) all wrote this pair of `useMemo`s by
- * hand before it lived here.
+ * side does not rebuild the other.
  */
 export function useResolvedDraftTags(
   draft: TaggedDraft | null,

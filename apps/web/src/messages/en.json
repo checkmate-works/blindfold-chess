@@ -1476,15 +1476,15 @@
         "clearBoardConfirmCancel": "Cancel",
         "forkedFrom": "Forked from:",
         "stepPosition": "Position",
-        "stepPreview": "Preview",
+        "stepDetails": "Details",
         "stepIndicatorLabel": "Steps",
-        "continueToPreview": "Preview",
+        "continueToDetails": "Continue to details",
         "draftWriteFailed": "Could not save the draft. Check that your browser allows storage and try again."
       },
-      "preview": {
-        "title": "Preview Problem",
-        "createCta": "Create",
-        "backToEditCta": "Back to edit",
+      "details": {
+        "title": "Problem Details",
+        "publishCta": "Publish",
+        "backCta": "Back to position",
         "createError": "An unexpected error occurred. Please try again.",
         "errors": {
           "profileRequired": "Please set up your username to create a problem"
@@ -1587,6 +1587,7 @@
         "sideToMove": "Side to move",
         "sideWhite": "White",
         "sideBlack": "Black",
+        "continueToDetails": "Continue to details",
         "continueToPreview": "Preview",
         "clearBoard": "Clear Board",
         "tabBoard": "Board",
@@ -1615,21 +1616,26 @@
         "stepIndicatorLabel": "Steps",
         "stepPosition": "Position",
         "stepSolution": "Solution",
+        "stepDetails": "Details",
         "stepPreview": "Preview",
         "positionChangedConfirmTitle": "Continue with this position?",
         "positionChangedConfirmMessage": "Continuing will clear the solution moves you've entered — they're no longer valid for this position. This cannot be undone.",
         "positionChangedConfirmConfirm": "Continue",
         "positionChangedConfirmCancel": "Cancel"
       },
-      "preview": {
-        "title": "Preview Puzzle",
-        "moveCount": "{count} {count, plural, one {move} other {moves}}",
-        "createCta": "Create",
-        "backToEditCta": "Back to edit",
+      "details": {
+        "title": "Puzzle Details",
+        "publishCta": "Publish",
+        "backCta": "Back to solution moves",
         "createError": "An unexpected error occurred. Please try again.",
         "errors": {
           "profileRequired": "Please set up your username to create a puzzle"
         }
+      },
+      "preview": {
+        "title": "Preview Puzzle",
+        "moveCount": "{count} {count, plural, one {move} other {moves}}",
+        "backToEditCta": "Back to edit"
       },
       "whitePieces": "White Pieces",
       "blackPieces": "Black Pieces",
