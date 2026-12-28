@@ -127,7 +127,20 @@ export type ScreenNoticeKind =
    * place, so that Back does not return to an emptied form; the line, on
    * that page, says that what they are looking at is now published.
    */
-  | { readonly kind: "positionPublished"; readonly as: PositionDraftKind };
+  | { readonly kind: "positionPublished"; readonly as: PositionDraftKind }
+  /**
+   * The changes to a published problem were saved. The screens that write a
+   * problem close onto the problem's page they were opened from, which reads
+   * the problem again; the line says that what it shows is the new version.
+   */
+  | { readonly kind: "positionUpdated"; readonly as: PositionDraftKind }
+  /**
+   * The player deleted a problem of their own from its page, which closed
+   * onto the screen under it. The line carries no Undo: the deletion was
+   * confirmed first, and although the server only marks the problem as
+   * deleted, it has no call for the app to bring one back.
+   */
+  | { readonly kind: "positionDeleted"; readonly as: PositionDraftKind };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 
