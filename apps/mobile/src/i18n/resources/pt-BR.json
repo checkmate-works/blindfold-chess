@@ -2953,7 +2953,7 @@
     "drafts": {
       "empty": "Ainda não há rascunhos",
       "full": "Você pode manter até {{limit}} rascunhos. Exclua os que não precisa mais.",
-      "total": "Rascunhos: {{total}} de {{limit}}",
+      "total": "{{total}} de {{limit}} rascunhos, entre posições e problemas",
       "unreadable": {
         "newerVersion": "Atualize o app para abri-lo",
         "invalid": "Não é possível abrir neste app"

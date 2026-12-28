@@ -2953,7 +2953,7 @@
     "drafts": {
       "empty": "Todavía no hay borradores",
       "full": "Puedes guardar hasta {{limit}} borradores. Elimina los que ya no necesites.",
-      "total": "Borradores: {{total}} de {{limit}}",
+      "total": "{{total}} de {{limit}} borradores, entre posiciones y problemas",
       "unreadable": {
         "newerVersion": "Actualiza la app para abrirlo",
         "invalid": "No se puede abrir en esta app"

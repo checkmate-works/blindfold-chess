@@ -2953,7 +2953,7 @@
     "drafts": {
       "empty": "下書きはまだありません",
       "full": "下書きは {{limit}} 件までです。不要な下書きを削除してください。",
-      "total": "下書き {{total}} 件（上限 {{limit}} 件）",
+      "total": "ポジションの記憶とパズルを合わせて {{total}} 件（上限 {{limit}} 件）",
       "unreadable": {
         "newerVersion": "アプリを更新すると開けます",
         "invalid": "このアプリでは開けません"

@@ -2953,7 +2953,7 @@
     "drafts": {
       "empty": "No drafts yet",
       "full": "You can keep up to {{limit}} drafts. Delete ones you no longer need.",
-      "total": "Drafts: {{total}} of {{limit}}",
+      "total": "{{total}} of {{limit}} drafts, position memory and puzzles together",
       "unreadable": {
         "newerVersion": "Update the app to open it",
         "invalid": "Can't be opened in this app"
