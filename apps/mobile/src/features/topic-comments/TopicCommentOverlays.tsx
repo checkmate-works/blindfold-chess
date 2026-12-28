@@ -5,6 +5,7 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../moderation";
+import { useHiddenByMe } from "../moderation/use-hidden-by-me";
 import type { HiddenComments } from "./comment-thread";
 import {
   TopicCommentComposerSheet,
@@ -39,13 +40,7 @@ export type TopicCommentsController = {
 /**
  * The state behind a screen's comments: which sheet is open and for what,
  * when the list is to be read again, and what the viewer blocked or
- * reported on this screen.
- *
- * The screen keeps the blocks and reports made here for as long as it is
- * open, so a comment goes from the list at once rather than at the next
- * reading; a block's Undo brings its author's comments back. The server
- * leaves both out of every later reading, so nothing needs to outlive the
- * screen.
+ * reported on this screen (`useHiddenByMe`).
  *
  * ```tsx
  * const comments = useTopicCommentsController();
@@ -70,16 +65,11 @@ export function useTopicCommentsController(): TopicCommentsController {
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   const [composing, setComposing] = useState<CommentComposeTarget | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [blockedUserIds, setBlockedUserIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const { hidden, onBlocked, onUnblocked, onReported } = useHiddenByMe();
   return useMemo(
     () => ({
       list: {
-        hidden: { blockedUserIds, reportedIds },
+        hidden,
         onActions: setActionsFor,
         onCompose: setComposing,
         refreshKey,
@@ -89,18 +79,19 @@ export function useTopicCommentsController(): TopicCommentsController {
       closeActions: () => setActionsFor(null),
       closeComposer: () => setComposing(null),
       refresh: () => setRefreshKey((key) => key + 1),
-      onBlocked: (userId) =>
-        setBlockedUserIds((ids) => new Set(ids).add(userId)),
-      onUnblocked: (userId) =>
-        setBlockedUserIds((ids) => {
-          const next = new Set(ids);
-          next.delete(userId);
-          return next;
-        }),
-      onReported: (commentId) =>
-        setReportedIds((ids) => new Set(ids).add(commentId)),
+      onBlocked,
+      onUnblocked,
+      onReported,
     }),
-    [actionsFor, composing, refreshKey, blockedUserIds, reportedIds],
+    [
+      actionsFor,
+      composing,
+      refreshKey,
+      hidden,
+      onBlocked,
+      onUnblocked,
+      onReported,
+    ],
   );
 }
 

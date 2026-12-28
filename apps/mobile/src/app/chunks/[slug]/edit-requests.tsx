@@ -30,6 +30,8 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../../../features/moderation";
+import { useHiddenByMe } from "../../../features/moderation/use-hidden-by-me";
+import { isHiddenHere } from "../../../features/topic-comments/comment-thread";
 import { memberName } from "../../../lib/member-name";
 import { formatLocalDate } from "../../../lib/format-local-date";
 import type { LoadResult } from "../../../lib/use-fetched-record";
@@ -78,14 +80,7 @@ export default function ChunkEditRequestsScreen() {
   );
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  // The members blocked and the requests reported on this screen go at once;
-  // the server leaves them out of every later reading.
-  const [hiddenUserIds, setHiddenUserIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const { hidden, onBlocked, onUnblocked, onReported } = useHiddenByMe();
   const active = useRef(true);
 
   const load = useCallback(async () => {
@@ -109,15 +104,6 @@ export default function ChunkEditRequestsScreen() {
       };
     }, [isMember, load]),
   );
-
-  const hide = (userId: string) =>
-    setHiddenUserIds((ids) => new Set(ids).add(userId));
-  const unhide = (userId: string) =>
-    setHiddenUserIds((ids) => {
-      const next = new Set(ids);
-      next.delete(userId);
-      return next;
-    });
 
   const resolve = (
     request: ChunkEditRequest,
@@ -180,9 +166,7 @@ export default function ChunkEditRequestsScreen() {
     );
   } else {
     const requests = answer.requests.filter(
-      (r) =>
-        !reportedIds.has(r.id) &&
-        (r.proposer === null || !hiddenUserIds.has(r.proposer.userId)),
+      (r) => !isHiddenHere({ id: r.id, author: r.proposer }, hidden),
     );
     body = (
       <>
@@ -221,9 +205,9 @@ export default function ChunkEditRequestsScreen() {
       <PlayerActionsSheet
         player={actionsFor}
         onClose={() => setActionsFor(null)}
-        onBlocked={hide}
-        onUnblocked={unhide}
-        onReported={(id) => setReportedIds((ids) => new Set(ids).add(id))}
+        onBlocked={onBlocked}
+        onUnblocked={onUnblocked}
+        onReported={onReported}
       />
       <ModerationSnackbar />
     </Screen>
