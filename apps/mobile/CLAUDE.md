@@ -196,6 +196,7 @@ end).
   SAN keys in help illustrations and the keypad practice, not a screen's
   input), `StaticBoard`, `UnreadDot`, `ProgressBar`, `ProblemDetailsList`,
   `PracticeSetupScreen`, `PracticeResultScreen`, `PagedSheet` (every help),
+  `FloatingActionButton` (the one thing a list lets the player add),
   `FormError` (a form's error that no one field owns), `SearchField` (a
   search box, with its clear button on both platforms), `LoadMoreRow` (the
   end of a list read a page at a time). Use it; don't draw
@@ -366,6 +367,7 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `OwnProblemsList.tsx`; the server side
   `apps/web/src/lib/mobile-api/own-problems.ts` and `offered-problem.ts`
 - Writing a puzzle (three steps, the drafts):
+  `features/puzzle-compose/CreatePuzzleButton.tsx` (the puzzle list's "+"),
   `app/practice/puzzle/compose/position.tsx`, then
   `features/puzzle-compose/compose-session.ts` (the puzzle being written, its
   automatic saving and publishing) and `app/practice/puzzle/drafts.tsx`; the

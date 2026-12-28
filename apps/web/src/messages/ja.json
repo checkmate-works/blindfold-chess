@@ -1441,6 +1441,7 @@
         "empty": "まだポジションがありません",
         "tutorialLink": "チュートリアルを見る",
         "submittedBy": "による出題",
+        "createDescription": "局面を並べて問題にする",
         "createButton": "問題を作成する"
       },
       "help": {
@@ -1549,6 +1550,7 @@
         "betaNotice": "この機能はベータ版です。UIや機能は変更される場合があります。",
         "empty": "パズルはまだありません",
         "submittedBy": "作成",
+        "createDescription": "局面を並べて正解手順を入力する",
         "createButton": "パズルを作成"
       },
       "help": {
@@ -2192,6 +2194,11 @@
       }
     },
     "positionDrafts": {
+      "chooser": {
+        "new": "新しく作る",
+        "continue": "下書きの続きから",
+        "all": "すべての下書き"
+      },
       "saveDraft": "下書き保存",
       "statusSaving": "保存中…",
       "statusSaved": "下書きを保存しました",

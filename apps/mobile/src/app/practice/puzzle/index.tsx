@@ -5,13 +5,14 @@ import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
 import {
+  AboveFloatingActionButton,
   BOARD_THUMB_SIZE,
   BoardThumb,
-  ListIcon,
   ListRow,
   ListSection,
   Screen,
   SkeletonListSection,
+  useFloatingActionButtonClearance,
 } from "../../../components";
 import { HelpHeaderButton } from "../../../features/help/ScreenHelp";
 import {
@@ -21,6 +22,7 @@ import {
 import { type PuzzleSummary } from "../../../features/puzzle/puzzles-api";
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { usePuzzleList } from "../../../features/puzzle/use-puzzle-list";
+import { CreatePuzzleButton } from "../../../features/puzzle-compose/CreatePuzzleButton";
 import { spacing } from "../../../theme";
 import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
@@ -35,10 +37,12 @@ const FEATURED_SKELETON_ROWS = 4;
  * are. The app does not list the user-submitted pool, so it shows no
  * unmoderated user content.
  *
- * Under them, whatever became of the read, the viewer's own puzzles: writing
- * one, their drafts, and those they published. The three rows are drawn for
- * a signed-out player too, and each screen they open says what is needed.
- * The composer is left back to here, so the screen shows its notice.
+ * Over them floats the "+" that writes a puzzle or goes on with a draft
+ * (`CreatePuzzleButton`), drawn whatever became of the read and for a
+ * signed-out player too. The viewer's published puzzles are not reached from
+ * here: they are the viewer's own things rather than puzzles to solve, and
+ * My Page's "Published" section leads to them. The composer is left back to
+ * here, so the screen shows its notice, above the button.
  *
  * The list is a cached read (`usePuzzleList`): the
  * last good answer is drawn at once and refreshed on focus. Before any
@@ -53,6 +57,7 @@ export default function PuzzleList() {
   const navigation = useNavigation();
   const help = usePuzzleHelp();
   const openHelp = help.open;
+  const buttonClearance = useFloatingActionButtonClearance();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -90,7 +95,10 @@ export default function PuzzleList() {
   return (
     <Screen edges={[]} wide>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: buttonClearance + spacing.md },
+        ]}
         refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         {state.status === "loading" ? (
@@ -130,39 +138,13 @@ export default function PuzzleList() {
             </ListSection>
           </>
         )}
-        <OwnPuzzlesSection />
       </ScrollView>
-      <ScreenNoticeSnackbar />
+      <CreatePuzzleButton />
+      <AboveFloatingActionButton>
+        <ScreenNoticeSnackbar />
+      </AboveFloatingActionButton>
       {help.sheet}
     </Screen>
-  );
-}
-
-function OwnPuzzlesSection() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  return (
-    <ListSection title={t("puzzleCompose.entry.title")}>
-      <ListRow
-        title={t("puzzleCompose.entry.create")}
-        subtitle={t("puzzleCompose.entry.createDescription")}
-        leading={<ListIcon ionicon="create-outline" />}
-        onPress={() => router.push("/practice/puzzle/compose/position")}
-        testID="puzzle-create"
-      />
-      <ListRow
-        title={t("puzzleCompose.entry.drafts")}
-        leading={<ListIcon ionicon="document-text-outline" />}
-        onPress={() => router.push("/practice/puzzle/drafts")}
-        testID="puzzle-drafts"
-      />
-      <ListRow
-        title={t("puzzleCompose.entry.published")}
-        leading={<ListIcon ionicon="person" />}
-        onPress={() => router.push("/practice/puzzle/mine")}
-        testID="puzzle-mine"
-      />
-    </ListSection>
   );
 }
 

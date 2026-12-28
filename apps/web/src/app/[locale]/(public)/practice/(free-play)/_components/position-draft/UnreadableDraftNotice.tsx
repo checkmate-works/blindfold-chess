@@ -13,6 +13,7 @@ import type {
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 
 import { deletePositionDraft } from '../../_actions/deletePositionDraft';
+import { markDraftsChanged } from '../../_lib/changed-drafts';
 
 type Props = {
   id: string;
@@ -42,6 +43,7 @@ export function UnreadableDraftNotice({ id, kind, reason, listHref }: Props) {
     try {
       const result = await deletePositionDraft({ id });
       if ('success' in result || result.error === 'notFound') {
+        markDraftsChanged(kind);
         setConfirming(false);
         router.push(listHref);
         return;

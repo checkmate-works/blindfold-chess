@@ -1,13 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 
-import { Button } from '@/app/_components';
-import { Link } from '@/i18n/routing';
+import type { PositionDraftKind } from '@blindfold-chess/features/position-draft';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
-import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
 import { getReplyMetaMap } from '@/lib/db/reply-meta-queries';
 import { getPaginationParams } from '@/lib/pagination';
+import { listPositionDraftsForUser } from '@/lib/position-drafts/store';
 import { getPositionLikeMetaMap } from '@/lib/positions/like-queries';
 import { countPositions, listPositionsWithProfile } from '@/lib/positions/queries';
 
@@ -20,6 +19,7 @@ import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { LocaleSearchPageProps as Props } from '@/app/[locale]/_lib/types';
 
+import { CreateProblemEntry } from '../_components/CreateProblemEntry';
 import { PositionList } from '../_components/PositionList';
 
 const PAGE_SIZE = 12;
@@ -40,8 +40,9 @@ export interface PositionListPageConfig {
   slug: string;
   /** `next-intl` namespace exposing `list.*`, `help.*`, `description`, etc. */
   namespace: string;
-  /** `positions` table discriminator passed to the position queries. */
-  positionType: Parameters<typeof countPositions>[0]['type'];
+  /** `positions` table discriminator passed to the position queries; the
+   * viewer's drafts of the same kind are offered by the create button. */
+  positionType: PositionDraftKind;
   /** Reply-meta target type for `getReplyMetaMap`. */
   replyMetaType: Parameters<typeof getReplyMetaMap>[0];
   /** Translation key for the sort dropdown labels (e.g. `'topics.positionPuzzle.sort'`). */
@@ -97,13 +98,16 @@ export function createPositionListPage(config: PositionListPageConfig) {
       PAGE_SIZE
     );
 
-    const rows = await listPositionsWithProfile({
-      type: positionType,
-      sort: sortBy,
-      viewerId: currentUser?.id,
-      limit,
-      offset,
-    });
+    const [rows, drafts] = await Promise.all([
+      listPositionsWithProfile({
+        type: positionType,
+        sort: sortBy,
+        viewerId: currentUser?.id,
+        limit,
+        offset,
+      }),
+      currentUser ? listPositionDraftsForUser(currentUser.id) : [],
+    ]);
 
     const positionIds = rows.map((r) => r.position.id);
     const [likeMetaMap, replyMetaMap] = await Promise.all([
@@ -159,11 +163,13 @@ export function createPositionListPage(config: PositionListPageConfig) {
 
         {currentUser && (
           <div data-tour-id={`${tourIdPrefix}-create`}>
-            <Link href={`${basePath}/new`} locale={locale}>
-              <Button asChild variant="primary" size="lg" icon={<FaPlus />} fullWidth>
-                {t('list.createButton')}
-              </Button>
-            </Link>
+            <CreateProblemEntry
+              kind={positionType}
+              basePath={basePath}
+              namespace={namespace}
+              drafts={drafts}
+              locale={locale}
+            />
           </div>
         )}
 

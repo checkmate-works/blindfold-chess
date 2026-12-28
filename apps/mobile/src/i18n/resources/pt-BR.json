@@ -2972,11 +2972,12 @@
       "openChunk": "Abrir “{{title}}”"
     },
     "entry": {
-      "title": "Seus problemas",
       "create": "Criar um problema",
       "createDescription": "Monte uma posição e insira a solução",
+      "new": "Começar um novo problema",
+      "continue": "Continuar o último rascunho",
       "drafts": "Rascunhos",
-      "published": "Problemas publicados"
+      "allDrafts": "Todos os rascunhos"
     },
     "drafts": {
       "title": "Rascunhos de problemas",

@@ -2972,11 +2972,12 @@
       "openChunk": "Open “{{title}}”"
     },
     "entry": {
-      "title": "Your puzzles",
       "create": "Create a puzzle",
       "createDescription": "Set up a position and enter its solution",
+      "new": "Start a new puzzle",
+      "continue": "Continue your latest draft",
       "drafts": "Drafts",
-      "published": "Published puzzles"
+      "allDrafts": "All drafts"
     },
     "drafts": {
       "title": "Puzzle drafts",

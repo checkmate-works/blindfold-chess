@@ -16,6 +16,9 @@
  * (the standalone link above the sort control was folded into it); the second
  * step points at the Create Problem CTA and is shown only to signed-in users.
  *
+ * The create button leads to the empty form; a member with drafts of this
+ * kind is first offered to go on with one (`CreateProblemEntry`).
+ *
  * The page body is shared with the puzzle list via `createPositionListPage` —
  * see that factory for the rendering logic.
  */

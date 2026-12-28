@@ -1441,6 +1441,7 @@
         "empty": "Aún no hay posiciones disponibles",
         "tutorialLink": "Ver Tutorial",
         "submittedBy": "enviado",
+        "createDescription": "Coloca una posición para memorizar",
         "createButton": "Crear Problema"
       },
       "help": {
@@ -1549,6 +1550,7 @@
         "betaNotice": "Esta función está en beta. La interfaz y funcionalidad pueden cambiar.",
         "empty": "Aun no hay puzzles disponibles",
         "submittedBy": "enviado",
+        "createDescription": "Coloca una posición e introduce su solución",
         "createButton": "Crear Puzzle"
       },
       "help": {
@@ -2192,6 +2194,11 @@
       }
     },
     "positionDrafts": {
+      "chooser": {
+        "new": "Empezar uno nuevo",
+        "continue": "Seguir con el último borrador",
+        "all": "Todos los borradores"
+      },
       "saveDraft": "Guardar borrador",
       "statusSaving": "Guardando…",
       "statusSaved": "Borrador guardado",

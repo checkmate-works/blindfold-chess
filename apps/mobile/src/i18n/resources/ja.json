@@ -2972,11 +2972,12 @@
       "openChunk": "「{{title}}」を開く"
     },
     "entry": {
-      "title": "あなたのパズル",
       "create": "パズルを作る",
       "createDescription": "局面を並べて正解手順を入力する",
+      "new": "新しく作る",
+      "continue": "下書きの続きから",
       "drafts": "下書き",
-      "published": "公開したパズル"
+      "allDrafts": "すべての下書き"
     },
     "drafts": {
       "title": "パズルの下書き",
