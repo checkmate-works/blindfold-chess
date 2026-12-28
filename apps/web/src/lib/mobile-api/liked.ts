@@ -6,9 +6,8 @@
  * (`listLikedMobileChunks`), each the latest like first.
  *
  * A like can be made on the web, on content the app may not show: a
- * puzzle or a game whose text has not passed the check, another member's
- * position-memory problem that is not featured. Every read applies the rules of the content's own page, so a row
- * always opens and a liked thing the app may not show is left out. That is
+ * problem or a game whose text has not passed the check. Every read applies
+ * the rules of the content's own page, so a row always opens and a liked thing the app may not show is left out. That is
  * also why no total is sent: it would not match what the web counts.
  *
  * The web's `/mypage/likes` lists only the posts; the problems and the games

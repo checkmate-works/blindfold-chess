@@ -13,7 +13,7 @@ export const FLAGGED_CONTENT_KINDS = [
   'game_comment',
   'chunk',
   'chunk_edit_request',
-  'puzzle',
+  'problem',
   'article',
 ] as const;
 

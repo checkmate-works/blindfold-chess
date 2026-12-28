@@ -389,8 +389,8 @@ and prefer exact words to prefixes, which also catch ordinary longer words
 (the TSDoc names the words taken out for these reasons). The username filter (`isLameName`) is deliberately not reused, because it blocks
 words like "resign" and "cheat". Profile bios are checked against the same
 list when they are saved (the profile editor and onboarding). Titles and descriptions of chunks and positions are not filtered by it: a
-chunk and a puzzle are judged by the text check after they are written, and a
-position-memory problem is handled through reports alone.
+chunk, a puzzle and a position-memory problem are judged by the text check
+after they are written.
 
 ## Not covered (yet)
 
@@ -405,7 +405,7 @@ position-memory problem is handled through reports alone.
 
 The app shows other members in twelve places only: the leaderboards (each
 challenge board, its top three in the sheet of that challenge's setup screen
-under the board's own rules, and the Exp ranking of the experience members earned), the list of the puzzles members submitted, the author line on the page of a puzzle or a featured
+under the board's own rules, and the Exp ranking of the experience members earned), the lists of the puzzles and the position-memory problems members submitted, the author line on the page of a puzzle or a
 position-memory problem with the comments under it, the comments under an
 announcement, the posts under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's
@@ -459,19 +459,18 @@ unfollows the member. It shows only the viewer's own choice: the profile
 does not say whom the member follows or who follows them, so the button adds
 no kind of content either. The timeline adds none: a post, a published game, a
 chunk or an article is on it as on that kind's own list, under the same
-conditions, and a problem as its page is: a puzzle whose text passed the
-check, a problem an operator featured, or the viewer's own. Another member's
-position-memory problem that is not featured is not there.
+conditions, and a problem as its page is: one whose text passed the check,
+one an operator featured, or the viewer's own.
 What it adds to those lists is nothing a member wrote: the position a game
 ended in, the operator's position of an opening, and how many comments a chunk
 and a problem have (those whose text passed the check). The comments under a
 problem the app shows are sent as an announcement's are. A puzzle shows its
 title, its description, the position and the solution with the notes its
-author wrote on the moves: only one whose current title, description and
+author wrote on the moves, and a position-memory problem its title, its
+description and the position: only one whose current title, description and
 notes passed the text check, by an author the app can name, not blocked
 either way and not under the viewer's open report; the author alone gets
-their own before the check, marked "In review" in the list. A position-memory
-problem's text has no check, so another member's is shown only once featured. A
+their own before the check, marked "In review" in the list. A
 leaderboard rank update and an arrival ("joined") show the three kinds of the
 leaderboards alone, beside the board and the rank or nothing more. Everything
 else the app shows is the member's own or curated by the operator (a featured problem, title and description
@@ -482,25 +481,24 @@ for after a report; a kind with no check is not shown in the app at all,
 because the app stores accept other users' content in an app only where it
 is filtered, and reports alone do not count as filtering.
 
-| Kind                                                            | Check when written                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | After a report                                                |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Username                                                        | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                                                                                                                                    | Ban                                                           |
-| Display name                                                    | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                                                                                                                         | Reset profile                                                 |
-| Avatar                                                          | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                                                                                                                              | Reset profile                                                 |
-| Announcement or problem comment text                            | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                                                                                                                           | Remove content                                                |
-| Published game title and description                            | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check")                                                                                                          | Remove content (takes the game down)                          |
-| Game comment text                                               | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                                                                                                                           | Remove content                                                |
-| Bio                                                             | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                                                                                                                            | Reset profile                                                 |
-| Flair                                                           | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                                                                                                                          | Reset profile                                                 |
-| External account names                                          | None                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Not shown in the app                                          |
-| Chunk title and description                                     | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
-| Puzzle title, description and the notes on its solution's moves | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges them together as one text, right after the puzzle is submitted or edited is answered, or else in the same cron after the chunk edit requests (see "The text check"). The app shows another member's puzzle only once its current text passed (`src/lib/mobile-api/offered-problem.ts`), or an operator featured it                                                                                                                           | Remove content                                                |
-| Position-memory problem title and description                   | None. The app shows another member's only once an operator featured it                                                                                                                                                                                                                                                                                                                                                                                                                                               | Remove content                                                |
-| Chunks in the picker of the puzzle and position-memory forms    | No new field: the title, the board, the status and the author's name of a chunk, as the chunk list shows them; the description is in the answer but not drawn. The picker reads that list, and the chunks a draft already holds come from `GET /api/mobile/v1/position-tags`, which sends only those the list would show the same viewer (`src/lib/mobile-api/position-tags.ts`); one that may not be shown is left out                                                                                              | As a chunk: Remove content                                    |
-| Chunk edit request text                                         | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | Remove content (takes the request off every list)             |
-| Member article title, excerpt and body                          | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
-| Topic post text, under a square or an opening, and its replies  | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A comment under a problem or a chunk is the same kind of row, under the same rules                                                                              | Remove content                                                |
-| Topic post attachments: a position and a game's moves           | The server sends only what it validated itself: a FEN it parsed as a legal position, and a game's starting position and main line, which it replayed (`src/lib/mobile-api/post-attachments.ts`). No text of the member's is in either. Everything else of an attachment is not sent                                                                                                                                                                                                                                  | Remove content (takes the post down, its attachments with it) |
+| Kind                                                             | Check when written                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | After a report                                                |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Username                                                         | The username rule (ASCII only) and `isLameName`, at registration; it cannot be changed afterwards                                                                                                                                                                                                                                                                                                                                                                                                                    | Ban                                                           |
+| Display name                                                     | `checkDisplayName` (length, `isLameName`, look-alike characters) wherever it is saved. The word list is mostly English, so names in other languages that slip through are handled by reports                                                                                                                                                                                                                                                                                                                         | Reset profile                                                 |
+| Avatar                                                           | `checkAvatarImage` at upload, on the web and in the app (Amazon Rekognition). It stops explicit content, explicit and non-explicit nudity, sexual activity, sex toys, obstructed intimate parts, graphic violence, visually disturbing content, hate symbols and rude gestures. The app shows only an avatar that passed (see "The avatar image check")                                                                                                                                                              | Reset profile                                                 |
+| Announcement or problem comment text                             | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it, `checkText` (Amazon Bedrock Guardrails) must have passed its current text; the cron `/api/cron/check-post-texts` judges every ten minutes (see "The text check")                                                                                                                                                                                                                           | Remove content                                                |
+| Published game title and description                             | `containsObjectionableText` (the blocked-word list) when the game is published and when its title or description is edited. Before the app may show the game to another member, `checkText` (Amazon Bedrock Guardrails) must have passed the current title and description, judged together as one text, right after the write is answered, or else in the same cron after the posts (see "The text check")                                                                                                          | Remove content (takes the game down)                          |
+| Game comment text                                                | `containsObjectionableText` (the blocked-word list) when it is created and when it is edited. Before the app may show it to another member, `checkText` (Amazon Bedrock Guardrails) must have passed its current text, judged right after the write is answered, or else in the same cron after the published games (see "The text check")                                                                                                                                                                           | Remove content                                                |
+| Bio                                                              | `containsObjectionableText` when it is saved. `checkText` (Amazon Bedrock Guardrails) then judges the stored text, after the posts, in the same cron (see "The text check"); the app's profile shows only a bio whose current text passed                                                                                                                                                                                                                                                                            | Reset profile                                                 |
+| Flair                                                            | One emoji of the picker's set less the excluded ones (`isAllowedFlair`, `src/lib/users/flair.ts`), when it is saved. A flair saved before that rule is tested again before the app shows it                                                                                                                                                                                                                                                                                                                          | Reset profile                                                 |
+| External account names                                           | None                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Not shown in the app                                          |
+| Chunk title and description                                      | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
+| Problem title and description, and the notes on a puzzle's moves | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges them together as one text, right after the problem is submitted or edited is answered, or else in the same cron after the chunk edit requests (see "The text check"). The app shows another member's problem only once its current text passed (`src/lib/mobile-api/offered-problem.ts`), or an operator featured it                                                                                                                         | Remove content                                                |
+| Chunks in the picker of the puzzle and position-memory forms     | No new field: the title, the board, the status and the author's name of a chunk, as the chunk list shows them; the description is in the answer but not drawn. The picker reads that list, and the chunks a draft already holds come from `GET /api/mobile/v1/position-tags`, which sends only those the list would show the same viewer (`src/lib/mobile-api/position-tags.ts`); one that may not be shown is left out                                                                                              | As a chunk: Remove content                                    |
+| Chunk edit request text                                          | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | Remove content (takes the request off every list)             |
+| Member article title, excerpt and body                           | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
+| Topic post text, under a square or an opening, and its replies   | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A comment under a problem or a chunk is the same kind of row, under the same rules                                                                              | Remove content                                                |
+| Topic post attachments: a position and a game's moves            | The server sends only what it validated itself: a FEN it parsed as a legal position, and a game's starting position and main line, which it replayed (`src/lib/mobile-api/post-attachments.ts`). No text of the member's is in either. Everything else of an attachment is not sent                                                                                                                                                                                                                                  | Remove content (takes the post down, its attachments with it) |
 
 - **Where members report and block:** beside the name on a member's profile,
   ⋯ opens Report (`POST /api/mobile/v1/reports`, target type `user`) and
@@ -526,10 +524,10 @@ is filtered, and reports alone do not count as filtering.
   visitor. No row of
   the home screen's timeline has a ⋯, a post under a square or an opening
   included: each is reported and blocked from the page of what it shows, or
-  from the profile its member's name opens. A leaderboard row, a row of the puzzle list, a row
+  from the profile its member's name opens. A leaderboard row, a row of the lists of problems, a row
   of a list of published games and a notification have no ⋯: they show the
-  member (a game's or a puzzle's row, its title and description too), and tapping the name
-  opens the profile, or the row the page of the game or the puzzle. The blocked members are
+  member (a game's or a problem's row, its title and description too), and tapping the name
+  opens the profile, or the row the page of the game or the problem. The blocked members are
   listed under My Page, where a block is lifted. The leaderboard screen also
   links to the contact page.
 - **What a block does:** the two members drop out of each other's leaderboard
@@ -557,10 +555,9 @@ is filtered, and reports alone do not count as filtering.
   about can be named (an account with a public profile and a username, not
   suspended), the viewer and that member are not in a block relationship,
   whichever of them blocked, and what it shows passes the conditions of its
-  own list: for a post, a game, a chunk, an article and a puzzle, that its current text
-  passed the text check and the viewer has no open report on it; for a
-  position-memory problem, that an operator featured it (a featured puzzle
-  needs no check either). Remove content, Take down and Ban therefore take the
+  own list: for a post, a game, a chunk, an article and a problem, that its current text
+  passed the text check and the viewer has no open report on it (a featured
+  problem needs no check). Remove content, Take down and Ban therefore take the
   item off the timeline at once, and removing a challenge result takes off the
   rank update it earned. The viewer's own items are there as on each list:
   their post, chunk and article at once, marked "In review", their published
@@ -569,16 +566,17 @@ is filtered, and reports alone do not count as filtering.
   a rank update and an arrival can be liked from the timeline
   (`POST` / `DELETE /api/mobile/v1/feed/[id]/like`), and only while it would
   show them.
-- **Who sees the puzzles members submitted in the app:** the same members
-  (`GET /api/mobile/v1/puzzles/browse`, newest first, most liked or latest
-  commented on). Another member's puzzle is sent only when its current title,
+- **Who sees the problems members submitted in the app:** the same members
+  (`GET /api/mobile/v1/puzzles/browse` and `.../position-memory/browse`,
+  newest first, most liked or latest commented on). Another member's problem
+  is sent only when its current title,
   description and notes passed the text check, its author can be named, the
   two are not in a block relationship, and the viewer has no open report on
   it; a featured one needs no check and no name, but leaves the list for a
-  viewer who blocked its author or reported it. The puzzle's page, its
-  comments and its like follow the same rule, so a puzzle that is flagged,
+  viewer who blocked its author or reported it. The problem's page, its
+  comments and its like follow the same rule, so a problem that is flagged,
   removed or edited leaves all of them at once. A signed-out player gets the
-  daily and the featured puzzles only.
+  daily puzzle and the featured problems only.
 - **Who sees a problem's author in the app:** the same members
   (`GET /api/mobile/v1/puzzles/[id]/author`, `.../position-memory/[id]/author`).
   A featured problem's page itself is open to everyone; a signed-out player, or one
@@ -618,7 +616,7 @@ is filtered, and reports alone do not count as filtering.
 - **Who sees and writes comments under a problem in the app:** the same
   members, under the same rules (`/api/mobile/v1/puzzles/[id]/comments`,
   `.../position-memory/[id]/comments` and the routes under them), and only
-  where the app shows the problem: a featured one, a puzzle whose text passed
+  where the app shows the problem: a featured one, one whose text passed
   the check, or the member's own. A
   puzzle's comment that its author marked as containing the solution is drawn
   covered until it is tapped, attachments included; the author sets the mark
@@ -811,13 +809,13 @@ avatars and posts passed, were flagged or wait for a verdict, the posts
 backing off after a failure, how long the oldest waiting item has waited,
 and today's usage against each daily cap. Under the posts, the same five
 numbers (passed, flagged, waiting, backing off, oldest in queue) are shown
-for chunks, for chunk edit requests, for puzzles and for member articles, and passed,
+for chunks, for chunk edit requests, for problems and for member articles, and passed,
 flagged and waiting for bios; published games and game comments are not
 counted on this page.
 
 The text check's cron takes its queues in a fixed order, so that a day whose
 budget runs out leaves the later ones waiting: posts, published games, game
-comments, chunks, chunk edit requests, puzzles, member articles, bios. Every queue
+comments, chunks, chunk edit requests, problems, member articles, bios. Every queue
 gives 25 texts a run except member articles, which give 5: one article can
 be three calls and about 51 units (see "The daily budget"). An oldest-waiting age that keeps
 growing while usage is under its cap means the cron is not getting through:
@@ -829,7 +827,7 @@ what they flagged is a separate page, the next section.
 
 `/admin/flagged-content` (Flagged content in the admin sidebar) lists what is
 flagged now, one tab per kind: avatars, bios, posts, games, game comments,
-chunks, chunk edit requests, puzzles and member articles.
+chunks, chunk edit requests, problems and member articles.
 Each row shows the content itself, what it was flagged for, its author and
 its public page. The "Flagged ..." rows on `/admin/moderation`, the flagged numbers on
 `/admin/content-checks` and the notifications about flagged content all lead
@@ -840,13 +838,13 @@ Read the content and what it was flagged for, then use one of the two
 buttons. Both require a reason, which
 goes to the audit log.
 
-| Button                                                | When                | What it does                                                                                                                                                                                                                                         |
-| ----------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Remove (posts, games, game comments, chunks, puzzles) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game`, `delete_game_comment`, `delete_chunk` or `delete_position`                                                                             |
-| Remove (chunk edit requests)                          | It breaks the rules | Takes the request off every list, whatever its status; the row stays with status `removed`. Text already accepted into the chunk stays there. Logged as `remove_chunk_edit_request`                                                                  |
-| Take down (member articles)                           | It breaks the rules | Hides the article from everyone but its author, who can no longer edit or publish it and can still delete it, as Remove content on a report of it does. Logged as `remove_article`                                                                   |
-| Reset profile (avatars, bios)                         | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                                                                                                   |
-| Allow                                                 | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app may show it. Logged as `allow_flagged_content`, with the content and what it was flagged for (of a long article, its first 5,000 characters and the hash of the whole text) |
+| Button                                                 | When                | What it does                                                                                                                                                                                                                                         |
+| ------------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remove (posts, games, game comments, chunks, problems) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game`, `delete_game_comment`, `delete_chunk` or `delete_position`                                                                             |
+| Remove (chunk edit requests)                           | It breaks the rules | Takes the request off every list, whatever its status; the row stays with status `removed`. Text already accepted into the chunk stays there. Logged as `remove_chunk_edit_request`                                                                  |
+| Take down (member articles)                            | It breaks the rules | Hides the article from everyone but its author, who can no longer edit or publish it and can still delete it, as Remove content on a report of it does. Logged as `remove_article`                                                                   |
+| Reset profile (avatars, bios)                          | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                                                                                                   |
+| Allow                                                  | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app may show it. Logged as `allow_flagged_content`, with the content and what it was flagged for (of a long article, its first 5,000 characters and the hash of the whole text) |
 
 - **Any admin can allow, and the decision is about the content as shown.** If
   the author changed it after the page was loaded, Allow answers with an error
@@ -888,13 +886,13 @@ UPDATE public.game_comments SET content_check_verdict = NULL, content_check_hash
 UPDATE public.chunks SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Chunk edit request
 UPDATE public.chunk_edit_requests SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
--- Puzzle
-UPDATE public.positions SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND type = 'puzzle' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Puzzle or position-memory problem
+UPDATE public.positions SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND type IN ('puzzle', 'memory') AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Member article (judging it again can cost up to about 51 units)
 UPDATE public.articles SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND origin = 'member' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 ```
 
-Chunks, chunk edit requests, puzzles and member articles have stored their reasons
+Chunks, chunk edit requests, problems and member articles have stored their reasons
 from their first verdict, so for them "Not recorded" does not occur and the
 last four statements match nothing; they are here for the day one of these
 verdicts has to be given again for another cause, with the last condition
@@ -1160,27 +1158,27 @@ requests tab of `/admin/flagged-content` a request can only be allowed (see
 SELECT r.id, r.chunk_id, r.proposer_id, r.status, r.created_at, r.proposed_title, r.proposed_description, r.comment, r.content_check_categories FROM public.chunk_edit_requests r JOIN public.chunks c ON c.id = r.chunk_id WHERE c.deleted_at IS NULL AND c.status = 'draft' AND r.proposer_id IS NOT NULL AND r.content_check_verdict = 'flagged' AND r.content_check_hash = encode(sha256(convert_to(coalesce(r.proposed_title, '') || E'\n' || coalesce(r.proposed_description, '') || E'\n' || coalesce(r.comment, ''), 'UTF8')), 'hex') ORDER BY r.created_at DESC LIMIT 20;
 ```
 
-**Puzzles** are judged right after they are submitted or edited
-(`checkPuzzleTextNow` in `check-unchecked-puzzle-texts.ts`), and otherwise by
-the same cron after the chunk edit requests, 25 a run, oldest puzzle first. A
-puzzle's text is its title, its description and every note on a move of its
+**Puzzles and position-memory problems** are judged right after they are
+submitted or edited
+(`checkProblemTextNow` in `check-unchecked-problem-texts.ts`), and otherwise by
+the same cron after the chunk edit requests, 25 a run of both
+together, oldest problem first. A problem's text is its title, its description and, for a puzzle, every note on a move of its
 solutions, each on a line of its own, judged as one; the notes are in it
-because the app draws them beside the solution. Every puzzle that is not
-deleted and whose author has an account is judged, featured or not. A
-position-memory problem is not: the app shows only featured ones. The verdict
+because the app draws them beside the solution. Every problem that is not
+deleted and whose author has an account is judged, featured or not. The verdict
 is bound to the text in the same way (`positions.content_check_hash` and the
-other three columns), so an edit of any of the three makes the puzzle
+other three columns), so an edit of any of the three makes the problem
 unchecked again and takes it out of the app until it passes. When this check
-was introduced no puzzle had a verdict, so the cron worked through all of
-them, 25 a run, and each appeared in the app as it passed. A flagged puzzle
-stays on the web; each one puts "Puzzle flagged by the text check" in the
-admin inbox, and the Sentry warnings are `puzzle-text-check-flagged` and
-`puzzle-text-check-cron-failed`, counts only. Decide each on the Puzzles tab
+was introduced no problem had a verdict, so the cron worked through all of
+them, 25 a run, and each appeared in the app as it passed. A flagged problem
+stays on the web; each one puts "Problem flagged by the text check" in the
+admin inbox, and the Sentry warnings are `problem-text-check-flagged` and
+`problem-text-check-cron-failed`, counts only. Decide each on the Problems tab
 of `/admin/flagged-content`, which shows the notes too. The list as rows (a
-puzzle edited since its verdict is listed as well, until it is judged again):
+problem edited since its verdict is listed as well, until it is judged again):
 
 ```sql
-SELECT id, user_id, created_at, title, description, content_check_categories FROM public.positions WHERE type = 'puzzle' AND deleted_at IS NULL AND user_id IS NOT NULL AND content_check_verdict = 'flagged' ORDER BY created_at DESC LIMIT 20;
+SELECT id, type, user_id, created_at, title, description, content_check_categories FROM public.positions WHERE type IN ('puzzle', 'memory') AND deleted_at IS NULL AND user_id IS NOT NULL AND content_check_verdict = 'flagged' ORDER BY created_at DESC LIMIT 20;
 ```
 
 **Member articles** are judged right after they are published, and after

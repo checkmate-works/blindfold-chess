@@ -83,12 +83,13 @@ export type PuzzleSolution = typeof puzzleSolutions.$inferSelect;
 export type NewPuzzleSolution = typeof puzzleSolutions.$inferInsert;
 
 /**
- * SQL: the text of a puzzle that the text check judges — the title, a
+ * SQL: the text of a problem that the text check judges — the title, a
  * newline, the description (empty when there is none), then every note on a
  * solution's moves, each after a newline, in the order of the solutions and
- * of their moves. For a query or an UPDATE whose rows are `positions`.
+ * of their moves. A position-memory problem has no solution, so its text
+ * ends with the description. For a query or an UPDATE whose rows are `positions`.
  *
- * What is judged, what is hashed ({@link puzzleTextHashSql}) and what is
+ * What is judged, what is hashed ({@link problemTextHashSql}) and what is
  * compared before a verdict is written are this one expression.
  *
  * @design The notes are part of the text
@@ -103,7 +104,7 @@ export type NewPuzzleSolution = typeof puzzleSolutions.$inferInsert;
  * `puzzle_solutions.id`, and every puzzle would come out without notes. For
  * the same reason the subquery names its own columns by hand.
  */
-export const puzzleTextSql = (): SQL<string> =>
+export const problemTextSql = (): SQL<string> =>
   sql<string>`(${positions.title} || E'\\n' || coalesce(${positions.description}, '') || coalesce((
     select string_agg(E'\\n' || (move.value ->> 'note'), '' order by solution.created_at, solution.id, move.position)
     from ${puzzleSolutions} as solution
@@ -115,21 +116,21 @@ export const puzzleTextSql = (): SQL<string> =>
   ), ''))`;
 
 /**
- * SQL: the SHA-256 (hex) of the puzzle's current {@link puzzleTextSql}, as
+ * SQL: the SHA-256 (hex) of the problem's current {@link problemTextSql}, as
  * Postgres computes it. Store this — not a hash computed in JavaScript — in
  * `positions.content_check_hash`, so that the value written and the value
  * compared against come from the same function over the same bytes.
  */
-export const puzzleTextHashSql = (): SQL<string> =>
-  sql<string>`encode(sha256(convert_to(${puzzleTextSql()}, 'UTF8')), 'hex')`;
+export const problemTextHashSql = (): SQL<string> =>
+  sql<string>`encode(sha256(convert_to(${problemTextSql()}, 'UTF8')), 'hex')`;
 
 /**
- * SQL: the puzzle's current title, description and notes were judged
- * `passed`. Not true for a flagged puzzle, a never-checked one, and one whose
+ * SQL: the problem's current title, description and notes were judged
+ * `passed`. Not true for a flagged problem, a never-checked one, and one whose
  * text changed since its check (its hash no longer matches).
  */
-export const puzzleTextPassedSql = (): SQL<boolean> =>
-  sql<boolean>`(${positions.contentCheckVerdict} = 'passed' and ${positions.contentCheckHash} = ${puzzleTextHashSql()})`;
+export const problemTextPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${positions.contentCheckVerdict} = 'passed' and ${positions.contentCheckHash} = ${problemTextHashSql()})`;
 
 /**
  * Featured Puzzles — the admin-curated pool the Daily Puzzle is drawn from.

@@ -31,7 +31,7 @@ type SoftDeletePositionConfig = {
 
 /**
  * Shared soft-delete + audit-log logic for admin position delete actions
- * (`deletePuzzle`, `deletePosition`). The base function lives in a plain
+ * (`deletePuzzle`, `deletePosition`, `deleteProblem`). The base function lives in a plain
  * module and each `'use server'` action file wraps it in an async function
  * declaration, because a `'use server'` file may export nothing else — a
  * re-export of this function would fail the build.

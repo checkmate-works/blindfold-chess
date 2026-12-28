@@ -17,7 +17,7 @@ import { readOfferedProblem } from './offered-problem';
  * The puzzles the app offers everyone: the Daily Puzzle and the rest of the
  * featured set — the ones the operators picked (`featured_puzzles`). What
  * members submitted is for registered members, once its text passed the
- * check: the list is `puzzle-catalog.ts`, and `viewerId` below opens one of
+ * check: the list is `problem-catalog.ts`, and `viewerId` below opens one of
  * its puzzles, or the viewer's own. The comments under a puzzle are
  * not a field of it either: a registered member reads them from their own
  * route, once their text is checked (`problem-comments.ts`). A puzzle's page carries its like count,

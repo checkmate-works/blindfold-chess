@@ -1,9 +1,6 @@
-import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 import type {
   MobilePuzzle,
-  MobilePuzzleCatalogItem,
   MobilePuzzleResultRequest,
-  MobilePuzzleSort,
   MobileTitledPositionSummary,
 } from "@blindfold-chess/features/mobile-api";
 import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
@@ -13,7 +10,6 @@ import {
   hasOptionalLikeCount,
   isRecord,
   isTitledPositionSummary,
-  parseMobilePlayer,
 } from "../../auth/json-guards";
 import {
   readMobileJson,
@@ -71,79 +67,6 @@ export async function fetchPuzzleList(): Promise<
   const daily = body.daily ?? null;
   if (daily !== null && !isTitledPositionSummary(daily)) return "failed";
   return { daily, featured: body.featured.filter(isTitledPositionSummary) };
-}
-
-/** One row of the list of what members submitted. */
-export type CatalogPuzzle = MobilePuzzleCatalogItem;
-
-/**
- * One row of an answer, or `null` when it is not of the expected shape. The
- * author may be `null` on another member's puzzle: a featured one stays in
- * the list when its author cannot be named.
- */
-function asCatalogPuzzle(v: unknown): CatalogPuzzle | null {
-  // The guard narrows what it is given to a summary, so it gets a name of
-  // its own and `v` keeps its other fields.
-  const summary = v;
-  if (
-    !isRecord(v) ||
-    !isTitledPositionSummary(summary) ||
-    (v.description !== null && typeof v.description !== "string") ||
-    typeof v.createdAt !== "string" ||
-    typeof v.self !== "boolean" ||
-    typeof v.checked !== "boolean" ||
-    !isNonNegativeInteger(v.likeCount) ||
-    typeof v.liked !== "boolean" ||
-    !isNonNegativeInteger(v.commentCount)
-  ) {
-    return null;
-  }
-  return {
-    id: summary.id,
-    title: summary.title,
-    fen: summary.fen,
-    description: v.description,
-    createdAt: v.createdAt,
-    author: v.self ? null : (parseMobilePlayer(v.author) ?? null),
-    self: v.self,
-    // Another member's is sent only once checked, whatever the field says.
-    checked: v.self ? v.checked : true,
-    likeCount: v.likeCount,
-    liked: v.liked,
-    commentCount: v.commentCount,
-  };
-}
-
-/**
- * One page of the puzzles members submitted, in the order `sort`
- * (`GET /puzzles/browse`), for a signed-in member with a username.
- *
- * Never rejects; every failure is "failed". A malformed row is dropped
- * rather than failing the page.
- */
-export async function fetchPuzzleCatalog(
-  sort: MobilePuzzleSort,
-  page: number,
-): Promise<
-  { problems: CatalogPuzzle[]; page: number; hasMore: boolean } | "failed"
-> {
-  const result = await readMobileJson(
-    `/puzzles/browse?sort=${sort}&page=${page}`,
-  );
-  if ("error" in result) return "failed";
-  const { body } = result;
-  if (
-    !isRecord(body) ||
-    !Array.isArray(body.puzzles) ||
-    typeof body.hasMore !== "boolean"
-  ) {
-    return "failed";
-  }
-  return {
-    problems: body.puzzles.flatMap((p: unknown) => asCatalogPuzzle(p) ?? []),
-    page,
-    hasMore: body.hasMore,
-  };
 }
 
 export type PuzzleList = {

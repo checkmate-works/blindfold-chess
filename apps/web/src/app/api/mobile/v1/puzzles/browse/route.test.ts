@@ -3,39 +3,44 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 
-import { GET } from './route';
+import { GET as browseMemoryPositions } from '../../position-memory/browse/route';
+import { GET as browsePuzzles } from './route';
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/mobile-api/auth');
 
-const listMobilePuzzleCatalog = vi.fn();
-vi.mock('@/lib/mobile-api/puzzle-catalog', () => ({
-  listMobilePuzzleCatalog: (...args: unknown[]) => listMobilePuzzleCatalog(...args),
+const listMobileProblemCatalog = vi.fn();
+vi.mock('@/lib/mobile-api/problem-catalog', () => ({
+  listMobileProblemCatalog: (...args: unknown[]) => listMobileProblemCatalog(...args),
 }));
 
-const PAGE = { puzzles: [], page: 2, hasMore: true };
-const get = (query = '') =>
-  GET(new Request(`http://localhost/api/mobile/v1/puzzles/browse${query}`));
+const PAGE = { problems: [], page: 2, hasMore: true };
 
-describe('GET /api/mobile/v1/puzzles/browse', () => {
+describe.each([
+  ['puzzles', 'puzzle', browsePuzzles],
+  ['position-memory', 'memory', browseMemoryPositions],
+] as const)('GET /api/mobile/v1/%s/browse', (path, kind, GET) => {
+  const get = (query = '') =>
+    GET(new Request(`http://localhost/api/mobile/v1/${path}/browse${query}`));
+
   beforeEach(() => {
     authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
     userHasProfile.mockReset().mockResolvedValue(true);
-    listMobilePuzzleCatalog.mockReset().mockResolvedValue(PAGE);
+    listMobileProblemCatalog.mockReset().mockResolvedValue(PAGE);
   });
 
   it.each(['new', 'popular', 'active'])('answers the page in the order %s', async (sort) => {
     const response = await get(`?sort=${sort}&page=2`);
 
     expect(await response.json()).toEqual(PAGE);
-    expect(listMobilePuzzleCatalog).toHaveBeenCalledWith('u1', { sort, page: 2 });
+    expect(listMobileProblemCatalog).toHaveBeenCalledWith('u1', kind, { sort, page: 2 });
   });
 
   it.each(['', '?sort=oldest&page=x'])(
     'reads %o as the first page, newest first',
     async (query) => {
       await get(query);
-      expect(listMobilePuzzleCatalog).toHaveBeenCalledWith('u1', { sort: 'new', page: 1 });
+      expect(listMobileProblemCatalog).toHaveBeenCalledWith('u1', kind, { sort: 'new', page: 1 });
     }
   );
 
@@ -50,6 +55,6 @@ describe('GET /api/mobile/v1/puzzles/browse', () => {
     const response = await get();
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: 'profileRequired' });
-    expect(listMobilePuzzleCatalog).not.toHaveBeenCalled();
+    expect(listMobileProblemCatalog).not.toHaveBeenCalled();
   });
 });

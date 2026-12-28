@@ -91,21 +91,21 @@ export type MobileLikedProblemsPage = {
 };
 
 /**
- * The orders of the puzzle list: newest, most liked, latest commented on, as
- * on the web's.
+ * The orders of the lists of what members submitted: newest, most liked,
+ * latest commented on, as on the web's.
  */
-export const MOBILE_PUZZLE_SORTS = ["new", "popular", "active"] as const;
-export type MobilePuzzleSort = (typeof MOBILE_PUZZLE_SORTS)[number];
+export const MOBILE_PROBLEM_SORTS = ["new", "popular", "active"] as const;
+export type MobileProblemSort = (typeof MOBILE_PROBLEM_SORTS)[number];
 
-/** One puzzle as a row of the list of what members submitted draws it. */
-export type MobilePuzzleCatalogItem = MobileTitledPositionSummary &
+/** One problem as a row of the list of what members submitted draws it. */
+export type MobileProblemCatalogItem = MobileTitledPositionSummary &
   MobileProblemAuthorResponse & {
-    /** The beginning of the description; the puzzle's page has all of it. */
+    /** The beginning of the description; the problem's page has all of it. */
     description: string | null;
     /** ISO 8601. */
     createdAt: string;
     /**
-     * Whether other members are shown it. False only on a puzzle of the
+     * Whether other members are shown it. False only on a problem of the
      * viewer's own whose text the check has not passed.
      */
     checked: boolean;
@@ -117,11 +117,12 @@ export type MobilePuzzleCatalogItem = MobileTitledPositionSummary &
   };
 
 /**
- * `GET /puzzles/browse?sort=&page=`: the puzzles members submitted that the
- * app may show the viewer, for a registered member.
+ * `GET /puzzles/browse?sort=&page=` and
+ * `GET /position-memory/browse?sort=&page=`: the problems of the kind that
+ * members submitted and the app may show the viewer, for a registered member.
  */
-export type MobilePuzzleCatalogPage = {
-  puzzles: MobilePuzzleCatalogItem[];
+export type MobileProblemCatalogPage = {
+  problems: MobileProblemCatalogItem[];
   /** 1-based. */
   page: number;
   hasMore: boolean;

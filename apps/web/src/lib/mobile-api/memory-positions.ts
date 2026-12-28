@@ -13,12 +13,11 @@ import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { readOfferedProblem } from './offered-problem';
 
 /**
- * The position-memory problems the app offers: the featured set the
+ * The position-memory problems the app offers everyone: the featured set the
  * operators picked (`featured_memory_positions`), as `featured_puzzles` is
- * for puzzles. The app does not browse the whole user-submitted pool, so
- * everything it shows is curated and it carries no unmoderated user content
- * (apps/mobile/CLAUDE.md). The one addition is a member's own problems, read
- * for them alone (`own-problems.ts`, and `viewerId` below). The
+ * for puzzles. What members submitted is for registered members, once its
+ * text passed the check: the list is `problem-catalog.ts`, and `viewerId`
+ * below opens one of its problems, or the viewer's own. The
  * comments under a problem have a route of their own, for registered members
  * and once their text is checked (`problem-comments.ts`). A
  * problem's page carries its like count, which is the same for everyone; the
@@ -46,8 +45,8 @@ export async function listMobileMemoryPositions(): Promise<{
 }
 
 /**
- * A position-memory problem the app offers `viewerId` (a featured one, or
- * their own) with its like count, or null if `id` is not one.
+ * A position-memory problem the app offers `viewerId`
+ * (`offeredProblemsSql`) with its like count, or null if `id` is not one.
  */
 export async function getMobileMemoryPosition(
   id: string,

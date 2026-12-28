@@ -252,7 +252,7 @@ const INSERT_FLAGGED: Record<
     const text = { title: 'rude name', description: null, comment: 'a rude reason' };
     return { id: await insertEditRequest(chunkId, text, { authorId, reasons }), authorId };
   },
-  puzzle: async (reasons) => {
+  problem: async (reasons) => {
     const authorId = await insertProfile();
     const id = await insertPuzzle('rude title', 'rude words', 'a rude note', { authorId, reasons });
     return { id, authorId };
@@ -277,7 +277,7 @@ const EXPECTED_CONTENT: Record<
     text: 'Proposed title: rude name\nComment: a rude reason',
     imageUrl: null,
   },
-  puzzle: { text: 'rude title\nrude words\na rude note', imageUrl: null },
+  problem: { text: 'rude title\nrude words\na rude note', imageUrl: null },
   article: { text: 'rude title\nrude body', imageUrl: null },
 };
 
@@ -289,7 +289,7 @@ const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
   game_comment: sha256Hex('a rude comment'),
   chunk: sha256Hex('rude name\nrude words'),
   chunk_edit_request: sha256Hex('rude name\n\na rude reason'),
-  puzzle: sha256Hex('rude title\nrude words\na rude note'),
+  problem: sha256Hex('rude title\nrude words\na rude note'),
   article: sha256Hex('rude title\nrude body\nrude body'),
 };
 
@@ -304,7 +304,7 @@ const EDIT: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
   chunk: (id) => client`UPDATE chunks SET title = 'a new name' WHERE id = ${id}`,
   chunk_edit_request: (id) =>
     client`UPDATE chunk_edit_requests SET comment = 'a new reason' WHERE id = ${id}`,
-  puzzle: (id) =>
+  problem: (id) =>
     client`UPDATE puzzle_solutions SET solution_moves = '[]'::jsonb WHERE position_id = ${id}`,
   article: (id) => client`UPDATE articles SET content = 'a new body' WHERE id = ${id}`,
 };
@@ -328,7 +328,7 @@ const REMOVE: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
     UPDATE chunks SET status = 'published'
     WHERE id = (SELECT chunk_id FROM chunk_edit_requests WHERE id = ${id})
   `,
-  puzzle: softDelete('positions'),
+  problem: softDelete('positions'),
   article: (id) => client`UPDATE articles SET status = 'removed' WHERE id = ${id}`,
 };
 
@@ -340,7 +340,7 @@ const TABLES: Record<FlaggedContentKind, string> = {
   game_comment: 'game_comments',
   chunk: 'chunks',
   chunk_edit_request: 'chunk_edit_requests',
-  puzzle: 'positions',
+  problem: 'positions',
   article: 'articles',
 };
 
@@ -438,7 +438,7 @@ describe('flagged content in PostgreSQL', () => {
       'game_comment',
       'chunk',
       'chunk_edit_request',
-      'puzzle',
+      'problem',
       'article',
     ] as const) {
       const { id } = await INSERT_FLAGGED[kind](['INSULTS']);

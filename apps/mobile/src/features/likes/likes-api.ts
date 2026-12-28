@@ -7,7 +7,7 @@ export type LikeState = MobileLikeState;
 /**
  * What can be liked in the app, from its page and (the two problems) from
  * its result screen, and the route that holds its like: a
- * puzzle (`/puzzles/[id]/like`), a featured position-memory problem
+ * puzzle (`/puzzles/[id]/like`), a position-memory problem
  * (`/position-memory/[id]/like`), a public announcement
  * (`/announcements/[slug]/like`, in the app's language, which picks the
  * locale variant a like is written against as on the web), or a game a
@@ -170,19 +170,22 @@ async function sendLike(
 }
 
 /**
- * Likes (`liked` true) or unlikes a published game, a chunk or a puzzle from
+ * Likes (`liked` true) or unlikes a published game, a chunk or a problem from
  * a row that was sent its like, so the row says which way the press goes and
  * nothing is read first. A game's or a chunk's own page then starts from the
- * same answer; a puzzle's reads its like itself.
+ * same answer; a problem's reads its like itself.
  *
- * A puzzle's route sets the like with `PUT`, because its `POST` toggles.
+ * A problem's route sets the like with `PUT`, because its `POST` toggles.
  */
 export function setContentLike(
-  target: Extract<LikeTarget, { kind: "sharedGame" | "chunk" | "puzzle" }>,
+  target: Extract<
+    LikeTarget,
+    { kind: "sharedGame" | "chunk" | "puzzle" | "memoryPosition" }
+  >,
   liked: boolean,
 ): Promise<LikeWriteResult> {
   if (!liked) return sendLike(target, "DELETE");
-  return sendLike(target, target.kind === "puzzle" ? "PUT" : "POST");
+  return sendLike(target, setLikeKey(target) === null ? "PUT" : "POST");
 }
 
 /**

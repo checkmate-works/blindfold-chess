@@ -14,7 +14,7 @@
  * requests depend on their chunk in the same way and are here, stated once
  * as an `exists()` that all three use.
  */
-import { type SQL, and, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm';
+import { type SQL, and, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { CHUNK_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/chunk-edit-requests/constants';
@@ -30,6 +30,7 @@ import {
 import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
 import { publiclyVisible } from '@/lib/db/games-visibility';
 import { isLiveProfile } from '@/lib/db/profile-select';
+import { POSITION_KINDS } from '@/lib/positions/kind';
 
 /** A member's avatar: one is set, and the account is not deleted. */
 export function avatarCheckPopulation(): SQL {
@@ -90,15 +91,15 @@ export function chunkEditRequestCheckPopulation(): SQL {
 }
 
 /**
- * A puzzle the public can open that a member wrote: not deleted, with an
- * author account. A puzzle is public from the moment it is submitted; its
- * drafts are in another table. An account-less one is left out for the
- * reason an account-less chunk is, and a position-memory problem because
- * nothing reads a verdict for one (see `positions.contentCheckHash`).
+ * A puzzle or a position-memory problem the public can open that a member
+ * wrote: not deleted, with an author account. A problem is public from the
+ * moment it is submitted; its drafts are in another table. An account-less
+ * one is left out for the reason an account-less chunk is, and the third
+ * type of `positions`, `'sequence'`, because it has no page and no list.
  */
-export function puzzleCheckPopulation(): SQL {
+export function problemCheckPopulation(): SQL {
   return and(
-    eq(positions.type, 'puzzle'),
+    inArray(positions.type, POSITION_KINDS),
     isNull(positions.deletedAt),
     isNotNull(positions.userId)
   ) as SQL;

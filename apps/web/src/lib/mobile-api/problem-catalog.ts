@@ -1,18 +1,19 @@
 /**
- * Puzzle Catalog for the App (アプリ向けパズル一覧) — every puzzle the app may
- * show a member, a page at a time, in the orders the web's `/practice/puzzle`
- * offers (`GET /api/mobile/v1/puzzles/browse`).
+ * Problem Catalog for the App (アプリ向け問題一覧) — every puzzle, or every
+ * position-memory problem, the app may show a member, a page at a time, in
+ * the orders the web's lists offer (`GET /api/mobile/v1/puzzles/browse` and
+ * `.../position-memory/browse`).
  *
  * @description
- * The web lists every live puzzle. The app lists those `offeredProblemsSql`
+ * The web lists every live problem. The app lists those `offeredProblemsSql`
  * lets the member see: another member's once its text passed the check, a
  * featured one, and the member's own at once (marked `checked: false` until
- * others are shown it). The daily and featured puzzles of `GET /puzzles` stay
- * as they are: they are what a signed-out player gets, and what app versions
- * without this list read.
+ * others are shown it). The featured sets (`GET /puzzles`, with the Daily
+ * Puzzle, and `GET /position-memory`) stay as they are: they are what a
+ * signed-out player gets, and what app versions without this list read.
  *
- * @design Two rules a featured puzzle is not otherwise under
- * A featured puzzle stays open to everyone, whoever wrote it, because the
+ * @design Two rules a featured problem is not otherwise under
+ * A featured problem stays open to everyone, whoever wrote it, because the
  * operator picked it. In this list it is one member's submission among
  * others, so here it also leaves for a viewer who blocked its author (as on
  * the web's list) or has an open report on it.
@@ -23,9 +24,9 @@
  * reach the wire by being spread.
  */
 import type {
-  MobilePuzzleCatalogItem,
-  MobilePuzzleCatalogPage,
-  MobilePuzzleSort,
+  MobileProblemCatalogItem,
+  MobileProblemCatalogPage,
+  MobileProblemSort,
 } from '@blindfold-chess/features/mobile-api';
 import { and, desc, not } from 'drizzle-orm';
 import 'server-only';
@@ -34,9 +35,9 @@ import { truncateContent } from '@/lib/content/truncate-content';
 import { db } from '@/lib/db';
 import { getLikeMetaMap } from '@/lib/db/like-queries';
 import { presentableProfileJoinOn } from '@/lib/db/profile-select';
-import { positions, profiles, puzzleTextPassedSql } from '@/lib/db/schema';
+import { positions, problemTextPassedSql, profiles } from '@/lib/db/schema';
 import { excludeBlockedAuthors, getBlockedUserIds } from '@/lib/moderation/block';
-import { POSITION_KIND_CONFIG } from '@/lib/positions/kind';
+import { POSITION_KIND_CONFIG, type PositionKind } from '@/lib/positions/kind';
 import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { buildPositionOrderBy } from '@/lib/positions/queries';
 
@@ -46,8 +47,8 @@ import { toMobileProblemAuthor } from './problem-author';
 import { countMobileTopicComments } from './topic-comments';
 import { viewerOpenReportSql } from './viewer-open-report';
 
-/** Puzzles per page. */
-export const MOBILE_PUZZLES_PER_PAGE = 20;
+/** Problems per page. */
+export const MOBILE_PROBLEMS_PER_PAGE = 20;
 
 /**
  * Characters of a description a row carries. A row draws two lines of it and
@@ -55,12 +56,13 @@ export const MOBILE_PUZZLES_PER_PAGE = 20;
  */
 const EXCERPT_LENGTH = 160;
 
-/** One page of the puzzles `viewerId` may be shown, in the order `sort`. */
-export async function listMobilePuzzleCatalog(
+/** One page of the problems of `kind` that `viewerId` may be shown, in the order `sort`. */
+export async function listMobileProblemCatalog(
   viewerId: string,
-  { sort, page }: { sort: MobilePuzzleSort; page: number }
-): Promise<MobilePuzzleCatalogPage> {
-  const { topicType } = POSITION_KIND_CONFIG.puzzle;
+  kind: PositionKind,
+  { sort, page }: { sort: MobileProblemSort; page: number }
+): Promise<MobileProblemCatalogPage> {
+  const { topicType } = POSITION_KIND_CONFIG[kind];
   const [blockedIds, notBlocked] = await Promise.all([
     getBlockedUserIds(viewerId),
     excludeBlockedAuthors(positions.userId, viewerId),
@@ -75,25 +77,25 @@ export async function listMobilePuzzleCatalog(
       createdAt: positions.createdAt,
       userId: positions.userId,
       ...mobilePlayerColumns(),
-      textPassed: puzzleTextPassedSql(),
-      featured: featuredProblemSql('puzzle').mapWith(Boolean),
+      textPassed: problemTextPassedSql(),
+      featured: featuredProblemSql(kind).mapWith(Boolean),
     })
     .from(positions)
     .leftJoin(profiles, presentableProfileJoinOn(positions.userId))
     .where(
       and(
-        offeredProblemsSql('puzzle', viewerId),
+        offeredProblemsSql(kind, viewerId),
         notBlocked,
         not(viewerOpenReportSql(viewerId, 'position', positions.id))
       )
     )
-    // The id last: two puzzles of the same instant must not trade places
+    // The id last: two problems of the same instant must not trade places
     // between one page and the next.
     .orderBy(...buildPositionOrderBy(sort, topicType), desc(positions.id))
-    .limit(MOBILE_PUZZLES_PER_PAGE + 1)
-    .offset((page - 1) * MOBILE_PUZZLES_PER_PAGE);
+    .limit(MOBILE_PROBLEMS_PER_PAGE + 1)
+    .offset((page - 1) * MOBILE_PROBLEMS_PER_PAGE);
 
-  const shown = rows.slice(0, MOBILE_PUZZLES_PER_PAGE);
+  const shown = rows.slice(0, MOBILE_PROBLEMS_PER_PAGE);
   const ids = shown.map((row) => row.id);
   const [likes, comments] = await Promise.all([
     getLikeMetaMap(POSITION_LIKE_TARGET, ids, viewerId),
@@ -101,7 +103,7 @@ export async function listMobilePuzzleCatalog(
   ]);
 
   return {
-    puzzles: shown.map((row): MobilePuzzleCatalogItem => {
+    problems: shown.map((row): MobileProblemCatalogItem => {
       const like = likes.get(row.id);
       return {
         id: row.id,
@@ -128,6 +130,6 @@ export async function listMobilePuzzleCatalog(
       };
     }),
     page,
-    hasMore: rows.length > MOBILE_PUZZLES_PER_PAGE,
+    hasMore: rows.length > MOBILE_PROBLEMS_PER_PAGE,
   };
 }

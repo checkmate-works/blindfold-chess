@@ -1201,9 +1201,11 @@
     },
     "list": {
       "featured": "Problemas destacados",
-      "moreOnWeb": "Los problemas de todos están en el sitio web.",
       "empty": "Aún no hay problemas disponibles",
-      "loadFailed": "No se pudieron cargar los problemas."
+      "loadFailed": "No se pudieron cargar los problemas.",
+      "sortLabel": "Ordenar problemas",
+      "signUpMessage": "Regístrate gratis para ver los problemas que crearon otros miembros",
+      "usernameMessage": "Elige un nombre de usuario para ver los problemas que crearon otros miembros"
     },
     "detail": {
       "descriptionSection": "Descripción de la Posición",
@@ -1810,11 +1812,6 @@
     "list": {
       "title": "Puzzle",
       "empty": "Aun no hay puzzles disponibles",
-      "sorts": {
-        "new": "Nuevos",
-        "popular": "Populares",
-        "active": "Activos"
-      },
       "sortLabel": "Ordenar problemas",
       "signUpMessage": "Regístrate gratis para ver los problemas que crearon otros miembros",
       "usernameMessage": "Elige un nombre de usuario para ver los problemas que crearon otros miembros"
@@ -2487,7 +2484,12 @@
   },
   "problemList": {
     "loadFailed": "No se pudo cargar la lista.",
-    "tapToRetry": "Toca para reintentar"
+    "tapToRetry": "Toca para reintentar",
+    "sorts": {
+      "new": "Nuevos",
+      "popular": "Populares",
+      "active": "Activos"
+    }
   },
   "liked": {
     "title": "Me gusta",
