@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@/lib/db/schema';
+import type { PublicPosition } from '@/lib/db/schema';
 
 import { NEXT_POSITION_COUNT, mergeNextPositionCandidates } from './next-positions';
 
-function position(id: string): Position {
-  return { id } as Position;
+function position(id: string): PublicPosition {
+  return { id } as PublicPosition;
 }
 
-const ids = (rows: Position[]) => rows.map((r) => r.id);
+const ids = (rows: PublicPosition[]) => rows.map((r) => r.id);
 
 describe('mergeNextPositionCandidates', () => {
   it('ranks the author tier ahead of the newest tier', () => {

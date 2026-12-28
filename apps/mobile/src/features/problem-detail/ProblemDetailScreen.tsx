@@ -1,6 +1,6 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { MobileMemoryPosition } from "@blindfold-chess/features/mobile-api";
 
@@ -12,7 +12,10 @@ import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { useHelpSheet } from "../help/ScreenHelp";
 import { OwnProblemWebSection } from "../own-problems/OwnProblemWebSection";
-import type { OwnProblemKind } from "../own-problems/own-problems-api";
+import {
+  OWN_PROBLEM_ROUTES,
+  type OwnProblemKind,
+} from "../own-problems/own-problems-api";
 import { useProblemByline } from "../problem-author/use-problem-byline";
 import { useDetailBoard } from "../puzzle/components/DetailBoard";
 import {
@@ -58,6 +61,12 @@ type Props = {
  * a thread. The snackbar a block answers with lies over the scrolling part,
  * above the footer.
  *
+ * The author line's "⋯" opens the same sheet as a comment's. A report of the
+ * problem or a block of its author closes the page, back to where it was
+ * opened, which reads itself again: from then on the server no longer offers
+ * the problem to this viewer (a featured one keeps its page, without the
+ * author). The block's notice, with Undo, is left to the screen underneath.
+ *
  * So does the notice of the action that led here (a puzzle just published).
  * It is drawn before the problem has loaded too: a notice nobody takes within
  * three seconds is dropped, and a slow read would lose it.
@@ -75,6 +84,7 @@ export function ProblemDetailScreen({
   footer,
 }: Props) {
   const { i18n } = useTranslation();
+  const router = useRouter();
   const { colors } = useTheme();
   const comments = useTopicCommentsController();
   const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
@@ -87,7 +97,33 @@ export function ProblemDetailScreen({
   const byline = useProblemByline(
     loaded ? { kind, id: loaded.id } : null,
     loaded?.likeCount,
+    comments.list.onActions,
   );
+  const reported = useRef(false);
+  const left = useRef(false);
+
+  // Only once, as a report's "Block this member too" does both.
+  const leave = () => {
+    if (left.current) return;
+    left.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace(OWN_PROBLEM_ROUTES[kind].practice);
+  };
+  const overlays = {
+    ...comments,
+    closeActions: () => {
+      comments.closeActions();
+      if (reported.current) leave();
+    },
+    onBlocked: (userId: string) => {
+      if (userId === byline.authorId) leave();
+      else comments.onBlocked(userId);
+    },
+    onReported: (targetId: string) => {
+      if (targetId === id) reported.current = true;
+      else comments.onReported(targetId);
+    },
+  };
   const detailBoard = useDetailBoard({
     fen: loaded?.fen,
     showSideToMove,
@@ -139,10 +175,14 @@ export function ProblemDetailScreen({
                 />
               ) : null}
             </ScrollView>
-            <TopicCommentOverlays topic={commentTopic} controller={comments} />
+            <TopicCommentOverlays
+              topic={commentTopic}
+              controller={overlays}
+              leaving={left}
+            />
           </>
         )}
-        <ScreenNoticeSnackbar />
+        <ScreenNoticeSnackbar leaving={left} />
       </View>
       {loaded !== null && <BottomBar>{footer}</BottomBar>}
       {help.sheet}

@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { EMPTY_LIKE_META, type LikeMeta } from '@/lib/db/like-queries';
 import { EMPTY_REPLY_META, type ReplyMeta } from '@/lib/db/reply-meta-queries';
-import type { Position } from '@/lib/db/schema';
+import type { PublicPosition } from '@/lib/db/schema';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
@@ -11,15 +11,15 @@ import { toggleLike } from '../_actions/toggleLike';
 import { PositionListCard } from './PositionListCard';
 
 type Props = {
-  rows: readonly { position: Position; profile: AuthorProfile | null }[];
+  rows: readonly { position: PublicPosition; profile: AuthorProfile | null }[];
   likeMetaMap: ReadonlyMap<string, LikeMeta>;
   replyMetaMap: ReadonlyMap<string, ReplyMeta>;
   /** The page a position opens, without the locale prefix. */
-  detailHrefOf: (position: Position) => string;
+  detailHrefOf: (position: PublicPosition) => string;
   /** Shown instead of the cards when the page has none. */
   emptyLabel: string;
   /** Controls drawn on a card, e.g. the owner's edit link. */
-  renderActions?: (position: Position) => ReactNode;
+  renderActions?: (position: PublicPosition) => ReactNode;
 } & Pick<
   ComponentProps<typeof PositionListCard>,
   'i18nNamespace' | 'justNowLabel' | 'authorFallbackLabel'

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userHasProfile } from '@/lib/__mocks__/auth';
 import { authorizeMobileRequest } from '@/lib/mobile-api/__mocks__/auth';
 
-import { GET, POST } from './route';
+import { DELETE, GET, POST, PUT } from './route';
 
 vi.mock('@/lib/mobile-api/auth');
 
@@ -73,6 +73,29 @@ describe('/api/mobile/v1/puzzles/[id]/like', () => {
 
     expect(await response.json()).toEqual({ liked: true, likeCount: 4 });
     expect(togglePositionLikeForUser).toHaveBeenCalledWith('u1', ID);
+  });
+
+  it('sets and clears the like by name, writing nothing when it is already so', async () => {
+    getLikeMeta.mockResolvedValue({ likeCount: 3, likedByMe: true });
+    expect(await (await PUT(request('PUT', 't'), params)).json()).toEqual({
+      liked: true,
+      likeCount: 3,
+    });
+    expect(togglePositionLikeForUser).not.toHaveBeenCalled();
+
+    togglePositionLikeForUser.mockResolvedValue({ liked: false, likeCount: 2 });
+    expect(await (await DELETE(request('DELETE', 't'), params)).json()).toEqual({
+      liked: false,
+      likeCount: 2,
+    });
+    expect(togglePositionLikeForUser).toHaveBeenCalledExactlyOnceWith('u1', ID);
+  });
+
+  it('refuses to set a like on a puzzle the app does not offer', async () => {
+    isMobilePuzzle.mockResolvedValue(false);
+    expect((await PUT(request('PUT', 't'), params)).status).toBe(404);
+    expect((await DELETE(request('DELETE', 't'), params)).status).toBe(404);
+    expect(togglePositionLikeForUser).not.toHaveBeenCalled();
   });
 
   it('refuses a user without a username with profileRequired', async () => {

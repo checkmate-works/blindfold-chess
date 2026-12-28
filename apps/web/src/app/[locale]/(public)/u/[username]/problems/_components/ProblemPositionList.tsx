@@ -1,6 +1,6 @@
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
-import type { Position } from '@/lib/db/schema';
+import type { PublicPosition } from '@/lib/db/schema';
 import { PORTABLE_ENGAGEMENT_NAMESPACE } from '@/lib/i18n/portable-engagement-namespace';
 import { type PositionKind, getPositionKindDetailPath } from '@/lib/positions/kind';
 import type { AuthorProfile } from '@/lib/users/author-profile';
@@ -10,7 +10,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 
 type Props = {
   type: PositionKind;
-  positions: Position[];
+  positions: PublicPosition[];
   /** Page-owner profile, reused for every row's avatar slot. */
   authorProfile: AuthorProfile;
   likeMetaMap: Map<string, LikeMeta>;

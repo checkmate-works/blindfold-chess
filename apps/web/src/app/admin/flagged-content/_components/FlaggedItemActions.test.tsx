@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   deleteGameComment: vi.fn(),
   deleteChunk: vi.fn(),
   removeChunkEditRequest: vi.fn(),
+  deletePuzzle: vi.fn(),
   removeArticle: vi.fn(),
   allow: vi.fn(),
 }));
@@ -34,6 +35,9 @@ vi.mock('@/app/admin/reports/_actions/deleteGameAdmin', () => ({
 }));
 vi.mock('@/app/admin/reports/_actions/deleteGameCommentAdmin', () => ({
   deleteGameCommentAdmin: mocks.deleteGameComment,
+}));
+vi.mock('@/app/admin/positions/puzzle/_actions/deletePuzzle', () => ({
+  deletePuzzle: mocks.deletePuzzle,
 }));
 vi.mock('@/app/admin/chunks/_actions/deleteChunk', () => ({ deleteChunk: mocks.deleteChunk }));
 vi.mock('@/app/admin/member-articles/_actions/removeMemberArticle', () => ({
@@ -88,6 +92,7 @@ describe('FlaggedItemActions', () => {
     ['game_comment', 'Remove', mocks.deleteGameComment],
     ['chunk', 'Remove', mocks.deleteChunk],
     ['chunk_edit_request', 'Remove', mocks.removeChunkEditRequest],
+    ['puzzle', 'Remove', mocks.deletePuzzle],
     ['article', 'Take down', mocks.removeArticle],
   ] as const)('takes a flagged %s down with "%s" and refreshes', async (kind, button, action) => {
     decide(kind, button);

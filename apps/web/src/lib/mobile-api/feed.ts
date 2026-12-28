@@ -40,18 +40,17 @@
  * total order, so rows of the same instant do not move between pages. The
  * cost of `OFFSET` does not matter at the size this table has.
  *
- * @design Problems: featured by an operator, or the viewer's own
- * The title and description of a puzzle or a position-memory problem pass no
- * automatic check when they are written, and the app shows of another member
- * only what does. So another member's problem is an item only once an
- * operator featured it, as everywhere in the app (`offeredProblemsSql`).
+ * @design Problems: those the app offers the viewer
+ * Another member's puzzle is an item once its text passed the check, or an
+ * operator featured it. A position-memory problem's title and description
+ * pass no check, and the app shows of another member only what does, so
+ * another member's is an item only once featured. Both are the one rule of
+ * the app (`offeredProblemsSql`).
  *
  * @design A problem is liked through its feed row
- * The like is the problem's own, the one its page shows. But the routes of
- * that page (`puzzles/[id]/like`, `position-memory/[id]/like`) toggle, and the
- * app versions already installed depend on it. A heart in a list must say
- * which way it goes, or a request sent twice undoes itself, so the timeline
- * likes a problem through its own route, which takes the state wanted.
+ * The like is the problem's own, the one its page shows. The timeline sets it
+ * through its own route, by the feed row, so that every heart in the timeline
+ * is pressed the same way whatever the item is.
  *
  * @design The viewer's own items follow each kind's list
  * Their post, chunk and article are items at once, marked `checked: false`
@@ -110,7 +109,7 @@ import { getJoinAnnouncementOwnerId } from '@/lib/feed-items/member-joined-mutat
 import { RANK_UPDATE_ENTITY_TYPE, RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { getOpenings } from '@/lib/openings/master-queries';
-import { POSITION_LIKE_TARGET, togglePositionLikeForUser } from '@/lib/positions/like-actions';
+import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { getLiveRankUpdateOwner } from '@/app/[locale]/(public)/(home)/_lib/rank-update-owner';
@@ -121,6 +120,7 @@ import { isNameableMember, nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
 import { mobilePlayerColumns, toMobilePlayer } from './player';
 import { toMobileProblemKind } from './problem-kind';
+import { setMobileProblemLike } from './problem-like-route';
 import { readMobileSharedGamesByIds, shownToViewerSql } from './shared-games';
 import { countMobileTopicComments } from './topic-comments';
 import { readMobileTopicPostsByIds, shownPostSql } from './topic-posts';
@@ -564,10 +564,7 @@ export async function setMobileFeedItemLike(
   liked: boolean
 ): Promise<MobileLikeState | { error: string }> {
   if (item.entityType === 'position') {
-    const { likedByMe, likeCount } = await getLikeMeta(POSITION_LIKE_TARGET, item.entityId, userId);
-    return likedByMe === liked
-      ? { liked, likeCount }
-      : togglePositionLikeForUser(userId, item.entityId);
+    return setMobileProblemLike(userId, item.entityId, liked);
   }
   const rankUpdate = item.entityType === RANK_UPDATE_ENTITY_TYPE;
   const targetType = rankUpdate ? RANK_UPDATE_LIKE_TARGET : MEMBER_JOINED_LIKE_TARGET;

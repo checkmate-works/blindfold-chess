@@ -36,6 +36,8 @@ export type PagedProblems<T> = {
   reload: () => Promise<void>;
   /** Reads the next page under the list; nothing while one is under way. */
   loadMore: () => Promise<void>;
+  /** Changes one listed row in place (its like); nothing for one not listed. */
+  updateRow: (id: string, patch: Partial<T>) => void;
 };
 
 /**
@@ -71,6 +73,9 @@ async function readNext<T extends { readonly id: string }>(
  * Each read takes a number and only the latest one's answer is used: a
  * "Load more" under way when a refresh starts would otherwise put its page
  * under a list that no longer ends where it began.
+ *
+ * A row changed while a page is being read keeps the change: the pages are
+ * put under the rows as they are when the answer comes.
  *
  * `enabled` false (a list that is not the one shown) asks for nothing and
  * keeps what was read; turning true reads the list again.
@@ -119,8 +124,35 @@ export function usePagedProblems<T extends { readonly id: string }>(
     show({ ...shown, more: "loading" });
     const next = await readNext(fetchPage, shown);
     if (read !== reads.current) return;
-    show(next === "failed" ? { ...shown, more: "failed" } : next);
+    const current = latest.current;
+    if (current.status !== "loaded") return;
+    show(
+      next === "failed"
+        ? { ...current, more: "failed" }
+        : {
+            ...next,
+            problems: appendUnlisted(
+              current.problems,
+              next.problems,
+              (p) => p.id,
+            ),
+          },
+    );
   }, [fetchPage, show]);
+
+  const updateRow = useCallback(
+    (id: string, patch: Partial<T>) => {
+      const shown = latest.current;
+      if (shown.status !== "loaded") return;
+      show({
+        ...shown,
+        problems: shown.problems.map((p) =>
+          p.id === id ? { ...p, ...patch } : p,
+        ),
+      });
+    },
+    [show],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -128,5 +160,5 @@ export function usePagedProblems<T extends { readonly id: string }>(
     }, [enabled, reload]),
   );
 
-  return { state, reload, loadMore };
+  return { state, reload, loadMore, updateRow };
 }

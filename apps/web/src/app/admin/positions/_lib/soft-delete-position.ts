@@ -9,6 +9,7 @@ import { expireGlossaryTermPositions } from '@/lib/cache-expire';
 import { db, positions } from '@/lib/db';
 import { listTermSlugsOfPosition } from '@/lib/glossary/position-term-slugs';
 import { logModerationAction } from '@/lib/moderation/audit';
+import { validateModerationReason } from '@/lib/moderation/validate-reason';
 import { getClientIp } from '@/lib/security/client-ip';
 
 type SoftDeletePositionConfig = {
@@ -20,6 +21,12 @@ type SoftDeletePositionConfig = {
    * another `moderation_actions` row for the same target.
    */
   excludeAlreadyDeleted?: boolean;
+  /**
+   * Why, for the audit row. The list pages delete without one. One that is
+   * given must be valid (`reasonRequired`, `reasonTooLong`), so that a blank
+   * reason is not silently recorded as none.
+   */
+  reason?: string;
 };
 
 /**
@@ -40,6 +47,15 @@ export async function softDeletePosition(
 
   if (!id) {
     return { error: 'Position ID is required' };
+  }
+
+  let auditReason: string | null = null;
+  if (config.reason !== undefined) {
+    const reasonResult = validateModerationReason(config.reason);
+    if ('error' in reasonResult) {
+      return reasonResult;
+    }
+    auditReason = reasonResult.trimmed;
   }
 
   const where = config.excludeAlreadyDeleted
@@ -73,7 +89,7 @@ export async function softDeletePosition(
       action: 'delete_position',
       targetType: 'position',
       targetId: id,
-      reason: null,
+      reason: auditReason,
       metadata: {
         positionType: position.type,
         fen: position.fen,

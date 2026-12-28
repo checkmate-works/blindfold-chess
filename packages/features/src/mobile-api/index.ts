@@ -89,6 +89,43 @@ export type MobileLikedProblemsPage = {
   hasMore: boolean;
 };
 
+/**
+ * The orders of the puzzle list: newest, most liked, latest commented on, as
+ * on the web's.
+ */
+export const MOBILE_PUZZLE_SORTS = ["new", "popular", "active"] as const;
+export type MobilePuzzleSort = (typeof MOBILE_PUZZLE_SORTS)[number];
+
+/** One puzzle as a row of the list of what members submitted draws it. */
+export type MobilePuzzleCatalogItem = MobileTitledPositionSummary &
+  MobileProblemAuthorResponse & {
+    /** The beginning of the description; the puzzle's page has all of it. */
+    description: string | null;
+    /** ISO 8601. */
+    createdAt: string;
+    /**
+     * Whether other members are shown it. False only on a puzzle of the
+     * viewer's own whose text the check has not passed.
+     */
+    checked: boolean;
+    likeCount: number;
+    /** The viewer likes it. */
+    liked: boolean;
+    /** The comments on its page in the app. */
+    commentCount: number;
+  };
+
+/**
+ * `GET /puzzles/browse?sort=&page=`: the puzzles members submitted that the
+ * app may show the viewer, for a registered member.
+ */
+export type MobilePuzzleCatalogPage = {
+  puzzles: MobilePuzzleCatalogItem[];
+  /** 1-based. */
+  page: number;
+  hasMore: boolean;
+};
+
 /** The kinds of liked content the app lists. */
 export const MOBILE_LIKED_KINDS = [
   ...MOBILE_PROBLEM_KINDS,

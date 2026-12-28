@@ -34,6 +34,11 @@ vi.mock('@/lib/content/check-unchecked-chunk-edit-request-texts', () => ({
   checkUncheckedChunkEditRequestTexts: () => mockCheckChunkEditRequests(),
 }));
 
+const mockCheckPuzzles = vi.fn();
+vi.mock('@/lib/content/check-unchecked-puzzle-texts', () => ({
+  checkUncheckedPuzzleTexts: () => mockCheckPuzzles(),
+}));
+
 const mockCheckArticles = vi.fn();
 vi.mock('@/lib/content/check-unchecked-article-texts', () => ({
   checkUncheckedArticleTexts: () => mockCheckArticles(),
@@ -56,13 +61,14 @@ describe('GET /api/cron/check-post-texts — auth', () => {
     mockCheckGameComments.mockReset();
     mockCheckChunks.mockReset();
     mockCheckChunkEditRequests.mockReset();
+    mockCheckPuzzles.mockReset();
     mockCheckArticles.mockReset();
     mockCheckBios.mockReset();
   });
 
   itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockCheck });
 
-  it('runs the checks of posts, games, game comments, chunks, chunk edit requests, member articles and bios in that order, and returns every count when bearer matches CRON_SECRET exactly', async () => {
+  it('runs the checks of posts, games, game comments, chunks, chunk edit requests, puzzles, member articles and bios in that order, and returns every count when bearer matches CRON_SECRET exactly', async () => {
     process.env.CRON_SECRET = 'super-secret';
     const order: string[] = [];
     mockCheck.mockImplementationOnce(async () => {
@@ -85,6 +91,10 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       order.push('chunkEditRequests');
       return { checked: 1, passed: 0, flagged: 1, failed: 0 };
     });
+    mockCheckPuzzles.mockImplementationOnce(async () => {
+      order.push('puzzles');
+      return { checked: 6, passed: 5, flagged: 1, failed: 0 };
+    });
     mockCheckArticles.mockImplementationOnce(async () => {
       order.push('articles');
       return { checked: 5, passed: 4, flagged: 0, failed: 1 };
@@ -106,6 +116,7 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       gameComments: { checked: 4, passed: 3, flagged: 1, failed: 0 },
       chunks: { checked: 2, passed: 2, flagged: 0, failed: 0 },
       chunkEditRequests: { checked: 1, passed: 0, flagged: 1, failed: 0 },
+      puzzles: { checked: 6, passed: 5, flagged: 1, failed: 0 },
       articles: { checked: 5, passed: 4, flagged: 0, failed: 1 },
       bios: { checked: 1, passed: 1, flagged: 0, failed: 0 },
     });
@@ -115,6 +126,7 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       'gameComments',
       'chunks',
       'chunkEditRequests',
+      'puzzles',
       'articles',
       'bios',
     ]);

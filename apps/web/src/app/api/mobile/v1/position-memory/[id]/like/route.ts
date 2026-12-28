@@ -4,8 +4,8 @@ import { mobilePreflight } from '@/lib/mobile-api/response';
 
 export const dynamic = 'force-dynamic';
 
-/** A featured position-memory problem's like: see {@link problemLikeHandlers}. */
-export const { GET, POST } = problemLikeHandlers(
+/** A position-memory problem's like: see {@link problemLikeHandlers}. */
+export const { GET, POST, PUT, DELETE } = problemLikeHandlers(
   'position-memory/[id]/like',
   isMobileMemoryPosition
 );

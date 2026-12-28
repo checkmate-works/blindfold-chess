@@ -77,6 +77,8 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE chunk_edit_requests (LIKE public.chunk_edit_requests INCLUDING ALL)`;
     // The list reads the title of the problem a comment is under.
     await client`CREATE TABLE positions (LIKE public.positions INCLUDING ALL)`;
+    await client`CREATE TABLE puzzle_solutions (LIKE public.puzzle_solutions INCLUDING ALL)`;
+    await client`CREATE TABLE user_blocks (LIKE public.user_blocks INCLUDING ALL)`;
     await client`CREATE TABLE featured_puzzles (LIKE public.featured_puzzles INCLUDING ALL)`;
     await client`CREATE TABLE featured_memory_positions (LIKE public.featured_memory_positions INCLUDING ALL)`;
     for (const table of [
@@ -85,6 +87,7 @@ describe('mobile notifications in PostgreSQL', () => {
       'topic_posts',
       'chunks',
       'chunk_edit_requests',
+      'positions',
     ]) {
       await client`
         ALTER TABLE ${client(table)}
@@ -95,7 +98,7 @@ describe('mobile notifications in PostgreSQL', () => {
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, topic_posts, chunks, chunk_edit_requests, positions, featured_puzzles, featured_memory_positions`;
+    await client`TRUNCATE announcements, notifications, profiles, games, game_comments, content_reports, topic_posts, chunks, chunk_edit_requests, positions, puzzle_solutions, user_blocks, featured_puzzles, featured_memory_positions`;
     state.blockedIds = [];
   });
   afterAll(async () => {

@@ -215,7 +215,11 @@
     "failed": "Could not update the like. Please try again."
   },
   "problemAuthor": {
-    "label": "Created by {{name}}"
+    "label": "Created by {{name}}",
+    "report": {
+      "title": "Report {{name}}'s problem",
+      "description": "The problem's title and description go to the moderators with your report."
+    }
   },
   "memberProfile": {
     "title": "Profile",
@@ -1805,7 +1809,15 @@
     },
     "list": {
       "title": "Puzzle",
-      "empty": "No puzzles available yet"
+      "empty": "No puzzles available yet",
+      "sorts": {
+        "new": "New",
+        "popular": "Popular",
+        "active": "Active"
+      },
+      "sortLabel": "Sort puzzles",
+      "signUpMessage": "Sign up free to see the puzzles other members made",
+      "usernameMessage": "Choose a username to see the puzzles other members made"
     },
     "title": "Puzzle",
     "description": "Find the best move in the position",
@@ -1814,7 +1826,6 @@
     },
     "daily": "Daily Puzzle",
     "featured": "Featured puzzles",
-    "moreOnWeb": "Everyone's puzzles are on the website.",
     "loadFailed": "Could not load puzzles. Pull to retry.",
     "whiteToMove": "White to move",
     "blackToMove": "Black to move",

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { readOfferedProblem } from './offered-problem';
@@ -36,12 +37,15 @@ const client = postgres(LOCAL_DATABASE_URL, {
 
 const TABLES = [
   'positions',
+  'puzzle_solutions',
   'featured_puzzles',
   'featured_memory_positions',
   'profiles',
   'likes',
   'topic_posts',
   'games',
+  'user_blocks',
+  'content_reports',
 ];
 const me = randomUUID();
 const other = randomUUID();
@@ -68,6 +72,7 @@ describe('own problems in PostgreSQL', () => {
     for (const table of TABLES) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
+    await addTextCheckColumns(client, ['positions']);
     state.db = drizzle(client);
   });
   beforeEach(async () => {

@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 
 import type { LikeMeta } from '@/lib/db/like-queries';
 import type { ReplyMeta } from '@/lib/db/reply-meta-queries';
-import type { Position } from '@/lib/db/schema';
+import type { PublicPosition } from '@/lib/db/schema';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 
 import type { ToggleLikeAction } from '@/app/[locale]/(public)/topics/_lib/action-types';
 import { CatalogListCard } from '@/app/[locale]/_components/CatalogListCard';
 
 type Props = {
-  position: Position;
+  position: PublicPosition;
   profile: AuthorProfile | null;
   likeMeta: LikeMeta;
   replyMeta: ReplyMeta;

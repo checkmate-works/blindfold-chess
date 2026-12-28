@@ -84,6 +84,11 @@ async function runAfterResponseWork(): Promise<void> {
 
 vi.mock('@/lib/users/activity-log');
 
+const mockCheckPuzzleTextNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-puzzle-texts', () => ({
+  checkPuzzleTextNow: (...args: unknown[]) => mockCheckPuzzleTextNow(...args),
+}));
+
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
   db: {
@@ -151,6 +156,7 @@ const baseCreateParams = {
 
 beforeEach(() => {
   afterCallbacks.length = 0;
+  mockCheckPuzzleTextNow.mockReset();
   mockListTermSlugs.mockResolvedValue([]);
 });
 
@@ -837,6 +843,46 @@ describe('the Daily Puzzle', () => {
     await runAfterResponseWork();
 
     expect(revalidateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe('the text check', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
+    mockInsertReturning.mockResolvedValue([{ id: TEST_POSITION_ID }]);
+    mockEvaluateRanksAfterCreate.mockResolvedValue([]);
+    mockValidateAndDedupeTagIds.mockResolvedValue({
+      ok: true,
+      deduped: { themeIds: undefined, chunkIds: undefined },
+    });
+  });
+
+  it('reads a created or edited puzzle after the response, not before it', async () => {
+    mockSelectLimit.mockResolvedValue([{ ...ownedRow, type: 'puzzle' }]);
+    const { createPositionEntry, updatePositionEntry } = await import('./user-position-mutations');
+
+    for (const write of [
+      () => createPositionEntry({ ...baseCreateParams, kind: 'puzzle' }),
+      () => updatePositionEntry({ ...baseUpdateParams, kind: 'puzzle' }),
+    ]) {
+      mockCheckPuzzleTextNow.mockClear();
+      expect(await write()).toMatchObject({ success: true });
+      expect(mockCheckPuzzleTextNow).not.toHaveBeenCalled();
+      await runAfterResponseWork();
+      expect(mockCheckPuzzleTextNow).toHaveBeenCalledExactlyOnceWith(TEST_POSITION_ID);
+    }
+  });
+
+  it('does not read a position-memory problem, nor a puzzle that was refused', async () => {
+    mockSelectLimit.mockResolvedValue([ownedRow]);
+    const { createPositionEntry, updatePositionEntry } = await import('./user-position-mutations');
+
+    await createPositionEntry(baseCreateParams);
+    await updatePositionEntry(baseUpdateParams);
+    await createPositionEntry({ ...baseCreateParams, kind: 'puzzle', validate: () => 'invalid' });
+    await runAfterResponseWork();
+
+    expect(mockCheckPuzzleTextNow).not.toHaveBeenCalled();
   });
 });
 

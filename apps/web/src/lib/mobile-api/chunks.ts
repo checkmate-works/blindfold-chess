@@ -371,10 +371,8 @@ export async function readShownChunk(
 
 /**
  * The problems that link the chunk, among those the app offers `viewerId`
- * (`offeredProblemsSql`: featured by an operator, or the viewer's own).
- * Another member's problem that is not featured has an unchecked title and
- * no page in the app, so it is left out, however many link the chunk on the
- * web.
+ * (`offeredProblemsSql`). Any other has no page in the app, so it is left
+ * out, however many link the chunk on the web.
  */
 async function readLinkedProblems(
   viewerId: string,

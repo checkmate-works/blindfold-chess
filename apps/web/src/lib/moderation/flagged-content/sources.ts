@@ -10,6 +10,7 @@ import {
   chunkEditRequestCheckPopulation,
   gameCheckPopulation,
   postCheckPopulation,
+  puzzleCheckPopulation,
 } from '@/lib/content/check-population';
 import {
   articleTextHashSql,
@@ -22,8 +23,11 @@ import {
   gameComments,
   gameTextHashSql,
   games,
+  positions,
   profileBioHashSql,
   profiles,
+  puzzleTextHashSql,
+  puzzleTextSql,
   topicPostContentHashSql,
   topicPosts,
 } from '@/lib/db';
@@ -203,6 +207,26 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
           chunkEditRequestCheckPopulation(),
           eq(chunkEditRequests.contentCheckVerdict, 'flagged'),
           eq(chunkEditRequests.contentCheckHash, chunkEditRequestTextHashSql())
+        ),
+      };
+    case 'puzzle':
+      return {
+        table: positions,
+        id: sql<string>`${positions.id}`,
+        authorId: sql<string | null>`${positions.userId}`,
+        // The judged text itself, each move's note on a line of its own. A
+        // missing description leaves the title's line break behind.
+        text: sql<string | null>`rtrim(${puzzleTextSql()}, E'\\n')`,
+        imageUrl: NO_TEXT,
+        reasons: sql<string[] | null>`${positions.contentCheckCategories}`.mapWith(
+          positions.contentCheckCategories
+        ),
+        version: sql<string>`${positions.contentCheckHash}`,
+        createdAt: sql<Date>`${positions.createdAt}`.mapWith(positions.createdAt),
+        isFlagged: all(
+          puzzleCheckPopulation(),
+          eq(positions.contentCheckVerdict, 'flagged'),
+          eq(positions.contentCheckHash, puzzleTextHashSql())
         ),
       };
     case 'article':

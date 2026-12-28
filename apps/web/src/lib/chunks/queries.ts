@@ -5,6 +5,7 @@ import { type SQL, and, asc, count, desc, eq, inArray, isNull } from 'drizzle-or
 import {
   AUTHOR_PROFILE_COLUMNS,
   PUBLIC_CHUNK_COLUMNS,
+  PUBLIC_POSITION_COLUMNS,
   chunkFeedbackTopics,
   chunks,
   db,
@@ -444,7 +445,7 @@ export const getLinkableChunkOptionsForViewer = cache(
 /**
  * Linked positions for the chunk detail page.
  *
- * Returns the full Position row plus the author profile fields needed by the
+ * Returns the position's public columns plus the author profile fields needed by the
  * shared `PositionListCard` so the chunk page can render the same card UI as
  * `/practice/puzzle` and `/practice/position-memory`. Soft-deleted positions
  * are excluded; profile join is `LEFT` so a deleted-author position still
@@ -461,7 +462,7 @@ export const getLinkableChunkOptionsForViewer = cache(
 export async function getLinkedPositionsForChunk(chunkId: string) {
   const rows = await db
     .select({
-      position: positions,
+      position: PUBLIC_POSITION_COLUMNS,
       profile: AUTHOR_PROFILE_COLUMNS,
     })
     .from(positionChunks)

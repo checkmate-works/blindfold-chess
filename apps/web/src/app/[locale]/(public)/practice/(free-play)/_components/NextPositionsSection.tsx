@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/routing';
 
-import type { Position } from '@/lib/db/schema';
+import type { PublicPosition } from '@/lib/db/schema';
 
 import { SectionTitle } from '@/app/[locale]/_components';
 import { TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
@@ -9,7 +9,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { NextPositionCard } from './NextPositionCard';
 
 type Props = {
-  positions: Pick<Position, 'id' | 'fen' | 'title'>[];
+  positions: Pick<PublicPosition, 'id' | 'fen' | 'title'>[];
   locale: Locale;
   /** Locale-relative detail route the tiles link into, without the id. */
   basePath: string;

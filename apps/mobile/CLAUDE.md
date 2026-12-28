@@ -15,12 +15,13 @@ end).
   web's. Change each pair together (`FeedRow.tsx` and the web's
   `(home)/_components/FeedCard.tsx`; `VsAiCard.tsx` and the web's file of the
   same name).
-- **Other members appear in eleven places:** the leaderboards (each
+- **Other members appear in twelve places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
   the sheet of a challenge's setup,
   `features/leaderboard/LeaderboardPreviewSection.tsx`, and the Exp
-  ranking, `app/leaderboard/exp.tsx`), the author line on a featured
-  puzzle's or position-memory problem's page
+  ranking, `app/leaderboard/exp.tsx`), the puzzles members submitted
+  (`features/puzzle/PuzzleCatalog.tsx`), the author line on a puzzle's or
+  position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`) and the comments at
   its end (`features/problem-detail/ProblemDetailScreen.tsx`), the comments
   under an announcement (`features/topic-comments/TopicComments.tsx`), the posts
@@ -39,7 +40,7 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  ten open through `MemberLink` when a member is tapped (the chunk picker
+  eleven open through `MemberLink` when a member is tapped (the chunk picker
   below only through the chunk's page), the chunks
   (`app/chunks/`: the list, a chunk's page with the comments on it, those
   the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
@@ -68,12 +69,18 @@ end).
   chunk shows its author as the leaderboards do, plus its title and
   description, the position its author set up with the arrows and circles
   drawn on it (squares and one of four colours, no text), the likes' total
-  and the featured problems and published games linked to it, each under
+  and the problems and published games linked to it, each under
   its own list's rules; repertoires are not sent. The server sends another
   member's chunk only once the text check has passed its current title and
   description, only by an author the app can name, never one the viewer has
   an open report on; the viewer's own comes unchecked to them alone (`self`,
-  `checked: false`, shown "In review"). An edit request shows its proposer
+  `checked: false`, shown "In review"). A puzzle shows
+  its author as the leaderboards do, plus its title, its description and the
+  notes on its solution's moves, under a chunk's rules: the text check, a
+  nameable author, no block, no open report, the viewer's own marked "In
+  review" in the list. A featured puzzle needs no check and is the only kind
+  a signed-out player is sent; a position-memory problem has no check, so
+  another member's is shown only once featured. An edit request shows its proposer
   the same way, plus the title, the description and the reason they
   proposed, once the text check has passed the three, and only to the
   chunk's author (the proposer sees their own, nobody else sees any); one
@@ -125,7 +132,7 @@ end).
   asks for its member apart, with the token, and shows none without), (2)
   reads through an endpoint that drops the viewer's blocks
   (`getBlockedUserIds`), and (3) leads to Report and Block
-  (`PlayerActionsSheet`). Their "⋯" is in eight places only: beside the name
+  (`PlayerActionsSheet`). Their "⋯" is in nine places only: beside the name
   on a member's profile (the report names the member), on another member's
   comment under an announcement or on a published game (it names the
   comment; Block, its author), on another member's post under a square or
@@ -135,13 +142,15 @@ end).
   the author line of a published game's
   page (it names the game; Block, its author), and on the author line of a
   member's article (it names the article; Block, its author), on the author
-  line of a chunk's page (it names the chunk; Block, its author), on each
+  line of a chunk's page (it names the chunk; Block, its author), on the
+  author line of a puzzle's or a position-memory problem's page (it names the
+  problem; Block, its author), on each
   comment under a chunk or a problem, as under an announcement, and on the proposer line
-  of an edit request (it names the request; Block, its proposer). A ranking row, a problem's
-  author line, a row of a list of games and a notification's row have no
-  "⋯": they show the name and avatar (a game's row, its title and
+  of an edit request (it names the request; Block, its proposer). A ranking row, a row of the puzzle list, a
+  row of a list of games and a notification's row have no
+  "⋯": they show the name and avatar (a game's or a puzzle's row, its title and
   description too), and tapping the name opens the profile, or the row the
-  game's page, where the entry is. A line that shows only a member needs no
+  page of the game or the puzzle, where the entry is. A line that shows only a member needs no
   entry of its own, since the profile's report has the same target; what a
   member wrote keeps one, so that the report names it, the moderators get
   its text and it leaves the reporter's screen. A block is lifted from the
@@ -311,7 +320,10 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   (a name opens the profile, which has Report and Block),
   `features/moderation/PlayerActionsSheet.tsx`; the server side
   `apps/web/src/lib/mobile-api/leaderboard.ts` and `exp-leaderboard.ts`
-- A featured problem's author: `features/problem-author/use-problem-byline.tsx`;
+- The puzzles members submitted: `app/practice/puzzle/index.tsx`,
+  `features/puzzle/PuzzleCatalog.tsx`; the server side
+  `apps/web/src/lib/mobile-api/puzzle-catalog.ts` and `offered-problem.ts`
+- A problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
 - A member's profile: `app/members/[username]/index.tsx`, opened through
   `features/members/MemberLink.tsx`; their published games:

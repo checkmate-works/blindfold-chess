@@ -23,6 +23,7 @@ const AUDIT_TARGET_TYPES = {
   game_comment: 'game_comment',
   chunk: 'chunk',
   chunk_edit_request: 'chunk_edit_request',
+  puzzle: 'position',
   article: 'article',
 } as const satisfies Record<FlaggedContentKind, string>;
 

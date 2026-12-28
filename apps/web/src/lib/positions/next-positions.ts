@@ -1,6 +1,6 @@
 import { cache } from 'react';
 
-import type { Position } from '@/lib/db/schema';
+import type { PublicPosition } from '@/lib/db/schema';
 import type { PositionKind } from '@/lib/positions/kind';
 
 import { listPositions } from './queries';
@@ -17,7 +17,7 @@ export const NEXT_POSITION_COUNT = 4;
  */
 const CANDIDATE_FETCH_LIMIT = NEXT_POSITION_COUNT + 2;
 
-type Tier = readonly Position[];
+type Tier = readonly PublicPosition[];
 
 /**
  * Merge candidate tiers into the ordered list of positions to offer next.
@@ -37,9 +37,9 @@ export function mergeNextPositionCandidates(
   currentPositionId: string | null,
   tiers: readonly Tier[],
   limit: number = NEXT_POSITION_COUNT
-): Position[] {
+): PublicPosition[] {
   const seen = new Set<string>(currentPositionId ? [currentPositionId] : []);
-  const merged: Position[] = [];
+  const merged: PublicPosition[] = [];
 
   for (const tier of tiers) {
     for (const position of tier) {
@@ -82,7 +82,7 @@ export function mergeNextPositionCandidates(
  * share one read per request.
  */
 export const loadNextPositions = cache(
-  async (current: Pick<Position, 'id' | 'userId'> | null, type: PositionKind) => {
+  async (current: Pick<PublicPosition, 'id' | 'userId'> | null, type: PositionKind) => {
     const [byAuthor, newest] = await Promise.all([
       current?.userId
         ? listPositions({
@@ -91,7 +91,7 @@ export const loadNextPositions = cache(
             limit: CANDIDATE_FETCH_LIMIT,
             offset: 0,
           })
-        : Promise.resolve([] as Position[]),
+        : Promise.resolve([] as PublicPosition[]),
       listPositions({ type, limit: CANDIDATE_FETCH_LIMIT, offset: 0 }),
     ]);
 

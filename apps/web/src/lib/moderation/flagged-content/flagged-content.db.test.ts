@@ -11,6 +11,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { markFlaggedContentPassed } from './allow';
@@ -156,6 +157,32 @@ async function insertEditRequest(
   return id;
 }
 
+/** A puzzle whose solution's second move carries `note`. */
+async function insertPuzzle(
+  title: string,
+  description: string | null,
+  note: string,
+  fields: Row = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO positions (id, user_id, type, title, description, fen, content_check_hash,
+                           content_check_verdict, content_check_categories, created_at, updated_at)
+    VALUES (${id}, ${fields.authorId ?? randomUUID()}, 'puzzle', ${title}, ${description},
+            '8/8/8/8/8/8/8/8 w - - 0 1', ${sha256Hex(`${title}\n${description ?? ''}\n${note}`)},
+            ${fields.verdict ?? 'flagged'}, ${fields.reasons ?? null},
+            ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  const moves = [
+    { san: 'e4', note: null },
+    { san: 'e5', note },
+  ];
+  await client`
+    INSERT INTO puzzle_solutions (position_id, solution_moves) VALUES (${id}, ${JSON.stringify(moves)}::jsonb)
+  `;
+  return id;
+}
+
 async function insertArticle(
   title: string,
   content: string,
@@ -225,6 +252,11 @@ const INSERT_FLAGGED: Record<
     const text = { title: 'rude name', description: null, comment: 'a rude reason' };
     return { id: await insertEditRequest(chunkId, text, { authorId, reasons }), authorId };
   },
+  puzzle: async (reasons) => {
+    const authorId = await insertProfile();
+    const id = await insertPuzzle('rude title', 'rude words', 'a rude note', { authorId, reasons });
+    return { id, authorId };
+  },
   article: async (reasons) => {
     const authorId = await insertProfile();
     return { id: await insertArticle('rude title', 'rude body', { authorId, reasons }), authorId };
@@ -245,6 +277,7 @@ const EXPECTED_CONTENT: Record<
     text: 'Proposed title: rude name\nComment: a rude reason',
     imageUrl: null,
   },
+  puzzle: { text: 'rude title\nrude words\na rude note', imageUrl: null },
   article: { text: 'rude title\nrude body', imageUrl: null },
 };
 
@@ -256,6 +289,7 @@ const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
   game_comment: sha256Hex('a rude comment'),
   chunk: sha256Hex('rude name\nrude words'),
   chunk_edit_request: sha256Hex('rude name\n\na rude reason'),
+  puzzle: sha256Hex('rude title\nrude words\na rude note'),
   article: sha256Hex('rude title\nrude body\nrude body'),
 };
 
@@ -270,6 +304,8 @@ const EDIT: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
   chunk: (id) => client`UPDATE chunks SET title = 'a new name' WHERE id = ${id}`,
   chunk_edit_request: (id) =>
     client`UPDATE chunk_edit_requests SET comment = 'a new reason' WHERE id = ${id}`,
+  puzzle: (id) =>
+    client`UPDATE puzzle_solutions SET solution_moves = '[]'::jsonb WHERE position_id = ${id}`,
   article: (id) => client`UPDATE articles SET content = 'a new body' WHERE id = ${id}`,
 };
 
@@ -292,6 +328,7 @@ const REMOVE: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
     UPDATE chunks SET status = 'published'
     WHERE id = (SELECT chunk_id FROM chunk_edit_requests WHERE id = ${id})
   `,
+  puzzle: softDelete('positions'),
   article: (id) => client`UPDATE articles SET status = 'removed' WHERE id = ${id}`,
 };
 
@@ -303,6 +340,7 @@ const TABLES: Record<FlaggedContentKind, string> = {
   game_comment: 'game_comments',
   chunk: 'chunks',
   chunk_edit_request: 'chunk_edit_requests',
+  puzzle: 'positions',
   article: 'articles',
 };
 
@@ -316,16 +354,19 @@ describe('flagged content in PostgreSQL', () => {
       'game_comments',
       'chunks',
       'chunk_edit_requests',
+      'positions',
+      'puzzle_solutions',
       'articles',
       'text_check_usage',
       'rate_limit_events',
     ]) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
+    await addTextCheckColumns(client, ['positions']);
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, articles`;
+    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, positions, puzzle_solutions, articles`;
   });
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
@@ -397,6 +438,7 @@ describe('flagged content in PostgreSQL', () => {
       'game_comment',
       'chunk',
       'chunk_edit_request',
+      'puzzle',
       'article',
     ] as const) {
       const { id } = await INSERT_FLAGGED[kind](['INSULTS']);

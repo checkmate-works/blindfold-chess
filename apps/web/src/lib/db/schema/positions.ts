@@ -10,6 +10,7 @@
 // split because Drizzle resolves them at runtime.
 import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   jsonb,
   pgTable,
@@ -100,6 +101,48 @@ export const positions = pgTable(
      * lapse does not silently re-open previously locked rows.
      */
     forksDisabledAt: timestamp('forks_disabled_at', { withTimezone: true }),
+
+    // --- Text check of what a puzzle's author wrote ---
+    /**
+     * The SHA-256 (lowercase hex) of the text the text check last judged,
+     * `puzzleTextSql()` (`./puzzles`): the title, the description and the
+     * notes on the solution's moves. `content_check_verdict` is what it found
+     * (`'passed'` or `'flagged'`). Same types and meaning as the `chunks`
+     * columns of the same names. A puzzle's text counts as checked only when
+     * `puzzleTextPassedSql()` holds. Both `null` means never checked.
+     *
+     * @design Puzzles only
+     * A position-memory problem is not judged, so these stay `null` on its
+     * row: nothing reads a verdict for one. The app shows other members'
+     * puzzles in its list and only the featured memory problems, and judging
+     * a text no reader asks about would only spend the check's daily budget.
+     *
+     * @design The verdict is bound to the text it was made for
+     * No write path resets these columns. After an edit of the title, the
+     * description or a note the hash no longer matches, and the puzzle is
+     * unchecked on its own until the new text is judged.
+     *
+     * @design Never sent to visitors
+     * The verdict and the categories are a classifier's judgement about a
+     * member's writing, kept for the moderators. Public pages select
+     * {@link PUBLIC_POSITION_COLUMNS}, which leaves all four columns out.
+     */
+    contentCheckHash: varchar('content_check_hash', { length: 64 }),
+    contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * The categories the text check flagged the puzzle for
+     * (`TextCheckCategory` names, e.g. `INSULTS`), for the moderator who
+     * decides about it. Written with the verdict, with a value only for
+     * `'flagged'`.
+     */
+    contentCheckCategories: text('content_check_categories').array(),
+    /**
+     * When the text check last failed to judge this puzzle; `null` when it
+     * has not failed since its last verdict. The check skips the row for
+     * `TEXT_CHECK_RETRY_AFTER_HOURS` after a failure, so a text the service
+     * keeps rejecting does not stay at the head of the queue.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
     ...softDeleteTimestamp,
     ...timestamps,
   },
@@ -125,11 +168,58 @@ export const positions = pgTable(
     index('idx_positions_forked_from')
       .on(table.forkedFromId)
       .where(sql`forked_from_id IS NOT NULL`),
+    check(
+      'positions_chk_content_check_verdict',
+      sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
+    ),
   ]
 );
 
 export type Position = typeof positions.$inferSelect;
 export type NewPosition = typeof positions.$inferInsert;
+
+/**
+ * The `positions` columns a page may read: every column but the text check's
+ * own (`content_check_*`). A query whose positions are shown to anyone
+ * selects these, never the whole table.
+ *
+ * @design The check's columns never reach a visitor
+ * The pages hand the positions they read to Client Components, and everything
+ * handed over is serialized into the page's payload, where any visitor can
+ * read it whether or not it is drawn. The verdict is a classifier's judgement
+ * about a member's writing, kept for the moderators.
+ *
+ * Listed one by one rather than taken from the table minus the check's, so a
+ * column added to `positions` later stays private until someone decides here
+ * that visitors may have it.
+ */
+export const PUBLIC_POSITION_COLUMNS = {
+  id: positions.id,
+  userId: positions.userId,
+  type: positions.type,
+  fen: positions.fen,
+  title: positions.title,
+  description: positions.description,
+  forkedFromId: positions.forkedFromId,
+  forksDisabledAt: positions.forksDisabledAt,
+  deletedAt: positions.deletedAt,
+  createdAt: positions.createdAt,
+  updatedAt: positions.updatedAt,
+} as const;
+
+/** The text check's own columns, by their name prefix so that a new one is covered. */
+type PositionCheckColumn = Extract<keyof Position, `contentCheck${string}`>;
+
+/**
+ * A position as {@link PUBLIC_POSITION_COLUMNS} selects it, the only shape
+ * that may be handed to a Client Component. The check's columns are declared
+ * as absent, not merely left out: TypeScript accepts an object with extra
+ * properties, so without that a whole {@link Position} would still pass as
+ * one of these and take the verdict with it.
+ */
+export type PublicPosition = Pick<Position, keyof typeof PUBLIC_POSITION_COLUMNS> & {
+  [Column in PositionCheckColumn]?: never;
+};
 
 // Position Tags (junction table)
 export const positionTags = pgTable(

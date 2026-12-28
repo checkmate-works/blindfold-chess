@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * One puzzle with its solution lines (the web's session page sends the same
- * lines to the browser): a featured one, or the caller's own. See {@link problemGet}.
+ * lines to the browser): a featured one, or one the app offers the caller. See {@link problemGet}.
  */
 export const GET = problemGet('puzzles/[id]', getMobilePuzzle);
 

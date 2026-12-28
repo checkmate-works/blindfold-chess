@@ -60,6 +60,7 @@ beforeEach(() => {
     game_comment: 0,
     chunk: 0,
     chunk_edit_request: 0,
+    puzzle: 0,
     article: 0,
   });
   mocks.getAvatarCheckStatus.mockResolvedValue({ oldestWaitingSince: null });
@@ -81,6 +82,7 @@ describe('getModerationOverview: decisions', () => {
       ['Flagged game comments', '/admin/flagged-content?kind=game_comment'],
       ['Flagged chunks', '/admin/flagged-content?kind=chunk'],
       ['Flagged chunk edit requests', '/admin/flagged-content?kind=chunk_edit_request'],
+      ['Flagged puzzles', '/admin/flagged-content?kind=puzzle'],
       ['Flagged member articles', '/admin/flagged-content?kind=article'],
     ]);
   });
@@ -88,7 +90,7 @@ describe('getModerationOverview: decisions', () => {
   it('keeps queues with nothing in them, as neutral', async () => {
     const { decisions } = await getModerationOverview(NOW);
 
-    expect(decisions).toHaveLength(9);
+    expect(decisions).toHaveLength(10);
     for (const decision of decisions) {
       expect(decision).toMatchObject({ count: 0, variant: 'neutral', oldest: null });
     }
@@ -104,6 +106,7 @@ describe('getModerationOverview: decisions', () => {
       game_comment: 3,
       chunk: 0,
       chunk_edit_request: 2,
+      puzzle: 0,
       article: 1,
     });
 
@@ -118,6 +121,7 @@ describe('getModerationOverview: decisions', () => {
       [3, 'danger'],
       [0, 'neutral'],
       [2, 'danger'],
+      [0, 'neutral'],
       [1, 'danger'],
     ]);
   });

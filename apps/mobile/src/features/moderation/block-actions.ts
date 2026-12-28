@@ -24,6 +24,7 @@ export type ModeratedPlayer = {
         | "game"
         | "game_comment"
         | "chunk"
+        | "position"
         | "article"
         | "chunk_edit_request";
     }
