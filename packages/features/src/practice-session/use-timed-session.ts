@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type {
   ChallengeAnswerResponse,
+  ChallengeQuestionSlot,
   RemoteChallengePort,
 } from "../challenge-attempt/types";
 import { DEFAULT_FEEDBACK_MS } from "../common/flash-policy";
@@ -241,7 +242,7 @@ type PendingRemoteAnswer<TQuestion> = {
   feedbackDone: boolean;
   outcome?: {
     correct: boolean;
-    next: { sequence: number; question: TQuestion } | null;
+    next: ChallengeQuestionSlot<TQuestion> | null;
   };
 };
 

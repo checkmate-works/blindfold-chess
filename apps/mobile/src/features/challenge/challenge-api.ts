@@ -1,5 +1,6 @@
 import {
   type ChallengeAnswerResponse,
+  type ChallengeStarted,
   type ChallengeStartFailure,
   FINISH_FAILURE_RESEND_DELAYS_MS,
   FINISH_MAX_PENDING_RESENDS,
@@ -31,9 +32,7 @@ function isQuestionSlot(v: unknown): boolean {
   return isRecord(v) && typeof v.sequence === "number" && "question" in v;
 }
 
-function isBeginBody<Q>(
-  v: unknown,
-): v is { attemptId: string; first: { sequence: number; question: Q } } {
+function isBeginBody<Q>(v: unknown): v is ChallengeStarted<Q> {
   return (
     isRecord(v) && typeof v.attemptId === "string" && isQuestionSlot(v.first)
   );
