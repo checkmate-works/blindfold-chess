@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSideFor, readRecallPgn } from "./pgn";
+import { readRecallPgn } from "./pgn";
 
 describe("readRecallPgn", () => {
   it("rejects an empty or unreadable PGN", () => {
@@ -16,12 +16,5 @@ describe("readRecallPgn", () => {
       firstMover: "white",
       startMoveNumber: 1,
     });
-  });
-});
-
-describe("defaultSideFor", () => {
-  it("picks the side to move after the last move", () => {
-    expect(defaultSideFor(readRecallPgn("1. e4 e5 2. Nf3")!)).toBe("black");
-    expect(defaultSideFor(readRecallPgn("1. e4 e5")!)).toBe("white");
   });
 });

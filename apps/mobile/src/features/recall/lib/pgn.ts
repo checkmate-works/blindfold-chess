@@ -33,18 +33,3 @@ export function readRecallPgn(pgn: string): RecallGame | null {
     startMoveNumber: fullmoveNumberFromFen(startingFen),
   };
 }
-
-/**
- * The side the web's setup picks for a freshly pasted PGN: the side to move
- * after its last move — the one that would play on, as when a PGN starts a
- * game on the web. The player can still change it.
- */
-export function defaultSideFor(game: RecallGame): Side {
-  const lastIsFirstMover = game.moves.length % 2 === 1;
-  const lastMover = lastIsFirstMover
-    ? game.firstMover
-    : game.firstMover === "white"
-      ? "black"
-      : "white";
-  return lastMover === "white" ? "black" : "white";
-}
