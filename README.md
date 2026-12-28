@@ -97,6 +97,12 @@ For more details on the web application, see [apps/web/README.md](apps/web/READM
 
 To run the mobile app in the iOS Simulator or on a device with Expo Go, and to connect it to the local backend, see [apps/mobile/README.md](apps/mobile/README.md).
 
+## Reducing Duplication
+
+Known duplication, and the decisions not to consolidate some of it, are kept in [`.maintenance/dedupe/`](.maintenance/dedupe/README.md). Its README lists small open items to pick from and how to propose one.
+
+Send code and tests only, and leave the files in that directory to the maintainers. In the pull request, give the item's ID, why the places must change together, the file and symbol they now share, the number of independent implementations before and after, and the checks you ran.
+
 ## Versioning Strategy
 
 This project follows [Semantic Versioning](https://semver.org/).

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "kind": "dedupe",
   "nextId": 313,
   "nextFindingId": 32,
@@ -9,8 +9,6 @@
     "lastFullScanCommit": "efa1829a8c340ec5ddf6f4ca54e23ea90188b8bb",
     "lastScanCommit": "efa1829a8c340ec5ddf6f4ca54e23ea90188b8bb"
   },
-  "reconciledPrs": [198, 205],
-  "declinedStreak": 0,
   "items": [
     {
       "id": "D-0001",
