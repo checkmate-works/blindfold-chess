@@ -14,11 +14,14 @@
 # requirement from package.json and runs this script as a fallback when the
 # environment was not configured with it.
 #
-# Why it exists: the cloud image ships Node.js 20/21/22 only. Node is installed
-# to /opt/node<major> like the preinstalled ones, and linked into
+# Why it exists: the cloud image ships Node.js 22 and 24 (/opt/node22,
+# /opt/node24) and pnpm; for those majors this script installs no Node, and no
+# pnpm while the image's own is 10 or newer (it still links them into
+# /usr/local/bin), so an environment needs it only for another major. Node
+# is installed to /opt/node<major> like the preinstalled ones, and linked into
 # /usr/local/bin as a best effort; on the image /opt/node22/bin precedes
 # /usr/local/bin on PATH, so the SessionStart hook is what actually puts the
-# new Node first (through CLAUDE_ENV_FILE) for every command of the session.
+# chosen Node first (through CLAUDE_ENV_FILE) for every command of the session.
 #
 # Must exit 0 (a non-zero exit fails the session start) and finish well under
 # five minutes (or the environment cache is not built). Idempotent.
@@ -30,11 +33,18 @@ NODE_VERSION="${NODE_VERSION:-}"
 # npm version range for the global pnpm. The exact version a repository pins in
 # `packageManager` is then fetched by pnpm itself on first use (pnpm 10 manages
 # package-manager versions by default), so no repository value is needed here.
+# A pnpm already on PATH is reused only when its own major is at least this
+# range's leading number, so that guarantee holds either way.
 PNPM_VERSION="${PNPM_VERSION:-10}"
+PNPM_MIN_MAJOR="$(printf '%s' "$PNPM_VERSION" | sed -n 's/^[^0-9]*\([0-9][0-9]*\).*/\1/p')"
 NODE_PREFIX="/opt/node${NODE_MAJOR}"
 BIN_DIR="/usr/local/bin"
 
 log() { printf '[claude-cloud setup] %s\n' "$*"; }
+
+# The version of a pnpm binary, read outside any repository: inside one, pnpm 10
+# answers with the version that `packageManager` pins, not its own.
+pnpm_own_version() { (cd / && "$1" -v 2>/dev/null); }
 
 resolve_node_version() {
   if [ -n "$NODE_VERSION" ]; then
@@ -97,7 +107,17 @@ install_pnpm() {
   if [ -x "${NODE_PREFIX}/bin/pnpm" ]; then
     log "pnpm $("${NODE_PREFIX}/bin/pnpm" -v 2>/dev/null) already present"
   else
-    log "installing pnpm@${PNPM_VERSION}"
+    local found found_version
+    found="$(command -v pnpm 2>/dev/null)"
+    found_version="${found:+$(pnpm_own_version "$found")}"
+    if [ -n "$found_version" ] && [ -n "$PNPM_MIN_MAJOR" ] &&
+       [ "${found_version%%.*}" -ge "$PNPM_MIN_MAJOR" ] 2>/dev/null; then
+      # The image's pnpm (under /opt/node22/bin) runs on whichever Node is
+      # first on PATH, so another copy would only cost time.
+      log "pnpm ${found_version} already on PATH at ${found}"
+      return 0
+    fi
+    log "installing pnpm@${PNPM_VERSION} (on PATH: ${found:-none} ${found_version})"
     "${NODE_PREFIX}/bin/npm" install -g "pnpm@${PNPM_VERSION}" --no-fund --no-audit --loglevel=error || return 1
   fi
   local name
@@ -111,6 +131,8 @@ install_pnpm() {
 
 install_node && link_node && install_pnpm || log "toolchain setup incomplete; the session can still start"
 
-log "installed: ${NODE_PREFIX}/bin/node $("${NODE_PREFIX}/bin/node" -v 2>/dev/null), pnpm $("${NODE_PREFIX}/bin/pnpm" -v 2>/dev/null)"
+pnpm_bin="$(command -v pnpm 2>/dev/null)"
+[ -x "${NODE_PREFIX}/bin/pnpm" ] && pnpm_bin="${NODE_PREFIX}/bin/pnpm"
+log "installed: ${NODE_PREFIX}/bin/node $("${NODE_PREFIX}/bin/node" -v 2>/dev/null), pnpm ${pnpm_bin:+$(pnpm_own_version "$pnpm_bin")} at ${pnpm_bin:-none}"
 log "on PATH now: $(command -v node) $(node -v 2>/dev/null) (the session hook prepends ${NODE_PREFIX}/bin)"
 exit 0

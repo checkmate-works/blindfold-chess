@@ -15,14 +15,20 @@
 #
 # What the cloud VM requires, all found by running the stack there:
 #   - The VM cannot raise rlimits, so a container started with an explicit
-#     `--ulimit` fails in runc ("error setting rlimit type 7"). The Supabase
-#     CLI passes `--ulimit nofile=65536:65536` to edge-runtime only, and that
+#     `--ulimit` fails in runc ("error setting rlimit type 7"). Supabase CLI
+#     2.x passes `--ulimit nofile=65536:65536` to edge-runtime only, and that
 #     failure stops `supabase start` as a whole (the DB container itself is
-#     fine). Hence SUPABASE_EXCLUDE in config.sh keeps edge-runtime out.
+#     fine). Hence SUPABASE_EXCLUDE in config.sh keeps edge-runtime out. CLI
+#     3.8.0 lowers that limit to the host's hard limit by itself and starts
+#     edge-runtime fine (2026-12-28); the CLI here is the repository's own.
 #   - Image layers on public.ecr.aws are served from *.cloudfront.net, which
 #     the default network allowlist blocks (403). The Supabase CLI pulls from
 #     Docker Hub, which is allowed, so nothing to do here as long as that holds;
 #     a pull that fails with 403 on cloudfront is this, not a transient error.
+#   - The VMs share an outbound IP, so Docker Hub's anonymous pull limit runs
+#     out (429 toomanyrequests). Official images (library/) can come from
+#     mirror.gcr.io/library and be re-tagged; the Supabase images are not
+#     library/ images, so for those this script only names the cause.
 #   - The Docker daemon is not always running when the session starts.
 set -u
 
@@ -58,6 +64,9 @@ else
   log "starting Supabase (the first run pulls images; this is the slow part)"
   sb start -x "$SUPABASE_EXCLUDE" >"$WORK/supabase-start.log" 2>&1 || {
     tail -n 30 "$WORK/supabase-start.log"
+    if grep -qiE 'toomanyrequests|429 Too Many Requests' "$WORK/supabase-start.log"; then
+      fail "supabase start: Docker Hub refused the pull (anonymous rate limit on the VM's shared IP, not a bug here). Images already pulled are kept; rerun later or in a new session"
+    fi
     fail "supabase start"
   }
 fi
@@ -97,6 +106,13 @@ for step in "${DB_STEPS[@]}"; do
   }
 done
 
+# DB_STEPS can only name package.json scripts (each entry is passed to pnpm as
+# one argument), so a step that takes arguments, or one that reads the data the
+# seeds just wrote, goes here.
+if declare -F cloud_after_db >/dev/null; then
+  cloud_after_db || fail "cloud_after_db (config.sh)"
+fi
+
 # --- next dev ----------------------------------------------------------------
 if curl -fsS -o /dev/null "$APP_URL$HEALTH_PATH" 2>/dev/null; then
   log "next dev already answering"
@@ -116,12 +132,16 @@ else
 fi
 
 project_id="$(sed -n 's/^project_id *= *"\(.*\)"/\1/p' "$APP_DIR/supabase/config.toml")"
+# The local DB port: [db] port in config.toml (repositories move it off 54322
+# to run several Supabase stacks side by side), else the CLI's default.
+db_port="$(awk '/^\[db\]/{f=1;next} /^\[/{f=0} f && /^port *=/{gsub(/[^0-9]/,"");print;exit}' "$APP_DIR/supabase/config.toml" 2>/dev/null)"
+db_port="${db_port:-54322}"
 first_user="${SEED_USERS%% *}"
 cat <<EOF
 [stack-up] ready
 - App:      $APP_URL (next dev, hot reload; log: $WORK/next-dev.log)
-- Database: psql postgresql://postgres:postgres@127.0.0.1:55322/postgres
-            (no psql on the VM: docker exec supabase_db_${project_id} psql -U postgres -c '<sql>')
+- Database: psql postgresql://postgres:postgres@127.0.0.1:${db_port}/postgres
+            (psql 16 is preinstalled; or docker exec supabase_db_${project_id} psql -U postgres -c '<sql>')
 - Sign-in:  dev-seed users ${SEED_USERS// /, } @${SEED_EMAIL_DOMAIN}, password ${SEED_PASSWORD} (e.g. ${first_user}@${SEED_EMAIL_DOMAIN})
 - Screens:  bash $HERE/screenshot.sh ${HEALTH_PATH}
 EOF

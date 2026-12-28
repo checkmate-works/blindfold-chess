@@ -72,10 +72,11 @@ started with `EXPO_PUBLIC_SUPABASE_URL` set by hand (the `--tunnel` case in
 3. Update the local values in the table above and in `.env.example`.
 4. Update the ports written out for copy-paste in `apps/web/README.md`,
    `apps/web/docs/{local-development,authentication-setup,environment-variables,admin-panel-setup,resend-smtp-setup,preview-deployments,deployment}.md`,
-   `apps/mobile/README.md`, `apps/web/.claude/skills/verify/SKILL.md`,
-   `.claude/skills/parallel-worktree/SKILL.md` and the summaries printed by
-   `scripts/claude-cloud/{session-start,stack-up}.sh`;
-   `git grep -nE "5532[0-9]"` finds them. Test inputs in `pooler-mode.test.ts`
+   `apps/mobile/README.md`, `apps/web/.claude/skills/verify/SKILL.md` and
+   `.claude/skills/parallel-worktree/SKILL.md`; `git grep -nE "5532[0-9]"`
+   finds them. The summaries printed by
+   `scripts/claude-cloud/{session-start,stack-up}.sh` read `[db] port` from
+   `supabase/config.toml` and need no edit. Test inputs in `pooler-mode.test.ts`
    and `csp.test.ts` are arbitrary examples and can stay, and so can the
    `54322` in `resolvePoolMax`'s TSDoc, which records a past measurement.
 5. Then follow "Moving an existing checkout" above.
