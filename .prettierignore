@@ -1,0 +1,4 @@
+# `.maintenance/dedupe/vendor.json` records the SHA-256 of the copied files beside it, and an update
+# of the copies refuses to run when one no longer matches. The pre-commit hook runs Prettier on every
+# staged Markdown and JSON file, so without this line a commit rewrites the copies and breaks that.
+.maintenance/
