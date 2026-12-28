@@ -371,6 +371,27 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   }, [clearRetry]);
 
   /**
+   * What a save that did not go through leaves behind: the content on this
+   * device, the reason on screen, and another attempt when waiting can help.
+   *
+   * @param code - The server's reason, or `null` when it could not be reached.
+   */
+  const keepAfterFailure = useCallback(
+    async (
+      content: PositionDraftPayload,
+      target: PositionDraftLink | null,
+      code: string | null
+    ): Promise<void> => {
+      const kept = await keepOnDevice(content, target);
+      const retry = code === null || code === 'rateLimited';
+      setStatus(retry && kept ? 'pendingLocal' : 'error');
+      setErrorCode(code);
+      if (retry) scheduleRetry();
+    },
+    [keepOnDevice, scheduleRetry]
+  );
+
+  /**
    * One request to the server: create when unlinked, otherwise save on top
    * of the linked revision. Never throws.
    */
@@ -393,10 +414,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
         try {
           created = await createPositionDraft({ kind, payload: content });
         } catch {
-          const kept = await keepOnDevice(content, null);
-          setStatus(kept ? 'pendingLocal' : 'error');
-          setErrorCode(null);
-          scheduleRetry();
+          await keepAfterFailure(content, null, null);
           return false;
         }
         if ('success' in created && created.success) {
@@ -415,15 +433,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
         }
         const code = 'error' in created ? created.error : 'unexpected_error';
         limitReachedRef.current = code === 'draftLimitReached';
-        const kept = await keepOnDevice(content, null);
-        if (code === 'rateLimited') {
-          setStatus(kept ? 'pendingLocal' : 'error');
-          setErrorCode(code);
-          scheduleRetry();
-        } else {
-          setStatus('error');
-          setErrorCode(code);
-        }
+        await keepAfterFailure(content, null, code);
         return false;
       }
 
@@ -439,10 +449,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           payload: content,
         });
       } catch {
-        const kept = await keepOnDevice(content, current);
-        setStatus(kept ? 'pendingLocal' : 'error');
-        setErrorCode(null);
-        scheduleRetry();
+        await keepAfterFailure(content, current, null);
         return false;
       }
 
@@ -484,15 +491,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
         setErrorCode(code);
         return false;
       }
-      const kept = await keepOnDevice(content, current);
-      if (code === 'rateLimited') {
-        setStatus(kept ? 'pendingLocal' : 'error');
-        setErrorCode(code);
-        scheduleRetry();
-      } else {
-        setStatus('error');
-        setErrorCode(code);
-      }
+      await keepAfterFailure(content, current, code);
       return false;
     },
     [
@@ -501,8 +500,8 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
       onLinkChangeRef,
       isDirtyNow,
       keepOnDevice,
+      keepAfterFailure,
       forgetOnDevice,
-      scheduleRetry,
       clearRetry,
       setLink,
       setAckKey,
