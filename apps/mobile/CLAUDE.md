@@ -197,6 +197,8 @@ end).
   input), `StaticBoard`, `UnreadDot`, `ProgressBar`, `ProblemDetailsList`,
   `PracticeSetupScreen`, `PracticeResultScreen`, `PagedSheet` (every help),
   `FloatingActionButton` (the one thing a list lets the player add),
+  `HeaderTapGuard` (around a button in the native header that is neither
+  `HeaderIconButton` nor `CloseIconButton`),
   `FormError` (a form's error that no one field owns), `SearchField` (a
   search box, with its clear button on both platforms), `LoadMoreRow` (the
   end of a list read a page at a time). Use it; don't draw

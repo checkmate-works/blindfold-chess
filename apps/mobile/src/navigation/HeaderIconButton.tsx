@@ -10,6 +10,7 @@ import {
 import { UnreadDot } from "../components/UnreadDot";
 import { usePopOnRise } from "../lib/use-pop-on-rise";
 import { useTheme, touchTarget, borderRadius } from "../theme";
+import { HeaderTapGuard } from "./HeaderTapGuard";
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -76,32 +77,34 @@ export function HeaderIconButton({
   const scale = usePopOnRise(active, POP_SCALE);
 
   return (
-    <Pressable
-      ref={spotlightTarget?.ref}
-      onLayout={spotlightTarget?.onLayout}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      testID={testID}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: pressed ? colors.muted : "transparent" },
-      ]}
-    >
-      <Animated.View style={{ transform: [{ scale }] }}>
-        <Ionicons
-          name={icon}
-          size={24}
-          color={active ? colors.success : colors.foreground}
-        />
-        {badge ? (
-          <UnreadDot
-            testID={testID ? `${testID}-badge` : undefined}
-            style={styles.badge}
+    <HeaderTapGuard>
+      <Pressable
+        ref={spotlightTarget?.ref}
+        onLayout={spotlightTarget?.onLayout}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        testID={testID}
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor: pressed ? colors.muted : "transparent" },
+        ]}
+      >
+        <Animated.View style={{ transform: [{ scale }] }}>
+          <Ionicons
+            name={icon}
+            size={24}
+            color={active ? colors.success : colors.foreground}
           />
-        ) : null}
-      </Animated.View>
-    </Pressable>
+          {badge ? (
+            <UnreadDot
+              testID={testID ? `${testID}-badge` : undefined}
+              style={styles.badge}
+            />
+          ) : null}
+        </Animated.View>
+      </Pressable>
+    </HeaderTapGuard>
   );
 }
 

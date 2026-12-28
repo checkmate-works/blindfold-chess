@@ -17,6 +17,7 @@ import {
   deleteSavedGames,
   MAX_SAVED_GAMES,
 } from "../../../features/game-history/game-history";
+import { HeaderTapGuard } from "../../../navigation/HeaderTapGuard";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
@@ -106,17 +107,21 @@ export default function SavedGamesScreen() {
         options={{
           headerRight: hasGames
             ? () => (
-                <Button
-                  title={t(
-                    selecting ? "gameHistory.selectDone" : "gameHistory.select",
-                  )}
-                  variant="ghost"
-                  size="sm"
-                  onPress={
-                    selecting ? leaveSelectMode : () => setSelectMode(true)
-                  }
-                  testID="saved-games-select"
-                />
+                <HeaderTapGuard>
+                  <Button
+                    title={t(
+                      selecting
+                        ? "gameHistory.selectDone"
+                        : "gameHistory.select",
+                    )}
+                    variant="ghost"
+                    size="sm"
+                    onPress={
+                      selecting ? leaveSelectMode : () => setSelectMode(true)
+                    }
+                    testID="saved-games-select"
+                  />
+                </HeaderTapGuard>
               )
             : undefined,
         }}
