@@ -4,7 +4,7 @@ import 'server-only';
 import { revokeAppleTokens } from '@/lib/apple/refresh-tokens';
 import { deleteMemberArticlesOfUser } from '@/lib/articles/member-article-mutations';
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import {
   chunks,
   db,
@@ -374,9 +374,11 @@ async function anonymiseProfile(userId: string, deletedAt: Date): Promise<void> 
   // `deleted_at IS NULL`, so without this expiry the withdrawn account's
   // profile — PII included — keeps rendering for up to an hour. The username
   // survives anonymisation (see the TSDoc above), which is what makes it
-  // available as the tag here.
+  // available as the tag here. The leaderboards cache the name and avatar
+  // beside the score, so they are expired with it.
   if (updated) {
     expireProfileCache(updated.username);
+    expireLeaderboards();
   }
 }
 

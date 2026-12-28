@@ -5,7 +5,9 @@ import type { DeleteResult } from '@/app/admin/_lib/action-factories';
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { and, eq, isNull } from 'drizzle-orm';
 
+import { expireGlossaryTermPositions } from '@/lib/cache-expire';
 import { db, positions } from '@/lib/db';
+import { listTermSlugsOfPosition } from '@/lib/glossary/position-term-slugs';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { getClientIp } from '@/lib/security/client-ip';
 
@@ -61,6 +63,7 @@ export async function softDeletePosition(
   }
 
   const ipAddress = await getClientIp();
+  const termSlugs = await listTermSlugsOfPosition({ positionId: id });
 
   await db.transaction(async (tx) => {
     await tx.update(positions).set({ deletedAt: new Date() }).where(eq(positions.id, id));
@@ -81,6 +84,7 @@ export async function softDeletePosition(
     });
   });
 
+  expireGlossaryTermPositions(termSlugs);
   for (const path of config.revalidatePaths) {
     revalidatePath(path);
   }

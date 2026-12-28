@@ -11,6 +11,15 @@ vi.mock('@/lib/auth', () => positionDeleteMocks.auth());
 
 vi.mock('@/lib/users/activity-log');
 
+vi.mock('@/lib/glossary/position-term-slugs');
+
+// `after()` needs a request scope that a unit test does not have. What it
+// schedules here, expiring caches, is covered with the shared mutations.
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
+
 vi.mock('@/lib/db', () => positionDeleteMocks.db());
 
 vi.mock('@/lib/security/rate-limit');

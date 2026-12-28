@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { isLameName } from '@/lib/content/lame-name';
 import { db, profiles } from '@/lib/db';
 import { diffFields } from '@/lib/db/diff-fields';
@@ -80,9 +80,11 @@ export async function updateProfile(input: UpdateProfileInput): Promise<UpdatePr
 
   // The public profile row is cached per username; without this the edit is
   // invisible on /u/[username] for up to an hour. The username comes back from
-  // the UPDATE rather than from a second SELECT.
+  // the UPDATE rather than from a second SELECT. The leaderboards cache the
+  // display name, flair and country beside the score.
   if (updated) {
     expireProfileCache(updated.username);
+    expireLeaderboards();
   }
 
   // Record only the fields that actually changed, each with its overwritten

@@ -6,12 +6,16 @@ import type { ReviewMoment } from '@/lib/ai-review/types';
 import { EVAL_SCORE_LIMIT } from '@/lib/games/analysis/types';
 import { MoveJudgmentBadge } from '@/lib/games/evaluation';
 
-/** "+0.3" / "-1.7"; saturated mate scores render as a mate marker. */
+/**
+ * "+0.3" / "-1.7", and "0.0" without a sign for anything that rounds to it;
+ * saturated mate scores render as a mate marker.
+ */
 export function formatEval(cp: number): string {
   if (cp >= EVAL_SCORE_LIMIT) return '+M';
   if (cp <= -EVAL_SCORE_LIMIT) return '-M';
-  const pawns = cp / 100;
-  return `${pawns > 0 ? '+' : ''}${pawns.toFixed(1)}`;
+  const pawns = (cp / 100).toFixed(1);
+  if (Number(pawns) === 0) return '0.0';
+  return cp > 0 ? `+${pawns}` : pawns;
 }
 
 /** "18. Nd5" for a white move, "18... Nd5" for a black one. */

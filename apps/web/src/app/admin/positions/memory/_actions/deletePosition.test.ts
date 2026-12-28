@@ -1,7 +1,8 @@
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { glossaryPositionsTag } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { getUserMock as mockGetUser } from '@/lib/supabase/__mocks__/server';
 
@@ -13,6 +14,11 @@ const mockInsertValues = vi.fn();
 const mockTransaction = vi.fn();
 
 vi.mock('@/lib/supabase/server');
+
+const mockListTermSlugs = vi.fn().mockResolvedValue(['fork']);
+vi.mock('@/lib/glossary/position-term-slugs', () => ({
+  listTermSlugsOfPosition: (...args: unknown[]) => mockListTermSlugs(...args),
+}));
 
 vi.mock('@/lib/security/client-ip');
 
@@ -166,6 +172,14 @@ describe('deletePosition', () => {
     await deletePosition(testPositionId);
     expect(revalidatePath).toHaveBeenCalledWith('/admin/positions/memory');
     expect(revalidatePath).toHaveBeenCalledWith(`/admin/positions/memory/${testPositionId}`);
+  });
+
+  it('expires the glossary pages that list the position', async () => {
+    setupAdminWithPosition();
+
+    await deletePosition(testPositionId);
+    expect(mockListTermSlugs).toHaveBeenCalledWith({ positionId: testPositionId });
+    expect(revalidateTag).toHaveBeenCalledWith(glossaryPositionsTag('fork'), { expire: 0 });
   });
 
   it('should not call revalidatePath when position is not found', async () => {

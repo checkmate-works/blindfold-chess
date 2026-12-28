@@ -1,3 +1,4 @@
+import type * as ChessCore from '@blindfold-chess/features/chess-core';
 import { captureMessage } from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +19,10 @@ process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://supabase.test';
 // PGN row test does not need a real PGN — we are testing the aggregator's
 // shape, not the chess parser.
 vi.mock('@blindfold-chess/features/chess-core', () => ({
-  parsePgnWithFen: () => ({ startingFen: undefined, moves: [] }),
+  parsePgnWithFen: () =>
+    ({ ok: true, value: { startingFen: undefined, moves: [] } }) satisfies ReturnType<
+      typeof ChessCore.parsePgnWithFen
+    >,
   getStartingFen: () => 'STARTING_FEN',
   getFenAfterMoves: () => 'FINAL_FEN',
 }));
@@ -158,7 +162,7 @@ describe('getAttachmentsForPosts — 5-kind union', () => {
     const result = await getAttachmentsForPosts([POST_A, POST_B, POST_C, POST_D, POST_E]);
 
     expect(result.size).toBe(5);
-    expect(result.get(POST_A)?.kind).toBe('pgn');
+    expect(result.get(POST_A)).toMatchObject({ kind: 'pgn', data: { finalFen: 'FINAL_FEN' } });
     expect(result.get(POST_B)?.kind).toBe('embed');
     expect(result.get(POST_C)?.kind).toBe('image');
     expect(result.get(POST_D)?.kind).toBe('fen');

@@ -3,6 +3,7 @@ import 'server-only';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard, authenticateGuardAndRequireProfile } from '@/lib/auth';
+import { expireGlossaryTermPositions } from '@/lib/cache-expire';
 import { db, positionChunks, positionEditRequests, positionThemes, positions } from '@/lib/db';
 import { isUniqueViolation } from '@/lib/db/extract-pg-error-code';
 import { canActOnEditRequest } from '@/lib/edit-requests/authorize-action';
@@ -10,6 +11,7 @@ import {
   EDIT_REQUEST_TERMINAL_STATUS,
   type ResolveEditRequestParams,
 } from '@/lib/edit-requests/shared';
+import { listTermSlugsOfPosition } from '@/lib/glossary/position-term-slugs';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { assertNotBlocked } from '@/lib/moderation/block';
 import { createNotification } from '@/lib/notifications/notification';
@@ -221,6 +223,12 @@ async function resolvePositionEditRequest(
     if (termsError) return termsError;
   }
 
+  // Only an accept changes what the glossary lists, and only by adding links.
+  const termSlugs =
+    params.action === 'accept'
+      ? await listTermSlugsOfPosition({ themeIds: request.proposedThemeIds })
+      : [];
+
   const now = new Date();
   const terminal = EDIT_REQUEST_TERMINAL_STATUS[params.action];
 
@@ -280,6 +288,8 @@ async function resolvePositionEditRequest(
   if (!resolved) {
     return { error: 'alreadyResolved' };
   }
+
+  expireGlossaryTermPositions(termSlugs);
 
   // Fire-and-forget notification to the proposer on accept only. Reject and
   // withdraw are intentionally silent (mirrors the chunk variant).

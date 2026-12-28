@@ -5,6 +5,7 @@ import {
   EXP_LEADERBOARD_CACHE_TAG,
   LEADERBOARD_CACHE_TAG,
   TOPIC_POST_COUNTS_CACHE_TAG,
+  glossaryPositionsTag,
   profileCacheTag,
   subscriptionStatusTag,
 } from '@/lib/cache-tags';
@@ -25,9 +26,10 @@ export function expireProfileCache(username: string): void {
  * Expire both leaderboard caches immediately: the module rankings
  * ({@link LEADERBOARD_CACHE_TAG}) and the EXP ranking
  * ({@link EXP_LEADERBOARD_CACHE_TAG}). Everything that changes who appears
- * on them or with what score calls this — recording a challenge, removing a
- * recorded result, a player hiding from or returning to the leaderboards, an
- * account being suspended or reinstated —
+ * on them, under what name or with what score calls this — recording a
+ * challenge, removing a recorded result, a player hiding from or returning to
+ * the leaderboards, editing or hiding their profile or deleting their account,
+ * an account being suspended or reinstated —
  * so the change shows on the next read rather than after the cache's
  * lifetime.
  */
@@ -48,12 +50,27 @@ export function expireTopicPostCounts(): void {
 
 /**
  * Expire the day's puzzle pick ({@link DAILY_PUZZLE_CACHE_TAG}) immediately.
- * Called when the featured pool it is drawn from changes — a puzzle featured,
- * unfeatured or deleted — so the Daily Puzzle card follows at once rather
- * than at its hourly revalidate.
+ * Called when the featured pool it is drawn from changes, or a puzzle in it
+ * may have — a puzzle featured, unfeatured, edited or deleted, by an admin or
+ * by its author — so the Daily Puzzle card follows at once rather than at its
+ * hourly revalidate.
  */
 export function expireDailyPuzzle(): void {
   revalidateTag(DAILY_PUZZLE_CACHE_TAG, { expire: 0 });
+}
+
+/**
+ * Expire the problem list and example positions of the given glossary terms
+ * ({@link glossaryPositionsTag}) immediately, which re-renders only those
+ * terms' pages. Called by every write that changes a problem those pages list
+ * (created, edited, retagged or deleted; `listTermSlugsOfPosition` names the
+ * terms) and by the admin annotation editor. The entries otherwise live for a
+ * week, linking to a deleted problem all that time.
+ */
+export function expireGlossaryTermPositions(slugs: readonly string[]): void {
+  for (const slug of slugs) {
+    revalidateTag(glossaryPositionsTag(slug), { expire: 0 });
+  }
 }
 
 /**

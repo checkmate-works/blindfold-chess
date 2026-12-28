@@ -1,13 +1,17 @@
+import { after } from 'next/server';
+
 import { and, eq, isNull } from 'drizzle-orm';
 import 'server-only';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard, userHasProfile } from '@/lib/auth';
+import { expireDailyPuzzle, expireGlossaryTermPositions } from '@/lib/cache-expire';
 import { db, feedItems, positionContentRevisions, positions } from '@/lib/db';
 import type { GrantedRank } from '@/lib/db/data/ranks';
 import { diffFields } from '@/lib/db/diff-fields';
 import { evaluateRanksAfterCreate } from '@/lib/db/rank-evaluation';
 import type { DbTx } from '@/lib/db/types';
+import { listTermSlugsOfPosition } from '@/lib/glossary/position-term-slugs';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import {
   notifyFollowersOfNewPosition,
@@ -138,6 +142,29 @@ async function loadOwnedPosition(
     return { error: ownershipError };
   }
   return { position };
+}
+
+/**
+ * Expire the cached reads that show the problem just written: the pages of the
+ * glossary terms it is, or was, tagged with, and, when a puzzle that already
+ * existed was edited or deleted, the Daily Puzzle, which may be that puzzle.
+ * Whether it is in the featured pool is not checked: picking the day's puzzle
+ * again is one small query. A new puzzle is never in the pool.
+ *
+ * Runs after the response. An immediate expiry inside a Server Action makes
+ * Next.js re-render the caller's current page into the action's response, and
+ * after a delete that page is the deleted problem's own: it would turn into a
+ * 404 before the client navigates to the listing.
+ */
+function expirePagesShowingPosition(
+  write: 'create' | 'change',
+  kind: PositionKind,
+  termSlugs: readonly string[]
+): void {
+  after(() => {
+    expireGlossaryTermPositions(termSlugs);
+    if (write === 'change' && kind === 'puzzle') expireDailyPuzzle();
+  });
 }
 
 /** The fields of a new `positions` row a caller supplies. */
@@ -295,6 +322,7 @@ export async function createPositionEntryForUser(params: {
     return { error: tagValidation.error };
   }
   const { themeIds: dedupedThemeIds, chunkIds: dedupedChunkIds } = tagValidation.deduped;
+  const termSlugs = await listTermSlugsOfPosition({ themeIds: dedupedThemeIds });
 
   const txResult = await db.transaction(async (tx) => {
     const [position] = await tx
@@ -322,6 +350,8 @@ export async function createPositionEntryForUser(params: {
 
     return { position };
   });
+
+  expirePagesShowingPosition('create', config.type, termSlugs);
 
   notifyFollowersOfNewPosition({
     actorId: user.id,
@@ -422,6 +452,11 @@ export async function updatePositionEntry(params: {
   }
   const { themeIds: dedupedThemeIds, chunkIds: dedupedChunkIds } = tagValidation.deduped;
 
+  const termSlugs = await listTermSlugsOfPosition({
+    positionId: data.id,
+    themeIds: dedupedThemeIds,
+  });
+
   const nextValues = {
     fen: data.fen.trim(),
     title: data.title.trim(),
@@ -454,6 +489,8 @@ export async function updatePositionEntry(params: {
       });
     }
   });
+
+  expirePagesShowingPosition('change', config.type, termSlugs);
 
   if (Object.keys(scalarChanges).length > 0) {
     logActivityEvent({
@@ -492,12 +529,16 @@ export async function deletePositionEntry(params: {
     return loaded;
   }
 
+  const termSlugs = await listTermSlugsOfPosition({ positionId });
+
   await db
     .update(positions)
     .set({ deletedAt: new Date() })
     .where(
       and(eq(positions.id, positionId), eq(positions.userId, user.id), isNull(positions.deletedAt))
     );
+
+  expirePagesShowingPosition('change', config.type, termSlugs);
 
   // No activity-log row: deletion is a soft-delete, so the positions row
   // (with `deletedAt`) survives as the durable record.

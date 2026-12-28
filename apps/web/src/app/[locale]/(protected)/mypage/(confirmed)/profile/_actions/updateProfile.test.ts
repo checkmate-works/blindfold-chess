@@ -2,7 +2,11 @@ import { revalidateTag } from 'next/cache';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { profileCacheTag } from '@/lib/cache-tags';
+import {
+  EXP_LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_CACHE_TAG,
+  profileCacheTag,
+} from '@/lib/cache-tags';
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
@@ -419,6 +423,13 @@ describe('updateProfile', () => {
       await updateProfile({ displayName: 'Chess Player' });
 
       expect(revalidateTag).toHaveBeenCalledWith(profileCacheTag('tester'), { expire: 0 });
+    });
+
+    it('expires both leaderboards, whose cached rows carry the edited name', async () => {
+      await updateProfile({ displayName: 'Chess Player' });
+
+      expect(revalidateTag).toHaveBeenCalledWith(LEADERBOARD_CACHE_TAG, { expire: 0 });
+      expect(revalidateTag).toHaveBeenCalledWith(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
     });
 
     it('should log update_profile with the overwritten (from) and new (to) values', async () => {

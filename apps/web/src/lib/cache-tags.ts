@@ -24,15 +24,18 @@
  *   `finishChallengeAttempt` when a challenge is recorded, so the user sees
  *   fresh ranks immediately, and by the admin `deleteChallengeResult` when
  *   moderation removes one, so the removed score leaves the rankings at once.
+ *   The rows also carry each player's name, avatar, flair and country, and
+ *   leave out hidden and suspended players, so the writers of those columns
+ *   expire it too (`expireLeaderboards` lists them).
  * - {@link EXP_LEADERBOARD_CACHE_TAG} — global EXP ranking cache
  *   (`getExpLeaderboard`). Also invalidated by `finishChallengeAttempt`
  *   since every recorded challenge grants EXP, and by `deleteChallengeResult`
  *   since a removal takes that EXP back.
  * - {@link DAILY_PUZZLE_CACHE_TAG} — the day's puzzle pick (`getDailyPuzzle`).
- *   Invalidated by the admin feature/unfeature toggle (`setPuzzleFeatured`)
- *   and by the admin puzzle soft-delete (`deletePuzzle`) so pool changes and
- *   removals swap the featured card immediately instead of at the hourly
- *   revalidate.
+ *   Invalidated by the admin feature/unfeature toggle (`setPuzzleFeatured`),
+ *   by the admin puzzle soft-delete (`deletePuzzle`) and by an author's edit
+ *   or delete of their own puzzle, so pool changes, edits and removals reach
+ *   the featured card immediately instead of at the hourly revalidate.
  * - {@link ARTICLES_CACHE_TAG} — the public article list queries
  *   (`getLatestPublishedArticles`, `getPublishedArticleCount`). Invalidated by
  *   the admin article create / update / delete actions. Note this covers the
@@ -91,11 +94,12 @@ export const REPERTOIRE_CATALOG_CACHE_TAG = 'repertoire-catalog' as const;
  * That interval is long because the terms are code, not content:
  * `lib/db/data/terms/*.ts` is the source and `db:seed` copies it into the
  * table, so a term only changes as part of a deploy, which drops the whole
- * ISR cache anyway. The one runtime writer, the admin annotation editor, does
- * not expire this tag: it is stamped on every glossary page's route-cache
- * entry (the index, 26 letter pages, the categories and every term, times
- * four locales), so one annotation save would re-render the lot. It expires
- * {@link glossaryPositionsTag} for the one term instead.
+ * ISR cache anyway. The runtime writers, the admin annotation editor and
+ * whoever creates, edits, retags or deletes a problem linked to a term, do not
+ * expire this tag: it is stamped on every glossary page's route-cache entry
+ * (the index, 26 letter pages, the categories and every term, times four
+ * locales), so one save would re-render the lot. They expire
+ * {@link glossaryPositionsTag} for the terms concerned instead.
  *
  * The interval does constrain one operational sequence: run `db:seed` before
  * the deploy that ships the term change, or redeploy after it. Seeding a live
@@ -109,8 +113,9 @@ export const GLOSSARY_CACHE_TAG = 'glossary' as const;
  * `getPositionsForTerm` — one tag per term slug, carried alongside
  * {@link GLOSSARY_CACHE_TAG} on the same entry.
  *
- * Exists so that `updateTermPositionAnnotations` can drop exactly the pages
- * that render the edited annotations. `unstable_cache` stamps its tags on the
+ * Exists so that a write can drop exactly the pages that render what it
+ * changed (`expireGlossaryTermPositions`): the annotations an admin edited, or
+ * a problem that was created, edited, retagged or deleted. `unstable_cache` stamps its tags on the
  * route-cache entry of every page that read it during prerender, so expiring
  * this tag re-renders `/[locale]/glossary/[slug]` for that one slug in each
  * locale on its next visit, where expiring the shared tag would re-render the
