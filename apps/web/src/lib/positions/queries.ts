@@ -284,10 +284,10 @@ export function utcDayKey(now: Date = new Date()): string {
  * enforces, so a soft-deleted pool member drops out on its own.
  *
  * `unstable_cache` bounds the query to once an hour per day key; the day key
- * pins the *result*. Admin pool changes and puzzle deletes revalidate
- * {@link DAILY_PUZZLE_CACHE_TAG} for an immediate swap, so the hourly
- * revalidate is only a backstop for un-tagged writes (e.g. an owner deleting
- * their own featured puzzle from the public side).
+ * pins the *result*. Admin pool changes, and every edit or delete of a puzzle
+ * by its author or an admin, revalidate {@link DAILY_PUZZLE_CACHE_TAG} for an
+ * immediate swap, so the hourly revalidate is only a backstop for writes made
+ * outside the app.
  *
  * Do not lengthen the hour to match the rest of the app's data caches. A
  * prerendered page that renders the card — `/[locale]/practice` — takes this

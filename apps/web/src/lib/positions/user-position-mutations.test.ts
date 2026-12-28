@@ -6,7 +6,7 @@ import {
   authenticateAndGuard as mockAuthenticateAndGuard,
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
-import { glossaryPositionsTag } from '@/lib/cache-tags';
+import { DAILY_PUZZLE_CACHE_TAG, glossaryPositionsTag } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { feedItems, positionContentRevisions } from '@/lib/db/schema';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
@@ -794,6 +794,49 @@ describe('the glossary pages that list the problem', () => {
 
     expect(mockListTermSlugs).toHaveBeenCalledWith({ positionId: TEST_POSITION_ID });
     expect(await expiredTags()).toEqual({ before: [], after: [glossaryPositionsTag('fork')] });
+  });
+});
+
+describe('the Daily Puzzle', () => {
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
+    mockInsertReturning.mockResolvedValue([{ id: TEST_POSITION_ID }]);
+    mockEvaluateRanksAfterCreate.mockResolvedValue([]);
+    mockValidateAndDedupeTagIds.mockResolvedValue({
+      ok: true,
+      deduped: { themeIds: undefined, chunkIds: undefined },
+    });
+  });
+
+  it('is picked again after the response when an author edits or deletes a puzzle', async () => {
+    mockSelectLimit.mockResolvedValue([{ ...ownedRow, type: 'puzzle' }]);
+    const { updatePositionEntry, deletePositionEntry } = await import('./user-position-mutations');
+
+    for (const write of [
+      () => updatePositionEntry({ ...baseUpdateParams, kind: 'puzzle' }),
+      () => deletePositionEntry({ ...baseDeleteParams, kind: 'puzzle' }),
+    ]) {
+      vi.mocked(revalidateTag).mockClear();
+      expect(await write()).toEqual({ success: true });
+      expect(revalidateTag).not.toHaveBeenCalled();
+      await runAfterResponseWork();
+      expect(vi.mocked(revalidateTag).mock.calls).toEqual([
+        [DAILY_PUZZLE_CACHE_TAG, { expire: 0 }],
+      ]);
+    }
+  });
+
+  it('is left alone by a new puzzle and by position-memory problems', async () => {
+    mockSelectLimit.mockResolvedValue([ownedRow]);
+    const { createPositionEntry, updatePositionEntry, deletePositionEntry } =
+      await import('./user-position-mutations');
+
+    await createPositionEntry({ ...baseCreateParams, kind: 'puzzle' });
+    await updatePositionEntry(baseUpdateParams);
+    await deletePositionEntry(baseDeleteParams);
+    await runAfterResponseWork();
+
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
 });
 

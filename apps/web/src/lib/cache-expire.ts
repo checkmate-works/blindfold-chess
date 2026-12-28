@@ -49,9 +49,10 @@ export function expireTopicPostCounts(): void {
 
 /**
  * Expire the day's puzzle pick ({@link DAILY_PUZZLE_CACHE_TAG}) immediately.
- * Called when the featured pool it is drawn from changes — a puzzle featured,
- * unfeatured or deleted — so the Daily Puzzle card follows at once rather
- * than at its hourly revalidate.
+ * Called when the featured pool it is drawn from changes, or a puzzle in it
+ * may have — a puzzle featured, unfeatured, edited or deleted, by an admin or
+ * by its author — so the Daily Puzzle card follows at once rather than at its
+ * hourly revalidate.
  */
 export function expireDailyPuzzle(): void {
   revalidateTag(DAILY_PUZZLE_CACHE_TAG, { expire: 0 });
