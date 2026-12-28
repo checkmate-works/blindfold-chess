@@ -104,7 +104,7 @@ type ListPositionsOptions = {
  * e.g. `puzzle` → `position_puzzle`); without it there is no thread to rank
  * by, so it falls back to `new`.
  *
- * Exported for the app's puzzle list (`lib/mobile-api/puzzle-catalog.ts`),
+ * Exported for the app's puzzle list (`lib/mobile-api/problem-catalog.ts`),
  * which offers the same three orders and must mean the same by them.
  */
 export function buildPositionOrderBy(sort: PositionSortMode, topicType: string | undefined): SQL[] {

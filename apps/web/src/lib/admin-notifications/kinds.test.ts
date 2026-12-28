@@ -63,7 +63,7 @@ describe('links of the content check kinds', () => {
     ['game_comment_text_flagged', 'game_comment'],
     ['chunk_text_flagged', 'chunk'],
     ['chunk_edit_request_text_flagged', 'chunk_edit_request'],
-    ['puzzle_text_flagged', 'puzzle'],
+    ['problem_text_flagged', 'problem'],
     ['article_text_flagged', 'article'],
   ] as const)('%s opens the %s tab of the review queue, naming no target', (kind, tab) => {
     const definition = adminNotificationKind(kind);

@@ -41,11 +41,9 @@
  * cost of `OFFSET` does not matter at the size this table has.
  *
  * @design Problems: those the app offers the viewer
- * Another member's puzzle is an item once its text passed the check, or an
- * operator featured it. A position-memory problem's title and description
- * pass no check, and the app shows of another member only what does, so
- * another member's is an item only once featured. Both are the one rule of
- * the app (`offeredProblemsSql`).
+ * Another member's puzzle or position-memory problem is an item once its text
+ * passed the check, or an operator featured it: the one rule of the app
+ * (`offeredProblemsSql`).
  *
  * @design A problem is liked through its feed row
  * The like is the problem's own, the one its page shows. The timeline sets it

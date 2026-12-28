@@ -24,7 +24,7 @@ import {
   chunkCheckPopulation,
   chunkEditRequestCheckPopulation,
   postCheckPopulation,
-  puzzleCheckPopulation,
+  problemCheckPopulation,
 } from '@/lib/content/check-population';
 import { textCheckBackingOffSql, textCheckRetryDueSql } from '@/lib/content/text-check-queue';
 import {
@@ -36,9 +36,9 @@ import {
   chunks,
   db,
   positions,
+  problemTextHashSql,
   profileBioHashSql,
   profiles,
-  puzzleTextHashSql,
   textCheckUsage,
   topicPostContentHashSql,
   topicPosts,
@@ -208,7 +208,7 @@ export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
 
 /**
  * One kind of text the text check judges, counted over the rows its job takes
- * (`check-population.ts`): posts, chunks, chunk edit requests, puzzles or
+ * (`check-population.ts`): posts, chunks, chunk edit requests, problems or
  * member articles. They all spend the post check's daily budget.
  */
 export type QueuedTextCheckStatus = {
@@ -315,15 +315,15 @@ export function getChunkEditRequestTextCheckStatus(): Promise<QueuedTextCheckSta
 }
 
 /**
- * The puzzle text check's status (`checkUncheckedPuzzleTexts`): live puzzles
- * with an author account. The wait is counted from `updated_at`, which an
+ * The problem text check's status (`checkUncheckedProblemTexts`): live puzzles
+ * and position-memory problems with an author account. The wait is counted from `updated_at`, which an
  * edit moves and a verdict does not.
  */
-export function getPuzzleTextCheckStatus(): Promise<QueuedTextCheckStatus> {
+export function getProblemTextCheckStatus(): Promise<QueuedTextCheckStatus> {
   return queuedTextCheckStatus({
     table: positions,
-    population: puzzleCheckPopulation(),
-    currentHash: puzzleTextHashSql(),
+    population: problemCheckPopulation(),
+    currentHash: problemTextHashSql(),
     checkHash: positions.contentCheckHash,
     verdict: positions.contentCheckVerdict,
     failedAt: positions.contentCheckFailedAt,

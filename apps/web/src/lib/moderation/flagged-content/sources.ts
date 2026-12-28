@@ -10,7 +10,7 @@ import {
   chunkEditRequestCheckPopulation,
   gameCheckPopulation,
   postCheckPopulation,
-  puzzleCheckPopulation,
+  problemCheckPopulation,
 } from '@/lib/content/check-population';
 import {
   articleTextHashSql,
@@ -24,10 +24,10 @@ import {
   gameTextHashSql,
   games,
   positions,
+  problemTextHashSql,
+  problemTextSql,
   profileBioHashSql,
   profiles,
-  puzzleTextHashSql,
-  puzzleTextSql,
   topicPostContentHashSql,
   topicPosts,
 } from '@/lib/db';
@@ -209,14 +209,15 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
           eq(chunkEditRequests.contentCheckHash, chunkEditRequestTextHashSql())
         ),
       };
-    case 'puzzle':
+    case 'problem':
       return {
         table: positions,
         id: sql<string>`${positions.id}`,
         authorId: sql<string | null>`${positions.userId}`,
-        // The judged text itself, each move's note on a line of its own. A
+        // The judged text itself, each note on a puzzle's move on a line
+        // of its own. A
         // missing description leaves the title's line break behind.
-        text: sql<string | null>`rtrim(${puzzleTextSql()}, E'\\n')`,
+        text: sql<string | null>`rtrim(${problemTextSql()}, E'\\n')`,
         imageUrl: NO_TEXT,
         reasons: sql<string[] | null>`${positions.contentCheckCategories}`.mapWith(
           positions.contentCheckCategories
@@ -224,9 +225,9 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
         version: sql<string>`${positions.contentCheckHash}`,
         createdAt: sql<Date>`${positions.createdAt}`.mapWith(positions.createdAt),
         isFlagged: all(
-          puzzleCheckPopulation(),
+          problemCheckPopulation(),
           eq(positions.contentCheckVerdict, 'flagged'),
-          eq(positions.contentCheckHash, puzzleTextHashSql())
+          eq(positions.contentCheckHash, problemTextHashSql())
         ),
       };
     case 'article':

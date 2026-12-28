@@ -185,18 +185,18 @@ export const ADMIN_NOTIFICATION_KINDS = {
     listHref: flaggedContentHref('chunk_edit_request'),
   },
   /**
-   * The text check flagged a puzzle: its title, its description or a note on
-   * one of its solution's moves. The row carries no id; the puzzles are on
-   * their own tab of the review queue, where one is removed by the puzzle
-   * list's admin delete.
+   * The text check flagged a puzzle or a position-memory problem: its title,
+   * its description or a note on one of a puzzle's moves. The row carries no
+   * id; the problems are on one tab of the review queue, where one is
+   * removed by the admin delete (`deleteProblem`).
    */
-  puzzle_text_flagged: {
-    label: 'Puzzle flagged by the text check',
-    emailNoun: ['flagged puzzle', 'flagged puzzles'],
+  problem_text_flagged: {
+    label: 'Problem flagged by the text check',
+    emailNoun: ['flagged problem', 'flagged problems'],
     urgency: 'action',
     resolution: 'none',
-    href: () => flaggedContentHref('puzzle'),
-    listHref: flaggedContentHref('puzzle'),
+    href: () => flaggedContentHref('problem'),
+    listHref: flaggedContentHref('problem'),
   },
   /**
    * The text check flagged a published member article: its title, excerpt or
