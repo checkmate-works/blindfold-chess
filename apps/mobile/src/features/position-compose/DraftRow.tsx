@@ -18,10 +18,19 @@ import { confirmDelete } from "../../lib/confirm-delete";
 import { formatLocalDate } from "../../lib/format-local-date";
 import { useMountedRef } from "../../lib/use-mounted-ref";
 import { feedbackColors, spacing } from "../../theme";
+import { COMPOSE_KINDS } from "./compose-kinds";
 import { composeErrorKey } from "./compose-validation";
 
+/** What a draft is called: its title, or its kind's word for one without. */
+function useDraftTitle(): (draft: PositionDraftSummary) => string {
+  const { t } = useTranslation();
+  // puzzleCompose.drafts.untitled, memoryCompose.drafts.untitled
+  return ({ title, kind }) =>
+    title ?? t(`${COMPOSE_KINDS[kind].words}.drafts.untitled`);
+}
+
 /**
- * One draft in the list of puzzle drafts: its board (an empty one before a
+ * One draft in the list of drafts: its board (an empty one before a
  * position is set up), its title, when it last changed, and a "⋯".
  *
  * A draft this app cannot read is drawn faded with the reason and does not
@@ -42,7 +51,7 @@ export function DraftRow({
   onActions: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const title = draft.title ?? t("puzzleCompose.drafts.untitled");
+  const title = useDraftTitle()(draft);
   const date = formatLocalDate(draft.updatedAt, i18n.language);
   // positionCompose.drafts.unreadable.{newerVersion,invalid}
   const reason = draft.readable
@@ -61,13 +70,13 @@ export function DraftRow({
           accessory="none"
           onPress={draft.readable ? onOpen : undefined}
           disabled={!draft.readable}
-          testID={`puzzle-draft-${draft.id}`}
+          testID={`${draft.kind}-draft-${draft.id}`}
         />
       </View>
       <MoreButton
         onPress={onActions}
         accessibilityLabel={t("positionCompose.drafts.actionsFor", { title })}
-        testID={`puzzle-draft-${draft.id}-actions`}
+        testID={`${draft.kind}-draft-${draft.id}-actions`}
       />
     </View>
   );
@@ -92,6 +101,7 @@ export function DraftActionsSheet({
   onDelete: (draft: PositionDraftSummary) => Promise<string | null>;
 }) {
   const { t } = useTranslation();
+  const titleOf = useDraftTitle();
   const mounted = useMountedRef();
 
   // What the sheet shows stays while it slides away after `draft` turns null.
@@ -140,7 +150,7 @@ export function DraftActionsSheet({
     <BottomSheet
       visible={draft !== null}
       onClose={onClose}
-      title={shown?.title ?? t("puzzleCompose.drafts.untitled")}
+      title={shown === null ? "" : titleOf(shown)}
     >
       {shown === null ? null : shown.readable ? (
         <OwnContentActions
@@ -150,8 +160,8 @@ export function DraftActionsSheet({
           onDelete={() => askToDelete(shown)}
           busy={busy}
           error={error}
-          testIDPrefix="puzzle-draft"
-          errorTestID="puzzle-draft-error"
+          testIDPrefix={`${shown.kind}-draft`}
+          errorTestID={`${shown.kind}-draft-error`}
         />
       ) : (
         <View style={styles.actions}>
@@ -164,11 +174,11 @@ export function DraftActionsSheet({
               accessory="none"
               onPress={() => askToDelete(shown)}
               disabled={busy}
-              testID="puzzle-draft-delete"
+              testID={`${shown.kind}-draft-delete`}
             />
           </ListSection>
           {error !== null && (
-            <FormError message={error} testID="puzzle-draft-error" />
+            <FormError message={error} testID={`${shown.kind}-draft-error`} />
           )}
         </View>
       )}

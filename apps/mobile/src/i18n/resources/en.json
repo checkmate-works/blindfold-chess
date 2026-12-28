@@ -3005,8 +3005,7 @@
     },
     "drafts": {
       "title": "Puzzle drafts",
-      "untitled": "Untitled puzzle",
-      "memoryOnWeb": "Including Position Memory drafts: {{number}}. Open them on the website."
+      "untitled": "Untitled puzzle"
     },
     "steps": {
       "position": "Position · 1/3",

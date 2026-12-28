@@ -57,7 +57,7 @@ export type PositionTags = {
 };
 
 /**
- * The tags the puzzle form draws: every theme, and the chunks of `chunkIds`.
+ * The tags the composer draws: every theme, and the chunks of `chunkIds`.
  *
  * The two are kept differently because they are different kinds of data. The
  * themes are a fixed list the operator maintains, so they are read once per

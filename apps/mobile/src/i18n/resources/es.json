@@ -3005,8 +3005,7 @@
     },
     "drafts": {
       "title": "Borradores de problemas",
-      "untitled": "Problema sin título",
-      "memoryOnWeb": "Borradores de Memoria de posiciones incluidos: {{number}}. Ábrelos en el sitio web."
+      "untitled": "Problema sin título"
     },
     "steps": {
       "position": "Posición · 1/3",

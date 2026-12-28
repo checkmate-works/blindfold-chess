@@ -139,7 +139,7 @@ export default function PuzzleList() {
           </>
         )}
       </ScrollView>
-      <CreateProblemButton />
+      <CreateProblemButton kind="puzzle" />
       <AboveFloatingActionButton>
         <ScreenNoticeSnackbar />
       </AboveFloatingActionButton>

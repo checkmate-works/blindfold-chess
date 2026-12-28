@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import {
   isBoardEmpty,
   toPositionKey,
 } from "@blindfold-chess/features/chess-core/fen";
+import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
 
 import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
@@ -25,13 +26,14 @@ import {
   type PositionStart,
 } from "../ai-game/hooks/usePositionStart";
 import { useFlipHeaderButton } from "../fen/components";
+import { COMPOSE_KINDS } from "./compose-kinds";
 import type { ComposeOpenResult, ComposeState } from "./compose-session";
 import { composeErrorKey, composePositionProblem } from "./compose-validation";
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
 import { ComposeStatusLine } from "./ComposeStatusLine";
 import { isSolutionPlayable } from "../puzzle-compose/solution-line";
 import {
-  composeSession,
+  composeSessions,
   useComposeConflictAlert,
   useComposeSession,
 } from "./use-compose-session";
@@ -39,38 +41,47 @@ import { postScreenNotice } from "../../navigation/screen-notice";
 import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
 
 /**
- * Puzzle Composer (パズルを作る): writing a puzzle, and this, its first step,
- * the position it starts from. Opened with nothing for a new puzzle, or with
- * `draft`, the id of a draft to go on with.
+ * Problem Composer (問題を作る): writing a puzzle or a position-memory
+ * problem, and this, its first step, the position. Opened with nothing for a
+ * new one, or with `draft`, the id of a draft to go on with.
  *
  * @description
- * **Three steps, each a route pushed on the root stack:** the position (this
- * screen), the solution (`compose/solution`), and the details with the
+ * **Each step is a route pushed on the root stack:** the position (this
+ * screen), a puzzle's solution (`compose/solution`), and the details with the
  * Publish button (`compose/details`, which pushes `compose/themes` and
- * `compose/chunks` to choose tags).
+ * `compose/chunks` to choose tags). A position-memory problem has no
+ * solution, so its position leads straight to the details; what else follows
+ * from that is at `COMPOSE_KINDS`.
  *
  * The web asks for the title, the description and the tags on its first page.
  * On a phone the board editor alone fills a screen, and a title is easier to
- * write once the solution is there, so they come last here. The steps are
+ * write once the rest is there, so they come last here. The steps are
  * routes so that the system's own way back (the swipe, Android's back) moves
  * between them as it is. Two other shapes were turned down: one route that
  * switches between steps would have to take the back gesture over, and a
  * nested stack with a provider leaves it uncertain that publishing can leave
- * the nested stack and put the puzzle's page in its place.
+ * the nested stack and put the problem's page in its place.
  *
- * **The puzzle lives in `composeSession`, not in these screens.** This one
- * starts it, once, when it opens, and ends it when it is removed from the
- * stack, which is when the composer as a whole is left. Leaving is never held
- * up or asked about: the session saves by itself and the screen landed on
- * says the draft was kept. After a publish or a delete the session is over
- * before the screens close; this one then draws nothing and does not start
- * another.
+ * **The problem lives in the kind's compose session, not in these screens.**
+ * This one starts it, once, when it opens, and ends it when it is removed
+ * from the stack, which is when the composer as a whole is left. Leaving is
+ * never held up or asked about: the session saves by itself and the screen
+ * landed on says the draft was kept. After a publish or a delete the session
+ * is over before the screens close; this one then draws nothing and does not
+ * start another.
  *
  * **Next** needs a position `composePositionProblem` finds nothing wrong
- * with. It also stays off while the line asks for the other side to move
- * (`correctedSideToMove`: the side not to move is in check, which no game
- * reaches), as in the game from a position. The first check alone lets such
- * a position through, because chess.js loads it.
+ * with. For a puzzle it also stays off while the line asks for the other
+ * side to move (`correctedSideToMove`: the side not to move is in check,
+ * which no game reaches), as in the game from a position. The first check
+ * alone lets such a position through, because chess.js loads it. To
+ * remember, such a position is as good as any, and the server and the web
+ * take it.
+ *
+ * **Turning the board** only changes how a puzzle's author sees it; whose
+ * move it is has a control of its own. For position memory there is no such
+ * control, and the button sets the FEN's side to move, which is the side the
+ * board is seen from wherever the problem is shown.
  *
  * **A solution already entered is kept while it can still be played** from
  * the changed position, without a word. Only when it cannot does Next ask,
@@ -81,14 +92,13 @@ import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
  * Only a signed-in member with a username gets the form, since the server
  * keeps no draft for anyone else; others are offered the sign-up instead.
  */
-export function ComposePositionScreen() {
+export function ComposePositionScreen({ kind }: { kind: PositionDraftKind }) {
   const { draft } = useLocalSearchParams<{ draft?: string }>();
   const auth = useAuth();
-  const session = useComposeSession();
+  const session = useComposeSession(kind);
 
-  useFlipHeaderButton(flipBoard, session !== null);
-  useComposeConflictAlert();
-  useLeaveSessionWhenRemoved();
+  useComposeConflictAlert(kind);
+  useLeaveSessionWhenRemoved(kind);
 
   return (
     <Screen edges={[]}>
@@ -96,19 +106,13 @@ export function ComposePositionScreen() {
         <PositionFormSkeleton />
       ) : !mayHaveUsername(auth) ? (
         <View style={styles.offer}>
-          <ComposeSignUpOffer />
+          <ComposeSignUpOffer kind={kind} />
         </View>
       ) : (
-        <PositionStep draft={draft} session={session} />
+        <PositionStep kind={kind} draft={draft} session={session} />
       )}
     </Screen>
   );
-}
-
-/** Turns the board round. The session holds it, so all three steps agree. */
-function flipBoard(): void {
-  const session = composeSession.getState();
-  if (session !== null) composeSession.setFlipped(!session.flipped);
 }
 
 /**
@@ -122,16 +126,16 @@ function flipBoard(): void {
  * screen's cleanup, so unsubscribing waits for the next microtask, and the
  * listener touches nothing of the screen.
  */
-function useLeaveSessionWhenRemoved(): void {
+function useLeaveSessionWhenRemoved(kind: PositionDraftKind): void {
   const navigation = useNavigation();
   useEffect(() => {
     const unsubscribe = navigation.addListener("removed", () => {
-      if (composeSession.leave() === "draft") {
-        postScreenNotice({ kind: "puzzleDraftSaved" });
+      if (composeSessions[kind].leave() === "draft") {
+        postScreenNotice({ kind: "positionDraftSaved" });
       }
     });
     return () => queueMicrotask(unsubscribe);
-  }, [navigation]);
+  }, [navigation, kind]);
 }
 
 /** Why no draft was opened, as a code `composeErrorKey` has words for. */
@@ -147,37 +151,42 @@ const OPEN_FAILURES: Record<Exclude<ComposeOpenResult, "ok">, string> = {
 };
 
 /** Whether what `draft` asks for is being edited already. */
-function isBeingEdited(draft: string | undefined): boolean {
-  const session = composeSession.getState();
+function isBeingEdited(
+  kind: PositionDraftKind,
+  draft: string | undefined,
+): boolean {
+  const session = composeSessions[kind].getState();
   if (session === null) return false;
   return draft === undefined || session.link?.draftId === draft;
 }
 
-/** Starts or opens the puzzle once, and draws the form when it is there. */
+/** Starts or opens the problem once, and draws the form when it is there. */
 function PositionStep({
+  kind,
   draft,
   session,
 }: {
+  readonly kind: PositionDraftKind;
   readonly draft: string | undefined;
   readonly session: ComposeState | null;
 }) {
   const { t } = useTranslation();
-  // What the screen was opened for. A later value would leave the puzzle
+  // What the screen was opened for. A later value would leave the problem
   // being edited for another one under the author's hands.
   const [asked] = useState(draft);
   const [start, setStart] = useState<"starting" | ComposeOpenResult>(() =>
-    isBeingEdited(draft) ? "ok" : "starting",
+    isBeingEdited(kind, draft) ? "ok" : "starting",
   );
 
   useEffect(() => {
     if (start !== "starting") return;
     const begin = async (): Promise<ComposeOpenResult> => {
-      if (asked !== undefined) return composeSession.open(asked);
-      await composeSession.startNew();
+      if (asked !== undefined) return composeSessions[kind].open(asked);
+      await composeSessions[kind].startNew();
       return "ok";
     };
     void begin().then(setStart);
-  }, [asked, start]);
+  }, [kind, asked, start]);
 
   if (start === "starting") return <PositionFormSkeleton />;
   if (start !== "ok") {
@@ -194,7 +203,7 @@ function PositionStep({
 /** The FEN the session is to hold: none at all while no piece is placed. */
 function composedFen({ fen }: PositionStart): string {
   // An empty board with its side to move would count as content, and make a
-  // draft of a puzzle nobody has started.
+  // draft of a problem nobody has started.
   return isBoardEmpty(fen) ? "" : fen;
 }
 
@@ -207,7 +216,10 @@ function composedFen({ fen }: PositionStart): string {
  * in a conflict), and the form takes that; otherwise the author changed the
  * form, and the session is told.
  */
-function useSessionPosition(sessionFen: string): PositionStart {
+function useSessionPosition(
+  kind: PositionDraftKind,
+  sessionFen: string,
+): PositionStart {
   const position = usePositionStart({ initialFen: sessionFen });
   const { applyFen, setBoard } = position;
   const shownFen = composedFen(position);
@@ -224,9 +236,9 @@ function useSessionPosition(sessionFen: string): PositionStart {
     // and always writes `0 1`.
     if (toPositionKey(shownFen) !== toPositionKey(agreed.current)) {
       agreed.current = shownFen;
-      composeSession.update({ fen: shownFen });
+      composeSessions[kind].update({ fen: shownFen });
     }
-  }, [sessionFen, shownFen, applyFen, setBoard]);
+  }, [kind, sessionFen, shownFen, applyFen, setBoard]);
 
   return position;
 }
@@ -235,12 +247,22 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { payload, flipped } = session;
-  const position = useSessionPosition(payload.fen);
-  const { correctedSideToMove } = position;
+  const { kind, payload } = session;
+  const { hasSolution, routes } = COMPOSE_KINDS[kind];
+  const position = useSessionPosition(kind, payload.fen);
+  const { sideToMove, setSideToMove } = position;
+  const flipped = hasSolution ? session.flipped : sideToMove === "b";
+  const correctedSideToMove = hasSolution ? position.correctedSideToMove : null;
   const fen = composedFen(position);
 
-  const problem = composePositionProblem(fen);
+  const flip = useCallback(() => {
+    // A puzzle's session holds the view, so that all its steps agree.
+    if (hasSolution) composeSessions[kind].setFlipped(!flipped);
+    else setSideToMove(flipped ? "w" : "b");
+  }, [hasSolution, kind, flipped, setSideToMove]);
+  useFlipHeaderButton(flip);
+
+  const problem = composePositionProblem(kind, fen);
   const ready = problem === null && correctedSideToMove === null;
   // aiGame.starts.position.errors.positionCheckCorrected.white,
   // aiGame.starts.position.errors.positionCheckCorrected.black,
@@ -254,11 +276,12 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
   // instruction, not a mistake, so it is grey like the valid one.
   const captionIsError = !ready && problem !== "positionEmpty";
 
-  const goOn = () => router.push("/practice/puzzle/compose/solution");
+  const goOn = () =>
+    router.push(`${routes.compose}/${hasSolution ? "solution" : "details"}`);
 
   const handleNext = () => {
     if (!ready) return;
-    if (isSolutionPlayable(fen, payload.solution)) {
+    if (!hasSolution || isSolutionPlayable(fen, payload.solution)) {
       goOn();
       return;
     }
@@ -271,7 +294,7 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
           text: t("puzzleCompose.position.clearSolution.confirm"),
           style: "destructive",
           onPress: () => {
-            composeSession.update({ solution: [] });
+            composeSessions[kind].update({ solution: [] });
             goOn();
           },
         },
@@ -288,7 +311,11 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
         keyboardDismissMode="on-drag"
       >
         <ComposeStatusLine state={session} />
-        <PositionSetupFields position={position} flipped={flipped} />
+        <PositionSetupFields
+          position={position}
+          flipped={flipped}
+          boardOnly={!hasSolution}
+        />
       </ScrollView>
       <BottomBar>
         <BottomBarCaption

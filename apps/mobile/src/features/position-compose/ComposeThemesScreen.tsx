@@ -2,7 +2,10 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { MobilePositionTheme } from "@blindfold-chess/features/mobile-api";
-import { POSITION_DRAFT_MAX_TAG_IDS } from "@blindfold-chess/features/position-draft";
+import {
+  POSITION_DRAFT_MAX_TAG_IDS,
+  type PositionDraftKind,
+} from "@blindfold-chess/features/position-draft";
 
 import {
   ListRow,
@@ -13,7 +16,7 @@ import {
 import { SearchField } from "../../components/SearchField";
 import { GLOSSARY_CATEGORIES } from "../glossary/types";
 import {
-  composeSession,
+  composeSessions,
   useRequireComposeSession,
 } from "./use-compose-session";
 import { usePositionTags } from "./use-position-tags";
@@ -34,18 +37,18 @@ const categoryOf = ({ category }: MobilePositionTheme): Category =>
 const NO_CHUNK_IDS: readonly string[] = [];
 
 /**
- * Puzzle Themes (パズルのテーマ): the themes a puzzle is tagged with, chosen
- * from all of them, grouped as in the glossary they come from.
+ * Compose Themes (問題のテーマ): the themes the problem being written is
+ * tagged with, chosen from all of them, grouped as in the glossary they come from.
  *
  * A tap takes effect at once and Back is the way to finish: the draft saves
  * itself, so a Save button here would suggest that leaving without it undoes
  * the choice. The search looks at the names on the device, since the list is
  * short enough to be there whole.
  */
-export function ComposeThemesScreen() {
+export function ComposeThemesScreen({ kind }: { kind: PositionDraftKind }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const state = useRequireComposeSession();
+  const state = useRequireComposeSession(kind);
   const { status, themes, reload } = usePositionTags(NO_CHUNK_IDS);
   const [query, setQuery] = useState("");
 
@@ -54,7 +57,7 @@ export function ComposeThemesScreen() {
   const selected = state.payload.themeIds;
   const full = selected.length >= POSITION_DRAFT_MAX_TAG_IDS;
   const toggle = (id: string) =>
-    composeSession.update({
+    composeSessions[kind].update({
       themeIds: selected.includes(id)
         ? selected.filter((other) => other !== id)
         : [...selected, id],

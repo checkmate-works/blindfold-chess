@@ -1,3 +1,5 @@
+import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
+
 import type { SavedGame } from "../features/game-history/game-history";
 import {
   createExpiringNotice,
@@ -103,7 +105,7 @@ export type ScreenNoticeKind =
   /** The viewer deleted their own post under a topic (after its confirmation). */
   | { readonly kind: "topicPostDeleted" }
   /**
-   * The player left the screens that write a puzzle, and what they had
+   * The player left the screens that write a problem, and what they had
    * written stays as a draft. Those screens have no save button: a draft is
    * created by itself a few seconds after there is something to keep, and
    * saved by itself from then on, because an unsaved form would be lost when
@@ -113,19 +115,19 @@ export type ScreenNoticeKind =
    * work was kept. Not posted when they left with nothing written: no draft
    * was made then.
    */
-  | { readonly kind: "puzzleDraftSaved" }
+  | { readonly kind: "positionDraftSaved" }
   /**
-   * A draft of a puzzle was deleted. The line carries no Undo: the server
+   * A draft of a problem was deleted. The line carries no Undo: the server
    * deletes the draft for good and keeps nothing to bring back.
    */
-  | { readonly kind: "puzzleDraftDeleted" }
+  | { readonly kind: "positionDraftDeleted" }
   /**
-   * A puzzle was published from the last of the screens that write one.
-   * They are all taken off the stack and the puzzle's own page takes their
+   * A problem was published from the last of the screens that write one.
+   * They are all taken off the stack and the problem's own page takes their
    * place, so that Back does not return to an emptied form; the line, on
    * that page, says that what they are looking at is now published.
    */
-  | { readonly kind: "puzzlePublished" };
+  | { readonly kind: "positionPublished"; readonly as: PositionDraftKind };
 
 export type ScreenNotice = PostedNotice<ScreenNoticeKind>;
 

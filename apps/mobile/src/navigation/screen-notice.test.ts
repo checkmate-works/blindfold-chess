@@ -100,13 +100,20 @@ describe("screen notice", () => {
   });
 });
 
-describe("the snackbar of a notice about a puzzle being written", () => {
+describe("the snackbar of a notice about a problem being written", () => {
   it.each([
-    ["puzzleDraftSaved", "positionCompose.notice.draftSaved"],
-    ["puzzleDraftDeleted", "positionCompose.notice.draftDeleted"],
-    ["puzzlePublished", "puzzleCompose.notice.published"],
-  ] as const)("says %s in one line with no action", (kind, message) => {
-    postScreenNotice({ kind });
+    [{ kind: "positionDraftSaved" }, "positionCompose.notice.draftSaved"],
+    [{ kind: "positionDraftDeleted" }, "positionCompose.notice.draftDeleted"],
+    [
+      { kind: "positionPublished", as: "puzzle" },
+      "puzzleCompose.notice.published",
+    ],
+    [
+      { kind: "positionPublished", as: "memory" },
+      "memoryCompose.notice.published",
+    ],
+  ] as const)("says %o in one line with no action", (notice, message) => {
+    postScreenNotice(notice);
 
     render(createElement(ScreenNoticeSnackbar));
 

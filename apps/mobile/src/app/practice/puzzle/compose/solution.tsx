@@ -31,7 +31,7 @@ import {
 import { SolutionNotesSheet } from "../../../../features/puzzle-compose/SolutionNotesSheet";
 import { SolutionStrip } from "../../../../features/puzzle-compose/SolutionStrip";
 import {
-  composeSession,
+  composeSessions,
   useComposeConflictAlert,
   useRequireComposeSession,
 } from "../../../../features/position-compose/use-compose-session";
@@ -73,8 +73,8 @@ import { boardSideInset, spacing, touchTarget } from "../../../../theme";
 export default function PuzzleSolutionStep() {
   const router = useRouter();
   const focused = useIsFocused();
-  const state = useRequireComposeSession();
-  useComposeConflictAlert();
+  const state = useRequireComposeSession("puzzle");
+  useComposeConflictAlert("puzzle");
 
   // Checked for as long as the screen is in front, not only on arrival: the
   // server's version taken after a conflict brings its own position. Behind
@@ -89,7 +89,8 @@ export default function PuzzleSolutionStep() {
   // parameter, which it reads only when it opens, and shows the session's
   // position.
   const unusable =
-    state !== null && composePositionProblem(state.payload.fen) !== null;
+    state !== null &&
+    composePositionProblem("puzzle", state.payload.fen) !== null;
   useEffect(() => {
     if (unusable && focused)
       router.dismissTo("/practice/puzzle/compose/position");
@@ -100,6 +101,9 @@ export default function PuzzleSolutionStep() {
   }
   return <SolutionEditor state={state} />;
 }
+
+/** The puzzles' session, which holds the line being entered. */
+const composeSession = composeSessions.puzzle;
 
 /** What the snackbar is about; `count` keys it, so each one is a new one. */
 type Notice = { count: number } & (

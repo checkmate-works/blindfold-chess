@@ -2,5 +2,5 @@ import { ComposeThemesScreen } from "../../../../features/position-compose/Compo
 
 /** Puzzle Themes (パズルのテーマ): the themes a puzzle is tagged with. */
 export default function PuzzleThemesRoute() {
-  return <ComposeThemesScreen />;
+  return <ComposeThemesScreen kind="puzzle" />;
 }

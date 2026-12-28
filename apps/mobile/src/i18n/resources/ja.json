@@ -3005,8 +3005,7 @@
     },
     "drafts": {
       "title": "パズルの下書き",
-      "untitled": "無題のパズル",
-      "memoryOnWeb": "うち {{number}} 件はポジションの記憶の下書きです。Web で開けます。"
+      "untitled": "無題のパズル"
     },
     "steps": {
       "position": "局面 · 1/3",

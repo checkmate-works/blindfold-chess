@@ -16,7 +16,7 @@ import {
 
 /**
  * Draft Status Line (下書きの保存状態): the one line at the top of each
- * screen that writes a puzzle, saying whether what is on the screen is kept.
+ * screen that writes a problem, saying whether what is on the screen is kept.
  *
  * Those screens have no save button, since the draft saves itself, so this
  * line is the only place the player can see that it did, or that it did not

@@ -9,5 +9,5 @@ import { DraftsScreen } from "../../../features/position-compose/DraftsScreen";
  * to when it was opened from here.
  */
 export default function PuzzleDraftsRoute() {
-  return <DraftsScreen />;
+  return <DraftsScreen kind="puzzle" />;
 }

@@ -5,5 +5,5 @@ import { ComposePositionScreen } from "../../../../features/position-compose/Com
  * puzzle, the position it starts from. Then `./solution` and `./details`.
  */
 export default function PuzzleComposePositionRoute() {
-  return <ComposePositionScreen />;
+  return <ComposePositionScreen kind="puzzle" />;
 }

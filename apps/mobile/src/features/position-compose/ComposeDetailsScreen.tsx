@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import {
   POSITION_DESCRIPTION_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
+  type PositionDraftKind,
 } from "@blindfold-chess/features/position-draft";
 
 import { mayHaveUsername } from "../../auth/membership";
@@ -23,6 +24,7 @@ import {
   TextField,
 } from "../../components";
 import { TermsAgreementField } from "../account/TermsAgreementField";
+import { COMPOSE_KINDS } from "./compose-kinds";
 import type { ComposeState } from "./compose-session";
 import {
   composeErrorKey,
@@ -33,7 +35,7 @@ import {
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
 import { ComposeStatusLine } from "./ComposeStatusLine";
 import {
-  composeSession,
+  composeSessions,
   useComposeConflictAlert,
   useRequireComposeSession,
 } from "./use-compose-session";
@@ -47,14 +49,16 @@ import { postScreenNotice } from "../../navigation/screen-notice";
 import { fontSize, spacing, useTheme } from "../../theme";
 
 /**
- * Puzzle Details (パズルの仕上げ): the last of the three steps that write a
- * puzzle. Its title, description and tags, and Publish.
+ * Problem Details (問題の仕上げ): the last of the steps that write a problem.
+ * Its title, description and tags, and Publish.
  *
  * @description
  * **The top of the screen is the preview.** It is the very `SolutionReplay`
- * a solver is shown afterwards, with the moves and the author's notes. The
+ * a solver is shown afterwards, with the moves and the author's notes; a
+ * position-memory problem has no moves, which leaves the board, seen from the
+ * side it will be remembered from. The
  * web has a preview as a third screen of its own; here it shares one with
- * the last fields, so that the author checks the puzzle where they publish
+ * the last fields, so that the author checks the problem where they publish
  * it and the phone has a screen fewer to walk through.
  *
  * **Publishing asks for two things**, as writing a chunk or an article does,
@@ -64,21 +68,21 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * (`useTermsGate`), asked here and not on the first step because a draft is
  * kept without it.
  *
- * **Publishing takes the three steps off the stack** and puts the puzzle's
+ * **Publishing takes the steps off the stack** and puts the problem's
  * own page in their place, with a notice there. Back then leads to the
  * screen the composer was opened from, never to an emptied form. The steps
- * are counted rather than assumed to be three, and the screen cannot be left
+ * are counted rather than taken from the kind, and the screen cannot be left
  * while a request is out: otherwise the count would take other screens away
- * with them, or a step would stay behind with no puzzle to show.
+ * with them, or a step would stay behind with no problem to show.
  *
  * A refusal over tags deleted meanwhile (`draftTagsChanged`) keeps the author
  * here. The session has by then taken the draft without them, so the form
  * says what happened and the same button goes through the next time.
  */
-export function ComposeDetailsScreen() {
+export function ComposeDetailsScreen({ kind }: { kind: PositionDraftKind }) {
   const auth = useAuth();
-  const session = useRequireComposeSession();
-  useComposeConflictAlert();
+  const session = useRequireComposeSession(kind);
+  useComposeConflictAlert(kind);
   // The session ends before the screen does, on publishing and deleting. What
   // it last held stays drawn, so that the screen does not slide away blank.
   const [shown, setShown] = useState(session);
@@ -87,7 +91,7 @@ export function ComposeDetailsScreen() {
   if (auth.status !== "loading" && !mayHaveUsername(auth)) {
     return (
       <Screen edges={["bottom"]} style={styles.offer}>
-        <ComposeSignUpOffer />
+        <ComposeSignUpOffer kind={kind} />
       </Screen>
     );
   }
@@ -98,11 +102,14 @@ export function ComposeDetailsScreen() {
   );
 }
 
-/** Where the composer's steps are in the root stack's route names. */
-const COMPOSE_ROUTES = "practice/puzzle/compose/";
 const NO_CHUNK_IDS: readonly string[] = [];
 
 function DetailsForm({ state }: { state: ComposeState }) {
+  // Keys here:
+  // puzzleCompose.details.{titlePlaceholder,publishNote,deleteMessage},
+  // memoryCompose.details.{titlePlaceholder,publishNote,deleteMessage}
+  const { words, routes } = COMPOSE_KINDS[state.kind];
+  const session = composeSessions[state.kind];
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -127,8 +134,8 @@ function DetailsForm({ state }: { state: ComposeState }) {
     [solution],
   );
 
-  const change = (changes: Parameters<typeof composeSession.update>[0]) => {
-    composeSession.update(changes);
+  const change = (changes: Parameters<typeof session.update>[0]) => {
+    session.update(changes);
     setProblem(null);
   };
   const fail = (next: PublishProblem) => {
@@ -142,19 +149,21 @@ function DetailsForm({ state }: { state: ComposeState }) {
   };
 
   /**
-   * Takes the composer's screens off the stack: onto the published puzzle,
+   * Takes the composer's screens off the stack: onto the published problem,
    * or onto the screen under them after a deletion.
    */
   const leave = (published: { id: string; title: string } | null) => {
     setLeaving(true);
     allowLeaving();
     const stack = navigation.getState();
-    const routes = stack?.routes.slice(0, stack.index + 1) ?? [];
+    const opened = stack?.routes.slice(0, stack.index + 1) ?? [];
     const steps = Math.max(
-      routes.filter(({ name }) => name.startsWith(COMPOSE_ROUTES)).length,
+      // A route's name in the stack has no slash before it.
+      opened.filter(({ name }) => `/${name}`.startsWith(`${routes.compose}/`))
+        .length,
       1,
     );
-    if (published === null && routes.length > steps) {
+    if (published === null && opened.length > steps) {
       router.dismiss(steps);
       return;
     }
@@ -163,8 +172,8 @@ function DetailsForm({ state }: { state: ComposeState }) {
     if (steps > 1) router.dismiss(steps - 1);
     router.replace(
       published === null
-        ? "/practice/puzzle"
-        : { pathname: "/practice/puzzle/[id]", params: published },
+        ? routes.list
+        : { pathname: routes.detail, params: published },
     );
   };
 
@@ -183,7 +192,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
       fail({ field: null, code: termsError });
       return;
     }
-    const result = await composeSession.publish();
+    const result = await session.publish();
     if (!mounted.current) return;
     if ("error" in result) {
       // Refused over the terms, the gate reads the version now in force.
@@ -191,7 +200,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
       fail({ field: null, code: result.error });
       return;
     }
-    postScreenNotice({ kind: "puzzlePublished" });
+    postScreenNotice({ kind: "positionPublished", as: state.kind });
     leave({ id: result.positionId, title: title.trim() });
   };
 
@@ -199,13 +208,13 @@ function DetailsForm({ state }: { state: ComposeState }) {
     if (busy !== null) return;
     setBusy("delete");
     setProblem(null);
-    const error = await composeSession.discard();
+    const error = await session.discard();
     if (!mounted.current) return;
     if (error !== null) {
       fail({ field: null, code: error });
       return;
     }
-    postScreenNotice({ kind: "puzzleDraftDeleted" });
+    postScreenNotice({ kind: "positionDraftDeleted" });
     leave(null);
   };
 
@@ -214,7 +223,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
       t,
       {
         title: t("positionCompose.details.deleteConfirm.title"),
-        message: t("puzzleCompose.details.deleteMessage"),
+        message: t(`${words}.details.deleteMessage`),
         confirm: t("positionCompose.details.deleteConfirm.confirm"),
       },
       () => void discard(),
@@ -254,7 +263,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
         <ComposeStatusLine state={state} />
         {/* The server's version of a draft, taken over in a conflict, may
             have no position yet: there is no board to preview then. */}
-        {composePositionProblem(fen) === null && (
+        {composePositionProblem(state.kind, fen) === null && (
           <View style={styles.preview}>
             <SectionTitle>{t("positionCompose.details.preview")}</SectionTitle>
             <SolutionReplay
@@ -274,7 +283,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
           }}
           value={title}
           onChangeText={(text) => change({ title: text })}
-          placeholder={t("puzzleCompose.details.titlePlaceholder")}
+          placeholder={t(`${words}.details.titlePlaceholder`)}
           maxLength={POSITION_TITLE_MAX_LENGTH}
           hint={problemOf("title")}
           error={problemOf("title") !== undefined}
@@ -304,14 +313,14 @@ function DetailsForm({ state }: { state: ComposeState }) {
           <ListRow
             title={t("positionCompose.tags.themes")}
             value={onlyTheme?.label ?? countOf(themeIds)}
-            onPress={() => router.push("/practice/puzzle/compose/themes")}
+            onPress={() => router.push(`${routes.compose}/themes`)}
             disabled={!editable}
             testID="compose-themes"
           />
           <ListRow
             title={t("positionCompose.tags.chunks")}
             value={countOf(chunkIds)}
-            onPress={() => router.push("/practice/puzzle/compose/chunks")}
+            onPress={() => router.push(`${routes.compose}/chunks`)}
             disabled={!editable}
             testID="compose-chunks"
           />
@@ -351,7 +360,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
               />
             )}
             <Text style={[styles.note, { color: colors.mutedForeground }]}>
-              {t("puzzleCompose.details.publishNote")}
+              {t(`${words}.details.publishNote`)}
             </Text>
             <Button
               title={t("positionCompose.details.deleteDraft")}

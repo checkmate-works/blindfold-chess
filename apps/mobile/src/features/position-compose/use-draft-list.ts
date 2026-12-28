@@ -49,14 +49,14 @@ export function useDraftList(enabled: boolean) {
 
   /** Takes a deleted draft off the list, and its unsent copy off the device. */
   const remove = useCallback(
-    (id: string) => {
+    ({ id, kind }: PositionDraftSummary) => {
       setList((shown) =>
         shown === null || shown === "failed"
           ? shown
           : { ...shown, drafts: shown.drafts.filter((d) => d.id !== id) },
       );
       // A copy that cannot be cleared is never opened again: its draft is gone.
-      void clearPendingPositionDraft(asyncStorageAdapter, "puzzle", id).catch(
+      void clearPendingPositionDraft(asyncStorageAdapter, kind, id).catch(
         () => undefined,
       );
       void reload();

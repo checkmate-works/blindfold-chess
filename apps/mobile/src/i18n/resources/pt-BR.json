@@ -3005,8 +3005,7 @@
     },
     "drafts": {
       "title": "Rascunhos de problemas",
-      "untitled": "Problema sem título",
-      "memoryOnWeb": "Rascunhos de Memória de posições incluídos: {{number}}. Abra-os no site."
+      "untitled": "Problema sem título"
     },
     "steps": {
       "position": "Posição · 1/3",

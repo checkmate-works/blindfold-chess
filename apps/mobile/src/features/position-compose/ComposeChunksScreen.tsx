@@ -3,7 +3,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { POSITION_DRAFT_MAX_TAG_IDS } from "@blindfold-chess/features/position-draft";
+import {
+  POSITION_DRAFT_MAX_TAG_IDS,
+  type PositionDraftKind,
+} from "@blindfold-chess/features/position-draft";
 
 import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
@@ -23,7 +26,7 @@ import { ProblemListSections } from "../problem-list/ProblemListSections";
 import { usePagedProblems } from "../problem-list/use-paged-problems";
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
 import {
-  composeSession,
+  composeSessions,
   useRequireComposeSession,
 } from "./use-compose-session";
 import { usePositionTags } from "./use-position-tags";
@@ -37,8 +40,8 @@ import {
 } from "../../theme";
 
 /**
- * Puzzle Chunks (パズルのチャンク): the chunks a puzzle is linked to. First
- * those chosen when the screen was opened, then every chunk, a page at a
+ * Compose Chunks (問題のチャンク): the chunks the problem being written is
+ * linked to. First those chosen when the screen was opened, then every chunk, a page at a
  * time. As with the themes, a tap takes effect at once and Back finishes.
  *
  * @description
@@ -67,12 +70,12 @@ import {
  * back. One that the server does not send (its author blocked, say) keeps a
  * row without its text, or it could never be removed.
  */
-export function ComposeChunksScreen() {
+export function ComposeChunksScreen({ kind }: { kind: PositionDraftKind }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
-  const state = useRequireComposeSession();
+  const state = useRequireComposeSession(kind);
   const list = usePagedProblems(
     useCallback((page: number) => fetchChunks("all", page), []),
     isMember,
@@ -96,7 +99,7 @@ export function ComposeChunksScreen() {
   if (auth.status !== "loading" && !isMember) {
     return (
       <Screen edges={["bottom"]} style={styles.offer}>
-        <ComposeSignUpOffer />
+        <ComposeSignUpOffer kind={kind} />
       </Screen>
     );
   }
@@ -104,7 +107,7 @@ export function ComposeChunksScreen() {
 
   const full = selected.length >= POSITION_DRAFT_MAX_TAG_IDS;
   const toggle = (id: string) =>
-    composeSession.update({
+    composeSessions[kind].update({
       chunkIds: selected.includes(id)
         ? selected.filter((other) => other !== id)
         : [...selected, id],

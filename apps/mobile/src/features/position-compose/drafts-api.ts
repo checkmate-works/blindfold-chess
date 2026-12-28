@@ -8,6 +8,7 @@ import type {
 } from "@blindfold-chess/features/mobile-api";
 import {
   isPositionDraftKind,
+  type PositionDraftKind,
   type PositionDraftPayload,
   type PositionDraftReferenceReport,
   type PositionDraftSummary,
@@ -18,7 +19,7 @@ import { isRecord } from "../../auth/json-guards";
 
 /**
  * The position-draft calls of the mobile API (`/position-drafts`), as the
- * puzzle composer uses them.
+ * composer uses them.
  *
  * None of them rejects: a failure comes back as an error name, either the one
  * the server put in the body or, when there was no response, why
@@ -191,11 +192,12 @@ async function write(
     : SERVER_ERROR;
 }
 
-/** Creates a puzzle draft on the server. */
+/** Creates a draft of `kind` on the server. */
 export function createDraft(
+  kind: PositionDraftKind,
   payload: PositionDraftPayload,
 ): Promise<DraftWriteResult> {
-  const body: MobilePositionDraftCreateRequest = { kind: "puzzle", payload };
+  const body: MobilePositionDraftCreateRequest = { kind, payload };
   return write("", { method: "POST", body });
 }
 
@@ -220,17 +222,16 @@ export async function deleteDraft(id: string): Promise<string | null> {
 }
 
 /**
- * Publishes the server's copy of the draft as a puzzle, provided it is still
- * at `baseRevision`; the draft is gone once this succeeds.
+ * Publishes the server's copy of the draft as a problem of `kind`, provided it
+ * is of that kind and still at `baseRevision`; the draft is gone once this
+ * succeeds.
  */
 export async function publishDraft(
+  kind: PositionDraftKind,
   id: string,
   baseRevision: number,
 ): Promise<DraftPublishResult> {
-  const body: MobilePositionDraftPublishRequest = {
-    kind: "puzzle",
-    baseRevision,
-  };
+  const body: MobilePositionDraftPublishRequest = { kind, baseRevision };
   const answer = await request(`${draftPath(id)}/publish`, {
     method: "POST",
     body,

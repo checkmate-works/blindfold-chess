@@ -85,11 +85,17 @@ describe("the error of a failed call", () => {
 
   it("is the name in the body, or serverError without one", async () => {
     api.mockResolvedValueOnce(json({ error: "draftLimitReached" }, 409));
-    expect(await createDraft(payload)).toEqual({ error: "draftLimitReached" });
+    expect(await createDraft("puzzle", payload)).toEqual({
+      error: "draftLimitReached",
+    });
     api.mockResolvedValueOnce(json({ error: { code: "500" } }, 500));
-    expect(await createDraft(payload)).toEqual({ error: "serverError" });
+    expect(await createDraft("puzzle", payload)).toEqual({
+      error: "serverError",
+    });
     api.mockResolvedValueOnce(new Response("<html>", { status: 502 }));
-    expect(await createDraft(payload)).toEqual({ error: "serverError" });
+    expect(await createDraft("puzzle", payload)).toEqual({
+      error: "serverError",
+    });
   });
 
   it("is returned rather than thrown when the call itself throws", async () => {
@@ -115,12 +121,12 @@ describe("fetchDraft", () => {
 });
 
 describe("createDraft and saveDraft", () => {
-  it("creates a puzzle draft", async () => {
+  it.each(["puzzle", "memory"] as const)("creates a %s draft", async (kind) => {
     api.mockResolvedValue(json(saved, 201));
-    expect(await createDraft(payload)).toEqual(saved);
+    expect(await createDraft(kind, payload)).toEqual(saved);
     expect(api).toHaveBeenCalledWith("/position-drafts", {
       method: "POST",
-      body: { kind: "puzzle", payload },
+      body: { kind, payload },
     });
   });
 
@@ -167,26 +173,33 @@ describe("deleteDraft", () => {
 });
 
 describe("publishDraft", () => {
-  it("publishes the revision as a puzzle", async () => {
-    api.mockResolvedValue(json({ positionId: "p-1", kind: "puzzle" }, 201));
-    expect(await publishDraft("d-1", 4)).toEqual({ positionId: "p-1" });
-    expect(api).toHaveBeenCalledWith("/position-drafts/d-1/publish", {
-      method: "POST",
-      body: { kind: "puzzle", baseRevision: 4 },
-    });
-  });
+  it.each(["puzzle", "memory"] as const)(
+    "publishes the revision as a %s",
+    async (kind) => {
+      api.mockResolvedValue(json({ positionId: "p-1", kind }, 201));
+      expect(await publishDraft(kind, "d-1", 4)).toEqual({ positionId: "p-1" });
+      expect(api).toHaveBeenCalledWith("/position-drafts/d-1/publish", {
+        method: "POST",
+        body: { kind, baseRevision: 4 },
+      });
+    },
+  );
 
   it("tells a conflict from any other refusal", async () => {
     api.mockResolvedValueOnce(
       json({ error: "draftConflict", current: draft }, 409),
     );
-    expect(await publishDraft("d-1", 2)).toEqual({
+    expect(await publishDraft("puzzle", "d-1", 2)).toEqual({
       error: "draftConflict",
       current: draft,
     });
     api.mockResolvedValueOnce(json({ error: "draftTagsChanged" }, 422));
-    expect(await publishDraft("d-1", 3)).toEqual({ error: "draftTagsChanged" });
+    expect(await publishDraft("puzzle", "d-1", 3)).toEqual({
+      error: "draftTagsChanged",
+    });
     api.mockResolvedValueOnce(json({}, 201));
-    expect(await publishDraft("d-1", 3)).toEqual({ error: "serverError" });
+    expect(await publishDraft("puzzle", "d-1", 3)).toEqual({
+      error: "serverError",
+    });
   });
 });

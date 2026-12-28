@@ -5,5 +5,5 @@ import { ComposeDetailsScreen } from "../../../../features/position-compose/Comp
  * puzzle. Its title, description and tags, and Publish.
  */
 export default function PuzzleDetailsRoute() {
-  return <ComposeDetailsScreen />;
+  return <ComposeDetailsScreen kind="puzzle" />;
 }
