@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as ApiMutationGuard from '@/lib/api-mutation-guard';
 import { captureError } from '@/lib/sentry/capture-error';
 
 import { imageRouteCaller } from '../../../__test-support__/image-route-mocks';
@@ -22,7 +23,10 @@ const { insertError, remove } = vi.hoisted(() => ({
 vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@/lib/api-mutation-guard', () => ({
-  guardAdminApiMutation: async () => ({ user: { id: 'admin-1' } }),
+  guardAdminApiMutation: async () =>
+    ({ userId: 'admin-1' }) satisfies Awaited<
+      ReturnType<typeof ApiMutationGuard.guardAdminApiMutation>
+    >,
   parseJsonBody: vi.fn(),
 }));
 
