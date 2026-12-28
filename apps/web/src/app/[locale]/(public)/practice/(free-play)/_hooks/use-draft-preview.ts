@@ -25,24 +25,10 @@ type Options<TDraft> = {
   fallbackPath: string;
   /** Shown when the submit action throws rather than returning an error. */
   submitErrorMessage: string;
-  /**
-   * For a flow whose slot may be attached to a server draft: the draft id
-   * the slot names, if any. When given, the slot is previewed only if it
-   * names the same draft as the URL's `?draft=` (or neither names one);
-   * otherwise the author is sent back to the first step of the draft the
-   * URL names (`fallbackPath?draft=<id>`), or to the plain first step. A tab
-   * that opened draft A must never preview, and publish, the leftovers of
-   * draft B. Left out, the URL is not consulted.
-   */
-  slotDraftId?: (draft: TDraft) => string | undefined;
 };
 
-function withDraftParam(path: string, draftId: string | null): string {
-  return draftId === null ? path : `${path}?draft=${encodeURIComponent(draftId)}`;
-}
-
 /**
- * The state machine behind every "preview your draft, then commit it" step:
+ * The state machine behind a "preview your draft, then commit it" step:
  * hydrate the draft from sessionStorage (bouncing back if there is none),
  * guard against losing it to an accidental navigation, and run the submit.
  *
@@ -59,13 +45,10 @@ export function useDraftPreview<TDraft>({
   readDraft,
   fallbackPath,
   submitErrorMessage,
-  slotDraftId,
 }: Options<TDraft>) {
   const router = useRouter();
 
   const [draft, setDraft] = useState<TDraft | null>(null);
-  // The URL's `?draft=` once the slot was found to match it; `null` without one.
-  const [draftParam, setDraftParam] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,32 +57,16 @@ export function useDraftPreview<TDraft>({
   // Held in a ref so an inline `() => readEditDraft(id)` does not re-run the
   // effect on every render; `fallbackPath` carries any id it depends on.
   const readDraftRef = useLatestRef(readDraft);
-  const slotDraftIdRef = useLatestRef(slotDraftId);
 
   useEffect(() => {
     const d = readDraftRef.current();
-    const readSlotDraftId = slotDraftIdRef.current;
-    if (readSlotDraftId === undefined) {
-      if (!d) {
-        router.replace(fallbackPath);
-        return;
-      }
-      setDraft(d);
-      setHydrated(true);
+    if (!d) {
+      router.replace(fallbackPath);
       return;
     }
-    // Read from the location in this mount effect, like the slot itself:
-    // the preview renders a skeleton until then, so nothing on the server
-    // render depends on the query string.
-    const urlDraftId = new URLSearchParams(window.location.search).get('draft');
-    if (!d || (readSlotDraftId(d) ?? null) !== urlDraftId) {
-      router.replace(withDraftParam(fallbackPath, urlDraftId));
-      return;
-    }
-    setDraftParam(urlDraftId);
     setDraft(d);
     setHydrated(true);
-  }, [router, fallbackPath, readDraftRef, slotDraftIdRef]);
+  }, [router, fallbackPath, readDraftRef]);
 
   const isDirty = hydrated && !submitted;
   const { isBlocking, confirm, cancel } = useUnsavedChanges({ isDirty });
@@ -136,8 +103,6 @@ export function useDraftPreview<TDraft>({
 
   return {
     draft,
-    /** The server draft the previewed slot belongs to (`?draft=`), or `null`. */
-    draftParam,
     hydrated,
     pending,
     error,

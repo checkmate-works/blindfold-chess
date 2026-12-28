@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 /**
- * Server draft sync: the row is created by the first explicit save, later
- * changes are saved 5 seconds after the last one with at most one request in
+ * Server draft sync: the row is created 5 seconds after the content first
+ * differs from what the editor opened with, later changes are saved the same
+ * way with at most one request in
  * flight, a revision conflict stops autosave until the author chooses, and
  * content the server did not take is kept in localStorage until a save
  * succeeds.
  */
 import {
+  POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
   POSITION_DRAFT_RETRY_MS,
   type PositionDraftPayload,
 } from '@blindfold-chess/features/position-draft';
@@ -79,6 +81,7 @@ afterEach(() => {
 type Props = {
   payload: PositionDraftPayload;
   link: PositionDraftLink | null;
+  paused?: boolean;
   saveOnMount?: boolean;
 };
 
@@ -117,33 +120,58 @@ function pendingEntry(draftId: string | null) {
 }
 
 describe('usePositionDraftSync', () => {
-  it('does not autosave before the first explicit save creates the draft', async () => {
-    const { rerender, result } = setup({ payload: payload('a'), link: null });
-    await flushMicrotasks();
-
-    rerender({ payload: payload('b'), link: null });
+  it('creates nothing for an editor that is opened and left untouched', async () => {
+    const { unmount, result } = setup({ payload: payload('Puzzle 2026-12-28'), link: null });
+    await advance(60_000);
+    unmount();
     await advance(60_000);
 
-    expect(createPositionDraft).not.toHaveBeenCalled();
-    expect(savePositionDraft).not.toHaveBeenCalled();
     expect(result.current.isDirty).toBe(false);
+    expect(createPositionDraft).not.toHaveBeenCalled();
+    expect(pendingEntry(null)).toBeNull();
   });
 
-  it('creates the draft on save, then autosaves 5 seconds after the last change', async () => {
+  it.each([
+    ['spaces around the title', { title: ' a ' }],
+    ['clearing a board that was empty', { fen: '8/8/8/8/8/8/8/8 w - - 0 1' }],
+  ])('does not take %s for a change', async (_label, change) => {
+    const opened = { ...payload('a'), fen: '' };
+    const { rerender } = setup({ payload: opened, link: null });
+    await flushMicrotasks();
+    rerender({ payload: { ...opened, ...change }, link: null });
+    await advance(60_000);
+    expect(createPositionDraft).not.toHaveBeenCalled();
+  });
+
+  it('creates nothing when the change is taken back in time', async () => {
+    const { rerender } = setup({ payload: payload('a'), link: null });
+    await flushMicrotasks();
+    rerender({ payload: payload('b'), link: null });
+    await advance(4_000);
+    rerender({ payload: payload('a'), link: null });
+    await advance(60_000);
+    expect(createPositionDraft).not.toHaveBeenCalled();
+  });
+
+  it('creates the draft 5 seconds after the first change, and saves later changes the same way', async () => {
     vi.mocked(createPositionDraft).mockResolvedValue({ success: true, id: DRAFT_ID, revision: 1 });
     vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 2 });
-    const { rerender, result, onLinkChange } = setup({ payload: payload('a'), link: null });
+    const { rerender, result, onLinkChange } = setup({ payload: payload('opened'), link: null });
     await flushMicrotasks();
 
-    let ok = false;
-    await act(async () => {
-      ok = await result.current.save();
+    rerender({ payload: payload('a'), link: null });
+    expect(result.current.isDirty).toBe(true);
+    await advance(POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS - 1);
+    expect(createPositionDraft).not.toHaveBeenCalled();
+    await advance(1);
+    expect(createPositionDraft).toHaveBeenCalledExactlyOnceWith({
+      kind: 'puzzle',
+      payload: payload('a'),
     });
-    expect(ok).toBe(true);
-    expect(createPositionDraft).toHaveBeenCalledWith({ kind: 'puzzle', payload: payload('a') });
     expect(onLinkChange).toHaveBeenLastCalledWith({ draftId: DRAFT_ID, revision: 1 });
     expect(result.current.link).toEqual({ draftId: DRAFT_ID, revision: 1 });
     expect(result.current.isDirty).toBe(false);
+    expect(result.current.status).toBe('saved');
 
     // The caller echoes the link back, as it would after writing the slot.
     rerender({ payload: payload('b'), link: { draftId: DRAFT_ID, revision: 1 } });
@@ -492,53 +520,281 @@ describe('usePositionDraftSync', () => {
       expect(savePositionDraft).toHaveBeenCalledTimes(1);
     });
 
-    it('resolves true and does not create a draft when nothing is linked yet', async () => {
+    it('creates no draft for untouched content', async () => {
       const { result } = setup({ payload: payload('a'), link: null });
       await flushMicrotasks();
 
-      let ok = false;
       await act(async () => {
-        ok = await result.current.flush();
+        await expect(result.current.flush()).resolves.toBe(true);
       });
 
-      expect(ok).toBe(true);
       expect(createPositionDraft).not.toHaveBeenCalled();
     });
+
+    it('creates the draft of changed content without waiting for the debounce', async () => {
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      });
+      const { rerender, result } = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link: null });
+
+      await act(async () => {
+        await expect(result.current.flush()).resolves.toBe(true);
+      });
+
+      expect(result.current.link).toEqual({ draftId: DRAFT_ID, revision: 1 });
+      await advance(10_000);
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the author move on when no draft could be created', async () => {
+      vi.mocked(createPositionDraft).mockResolvedValue({ error: 'draftLimitReached' });
+      const { rerender, result } = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link: null });
+
+      await act(async () => {
+        await expect(result.current.flush()).resolves.toBe(true);
+      });
+
+      expect(result.current.link).toBeNull();
+      expect(pendingEntry(null)).toMatchObject({ payload: payload('b') });
+    });
+
+    it('starts no draft for publishing, but waits for one already being created', async () => {
+      const creating = deferred<Awaited<ReturnType<typeof createPositionDraft>>>();
+      vi.mocked(createPositionDraft).mockReturnValueOnce(creating.promise);
+      const { rerender, result } = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link: null });
+
+      await act(async () => {
+        await expect(result.current.flush({ createDraft: false })).resolves.toBe(true);
+      });
+      expect(createPositionDraft).not.toHaveBeenCalled();
+
+      rerender({ payload: payload('c'), link: null });
+      await advance(5_000);
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+      let settled = false;
+      const flushed = result.current.flush({ createDraft: false }).then(() => {
+        settled = true;
+      });
+      await advance(1_000);
+      expect(settled).toBe(false);
+      await act(async () => {
+        creating.resolve({ success: true, id: DRAFT_ID, revision: 1 });
+        await flushed;
+      });
+      expect(result.current.link).toEqual({ draftId: DRAFT_ID, revision: 1 });
+    });
   });
 
-  it('keeps a failed first save as pending-new content and offers it on the next visit', async () => {
-    vi.mocked(createPositionDraft).mockRejectedValue(new Error('Failed to fetch'));
-    const first = setup({ payload: payload('lost'), link: null });
-    await flushMicrotasks();
-    await act(async () => {
-      await first.result.current.save();
-    });
-    expect(first.result.current.status).toBe('pendingLocal');
-    first.unmount();
+  describe('work that could not become a draft', () => {
+    async function failFirstSave() {
+      vi.mocked(createPositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      const editor = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      editor.rerender({ payload: payload('lost'), link: null });
+      await advance(5_000);
+      return editor;
+    }
 
-    const second = setup({ payload: payload(''), link: null });
-    await flushMicrotasks();
-    expect(second.result.current.pendingNew?.payload).toEqual(payload('lost'));
+    it('stays on the device and is offered on the next visit', async () => {
+      const first = await failFirstSave();
+      expect(first.result.current.status).toBe('pendingLocal');
+      first.unmount();
+      await flushMicrotasks();
 
-    act(() => {
-      second.result.current.pendingNew!.discard();
+      const second = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      expect(second.result.current.pendingNew?.payload).toEqual(payload('lost'));
+      expect(second.result.current.isDirty).toBe(false);
+
+      act(() => {
+        second.result.current.pendingNew!.discard();
+      });
+      expect(second.result.current.pendingNew).toBeNull();
+      expect(pendingEntry(null)).toBeNull();
     });
-    expect(second.result.current.pendingNew).toBeNull();
-    expect(pendingEntry(null)).toBeNull();
+
+    it('is saved by itself once restored', async () => {
+      (await failFirstSave()).unmount();
+      await flushMicrotasks();
+      const second = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      });
+
+      act(() => second.result.current.pendingNew!.adopt());
+      second.rerender({ payload: payload('lost'), link: null });
+      expect(second.result.current.pendingNew).toBeNull();
+      expect(pendingEntry(null)).not.toBeNull();
+      await advance(5_000);
+
+      expect(second.result.current.status).toBe('saved');
+      expect(pendingEntry(null)).toBeNull();
+    });
+
+    // What a step move leaves behind when the server refused the draft.
+    it('goes on being unsaved in the next step, which shows the same content', async () => {
+      (await failFirstSave()).unmount();
+      await flushMicrotasks();
+      vi.mocked(createPositionDraft).mockClear();
+      const next = setup({ payload: payload('lost'), link: null });
+      await flushMicrotasks();
+
+      expect(next.result.current.pendingNew).toBeNull();
+      expect(next.result.current.isDirty).toBe(true);
+      await advance(5_000);
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+    });
+
+    it('survives the draft of the work started instead', async () => {
+      (await failFirstSave()).unmount();
+      await flushMicrotasks();
+      const second = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      second.rerender({ payload: payload('new work'), link: null });
+      // Leaving now would have to push one of the two out.
+      expect(second.result.current.unsavedAtRisk).toBe(true);
+
+      await advance(5_000);
+      // Refused as well: the newer work has the place, for now.
+      expect(pendingEntry(null)).toMatchObject({ payload: payload('new work') });
+
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      });
+      await advance(POSITION_DRAFT_RETRY_MS);
+      expect(second.result.current.status).toBe('saved');
+      expect(pendingEntry(null)).toMatchObject({ payload: payload('lost') });
+    });
+
+    it('is forgotten when edited back to what the editor opened with', async () => {
+      const editor = await failFirstSave();
+      editor.rerender({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      expect(pendingEntry(null)).toBeNull();
+      expect(editor.result.current.status).toBe('idle');
+    });
   });
 
-  it('reports the draft limit as an error code', async () => {
-    vi.mocked(createPositionDraft).mockResolvedValue({ error: 'draftLimitReached' });
-    const { result } = setup({ payload: payload('a'), link: null });
-    await flushMicrotasks();
+  describe('a full drafts list', () => {
+    async function reachLimit() {
+      vi.mocked(createPositionDraft).mockResolvedValue({ error: 'draftLimitReached' });
+      const editor = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+      editor.rerender({ payload: payload('b'), link: null });
+      await advance(5_000);
+      return editor;
+    }
 
-    await act(async () => {
-      await result.current.save();
+    it('is reported as an error code, and asks before leaving', async () => {
+      const { result } = await reachLimit();
+      expect(result.current.status).toBe('error');
+      expect(result.current.errorCode).toBe('draftLimitReached');
+      expect(result.current.link).toBeNull();
+      expect(result.current.unsavedAtRisk).toBe(true);
     });
 
-    expect(result.current.status).toBe('error');
-    expect(result.current.errorCode).toBe('draftLimitReached');
-    expect(result.current.link).toBeNull();
+    it('is not asked about again with every change, whose content stays on the device', async () => {
+      const { rerender, result } = await reachLimit();
+      rerender({ payload: payload('c'), link: null });
+      await advance(5_000);
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+      expect(result.current.errorCode).toBe('draftLimitReached');
+      expect(pendingEntry(null)).toMatchObject({ payload: payload('c') });
+    });
+
+    it('is asked about again when the author comes back to the tab', async () => {
+      const { result } = await reachLimit();
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      });
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(result.current.link).toEqual({ draftId: DRAFT_ID, revision: 1 });
+    });
+  });
+
+  describe('leaving', () => {
+    it('sends the changes that were still waiting, without asking', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 2 });
+      const link = { draftId: DRAFT_ID, revision: 1 };
+      const { rerender, result, unmount } = setup({ payload: payload('a'), link });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link });
+      expect(result.current.unsavedAtRisk).toBe(false);
+
+      unmount();
+      expect(pendingEntry(DRAFT_ID)).toMatchObject({ payload: payload('b') });
+      await flushMicrotasks();
+      expect(savePositionDraft).toHaveBeenCalledTimes(1);
+      expect(pendingEntry(DRAFT_ID)).toBeNull();
+    });
+
+    it('creates the draft of new work, and the next editor waits for it instead of offering it', async () => {
+      const creating = deferred<Awaited<ReturnType<typeof createPositionDraft>>>();
+      vi.mocked(createPositionDraft).mockReturnValueOnce(creating.promise);
+      const first = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      first.rerender({ payload: payload('left'), link: null });
+      first.unmount();
+
+      const second = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      expect(pendingEntry(null)).not.toBeNull();
+      expect(second.result.current.pendingNew).toBeNull();
+      creating.resolve({ success: true, id: DRAFT_ID, revision: 1 });
+      await flushMicrotasks();
+
+      expect(second.result.current.pendingNew).toBeNull();
+      expect(pendingEntry(null)).toBeNull();
+    });
+
+    it('leaves content that did not get through to the device, without retrying', async () => {
+      vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      const link = { draftId: DRAFT_ID, revision: 1 };
+      const { rerender, unmount } = setup({ payload: payload('a'), link });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link });
+      unmount();
+      await advance(POSITION_DRAFT_RETRY_MS * 2);
+      expect(savePositionDraft).toHaveBeenCalledTimes(1);
+      expect(pendingEntry(DRAFT_ID)).toMatchObject({ payload: payload('b') });
+    });
+
+    it('keeps the changes on the device when the tab is closed', async () => {
+      const { rerender } = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link: null });
+      window.dispatchEvent(new Event('pagehide'));
+      expect(pendingEntry(null)).toMatchObject({ payload: payload('b') });
+    });
+
+    it('saves nothing by itself while paused', async () => {
+      const { rerender, unmount } = setup({ payload: payload('a'), link: null });
+      await flushMicrotasks();
+      rerender({ payload: payload('b'), link: null, paused: true });
+      await advance(60_000);
+      unmount();
+      await flushMicrotasks();
+      expect(createPositionDraft).not.toHaveBeenCalled();
+      expect(pendingEntry(null)).toBeNull();
+    });
   });
 
   it('removes the draft and its device copies, treating an already-gone draft as removed', async () => {
@@ -558,20 +814,55 @@ describe('usePositionDraftSync', () => {
     expect(result.current.link).toBeNull();
   });
 
+  it('does not create a deleted draft again until its content changes', async () => {
+    vi.mocked(deletePositionDraft).mockResolvedValue({ success: true });
+    vi.mocked(createPositionDraft).mockResolvedValue({ success: true, id: 'new', revision: 1 });
+    const { rerender, result, unmount } = setup({
+      payload: payload('a'),
+      link: { draftId: DRAFT_ID, revision: 1 },
+    });
+    await flushMicrotasks();
+    rerender({ payload: payload('b'), link: { draftId: DRAFT_ID, revision: 1 } });
+    await act(async () => {
+      await result.current.remove();
+    });
+    rerender({ payload: payload('b'), link: null });
+    await advance(60_000);
+    expect(result.current.isDirty).toBe(false);
+    expect(createPositionDraft).not.toHaveBeenCalled();
+
+    rerender({ payload: payload('c'), link: null });
+    await advance(5_000);
+    expect(createPositionDraft).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it('starts over from the content on screen when told that it is untouched', async () => {
+    vi.mocked(createPositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+    const { rerender, result } = setup({ payload: payload('a'), link: null });
+    await flushMicrotasks();
+    rerender({ payload: payload('b'), link: null });
+    await advance(5_000);
+    rerender({ payload: payload('reset'), link: null });
+    act(() => result.current.markUntouched());
+    await advance(POSITION_DRAFT_RETRY_MS * 2);
+
+    expect(createPositionDraft).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe('idle');
+    expect(pendingEntry(null)).toBeNull();
+  });
+
   it('does nothing for a guest', async () => {
     const { rerender, result } = setup({ payload: payload('a'), link: null }, { enabled: false });
     await flushMicrotasks();
     rerender({ payload: payload('b'), link: null });
 
-    let ok = true;
     let flushed = false;
     await act(async () => {
-      ok = await result.current.save();
       flushed = await result.current.flush();
     });
     await advance(10_000);
 
-    expect(ok).toBe(false);
     // Nothing on the server to fall behind: a guest moves between steps freely.
     expect(flushed).toBe(true);
     expect(createPositionDraft).not.toHaveBeenCalled();

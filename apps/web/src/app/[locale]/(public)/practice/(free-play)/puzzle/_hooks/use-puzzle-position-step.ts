@@ -14,8 +14,11 @@ type BoardEditor = ReturnType<typeof useFenBoardEditor>;
 
 type Options = {
   board: BoardEditor;
-  /** Current title field value — the step's other hard requirement. */
-  title: string;
+  /**
+   * Current title field value, the step's other hard requirement in the edit
+   * flow. Left out by the create flow, which asks for it on its last step.
+   */
+  title?: string;
   /**
    * Solution moves/notes carried through this step untouched — seeded from
    * the edit flow's DB row, or the create flow's fork/injection payload.
@@ -34,23 +37,25 @@ type Options = {
    * navigating to a step that would immediately bounce back is worse UX.
    */
   writeDraft: (moves: string[], notes: string[]) => boolean;
-  /** Route pushed after a successful draft write. */
-  nextPath: string;
+  /**
+   * Route pushed after a successful draft write. A function is called at that
+   * moment, when `beforeNavigate` may have created the draft it names.
+   */
+  nextPath: string | (() => string);
   draftWriteFailedMessage: string;
   /**
    * Awaited after the step is validated (and any position-changed
    * confirmation accepted) and before the hand-off slot is written;
    * resolving `false` cancels the move and the form stays as it is.
    *
-   * The create flow passes its server draft's `flush` here. A draft row is
-   * created only by the author's first "Save draft"; after that it is saved
+   * The create flow passes its server draft's `flush` here. A draft is saved
    * five seconds after each change and again on every step move. The step
    * move matters because a draft continued on another device must open with
    * what was on screen when the author moved on, not with the last autosave;
    * and a save that did not reach the server has to stop the move, because
-   * the preview publishes the server's copy, so going on would publish an
+   * the last step publishes the server's copy, so going on would publish an
    * older revision without any error. Saying why it stopped is the caller's
-   * job. Omitted (the edit flow, an unattached create form), Continue writes
+   * job. Omitted (the edit flow, a guest's create form), Continue writes
    * the slot and navigates synchronously, as it always has.
    */
   beforeNavigate?: () => Promise<boolean>;
@@ -130,7 +135,7 @@ export function usePuzzlePositionStep({
     // router.push triggers the navigation guard check — otherwise the
     // intentional push would fire the UnsavedChangesDialog.
     flushSync(() => setSubmitted(true));
-    router.push(nextPath);
+    router.push(typeof nextPath === 'function' ? nextPath() : nextPath);
   }
 
   function handleContinue() {

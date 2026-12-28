@@ -53,9 +53,9 @@ import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
  * solution, so its position leads straight to the details; what else follows
  * from that is at `COMPOSE_KINDS`.
  *
- * The web asks for the title, the description and the tags on its first page.
- * On a phone the board editor alone fills a screen, and a title is easier to
- * write once the rest is there, so they come last here. The steps are
+ * The title, the description and the tags come last: the board editor alone
+ * fills a screen, and a title is easier to write once the rest is there. The
+ * web has the same steps in the same order. The steps are
  * routes so that the system's own way back (the swipe, Android's back) moves
  * between them as it is. Two other shapes were turned down: one route that
  * switches between steps would have to take the back gesture over, and a

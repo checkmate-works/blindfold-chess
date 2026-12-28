@@ -2,12 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { FieldError, fieldBorderClass, fieldErrorProps } from '@/app/_components';
 import type { ClientTranslator } from '@/i18n/translator';
-import {
-  POSITION_DESCRIPTION_MAX_LENGTH,
-  POSITION_TITLE_MAX_LENGTH,
-} from '@blindfold-chess/features/position-draft';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -18,6 +13,24 @@ import type { useTagSelection } from '../_hooks/use-tag-selection';
 import { BoardFenEditor } from './BoardFenEditor';
 import type { EditableChessBoardLabels } from './EditableChessBoard';
 import { TagPicker } from './TagPicker';
+import { TitleDescriptionFields } from './TitleDescriptionFields';
+
+/**
+ * What an edit form asks for on the same page as the position. A create flow
+ * leaves it out: it asks for these on its last step, `CreateDetailsForm`.
+ */
+export type PositionDetailsInput = {
+  title: string;
+  onTitleChange: (value: string) => void;
+  /** Why the title was refused, already resolved. */
+  titleError: string | null;
+  description: string;
+  onDescriptionChange: (value: string) => void;
+  tags: ReturnType<typeof useTagSelection>;
+  availableThemes: ThemeOption[];
+  availableChunks: ChunkOption[];
+  pending: boolean;
+};
 
 type Props = {
   /**
@@ -29,16 +42,8 @@ type Props = {
   t: ClientTranslator;
   board: ReturnType<typeof useFenBoardEditor>;
   boardLabels: EditableChessBoardLabels;
-  tags: ReturnType<typeof useTagSelection>;
-  title: string;
-  onTitleChange: (value: string) => void;
-  description: string;
-  onDescriptionChange: (value: string) => void;
-  pending: boolean;
-  availableThemes: ThemeOption[];
-  availableChunks: ChunkOption[];
-  /** The submit gate's verdict for the title control, already resolved. */
-  titleError: string | null;
+  /** The title, description and tags; edit forms only. */
+  details?: PositionDetailsInput;
   /** The submit gate's verdict for the position, already resolved. */
   fenError: string | null;
   /**
@@ -51,39 +56,27 @@ type Props = {
   boardSkeleton: ReactNode;
   /** Slot at the start of the board toolbar (puzzle's side-to-move picker). */
   boardToolbarStart?: ReactNode;
-  /** Slot between the position editor and the tag picker (puzzle's turn indicator). */
+  /** Slot right after the position editor (puzzle's turn indicator). */
   afterPositionEditor?: ReactNode;
-  /** Slot after the tag picker (puzzle's continue / cancel actions). */
+  /** Slot at the end of the form (puzzle's continue / cancel actions). */
   children?: ReactNode;
 };
 
 /**
- * The field body shared by the position-memory and puzzle authoring forms —
- * title, description, the board/FEN editor with its "clear board"
- * confirmation, and the tag picker.
+ * The field body shared by the position-memory and puzzle authoring forms:
+ * the board/FEN editor with its "clear board" confirmation, and, in the edit
+ * forms, the title and description above it and the tag picker below.
  *
  * Both features render the same controls with the same accessibility wiring;
  * what differs is bounded and passed in as slots (`boardToolbarStart`,
  * `afterPositionEditor`, `children`) plus the flip behaviour. The position
  * itself is entered through `BoardFenEditor`, which the chunk form uses too.
- *
- * The title and description are cut to their stored limits on each change: a
- * draft save refuses the whole payload over one over-long field, so a single
- * long paste would otherwise stop autosave for everything else.
  */
 export function PositionEditorFields({
   t,
   board,
   boardLabels,
-  tags,
-  title,
-  onTitleChange,
-  description,
-  onDescriptionChange,
-  pending,
-  availableThemes,
-  availableChunks,
-  titleError,
+  details,
   fenError,
   onFlip,
   boardSkeleton,
@@ -95,36 +88,16 @@ export function PositionEditorFields({
 
   return (
     <>
-      <div>
-        <label htmlFor="title" className="block text-sm font-medium mb-1">
-          {t('titleLabel')} <span className="text-destructive">*</span>
-        </label>
-        <input
-          id="title"
-          type="text"
-          value={title}
-          onChange={(e) => onTitleChange(e.target.value.slice(0, POSITION_TITLE_MAX_LENGTH))}
-          className={`w-full px-3 py-2 rounded border bg-card text-foreground ${fieldBorderClass(titleError)}`}
-          required
-          {...fieldErrorProps('title-error', titleError)}
+      {details && (
+        <TitleDescriptionFields
+          t={t}
+          title={details.title}
+          onTitleChange={details.onTitleChange}
+          titleError={details.titleError}
+          description={details.description}
+          onDescriptionChange={details.onDescriptionChange}
         />
-        <FieldError id="title-error" message={titleError} />
-      </div>
-
-      <div>
-        <label htmlFor="description" className="block text-sm font-medium mb-1">
-          {t('descriptionLabel')}
-        </label>
-        <textarea
-          id="description"
-          value={description}
-          onChange={(e) =>
-            onDescriptionChange(e.target.value.slice(0, POSITION_DESCRIPTION_MAX_LENGTH))
-          }
-          rows={4}
-          className="w-full px-3 py-2 rounded border border-border bg-card text-foreground"
-        />
-      </div>
+      )}
 
       <BoardFenEditor
         board={board}
@@ -157,15 +130,17 @@ export function PositionEditorFields({
 
       {afterPositionEditor}
 
-      <TagPicker
-        selectedThemes={tags.selectedThemes}
-        selectedChunks={tags.selectedChunks}
-        availableThemes={availableThemes}
-        availableChunks={availableChunks}
-        disabled={pending}
-        onChange={tags.handleTagChange}
-        labels={tagPickerLabels}
-      />
+      {details && (
+        <TagPicker
+          selectedThemes={details.tags.selectedThemes}
+          selectedChunks={details.tags.selectedChunks}
+          availableThemes={details.availableThemes}
+          availableChunks={details.availableChunks}
+          disabled={details.pending}
+          onChange={details.tags.handleTagChange}
+          labels={tagPickerLabels}
+        />
+      )}
 
       {children}
     </>

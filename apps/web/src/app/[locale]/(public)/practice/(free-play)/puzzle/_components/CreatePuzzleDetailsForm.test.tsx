@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -5,18 +7,22 @@ import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
 import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
+import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 import { takeGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
 
 import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
-import { PuzzlePreviewClient } from './PuzzlePreviewClient';
+import { CreatePuzzleDetailsForm } from './CreatePuzzleDetailsForm';
 import { mockPush, mockReplace } from './__test-support__/stable-router';
 
 vi.mock('@/i18n/routing', async () => {
   const { stableRouter } = await import('./__test-support__/stable-router');
   return {
     useRouter: () => stableRouter,
+    Link: ({ href, children }: { href: string; children: ReactNode }) => (
+      <a href={href}>{children}</a>
+    ),
   };
 });
 
@@ -37,8 +43,23 @@ vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDr
   publishPositionDraft: vi.fn(),
 }));
 
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft', () => ({
+  createPositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft', () => ({
+  savePositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft', () => ({
+  deletePositionDraft: vi.fn(),
+}));
+vi.mock('@/app/[locale]/_components/ConfirmationModal');
+vi.mock('@/app/[locale]/_components/Modal', () => ({
+  Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
+    isOpen ? <div role="dialog">{children}</div> : null,
+}));
+
 // PuzzleSolutionReplay is integration-tested via its own suite — stub to keep
-// this file focused on the preview/hand-off contract.
+// this file focused on the step's hand-off contract.
 vi.mock('./PuzzleSolutionReplay', () => ({
   PuzzleSolutionReplay: ({
     fen,
@@ -56,7 +77,7 @@ vi.mock('./PuzzleSolutionReplay', () => ({
   ),
 }));
 
-// next-navigation-guard is inert here — PuzzlePreviewClient's dirty-state
+// next-navigation-guard is inert here — CreatePuzzleDetailsForm's dirty-state
 // logic is exercised via the `submitted` flag, which we verify by asserting
 // push() is called (no dialog interception).
 vi.mock('next-navigation-guard');
@@ -91,13 +112,23 @@ beforeEach(() => {
   mockReplace.mockReset();
   mockCreatePuzzle.mockReset();
   vi.mocked(publishPositionDraft).mockReset();
+  forgetServerCopies();
   sessionStorage.clear();
-  window.history.replaceState(null, '', '/practice/puzzle/new/preview');
+  window.history.replaceState(null, '', '/practice/puzzle/new/details');
 });
 
 const DRAFT_ID = '22222222-2222-4222-8222-222222222222';
 
-describe('PuzzlePreviewClient', () => {
+/** Press a button once it is live: a saved draft's step settles its link first. */
+async function press(name: string) {
+  const button = await screen.findByRole('button', { name });
+  await waitFor(() => expect(button).toBeEnabled());
+  await act(async () => {
+    fireEvent.click(button);
+  });
+}
+
+describe('CreatePuzzleDetailsForm', () => {
   describe('hydration', () => {
     it('renders title, description, move-count metadata and the solution replay from a valid draft', () => {
       seedDraft({
@@ -107,10 +138,10 @@ describe('PuzzlePreviewClient', () => {
         notes: ['', '', ''],
       });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
-      expect(screen.getByText('Knight fork')).toBeInTheDocument();
-      expect(screen.getByText('Win the queen')).toBeInTheDocument();
+      expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Knight fork');
+      expect(screen.getByLabelText(/descriptionLabel/)).toHaveValue('Win the queen');
       // moveCount key is rendered through the translator stub, which stringifies params.
       expect(screen.getByText(/^moveCount:.*"count":3/)).toBeInTheDocument();
 
@@ -124,7 +155,7 @@ describe('PuzzlePreviewClient', () => {
       seedDraft({ themeIds: ['t1'], chunkIds: ['c1', 'c2'] });
 
       render(
-        <PuzzlePreviewClient
+        <CreatePuzzleDetailsForm
           availableThemes={[{ id: 't1', label: 'Pin' }] as unknown as ThemeOption[]}
           availableChunks={
             [
@@ -147,7 +178,7 @@ describe('PuzzlePreviewClient', () => {
       seedDraft({ themeIds: ['t1'], chunkIds: [] });
 
       render(
-        <PuzzlePreviewClient
+        <CreatePuzzleDetailsForm
           availableThemes={
             [{ id: 't1', label: 'Decoy', previewFen: null }] as unknown as ThemeOption[]
           }
@@ -164,7 +195,7 @@ describe('PuzzlePreviewClient', () => {
       // but synchronously the first render returns the skeleton branch
       // because `hydrated` starts false. We assert on the initial DOM.
       const { container } = render(
-        <PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />
+        <CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />
       );
 
       // Skeleton is a div with animate-pulse + bg-muted/30; no title / buttons.
@@ -173,7 +204,7 @@ describe('PuzzlePreviewClient', () => {
     });
 
     it('calls router.replace("/practice/puzzle/new") when no draft exists', async () => {
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await waitFor(() => {
         expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new');
@@ -183,12 +214,12 @@ describe('PuzzlePreviewClient', () => {
   });
 
   describe('Back to edit', () => {
-    it('calls router.push("/practice/puzzle/new/solution") and does NOT clear the draft', () => {
+    it('calls router.push("/practice/puzzle/new/solution") and does NOT clear the draft', async () => {
       seedDraft();
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
-      fireEvent.click(screen.getByRole('button', { name: 'backToEditCta' }));
+      await press('backCta');
 
       expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/new/solution');
       // Draft remains intact so the solution step can rehydrate it.
@@ -201,10 +232,10 @@ describe('PuzzlePreviewClient', () => {
       seedDraft({ moves: ['Nf3'], notes: ['only move'] });
       mockCreatePuzzle.mockResolvedValue({ success: true, id: 'abc-123' });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       // Payload shape matches what createPuzzle expects; notes stripped via
@@ -214,8 +245,8 @@ describe('PuzzlePreviewClient', () => {
         title: 'Preview Title',
         description: 'Preview description',
         solutionMoves: [{ san: 'Nf3', note: 'only move' }],
-        themeIds: undefined,
-        chunkIds: undefined,
+        themeIds: [],
+        chunkIds: [],
         forkedFromId: null,
       });
 
@@ -232,10 +263,10 @@ describe('PuzzlePreviewClient', () => {
       const grantedRanks = [{ slug: '2kyu', level: 40, color: '#2563eb' }];
       mockCreatePuzzle.mockResolvedValue({ success: true, id: 'abc-123', grantedRanks });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/abc-123?toast=position_created');
@@ -246,10 +277,10 @@ describe('PuzzlePreviewClient', () => {
       seedDraft();
       mockCreatePuzzle.mockResolvedValue({ success: true, id: 'abc-123' });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       expect(mockPush).toHaveBeenCalled();
@@ -260,10 +291,10 @@ describe('PuzzlePreviewClient', () => {
       seedDraft({ description: '' });
       mockCreatePuzzle.mockResolvedValue({ success: true, id: 'puzzle-1' });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       expect(mockCreatePuzzle).toHaveBeenCalledWith(expect.objectContaining({ description: null }));
@@ -273,10 +304,10 @@ describe('PuzzlePreviewClient', () => {
       seedDraft();
       mockCreatePuzzle.mockResolvedValue({ error: 'rate_limit_exceeded' });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       expect(screen.getByText('rate_limit_exceeded')).toBeInTheDocument();
@@ -289,10 +320,10 @@ describe('PuzzlePreviewClient', () => {
       seedDraft();
       mockCreatePuzzle.mockResolvedValue({ error: 'profileRequired' });
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       // The identity translator echoes the resolved key, so seeing
@@ -309,10 +340,10 @@ describe('PuzzlePreviewClient', () => {
       seedDraft();
       mockCreatePuzzle.mockRejectedValue(new Error('network down'));
 
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'createCta' }));
+        fireEvent.click(screen.getByRole('button', { name: 'publishCta' }));
       });
 
       expect(screen.getByText('createError')).toBeInTheDocument();
@@ -324,12 +355,10 @@ describe('PuzzlePreviewClient', () => {
     it('publishes the puzzle through the draft, not by creating from the slot', async () => {
       vi.mocked(publishPositionDraft).mockResolvedValue({ success: true, id: 'abc-123' } as never);
       seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });
-      window.history.replaceState(null, '', `/practice/puzzle/new/preview?draft=${DRAFT_ID}`);
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      window.history.replaceState(null, '', `/practice/puzzle/new/details?draft=${DRAFT_ID}`);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
-      await act(async () => {
-        fireEvent.click(await screen.findByRole('button', { name: 'createCta' }));
-      });
+      await press('publishCta');
 
       expect(publishPositionDraft).toHaveBeenCalledWith({
         id: DRAFT_ID,
@@ -344,10 +373,10 @@ describe('PuzzlePreviewClient', () => {
 
     it('goes back to the solution step with the same ?draft=', async () => {
       seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });
-      window.history.replaceState(null, '', `/practice/puzzle/new/preview?draft=${DRAFT_ID}`);
-      render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+      window.history.replaceState(null, '', `/practice/puzzle/new/details?draft=${DRAFT_ID}`);
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
-      fireEvent.click(await screen.findByRole('button', { name: 'backToEditCta' }));
+      await press('backCta');
 
       expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new/solution?draft=${DRAFT_ID}`);
     });
@@ -359,13 +388,13 @@ describe('PuzzlePreviewClient', () => {
       async (error) => {
         vi.mocked(publishPositionDraft).mockResolvedValue({ error } as never);
         seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });
-        window.history.replaceState(null, '', `/practice/puzzle/new/preview?draft=${DRAFT_ID}`);
-        render(<PuzzlePreviewClient availableThemes={[]} availableChunks={[]} />);
+        window.history.replaceState(null, '', `/practice/puzzle/new/details?draft=${DRAFT_ID}`);
+        render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
 
+        await press('publishCta');
         await act(async () => {
-          fireEvent.click(await screen.findByRole('button', { name: 'createCta' }));
+          fireEvent.click(screen.getByRole('button', { name: 'backCta' }));
         });
-        fireEvent.click(screen.getByRole('button', { name: 'backToEditCta' }));
 
         expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/new?draft=${DRAFT_ID}`);
       }

@@ -5,7 +5,7 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 import { StepIndicator } from '@/app/[locale]/(public)/practice/(free-play)/_components/StepIndicator';
 
 type Props = {
-  current: 'position' | 'preview';
+  current: 'position' | 'details';
 };
 
 /**
@@ -23,7 +23,7 @@ export function PositionMemoryStepIndicator({ current }: Props) {
       current={current}
       steps={[
         { key: 'position', label: t('stepPosition') },
-        { key: 'preview', label: t('stepPreview') },
+        { key: 'details', label: t('stepDetails') },
       ]}
     />
   );

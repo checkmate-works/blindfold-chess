@@ -4,21 +4,20 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 
 import { StepIndicator } from '@/app/[locale]/(public)/practice/(free-play)/_components/StepIndicator';
 
-const PUZZLE_STEPS = ['position', 'solution', 'preview'] as const;
-
-type PuzzleStep = (typeof PUZZLE_STEPS)[number];
+type CreateStep = 'position' | 'solution' | 'details';
+type EditStep = 'position' | 'solution' | 'preview';
 
 /**
- * The create and edit flows currently walk the same three steps. They are
- * still keyed separately so one can gain or drop a step without the other
- * having to care.
+ * The create flow asks for the title, description and tags on its last step.
+ * The edit flow has them around the board on its first, and ends on a
+ * read-only preview.
  */
 const FLOW_STEPS = {
-  create: PUZZLE_STEPS,
-  edit: PUZZLE_STEPS,
-} as const;
+  create: ['position', 'solution', 'details'],
+  edit: ['position', 'solution', 'preview'],
+} as const satisfies { create: CreateStep[]; edit: EditStep[] };
 
-type Props = { flow: 'create'; current: PuzzleStep } | { flow: 'edit'; current: PuzzleStep };
+type Props = { flow: 'create'; current: CreateStep } | { flow: 'edit'; current: EditStep };
 
 /**
  * The puzzle authoring steps, bound to this feature's translation namespace.
@@ -29,9 +28,10 @@ type Props = { flow: 'create'; current: PuzzleStep } | { flow: 'edit'; current: 
 export function PuzzleStepIndicator({ flow, current }: Props) {
   const t = useTranslations('practice.puzzle.create');
 
-  const labels: Record<PuzzleStep, string> = {
+  const labels: Record<CreateStep | EditStep, string> = {
     position: t('stepPosition'),
     solution: t('stepSolution'),
+    details: t('stepDetails'),
     preview: t('stepPreview'),
   };
 

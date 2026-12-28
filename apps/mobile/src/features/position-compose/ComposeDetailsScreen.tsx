@@ -56,10 +56,9 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * **The top of the screen is the preview.** It is the very `SolutionReplay`
  * a solver is shown afterwards, with the moves and the author's notes; a
  * position-memory problem has no moves, which leaves the board, seen from the
- * side it will be remembered from. The
- * web has a preview as a third screen of its own; here it shares one with
- * the last fields, so that the author checks the problem where they publish
- * it and the phone has a screen fewer to walk through.
+ * side it will be remembered from. It shares a screen with the last fields,
+ * on the web too, so that the author checks the problem where they publish
+ * it and has a screen fewer to walk through.
  *
  * **Publishing asks for two things**, as writing a chunk or an article does,
  * and the server refuses without either (403). One is an account with a

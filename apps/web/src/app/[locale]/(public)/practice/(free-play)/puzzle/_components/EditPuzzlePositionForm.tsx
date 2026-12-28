@@ -111,19 +111,23 @@ export function EditPuzzlePositionForm({ positionId, initial, available }: Props
 
         <PuzzlePositionFields
           board={board}
-          tags={tags}
-          title={title}
-          onTitleChange={setTitle}
-          description={description}
-          onDescriptionChange={setDescription}
+          details={{
+            title,
+            onTitleChange: setTitle,
+            titleError: step.submitError.messageFor('title'),
+            description,
+            onDescriptionChange: setDescription,
+            tags,
+            availableThemes: available.themes,
+            availableChunks: available.chunks,
+            pending: step.pending,
+          }}
           pending={step.pending}
-          availableThemes={available.themes}
-          availableChunks={available.chunks}
           onContinue={step.handleContinue}
           continueLabel={t('continueToSolution')}
           onCancel={() => router.push(`/practice/puzzle/${positionId}`)}
           cancelLabel={t('cancel')}
-          messageFor={step.submitError.messageFor}
+          fenError={step.submitError.messageFor('fen')}
         />
       </div>
 

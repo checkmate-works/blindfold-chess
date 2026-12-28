@@ -16,7 +16,9 @@ type Props = {
   /** Which wizard the step indicator should draw. */
   flow: FormMode;
   step: PuzzleSolutionStepApi;
-  onContinueToPreview: () => void;
+  onContinue: () => void;
+  /** Names the step Continue leads to, which differs per flow. */
+  continueLabel: string;
   /**
    * Shown under the step's buttons: the create flow's server-draft controls
    * (save bar, conflict dialog, why Continue stopped). The edit flow has no
@@ -35,15 +37,15 @@ type Props = {
  * the pre-hydration skeleton, the error banner, the fields, and the
  * unsaved-changes dialog. What genuinely differs (which sessionStorage slot
  * the draft lives in, where Back and Continue lead) is decided by the two
- * callers and reaches the hook, not this component; the only thing left to
- * pass here is which flow the indicator is drawing.
+ * callers and reaches the hook, not this component; all that is left to
+ * pass here is which flow the indicator is drawing and where Continue leads.
  *
  * Rendering the skeleton before `step.ready` is not cosmetic: the draft lives
  * in sessionStorage, which is empty during SSR, so hydrating the real fields
  * from a lazy initializer would mismatch. Same rationale as
- * `PuzzlePreviewClient`.
+ * `CreateDetailsForm`.
  */
-export function PuzzleSolutionFormBody({ flow, step, onContinueToPreview, draftBar }: Props) {
+export function PuzzleSolutionFormBody({ flow, step, onContinue, continueLabel, draftBar }: Props) {
   const t = useTranslations('practice.puzzle.create');
 
   const stepIndicator = <PuzzleStepIndicator flow={flow} current="solution" />;
@@ -71,8 +73,8 @@ export function PuzzleSolutionFormBody({ flow, step, onContinueToPreview, draftB
           pending={step.pending}
           onBack={step.handleBack}
           backLabel={t('backToPosition')}
-          onPrimaryAction={onContinueToPreview}
-          primaryActionLabel={t('continueToPreview')}
+          onPrimaryAction={onContinue}
+          primaryActionLabel={continueLabel}
           primaryActionDisabled={step.solution.moves.length === 0}
         />
 

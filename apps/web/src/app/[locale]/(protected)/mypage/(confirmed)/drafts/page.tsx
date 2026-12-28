@@ -2,8 +2,8 @@
  * My Drafts (下書き, `/mypage/drafts`)
  *
  * @description
- * The puzzles and position-memory problems the member saved as drafts and has
- * not published, newest change first, with the count against the per-member
+ * The puzzles and position-memory problems the member has started and not
+ * published, newest change first, with the count against the per-member
  * limit. Each draft reopens in its creation page or is deleted after a
  * confirmation; a draft this build cannot read is listed but only deletable.
  *
@@ -24,6 +24,7 @@ import { POSITION_DRAFTS_MAX_PER_USER } from '@blindfold-chess/features/position
 import { getAuthenticatedUser } from '@/lib/auth';
 import { listPositionDraftsForUser } from '@/lib/position-drafts/store';
 
+import { RefreshOnDraftChange } from '@/app/[locale]/(public)/practice/(free-play)/_components/RefreshOnDraftChange';
 import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
@@ -88,6 +89,7 @@ export default async function MyDraftsPage({ params }: LocalePageProps) {
       locale={locale}
       breadcrumb={[{ label: tMypage('title'), href: '/mypage' }, { label: t('title') }]}
     >
+      <RefreshOnDraftChange kind="any" />
       <div className="space-y-4">
         <SectionTitle>{t('sectionTitle')}</SectionTitle>
         <div className="flex flex-wrap items-baseline justify-between gap-2">

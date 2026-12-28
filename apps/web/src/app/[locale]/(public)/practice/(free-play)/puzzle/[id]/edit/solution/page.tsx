@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * Solution step of the puzzle edit flow — read-only board + solution-move
  * entry, ending in Save. This route hand-rolls its own auth/ownership check
- * (mirroring `new/preview/page.tsx`'s precedent) rather than going through
+ * (mirroring `new/details/page.tsx`'s precedent) rather than going through
  * the shared `createPositionEditPage` factory, since that factory bundles
  * the danger zone into a single page alongside the position-step form — a
  * shape this second step doesn't share. All authoring state (title,

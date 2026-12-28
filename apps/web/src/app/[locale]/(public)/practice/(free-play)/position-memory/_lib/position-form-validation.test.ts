@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { validatePositionForm } from './position-form-validation';
+import { validatePositionFen, validatePositionForm } from './position-form-validation';
 
 const valid = {
   trimmedFen: '8/8/8/8/4P3/8/8/8 w - - 0 1',
   isFenValid: true,
   title: 'Pawn on e4',
 };
+
+describe('validatePositionFen', () => {
+  it('asks for a position and nothing else', () => {
+    expect(validatePositionFen({ trimmedFen: valid.trimmedFen, isFenValid: true })).toBeNull();
+    expect(validatePositionFen({ trimmedFen: '', isFenValid: false })?.key).toBe('fenRequired');
+    expect(validatePositionFen({ trimmedFen: 'x', isFenValid: false })?.key).toBe(
+      'positionInvalid'
+    );
+  });
+});
 
 describe('validatePositionForm', () => {
   it('passes a complete form', () => {

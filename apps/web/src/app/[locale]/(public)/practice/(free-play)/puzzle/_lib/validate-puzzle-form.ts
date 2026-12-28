@@ -14,7 +14,8 @@ export type PuzzlePositionError = { field: PuzzlePositionField; key: PuzzlePosit
  * Pre-submit validation for the position step (create and edit). Returns
  * the first failing rule as a `{ field, key }` pair so the caller can put
  * the message on the control at fault and focus it, or null when the step
- * may advance to the solution.
+ * may advance to the solution. The title is checked when there is one: the
+ * edit flow has it on this step, the create flow asks for it on its last.
  *
  * The title rule used to live only in the Continue button's `disabled`
  * expression, which said nothing about which requirement was unmet.
@@ -22,12 +23,12 @@ export type PuzzlePositionError = { field: PuzzlePositionField; key: PuzzlePosit
 export function validatePuzzlePosition(input: {
   trimmedFen: string;
   isFenValid: boolean;
-  title: string;
+  title?: string;
 }): PuzzlePositionError | null {
   if (input.trimmedFen === '' || !input.isFenValid) {
     return { field: 'fen', key: 'positionInvalid' };
   }
-  if (input.title.trim() === '') return { field: 'title', key: 'titleRequired' };
+  if (input.title?.trim() === '') return { field: 'title', key: 'titleRequired' };
   return null;
 }
 

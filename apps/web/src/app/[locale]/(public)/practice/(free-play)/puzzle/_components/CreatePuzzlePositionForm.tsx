@@ -10,6 +10,7 @@ import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { isBlackToMoveFromFen } from '@blindfold-chess/features/chess-core/fen';
 import { type PositionDraftPayload } from '@blindfold-chess/features/position-draft';
+import { flushSync } from 'react-dom';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
@@ -26,12 +27,12 @@ import {
   PositionDraftNotices,
   PositionDraftSaveBar,
 } from '../../_components/position-draft';
+import { withDraftParam } from '../../_hooks/use-draft-url';
 import type { CreateForkSeed } from '../../_hooks/use-position-create-state';
 import { usePositionCreateState } from '../../_hooks/use-position-create-state';
 import {
   useAttachedPositionDraftSync,
   usePositionDraftAttachment,
-  withDraftParam,
 } from '../../_hooks/use-position-draft-attachment';
 import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
 import type { PositionDraftSync } from '../../_hooks/use-position-draft-sync';
@@ -39,7 +40,6 @@ import { payloadToSlotFields, puzzleSlotToPayload } from '../../_lib/position-dr
 import { usePuzzlePositionStep } from '../_hooks/use-puzzle-position-step';
 import { clearDraft, readDraft, writeDraft } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
-import { stringArraysEqual } from '../_lib/string-arrays-equal';
 import { PositionChangedModal } from './PositionChangedModal';
 import { PuzzlePositionFields } from './PuzzlePositionFields';
 import { PuzzleStepIndicator } from './PuzzleStepIndicator';
@@ -143,14 +143,17 @@ function readUnattachedSlot(): PuzzleDraftV1 | null {
 }
 
 /**
- * Puzzle creation, step one: board, side to move, title, description and
- * tags, with the solution carried through to the next step.
+ * Puzzle creation, step one: board and side to move, with the solution
+ * carried through to the next step. The title, description and tags are asked
+ * for on the details step; this one only carries them, from whatever seeds
+ * the form (the default title, a fork, `?chunk=`, a draft) or from the slot
+ * on the way back.
  *
- * A signed-in author can keep the work as a server draft ("Save draft"
- * creates it; after that it autosaves and saves again before moving on),
- * and reopen it with `?draft=<id>` on this or another device. Without a
- * draft the form behaves as it always has: the hand-off slot alone carries
- * it to the next step.
+ * A signed-in author's work is kept as a server draft without being asked:
+ * from the first change on it is saved by itself, and again before moving on,
+ * and it reopens with `?draft=<id>` on this or another device. Work that is
+ * no draft (nothing changed yet, or the server refused to start one) is
+ * carried to the next step by the hand-off slot alone.
  */
 export function CreatePuzzlePositionForm({
   displayName,
@@ -192,16 +195,13 @@ export function CreatePuzzlePositionForm({
   const {
     board,
     tags,
-    title,
     setTitle,
-    description,
     setDescription,
     setForkedFromId,
     seedFen,
     seeded,
     defaultTitle,
     defaultDescription,
-    fieldsChanged,
     applyDraft,
     applyPayload,
     contentPayload,
@@ -229,7 +229,7 @@ export function CreatePuzzlePositionForm({
   const syncRef = useRef<PositionDraftSync | null>(null);
   const flushBeforeContinue = useCallback(async () => {
     const saved = (await syncRef.current?.flush()) ?? true;
-    // Stop here when the server did not take the content: the preview
+    // Stop here when the server did not take the content: the last step
     // publishes the server's copy, so going on would publish the previous
     // revision, and successfully, so the author would never learn the last
     // edits were left out. The content stays on this device and the save
@@ -250,27 +250,27 @@ export function CreatePuzzlePositionForm({
 
   const step = usePuzzlePositionStep({
     board,
-    title,
     initialMoves: seedMoves,
     initialNotes: seedNotes,
     initialFen: seedFen,
     writeDraft: (moves, notes) => {
       return writeDraft({ ...currentSlot(moves, notes), ...attachment.slotLink() });
     },
-    nextPath: attachment.link
-      ? withDraftParam(SOLUTION_PATH, attachment.link.draftId)
-      : SOLUTION_PATH,
+    // Asked for after the save, which may have created the draft.
+    nextPath: () => withDraftParam(SOLUTION_PATH, attachment.currentLink()?.draftId ?? null),
     draftWriteFailedMessage: t('draftWriteFailed'),
-    // Unattached, there is no server copy to fall behind and Continue moves
-    // on synchronously, as it did before drafts existed.
-    beforeNavigate: attachment.link ? flushBeforeContinue : undefined,
+    beforeNavigate: draftsEnabled ? flushBeforeContinue : undefined,
   });
 
   // Skipped entirely when a draft, a fork or an injection seeds the form —
   // the seed owns initial state and an unrelated leftover slot would
   // silently overwrite it (an opened draft reads its own slot below). Only a
   // slot that names no draft is restored here (see `readUnattachedSlot`).
-  const { hydratedFromDraft, resetHydrated } = usePositionDraftHydration<PuzzleDraftV1>({
+  const {
+    hydratedFromDraft,
+    resetHydrated,
+    ready: contentReady,
+  } = usePositionDraftHydration<PuzzleDraftV1>({
     read: readUnattachedSlot,
     enabled: !seeded,
     apply: (draft) => {
@@ -285,6 +285,8 @@ export function CreatePuzzlePositionForm({
     kind: 'puzzle',
     draftsEnabled,
     firstStepPath: FIRST_STEP_PATH,
+    contentReady,
+    paused: step.submitted,
     // The draft holds content only: the solution as one list of move + note
     // pairs (the step's two parallel arrays can drift apart in length), and
     // no view state — orientation and tab belong to this device, and the
@@ -326,21 +328,8 @@ export function CreatePuzzlePositionForm({
   // (`fork_source_*`); stopping here says why before the next steps.
   const forkSourceUnavailable = openedSeed?.references.forkSource === 'unavailable';
 
-  // Attached to a draft, "unsaved" means "not yet on the server" — the
-  // baseline moves with every successful save. Unattached, it means
-  // "changed from what the form was seeded with", as before drafts existed:
-  // every field against its seed, plus the solution moves and notes carried
-  // to the next step, the one baseline only a puzzle has.
-  const contentDirty =
-    sync.link !== null
-      ? sync.isDirty
-      : fieldsChanged ||
-        !stringArraysEqual(step.carriedMoves, seedMoves) ||
-        !stringArraysEqual(step.carriedNotes, seedNotes);
-  const isDirty = !step.submitted && !attachment.replacingUrl && contentDirty;
-
   const { isBlocking, confirm, cancel } = useUnsavedChanges({
-    isDirty: disableUnsavedGuard ? false : isDirty,
+    isDirty: !step.submitted && !attachment.replacingUrl && sync.unsavedAtRisk,
   });
 
   function handleContinue() {
@@ -351,18 +340,22 @@ export function CreatePuzzlePositionForm({
 
   function handleStartOver() {
     clearDraft();
-    board.resetBoard();
-    tags.reset();
-    step.seedCarried(seedMoves, seedNotes, seedFen);
-    setTitle(defaultTitle);
-    // Restores the seeded description, not an empty string, matching what
-    // `board.resetBoard()` / `tags.reset()` / `seedCarried` already do:
-    // start-over discards the user's edits back to the form's baseline.
-    setDescription(defaultDescription);
-    // Start-over also clears the fork lineage held in component state —
-    // otherwise the next write would still pin to the old parent even
-    // though the user has explicitly asked for a clean slate.
-    setForkedFromId(undefined);
+    // Rendered at once, so that what is marked untouched below is the reset form.
+    flushSync(() => {
+      board.resetBoard();
+      tags.reset();
+      step.seedCarried(seedMoves, seedNotes, seedFen);
+      setTitle(defaultTitle);
+      // Restores the seeded description, not an empty string, matching what
+      // `board.resetBoard()` / `tags.reset()` / `seedCarried` already do:
+      // start-over discards the user's edits back to the form's baseline.
+      setDescription(defaultDescription);
+      // Start-over also clears the fork lineage held in component state —
+      // otherwise the next write would still pin to the old parent even
+      // though the user has explicitly asked for a clean slate.
+      setForkedFromId(undefined);
+    });
+    sync.markUntouched();
     step.submitError.clear();
     resetHydrated();
     setStartOverOpen(false);
@@ -397,21 +390,12 @@ export function CreatePuzzlePositionForm({
 
         <PuzzlePositionFields
           board={board}
-          tags={tags}
-          title={title}
-          onTitleChange={setTitle}
-          description={description}
-          onDescriptionChange={setDescription}
           pending={step.pending}
-          availableThemes={availableThemes}
-          availableChunks={availableChunks}
           onContinue={handleContinue}
           continueLabel={t('continueToSolution')}
-          messageFor={step.submitError.messageFor}
+          fenError={step.submitError.messageFor('fen')}
           draftBar={
-            draftsEnabled && (
-              <PositionDraftSaveBar sync={sync} canSave listHref={DRAFTS_LIST_HREF} />
-            )
+            draftsEnabled && <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />
           }
           continueDisabled={forkSourceUnavailable}
           continueDescribedBy={forkSourceUnavailable ? 'fork-source-unavailable' : undefined}

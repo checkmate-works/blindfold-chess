@@ -1476,15 +1476,15 @@
         "clearBoardConfirmCancel": "Cancelar",
         "forkedFrom": "Bifurcado de:",
         "stepPosition": "Posição",
-        "stepPreview": "Pré-visualização",
+        "stepDetails": "Detalhes",
         "stepIndicatorLabel": "Etapas",
-        "continueToPreview": "Pré-visualizar",
+        "continueToDetails": "Continuar para os detalhes",
         "draftWriteFailed": "Não foi possível salvar o rascunho. Verifique se o seu navegador permite armazenamento e tente novamente."
       },
-      "preview": {
-        "title": "Pré-visualizar Problema",
-        "createCta": "Criar",
-        "backToEditCta": "Voltar para editar",
+      "details": {
+        "title": "Detalhes do Problema",
+        "publishCta": "Publicar",
+        "backCta": "Voltar para a posição",
         "createError": "Ocorreu um erro inesperado. Tente novamente.",
         "errors": {
           "profileRequired": "Configure seu nome de usuário para criar um problema"
@@ -1587,6 +1587,7 @@
         "sideToMove": "Vez de",
         "sideWhite": "Brancas",
         "sideBlack": "Pretas",
+        "continueToDetails": "Continuar para os detalhes",
         "continueToPreview": "Pré-visualizar",
         "clearBoard": "Limpar Tabuleiro",
         "tabBoard": "Tabuleiro",
@@ -1615,21 +1616,26 @@
         "stepIndicatorLabel": "Etapas",
         "stepPosition": "Posição",
         "stepSolution": "Solução",
+        "stepDetails": "Detalhes",
         "stepPreview": "Pré-visualização",
         "positionChangedConfirmTitle": "Continuar com esta posição?",
         "positionChangedConfirmMessage": "Continuar vai limpar os lances da solução que você já inseriu — eles não são mais válidos para esta posição. Esta ação não pode ser desfeita.",
         "positionChangedConfirmConfirm": "Continuar",
         "positionChangedConfirmCancel": "Cancelar"
       },
-      "preview": {
-        "title": "Pré-visualizar Puzzle",
-        "moveCount": "{count} {count, plural, one {lance} other {lances}}",
-        "createCta": "Criar",
-        "backToEditCta": "Voltar para editar",
+      "details": {
+        "title": "Detalhes do Puzzle",
+        "publishCta": "Publicar",
+        "backCta": "Voltar para os lances da solução",
         "createError": "Ocorreu um erro inesperado. Tente novamente.",
         "errors": {
           "profileRequired": "Configure seu nome de usuário para criar um puzzle"
         }
+      },
+      "preview": {
+        "title": "Pré-visualizar Puzzle",
+        "moveCount": "{count} {count, plural, one {lance} other {lances}}",
+        "backToEditCta": "Voltar para editar"
       },
       "whitePieces": "Peças Brancas",
       "blackPieces": "Peças Pretas",
@@ -2199,9 +2205,8 @@
         "continue": "Continuar o último rascunho",
         "all": "Todos os rascunhos"
       },
-      "saveDraft": "Salvar rascunho",
       "statusSaving": "Salvando…",
-      "statusSaved": "Rascunho salvo",
+      "statusSaved": "Salvo nos rascunhos",
       "statusPendingLocal": "Salvo neste dispositivo. Será sincronizado quando você voltar a ficar online.",
       "statusError": "Não foi possível salvar o rascunho",
       "listLink": "Rascunhos",

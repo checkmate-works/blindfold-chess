@@ -116,15 +116,18 @@ export function EditPositionForm({ positionId, initial, available }: Props) {
 
         <PositionFormFields
           board={board}
-          tags={tags}
-          title={title}
-          onTitleChange={setTitle}
-          description={description}
-          onDescriptionChange={setDescription}
-          pending={pending}
-          availableThemes={available.themes}
-          availableChunks={available.chunks}
-          messageFor={submitError.messageFor}
+          details={{
+            title,
+            onTitleChange: setTitle,
+            titleError: submitError.messageFor('title'),
+            description,
+            onDescriptionChange: setDescription,
+            tags,
+            availableThemes: available.themes,
+            availableChunks: available.chunks,
+            pending: pending,
+          }}
+          fenError={submitError.messageFor('fen')}
         />
 
         <FormActionFooter

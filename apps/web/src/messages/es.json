@@ -1476,15 +1476,15 @@
         "clearBoardConfirmCancel": "Cancelar",
         "forkedFrom": "Bifurcado de:",
         "stepPosition": "Posición",
-        "stepPreview": "Vista previa",
+        "stepDetails": "Detalles",
         "stepIndicatorLabel": "Pasos",
-        "continueToPreview": "Previsualizar",
+        "continueToDetails": "Continuar a los detalles",
         "draftWriteFailed": "No se pudo guardar el borrador. Verifica que tu navegador permita el almacenamiento e inténtalo de nuevo."
       },
-      "preview": {
-        "title": "Previsualizar Problema",
-        "createCta": "Crear",
-        "backToEditCta": "Volver a editar",
+      "details": {
+        "title": "Detalles del Problema",
+        "publishCta": "Publicar",
+        "backCta": "Volver a la posición",
         "createError": "Ocurrió un error inesperado. Inténtalo de nuevo.",
         "errors": {
           "profileRequired": "Configura tu nombre de usuario para crear un problema"
@@ -1587,6 +1587,7 @@
         "sideToMove": "Turno de",
         "sideWhite": "Blancas",
         "sideBlack": "Negras",
+        "continueToDetails": "Continuar a los detalles",
         "continueToPreview": "Previsualizar",
         "clearBoard": "Limpiar Tablero",
         "tabBoard": "Tablero",
@@ -1615,21 +1616,26 @@
         "stepIndicatorLabel": "Pasos",
         "stepPosition": "Posición",
         "stepSolution": "Solución",
+        "stepDetails": "Detalles",
         "stepPreview": "Vista previa",
         "positionChangedConfirmTitle": "¿Continuar con esta posición?",
         "positionChangedConfirmMessage": "Continuar eliminará los movimientos de la solución que has introducido — ya no son válidos para esta posición. Esta acción no se puede deshacer.",
         "positionChangedConfirmConfirm": "Continuar",
         "positionChangedConfirmCancel": "Cancelar"
       },
-      "preview": {
-        "title": "Previsualizar Puzzle",
-        "moveCount": "{count} {count, plural, one {movimiento} other {movimientos}}",
-        "createCta": "Crear",
-        "backToEditCta": "Volver a editar",
+      "details": {
+        "title": "Detalles del Puzzle",
+        "publishCta": "Publicar",
+        "backCta": "Volver a los movimientos de la solución",
         "createError": "Ocurrió un error inesperado. Inténtalo de nuevo.",
         "errors": {
           "profileRequired": "Configura tu nombre de usuario para crear un puzzle"
         }
+      },
+      "preview": {
+        "title": "Previsualizar Puzzle",
+        "moveCount": "{count} {count, plural, one {movimiento} other {movimientos}}",
+        "backToEditCta": "Volver a editar"
       },
       "whitePieces": "Piezas Blancas",
       "blackPieces": "Piezas Negras",
@@ -2199,9 +2205,8 @@
         "continue": "Seguir con el último borrador",
         "all": "Todos los borradores"
       },
-      "saveDraft": "Guardar borrador",
       "statusSaving": "Guardando…",
-      "statusSaved": "Borrador guardado",
+      "statusSaved": "Guardado en borradores",
       "statusPendingLocal": "Guardado en este dispositivo. Se sincronizará cuando vuelvas a estar en línea.",
       "statusError": "No se pudo guardar el borrador",
       "listLink": "Borradores",

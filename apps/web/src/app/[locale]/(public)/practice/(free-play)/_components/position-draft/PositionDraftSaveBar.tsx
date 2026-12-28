@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 
-import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { POSITION_DRAFTS_MAX_PER_USER } from '@blindfold-chess/features/position-draft';
 
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
-import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import type { PositionDraftSync } from '../../_hooks/use-position-draft-sync';
 
@@ -27,41 +25,34 @@ const SPECIFIC_ERRORS = new Set([
 
 type Props = {
   sync: PositionDraftSync;
-  /** Whether the content is complete enough to save (the button is hidden otherwise). */
-  canSave: boolean;
   /** The drafts list, e.g. `/mypage/drafts`. */
   listHref: string;
 };
 
 /**
- * The draft controls of a creation step: where the draft stands, "Save
- * draft", "Delete draft" once there is one, and a way to the drafts list.
+ * The draft bar of a creation step: where the draft stands, "Delete draft"
+ * once there is one, and a way to the drafts list. There is no save button,
+ * as in the app: the work is saved by itself (`usePositionDraftSync`).
  *
- * A successful "Save draft" is confirmed with a toast, not a line in the
- * bar: the bar sits under the form, and a sentence appearing there pushed
- * the controls around and stayed after the moment it was about. The status
- * line therefore never says "saved"; it carries only what is still going on
- * or still wrong (saving, kept on this device, an error), which autosave can
- * change without the author doing anything, so it is `aria-live="polite"`.
- * Reaching the per-user cap is shown with the list link next to it, because
- * deleting an old draft there is the only way forward.
+ * The status line is the only sign of that, so it also says when everything
+ * is saved, and stops saying so while a newer change waits to be sent. It
+ * changes without the author doing anything, so it is `aria-live="polite"`,
+ * and it has the left side of the bar to itself, so that a line coming and
+ * going moves nothing. Nothing is said before the first change, when there is
+ * no draft. Reaching the per-user cap is shown with the list link next to it,
+ * because deleting an old draft there is the only way forward.
  */
-export function PositionDraftSaveBar({ sync, canSave, listHref }: Props) {
+export function PositionDraftSaveBar({ sync, listHref }: Props) {
   const t = useTranslations('practice.positionDrafts');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const { showToast } = useToast();
-
-  const handleSave = async () => {
-    if (await sync.save()) {
-      showToast(t('statusSaved'), 'success');
-    }
-  };
 
   const statusText = (() => {
     switch (sync.status) {
       case 'saving':
         return t('statusSaving');
+      case 'saved':
+        return sync.isDirty ? '' : t('statusSaved');
       case 'pendingLocal':
         return t('statusPendingLocal');
       case 'error':
@@ -90,17 +81,6 @@ export function PositionDraftSaveBar({ sync, canSave, listHref }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
-      {canSave && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void handleSave()}
-          disabled={sync.status === 'saving' || sync.conflict !== null}
-        >
-          {t('saveDraft')}
-        </Button>
-      )}
       <p aria-live="polite" className={isError ? 'text-destructive' : 'text-muted-foreground'}>
         {statusText}
         {isError && sync.errorCode === 'draftLimitReached' && (
