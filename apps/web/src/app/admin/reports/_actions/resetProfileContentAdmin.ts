@@ -2,7 +2,7 @@
 
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
@@ -99,8 +99,10 @@ export async function resetProfileContentAdmin(
   });
 
   // Expired before the avatar step so the cleared fields are served even if
-  // that step fails; `clearAvatar` expires it again once the avatar is gone.
+  // that step fails; `clearAvatar` expires both again once the avatar is gone.
+  // The leaderboards cache the display name and flair beside the score.
   expireProfileCache(username);
+  expireLeaderboards();
 
   try {
     await clearAvatar(userId);
