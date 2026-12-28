@@ -2,26 +2,12 @@
 
 import { isPublishedRow } from '../../_lib/is-published-row';
 import { updateArticle } from '../_actions/updateArticle';
-import type { ContentFormat, TiptapJsonContent } from '../_lib/types';
+import type { ArticleEditData, ArticlePublishFields } from '../_lib/types';
 import { ArticleForm } from './ArticleForm';
 
 type EditArticleFormProps = {
   id: string;
-  defaultValues: {
-    slug: string;
-    title: string;
-    content: string;
-    contentJson: TiptapJsonContent | null;
-    contentFormat: ContentFormat;
-    locale: string;
-    status: string;
-    pinnedAt: string | null;
-    publishedAt: string | null;
-    excerpt: string;
-    description: string;
-    categoryId: string;
-    icon: string;
-  };
+  defaultValues: ArticleEditData & ArticlePublishFields;
   categories: { id: string; name: string }[];
   labels: React.ComponentProps<typeof ArticleForm>['labels'];
 };

@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
 import { useRouter } from '@/i18n/routing';
 import { flushSync } from 'react-dom';
+
+import type { PositionDraftSync } from './use-position-draft-sync';
 
 /** Longest a step move waits for the URL; after that it goes on regardless. */
 const URL_SETTLE_TIMEOUT_MS = 3_000;
@@ -93,4 +95,39 @@ export function useDraftUrl(path: string, openedDraftId: string | null) {
     pointUrlAt,
     urlSettled,
   };
+}
+
+/**
+ * `sync` for a step whose URL names its draft. Saving before a step move also
+ * waits for the URL. Deleting the draft detaches the step and takes the draft
+ * out of the URL, where a reload would be a 404 on a row that no longer
+ * exists.
+ */
+export function useSyncFollowedByUrl(
+  sync: PositionDraftSync,
+  {
+    detach,
+    pointUrlAt,
+    urlSettled,
+  }: { detach: () => void } & Pick<ReturnType<typeof useDraftUrl>, 'pointUrlAt' | 'urlSettled'>
+): PositionDraftSync {
+  return useMemo(
+    () => ({
+      ...sync,
+      flush: async (flushOptions) => {
+        const saved = await sync.flush(flushOptions);
+        await urlSettled();
+        return saved;
+      },
+      remove: async () => {
+        const removed = await sync.remove();
+        if (removed) {
+          detach();
+          pointUrlAt(null);
+        }
+        return removed;
+      },
+    }),
+    [sync, detach, pointUrlAt, urlSettled]
+  );
 }

@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 
-import type { ChunkLinkCardItem, ChunkOption } from '@/lib/chunks/types';
-
-type AddResult =
-  { success: true; id: string; createdAt: string } | { success: false; error: string };
-type DeleteResult = { success: true } | { success: false; error: string };
+import type {
+  AddChunkLinkResult,
+  ChunkLinkCardItem,
+  ChunkOption,
+  DeleteChunkLinkResult,
+} from '@/lib/chunks/types';
 
 type Params<T extends ChunkLinkCardItem> = {
   /** Links already saved for this anchor, as the initial optimistic state. */
@@ -16,10 +17,10 @@ type Params<T extends ChunkLinkCardItem> = {
   /** True for the owner of the thing being annotated — may remove any link. */
   canRemoveAny: boolean;
   /** Links one staged chunk to the caller's anchor. */
-  addAction: (chunk: ChunkOption) => Promise<AddResult>;
+  addAction: (chunk: ChunkOption) => Promise<AddChunkLinkResult>;
   /** Builds the optimistic row for a chunk the server accepted. */
   buildItem: (chunk: ChunkOption, accepted: { id: string; createdAt: string }) => T;
-  deleteAction: (id: string) => Promise<DeleteResult>;
+  deleteAction: (id: string) => Promise<DeleteChunkLinkResult>;
   /** Turns a server error code into a message for this surface. */
   localizeError: (code: string) => string;
 };

@@ -41,6 +41,7 @@ import {
   CHALLENGE_RULES_VERSION,
   type ChallengeAnswerResponse,
   type ChallengeAttemptContext,
+  type ChallengeStarted,
   decideAnswer,
   decideFinish,
   startedAttemptState,
@@ -85,7 +86,7 @@ const MAX_ANSWER_JSON_LENGTH = 4096;
 export type ChallengeAttemptOutcome = 'recorded' | 'unrecorded' | 'implausible_speed';
 
 export type BeginChallengeAttemptResult =
-  | { ok: true; attemptId: string; first: { sequence: number; question: unknown } }
+  | ({ ok: true } & ChallengeStarted<unknown>)
   | { ok: false; error: 'invalid_menu_type' | 'invalid_settings' };
 
 export type FinishChallengeAttemptResult =

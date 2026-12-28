@@ -15,6 +15,7 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../moderation";
+import { useHiddenByMe } from "../moderation/use-hidden-by-me";
 import { TopicPostCard } from "./TopicPostCard";
 import { visibleTopicPosts } from "./visible-topic-posts";
 import {
@@ -29,10 +30,8 @@ const SKELETON_ROWS = 3;
 
 /**
  * What a screen holds for its lists of posts: which sheet is open and for
- * what, and what the viewer blocked or reported on this screen, so a post
- * goes from the rows at once rather than at the next reading (a block's
- * Undo brings its author's posts back). The server leaves both out of every
- * later reading, so nothing outlives the screen.
+ * what, and what the viewer blocked or reported on this screen
+ * (`useHiddenByMe`).
  */
 export type TopicPostsController = {
   readonly actionsFor: ModeratedPlayer | null;
@@ -51,32 +50,21 @@ export type TopicPostsController = {
 export function useTopicPostsController(): TopicPostsController {
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   const [composing, setComposing] = useState<PostComposeTarget | null>(null);
-  const [blockedUserIds, setBlocked] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [reportedIds, setReported] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const { hidden, onBlocked, onUnblocked, onReported } = useHiddenByMe();
   return useMemo(
     () => ({
       actionsFor,
       composing,
-      blockedUserIds,
-      reportedIds,
+      ...hidden,
       openActions: setActionsFor,
       closeActions: () => setActionsFor(null),
       compose: setComposing,
       closeComposer: () => setComposing(null),
-      onBlocked: (userId) => setBlocked((ids) => new Set(ids).add(userId)),
-      onUnblocked: (userId) =>
-        setBlocked((ids) => {
-          const next = new Set(ids);
-          next.delete(userId);
-          return next;
-        }),
-      onReported: (postId) => setReported((ids) => new Set(ids).add(postId)),
+      onBlocked,
+      onUnblocked,
+      onReported,
     }),
-    [actionsFor, composing, blockedUserIds, reportedIds],
+    [actionsFor, composing, hidden, onBlocked, onUnblocked, onReported],
   );
 }
 

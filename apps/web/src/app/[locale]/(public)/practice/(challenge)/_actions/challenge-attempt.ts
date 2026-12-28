@@ -1,6 +1,9 @@
 'use server';
 
-import type { ChallengeAnswerResponse } from '@blindfold-chess/features/challenge-attempt';
+import type {
+  ChallengeAnswerResponse,
+  ChallengeStarted,
+} from '@blindfold-chess/features/challenge-attempt';
 
 import { authenticateAndCheckBan, authenticateAndGuard, isAuthUnavailable } from '@/lib/auth';
 import {
@@ -48,10 +51,7 @@ async function throwIfAuthUnavailable(guardError: string): Promise<void> {
 export async function beginChallengeAttempt(
   menuType: string,
   settings: unknown
-): Promise<
-  | { success: true; attemptId: string; first: { sequence: number; question: unknown } }
-  | { success: false; error: string }
-> {
+): Promise<({ success: true } & ChallengeStarted<unknown>) | { success: false; error: string }> {
   try {
     const guardResult = await authenticateAndGuard(RATE_LIMITS.beginChallengeAttempt);
     if ('error' in guardResult) {

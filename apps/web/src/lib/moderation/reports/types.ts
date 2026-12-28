@@ -11,7 +11,11 @@
 import { REPORT_REASONS } from '@blindfold-chess/features/mobile-api';
 import type { MobileReportRequest, ReportReason } from '@blindfold-chess/features/mobile-api';
 
-export { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from '@blindfold-chess/features/mobile-api';
+export {
+  REPORT_DETAILS_MAX_LENGTH,
+  REPORT_REASONS,
+  reportDetailsProblem,
+} from '@blindfold-chess/features/mobile-api';
 export type { ReportReason } from '@blindfold-chess/features/mobile-api';
 
 /**

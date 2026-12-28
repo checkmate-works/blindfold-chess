@@ -8,27 +8,17 @@ import { useSubmitError } from '@/_hooks/useSubmitError';
 import { fieldErrorProps } from '@/app/_components/FieldError';
 import { Button, Field, Input } from '@/app/admin/_components/forms';
 import { FormSummaryError } from '@/app/admin/_components/forms/FormSummaryError';
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import { updateArticle } from '../_actions/updateArticle';
-import type { ContentFormat, TiptapJsonContent } from '../_lib/types';
+import type { ArticleMutationData, ArticlePublishFields } from '../_lib/types';
 
 type ArticlePublishFormProps = {
   id: string;
   slug: string;
-  articleData: {
-    slug: string;
-    title: string;
-    content: string;
-    contentJson: TiptapJsonContent | null;
-    contentFormat: ContentFormat;
-    locale: string;
-    excerpt: string | null;
-    description: string | null;
-    categoryId: string | null;
-    icon: string | null;
-  };
+  articleData: Omit<ArticleMutationData, keyof ArticlePublishFields>;
   defaultValues: {
     pinnedAt: string;
     publishedAt: string;
@@ -74,7 +64,10 @@ export function ArticlePublishForm({
       });
 
       if ('error' in result) {
-        submitError.report(result.field === 'publishedAt' ? 'publishedAt' : null, result.error);
+        submitError.report(
+          result.field === 'publishedAt' ? 'publishedAt' : null,
+          adminErrorMessage(result.error)
+        );
       } else {
         showToast(labels.published, 'success');
         router.push(`/admin/articles/slug/${encodeURIComponent(slug)}`);

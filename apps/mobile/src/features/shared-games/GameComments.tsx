@@ -37,12 +37,12 @@ import {
   useTheme,
 } from "../../theme";
 import { showAuthPrompt } from "../account/auth-prompt";
-import type { HiddenComments } from "../topic-comments/comment-thread";
 import type { ReviewView } from "../game-history/GameReview";
 import { LikePill } from "../likes/LikePill";
 import { useLikePress } from "../likes/use-like-press";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
+import { useHiddenByMe } from "../moderation/use-hidden-by-me";
 import { CommentComposer, type ComposerIntent } from "./CommentComposer";
 import { GameCommentBody } from "./GameCommentBody";
 import {
@@ -95,11 +95,6 @@ export type GameCommentsParts = {
   readonly onUnblocked: (userId: string) => void;
   /** `PlayerActionsSheet` reported a comment: it goes at once. */
   readonly onReported: (commentId: string) => void;
-};
-
-const NOTHING_HIDDEN: HiddenComments = {
-  blockedUserIds: new Set(),
-  reportedIds: new Set(),
 };
 
 /**
@@ -190,7 +185,7 @@ export function useGameComments({
     const comments = await fetchGameComments(gameId);
     return comments === "notFound" ? "failed" : comments;
   });
-  const [hidden, setHidden] = useState<HiddenComments>(NOTHING_HIDDEN);
+  const { hidden, onBlocked, onUnblocked, onReported } = useHiddenByMe();
   const [intent, setIntent] = useState<ComposerIntent | null>(null);
   const [openedReference, setOpenedReference] =
     useState<OpenedMoveReference | null>(null);
@@ -299,22 +294,9 @@ export function useGameComments({
         />
       </>
     ),
-    onBlocked: (userId) =>
-      setHidden((h) => ({
-        ...h,
-        blockedUserIds: new Set(h.blockedUserIds).add(userId),
-      })),
-    onUnblocked: (userId) =>
-      setHidden((h) => {
-        const blockedUserIds = new Set(h.blockedUserIds);
-        blockedUserIds.delete(userId);
-        return { ...h, blockedUserIds };
-      }),
-    onReported: (commentId) =>
-      setHidden((h) => ({
-        ...h,
-        reportedIds: new Set(h.reportedIds).add(commentId),
-      })),
+    onBlocked,
+    onUnblocked,
+    onReported,
   };
 }
 

@@ -18,17 +18,11 @@ import type { ActionResult } from '@/lib/action-types';
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
 import { PublishedConfirmModal } from '../../_components/PublishedConfirmModal';
+import type { AnnouncementEditData } from '../_lib/types';
 import {
   AnnouncementBodyEditor,
   type AnnouncementBodyEditorLabels,
 } from './AnnouncementBodyEditor';
-
-type AnnouncementEditData = {
-  slug: string;
-  title: string;
-  content: string;
-  locale: string;
-};
 
 type AnnouncementFormProps = {
   defaultValues?: AnnouncementEditData;

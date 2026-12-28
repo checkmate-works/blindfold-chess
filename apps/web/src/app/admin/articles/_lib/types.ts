@@ -65,21 +65,18 @@ export type ArticleEditData = {
  * Data shape accepted by article mutation Server Actions
  * (`createArticle`, `updateArticle`).
  *
- * Extends `ArticleEditData` with publish-related fields (status, pinnedAt,
- * publishedAt) and allows nullable metadata fields.
+ * `ArticleEditData` with the metadata a form leaves empty as `null`, plus the
+ * publish-related fields.
  */
-export type ArticleMutationData = {
-  slug: string;
-  title: string;
-  content: string;
-  contentJson: TiptapJsonContent | null;
-  contentFormat: ContentFormat;
-  locale: string;
+export type ArticleMutationData = Omit<ArticleEditData, ArticleMetadataField> &
+  Record<ArticleMetadataField, string | null> &
+  ArticlePublishFields;
+
+type ArticleMetadataField = 'excerpt' | 'description' | 'categoryId' | 'icon';
+
+/** What the publish step decides, apart from the content. */
+export type ArticlePublishFields = {
   status: string;
   pinnedAt: string | null;
   publishedAt: string | null;
-  excerpt: string | null;
-  description: string | null;
-  categoryId: string | null;
-  icon: string | null;
 };

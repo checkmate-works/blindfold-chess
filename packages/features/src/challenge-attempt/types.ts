@@ -50,6 +50,18 @@ export type ChallengeAttemptState = {
   answers: ChallengeAnswerRecord[];
 };
 
+/** One question as the server hands it out, with its place in the attempt. */
+export type ChallengeQuestionSlot<TQuestion> = {
+  sequence: number;
+  question: TQuestion;
+};
+
+/** What starting an attempt gives the client; each later question comes with an answer. */
+export type ChallengeStarted<TQuestion> = {
+  attemptId: string;
+  first: ChallengeQuestionSlot<TQuestion>;
+};
+
 /** What the client gets back for one submitted answer. */
 export type ChallengeAnswerResponse<TQuestion> =
   | {
@@ -60,7 +72,7 @@ export type ChallengeAnswerResponse<TQuestion> =
       /** Server processing beyond the feedback flash, excluded from thinking time. Omitted when zero. */
       feedbackExtensionMs?: number;
       /** Null when the attempt is over (mistake limit or no questions left). */
-      next: { sequence: number; question: TQuestion } | null;
+      next: ChallengeQuestionSlot<TQuestion> | null;
     }
   /** The time limit had already passed on the server; the answer was not counted. */
   | { status: "expired" }
@@ -69,7 +81,7 @@ export type ChallengeAnswerResponse<TQuestion> =
 
 /** How a session hook talks to the server when the server runs the attempt. */
 export type RemoteChallengePort<TQuestion> = {
-  first: { sequence: number; question: TQuestion };
+  first: ChallengeQuestionSlot<TQuestion>;
   submitAnswer: (
     sequence: number,
     answer: unknown,

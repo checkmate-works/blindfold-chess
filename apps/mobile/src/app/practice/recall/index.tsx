@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 
+import { deriveSideFromPgn } from "@blindfold-chess/features/ai-game";
+
 import {
   ListIcon,
   ListRow,
@@ -13,10 +15,7 @@ import {
 import { ColorSelector } from "../../../features/recall/components/ColorSelector";
 import { RECALL_HELP_VISUALS } from "../../../features/recall/components/HelpVisuals";
 import { PgnField } from "../../../features/recall/components/PgnField";
-import {
-  defaultSideFor,
-  readRecallPgn,
-} from "../../../features/recall/lib/pgn";
+import { readRecallPgn } from "../../../features/recall/lib/pgn";
 import {
   RECALL_SAMPLE_PARAM,
   SAMPLE_PGN,
@@ -63,12 +62,12 @@ export default function RecallSetup() {
   const invalid = settings.pgn.trim() !== "" && game === null;
 
   const changePgn = (pgn: string) => {
-    const next = readRecallPgn(pgn);
-    updateSettings(
-      next && !sidePicked.current
-        ? { pgn, playerColor: defaultSideFor(next) }
-        : { pgn },
-    );
+    // Only a PGN with a move to recall sets the side.
+    const side =
+      readRecallPgn(pgn) !== null && !sidePicked.current
+        ? deriveSideFromPgn(pgn)
+        : null;
+    updateSettings(side ? { pgn, playerColor: side } : { pgn });
   };
 
   const handleStart = () => {

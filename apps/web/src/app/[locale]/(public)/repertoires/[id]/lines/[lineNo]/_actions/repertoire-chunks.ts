@@ -4,6 +4,7 @@ import { toPositionKey } from '@blindfold-chess/features/chess-core';
 
 import { authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { canDeleteChunkLink } from '@/lib/chunks/chunk-link-permissions';
+import type { AddChunkLinkResult, DeleteChunkLinkResult } from '@/lib/chunks/types';
 import {
   deleteRepertoireChunk,
   getRepertoireChunkForDelete,
@@ -27,11 +28,6 @@ export type AddRepertoireChunkInput = {
   chunkId: string;
 };
 
-export type AddRepertoireChunkResponse =
-  { success: true; id: string; createdAt: string } | { success: false; error: string };
-
-export type DeleteRepertoireChunkResponse = { success: true } | { success: false; error: string };
-
 /**
  * Link a chunk to a position reached by a repertoire line (members-only). Any
  * signed-in member may suggest a link; it is deduped by the (repertoire,
@@ -53,7 +49,7 @@ export type DeleteRepertoireChunkResponse = { success: true } | { success: false
  */
 export async function addRepertoireChunkAction(
   input: AddRepertoireChunkInput
-): Promise<AddRepertoireChunkResponse> {
+): Promise<AddChunkLinkResult> {
   try {
     if (
       !input ||
@@ -123,9 +119,7 @@ export async function addRepertoireChunkAction(
  * Remove a chunk link (members-only). Allowed for whoever added it OR the
  * repertoire's registered owner.
  */
-export async function deleteRepertoireChunkAction(
-  id: string
-): Promise<DeleteRepertoireChunkResponse> {
+export async function deleteRepertoireChunkAction(id: string): Promise<DeleteChunkLinkResult> {
   try {
     if (typeof id !== 'string' || !UUID_RE.test(id)) {
       return { success: false, error: 'invalid_input' };

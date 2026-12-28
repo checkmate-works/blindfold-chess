@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 
 import { FormErrorBanner } from '@/app/_components/FormErrorBanner';
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 
 import { BoardAnnotationEditor } from '@/lib/board-annotations/BoardAnnotationEditor';
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
@@ -45,7 +46,7 @@ export function TermPositionEditor({ rowId, termSlug, fen, caption, initialAnnot
     startTransition(async () => {
       const result = await updateTermPositionAnnotations(rowId, termSlug, payload);
       if ('error' in result) {
-        setError(result.error);
+        setError(adminErrorMessage(result.error));
         return;
       }
       setSavedSnapshot(payload);

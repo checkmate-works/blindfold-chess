@@ -1,4 +1,4 @@
-import { EMPTY_BOARD_FEN } from '@blindfold-chess/features/chess-core/fen';
+import { isBoardEmpty } from '@blindfold-chess/features/chess-core/fen';
 import {
   type PositionDraftPayload,
   positionDraftPayloadKey,
@@ -16,13 +16,14 @@ import {
  * opening the form and leaving would already leave a draft behind.
  *
  * Looser than `positionDraftPayloadKey`: spaces around the text and the order
- * of the tags do not count, and a cleared board is the same as no position.
+ * of the tags do not count, and a board without a piece is the same as no
+ * position, whichever side is to move on it.
  */
 export function untouchedContentKey(payload: PositionDraftPayload): string {
   const fen = payload.fen.trim();
   return positionDraftPayloadKey({
     ...payload,
-    fen: fen === EMPTY_BOARD_FEN ? '' : fen,
+    fen: isBoardEmpty(fen) ? '' : fen,
     title: payload.title.trim(),
     description: payload.description.trim(),
     themeIds: payload.themeIds.toSorted(),

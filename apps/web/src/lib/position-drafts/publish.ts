@@ -1,5 +1,6 @@
 import {
   type PositionDraftKind,
+  countDroppedTags,
   isPositionDraftKind,
   readPositionDraftPayload,
 } from '@blindfold-chess/features/position-draft';
@@ -101,7 +102,7 @@ export async function publishPositionDraftForUser(
     return { error: 'draftUnreadable' };
   }
   const resolved = await resolvePositionDraftReferences(userId, kind, read.payload);
-  if (resolved.report.droppedThemeIds.length > 0 || resolved.report.droppedChunkIds.length > 0) {
+  if (countDroppedTags(resolved.report) > 0) {
     return { error: 'draftTagsChanged' };
   }
   const payload = resolved.payload;

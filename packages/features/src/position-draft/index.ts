@@ -31,6 +31,7 @@ export {
   readPositionDraftPayload,
   validatePositionDraftPayloadForWrite,
 } from "./payload";
+export { countDroppedTags } from "./references";
 export { summarizePositionDraft } from "./summary";
 export {
   clearPendingPositionDraft,

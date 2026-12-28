@@ -1,8 +1,3 @@
-import {
-  REPORT_DETAILS_MAX_LENGTH,
-  type ReportReason,
-} from "@blindfold-chess/features/mobile-api";
-
 /**
  * The error codes that have words of their own under `moderation.errors.*`.
  * Every other code (`signedOut`, `profileRequired`, `cannotBlockSelf`,
@@ -33,20 +28,4 @@ export type ModerationErrorKey =
 export function moderationErrorKey(code: string): ModerationErrorKey {
   const known = CODES_WITH_WORDS.find((c) => c === code);
   return `moderation.errors.${known ?? "generic"}`;
-}
-
-/**
- * What is wrong with a report's details before it is sent, or `null`: the
- * server's own checks (details required for `other`, at most 1000
- * characters once trimmed), made on the device so the form says so without
- * a round trip and without cutting the text the player wrote.
- */
-export function reportDetailsProblem(
-  reason: ReportReason,
-  details: string,
-): "detailsRequired" | "detailsTooLong" | null {
-  const trimmed = details.trim();
-  if (reason === "other" && trimmed === "") return "detailsRequired";
-  if (trimmed.length > REPORT_DETAILS_MAX_LENGTH) return "detailsTooLong";
-  return null;
 }

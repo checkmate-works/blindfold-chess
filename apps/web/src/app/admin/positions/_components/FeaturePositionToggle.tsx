@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
+
 import type { ActionResult } from '@/lib/action-types';
 
 /**
@@ -31,7 +33,7 @@ export function FeaturePositionToggle({
     const result = await setFeatured(id, !featured);
 
     if ('error' in result) {
-      setError(result.error);
+      setError(adminErrorMessage(result.error));
     }
     setIsPending(false);
   }

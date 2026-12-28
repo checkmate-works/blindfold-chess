@@ -15,6 +15,7 @@ import {
   REPORT_DETAILS_MAX_LENGTH,
   isReportReason,
   isReportTargetType,
+  reportDetailsProblem,
 } from './types';
 
 export type SubmitReportError =
@@ -124,10 +125,8 @@ export async function submitContentReport(
   const details = sanitizeUserText(input.details as string | null | undefined, {
     maxLength: REPORT_DETAILS_MAX_LENGTH + 1,
   });
-  if (reason === 'other' && details === null) return { error: 'detailsRequired' };
-  if (details !== null && details.length > REPORT_DETAILS_MAX_LENGTH) {
-    return { error: 'detailsTooLong' };
-  }
+  const detailsProblem = reportDetailsProblem(reason, details);
+  if (detailsProblem) return { error: detailsProblem };
 
   const target = await loadReportTarget(targetType, targetId, reporterId);
   if (!target) return { error: 'targetNotFound' };

@@ -11,6 +11,7 @@ import {
   DASHBOARD_PERIODS,
   ORIENTATION_FILTER_MENUS,
   PIECE_FILTER_MENUS,
+  challengeSetupParams,
   getComparisonLabelKey,
   getNavigablePreviousPeriod,
   getPreviousPeriodLabel,
@@ -39,7 +40,6 @@ import {
 } from "../components";
 import { practiceModuleRoute } from "../navigation/practice-modules";
 import { routeBelow } from "../navigation/route-below";
-import { challengeKeyParams } from "../features/records/challenge-key-params";
 import { RecordColumnsHeader, RecordRow } from "../features/records/RecordRow";
 import { RecordStats } from "../features/records/RecordStats";
 import { SCORE_CHART_HEIGHT, ScoreChart } from "../features/records/ScoreChart";
@@ -118,7 +118,7 @@ export default function RecordsScreen() {
     const route = `practice/${practiceModuleRoute(module)}`;
     // The key the dashboard shows (orientation, piece) is the one the player
     // means to take on, so the setup opens on it, as the web's link does.
-    const params = challengeKeyParams(selectedMenu, keyFilter);
+    const params = challengeSetupParams(selectedMenu, keyFilter);
     const below = routeBelow(navigation.getState());
     // Opened from that challenge's setup (its result's "View My Records"),
     // the setup is right below: go back to it rather than stacking a copy,

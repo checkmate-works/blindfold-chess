@@ -2,6 +2,7 @@
 
 import { authenticateGuardAndRequireProfile } from '@/lib/auth';
 import { canDeleteChunkLink } from '@/lib/chunks/chunk-link-permissions';
+import type { AddChunkLinkResult, DeleteChunkLinkResult } from '@/lib/chunks/types';
 import {
   deleteGameChunk,
   getGameChunkForDelete,
@@ -21,11 +22,6 @@ export type AddGameChunkInput = {
   ply: number;
   chunkId: string;
 };
-
-export type AddGameChunkResponse =
-  { success: true; id: string; createdAt: string } | { success: false; error: string };
-
-export type DeleteGameChunkResponse = { success: true } | { success: false; error: string };
 
 /**
  * Link a chunk to a shared game's move (members-only). Any signed-in member
@@ -47,7 +43,7 @@ export type DeleteGameChunkResponse = { success: true } | { success: false; erro
  * see `linkableChunkPredicate`. The check re-asserts server-side what
  * `getLinkableChunkOptionsForViewer` already filtered for the picker.
  */
-export async function addGameChunkAction(input: AddGameChunkInput): Promise<AddGameChunkResponse> {
+export async function addGameChunkAction(input: AddGameChunkInput): Promise<AddChunkLinkResult> {
   try {
     if (
       !input ||
@@ -106,7 +102,7 @@ export async function addGameChunkAction(input: AddGameChunkInput): Promise<AddG
  * Remove a chunk link (members-only). Allowed for whoever added it OR the
  * game's registered owner.
  */
-export async function deleteGameChunkAction(id: string): Promise<DeleteGameChunkResponse> {
+export async function deleteGameChunkAction(id: string): Promise<DeleteChunkLinkResult> {
   try {
     if (typeof id !== 'string' || !UUID_RE.test(id)) {
       return { success: false, error: 'invalid_input' };

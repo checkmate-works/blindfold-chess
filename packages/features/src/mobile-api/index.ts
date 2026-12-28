@@ -950,6 +950,23 @@ export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_DETAILS_MAX_LENGTH = 1000;
 
 /**
+ * What is wrong with a report's details, or `null`: `other` needs them, and
+ * none may be longer than {@link REPORT_DETAILS_MAX_LENGTH}. The server
+ * decides by it; a form that asks first can say so without a round trip and
+ * without cutting the text the member wrote.
+ *
+ * @param details - The details as they would be stored: trimmed, and `null`
+ *   when nothing is left.
+ */
+export function reportDetailsProblem(
+  reason: ReportReason,
+  details: string | null,
+): "detailsRequired" | "detailsTooLong" | null {
+  if (details === null) return reason === "other" ? "detailsRequired" : null;
+  return details.length > REPORT_DETAILS_MAX_LENGTH ? "detailsTooLong" : null;
+}
+
+/**
  * `POST /api/mobile/v1/reports`: report another member's content or profile
  * to the moderators. The route and the web report page call the same core,
  * so the app can add its report screen without server work. The target types

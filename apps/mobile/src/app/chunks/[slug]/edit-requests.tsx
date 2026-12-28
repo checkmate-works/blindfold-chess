@@ -30,9 +30,11 @@ import {
   PlayerActionsSheet,
   type ModeratedPlayer,
 } from "../../../features/moderation";
+import { useHiddenByMe } from "../../../features/moderation/use-hidden-by-me";
+import { isHiddenHere } from "../../../features/topic-comments/comment-thread";
 import { memberName } from "../../../lib/member-name";
 import { formatLocalDate } from "../../../lib/format-local-date";
-import type { LoadResult } from "../../../lib/use-fetched-record";
+import { useFocusedRead } from "../../../lib/use-focused-read";
 import {
   borderRadius,
   fontSize,
@@ -73,51 +75,24 @@ export default function ChunkEditRequestsScreen() {
   const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
-  const [answer, setAnswer] = useState<LoadResult<ChunkEditRequests> | null>(
-    null,
+  const { result: answer, reload } = useFocusedRead<ChunkEditRequests>(
+    isMember && slug ? slug : null,
+    () => fetchChunkEditRequests(slug),
   );
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
-  // The members blocked and the requests reported on this screen go at once;
-  // the server leaves them out of every later reading.
-  const [hiddenUserIds, setHiddenUserIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [reportedIds, setReportedIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const { hidden, onBlocked, onUnblocked, onReported } = useHiddenByMe();
+  // An answer to accept, reject or withdraw that arrives after the player has
+  // left the screen shows nothing.
   const active = useRef(true);
-
-  const load = useCallback(async () => {
-    if (!slug) return;
-    const result = await fetchChunkEditRequests(slug);
-    if (!active.current) return;
-    // A failed refresh keeps the requests already shown.
-    setAnswer((prev) =>
-      result === "failed" && prev !== null && typeof prev === "object"
-        ? prev
-        : result,
-    );
-  }, [slug]);
-
   useFocusEffect(
     useCallback(() => {
       active.current = true;
-      if (isMember) void load();
       return () => {
         active.current = false;
       };
-    }, [isMember, load]),
+    }, []),
   );
-
-  const hide = (userId: string) =>
-    setHiddenUserIds((ids) => new Set(ids).add(userId));
-  const unhide = (userId: string) =>
-    setHiddenUserIds((ids) => {
-      const next = new Set(ids);
-      next.delete(userId);
-      return next;
-    });
 
   const resolve = (
     request: ChunkEditRequest,
@@ -135,8 +110,10 @@ export default function ChunkEditRequestsScreen() {
           setBusyId(request.id);
           void resolveChunkEditRequest(slug, request.id, action).then(
             (result) => {
-              if (!active.current) return;
+              // Before the check: the screen stays mounted under the one the
+              // player went to, and would come back with its buttons off.
               setBusyId(null);
+              if (!active.current) return;
               if ("error" in result) {
                 // chunks.errors.{titleRequired,titleTooLong,slugRequired,
                 // slugTooLong,slugInvalid,slugTaken,descriptionTooLong,
@@ -147,7 +124,7 @@ export default function ChunkEditRequestsScreen() {
                 // offline,generic}
                 Alert.alert(t(chunkErrorKey(result.error)));
               }
-              void load();
+              reload();
             },
           );
         },
@@ -173,16 +150,14 @@ export default function ChunkEditRequestsScreen() {
           }
           subtitle={answer === "failed" ? t("chunks.tapToRetry") : undefined}
           accessory="none"
-          onPress={answer === "failed" ? () => void load() : undefined}
+          onPress={answer === "failed" ? reload : undefined}
           testID={`chunk-edit-requests-${answer}`}
         />
       </ListSection>
     );
   } else {
     const requests = answer.requests.filter(
-      (r) =>
-        !reportedIds.has(r.id) &&
-        (r.proposer === null || !hiddenUserIds.has(r.proposer.userId)),
+      (r) => !isHiddenHere({ id: r.id, author: r.proposer }, hidden),
     );
     body = (
       <>
@@ -221,9 +196,9 @@ export default function ChunkEditRequestsScreen() {
       <PlayerActionsSheet
         player={actionsFor}
         onClose={() => setActionsFor(null)}
-        onBlocked={hide}
-        onUnblocked={unhide}
-        onReported={(id) => setReportedIds((ids) => new Set(ids).add(id))}
+        onBlocked={onBlocked}
+        onUnblocked={onUnblocked}
+        onReported={onReported}
       />
       <ModerationSnackbar />
     </Screen>

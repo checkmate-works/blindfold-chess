@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { reportDetailsProblem } from "@blindfold-chess/features/mobile-api";
+
 import {
   BottomSheet,
   Button,
@@ -16,7 +18,6 @@ import { blockWithUndo, type ModeratedPlayer } from "./block-actions";
 import { sendReport, type ReportTarget } from "./moderation-api";
 import {
   moderationErrorKey,
-  reportDetailsProblem,
   type ModerationErrorKey,
 } from "./moderation-errors";
 import { EMPTY_REPORT_DRAFT, ReportForm, type ReportDraft } from "./ReportForm";
@@ -154,7 +155,8 @@ export function PlayerActionsSheet({
 
   const submitReport = async () => {
     if (!shown || !state.draft.reason || state.sending) return;
-    const { reason, details } = state.draft;
+    const { reason } = state.draft;
+    const details = state.draft.details.trim() || null;
     const problem = reportDetailsProblem(reason, details);
     if (problem) {
       update({ reportError: moderationErrorKey(problem) });
@@ -167,11 +169,7 @@ export function PlayerActionsSheet({
       targetType: "user",
       targetId: shown.userId,
     };
-    const result = await sendReport(
-      target,
-      reason,
-      details.trim() || undefined,
-    );
+    const result = await sendReport(target, reason, details ?? undefined);
     if ("error" in result) {
       update({ sending: false, reportError: moderationErrorKey(result.error) });
     } else {
