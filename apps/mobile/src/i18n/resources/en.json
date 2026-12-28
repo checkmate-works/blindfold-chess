@@ -707,10 +707,11 @@
         "blackQueenside": "Black O-O-O (queenside)",
         "enPassant": "En passant target square",
         "none": "None",
-        "fenLabel": "Paste a FEN",
+        "tabBoard": "Board",
+        "tabFen": "FEN",
+        "fenLabel": "FEN",
         "fenHint": "Sets the board, the side to move and the advanced settings from the FEN.",
         "fenHintBoardOnly": "Sets the board from the FEN, seen from the side to move.",
-        "fenApply": "Set up the board",
         "fenUnreadable": "This FEN could not be read. Check the piece placement.",
         "positionValid": "Valid position",
         "errors": {

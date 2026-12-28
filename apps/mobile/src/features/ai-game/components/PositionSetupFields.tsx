@@ -10,17 +10,36 @@ import type { PieceColor } from "@blindfold-chess/types";
 
 import { ListSection, SegmentedControl, TextField } from "../../../components";
 import { spacing } from "../../../theme";
-import { BoardTools, FenBoardEditor } from "../../fen/components";
+import {
+  BoardTools,
+  FEN_EDITOR_BOARD_MAX_SIZE,
+  FenBoard,
+  FenBoardEditor,
+} from "../../fen/components";
 import type { PositionStart } from "../hooks/usePositionStart";
 import { PositionDetails } from "./PositionDetails";
 
+/** The two ways to enter a position. */
+type EntryMode = "board" | "fen";
+
+/** What was typed in the FEN box, and the position it left behind. */
+type TypedFen = {
+  readonly text: string;
+  /** `position.fen` once the text was read, or as it stood if it was not. */
+  readonly fen: string;
+  readonly unreadable: boolean;
+};
+
 /**
  * Position Setup Fields (局面設定): everything a position is set up with, for
- * the scrolling content of a screen that does only that. From the top: the
- * tools that clear the board or load the starting position, the board editor
- * (`FenBoardEditor`), the side to move (White / Black), the castling rights
- * and the en-passant target behind a closed "Advanced settings" row
- * (`PositionDetails`), and a box to paste a FEN into.
+ * the scrolling content of a screen that does only that. A switch at the top
+ * chooses how it is entered, as the tabs of the web's `BoardFenEditor` do:
+ *
+ * - **Board:** the tools that clear the board or load the starting position,
+ *   the board editor (`FenBoardEditor`), the side to move (White / Black),
+ *   and the castling rights and the en-passant target behind a closed
+ *   "Advanced settings" row (`PositionDetails`).
+ * - **FEN:** a text box, and under it the board as it stands.
  *
  * @description
  * The game from a position and the first step of writing a problem both draw
@@ -35,15 +54,28 @@ import { PositionDetails } from "./PositionDetails";
  *
  * The position is held by the screen's `usePositionStart`, passed in whole:
  * the editor is handed its FEN and only the placement it gives back is read,
- * so there is one owner of the side to move and the rights. Only the text in
- * the FEN box is kept here, since it is no position until it is applied.
+ * so there is one owner of the side to move and the rights. Only the choice
+ * of entry and the text in the FEN box are kept here.
  *
- * The FEN box is not on the web's forms: on a phone, pasting a FEN is far
- * quicker than placing pieces one at a time. A FEN is applied when the player
- * confirms it (the keyboard's return key, or the link under the box), and
- * replaces the board, the side to move and the advanced settings; the box
- * then empties, since the board is what is edited from there on. A FEN whose
- * placement cannot be read changes nothing and says so under the box.
+ * **The FEN box is not below the board editor.** It was, and the editor
+ * alone fills a phone's screen: the box sat at the very end, where the
+ * keyboard came up over it. Behind the switch it is at the top, clear of the
+ * keyboard; the screen's scroll view still sets
+ * `automaticallyAdjustKeyboardInsets`, for a small phone or large text.
+ *
+ * **A FEN is taken as soon as it can be read,** as on the web, with nothing
+ * to confirm: it replaces the board, the side to move and the advanced
+ * settings. Text that cannot be read, or none, changes nothing. The
+ * read-only board under the box shows which position Next goes on with, also
+ * while the text above it is unfinished.
+ *
+ * The box shows the current position's FEN until something is typed, and
+ * again once the position has changed by any other way (the flip button of a
+ * position-memory problem, another version of a draft), since the text would
+ * then name a position that is no longer there. Focusing it selects all of
+ * it, so a paste replaces the old FEN rather than landing inside it. It wraps
+ * over several lines, because a FEN is wider than a phone; Return closes the
+ * keyboard instead of adding a line.
  *
  * It draws no box of its own around the parts: the spacing between them is
  * the `gap` of the container it is put in.
@@ -64,23 +96,47 @@ export function PositionSetupFields({
   readonly boardOnly?: boolean;
 }) {
   const { t } = useTranslation();
-  const [fenText, setFenText] = useState("");
-  const [fenUnreadable, setFenUnreadable] = useState(false);
+  const [mode, setMode] = useState<EntryMode>("board");
 
+  const modeOptions: readonly { value: EntryMode; label: string }[] = [
+    { value: "board", label: t("aiGame.starts.position.tabBoard") },
+    { value: "fen", label: t("aiGame.starts.position.tabFen") },
+  ];
+
+  return (
+    <>
+      <SegmentedControl
+        options={modeOptions}
+        value={mode}
+        onChange={setMode}
+        testIDPrefix="position-entry-"
+      />
+      {mode === "board" ? (
+        <BoardEntry
+          position={position}
+          flipped={flipped}
+          boardOnly={boardOnly}
+        />
+      ) : (
+        <FenEntry position={position} flipped={flipped} boardOnly={boardOnly} />
+      )}
+    </>
+  );
+}
+
+type EntryProps = {
+  readonly position: PositionStart;
+  readonly flipped: boolean;
+  readonly boardOnly: boolean;
+};
+
+/** Placing the pieces by hand, with the settings a board does not show. */
+function BoardEntry({ position, flipped, boardOnly }: EntryProps) {
+  const { t } = useTranslation();
   const sideOptions: readonly { value: PieceColor; label: string }[] = [
     { value: "w", label: t("aiGame.setup.white") },
     { value: "b", label: t("aiGame.setup.black") },
   ];
-
-  const applyFen = () => {
-    if (fenText.trim() === "") return;
-    if (position.applyFen(fenText)) {
-      setFenText("");
-      setFenUnreadable(false);
-    } else {
-      setFenUnreadable(true);
-    }
-  };
 
   return (
     <>
@@ -118,36 +174,58 @@ export function PositionSetupFields({
           />
         </>
       )}
+    </>
+  );
+}
+
+/** Typing or pasting a FEN, over the board it makes. */
+function FenEntry({ position, flipped, boardOnly }: EntryProps) {
+  const { t } = useTranslation();
+  const [typed, setTyped] = useState<TypedFen | null>(null);
+  const current = typed?.fen === position.fen ? typed : null;
+  const unreadable = current?.unreadable ?? false;
+  // An empty board's FEN would only be in the way of the one to paste.
+  const ownFen = isBoardEmpty(position.fen) ? "" : position.fen;
+
+  const handleChange = (text: string) => {
+    const applied = position.applyFen(text);
+    setTyped({
+      text,
+      fen: applied ?? position.fen,
+      unreadable: applied === null && text.trim() !== "",
+    });
+  };
+
+  return (
+    <>
       <TextField
         label={t("aiGame.starts.position.fenLabel")}
-        value={fenText}
-        onChangeText={(text) => {
-          setFenText(text);
-          setFenUnreadable(false);
-        }}
-        onSubmitEditing={applyFen}
+        value={current?.text ?? ownFen}
+        onChangeText={handleChange}
         placeholder={STARTING_FEN}
         autoCapitalize="none"
         autoCorrect={false}
         spellCheck={false}
+        multiline
+        selectTextOnFocus
+        submitBehavior="blurAndSubmit"
         returnKeyType="done"
-        error={fenUnreadable}
+        textAlignVertical="top"
+        style={styles.fenInput}
+        error={unreadable}
         hint={
-          fenUnreadable
+          unreadable
             ? t("aiGame.starts.position.fenUnreadable")
             : boardOnly
               ? t("aiGame.starts.position.fenHintBoardOnly")
               : t("aiGame.starts.position.fenHint")
         }
-        hintAction={
-          fenText.trim() === ""
-            ? undefined
-            : {
-                title: t("aiGame.starts.position.fenApply"),
-                onPress: applyFen,
-              }
-        }
         testID="position-fen-input"
+      />
+      <FenBoard
+        fen={position.fen}
+        flipped={flipped}
+        maxSize={FEN_EDITOR_BOARD_MAX_SIZE}
       />
     </>
   );
@@ -159,5 +237,10 @@ const styles = StyleSheet.create({
   },
   panelBody: {
     padding: spacing.md,
+  },
+  // Two lines of the field's 16pt text with its padding, what a FEN takes on
+  // a phone: the board below does not move as the text goes in.
+  fenInput: {
+    minHeight: 64,
   },
 });

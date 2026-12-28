@@ -707,10 +707,11 @@
         "blackQueenside": "Negras O-O-O (flanco de dama)",
         "enPassant": "Casilla objetivo de captura al paso",
         "none": "Ninguna",
-        "fenLabel": "Pegar un FEN",
+        "tabBoard": "Tablero",
+        "tabFen": "FEN",
+        "fenLabel": "FEN",
         "fenHint": "Coloca el tablero, el turno y la configuración avanzada según el FEN.",
         "fenHintBoardOnly": "Coloca el tablero según el FEN, visto desde el bando al que le toca mover.",
-        "fenApply": "Colocar en el tablero",
         "fenUnreadable": "No se pudo leer este FEN. Revisa la colocación de las piezas.",
         "positionValid": "Posición válida",
         "errors": {

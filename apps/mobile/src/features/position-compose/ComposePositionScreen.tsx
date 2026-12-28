@@ -308,6 +308,7 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
         style={styles.scrollView}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
       >
         <ComposeStatusLine state={session} />
@@ -347,6 +348,7 @@ function PositionFormSkeleton() {
         scrollEnabled={false}
       >
         <SkeletonBlock height={touchTarget.actionSize} />
+        <SkeletonBlock height={ENTRY_SWITCH_HEIGHT} />
         <View style={styles.board}>
           <SkeletonBlock width="70%" height={touchTarget.actionSize} />
           <SkeletonBlock height={PALETTE_HEIGHT} style={styles.palette} />
@@ -362,6 +364,9 @@ function PositionFormSkeleton() {
     </>
   );
 }
+
+/** The switch between the board and the FEN box: a segment and its track. */
+const ENTRY_SWITCH_HEIGHT = touchTarget.actionSize + 2 * spacing.xs;
 
 /** A palette's row of keys with its padding and border. */
 const PALETTE_HEIGHT = touchTarget.minSize + 2 * spacing.sm + 2;

@@ -707,10 +707,11 @@
         "blackQueenside": "Pretas O-O-O (flanco da dama)",
         "enPassant": "Casa-alvo de en passant",
         "none": "Nenhuma",
-        "fenLabel": "Colar um FEN",
+        "tabBoard": "Tabuleiro",
+        "tabFen": "FEN",
+        "fenLabel": "FEN",
         "fenHint": "Monta o tabuleiro, a vez e a configuração avançada a partir do FEN.",
         "fenHintBoardOnly": "Monta o tabuleiro a partir do FEN, visto pelo lado que joga.",
-        "fenApply": "Montar no tabuleiro",
         "fenUnreadable": "Não foi possível ler este FEN. Verifique a posição das peças.",
         "positionValid": "Posição válida",
         "errors": {
