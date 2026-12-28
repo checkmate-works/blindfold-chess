@@ -16,7 +16,7 @@ import { spacing } from "../../theme";
 
 /**
  * New Chunk (チャンクを書く): the form for a new chunk — the web's
- * `/chunks/new`. Pushed on the root stack from the chunks list.
+ * `/chunks/new`. Pushed on the root stack from the "+" of the chunks list.
  *
  * Once the chunk is stored the form gives way to its page (`replace`, so
  * Back from the page goes to the list, not to an empty form), which says

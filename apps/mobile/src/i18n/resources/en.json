@@ -2694,7 +2694,6 @@
     },
     "list": {
       "write": "Write a chunk",
-      "writeDescription": "Name a piece-coordination pattern and describe it",
       "mine": "Your chunks",
       "mineNote": "A chunk marked “In review” is shown to other members once its text has been checked (up to about 10 minutes).",
       "mineEmpty": "You haven't written a chunk yet",

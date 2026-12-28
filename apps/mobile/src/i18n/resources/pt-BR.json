@@ -2694,7 +2694,6 @@
     },
     "list": {
       "write": "Escrever um chunk",
-      "writeDescription": "Dê um nome a um padrão de coordenação de peças e descreva-o",
       "mine": "Seus chunks",
       "mineNote": "Um chunk marcado “Em análise” aparece para os outros membros depois que o texto for verificado (até uns 10 minutos).",
       "mineEmpty": "Você ainda não escreveu nenhum chunk",

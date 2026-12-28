@@ -16,7 +16,7 @@ import { fontSize, spacing, useTheme } from "../../theme";
 /**
  * Your Chunks (自分のチャンク): the chunks the viewer wrote, newest first,
  * each opening its page, where it is edited, settled or deleted. Pushed on
- * the root stack from the chunks list and from My Page's "Published".
+ * the root stack from My Page's "Published".
  *
  * They are listed whether the server's text check has passed them yet or
  * not; one it has not says "In review" on its row, since nobody else sees
