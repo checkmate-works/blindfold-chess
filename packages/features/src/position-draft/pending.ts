@@ -1,6 +1,7 @@
 import type { PersistentStorage } from "../common/persistent-storage";
 import { isPlainObject } from "../common/utils";
 
+import { POSITION_DRAFT_UNANSWERED_MAX } from "./limits";
 import { readPositionDraftPayload } from "./payload";
 import {
   isPositionDraftKind,
@@ -20,10 +21,26 @@ import {
  * the server still has, it is simply sent again; when the server has moved
  * on, the first save is a conflict and the user chooses which version to keep.
  *
+ * The server having moved on is not always another device's doing: a save can
+ * be stored and its answer lost. The entry therefore names what was sent
+ * without an answer (`unansweredKeys`), so that this is still known after the
+ * app was closed, and the author is not asked to choose between two states of
+ * their own work.
+ *
  * One entry per draft, keyed by its id; a draft not yet created on the server
  * has one slot per kind.
  */
 const KEY_PREFIX = "blindfold_chess_position_draft_pending_";
+
+/** `keys` with `key` as the latest save sent, without the oldest beyond the limit. */
+export function addUnansweredKey(
+  keys: readonly string[],
+  key: string,
+): string[] {
+  return [...keys.filter((known) => known !== key), key].slice(
+    -POSITION_DRAFT_UNANSWERED_MAX,
+  );
+}
 
 /** The storage key of the pending entry for a draft. */
 export function pendingPositionDraftKey(
@@ -74,12 +91,16 @@ export async function readPendingPositionDraft(
   if (typeof parsed.savedAt !== "string") return null;
   const read = readPositionDraftPayload(kind, parsed.payload);
   if (read.status !== "ok") return null;
+  const unansweredKeys = Array.isArray(parsed.unansweredKeys)
+    ? parsed.unansweredKeys.filter((key) => typeof key === "string")
+    : [];
   return {
     v: 1,
     kind,
     draftId,
     baseRevision,
     payload: read.payload,
+    ...(unansweredKeys.length > 0 && { unansweredKeys }),
     savedAt: parsed.savedAt,
   };
 }

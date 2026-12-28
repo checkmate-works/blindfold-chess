@@ -45,6 +45,14 @@ export const POSITION_DRAFT_MAX_TAG_IDS = 50;
 export const POSITION_DRAFT_PAYLOAD_MAX_BYTES = 65536;
 
 /**
+ * Most saves without an answer that are remembered. Each is remembered by its
+ * whole content (up to the payload limit above), which goes into the device
+ * storage and, on web, into the body of the next save, where 1 MB is the most
+ * a Server Action takes.
+ */
+export const POSITION_DRAFT_UNANSWERED_MAX = 5;
+
+/**
  * Most drafts one user may keep. Drafts are unpublished work stored on the
  * server; the cap keeps one account from filling the table.
  */

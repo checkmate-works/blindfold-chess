@@ -4,6 +4,7 @@ import type { PersistentStorage } from "../common/persistent-storage";
 
 import { emptyPositionDraftPayload } from "./payload";
 import {
+  addUnansweredKey,
   clearPendingPositionDraft,
   pendingPositionDraftKey,
   readPendingPositionDraft,
@@ -49,6 +50,19 @@ function entry(overrides: Partial<PendingPositionDraft> = {}) {
   } satisfies PendingPositionDraft;
 }
 
+describe("addUnansweredKey", () => {
+  it("names each content once, the latest last, and drops the oldest beyond the limit", () => {
+    expect(addUnansweredKey(["a", "b"], "a")).toEqual(["b", "a"]);
+    expect(addUnansweredKey(["a", "b", "c", "d", "e"], "f")).toEqual([
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+    ]);
+  });
+});
+
 describe("pending position draft storage", () => {
   it("keys a saved draft by its id and a new draft by its kind", () => {
     expect(pendingPositionDraftKey("puzzle", "abc")).toBe(
@@ -71,6 +85,23 @@ describe("pending position draft storage", () => {
     await expect(
       readPendingPositionDraft(storage, "memory", "d1"),
     ).resolves.toEqual(entry());
+  });
+
+  it("keeps the unanswered saves, and drops what is not one", async () => {
+    const { storage } = syncStorage();
+    await writePendingPositionDraft(storage, entry({ unansweredKeys: ["a"] }));
+    await expect(
+      readPendingPositionDraft(storage, "memory", "d1"),
+    ).resolves.toEqual(entry({ unansweredKeys: ["a"] }));
+    for (const unansweredKeys of ["a", [1, null], []]) {
+      storage.set(
+        pendingPositionDraftKey("memory", "d1"),
+        JSON.stringify({ ...entry(), unansweredKeys }),
+      );
+      await expect(
+        readPendingPositionDraft(storage, "memory", "d1"),
+      ).resolves.toEqual(entry());
+    }
   });
 
   it("keeps an unsaved new draft apart from each kind and each saved draft", async () => {
