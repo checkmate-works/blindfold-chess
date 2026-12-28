@@ -2,7 +2,17 @@ import type { ReactNode } from 'react';
 
 import type { PositionDraftPayload } from '@blindfold-chess/features/position-draft';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { PositionDraftSeed } from '@/lib/position-drafts/load-for-page';
@@ -11,7 +21,10 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { deletePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
-import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
+import {
+  forgetServerCopies,
+  trackLeavingSave,
+} from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
@@ -153,6 +166,14 @@ function makeSeed(overrides: Partial<PositionDraftSeed> = {}): PositionDraftSeed
 function readSlot(): PuzzleDraftV1 | null {
   const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
   return raw === null ? null : (JSON.parse(raw) as PuzzleDraftV1);
+}
+
+/** Keeps the draft from opening, as a save still on its way from the page before does. */
+function holdOpening() {
+  let sent!: () => void;
+  trackLeavingSave('puzzle', DRAFT_ID, new Promise<void>((resolve) => (sent = resolve)));
+  onTestFinished(() => sent());
+  return () => act(async () => sent());
 }
 
 function enterFen(fen: string) {
@@ -628,6 +649,28 @@ describe('CreatePuzzlePositionForm', () => {
   });
 
   describe('a saved draft (?draft=)', () => {
+    it('keeps an edit made while the draft is still opening, along with the solution', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      const opening = holdOpening();
+      render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
+      enterFen(OTHER_VALID_FEN);
+      expect(screen.getByRole('button', { name: 'continueToSolution' })).toBeDisabled();
+      await opening();
+
+      expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          baseRevision: 3,
+          payload: expect.objectContaining({
+            fen: OTHER_VALID_FEN,
+            solution: [{ san: 'Nf3', note: 'develop' }],
+          }),
+        })
+      );
+      // The solution belongs to the position it was written for.
+      fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+      expect(screen.getByRole('button', { name: 'positionChangedConfirmConfirm' })).toBeVisible();
+    });
+
     it("carries the draft's solution to the solution step with the draft link", async () => {
       render(<CreatePuzzlePositionForm draftSeed={makeSeed()} />);
       await act(async () => {});

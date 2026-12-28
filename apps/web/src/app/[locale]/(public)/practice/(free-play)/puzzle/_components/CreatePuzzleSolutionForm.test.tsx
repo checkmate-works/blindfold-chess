@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
 import { savePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/savePositionDraft';
-import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
+import {
+  forgetServerCopies,
+  trackLeavingSave,
+} from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 
 import { makePuzzleDraft } from '../__test-support__/puzzle-drafts';
 import { DRAFT_STORAGE_KEY } from '../_lib/draft-storage';
@@ -121,6 +124,14 @@ function openAttached(overrides: Partial<PuzzleDraftV1> = {}) {
     JSON.stringify(makeDraft({ draftId: DRAFT_ID, draftRevision: 3, ...overrides }))
   );
   render(<CreatePuzzleSolutionForm />);
+}
+
+/** Keeps the draft from opening, as a save still on its way from the page before does. */
+function holdOpening() {
+  let sent!: () => void;
+  trackLeavingSave('puzzle', DRAFT_ID, new Promise<void>((resolve) => (sent = resolve)));
+  onTestFinished(() => sent());
+  return () => act(async () => sent());
 }
 
 function enterMove(san: string) {
@@ -349,6 +360,28 @@ describe('CreatePuzzleSolutionForm', () => {
       render(<CreatePuzzleSolutionForm />);
 
       await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new'));
+    });
+
+    it('saves a move added while the draft is still opening', async () => {
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
+      const opening = holdOpening();
+      openAttached({ moves: ['Nf3'], notes: ['develop'] });
+      enterMove('e5');
+      expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeDisabled();
+      await opening();
+
+      expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          baseRevision: 3,
+          payload: expect.objectContaining({
+            solution: [
+              { san: 'Nf3', note: 'develop' },
+              { san: 'e5', note: '' },
+            ],
+          }),
+        })
+      );
+      expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeEnabled();
     });
 
     it('autosaves a move added to the solution', async () => {

@@ -9,8 +9,12 @@ import {
   type PositionDraftPayload,
   emptyPositionDraftPayload,
   resolveInitialPositionDraft,
+  writePendingPositionDraft,
 } from '@blindfold-chess/features/position-draft';
 
+import { localStorageAdapter } from '@/lib/persistent-settings/local-storage-adapter';
+
+import { withEditsWhileOpening } from '../_lib/edits-while-opening';
 import { newestServerCopy, settledDeviceCopy } from '../_lib/leaving-saves';
 import { useDraftUrl, useSyncFollowedByUrl, withDraftParam } from './use-draft-url';
 import {
@@ -145,7 +149,8 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     /**
      * Show `device`, a copy of the draft newer than the slot's content
      * `fromSlot`: kept on this device after a failed save, or saved by a step
-     * the author left with the browser's back button. Return `false` when
+     * the author left with the browser's back button. What the author has
+     * edited on this step by then is already in it. Return `false` when
      * the two differ in something this step does not edit: the author is then
      * sent to the first step, which opens the draft preferring that copy.
      */
@@ -162,7 +167,8 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
   sync: PositionDraftSync;
   /**
    * The step's content and link are settled: an unattached slot as soon as it
-   * is read, an attached one once the device's copy has been looked at.
+   * is read, an attached one once the device's copy has been looked at. The
+   * step must not be left before: it would go on without its draft.
    */
   opened: boolean;
 } {
@@ -171,6 +177,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
   const { link } = stepLink;
   const { attach, pointUrlAt, urlSettled } = stepLink.internal;
   const [saveOnMount, setSaveOnMount] = useState(false);
+  const [openedContent, setOpenedContent] = useState<PositionDraftPayload | null>(null);
   const [linkSettled, setLinkSettled] = useState(false);
   // Read by the stable callbacks below, which would otherwise see the
   // options (and through them the fields) of an older render.
@@ -186,20 +193,43 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     const draftId = slot.draftId;
     const slotRevision = slot.draftRevision;
     const slotPayload = slotToPayload(slot);
+    const shown = slotToPayload(withEdits(slot));
     void settledDeviceCopy(kind, draftId).then((deviceCopy) => {
       const resolved = resolveInitialPositionDraft(
         newestServerCopy(draftId, { revision: slotRevision, payload: slotPayload }),
         deviceCopy
       );
+      const content = withEditsWhileOpening(
+        resolved.payload,
+        shown,
+        slotToPayload(optionsRef.current.withEdits(slot))
+      );
+      const edited = content !== resolved.payload;
       if (
         resolved.payload !== slotPayload &&
-        !optionsRef.current.adoptDeviceCopy(resolved.payload, slotPayload)
+        !optionsRef.current.adoptDeviceCopy(content, slotPayload)
       ) {
-        router.replace(withDraftParam(firstStepPath, draftId));
+        const goToFirstStep = () => router.replace(withDraftParam(firstStepPath, draftId));
+        if (!edited) {
+          goToFirstStep();
+          return;
+        }
+        // The first step opens the draft preferring the device's copy.
+        void writePendingPositionDraft(localStorageAdapter, {
+          v: 1,
+          kind,
+          draftId,
+          baseRevision: resolved.revision,
+          payload: content,
+          ...(deviceCopy?.unansweredKeys && { unansweredKeys: deviceCopy.unansweredKeys }),
+          savedAt: new Date().toISOString(),
+        }).then(goToFirstStep, goToFirstStep);
         return;
       }
       attach({ draftId, revision: resolved.revision });
-      setSaveOnMount(resolved.saveOnMount || optionsRef.current.saveOnOpen === true);
+      // The slot's content as this step writes it, e.g. without deleted tags.
+      setOpenedContent(resolved.payload === slotPayload ? shown : resolved.payload);
+      setSaveOnMount(resolved.saveOnMount || edited || optionsRef.current.saveOnOpen === true);
       setLinkSettled(true);
     });
     // Once, when the slot has been read; the setters are stable.
@@ -235,6 +265,7 @@ export function useLaterStepDraftSync<Slot extends DraftSlot>(
     // a half-open step for the server's copy.
     enabled: draftsEnabled && opened,
     link,
+    openedContent,
     payload: slot === null ? NO_CONTENT : slotToPayload(withEdits(slot)),
     saveOnMount,
     firstStepPath,

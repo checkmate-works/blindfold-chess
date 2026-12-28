@@ -286,10 +286,10 @@ export function CreatePuzzlePositionForm({
     writeSlot: writeDraft,
     slotToPayload: puzzleSlotToPayload,
     currentSlot: () => currentSlot(step.carriedMoves, step.carriedNotes),
-    applyOpened: ({ payload, changed, ownSlot }) => {
+    applyOpened: ({ payload, stored, changed, ownSlot }) => {
       if (changed) applyPayload(payload);
-      const solution = payloadToSlotFields(payload);
-      step.seedCarried(solution.moves, solution.notes, payload.fen.trim());
+      const solution = payloadToSlotFields(stored);
+      step.seedCarried(solution.moves, solution.notes, stored.fen.trim());
       if (ownSlot) {
         board.setActiveTab(ownSlot.activeTab);
         board.setFlipped(ownSlot.flipped);
@@ -378,7 +378,7 @@ export function CreatePuzzlePositionForm({
 
         <PuzzlePositionFields
           board={board}
-          pending={step.pending}
+          pending={step.pending || (draftsEnabled && !attachment.opened)}
           onContinue={handleContinue}
           continueLabel={t('continueToSolution')}
           fenError={step.submitError.messageFor('fen')}

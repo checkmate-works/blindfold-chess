@@ -271,7 +271,8 @@ export function CreatePositionForm({
         {draftsEnabled && <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />}
 
         {/*
-         * Only `pending` and an unusable fork source disable this. Blocking
+         * Only `pending`, a draft still opening and an unusable fork source
+         * disable this. Blocking
          * the click on an invalid position would be silent about what is
          * missing; `handleContinue` says so and moves focus there. The fork case has no fix in this form, so it is
          * stated next to the button instead.
@@ -281,7 +282,7 @@ export function CreatePositionForm({
           variant="primary"
           size="lg"
           fullWidth
-          disabled={pending || forkSourceUnavailable}
+          disabled={pending || forkSourceUnavailable || (draftsEnabled && !attachment.opened)}
           aria-describedby={forkSourceUnavailable ? 'fork-source-unavailable' : undefined}
           onClick={() => void handleContinue()}
         >
