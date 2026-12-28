@@ -11,6 +11,7 @@ import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftKind,
   type PositionDraftPayload,
+  countDroppedTags,
   positionDraftPayloadKey,
 } from '@blindfold-chess/features/position-draft';
 import { flushSync } from 'react-dom';
@@ -256,7 +257,7 @@ function DetailsFields<Slot extends CreatableSlot>({
     },
     // The row still has the deleted tags, and the server refuses to publish
     // it like that (`draftTagsChanged`).
-    saveOnOpen: dropped.droppedThemeIds.length + dropped.droppedChunkIds.length > 0,
+    saveOnOpen: countDroppedTags(dropped) > 0,
     // Publishing deletes the draft; one saved or created meanwhile would be
     // left behind, or move the revision the publish names.
     paused: pending || submitted,

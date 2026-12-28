@@ -4,6 +4,7 @@ import type { TextInputInstance } from "react-native";
 import { useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
+  countDroppedTags,
   POSITION_DESCRIPTION_MAX_LENGTH,
   POSITION_TITLE_MAX_LENGTH,
   type PositionDraftKind,
@@ -246,9 +247,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
       ? themes.find((theme) => theme.id === themeIds[0])
       : undefined;
   const { references } = state;
-  const dropped = references
-    ? references.droppedThemeIds.length + references.droppedChunkIds.length
-    : 0;
+  const dropped = references ? countDroppedTags(references) : 0;
   const editable = busy === null;
 
   return (

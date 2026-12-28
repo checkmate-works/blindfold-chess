@@ -1,7 +1,10 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import type { PositionDraftReferenceReport } from '@blindfold-chess/features/position-draft';
+import {
+  type PositionDraftReferenceReport,
+  countDroppedTags,
+} from '@blindfold-chess/features/position-draft';
 import { FiInfo } from 'react-icons/fi';
 
 type Props = { references: PositionDraftReferenceReport | null };
@@ -15,7 +18,7 @@ type Props = { references: PositionDraftReferenceReport | null };
 export function PositionDraftNotices({ references }: Props) {
   const t = useTranslations('practice.positionDrafts');
   if (references === null) return null;
-  const dropped = references.droppedThemeIds.length + references.droppedChunkIds.length;
+  const dropped = countDroppedTags(references);
   const forkUnavailable = references.forkSource === 'unavailable';
   if (dropped === 0 && !forkUnavailable) return null;
 

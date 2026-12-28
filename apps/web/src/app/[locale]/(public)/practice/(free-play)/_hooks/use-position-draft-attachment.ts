@@ -6,6 +6,7 @@ import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   type PositionDraftKind,
   type PositionDraftPayload,
+  countDroppedTags,
   readPendingPositionDraft,
   resolveInitialPositionDraft,
 } from '@blindfold-chess/features/position-draft';
@@ -200,8 +201,7 @@ export function useAttachedPositionDraftSync<Slot extends SlotDraftLink>(
           }),
           local
         );
-        const { droppedThemeIds, droppedChunkIds } = openedSeed.references;
-        const rowHasDeletedTags = droppedThemeIds.length + droppedChunkIds.length > 0;
+        const rowHasDeletedTags = countDroppedTags(openedSeed.references) > 0;
         optionsRef.current.applyOpened({
           payload: resolved.payload,
           changed: resolved.payload !== openedSeed.payload,

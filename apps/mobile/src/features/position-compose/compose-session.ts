@@ -3,6 +3,7 @@ import type { PersistentStorage } from "@blindfold-chess/features/common";
 import type { MobilePositionDraft } from "@blindfold-chess/features/mobile-api";
 import {
   clearPendingPositionDraft,
+  countDroppedTags,
   emptyPositionDraftPayload,
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
   POSITION_DRAFT_RETRY_MS,
@@ -192,8 +193,7 @@ const ackKeyOf = (
   payload: PositionDraftPayload,
   references: PositionDraftReferenceReport | null,
 ) =>
-  references !== null &&
-  references.droppedThemeIds.length + references.droppedChunkIds.length > 0
+  references !== null && countDroppedTags(references) > 0
     ? null
     : positionDraftPayloadKey(payload);
 
