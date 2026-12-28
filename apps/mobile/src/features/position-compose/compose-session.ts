@@ -64,6 +64,11 @@ import type * as DraftsApi from "./drafts-api";
  * next change. A save on top of a revision the server has moved past is a
  * conflict, and saving stops until the author picks a version.
  *
+ * A new draft is sent under an id chosen here, the same one until the server
+ * has answered, also after the app was closed. A create whose answer was lost
+ * therefore makes no second draft: the server says that it exists, and the
+ * content is saved into it.
+ *
  * Each problem being edited is one {@link Editing} object. A save still under
  * way when the session ends goes on acting on its own object, so its result
  * can never bring the ended session back or land in the next one.
@@ -111,6 +116,8 @@ export type ComposeSessionDeps = Pick<
   readonly storage: PersistentStorage;
   /** The current time in milliseconds, for the device copy's timestamp. */
   readonly now: () => number;
+  /** A new UUID, for a draft about to be created. */
+  readonly newId: () => string;
 };
 
 export type ComposeSession = {
@@ -268,6 +275,8 @@ class Editing {
    * from before the app was closed included.
    */
   private sentKeys: readonly string[];
+  /** The id it is created under, should it be no draft yet. */
+  private readonly newDraftId: string;
   /** A save was asked for while one was under way. */
   private again = false;
   /**
@@ -286,12 +295,14 @@ class Editing {
       ackKey?: string | null;
       onDevice?: boolean;
       sentKeys?: readonly string[];
+      newDraftId?: string;
     } = {},
   ) {
     this.host = host;
     this.ackKey = from.ackKey ?? null;
     this.onDevice = from.onDevice ?? false;
     this.sentKeys = from.sentKeys ?? [];
+    this.newDraftId = from.newDraftId ?? host.deps.newId();
     this.state = {
       kind: host.kind,
       payload,
@@ -327,13 +338,14 @@ class Editing {
     const { deps } = this.host;
     const { link, payload } = this.state;
     const savedAt = new Date(deps.now()).toISOString();
-    const unansweredKeys = link === null ? [] : [...this.sentKeys];
+    const unansweredKeys = [...this.sentKeys];
     this.onDevice = true;
     void this.host.onDevice(() =>
       writePendingPositionDraft(deps.storage, {
         v: 1,
         kind: this.host.kind,
         draftId: link?.draftId ?? null,
+        ...(link === null && { newDraftId: this.newDraftId }),
         baseRevision: link?.revision ?? null,
         payload,
         ...(unansweredKeys.length > 0 && { unansweredKeys }),
@@ -423,7 +435,7 @@ class Editing {
     this.sentKeys = addUnansweredKey(this.sentKeys, sentKey);
     const result =
       link === null
-        ? await deps.createDraft(this.host.kind, payload)
+        ? await deps.createDraft(this.host.kind, payload, this.newDraftId)
         : await deps.saveDraft(link.draftId, link.revision, payload);
 
     if ("id" in result) {
@@ -451,6 +463,10 @@ class Editing {
       }
       return true;
     }
+    if (link === null && result.error === "draftExists") {
+      this.linkToCreated();
+      return this.locked ? false : this.sendOnce();
+    }
     this.keepOnDevice();
     const passing = PASSING_FAILURES.has(result.error);
     this.setState({
@@ -459,6 +475,19 @@ class Editing {
     });
     if (passing) this.scheduleRetry();
     return false;
+  }
+
+  /**
+   * An earlier create went through without its answer coming back. It wrote
+   * revision 1, so the content is to be saved on top of that.
+   */
+  private linkToCreated(): void {
+    const wasOnDevice = this.onDevice;
+    // Under the old link, so the draft leaves the slot of new ones.
+    this.forgetOnDevice();
+    this.setState({ link: { draftId: this.newDraftId, revision: 1 } });
+    if (wasOnDevice) this.keepOnDevice();
+    this.host.draftsChanged();
   }
 
   /**
@@ -786,7 +815,11 @@ export function createComposeSession(
     );
     return pending === null
       ? new Editing(host, emptyPositionDraftPayload())
-      : new Editing(host, pending.payload, { onDevice: true });
+      : new Editing(host, pending.payload, {
+          onDevice: true,
+          sentKeys: pending.unansweredKeys,
+          newDraftId: pending.newDraftId,
+        });
   }
 
   async function loadDraft(

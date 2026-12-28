@@ -166,6 +166,7 @@ describe('usePositionDraftSync', () => {
     expect(createPositionDraft).not.toHaveBeenCalled();
     await advance(1);
     expect(createPositionDraft).toHaveBeenCalledExactlyOnceWith({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
       kind: 'puzzle',
       payload: payload('a'),
     });
@@ -673,6 +674,75 @@ describe('usePositionDraftSync', () => {
       });
       expect(second.result.current.pendingNew).toBeNull();
       expect(pendingEntry(null)).toBeNull();
+    });
+
+    /** The ids the creates so far were sent under. */
+    const sentIds = () => vi.mocked(createPositionDraft).mock.calls.map(([input]) => input.id);
+
+    it('goes on as the draft an unanswered create has made after all', async () => {
+      const editor = await failFirstSave();
+      vi.mocked(createPositionDraft).mockResolvedValue({ error: 'draftExists' });
+      vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 2 });
+      editor.rerender({ payload: payload('edited on'), link: null });
+      await advance(5_000);
+
+      const [id, again] = sentIds();
+      expect(again).toBe(id);
+      expect(savePositionDraft).toHaveBeenCalledExactlyOnceWith({
+        id,
+        baseRevision: 1,
+        payload: payload('edited on'),
+        unansweredKeys: [positionDraftPayloadKey(payload('lost'))],
+      });
+      expect(editor.result.current.link).toEqual({ draftId: id, revision: 2 });
+      expect(editor.result.current.status).toBe('saved');
+      expect(editor.onLinkChange).toHaveBeenLastCalledWith({ draftId: id, revision: 2 });
+      expect(pendingEntry(null)).toBeNull();
+      expect(pendingEntry(id!)).toBeNull();
+    });
+
+    it('is kept under the draft when saving into that one fails', async () => {
+      const editor = await failFirstSave();
+      vi.mocked(createPositionDraft).mockResolvedValue({ error: 'draftExists' });
+      vi.mocked(savePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+      await advance(POSITION_DRAFT_RETRY_MS);
+
+      expect(editor.result.current.status).toBe('pendingLocal');
+      expect(pendingEntry(null)).toBeNull();
+      expect(pendingEntry(sentIds()[0]!)).toMatchObject({
+        baseRevision: 1,
+        payload: payload('lost'),
+      });
+    });
+
+    it('is sent under the same id by a later visit', async () => {
+      (await failFirstSave()).unmount();
+      await flushMicrotasks();
+      const second = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      act(() => second.result.current.pendingNew!.adopt());
+      second.rerender({ payload: payload('lost'), link: null });
+      await advance(5_000);
+      const [first, again] = sentIds();
+      expect(first).toBeDefined();
+      expect(again).toBe(first);
+    });
+
+    it('does not lend its id to the work started instead', async () => {
+      (await failFirstSave()).unmount();
+      await flushMicrotasks();
+      const [lostId] = sentIds();
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: DRAFT_ID,
+        revision: 1,
+      });
+      const second = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      second.rerender({ payload: payload('other'), link: null });
+      await advance(5_000);
+      expect(sentIds().at(-1)).not.toBe(lostId);
+      expect(pendingEntry(null)).toMatchObject({ payload: payload('lost'), newDraftId: lostId });
     });
 
     it('is saved by itself once restored', async () => {

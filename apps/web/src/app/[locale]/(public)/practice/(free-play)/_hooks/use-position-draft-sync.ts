@@ -7,6 +7,7 @@ import { useLatestRef } from '@blindfold-chess/features/common/client';
 import {
   POSITION_DRAFT_AUTOSAVE_DEBOUNCE_MS,
   POSITION_DRAFT_RETRY_MS,
+  type PendingPositionDraft,
   type PositionDraftKind,
   type PositionDraftPayload,
   type PositionDraftSyncStatus,
@@ -92,6 +93,10 @@ import { clearDraft as clearPuzzleSlot } from '../puzzle/_lib/draft-storage';
  *   the other device. A save whose answer was lost is no other device's: the
  *   next one names its content, and the server saves on top of it. The device's
  *   copy names it too, for the next one may come from a later visit.
+ * - **A create whose answer was lost does not make a second draft.** The
+ *   editor chooses the draft's id and sends the create again under it, also
+ *   from a later visit. The server says when the draft exists already, and
+ *   the content is saved into that one.
  *
  * With `enabled: false` (a guest) every operation does nothing.
  */
@@ -219,7 +224,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   const [status, setStatus] = useState<PositionDraftSyncStatus>('idle');
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [conflictState, setConflictState] = useState<ConflictState | null>(null);
-  const [pendingNewPayload, setPendingNewState] = useState<PositionDraftPayload | null>(null);
+  const [pendingNewEntry, setPendingNewState] = useState<PendingPositionDraft | null>(null);
   // What "changed" is measured against while there is no draft: `undefined`
   // until the editor is open, `null` when its content counts as unsaved as it
   // is (an earlier save of it failed).
@@ -239,7 +244,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   const adoptedPropIdRef = useRef<string | null | undefined>(undefined);
   const savedOnMountForRef = useRef<string | null>(null);
   const untouchedKeyRef = useRef<string | null | undefined>(undefined);
-  const pendingNewRef = useRef<PositionDraftPayload | null>(null);
+  const pendingNewRef = useRef<PendingPositionDraft | null>(null);
   // The draft id (`null`: no draft yet) under which this editor's content is
   // kept on the device, `undefined` when it is not.
   const keptAsRef = useRef<string | null | undefined>(undefined);
@@ -248,6 +253,9 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
   // stored it, and must not take it for another device's save. Of another
   // draft, or `null`, until the first save has looked at the device's copy.
   const unansweredRef = useRef<{ draftId: string; keys: string[] } | null>(null);
+  // The id this editor's work is created under, from the first attempt until
+  // the draft is known to exist.
+  const newDraftIdRef = useRef<string | null>(null);
   // The draft was published or deleted elsewhere: nothing to save into.
   const goneRef = useRef(false);
   const mountedRef = useRef(false);
@@ -277,10 +285,22 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     untouchedKeyRef.current = next;
     setUntouchedState(next);
   }, []);
-  const setPendingNewPayload = useCallback((next: PositionDraftPayload | null) => {
+  const setPendingNew = useCallback((next: PendingPositionDraft | null) => {
     pendingNewRef.current = next;
     setPendingNewState(next);
   }, []);
+  /** Go on with work kept on the device as this editor's own, still unsaved. */
+  const takeOverNew = useCallback(
+    (entry: PendingPositionDraft) => {
+      keptAsRef.current = null;
+      newDraftIdRef.current = entry.newDraftId ?? null;
+      if (entry.newDraftId !== undefined) {
+        unansweredRef.current = { draftId: entry.newDraftId, keys: entry.unansweredKeys ?? [] };
+      }
+      setUntouchedKey(null);
+    },
+    [setUntouchedKey]
+  );
 
   /** `isDirty` for work that outlives a render. */
   const isDirtyNow = useCallback((): boolean => {
@@ -314,13 +334,17 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     async (content: PositionDraftPayload, target: PositionDraftLink | null): Promise<boolean> => {
       keptAsRef.current = target?.draftId ?? null;
       const unanswered = unansweredRef.current;
+      const newDraftId = target === null ? newDraftIdRef.current : null;
       const unansweredKeys =
-        unanswered !== null && unanswered.draftId === target?.draftId ? unanswered.keys : [];
+        unanswered !== null && unanswered.draftId === (target?.draftId ?? newDraftId)
+          ? unanswered.keys
+          : [];
       try {
         await writePendingPositionDraft(localStorageAdapter, {
           v: 1,
           kind,
           draftId: target?.draftId ?? null,
+          ...(newDraftId !== null && { newDraftId }),
           baseRevision: target?.revision ?? null,
           payload: content,
           ...(unansweredKeys.length > 0 && { unansweredKeys }),
@@ -350,14 +374,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
         // last. If that was this editor's content, the work it pushed out goes
         // back in its place.
         if (other !== null) {
-          await writePendingPositionDraft(localStorageAdapter, {
-            v: 1,
-            kind,
-            draftId: null,
-            baseRevision: null,
-            payload: other,
-            savedAt: new Date().toISOString(),
-          });
+          await writePendingPositionDraft(localStorageAdapter, other);
         } else {
           await clearPendingPositionDraft(localStorageAdapter, kind, draftId);
         }
@@ -435,15 +452,20 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           return false;
         }
         setStatus('saving');
+        const id = (newDraftIdRef.current ??= crypto.randomUUID());
+        const unanswered = unansweredRef.current?.draftId === id ? unansweredRef.current.keys : [];
+        // Named before the answer: the tab may be closed while waiting for it.
+        unansweredRef.current = { draftId: id, keys: addUnansweredKey(unanswered, key) };
         let created: Awaited<ReturnType<typeof createPositionDraft>>;
         try {
-          created = await createPositionDraft({ kind, payload: content });
+          created = await createPositionDraft({ id, kind, payload: content });
         } catch {
           await keepAfterFailure(content, null, null);
           return false;
         }
         if ('success' in created && created.success) {
           const next = { draftId: created.id, revision: created.revision };
+          newDraftIdRef.current = null;
           rememberServerCopy(next.draftId, { revision: next.revision, payload: content });
           limitReachedRef.current = false;
           unansweredRef.current = { draftId: next.draftId, keys: [] };
@@ -457,7 +479,24 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           onLinkChangeRef.current(next);
           return true;
         }
+        unansweredRef.current = { draftId: id, keys: unanswered };
         const code = 'error' in created ? created.error : 'unexpected_error';
+        if (code === 'draftExists') {
+          // An earlier create went through without its answer coming back. It
+          // wrote revision 1, so the content goes on top of that, by the
+          // follow-up save.
+          const next = { draftId: id, revision: 1 };
+          await keepOnDevice(content, next);
+          newDraftIdRef.current = null;
+          limitReachedRef.current = false;
+          setLink(next);
+          setAckKey(null);
+          await forgetOnDevice(null);
+          markDraftsChanged(kind);
+          onLinkChangeRef.current(next);
+          rerunRef.current = true;
+          return true;
+        }
         limitReachedRef.current = code === 'draftLimitReached';
         await keepAfterFailure(content, null, code);
         return false;
@@ -606,10 +645,9 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
           // `keptAsRef`: this editor has written the entry itself meanwhile.
           if (entry === null || linkRef.current !== null || keptAsRef.current === null) return;
           if (untouchedContentKey(entry.payload) === untouchedContentKey(payloadRef.current)) {
-            keptAsRef.current = null;
-            setUntouchedKey(null);
+            takeOverNew(entry);
           } else {
-            setPendingNewPayload(entry.payload);
+            setPendingNew(entry);
           }
         })
         .catch(() => {});
@@ -638,7 +676,8 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     setAckKey,
     setConflict,
     setUntouchedKey,
-    setPendingNewPayload,
+    setPendingNew,
+    takeOverNew,
   ]);
 
   // `saveOnMount` may arrive after the draft was adopted (the caller decides
@@ -841,6 +880,8 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     if (linkRef.current !== null) return;
     clearDebounce();
     clearRetry();
+    // What comes next is other work, not a later state of the one reset.
+    newDraftIdRef.current = null;
     setUntouchedKey(untouchedContentKey(payloadRef.current));
     setStatus('idle');
     setErrorCode(null);
@@ -892,24 +933,23 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
 
   const pendingNew = useMemo(
     () =>
-      pendingNewPayload === null || link !== null
+      pendingNewEntry === null || link !== null
         ? null
         : {
-            payload: pendingNewPayload,
+            payload: pendingNewEntry.payload,
             adopt: () => {
               // The device's copy stays until a save succeeds, so closing the
               // tab right after this still loses nothing.
-              setPendingNewPayload(null);
-              keptAsRef.current = null;
-              setUntouchedKey(null);
+              setPendingNew(null);
+              takeOverNew(pendingNewEntry);
             },
             discard: () => {
-              setPendingNewPayload(null);
+              setPendingNew(null);
               // Unless this editor's content has already taken its place.
               if (keptAsRef.current !== null) void forgetOnDevice(null);
             },
           },
-    [pendingNewPayload, link, forgetOnDevice, setPendingNewPayload, setUntouchedKey]
+    [pendingNewEntry, link, forgetOnDevice, setPendingNew, takeOverNew]
   );
 
   if (!enabled) {
@@ -934,8 +974,7 @@ export function usePositionDraftSync(options: UsePositionDraftSyncOptions): Posi
     errorCode,
     isDirty,
     unsavedAtRisk:
-      isDirty &&
-      (status === 'error' || inConflict || (link === null && pendingNewPayload !== null)),
+      isDirty && (status === 'error' || inConflict || (link === null && pendingNewEntry !== null)),
     flush,
     remove,
     markUntouched,

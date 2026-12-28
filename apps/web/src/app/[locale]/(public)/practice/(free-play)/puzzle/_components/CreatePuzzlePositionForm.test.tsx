@@ -595,6 +595,7 @@ describe('CreatePuzzlePositionForm', () => {
       await pass(5_000);
 
       expect(createPositionDraft).toHaveBeenCalledWith({
+        id: expect.any(String),
         kind: 'puzzle',
         payload: expect.objectContaining({ fen: VALID_FEN }),
       });

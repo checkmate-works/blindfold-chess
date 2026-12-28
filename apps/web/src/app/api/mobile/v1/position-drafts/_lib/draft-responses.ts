@@ -1,3 +1,5 @@
+import type { NextResponse } from 'next/server';
+
 import type {
   MobilePositionDraft,
   MobilePositionDraftConflict,
@@ -6,7 +8,6 @@ import {
   POSITION_DRAFT_PAYLOAD_VERSION,
   readPositionDraftPayload,
 } from '@blindfold-chess/features/position-draft';
-import type { NextResponse } from 'next/server';
 import 'server-only';
 
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
@@ -83,7 +84,8 @@ export async function draftConflictResponse(
  * - 404 `notFound` — also another member's draft and an id that is not a
  *   UUID, so a draft's existence is never revealed to anyone but its author.
  * - 409 `draftNewerVersion` (stored by a newer app; saving over it would lose
- *   fields this build does not know) and `draftLimitReached`.
+ *   fields this build does not know), `draftLimitReached` and `draftExists`
+ *   (a create sent again whose first answer was lost).
  * - 400 `draftInvalid` / `draftVersionUnsupported`, 413 `draftTooLarge`.
  * - 403 `profileRequired` and the terms-acceptance error.
  * - 422 for everything else: on publish, `draftUnreadable`,
@@ -100,6 +102,7 @@ function draftErrorStatus(error: string): number {
       return 404;
     case 'draftNewerVersion':
     case 'draftLimitReached':
+    case 'draftExists':
       return 409;
     case 'draftInvalid':
     case 'draftVersionUnsupported':

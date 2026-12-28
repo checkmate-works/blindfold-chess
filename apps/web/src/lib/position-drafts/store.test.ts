@@ -160,6 +160,7 @@ describe('createPositionDraftForUser', () => {
       /WHERE \(SELECT count\(\*\) FROM "position_drafts" WHERE user_id = \$\d+::uuid\)\s+< \$\d+/
     );
     expect(params).toEqual([
+      null,
       USER_ID,
       'puzzle',
       1,
@@ -175,6 +176,14 @@ describe('createPositionDraftForUser', () => {
       ok: false,
       error: 'draftLimitReached',
     });
+  });
+
+  it.each(['nope', 7, null])('rejects the id %p as draftInvalid', async (id) => {
+    expect(await createPositionDraftForUser(USER_ID, { id, kind: 'memory', payload })).toEqual({
+      ok: false,
+      error: 'draftInvalid',
+    });
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 
   it('returns the new row with its revision and update time', async () => {
