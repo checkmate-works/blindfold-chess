@@ -67,9 +67,9 @@ const WIDTH_ROUNDING_TOLERANCE = 1;
  *
  * @description
  * The first layout of the content inside the native sheet is not the
- * sheet's: measured on both platforms, iOS first reports a width of 0, and
- * Android first reports the content's own unconstrained width, wider than
- * the window. The next report is the sheet's real width (580pt for the iPad
+ * sheet's: it reports a width of 0, or the content's own width, which is
+ * wider than the window for a long line of text (`firstLayoutMaxWidth` caps
+ * it, still above what is accepted here). The next report is the sheet's real width (580pt for the iPad
  * form card, 640dp for an Android tablet's sheet). So 0 and anything wider
  * than the window are thrown away; a width within the rounding tolerance of
  * the window's is taken as the window's.
@@ -81,6 +81,23 @@ export function measuredSheetWidth(
   if (reported <= 0) return null;
   if (reported > windowWidth + WIDTH_ROUNDING_TOLERANCE) return null;
   return Math.min(reported, windowWidth);
+}
+
+/**
+ * The widest a sheet's content may be laid out before the sheet has its
+ * width, for the content's `maxWidth`.
+ *
+ * @description
+ * The first layout needs a definite width, or text in a flexible column is
+ * measured unwrapped and stays so (`BottomSheet`'s TSDoc has the mechanism).
+ * The cap is a little over the window's width rather than equal to it, so
+ * that `measuredSheetWidth` still tells that layout from the sheet's own: at
+ * exactly the window's width, an iPad's 580pt card would first be reported as
+ * a sheet as wide as the window, on its bottom edge. It never limits the
+ * sheet itself, which is no wider than the window.
+ */
+export function firstLayoutMaxWidth(windowWidth: number): number {
+  return windowWidth + WIDTH_ROUNDING_TOLERANCE * 2;
 }
 
 /**
