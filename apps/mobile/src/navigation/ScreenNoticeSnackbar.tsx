@@ -28,7 +28,7 @@ const NOTICES = {
  * `screen-notice.ts`: "Game saved" with Resume, "Session quit", "Training
  * ended", a saved game or several deleted (with Undo) or not, signed out, the account
  * deleted, a game published, its published text saved or withdrawn, a
- * problem's draft kept or deleted, a problem published.
+ * problem's draft kept or deleted, a problem published, changed or deleted.
  *
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the home, practice and play tabs,
@@ -179,5 +179,11 @@ function messageFor(
     case "positionPublished":
       // puzzleCompose.notice.published, memoryCompose.notice.published
       return t(`${COMPOSE_KINDS[notice.as].words}.notice.published`);
+    case "positionUpdated":
+      // puzzleCompose.notice.updated, memoryCompose.notice.updated
+      return t(`${COMPOSE_KINDS[notice.as].words}.notice.updated`);
+    case "positionDeleted":
+      // puzzleCompose.notice.deleted, memoryCompose.notice.deleted
+      return t(`${COMPOSE_KINDS[notice.as].words}.notice.deleted`);
   }
 }

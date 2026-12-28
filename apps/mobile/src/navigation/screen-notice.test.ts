@@ -112,6 +112,10 @@ describe("the snackbar of a notice about a problem being written", () => {
       { kind: "positionPublished", as: "memory" },
       "memoryCompose.notice.published",
     ],
+    [{ kind: "positionUpdated", as: "puzzle" }, "puzzleCompose.notice.updated"],
+    [{ kind: "positionUpdated", as: "memory" }, "memoryCompose.notice.updated"],
+    [{ kind: "positionDeleted", as: "puzzle" }, "puzzleCompose.notice.deleted"],
+    [{ kind: "positionDeleted", as: "memory" }, "memoryCompose.notice.deleted"],
   ] as const)("says %o in one line with no action", (notice, message) => {
     postScreenNotice(notice);
 

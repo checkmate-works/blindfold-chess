@@ -19,23 +19,34 @@ import {
   publishDraft,
   saveDraft,
 } from "./drafts-api";
+import { combineSessions, createEditSession } from "./edit-session";
+import { markProblemChanged } from "./problem-changes";
+import { fetchProblemEditSource, updateProblem } from "./problem-edit-api";
 
 const sessionOf = (kind: PositionDraftKind) =>
-  createComposeSession(kind, {
-    fetchDraft,
-    createDraft,
-    saveDraft,
-    deleteDraft,
-    publishDraft,
-    storage: asyncStorageAdapter,
-    now: Date.now,
-    newId: () => Crypto.randomUUID(),
-  });
+  combineSessions(
+    createComposeSession(kind, {
+      fetchDraft,
+      createDraft,
+      saveDraft,
+      deleteDraft,
+      publishDraft,
+      storage: asyncStorageAdapter,
+      now: Date.now,
+      newId: () => Crypto.randomUUID(),
+    }),
+    createEditSession(kind, {
+      fetchProblemEditSource,
+      updateProblem,
+      saved: markProblemChanged,
+    }),
+  );
 
 /**
  * The app's compose sessions, one for each kind of problem, on the real API
  * and device storage, and the hooks their screens read them with. The rules
- * are in `compose-session.ts`.
+ * are in `compose-session.ts`, and in `edit-session.ts` for a published
+ * problem.
  *
  * Content the server did not take stays on the device, in the entry shared
  * with the web's rules (`@blindfold-chess/features/position-draft`), through
@@ -47,6 +58,10 @@ const sessionOf = (kind: PositionDraftKind) =>
  * telling it, and what was still waiting for its automatic save would be gone
  * with the memory. `inactive` counts too, since on iOS it is the first sign
  * of leaving, and swiping the app away from there never reaches `background`.
+ *
+ * The changes to a published problem are not written then, nor at any other
+ * time: they exist in memory until the author saves them, and are gone when
+ * the system ends the app. `edit-session.ts` says why no copy is kept.
  */
 export const composeSessions: Readonly<
   Record<PositionDraftKind, ComposeSession>
