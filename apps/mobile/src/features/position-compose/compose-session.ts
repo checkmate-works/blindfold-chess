@@ -661,14 +661,28 @@ class Editing {
     // A first save under way would otherwise create the draft after this.
     await this.inFlight;
     const { link } = this.state;
-    const error =
-      link === null ? null : await this.host.deps.deleteDraft(link.draftId);
+    let error: string | null = null;
+    if (link === null) await this.deleteUnanswered();
+    else error = await this.host.deps.deleteDraft(link.draftId);
     if (error !== null) {
       this.unlock();
       return error;
     }
     this.finish();
     return null;
+  }
+
+  /**
+   * Deletes the draft a create without an answer may have made, whose work is
+   * given up: the drafts list would go on showing it. Only as that create
+   * wrote it, at revision 1: the author may have found the draft in the list
+   * and gone on with it there. A failure is dropped, since new work can be
+   * discarded offline; the draft can then still be deleted from the list.
+   */
+  async deleteUnanswered(): Promise<void> {
+    if (this.state.link !== null || this.sentKeys.length === 0) return;
+    const error = await this.host.deps.deleteDraft(this.newDraftId, 1);
+    if (error === null) this.host.draftsChanged();
   }
 
   /** The draft is gone, published or deleted; stays locked for good. */
@@ -753,6 +767,7 @@ export function createComposeSession(
     const saving = editing.inFlight !== null;
     if (settled && !saving && editing.state.link === null) {
       editing.forgetOnDevice();
+      void editing.deleteUnanswered();
       return "empty";
     }
     if (!settled) editing.keepOnDevice();

@@ -803,6 +803,105 @@ describe('usePositionDraftSync', () => {
       expect(pendingEntry(null)).toMatchObject({ payload: payload('lost') });
     });
 
+    describe('is deleted should the server have it after all, unless it was saved since,', () => {
+      const expectDeleted = () =>
+        expect(deletePositionDraft).toHaveBeenCalledExactlyOnceWith({
+          id: sentIds()[0],
+          revision: 1,
+        });
+
+      it('when it is published without a draft', async () => {
+        const deleting = deferred<{ success: true }>();
+        const editor = await failFirstSave();
+        vi.mocked(deletePositionDraft).mockReturnValue(deleting.promise);
+        let left = false;
+        await act(async () => {
+          await editor.result.current.flush({ createDraft: false });
+          void editor.result.current.forgetPublished().then(() => (left = true));
+        });
+        expectDeleted();
+        // The next page must not list it any more.
+        expect(left).toBe(false);
+        await act(async () => deleting.resolve({ success: true }));
+        expect(left).toBe(true);
+      });
+
+      it('when it is published from the next step', async () => {
+        const first = await failFirstSave();
+        first.unmount();
+        await flushMicrotasks();
+        vi.mocked(createPositionDraft).mockClear();
+        const next = setup({ payload: payload('lost'), link: null });
+        await flushMicrotasks();
+        const { newDraftId } = pendingEntry(null);
+        await act(() => next.result.current.forgetPublished());
+        expect(deletePositionDraft).toHaveBeenCalledExactlyOnceWith({
+          id: newDraftId,
+          revision: 1,
+        });
+      });
+
+      it('when it is turned down on the next visit', async () => {
+        const first = await failFirstSave();
+        first.unmount();
+        await flushMicrotasks();
+        const second = setup({ payload: payload(''), link: null });
+        await flushMicrotasks();
+        await act(async () => second.result.current.pendingNew!.discard());
+        expectDeleted();
+      });
+
+      it('when the form is started over', async () => {
+        const editor = await failFirstSave();
+        editor.rerender({ payload: payload('reset'), link: null });
+        await act(async () => editor.result.current.markUntouched());
+        expectDeleted();
+      });
+
+      it('when it is edited back to what the editor opened with', async () => {
+        const editor = await failFirstSave();
+        editor.rerender({ payload: payload(''), link: null });
+        await flushMicrotasks();
+        expectDeleted();
+
+        // Going on after that is a new draft, not the one deleted.
+        editor.rerender({ payload: payload('again'), link: null });
+        await advance(5_000);
+        expect(sentIds()[1]).not.toBe(sentIds()[0]);
+      });
+
+      it('and publishing goes on when that fails', async () => {
+        const editor = await failFirstSave();
+        vi.mocked(deletePositionDraft).mockRejectedValue(new Error('Failed to fetch'));
+        await act(() => editor.result.current.forgetPublished());
+        expectDeleted();
+        expect(pendingEntry(null)).toBeNull();
+      });
+    });
+
+    it('asks for no deletion when the server refused to create it', async () => {
+      vi.mocked(createPositionDraft).mockResolvedValue({ error: 'draftLimitReached' });
+      const editor = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      editor.rerender({ payload: payload('a'), link: null });
+      await advance(5_000);
+      await act(() => editor.result.current.forgetPublished());
+      expect(deletePositionDraft).not.toHaveBeenCalled();
+    });
+
+    it('keeps the draft whose creation is answered after the form was started over', async () => {
+      const creating = deferred<{ success: true; id: string; revision: number }>();
+      vi.mocked(createPositionDraft).mockReturnValue(creating.promise);
+      const editor = setup({ payload: payload(''), link: null });
+      await flushMicrotasks();
+      editor.rerender({ payload: payload('a'), link: null });
+      await advance(5_000);
+      act(() => editor.result.current.markUntouched());
+      await act(async () => creating.resolve({ success: true, id: sentIds()[0]!, revision: 1 }));
+      expect(editor.result.current.link?.draftId).toBe(sentIds()[0]);
+      expect(deletePositionDraft).not.toHaveBeenCalled();
+    });
+
     it('is forgotten when edited back to what the editor opened with', async () => {
       const editor = await failFirstSave();
       editor.rerender({ payload: payload(''), link: null });

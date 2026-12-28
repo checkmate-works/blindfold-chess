@@ -78,7 +78,10 @@ export async function PUT(request: Request, { params }: Params) {
   });
 }
 
-/** Discards the draft: `{ success: true }`, or 404 when it is not the member's. */
+/**
+ * Discards the draft: `{ success: true }`, or 404 when it is not the member's.
+ * With `?revision=<n>` only a draft still at that revision, and 404 otherwise.
+ */
 export async function DELETE(request: Request, { params }: Params) {
   return withMobileErrors('position-drafts/[id]', async () => {
     const auth = await authorizeMobileRequest(request, {
@@ -86,7 +89,12 @@ export async function DELETE(request: Request, { params }: Params) {
     });
     if (!auth.ok) return auth.response;
     const { id } = await params;
-    const result = await deletePositionDraftForUser(auth.user.id, id);
+    const revision = new URL(request.url).searchParams.get('revision');
+    const result = await deletePositionDraftForUser(
+      auth.user.id,
+      id,
+      revision === null ? undefined : Number(revision)
+    );
     if (!result.ok) return draftErrorResponse(result.error);
     return mobileJson({ success: true });
   });

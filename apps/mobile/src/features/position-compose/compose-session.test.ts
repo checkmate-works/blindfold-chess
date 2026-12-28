@@ -609,6 +609,29 @@ describe("a first save without an answer", () => {
     });
   });
 
+  it("is deleted on discarding, should the server have it and it was not saved since", async () => {
+    const { session, api, id, pending } = await setUpUnanswered();
+    expect(await session.discard()).toBeNull();
+    expect(api.deleteDraft).toHaveBeenCalledExactlyOnceWith(id, 1);
+    expect(await pending(null)).toBeNull();
+  });
+
+  it("can be discarded offline", async () => {
+    const { session, api } = await setUpUnanswered();
+    api.deleteDraft.mockResolvedValueOnce("offline");
+    expect(await session.discard()).toBeNull();
+    expect(session.getState()).toBeNull();
+  });
+
+  it("is deleted when it is left empty", async () => {
+    const { session, api, id, drafts } = await setUpUnanswered();
+    session.update({ title: "" });
+    expect(session.leave()).toBe("empty");
+    expect(api.deleteDraft).toHaveBeenCalledExactlyOnceWith(id, 1);
+    await tick();
+    expect(drafts).toHaveBeenCalledOnce();
+  });
+
   it("is deleted with the draft it turns out to have made", async () => {
     const { session, api, id } = await setUpUnanswered();
     const answer =

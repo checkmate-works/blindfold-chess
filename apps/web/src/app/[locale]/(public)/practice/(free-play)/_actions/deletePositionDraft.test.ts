@@ -34,7 +34,13 @@ describe('deletePositionDraft', () => {
 
     expect(await deletePositionDraft({ id: DRAFT_ID })).toEqual({ success: true });
     expect(mockAuthenticateAndGuard).toHaveBeenCalledWith(RATE_LIMITS.deletePositionDraft);
-    expect(mockDelete).toHaveBeenCalledWith(USER_ID, DRAFT_ID);
+    expect(mockDelete).toHaveBeenCalledWith(USER_ID, DRAFT_ID, undefined);
+  });
+
+  it('passes on the only revision to delete', async () => {
+    mockDelete.mockResolvedValue({ ok: true });
+    await deletePositionDraft({ id: DRAFT_ID, revision: 1 });
+    expect(mockDelete).toHaveBeenCalledWith(USER_ID, DRAFT_ID, 1);
   });
 
   it('returns notFound for a draft that is already gone', async () => {

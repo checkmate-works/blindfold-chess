@@ -218,10 +218,17 @@ export function saveDraft(
 /**
  * Deletes the draft: `null` once it is gone, otherwise the error name. A 404
  * is a success, since a draft deleted or published on another device is just
- * as gone.
+ * as gone. With `revision`, a draft at any other is left alone, which is a
+ * success too.
  */
-export async function deleteDraft(id: string): Promise<string | null> {
-  const answer = await request(draftPath(id), { method: "DELETE" });
+export async function deleteDraft(
+  id: string,
+  revision?: number,
+): Promise<string | null> {
+  const query = revision === undefined ? "" : `?revision=${revision}`;
+  const answer = await request(`${draftPath(id)}${query}`, {
+    method: "DELETE",
+  });
   return answer.ok || answer.status === 404 ? null : answer.error;
 }
 
