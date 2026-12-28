@@ -14,6 +14,7 @@ vi.mock("../../auth/api-client", () => ({
 import { jsonResponse as json } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
 import {
+  setContentLike,
   fetchLikeState,
   likePath,
   resetSharedGameLikesForTests,
@@ -179,6 +180,20 @@ describe("a published game's like", () => {
     api.mockResolvedValueOnce("offline");
     await expect(toggleLike(sharedGame)).resolves.toBe("failed");
     expect(api).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("setContentLike", () => {
+  it("sets a puzzle's like by name, since its POST would toggle", async () => {
+    api.mockImplementation(async () => json({ liked: true, likeCount: 1 }));
+    await setContentLike(puzzle, true);
+    expect(api).toHaveBeenLastCalledWith("/puzzles/p%201/like", {
+      method: "PUT",
+    });
+    await setContentLike(puzzle, false);
+    expect(api).toHaveBeenLastCalledWith("/puzzles/p%201/like", {
+      method: "DELETE",
+    });
   });
 });
 

@@ -104,4 +104,34 @@ describe("usePagedProblems", () => {
     });
     expect(idsOf(result.current.state)).toEqual(["new"]);
   });
+
+  it("changes one row in place, and keeps the change under a page that was being read", async () => {
+    type Liked = Problem & { liked?: boolean };
+    const fetchLiked = fetchPage as unknown as FetchProblemsPage<Liked>;
+    fetchPage.mockResolvedValueOnce(pageOf(1, ["a", "b"], true));
+    const { result } = renderHook(() => usePagedProblems<Liked>(fetchLiked));
+    await waitFor(() => expect(result.current.state.status).toBe("loaded"));
+
+    let answer: (page: Page) => void = () => undefined;
+    fetchPage.mockReturnValueOnce(
+      new Promise<Page>((resolve) => {
+        answer = resolve;
+      }),
+    );
+    let more: Promise<void> = Promise.resolve();
+    act(() => {
+      more = result.current.loadMore();
+      result.current.updateRow("a", { liked: true });
+      result.current.updateRow("unlisted", { liked: true });
+    });
+    await act(async () => {
+      answer(pageOf(2, ["c"], false));
+      await more;
+    });
+
+    expect(result.current.state).toMatchObject({
+      status: "loaded",
+      problems: [{ id: "a", liked: true }, { id: "b" }, { id: "c" }],
+    });
+  });
 });
