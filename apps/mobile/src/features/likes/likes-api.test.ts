@@ -195,6 +195,14 @@ describe("setContentLike", () => {
       method: "DELETE",
     });
   });
+
+  it("does the same for a position-memory problem", async () => {
+    api.mockImplementation(async () => json({ liked: true, likeCount: 1 }));
+    await setContentLike({ kind: "memoryPosition", id: "m1" }, true);
+    expect(api).toHaveBeenLastCalledWith("/position-memory/m1/like", {
+      method: "PUT",
+    });
+  });
 });
 
 describe("writeLike", () => {

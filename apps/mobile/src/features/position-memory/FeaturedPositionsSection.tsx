@@ -18,11 +18,10 @@ import {
 const SKELETON_ROWS = 3;
 
 /**
- * The featured position-memory problems on the setup screen: the ones the
- * operators picked from the web's user-made problems, each row led by its
- * position and opening the problem's page — the puzzle list's featured
- * section, row for row. The app does not list the whole user-submitted pool,
- * so it shows no unmoderated user content (apps/mobile/CLAUDE.md).
+ * The featured position-memory problems, for a player who may not see what
+ * members submitted (`ProblemCatalog`): the ones the operators picked, each
+ * row led by its position and opening the problem's page — the puzzle list's
+ * featured section, row for row.
  *
  * Read again on every focus, as the puzzle list is, so a problem featured or
  * withdrawn since shows up on the way back from a run. A failed read keeps
@@ -37,12 +36,11 @@ export function FeaturedPositionsSection() {
   );
 
   if (result === null) {
-    // Rows of the list's own shape, so the setup screen above the footer
-    // does not grow when the problems arrive.
+    // Rows of the list's own shape, so the screen does not grow when
+    // the problems arrive.
     return (
       <SkeletonListSection
         title={t("positionMemory.list.featured")}
-        footer={t("positionMemory.list.moreOnWeb")}
         rows={SKELETON_ROWS}
         collection
         leadingSize={BOARD_THUMB_SIZE}
@@ -51,11 +49,7 @@ export function FeaturedPositionsSection() {
   }
 
   return (
-    <ListSection
-      title={t("positionMemory.list.featured")}
-      footer={t("positionMemory.list.moreOnWeb")}
-      collection
-    >
+    <ListSection title={t("positionMemory.list.featured")} collection>
       {typeof result === "string" ? (
         <ListRow title={t("positionMemory.list.loadFailed")} />
       ) : result.length === 0 ? (

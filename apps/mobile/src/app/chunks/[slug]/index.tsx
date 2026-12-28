@@ -74,8 +74,8 @@ import {
  * page away, back to the list, which reads itself again without the chunk.
  *
  * Of what links the chunk only what the app shows on its own pages is
- * listed: featured problems and the viewer's own, and published games under
- * the rules of their list. Repertoire lines are left out, since the app has
+ * listed: problems and published games, each under the rules of its own
+ * list. Repertoire lines are left out, since the app has
  * no repertoires. Linking a problem or a game to a chunk stays on the web.
  *
  * While the chunk is still asking for feedback ("Feedback wanted", the

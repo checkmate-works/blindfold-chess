@@ -12,7 +12,7 @@ import { ProblemDetailScreen } from "../../../features/problem-detail/ProblemDet
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
 
 /**
- * A featured position-memory problem's page (the web's
+ * A position-memory problem's page (the web's
  * `/practice/position-memory/[id]`), laid out as a puzzle's page is: the
  * board at the top under its cover of the pieces as text (without the side
  * to move, as the web leaves it out here), opened by "Show Board" on it,
@@ -21,10 +21,9 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  * memorization time — the web's start form, both kept across problems —
  * and Start in the footer. Under the board is the line with the problem's
  * author and the heart (`useProblemByline`, which says who is shown an
- * author; Report and Block are on the profile the author's name opens). The
- * web's other problems and forks are not ported: neither is checked when it
- * is written, and the app shows of another member only what is. The comments
- * are at the end of the page.
+ * author) and "⋯" for Report, which names the problem, and Block. The web's
+ * other problems and forks are not ported: the list is one step back. The
+ * comments are at the end of the page.
  *
  * The viewer's own problem opens here too, featured or not (from their list,
  * `./mine`), and ends with the way to it on the web, where it is edited.

@@ -23,9 +23,9 @@ import {
   DailyPuzzleSkeleton,
 } from "../../../features/puzzle/DailyPuzzleCard";
 import {
-  PuzzleCatalog,
-  usePuzzleCatalog,
-} from "../../../features/puzzle/PuzzleCatalog";
+  ProblemCatalog,
+  useProblemCatalog,
+} from "../../../features/problem-list/ProblemCatalog";
 import { type PuzzleSummary } from "../../../features/puzzle/puzzles-api";
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { usePuzzleList } from "../../../features/puzzle/use-puzzle-list";
@@ -41,7 +41,7 @@ const FEATURED_SKELETON_ROWS = 4;
 /**
  * Puzzles (the web's `/practice/puzzle`): the Daily Puzzle, drawn as a
  * card (`DailyPuzzleContent`), and under it every puzzle members submitted,
- * newest first, with the web's orders and cards (`PuzzleCatalog`).
+ * newest first, with the web's orders and cards (`ProblemCatalog`).
  *
  * @description
  * A puzzle's title and description are text another member wrote, so the
@@ -77,7 +77,7 @@ export default function PuzzleList() {
   // Until it is known who is signed in, the list's placeholder is drawn.
   const closed = auth.status !== "loading" && !mayHaveUsername(auth);
   const { state, reload } = usePuzzleList();
-  const catalog = usePuzzleCatalog(mayHaveUsername(auth));
+  const catalog = useProblemCatalog("puzzle", mayHaveUsername(auth));
   const reloadCatalog = catalog.list.reload;
   const pullToRefresh = usePullToRefresh(
     useCallback(async () => {
@@ -137,7 +137,7 @@ export default function PuzzleList() {
           <DailyPuzzleContent puzzle={daily} testID="puzzle-daily" />
         ) : null}
         {!closed ? (
-          <PuzzleCatalog {...catalog} />
+          <ProblemCatalog {...catalog} />
         ) : (
           <>
             {state.status === "loading" ? (

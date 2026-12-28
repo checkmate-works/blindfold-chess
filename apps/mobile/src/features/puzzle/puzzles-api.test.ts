@@ -7,11 +7,7 @@ import {
   captivePortalResponse as portalPage,
 } from "../../auth/__test-support__/responses";
 import { callMobileApi } from "../../auth/api-client";
-import {
-  fetchPuzzle,
-  fetchPuzzleCatalog,
-  fetchPuzzleList,
-} from "./puzzles-api";
+import { fetchPuzzle, fetchPuzzleList } from "./puzzles-api";
 
 const api = vi.mocked(callMobileApi);
 
@@ -105,55 +101,5 @@ describe("fetchPuzzle", () => {
   it("resolves to failed when a solution move has no san", async () => {
     api.mockResolvedValue(json({ ...puzzle, solutions: [[{ note: null }]] }));
     await expect(fetchPuzzle("p1")).resolves.toBe("failed");
-  });
-});
-
-describe("fetchPuzzleCatalog", () => {
-  const author = {
-    userId: "u1",
-    username: "bob",
-    displayName: null,
-    avatarUrl: null,
-  };
-  const row = {
-    ...summary,
-    description: null,
-    createdAt: "2026-12-28T00:00:00.000Z",
-    author,
-    self: false,
-    checked: true,
-    likeCount: 2,
-    liked: false,
-    commentCount: 1,
-  };
-
-  it("asks for the page in the order chosen and drops malformed rows", async () => {
-    api.mockResolvedValue(
-      json({ puzzles: [row, { ...row, likeCount: "2" }], hasMore: true }),
-    );
-    await expect(fetchPuzzleCatalog("popular", 2)).resolves.toEqual({
-      problems: [row],
-      page: 2,
-      hasMore: true,
-    });
-    expect(api.mock.calls[0]?.[0]).toBe("/puzzles/browse?sort=popular&page=2");
-  });
-
-  it("keeps a puzzle whose author cannot be named, and an own unchecked one", async () => {
-    const nameless = { ...row, author: null };
-    const own = { ...row, author: null, self: true, checked: false };
-    api.mockResolvedValue(json({ puzzles: [nameless, own], hasMore: false }));
-    await expect(fetchPuzzleCatalog("new", 1)).resolves.toMatchObject({
-      problems: [nameless, own],
-    });
-  });
-
-  it("is failed for a refusal, a non-JSON body and a body without the list", async () => {
-    api.mockResolvedValueOnce(json({ error: "profileRequired" }, 403));
-    await expect(fetchPuzzleCatalog("new", 1)).resolves.toBe("failed");
-    api.mockResolvedValueOnce(portalPage());
-    await expect(fetchPuzzleCatalog("new", 1)).resolves.toBe("failed");
-    api.mockResolvedValueOnce(json({ hasMore: false }));
-    await expect(fetchPuzzleCatalog("new", 1)).resolves.toBe("failed");
   });
 });

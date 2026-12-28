@@ -2,8 +2,8 @@ import { Children, useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
-  MOBILE_PUZZLE_SORTS,
-  type MobilePuzzleSort,
+  MOBILE_PROBLEM_SORTS,
+  type MobileProblemSort,
 } from "@blindfold-chess/features/mobile-api";
 
 import { FilterChips, ListRow, LoadMoreRow } from "../../components";
@@ -11,45 +11,65 @@ import { spacing, useTheme } from "../../theme";
 import { FeedRowSkeleton } from "../feed/FeedRowSkeleton";
 import { setContentLike } from "../likes/likes-api";
 import { useLikePress } from "../likes/use-like-press";
+import { usePagedProblems, type PagedProblems } from "./use-paged-problems";
+import type { OwnProblemKind } from "../own-problems/own-problems-api";
+import { ProblemCatalogRow } from "./ProblemCatalogRow";
 import {
-  usePagedProblems,
-  type PagedProblems,
-} from "../problem-list/use-paged-problems";
-import { PuzzleCatalogRow } from "./PuzzleCatalogRow";
-import { fetchPuzzleCatalog, type CatalogPuzzle } from "./puzzles-api";
+  fetchProblemCatalog,
+  type CatalogProblem,
+} from "./problem-catalog-api";
 
 /** Placeholder rows while the first page loads. */
 const SKELETON_ROWS = 4;
 
-export type PuzzleCatalogState = {
-  readonly list: PagedProblems<CatalogPuzzle>;
-  readonly sort: MobilePuzzleSort;
-  readonly setSort: (sort: MobilePuzzleSort) => void;
+/** What differs between the lists of the two kinds: the words and the test ids. */
+const KINDS = {
+  puzzle: { words: "puzzle", testID: "puzzles" },
+  memoryPosition: { words: "positionMemory", testID: "memory-positions" },
+} as const satisfies Record<OwnProblemKind, { words: string; testID: string }>;
+
+export type ProblemCatalogState = {
+  readonly kind: OwnProblemKind;
+  readonly list: PagedProblems<CatalogProblem>;
+  readonly sort: MobileProblemSort;
+  readonly setSort: (sort: MobileProblemSort) => void;
 };
 
 /**
- * The puzzles members submitted and the order they are shown in, newest
+ * The problems of `kind` members submitted and the order they are shown in, newest
  * first until another is chosen. One list per order, kept, so that a chip
  * tapped again draws what it showed at once; only the one shown is read.
  * `enabled` is whether the viewer may see them (a member with a username).
  */
-export function usePuzzleCatalog(enabled: boolean): PuzzleCatalogState {
-  const [sort, setSort] = useState<MobilePuzzleSort>("new");
+export function useProblemCatalog(
+  kind: OwnProblemKind,
+  enabled: boolean,
+): ProblemCatalogState {
+  const [sort, setSort] = useState<MobileProblemSort>("new");
   const lists = {
     new: usePagedProblems(
-      useCallback((page: number) => fetchPuzzleCatalog("new", page), []),
+      useCallback(
+        (page: number) => fetchProblemCatalog(kind, "new", page),
+        [kind],
+      ),
       enabled && sort === "new",
     ),
     popular: usePagedProblems(
-      useCallback((page: number) => fetchPuzzleCatalog("popular", page), []),
+      useCallback(
+        (page: number) => fetchProblemCatalog(kind, "popular", page),
+        [kind],
+      ),
       enabled && sort === "popular",
     ),
     active: usePagedProblems(
-      useCallback((page: number) => fetchPuzzleCatalog("active", page), []),
+      useCallback(
+        (page: number) => fetchProblemCatalog(kind, "active", page),
+        [kind],
+      ),
       enabled && sort === "active",
     ),
   };
-  return { list: lists[sort], sort, setSort };
+  return { kind, list: lists[sort], sort, setSort };
 }
 
 /**
@@ -57,40 +77,50 @@ export function usePuzzleCatalog(enabled: boolean): PuzzleCatalogState {
  * cards with a line between them, from edge to edge and in no panel, then
  * "Load more". A failure with nothing to show is one row that tries again.
  */
-export function PuzzleCatalog({ list, sort, setSort }: PuzzleCatalogState) {
-  // puzzle.list.sorts.{new,popular,active}
+export function ProblemCatalog({
+  kind,
+  list,
+  sort,
+  setSort,
+}: ProblemCatalogState) {
+  // problemList.sorts.{new,popular,active}
   const { t } = useTranslation();
+  const { words, testID } = KINDS[kind];
   return (
     <View style={styles.root}>
       <FilterChips
-        options={MOBILE_PUZZLE_SORTS.map((s) => ({
+        options={MOBILE_PROBLEM_SORTS.map((s) => ({
           value: s,
-          label: t(`puzzle.list.sorts.${s}`),
+          label: t(`problemList.sorts.${s}`),
         }))}
         selected={sort}
         onSelect={(value) => {
-          const next = MOBILE_PUZZLE_SORTS.find((s) => s === value);
+          const next = MOBILE_PROBLEM_SORTS.find((s) => s === value);
           if (next) setSort(next);
         }}
-        accessibilityLabel={t("puzzle.list.sortLabel")}
-        testID="puzzles-sort"
+        accessibilityLabel={t(`${words}.list.sortLabel`)}
+        testID={`${testID}-sort`}
       />
       <View>
-        <PuzzleRows list={list} />
+        <ProblemRows kind={kind} list={list} />
       </View>
     </View>
   );
 }
 
-function PuzzleRows({ list }: { list: PagedProblems<CatalogPuzzle> }) {
+function ProblemRows({
+  kind,
+  list,
+}: Pick<ProblemCatalogState, "kind" | "list">) {
   const { t } = useTranslation();
+  const { words, testID } = KINDS[kind];
   const { state, reload, loadMore, updateRow } = list;
   const pressLike = useLikePress();
-  const like = (puzzle: CatalogPuzzle) =>
+  const like = (problem: CatalogProblem) =>
     pressLike(
-      puzzle,
-      (want) => setContentLike({ kind: "puzzle", id: puzzle.id }, want),
-      (liked, likeCount) => updateRow(puzzle.id, { liked, likeCount }),
+      problem,
+      (want) => setContentLike({ kind, id: problem.id }, want),
+      (liked, likeCount) => updateRow(problem.id, { liked, likeCount }),
     );
 
   if (state.status === "loading") {
@@ -110,7 +140,7 @@ function PuzzleRows({ list }: { list: PagedProblems<CatalogPuzzle> }) {
           subtitle={t("problemList.tapToRetry")}
           accessory="none"
           onPress={() => void reload()}
-          testID="puzzles-failed"
+          testID={`${testID}-failed`}
         />
       </Lined>
     );
@@ -118,10 +148,15 @@ function PuzzleRows({ list }: { list: PagedProblems<CatalogPuzzle> }) {
   return (
     <Lined>
       {state.problems.length === 0 && !state.hasMore ? (
-        <ListRow title={t("puzzle.list.empty")} testID="puzzles-empty" />
+        <ListRow title={t(`${words}.list.empty`)} testID={`${testID}-empty`} />
       ) : (
-        state.problems.map((puzzle) => (
-          <PuzzleCatalogRow key={puzzle.id} puzzle={puzzle} onLike={like} />
+        state.problems.map((problem) => (
+          <ProblemCatalogRow
+            key={problem.id}
+            kind={kind}
+            problem={problem}
+            onLike={like}
+          />
         ))
       )}
       {state.hasMore ? (
@@ -129,7 +164,7 @@ function PuzzleRows({ list }: { list: PagedProblems<CatalogPuzzle> }) {
           key="more"
           more={state.more}
           onPress={() => void loadMore()}
-          testID="puzzles-more"
+          testID={`${testID}-more`}
         />
       ) : null}
     </Lined>

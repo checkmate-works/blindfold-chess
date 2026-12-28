@@ -1201,9 +1201,11 @@
     },
     "list": {
       "featured": "おすすめの問題",
-      "moreOnWeb": "みんなが作った問題の一覧はWebサイトで利用できます。",
       "empty": "まだ問題がありません",
-      "loadFailed": "問題を読み込めませんでした。"
+      "loadFailed": "問題を読み込めませんでした。",
+      "sortLabel": "問題の並び替え",
+      "signUpMessage": "無料登録すると、他のメンバーが作った問題を見られます",
+      "usernameMessage": "ユーザー名を決めると、他のメンバーが作った問題を見られます"
     },
     "detail": {
       "descriptionSection": "ポジションの説明",
@@ -1810,11 +1812,6 @@
     "list": {
       "title": "パズル",
       "empty": "パズルはまだありません",
-      "sorts": {
-        "new": "新着",
-        "popular": "人気",
-        "active": "活発"
-      },
       "sortLabel": "パズルの並び替え",
       "signUpMessage": "無料登録すると、他のメンバーが作ったパズルを見られます",
       "usernameMessage": "ユーザー名を決めると、他のメンバーが作ったパズルを見られます"
@@ -2474,7 +2471,12 @@
   },
   "problemList": {
     "loadFailed": "一覧を読み込めませんでした。",
-    "tapToRetry": "タップして再試行"
+    "tapToRetry": "タップして再試行",
+    "sorts": {
+      "new": "新着",
+      "popular": "人気",
+      "active": "活発"
+    }
   },
   "liked": {
     "title": "いいねしたもの",
