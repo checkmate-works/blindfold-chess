@@ -1,9 +1,12 @@
+import { revalidateTag } from 'next/cache';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   authenticateAndGuard as mockAuthenticateAndGuard,
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
+import { glossaryPositionsTag } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
@@ -46,6 +49,11 @@ vi.mock('./queries', () => ({
 
 vi.mock('./apply-position-edit-proposal', () => ({
   applyAcceptedPositionProposal: (...args: unknown[]) => mockApplyAcceptedProposal(...args),
+}));
+
+const mockListTermSlugs = vi.fn();
+vi.mock('@/lib/glossary/position-term-slugs', () => ({
+  listTermSlugsOfPosition: (...args: unknown[]) => mockListTermSlugs(...args),
 }));
 
 vi.mock('@/lib/moderation/block');
@@ -129,6 +137,10 @@ const {
   rejectPositionEditRequestEntry,
   withdrawPositionEditRequestEntry,
 } = await import('./mutations');
+
+beforeEach(() => {
+  mockListTermSlugs.mockResolvedValue([]);
+});
 
 describe('submitPositionEditRequestEntry', () => {
   beforeEach(() => {
@@ -421,6 +433,26 @@ describe('acceptPositionEditRequestEntry', () => {
         metadata: { positionId: POSITION_ID, positionType: 'memory' },
       })
     );
+  });
+
+  it('expires the glossary pages of the terms it links', async () => {
+    mockGetRequestById.mockResolvedValue({
+      id: REQUEST_ID,
+      positionId: POSITION_ID,
+      proposerId: PROPOSER_ID,
+      proposedThemeIds: [THEME_A],
+      proposedChunkIds: [],
+      status: 'pending',
+    });
+    mockPosition();
+    mockListTermSlugs.mockResolvedValue(['fork']);
+
+    await acceptPositionEditRequestEntry(REQUEST_ID);
+
+    expect(mockListTermSlugs).toHaveBeenCalledWith({ themeIds: [THEME_A] });
+    expect(vi.mocked(revalidateTag).mock.calls).toEqual([
+      [glossaryPositionsTag('fork'), { expire: 0 }],
+    ]);
   });
 });
 

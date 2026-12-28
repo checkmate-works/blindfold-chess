@@ -1,14 +1,14 @@
 'use server';
 
 // oxlint-disable-next-line ban/revalidate-path -- TermPositionEditor has no router.refresh(); this revalidate is what re-renders the admin editor with the saved annotations
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { and, eq } from 'drizzle-orm';
 
 import type { ActionResult } from '@/lib/action-types';
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
-import { glossaryPositionsTag } from '@/lib/cache-tags';
+import { expireGlossaryTermPositions } from '@/lib/cache-expire';
 import { db, glossaryTermPositions } from '@/lib/db';
 import { isValidUUID } from '@/lib/validations/uuid';
 
@@ -57,7 +57,7 @@ export async function updateTermPositionAnnotations(
   // stamps on them, so expiring that one tag re-renders exactly those pages on
   // their next visit. Without it the edit waited out the page's ISR interval —
   // an hour once, now the layout's week.
-  revalidateTag(glossaryPositionsTag(termSlug), { expire: 0 });
+  expireGlossaryTermPositions([termSlug]);
 
   return { success: true };
 }

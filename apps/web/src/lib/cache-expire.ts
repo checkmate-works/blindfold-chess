@@ -5,6 +5,7 @@ import {
   EXP_LEADERBOARD_CACHE_TAG,
   LEADERBOARD_CACHE_TAG,
   TOPIC_POST_COUNTS_CACHE_TAG,
+  glossaryPositionsTag,
   profileCacheTag,
   subscriptionStatusTag,
 } from '@/lib/cache-tags';
@@ -54,6 +55,20 @@ export function expireTopicPostCounts(): void {
  */
 export function expireDailyPuzzle(): void {
   revalidateTag(DAILY_PUZZLE_CACHE_TAG, { expire: 0 });
+}
+
+/**
+ * Expire the problem list and example positions of the given glossary terms
+ * ({@link glossaryPositionsTag}) immediately, which re-renders only those
+ * terms' pages. Called by every write that changes a problem those pages list
+ * (created, edited, retagged or deleted; `listTermSlugsOfPosition` names the
+ * terms) and by the admin annotation editor. The entries otherwise live for a
+ * week, linking to a deleted problem all that time.
+ */
+export function expireGlossaryTermPositions(slugs: readonly string[]): void {
+  for (const slug of slugs) {
+    revalidateTag(glossaryPositionsTag(slug), { expire: 0 });
+  }
 }
 
 /**

@@ -1,4 +1,4 @@
-import { revalidatePath as mockRevalidatePath } from 'next/cache';
+import { revalidatePath as mockRevalidatePath, revalidateTag } from 'next/cache';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +6,7 @@ import {
   authenticateAndGuard as mockAuthenticateAndGuard,
   userHasProfile as mockUserHasProfile,
 } from '@/lib/__mocks__/auth';
+import { glossaryPositionsTag } from '@/lib/cache-tags';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { feedItems, positionContentRevisions } from '@/lib/db/schema';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
@@ -61,6 +62,25 @@ vi.mock('@/lib/positions/tag-writes', () => ({
   insertPositionTags: (...args: unknown[]) => mockInsertPositionTags(...args),
   replacePositionTags: (...args: unknown[]) => mockReplacePositionTags(...args),
 }));
+
+const mockListTermSlugs = vi.fn();
+vi.mock('@/lib/glossary/position-term-slugs', () => ({
+  listTermSlugsOfPosition: (...args: unknown[]) => mockListTermSlugs(...args),
+}));
+
+// `after()` needs a request scope that a unit test does not have; collect the
+// callbacks and run them by hand, as the framework does once the response is sent.
+const afterCallbacks: (() => unknown)[] = [];
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (callback: () => unknown) => {
+    afterCallbacks.push(callback);
+  },
+}));
+
+async function runAfterResponseWork(): Promise<void> {
+  for (const callback of afterCallbacks.splice(0)) await callback();
+}
 
 vi.mock('@/lib/users/activity-log');
 
@@ -128,6 +148,11 @@ const baseCreateParams = {
   },
   validate: () => null,
 };
+
+beforeEach(() => {
+  afterCallbacks.length = 0;
+  mockListTermSlugs.mockResolvedValue([]);
+});
 
 describe('createPositionEntry', () => {
   beforeEach(() => {
@@ -707,6 +732,68 @@ describe('deletePositionEntry', () => {
     // Soft-delete leaves the row as the durable record — no activity log.
     expect(vi.mocked(logActivityEvent)).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe('the glossary pages that list the problem', () => {
+  const FORK_THEME_ID = 'theme-fork';
+  const PIN_THEME_ID = 'theme-pin';
+
+  beforeEach(() => {
+    mockAuthenticateAndGuard.mockResolvedValue({ user: { id: TEST_USER_ID } });
+    mockSelectLimit.mockResolvedValue([ownedRow]);
+    mockInsertReturning.mockResolvedValue([{ id: TEST_POSITION_ID }]);
+    mockEvaluateRanksAfterCreate.mockResolvedValue([]);
+    mockValidateAndDedupeTagIds.mockResolvedValue({
+      ok: true,
+      deduped: { themeIds: [PIN_THEME_ID], chunkIds: undefined },
+    });
+  });
+
+  /** The tags expired before the response is sent, and those expired after it. */
+  async function expiredTags(): Promise<{ before: unknown[]; after: unknown[] }> {
+    const before = vi.mocked(revalidateTag).mock.calls.map(([tag]) => tag);
+    vi.mocked(revalidateTag).mockClear();
+    await runAfterResponseWork();
+    return { before, after: vi.mocked(revalidateTag).mock.calls.map(([tag]) => tag) };
+  }
+
+  it('are expired for the tags a new problem gets', async () => {
+    mockListTermSlugs.mockResolvedValue(['pin']);
+    const { createPositionEntry } = await import('./user-position-mutations');
+    await createPositionEntry(baseCreateParams);
+
+    expect(mockListTermSlugs).toHaveBeenCalledWith({ themeIds: [PIN_THEME_ID] });
+    expect(await expiredTags()).toEqual({ before: [], after: [glossaryPositionsTag('pin')] });
+  });
+
+  it('are expired for both the old and the new tags of an edited problem', async () => {
+    // Read while the old link still exists: the replacement drops it.
+    let linkedThemeIds = [FORK_THEME_ID];
+    mockReplacePositionTags.mockImplementation(async () => {
+      linkedThemeIds = [PIN_THEME_ID];
+    });
+    const slugOf: Record<string, string> = { [FORK_THEME_ID]: 'fork', [PIN_THEME_ID]: 'pin' };
+    mockListTermSlugs.mockImplementation(async ({ themeIds = [] }: { themeIds?: string[] }) =>
+      [...linkedThemeIds, ...themeIds].map((id) => slugOf[id])
+    );
+
+    const { updatePositionEntry } = await import('./user-position-mutations');
+    await updatePositionEntry(baseUpdateParams);
+
+    expect(await expiredTags()).toEqual({
+      before: [],
+      after: [glossaryPositionsTag('fork'), glossaryPositionsTag('pin')],
+    });
+  });
+
+  it('are expired when the problem is deleted, but only after the response', async () => {
+    mockListTermSlugs.mockResolvedValue(['fork']);
+    const { deletePositionEntry } = await import('./user-position-mutations');
+    await deletePositionEntry(baseDeleteParams);
+
+    expect(mockListTermSlugs).toHaveBeenCalledWith({ positionId: TEST_POSITION_ID });
+    expect(await expiredTags()).toEqual({ before: [], after: [glossaryPositionsTag('fork')] });
   });
 });
 

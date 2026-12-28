@@ -59,6 +59,14 @@ vi.mock('@/lib/db/rank-evaluation', () => ({
 
 vi.mock('@/lib/users/activity-log');
 
+// The glossary pages a published problem expires are covered with the shared
+// creation core; `after()` would need a request scope here.
+vi.mock('@/lib/glossary/position-term-slugs', () => ({ listTermSlugsOfPosition: async () => [] }));
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
+
 vi.mock('@/lib/db', async () => {
   const schema = await actualDbSchema();
   return {

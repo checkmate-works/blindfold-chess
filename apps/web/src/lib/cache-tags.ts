@@ -91,11 +91,12 @@ export const REPERTOIRE_CATALOG_CACHE_TAG = 'repertoire-catalog' as const;
  * That interval is long because the terms are code, not content:
  * `lib/db/data/terms/*.ts` is the source and `db:seed` copies it into the
  * table, so a term only changes as part of a deploy, which drops the whole
- * ISR cache anyway. The one runtime writer, the admin annotation editor, does
- * not expire this tag: it is stamped on every glossary page's route-cache
- * entry (the index, 26 letter pages, the categories and every term, times
- * four locales), so one annotation save would re-render the lot. It expires
- * {@link glossaryPositionsTag} for the one term instead.
+ * ISR cache anyway. The runtime writers, the admin annotation editor and
+ * whoever creates, edits, retags or deletes a problem linked to a term, do not
+ * expire this tag: it is stamped on every glossary page's route-cache entry
+ * (the index, 26 letter pages, the categories and every term, times four
+ * locales), so one save would re-render the lot. They expire
+ * {@link glossaryPositionsTag} for the terms concerned instead.
  *
  * The interval does constrain one operational sequence: run `db:seed` before
  * the deploy that ships the term change, or redeploy after it. Seeding a live
@@ -109,8 +110,9 @@ export const GLOSSARY_CACHE_TAG = 'glossary' as const;
  * `getPositionsForTerm` — one tag per term slug, carried alongside
  * {@link GLOSSARY_CACHE_TAG} on the same entry.
  *
- * Exists so that `updateTermPositionAnnotations` can drop exactly the pages
- * that render the edited annotations. `unstable_cache` stamps its tags on the
+ * Exists so that a write can drop exactly the pages that render what it
+ * changed (`expireGlossaryTermPositions`): the annotations an admin edited, or
+ * a problem that was created, edited, retagged or deleted. `unstable_cache` stamps its tags on the
  * route-cache entry of every page that read it during prerender, so expiring
  * this tag re-renders `/[locale]/glossary/[slug]` for that one slug in each
  * locale on its next visit, where expiring the shared tag would re-render the
