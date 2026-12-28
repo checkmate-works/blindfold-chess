@@ -65,25 +65,12 @@ export type AvatarCheckStatus = {
   checksLast24h: number;
 };
 
-export type PostTextCheckStatus = {
-  /** Live posts whose current text was judged `passed`. */
-  passed: number;
-  /** Live posts whose current text was judged `flagged`. */
-  flagged: number;
-  /** Live posts whose current text has no verdict: never checked, or edited since. */
-  waiting: number;
-  /**
-   * Of {@link waiting}, the posts the cron skips for now because the check
-   * failed on them in the last `TEXT_CHECK_RETRY_AFTER_HOURS` hours.
-   */
-  backingOff: number;
-  /**
-   * Since when the longest-waiting post the cron would take next has waited:
-   * when its current text was written (`updated_at`, which the cron leaves
-   * alone). Posts backing off are left out, as their wait is deliberate.
-   * `null` when no post is in the queue.
-   */
-  oldestQueuedSince: Date | null;
+/**
+ * The posts the text check judges. A post's wait is counted from
+ * `updated_at`: when its current text was written, which the cron leaves
+ * alone.
+ */
+export type PostTextCheckStatus = QueuedTextCheckStatus & {
   /** Today's (UTC) usage of the daily budget; zero units before the first check of the day. */
   today: {
     day: string;
@@ -148,51 +135,29 @@ export async function getAvatarCheckStatus(): Promise<AvatarCheckStatus> {
 }
 
 /**
- * The post text check's {@link PostTextCheckStatus}: one query over
- * `topic_posts` (its waiting and backing-off conditions are the cron's own),
- * one read of today's `text_check_usage` row.
+ * The post text check's {@link PostTextCheckStatus}: the counts over
+ * `topic_posts` and one read of today's `text_check_usage` row.
  *
  * @param now - The instant whose UTC date is the budget's day.
  */
 export async function getPostTextCheckStatus(now: Date = new Date()): Promise<PostTextCheckStatus> {
-  const hash = topicPostContentHashSql();
-  const judgedCurrent = sql`${topicPosts.contentCheckHash} = ${hash}`;
-  const waiting = sql`${topicPosts.contentCheckHash} IS DISTINCT FROM ${hash}`;
-  const backingOff = textCheckBackingOffSql(topicPosts.contentCheckFailedAt);
-  const queued = textCheckRetryDueSql(topicPosts.contentCheckFailedAt);
   const day = utcDateKey(now);
 
-  const [[row], [usage]] = await Promise.all([
-    db
-      .select({
-        passed:
-          sql<number>`count(*) filter (where ${topicPosts.contentCheckVerdict} = 'passed' and ${judgedCurrent})`.mapWith(
-            Number
-          ),
-        flagged:
-          sql<number>`count(*) filter (where ${topicPosts.contentCheckVerdict} = 'flagged' and ${judgedCurrent})`.mapWith(
-            Number
-          ),
-        waiting: sql<number>`count(*) filter (where ${waiting})`.mapWith(Number),
-        backingOff: sql<number>`count(*) filter (where ${waiting} and ${backingOff})`.mapWith(
-          Number
-        ),
-        oldestQueuedSince:
-          sql<Date | null>`min(${topicPosts.updatedAt}) filter (where ${waiting} and ${queued})`.mapWith(
-            topicPosts.updatedAt
-          ),
-      })
-      .from(topicPosts)
-      .where(postCheckPopulation()),
+  const [status, [usage]] = await Promise.all([
+    queuedTextCheckStatus({
+      table: topicPosts,
+      population: postCheckPopulation(),
+      currentHash: topicPostContentHashSql(),
+      checkHash: topicPosts.contentCheckHash,
+      verdict: topicPosts.contentCheckVerdict,
+      failedAt: topicPosts.contentCheckFailedAt,
+      writtenAt: topicPosts.updatedAt,
+    }),
     db.select().from(textCheckUsage).where(eq(textCheckUsage.day, day)),
   ]);
 
   return {
-    passed: row?.passed ?? 0,
-    flagged: row?.flagged ?? 0,
-    waiting: row?.waiting ?? 0,
-    backingOff: row?.backingOff ?? 0,
-    oldestQueuedSince: row?.oldestQueuedSince ?? null,
+    ...status,
     today: {
       day,
       units: usage?.units ?? 0,
@@ -239,9 +204,9 @@ export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
 }
 
 /**
- * One more kind of text the text check judges from the post check's budget,
- * counted over the rows its job takes (`check-population.ts`): chunks, chunk
- * edit requests or member articles.
+ * One kind of text the text check judges, counted over the rows its job takes
+ * (`check-population.ts`): posts, chunks, chunk edit requests or member
+ * articles. They all spend the post check's daily budget.
  */
 export type QueuedTextCheckStatus = {
   /** Rows whose current text was judged `passed`. */
