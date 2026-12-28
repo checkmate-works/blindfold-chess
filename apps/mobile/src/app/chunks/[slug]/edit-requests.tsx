@@ -110,8 +110,10 @@ export default function ChunkEditRequestsScreen() {
           setBusyId(request.id);
           void resolveChunkEditRequest(slug, request.id, action).then(
             (result) => {
-              if (!active.current) return;
+              // Before the check: the screen stays mounted under the one the
+              // player went to, and would come back with its buttons off.
               setBusyId(null);
+              if (!active.current) return;
               if ("error" in result) {
                 // chunks.errors.{titleRequired,titleTooLong,slugRequired,
                 // slugTooLong,slugInvalid,slugTaken,descriptionTooLong,
