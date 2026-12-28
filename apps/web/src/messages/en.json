@@ -4655,6 +4655,7 @@
       "finishedCard": "{share} finished",
       "challengesNote": "Counts attempts started, not members. Attempts started in the last 10 minutes are left out because they can still be finished.",
       "challengesByPlatform": "Challenges Started by Platform",
+      "challengesByPlatformNote": "A platform opens the results its challenges recorded in this period. Challenges that recorded none are counted here but are not in that list.",
       "challengeOutcomes": "Challenges Finished and Recorded"
     },
     "usersTable": {
@@ -4901,6 +4902,10 @@
         "allSignals": "Any signal",
         "signalLegacy": "Legacy (no attempt)",
         "signalRefused": "Player has speed refusals",
+        "platform": "Platform",
+        "allPlatforms": "All platforms",
+        "startedFrom": "Started from (UTC)",
+        "startedTo": "Started to (UTC)",
         "status": "Status",
         "statusLive": "Live",
         "statusRemoved": "Removed",

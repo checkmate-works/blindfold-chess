@@ -4655,6 +4655,7 @@
       "finishedCard": "{share}が完了",
       "challengesNote": "会員数ではなく、開始されたチャレンジの回数です。直近10分に開始されたものは、まだ完了できるため含みません。",
       "challengesByPlatform": "開始されたチャレンジ（プラットフォーム別）",
+      "challengesByPlatformNote": "プラットフォーム名から、この期間に開始されて記録された結果の一覧を開けます。結果が記録されなかったチャレンジは、ここでは数えますが一覧には出ません。",
       "challengeOutcomes": "チャレンジの完了と記録"
     },
     "usersTable": {
@@ -4901,6 +4902,10 @@
         "allSignals": "Any signal",
         "signalLegacy": "Legacy (no attempt)",
         "signalRefused": "Player has speed refusals",
+        "platform": "Platform",
+        "allPlatforms": "All platforms",
+        "startedFrom": "Started from (UTC)",
+        "startedTo": "Started to (UTC)",
         "status": "Status",
         "statusLive": "Live",
         "statusRemoved": "Removed",

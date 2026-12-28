@@ -31,7 +31,9 @@
  * with the reason on its status cell.
  *
  * How many challenges are started on each platform is on the dashboard
- * (`/admin?kpi=challenges`), linked from the header.
+ * (`/admin?kpi=challenges`), linked from the header. Its platforms and
+ * recorded counts link back here with `platform`, `from` and `to` set, which
+ * filter by where and on which UTC day the attempt was started.
  *
  * Known trade-off, not measured: no index serves `sort=score` or `sort=pace`
  * across all rows, nor the pace bound.
@@ -42,7 +44,9 @@ import Link from 'next/link';
 
 import { requireAdminPage } from '@/app/admin/_lib/auth';
 import { buildAdminListHref } from '@/app/admin/_lib/build-list-href';
+import { dateKeyOr, utcRangeBounds } from '@/app/admin/_lib/date-utils';
 import { formatDateTime } from '@/app/admin/_lib/format';
+import { buildChallengePlatformNames } from '@/app/admin/_lib/kpi-names';
 import { resolveUserFilter } from '@/app/admin/_lib/resolve-user-filter';
 import {
   createSearchParamsCache,
@@ -52,6 +56,7 @@ import {
   parseAsStringLiteral,
 } from 'nuqs/server';
 
+import { CHALLENGE_ATTEMPT_PLATFORMS } from '@/lib/challenge/attempt-platform';
 import { CHALLENGE_MENU_TYPES } from '@/lib/db/practice-menu-types';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { UUID_RE } from '@/lib/validations/uuid';
@@ -88,6 +93,9 @@ const searchParamsCache = createSearchParamsCache({
   user: parseAsString.withDefault(''),
   signal: parseAsStringLiteral(SIGNALS),
   pace: parseAsFloat,
+  platform: parseAsStringLiteral(CHALLENGE_ATTEMPT_PLATFORMS),
+  from: parseAsString.withDefault(''),
+  to: parseAsString.withDefault(''),
   status: parseAsStringLiteral(STATUSES).withDefault(DEFAULT_STATUS),
   sort: parseAsStringLiteral(SORTS).withDefault(DEFAULT_SORT),
 });
@@ -118,6 +126,9 @@ export default async function AdminChallengeResultsPage({
     user: rawUser,
     signal,
     pace: rawPace,
+    platform,
+    from: rawFrom,
+    to: rawTo,
     status,
     sort,
   } = await searchParamsCache.parse(searchParams);
@@ -125,6 +136,9 @@ export default async function AdminChallengeResultsPage({
 
   const userFilter = rawUser.trim();
   const maxPace = parseMaxPace(rawPace);
+  const from = dateKeyOr(rawFrom, '');
+  const to = dateKeyOr(rawTo, '');
+  const platformNames = buildChallengePlatformNames(t);
   const keyOptions = menu ? await listChallengeLeaderboardKeys(menu) : [];
   // A key is only meaningful within its menu, and one that menu never
   // recorded would select an option the filter does not offer.
@@ -137,6 +151,9 @@ export default async function AdminChallengeResultsPage({
       userIds: await resolvePlayerIds(userFilter),
       signal,
       maxPaceSeconds: maxPace,
+      platform,
+      startedFrom: from ? utcRangeBounds({ startDate: from, endDate: from }).start : null,
+      startedTo: to ? utcRangeBounds({ startDate: to, endDate: to }).end : null,
       status,
       sort,
     },
@@ -149,6 +166,9 @@ export default async function AdminChallengeResultsPage({
     user: userFilter,
     signal,
     pace: maxPace == null ? null : String(maxPace),
+    platform,
+    from,
+    to,
     status: status === DEFAULT_STATUS ? null : status,
     sort: sort === DEFAULT_SORT ? null : sort,
   });
@@ -172,6 +192,9 @@ export default async function AdminChallengeResultsPage({
           user: userFilter,
           signal: signal ?? '',
           pace: maxPace == null ? '' : String(maxPace),
+          platform: platform ?? '',
+          from,
+          to,
           status,
           sort,
         }}
@@ -181,6 +204,10 @@ export default async function AdminChallengeResultsPage({
           { value: 'legacy', label: t('challengeResults.filters.signalLegacy') },
           { value: 'refused', label: t('challengeResults.filters.signalRefused') },
         ]}
+        platformOptions={CHALLENGE_ATTEMPT_PLATFORMS.map((value) => ({
+          value,
+          label: platformNames[value],
+        }))}
         statusOptions={[
           { value: 'live', label: t('challengeResults.filters.statusLive') },
           { value: 'removed', label: t('challengeResults.filters.statusRemoved') },
@@ -199,6 +226,10 @@ export default async function AdminChallengeResultsPage({
           allKeys: t('challengeResults.filters.allKeys'),
           signal: t('challengeResults.filters.signal'),
           allSignals: t('challengeResults.filters.allSignals'),
+          platform: t('challengeResults.filters.platform'),
+          allPlatforms: t('challengeResults.filters.allPlatforms'),
+          startedFrom: t('challengeResults.filters.startedFrom'),
+          startedTo: t('challengeResults.filters.startedTo'),
           status: t('challengeResults.filters.status'),
           sort: t('challengeResults.filters.sort'),
           sortHint: t('challengeResults.filters.sortHint'),

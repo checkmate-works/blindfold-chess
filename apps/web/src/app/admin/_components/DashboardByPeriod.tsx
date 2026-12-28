@@ -15,6 +15,7 @@ import {
   getDashboardOverview,
   sumAttempts,
 } from '../_lib/queries';
+import { recordedResultsHref } from '../challenge-results/_lib/list-href';
 import { buildProviderNames } from '../users/_lib/provider-filter';
 import { buildPlatformNames } from '../users/_lib/signup-platform-label';
 import { USER_STATS_HREF } from '../users/_lib/stats-charts';
@@ -202,10 +203,9 @@ export async function DashboardByPeriod({
         {
           key: 'challenge-platform',
           title: t('dashboardKpi.challengesByPlatform'),
-          rows: toRows(
-            breakdowns.challengePlatform,
-            buildChallengePlatformNames(t),
-            () => undefined
+          note: t('dashboardKpi.challengesByPlatformNote'),
+          rows: toRows(breakdowns.challengePlatform, buildChallengePlatformNames(t), (platform) =>
+            recordedResultsHref({ platform, period })
           ),
         },
       ],
@@ -217,7 +217,7 @@ export async function DashboardByPeriod({
           <h2 id="challenge-outcomes" className="mb-4 text-base font-semibold">
             {t('dashboardKpi.challengeOutcomes')}
           </h2>
-          <ChallengePlatformTable rows={challengePlatforms} />
+          <ChallengePlatformTable rows={challengePlatforms} period={period} />
         </section>
       ),
     },

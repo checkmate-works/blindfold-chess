@@ -14,9 +14,10 @@
  * the same number of round trips however many rows it holds.
  */
 import type { ChallengeAttemptState } from '@blindfold-chess/features/challenge-attempt';
-import { and, asc, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, exists, gte, inArray, isNotNull, lte, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
+import type { ChallengeAttemptPlatform } from '@/lib/challenge/attempt-platform';
 import {
   type ChallengeResult,
   challengeAttempts,
@@ -51,6 +52,16 @@ export type ChallengeResultListFilters = {
    * `null` = no bound. A result with no answers has no pace and never matches.
    */
   maxPaceSeconds: number | null;
+  /**
+   * Where and when the result's attempt was started; `null` = no bound, and
+   * the instants are inclusive. The start rather than the time of recording,
+   * because the dashboard dates its challenge counts by it: a run played
+   * across midnight UTC belongs to the same day in both. A legacy result has
+   * no attempt, so any of these leaves it out.
+   */
+  platform: ChallengeAttemptPlatform | null;
+  startedFrom: Date | null;
+  startedTo: Date | null;
   status: ChallengeResultStatus;
   sort: ChallengeResultSort;
 };
@@ -122,6 +133,26 @@ function buildWhere(filters: ChallengeResultListFilters): SQL | undefined {
     // special case beyond the `> 0` guard.
     conditions.push(
       sql`${answered} > 0 AND ${challengeResults.timeTaken} <= ${filters.maxPaceSeconds}::float8 * ${answered}`
+    );
+  }
+
+  if (filters.platform || filters.startedFrom || filters.startedTo) {
+    conditions.push(
+      exists(
+        db
+          .select({ id: challengeAttempts.id })
+          .from(challengeAttempts)
+          .where(
+            and(
+              eq(challengeAttempts.challengeResultId, challengeResults.id),
+              filters.platform ? eq(challengeAttempts.platform, filters.platform) : undefined,
+              filters.startedFrom
+                ? gte(challengeAttempts.startedAt, filters.startedFrom)
+                : undefined,
+              filters.startedTo ? lte(challengeAttempts.startedAt, filters.startedTo) : undefined
+            )
+          )
+      )
     );
   }
 
