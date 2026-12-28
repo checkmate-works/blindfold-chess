@@ -366,7 +366,7 @@ export function CreatePuzzlePositionForm({
         {/*
          * Only for a slot restored into an unattached form. Once the work is
          * a saved draft, "start over" would leave the draft behind with the
-         * old content; the save bar's "Delete draft" is the way to drop it.
+         * old content; "Delete draft" on the last step is the way to drop it.
          */}
         {hydratedFromDraft && !resumed && sync.link === null && (
           <DraftRestoredBanner
@@ -383,7 +383,14 @@ export function CreatePuzzlePositionForm({
           continueLabel={t('continueToSolution')}
           fenError={step.submitError.messageFor('fen')}
           draftBar={
-            draftsEnabled && <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />
+            draftsEnabled && (
+              // A draft whose fork source is gone cannot reach the last step, where deleting is.
+              <PositionDraftSaveBar
+                sync={sync}
+                listHref={DRAFTS_LIST_HREF}
+                canDelete={forkSourceUnavailable}
+              />
+            )
           }
           continueDisabled={forkSourceUnavailable}
           continueDescribedBy={forkSourceUnavailable ? 'fork-source-unavailable' : undefined}

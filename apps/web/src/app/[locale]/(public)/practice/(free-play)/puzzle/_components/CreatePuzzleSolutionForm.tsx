@@ -141,7 +141,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
         draftsEnabled && (
           <>
             <ContinueBlockedNotice blocked={continueBlockedBySave} sync={sync} />
-            <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} />
+            <PositionDraftSaveBar sync={sync} listHref={DRAFTS_LIST_HREF} canDelete={false} />
             <PositionDraftConflictDialog conflict={sync.conflict} />
           </>
         )

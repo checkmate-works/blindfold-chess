@@ -490,10 +490,10 @@ describe('CreatePuzzleSolutionForm', () => {
       expect(readSlot()).toMatchObject({ moves: ['Nf3'], draftId: DRAFT_ID, draftRevision: 1 });
     });
 
-    it('shows the draft controls on the solution step', async () => {
+    it('leaves deleting the draft to the last step', async () => {
       openAttached();
       await act(async () => {});
-      expect(screen.getByRole('button', { name: 'deleteDraft' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'deleteDraft' })).not.toBeInTheDocument();
     });
   });
 });

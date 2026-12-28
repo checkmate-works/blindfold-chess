@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChunkOption } from '@/lib/chunks/types';
 import type { ThemeOption } from '@/lib/themes/types';
 
+import { createPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft';
+import { deletePositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/deletePositionDraft';
 import { publishPositionDraft } from '@/app/[locale]/(public)/practice/(free-play)/_actions/publishPositionDraft';
 import { forgetServerCopies } from '@/app/[locale]/(public)/practice/(free-play)/_lib/leaving-saves';
 import { takeGrantedRanks } from '@/app/[locale]/(public)/practice/_lib/granted-ranks-stash';
@@ -370,6 +372,36 @@ describe('CreatePuzzleDetailsForm', () => {
         expect(mockPush).toHaveBeenCalledWith('/practice/puzzle/abc-123?toast=position_created')
       );
     });
+
+    it('deletes the draft, and makes the content a new one only once it is changed', async () => {
+      const newId = '33333333-3333-4333-8333-333333333333';
+      vi.mocked(deletePositionDraft).mockResolvedValue({ success: true } as never);
+      vi.mocked(createPositionDraft).mockResolvedValue({
+        success: true,
+        id: newId,
+        revision: 1,
+      } as never);
+      window.history.replaceState(null, '', `/practice/puzzle/new/details?draft=${DRAFT_ID}`);
+      seedDraft({ draftId: DRAFT_ID, draftRevision: 3 });
+      render(<CreatePuzzleDetailsForm availableThemes={[]} availableChunks={[]} />);
+
+      await press('deleteDraft');
+      await press('deleteConfirm');
+      expect(deletePositionDraft).toHaveBeenCalledExactlyOnceWith({ id: DRAFT_ID });
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new/details'));
+      expect(screen.queryByRole('button', { name: 'deleteDraft' })).not.toBeInTheDocument();
+      expect(createPositionDraft).not.toHaveBeenCalled();
+
+      fireEvent.change(screen.getByLabelText(/titleLabel/), { target: { value: 'Another' } });
+      await waitFor(
+        () =>
+          expect(mockReplace).toHaveBeenLastCalledWith(
+            `/practice/puzzle/new/details?draft=${newId}`
+          ),
+        { timeout: 8_000 }
+      );
+      expect(createPositionDraft).toHaveBeenCalledTimes(1);
+    }, 12_000);
 
     it('goes back to the solution step with the same ?draft=', async () => {
       seedDraft({ moves: ['Nf3'], notes: [''], draftId: DRAFT_ID, draftRevision: 5 });

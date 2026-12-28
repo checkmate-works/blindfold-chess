@@ -32,14 +32,11 @@ function makeSync(overrides: Partial<PositionDraftSync> = {}): PositionDraftSync
 
 describe('PositionDraftSaveBar', () => {
   it('says nothing and offers no save button before there is a draft', () => {
-    render(<PositionDraftSaveBar sync={makeSync()} listHref="/mypage/drafts" />);
+    render(<PositionDraftSaveBar sync={makeSync()} listHref="/mypage/drafts" canDelete />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByText(/^status/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'listLink' })).toHaveAttribute(
-      'href',
-      '/mypage/drafts'
-    );
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it.each([
@@ -51,6 +48,7 @@ describe('PositionDraftSaveBar', () => {
       <PositionDraftSaveBar
         sync={makeSync({ status, link: { draftId: 'd1', revision: 2 } })}
         listHref="/mypage/drafts"
+        canDelete
       />
     );
 
@@ -58,11 +56,25 @@ describe('PositionDraftSaveBar', () => {
     expect(screen.getByRole('button', { name: 'deleteDraft' })).toBeInTheDocument();
   });
 
+  it('offers no deletion on a step that is not to have it', () => {
+    render(
+      <PositionDraftSaveBar
+        sync={makeSync({ status: 'saved', link: { draftId: 'd1', revision: 2 } })}
+        listHref="/mypage/drafts"
+        canDelete={false}
+      />
+    );
+
+    expect(screen.getByText('statusSaved')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('does not call a newer change saved before it is sent', () => {
     render(
       <PositionDraftSaveBar
         sync={makeSync({ status: 'saved', link: { draftId: 'd1', revision: 2 }, isDirty: true })}
         listHref="/mypage/drafts"
+        canDelete
       />
     );
 
@@ -74,11 +86,15 @@ describe('PositionDraftSaveBar', () => {
       <PositionDraftSaveBar
         sync={makeSync({ status: 'error', errorCode: 'draftLimitReached' })}
         listHref="/mypage/drafts"
+        canDelete
       />
     );
 
     expect(screen.getByText('limitReached')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'listLink' })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'listLink' })).toHaveAttribute(
+      'href',
+      '/mypage/drafts'
+    );
   });
 
   it('keeps errors in the status line', () => {
@@ -86,6 +102,7 @@ describe('PositionDraftSaveBar', () => {
       <PositionDraftSaveBar
         sync={makeSync({ status: 'error', errorCode: 'rateLimited' })}
         listHref="/mypage/drafts"
+        canDelete
       />
     );
 
