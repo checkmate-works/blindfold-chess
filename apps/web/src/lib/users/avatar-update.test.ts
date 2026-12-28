@@ -132,6 +132,12 @@ describe('replaceAvatar', () => {
       expect(expireProfileCache).toHaveBeenCalledWith('tester');
     });
 
+    it('expires the leaderboards, whose cached rows carry the avatar', async () => {
+      await replaceAvatar(USER_ID, INPUT);
+
+      expect(expireLeaderboards).toHaveBeenCalledTimes(1);
+    });
+
     it('checks before clearing the folder and uploading', async () => {
       await replaceAvatar(USER_ID, INPUT);
 

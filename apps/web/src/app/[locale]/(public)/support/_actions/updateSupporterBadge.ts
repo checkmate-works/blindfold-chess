@@ -6,7 +6,7 @@ import { and, eq, isNotNull } from 'drizzle-orm';
 
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard } from '@/lib/auth';
-import { expireProfileCache } from '@/lib/cache-expire';
+import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
 import { db, profiles } from '@/lib/db';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
@@ -56,7 +56,9 @@ export async function updateSupporterBadge(
   if (!updated) {
     return { error: 'not_supporter' };
   }
-  // The public profile row is cached per username.
+  // The public profile row is cached per username, and the leaderboards cache
+  // the badge beside the score.
   expireProfileCache(updated.username);
+  expireLeaderboards();
   return { success: true };
 }

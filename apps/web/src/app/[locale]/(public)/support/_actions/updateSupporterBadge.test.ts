@@ -1,5 +1,12 @@
+import { revalidateTag } from 'next/cache';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  EXP_LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_CACHE_TAG,
+  profileCacheTag,
+} from '@/lib/cache-tags';
 import { whereThenReturning } from '@/lib/db/__test-support__/query-chain';
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 import { isUserBanned as mockIsUserBanned } from '@/lib/moderation/__mocks__/ban';
@@ -66,7 +73,22 @@ describe('updateSupporterBadge', () => {
     expect(await updateSupporterBadge({ shape: 'heart', color: 'gold' })).toEqual({
       error: 'not_supporter',
     });
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['set', { shape: 'heart', color: 'gold' }],
+    ['taken off', null],
+  ])(
+    'expires the public profile and both leaderboards when the badge is %s',
+    async (_label, input) => {
+      await updateSupporterBadge(input);
+
+      expect(revalidateTag).toHaveBeenCalledWith(profileCacheTag('tester'), { expire: 0 });
+      expect(revalidateTag).toHaveBeenCalledWith(LEADERBOARD_CACHE_TAG, { expire: 0 });
+      expect(revalidateTag).toHaveBeenCalledWith(EXP_LEADERBOARD_CACHE_TAG, { expire: 0 });
+    }
+  );
 
   it('takes the badge off with null, clearing both columns', async () => {
     expect(await updateSupporterBadge(null)).toEqual({ success: true });
