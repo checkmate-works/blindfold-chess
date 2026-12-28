@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useTheme, touchTarget, borderRadius } from "../theme";
+import { HeaderTapGuard } from "./HeaderTapGuard";
 
 type Props = {
   onPress: () => void;
@@ -19,18 +20,20 @@ export function CloseIconButton({ onPress, testID }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t("common.close")}
-      testID={testID}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: pressed ? colors.muted : "transparent" },
-      ]}
-    >
-      <Ionicons name="close" size={26} color={colors.foreground} />
-    </Pressable>
+    <HeaderTapGuard>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.close")}
+        testID={testID}
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor: pressed ? colors.muted : "transparent" },
+        ]}
+      >
+        <Ionicons name="close" size={26} color={colors.foreground} />
+      </Pressable>
+    </HeaderTapGuard>
   );
 }
 
