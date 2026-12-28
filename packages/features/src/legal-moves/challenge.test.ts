@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  LEGAL_MOVES_PIECE_OF,
-  LEGAL_MOVES_PIECE_SELECTIONS,
   legalMovesChallengeDefinition as definition,
   legalMovesPiecesForSelection,
 } from "./challenge";
 import { generateBalancedMoveQuestions } from "./logic";
+import {
+  LEGAL_MOVES_PIECE_OF,
+  LEGAL_MOVES_PIECE_SELECTIONS,
+} from "./piece-selections";
 import { PIECE_TYPES } from "./types";
 import { seededRng } from "../__test-support__/seeded-rng";
 

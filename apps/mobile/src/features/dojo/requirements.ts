@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { challengeSetupParams } from "@blindfold-chess/features/challenge-records";
 import {
   challengeNameKey,
   isRankSlug,
@@ -6,10 +7,8 @@ import {
   type RankSlug,
 } from "@blindfold-chess/features/dojo-ranks";
 import { MODULE_TO_SLUG } from "@blindfold-chess/features/practice-registry";
-import { ROUTE_PLANNER_CHALLENGE_PIECES } from "@blindfold-chess/features/route-planner";
 
 import { hasGuide } from "../guides/content";
-import { challengeKeyParams } from "../records/challenge-key-params";
 import {
   MOBILE_PRACTICE_MODULES,
   practiceModuleRoute,
@@ -47,29 +46,6 @@ export function guidePath(slug: RankSlug): string | undefined {
   return hasGuide(slug) ? `/dojo/guides/${slug}` : undefined;
 }
 
-/**
- * The setup params that open a challenge on the key its requirement names,
- * so "Legal moves (Bishop): score 10 or more" opens legal moves with the
- * bishop chosen rather than whichever piece the player practised last:
- * coordinate quiz's `orientation`, legal moves' and route planner's
- * `piece`. The setup writes the value into its saved settings and clears
- * the param (`useSettingParam`). Empty for a challenge without a key
- * (`default`), which leaves the saved settings alone.
- */
-function requirementKeyParams(
-  menuType: string,
-  leaderboardKey: string,
-): Record<string, string> {
-  // My Records has no route planner filter, so `challengeKeyParams` does
-  // not know its key; a requirement does name one.
-  if (menuType === "route_planner") {
-    return Object.hasOwn(ROUTE_PLANNER_CHALLENGE_PIECES, leaderboardKey)
-      ? { piece: leaderboardKey }
-      : {};
-  }
-  return challengeKeyParams(menuType, leaderboardKey);
-}
-
 export function requirementTarget(
   requirement: RankRequirement,
 ): RequirementTarget {
@@ -86,8 +62,12 @@ export function requirementTarget(
       // the practice, so the row still leads somewhere.
       if (!module) return { kind: "web", path: `/practice/${slug ?? ""}` };
       const pathname = `/practice/${practiceModuleRoute(module)}`;
+      // "Legal moves (Bishop): score 10 or more" opens legal moves with the
+      // bishop chosen rather than whichever piece the player practised last.
+      // The setup writes the value into its saved settings and clears the
+      // param (`useSettingParam`).
       const query = new URLSearchParams(
-        requirementKeyParams(requirement.menuType, requirement.leaderboardKey),
+        challengeSetupParams(requirement.menuType, requirement.leaderboardKey),
       ).toString();
       return {
         kind: "practice",

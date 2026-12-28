@@ -10,5 +10,6 @@ export type {
   UseRoutePlannerSessionConfig,
   UseRoutePlannerSessionReturn,
 } from "./use-route-planner-session";
+export * from "./challenge-pieces";
 export * from "./challenge";
 export { isRoutePlannerProblemResult } from "./result-guard";

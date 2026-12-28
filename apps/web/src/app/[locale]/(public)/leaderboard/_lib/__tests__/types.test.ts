@@ -495,27 +495,18 @@ describe('buildChallengePath', () => {
   });
 
   // -----------------------------------------------------------------------
-  // Edge case: key value is passed through as-is
+  // Edge case: keys the challenge page would not accept
   // -----------------------------------------------------------------------
 
-  describe('key passthrough', () => {
-    it('passes arbitrary key values as-is for coordinate_quiz', () => {
-      // Even non-standard keys should be passed through without validation
-      expect(buildChallengePath('coordinate_quiz', 'custom-value')).toBe(
-        '/practice/coordinate-quiz/challenge?orientation=custom-value'
-      );
-    });
-
-    it('passes arbitrary key values as-is for legal_moves', () => {
-      expect(buildChallengePath('legal_moves', 'custom-value')).toBe(
-        '/practice/legal-moves/challenge?piece=custom-value'
-      );
-    });
-
-    it('passes arbitrary key values as-is for route_planner', () => {
-      expect(buildChallengePath('route_planner', 'custom-value')).toBe(
-        '/practice/route-planner/challenge?piece=custom-value'
-      );
+  describe('unknown keys', () => {
+    // The page reads these params through its own seed parsers and ignores a
+    // value it does not know, so the link leaves such a value out.
+    it.each([
+      ['coordinate_quiz', '/practice/coordinate-quiz/challenge'],
+      ['legal_moves', '/practice/legal-moves/challenge'],
+      ['route_planner', '/practice/route-planner/challenge'],
+    ] as const)('emits no query param for a key %s does not have', (module, path) => {
+      expect(buildChallengePath(module, 'custom-value')).toBe(path);
     });
 
     it('ignores key value for square_colors (no query param emitted)', () => {
