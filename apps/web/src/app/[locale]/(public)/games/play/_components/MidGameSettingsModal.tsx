@@ -1,6 +1,7 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { PER_GAME_PREFERENCE_KEYS } from '@blindfold-chess/features/game-preferences';
 
 import { GameSettingsContent } from '@/app/[locale]/(public)/preferences/_components/GameSettingsContent';
 import { Modal } from '@/app/[locale]/_components/Modal';
@@ -8,18 +9,6 @@ import type {
   GamePreferences,
   PerGamePreferences,
 } from '@/app/[locale]/_contexts/GamePreferencesContext';
-
-const PER_GAME_KEYS = [
-  'boardVisibility',
-  'highlightLastMove',
-  'showPieceDestinations',
-  'showOwnPieces',
-  'showOpponentPieces',
-  'pieceShapeMode',
-  'pieceColors',
-  'pawnHideMode',
-  'aiReplyDuration',
-] as const satisfies ReadonlyArray<keyof PerGamePreferences>;
 
 type Props = {
   isOpen: boolean;
@@ -94,5 +83,5 @@ export function MidGameSettingsModal({ isOpen, onClose, preferences, onPerGamePr
 }
 
 function isPerGameKey(key: string): key is keyof PerGamePreferences {
-  return (PER_GAME_KEYS as readonly string[]).includes(key);
+  return (PER_GAME_PREFERENCE_KEYS as readonly string[]).includes(key);
 }
