@@ -11,15 +11,12 @@ import {
 } from '@/app/[locale]/_components/toggle-switch-classes';
 
 import type { PuzzleSolutionMoves } from '../_hooks/use-puzzle-solution-moves';
-import {
-  type LiveAnalysis,
-  type SolutionReview,
-  useSolutionEngine,
-} from '../_hooks/use-solution-engine';
+import type { LiveAnalysis, SolutionEngine, SolutionReview } from '../_hooks/use-solution-engine';
 import { formatEvaluation } from '../_lib/format-evaluation';
 
 type Props = {
-  baseFen: string;
+  /** From `useSolutionEngine`; the board draws its candidates as arrows. */
+  engine: SolutionEngine;
   solution: PuzzleSolutionMoves;
   /** No move can be added now, so the candidates are only to be read. */
   readOnly: boolean;
@@ -33,14 +30,9 @@ type Props = {
  * What the check finds never stops the author from continuing; the reason is
  * on `reviewSolution`.
  */
-export function SolutionEngineAssist({ baseFen, solution, readOnly }: Props) {
+export function SolutionEngineAssist({ engine, solution, readOnly }: Props) {
   const t = useTranslations('practice.puzzle.create.engine');
   const hintId = useId();
-  const engine = useSolutionEngine({
-    baseFen,
-    moves: solution.moves,
-    viewedFen: solution.viewedFen,
-  });
 
   return (
     <section className="rounded-md border border-border">

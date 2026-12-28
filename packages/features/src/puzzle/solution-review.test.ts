@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { type ReviewPosition, reviewSolution } from "./solution-review";
+import {
+  type ReviewPosition,
+  reviewSolution,
+  worthConsidering,
+} from "./solution-review";
 
 const WHITE = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
 const BLACK = "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1";
@@ -116,5 +120,17 @@ describe("reviewSolution", () => {
     expect(
       reviewSolution(["Qf7"], [at(WHITE, ["Qg7#", 10000, 1]), ended("draw")]),
     ).toEqual([{ kind: "betterMove", moveIndex: 0, san: "Qg7#" }]);
+  });
+});
+
+describe("worthConsidering", () => {
+  it("leaves out what is clearly worse for the side to move", () => {
+    const candidates = [{ score: -300 }, { score: -280 }, { score: 50 }];
+    expect(worthConsidering(BLACK, candidates)).toEqual(candidates.slice(0, 2));
+  });
+
+  it("keeps only a mate when the rest just win material", () => {
+    const candidates = [{ score: 10000, mate: 2 }, { score: 900 }];
+    expect(worthConsidering(WHITE, candidates)).toEqual([candidates[0]]);
   });
 });

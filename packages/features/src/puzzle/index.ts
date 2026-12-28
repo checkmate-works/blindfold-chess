@@ -38,4 +38,4 @@ export type {
   ReviewScore,
   SolutionFinding,
 } from "./solution-review";
-export { reviewSolution } from "./solution-review";
+export { reviewSolution, worthConsidering } from "./solution-review";

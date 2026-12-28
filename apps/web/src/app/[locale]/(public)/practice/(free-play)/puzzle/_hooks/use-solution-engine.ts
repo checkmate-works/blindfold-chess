@@ -128,3 +128,5 @@ export function useSolutionEngine({ baseFen, moves, viewedFen }: Options) {
     startReview,
   };
 }
+
+export type SolutionEngine = ReturnType<typeof useSolutionEngine>;

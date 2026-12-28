@@ -5,6 +5,7 @@ import {
   type UciMessageChannel,
 } from '@blindfold-chess/features/ai-game/engine';
 import {
+  type MoveResult,
   analyzablePosition,
   executeMove,
   getLegalMoves,
@@ -12,7 +13,7 @@ import {
   uciToAlgebraic,
 } from '@blindfold-chess/features/chess-core';
 import { type Result, err, ok } from '@blindfold-chess/features/utils';
-import type { AlgebraicNotation, Fen } from '@blindfold-chess/types';
+import type { AlgebraicNotation, Fen, Square } from '@blindfold-chess/types';
 
 import { createWorkerMessageChannel } from './worker-message-channel';
 
@@ -32,6 +33,8 @@ const CONTINUATION_PLIES = 5;
 
 export type AnalyzedMove = {
   san: AlgebraicNotation;
+  from: Square;
+  to: Square;
   /** The play the engine expects after it. */
   continuation: AlgebraicNotation[];
   depth: number;
@@ -60,20 +63,22 @@ export type PositionAnalyzer = {
 };
 
 function toAnalyzedMove(fen: string, line: AnalysisLine): AnalyzedMove | null {
-  const moves: AlgebraicNotation[] = [];
+  const moves: MoveResult[] = [];
   let current = fen;
   for (const uci of line.pv.slice(0, CONTINUATION_PLIES + 1)) {
     const san = uciToAlgebraic(uci, current);
     if (!san.ok) break;
     const played = executeMove(current, san.value);
     if (!played) break;
-    moves.push(san.value);
+    moves.push(played.moveResult);
     current = played.fen;
   }
-  const [san, ...continuation] = moves;
-  if (!san) return null;
+  const [first, ...rest] = moves;
+  if (!first) return null;
+  const { san, from, to } = first;
+  const continuation = rest.map((move) => move.san);
   const { depth, score, mate } = line;
-  return { san, continuation, depth, score, ...(mate === undefined ? {} : { mate }) };
+  return { san, from, to, continuation, depth, score, ...(mate === undefined ? {} : { mate }) };
 }
 
 function toAnalyzedMoves(fen: string, lines: AnalysisLine[]): AnalyzedMove[] {

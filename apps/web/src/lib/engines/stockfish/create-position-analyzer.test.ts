@@ -55,7 +55,9 @@ describe('createPositionAnalyzer', () => {
 
     const expected = {
       ok: true,
-      value: [{ san: 'e4', continuation: ['e5', 'Nf3'], depth: 18, score: 31 }],
+      value: [
+        { san: 'e4', from: 'e2', to: 'e4', continuation: ['e5', 'Nf3'], depth: 18, score: 31 },
+      ],
     };
     expect(await first).toEqual(expected);
     expect(await analyzer.analyze(START, { signal: signal() })).toEqual(expected);

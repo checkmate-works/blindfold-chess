@@ -80,6 +80,26 @@ function advantage(a: MoverScore, b: MoverScore): number {
 }
 
 /**
+ * The candidates that are not clearly worse than the best one, which is
+ * included. `candidates` are best first, `fen` the position they are for.
+ */
+export function worthConsidering<T extends ReviewScore>(
+  fen: string,
+  candidates: T[],
+): T[] {
+  const blackToMove = isBlackToMoveFromFen(fen);
+  const best = candidates[0];
+  if (!best) return [];
+  return candidates.filter(
+    (candidate) =>
+      advantage(
+        forMover(best, blackToMove),
+        forMover(candidate, blackToMove),
+      ) <= CLEARLY_WORSE,
+  );
+}
+
+/**
  * The played move's own score: its candidate line when the engine listed it,
  * otherwise what the position after it is worth. The candidates come from one
  * search and compare best with each other.

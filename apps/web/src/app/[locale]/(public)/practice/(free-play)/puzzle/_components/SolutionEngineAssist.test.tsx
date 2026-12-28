@@ -8,6 +8,7 @@ import {
 } from '@/lib/engines/stockfish/create-position-analyzer';
 
 import { usePuzzleSolutionMoves } from '../_hooks/use-puzzle-solution-moves';
+import { useSolutionEngine } from '../_hooks/use-solution-engine';
 import { SolutionEngineAssist } from './SolutionEngineAssist';
 
 vi.mock('@/i18n/use-safe-translations', () => ({
@@ -42,10 +43,15 @@ function Harness({ readOnly = false }: { readOnly?: boolean }) {
       lineEnded: { checkmate: '', noMoves: '', full: '' },
     },
   });
+  const engine = useSolutionEngine({
+    baseFen: FEN,
+    moves: solution.moves,
+    viewedFen: solution.viewedFen,
+  });
   return (
     <>
       <output>{solution.moves.join(' ')}</output>
-      <SolutionEngineAssist baseFen={FEN} solution={solution} readOnly={readOnly} />
+      <SolutionEngineAssist engine={engine} solution={solution} readOnly={readOnly} />
     </>
   );
 }
