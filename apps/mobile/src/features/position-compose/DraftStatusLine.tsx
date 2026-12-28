@@ -51,13 +51,13 @@ export function DraftStatusLine({
   const { colors } = useTheme();
   const fontScale = useFontScale();
 
-  // puzzleCompose.status.{saving,saved,pendingLocal,conflict,error}
+  // positionCompose.status.{saving,saved,pendingLocal,conflict,error}
   const message =
     status === "idle"
       ? null
       : status === "error" && errorMessage
         ? errorMessage
-        : t(`puzzleCompose.status.${status}`);
+        : t(`positionCompose.status.${status}`);
   const liveRegion = useLiveRegion(status === "saving" ? null : message);
 
   const needsAttention = status === "error" || status === "conflict";
@@ -89,7 +89,7 @@ export function DraftStatusLine({
       </View>
       {canRetry && onRetry && (
         <Button
-          title={t("puzzleCompose.status.retry")}
+          title={t("positionCompose.status.retry")}
           onPress={onRetry}
           variant="ghost"
           size="sm"

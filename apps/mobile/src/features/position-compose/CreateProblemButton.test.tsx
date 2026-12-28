@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
 
-import { CreatePuzzleButton } from "./CreatePuzzleButton";
+import { CreateProblemButton } from "./CreateProblemButton";
 import type { DraftList } from "./use-draft-list";
 
 const push = vi.hoisted(() => vi.fn());
@@ -63,7 +63,7 @@ const drafts = (ids: string[], limit = 20): DraftList => ({
 const press = (testID: string) => fireEvent.click(screen.getByTestId(testID));
 const COMPOSER = "/practice/puzzle/compose/position";
 
-describe("CreatePuzzleButton", () => {
+describe("CreateProblemButton", () => {
   beforeEach(() => {
     state.isMember = true;
     state.list = drafts([]);
@@ -74,7 +74,7 @@ describe("CreatePuzzleButton", () => {
   });
 
   it("opens an empty composer at once when there is no draft", () => {
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton />);
     press("puzzle-create");
     expect(push).toHaveBeenCalledWith({ pathname: COMPOSER, params: {} });
     expect(screen.queryByTestId("sheet")).toBeNull();
@@ -83,14 +83,14 @@ describe("CreatePuzzleButton", () => {
   it("sends a player without a username to the composer's sign-up", () => {
     state.isMember = false;
     state.list = null;
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton />);
     press("puzzle-create");
     expect(push).toHaveBeenCalledWith({ pathname: COMPOSER, params: {} });
   });
 
   it("goes on with the newest draft, closing the sheet", () => {
     state.list = drafts(["a", "b"]);
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton />);
     press("puzzle-create");
     expect(push).not.toHaveBeenCalled();
     press("puzzle-create-continue");
@@ -103,7 +103,7 @@ describe("CreatePuzzleButton", () => {
 
   it("leads to the drafts, and closes a new puzzle at the limit", () => {
     state.list = drafts(["a", "b"], 2);
-    render(<CreatePuzzleButton />);
+    render(<CreateProblemButton />);
     press("puzzle-create");
     press("puzzle-create-new");
     expect(push).not.toHaveBeenCalled();

@@ -2874,7 +2874,7 @@
       "generic": "Algo deu errado. Tente novamente."
     }
   },
-  "puzzleCompose": {
+  "positionCompose": {
     "errors": {
       "positionEmpty": "Coloque as peças no tabuleiro.",
       "positionInvalid": "Esta posição não é legal. Verifique as peças.",
@@ -2907,8 +2907,7 @@
     },
     "notice": {
       "draftSaved": "Salvo nos rascunhos",
-      "draftDeleted": "Rascunho excluído",
-      "published": "Problema publicado"
+      "draftDeleted": "Rascunho excluído"
     },
     "status": {
       "saving": "Salvando…",
@@ -2917,6 +2916,59 @@
       "conflict": "Atualizado em outro dispositivo",
       "error": "Não foi possível salvar",
       "retry": "Tentar novamente"
+    },
+    "details": {
+      "preview": "Pré-visualização",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descrição",
+      "descriptionPlaceholder": "A origem da posição ou uma dica",
+      "tagsNone": "Nenhum",
+      "tagsSelected": "Selecionados: {{count}}",
+      "droppedTags": "Tags removidas por não estarem mais disponíveis: {{count}}",
+      "publish": "Publicar",
+      "deleteDraft": "Excluir rascunho",
+      "deleteConfirm": {
+        "title": "Excluir este rascunho?",
+        "confirm": "Excluir"
+      }
+    },
+    "tags": {
+      "themes": "Temas",
+      "chunks": "Chunks",
+      "selectedCount": "Selecionados: {{count}} (máximo {{max}})",
+      "searchThemes": "Buscar temas",
+      "noThemes": "Nenhum tema encontrado",
+      "selectedSection": "Selecionados",
+      "allChunks": "Todos os chunks",
+      "chunkUnavailable": "Não é possível mostrar este chunk",
+      "chunkUnavailableHint": "Toque para removê-lo ou adicioná-lo de volta",
+      "openChunk": "Abrir “{{title}}”"
+    },
+    "entry": {
+      "continue": "Continuar o último rascunho",
+      "drafts": "Rascunhos",
+      "allDrafts": "Todos os rascunhos"
+    },
+    "drafts": {
+      "empty": "Ainda não há rascunhos",
+      "full": "Você pode manter até {{limit}} rascunhos. Exclua os que não precisa mais.",
+      "total": "Rascunhos: {{total}} de {{limit}}",
+      "unreadable": {
+        "newerVersion": "Atualize o app para abri-lo",
+        "invalid": "Não é possível abrir neste app"
+      },
+      "actionsFor": "Ações para {{title}}",
+      "open": "Abrir",
+      "delete": "Excluir",
+      "deleteConfirm": {
+        "title": "Excluir este rascunho?",
+        "message": "Não dá para desfazer."
+      }
+    }
+  },
+  "puzzleCompose": {
+    "notice": {
+      "published": "Problema publicado"
     },
     "signUp": {
       "signUpMessage": "Cadastre-se grátis para criar e publicar problemas",
@@ -2942,61 +2994,19 @@
       }
     },
     "details": {
-      "preview": "Pré-visualização",
-      "titleLabel": "Título",
       "titlePlaceholder": "ex.: Mate em dois com o cavalo",
-      "descriptionLabel": "Descrição",
-      "descriptionPlaceholder": "A origem da posição ou uma dica",
-      "tagsNone": "Nenhum",
-      "tagsSelected": "Selecionados: {{count}}",
-      "droppedTags": "Tags removidas por não estarem mais disponíveis: {{count}}",
       "publishNote": "Depois de publicado, o problema aparece na lista de problemas do site. Lá você pode editá-lo ou excluí-lo.",
-      "publish": "Publicar",
-      "deleteDraft": "Excluir rascunho",
-      "deleteConfirm": {
-        "title": "Excluir este rascunho?",
-        "message": "A posição, a solução e tudo o que você escreveu serão excluídos. Não dá para desfazer.",
-        "confirm": "Excluir"
-      }
-    },
-    "tags": {
-      "themes": "Temas",
-      "chunks": "Chunks",
-      "selectedCount": "Selecionados: {{count}} (máximo {{max}})",
-      "searchThemes": "Buscar temas",
-      "noThemes": "Nenhum tema encontrado",
-      "selectedSection": "Selecionados",
-      "allChunks": "Todos os chunks",
-      "chunkUnavailable": "Não é possível mostrar este chunk",
-      "chunkUnavailableHint": "Toque para removê-lo ou adicioná-lo de volta",
-      "openChunk": "Abrir “{{title}}”"
+      "deleteMessage": "A posição, a solução e tudo o que você escreveu serão excluídos. Não dá para desfazer."
     },
     "entry": {
       "create": "Criar um problema",
       "createDescription": "Monte uma posição e insira a solução",
-      "new": "Começar um novo problema",
-      "continue": "Continuar o último rascunho",
-      "drafts": "Rascunhos",
-      "allDrafts": "Todos os rascunhos"
+      "new": "Começar um novo problema"
     },
     "drafts": {
       "title": "Rascunhos de problemas",
       "untitled": "Problema sem título",
-      "empty": "Ainda não há rascunhos",
-      "full": "Você pode manter até {{limit}} rascunhos. Exclua os que não precisa mais.",
-      "total": "Rascunhos: {{total}} de {{limit}}",
-      "memoryOnWeb": "Rascunhos de Memória de posições incluídos: {{number}}. Abra-os no site.",
-      "unreadable": {
-        "newerVersion": "Atualize o app para abri-lo",
-        "invalid": "Não é possível abrir neste app"
-      },
-      "actionsFor": "Ações para {{title}}",
-      "open": "Abrir",
-      "delete": "Excluir",
-      "deleteConfirm": {
-        "title": "Excluir este rascunho?",
-        "message": "Não dá para desfazer."
-      }
+      "memoryOnWeb": "Rascunhos de Memória de posições incluídos: {{number}}. Abra-os no site."
     },
     "steps": {
       "position": "Posição · 1/3",

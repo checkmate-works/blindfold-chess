@@ -99,7 +99,7 @@ function WritePuzzleSection() {
         testID="own-problems-new"
       />
       <ListRow
-        title={t("puzzleCompose.entry.drafts")}
+        title={t("positionCompose.entry.drafts")}
         leading={<ListIcon ionicon="document-text-outline" />}
         onPress={() => router.push("/practice/puzzle/drafts")}
         testID="own-problems-drafts"

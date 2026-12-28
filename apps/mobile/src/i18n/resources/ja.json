@@ -2874,7 +2874,7 @@
       "generic": "問題が発生しました。もう一度お試しください。"
     }
   },
-  "puzzleCompose": {
+  "positionCompose": {
     "errors": {
       "positionEmpty": "盤に駒を置いてください。",
       "positionInvalid": "この局面は成立しません。駒の配置を確認してください。",
@@ -2884,13 +2884,13 @@
       "titleRequired": "題名を入力してください。",
       "titleTooLong": "題名が長すぎます。",
       "descriptionTooLong": "説明が長すぎます。",
-      "forkSourceUnavailable": "コピー元のパズルが利用できなくなったため、公開できません。",
+      "forkSourceUnavailable": "コピー元の問題が利用できなくなったため、公開できません。",
       "draftConflict": "この下書きは別の端末で変更されています。どちらの内容を残すか選んでください。",
       "draftLimitReached": "下書きの数が上限に達しています。不要な下書きを削除してから、もう一度お試しください。",
       "draftNewerVersion": "この下書きは新しいバージョンのアプリで保存されています。編集するにはアプリを更新してください。",
       "draftTagsChanged": "なくなったテーマやチャンクを外しました。内容を確認して、もう一度公開してください。",
       "draftUnreadable": "この下書きは開けません。",
-      "profileRequired": "パズルを作る前にユーザー名を設定してください。",
+      "profileRequired": "問題を作る前にユーザー名を設定してください。",
       "termsRequired": "公開するには最新の利用規約に同意してください。",
       "rateLimited": "操作が多すぎます。少し待ってからもう一度お試しください。",
       "signedOut": "サインアウトしています。サインインしてもう一度お試しください。",
@@ -2907,8 +2907,7 @@
     },
     "notice": {
       "draftSaved": "下書きに保存しました",
-      "draftDeleted": "下書きを削除しました",
-      "published": "パズルを公開しました"
+      "draftDeleted": "下書きを削除しました"
     },
     "status": {
       "saving": "保存中…",
@@ -2917,6 +2916,59 @@
       "conflict": "別の端末で更新されています",
       "error": "保存できませんでした",
       "retry": "再試行"
+    },
+    "details": {
+      "preview": "プレビュー",
+      "titleLabel": "題名",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "局面の出典やヒントなど",
+      "tagsNone": "なし",
+      "tagsSelected": "{{count}} 件",
+      "droppedTags": "使えなくなったタグを {{count}} 件外しました",
+      "publish": "公開する",
+      "deleteDraft": "下書きを削除",
+      "deleteConfirm": {
+        "title": "この下書きを削除しますか？",
+        "confirm": "削除"
+      }
+    },
+    "tags": {
+      "themes": "テーマ",
+      "chunks": "チャンク",
+      "selectedCount": "{{count}} 件選択中（{{max}} 件まで）",
+      "searchThemes": "テーマを検索",
+      "noThemes": "該当するテーマはありません",
+      "selectedSection": "選択中",
+      "allChunks": "すべてのチャンク",
+      "chunkUnavailable": "表示できないチャンク",
+      "chunkUnavailableHint": "タップすると、外したり戻したりできます",
+      "openChunk": "「{{title}}」を開く"
+    },
+    "entry": {
+      "continue": "下書きの続きから",
+      "drafts": "下書き",
+      "allDrafts": "すべての下書き"
+    },
+    "drafts": {
+      "empty": "下書きはまだありません",
+      "full": "下書きは {{limit}} 件までです。不要な下書きを削除してください。",
+      "total": "下書き {{total}} 件（上限 {{limit}} 件）",
+      "unreadable": {
+        "newerVersion": "アプリを更新すると開けます",
+        "invalid": "このアプリでは開けません"
+      },
+      "actionsFor": "{{title}} の操作",
+      "open": "開く",
+      "delete": "削除",
+      "deleteConfirm": {
+        "title": "この下書きを削除しますか？",
+        "message": "削除すると元に戻せません。"
+      }
+    }
+  },
+  "puzzleCompose": {
+    "notice": {
+      "published": "パズルを公開しました"
     },
     "signUp": {
       "signUpMessage": "無料登録すると、パズルを作って公開できます",
@@ -2942,61 +2994,19 @@
       }
     },
     "details": {
-      "preview": "プレビュー",
-      "titleLabel": "題名",
       "titlePlaceholder": "例: ナイトで決める 2 手メイト",
-      "descriptionLabel": "説明",
-      "descriptionPlaceholder": "局面の出典やヒントなど",
-      "tagsNone": "なし",
-      "tagsSelected": "{{count}} 件",
-      "droppedTags": "使えなくなったタグを {{count}} 件外しました",
       "publishNote": "公開すると Web のパズル一覧に載ります。公開後の編集と削除は Web で行えます。",
-      "publish": "公開する",
-      "deleteDraft": "下書きを削除",
-      "deleteConfirm": {
-        "title": "この下書きを削除しますか？",
-        "message": "局面、正解手順、入力した内容がすべて削除されます。元に戻せません。",
-        "confirm": "削除"
-      }
-    },
-    "tags": {
-      "themes": "テーマ",
-      "chunks": "チャンク",
-      "selectedCount": "{{count}} 件選択中（{{max}} 件まで）",
-      "searchThemes": "テーマを検索",
-      "noThemes": "該当するテーマはありません",
-      "selectedSection": "選択中",
-      "allChunks": "すべてのチャンク",
-      "chunkUnavailable": "表示できないチャンク",
-      "chunkUnavailableHint": "タップすると、外したり戻したりできます",
-      "openChunk": "「{{title}}」を開く"
+      "deleteMessage": "局面、正解手順、入力した内容がすべて削除されます。元に戻せません。"
     },
     "entry": {
       "create": "パズルを作る",
       "createDescription": "局面を並べて正解手順を入力する",
-      "new": "新しく作る",
-      "continue": "下書きの続きから",
-      "drafts": "下書き",
-      "allDrafts": "すべての下書き"
+      "new": "新しく作る"
     },
     "drafts": {
       "title": "パズルの下書き",
       "untitled": "無題のパズル",
-      "empty": "下書きはまだありません",
-      "full": "下書きは {{limit}} 件までです。不要な下書きを削除してください。",
-      "total": "下書き {{total}} 件（上限 {{limit}} 件）",
-      "memoryOnWeb": "うち {{number}} 件はポジションの記憶の下書きです。Web で開けます。",
-      "unreadable": {
-        "newerVersion": "アプリを更新すると開けます",
-        "invalid": "このアプリでは開けません"
-      },
-      "actionsFor": "{{title}} の操作",
-      "open": "開く",
-      "delete": "削除",
-      "deleteConfirm": {
-        "title": "この下書きを削除しますか？",
-        "message": "削除すると元に戻せません。"
-      }
+      "memoryOnWeb": "うち {{number}} 件はポジションの記憶の下書きです。Web で開けます。"
     },
     "steps": {
       "position": "局面 · 1/3",

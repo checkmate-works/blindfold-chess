@@ -2874,7 +2874,7 @@
       "generic": "Algo salió mal. Vuelve a intentarlo."
     }
   },
-  "puzzleCompose": {
+  "positionCompose": {
     "errors": {
       "positionEmpty": "Coloca las piezas en el tablero.",
       "positionInvalid": "Esta posición no es legal. Revisa las piezas.",
@@ -2907,8 +2907,7 @@
     },
     "notice": {
       "draftSaved": "Guardado en borradores",
-      "draftDeleted": "Borrador eliminado",
-      "published": "Problema publicado"
+      "draftDeleted": "Borrador eliminado"
     },
     "status": {
       "saving": "Guardando…",
@@ -2917,6 +2916,59 @@
       "conflict": "Actualizado en otro dispositivo",
       "error": "No se pudo guardar",
       "retry": "Reintentar"
+    },
+    "details": {
+      "preview": "Vista previa",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "El origen de la posición o una pista",
+      "tagsNone": "Ninguno",
+      "tagsSelected": "Seleccionados: {{count}}",
+      "droppedTags": "Etiquetas quitadas porque ya no están disponibles: {{count}}",
+      "publish": "Publicar",
+      "deleteDraft": "Eliminar borrador",
+      "deleteConfirm": {
+        "title": "¿Eliminar este borrador?",
+        "confirm": "Eliminar"
+      }
+    },
+    "tags": {
+      "themes": "Temas",
+      "chunks": "Chunks",
+      "selectedCount": "Seleccionados: {{count}} (máximo {{max}})",
+      "searchThemes": "Buscar temas",
+      "noThemes": "No hay temas que coincidan",
+      "selectedSection": "Seleccionados",
+      "allChunks": "Todos los chunks",
+      "chunkUnavailable": "No se puede mostrar este chunk",
+      "chunkUnavailableHint": "Toca para quitarlo o volver a añadirlo",
+      "openChunk": "Abrir «{{title}}»"
+    },
+    "entry": {
+      "continue": "Seguir con el último borrador",
+      "drafts": "Borradores",
+      "allDrafts": "Todos los borradores"
+    },
+    "drafts": {
+      "empty": "Todavía no hay borradores",
+      "full": "Puedes guardar hasta {{limit}} borradores. Elimina los que ya no necesites.",
+      "total": "Borradores: {{total}} de {{limit}}",
+      "unreadable": {
+        "newerVersion": "Actualiza la app para abrirlo",
+        "invalid": "No se puede abrir en esta app"
+      },
+      "actionsFor": "Acciones para {{title}}",
+      "open": "Abrir",
+      "delete": "Eliminar",
+      "deleteConfirm": {
+        "title": "¿Eliminar este borrador?",
+        "message": "No se puede deshacer."
+      }
+    }
+  },
+  "puzzleCompose": {
+    "notice": {
+      "published": "Problema publicado"
     },
     "signUp": {
       "signUpMessage": "Regístrate gratis para crear y publicar problemas",
@@ -2942,61 +2994,19 @@
       }
     },
     "details": {
-      "preview": "Vista previa",
-      "titleLabel": "Título",
       "titlePlaceholder": "p. ej., Mate en dos con el caballo",
-      "descriptionLabel": "Descripción",
-      "descriptionPlaceholder": "El origen de la posición o una pista",
-      "tagsNone": "Ninguno",
-      "tagsSelected": "Seleccionados: {{count}}",
-      "droppedTags": "Etiquetas quitadas porque ya no están disponibles: {{count}}",
       "publishNote": "Una vez publicado, el problema aparece en la lista de problemas del sitio web. Allí puedes editarlo o eliminarlo.",
-      "publish": "Publicar",
-      "deleteDraft": "Eliminar borrador",
-      "deleteConfirm": {
-        "title": "¿Eliminar este borrador?",
-        "message": "Se eliminarán la posición, la solución y todo lo que has escrito. No se puede deshacer.",
-        "confirm": "Eliminar"
-      }
-    },
-    "tags": {
-      "themes": "Temas",
-      "chunks": "Chunks",
-      "selectedCount": "Seleccionados: {{count}} (máximo {{max}})",
-      "searchThemes": "Buscar temas",
-      "noThemes": "No hay temas que coincidan",
-      "selectedSection": "Seleccionados",
-      "allChunks": "Todos los chunks",
-      "chunkUnavailable": "No se puede mostrar este chunk",
-      "chunkUnavailableHint": "Toca para quitarlo o volver a añadirlo",
-      "openChunk": "Abrir «{{title}}»"
+      "deleteMessage": "Se eliminarán la posición, la solución y todo lo que has escrito. No se puede deshacer."
     },
     "entry": {
       "create": "Crear un problema",
       "createDescription": "Coloca una posición e introduce su solución",
-      "new": "Empezar un problema nuevo",
-      "continue": "Seguir con el último borrador",
-      "drafts": "Borradores",
-      "allDrafts": "Todos los borradores"
+      "new": "Empezar un problema nuevo"
     },
     "drafts": {
       "title": "Borradores de problemas",
       "untitled": "Problema sin título",
-      "empty": "Todavía no hay borradores",
-      "full": "Puedes guardar hasta {{limit}} borradores. Elimina los que ya no necesites.",
-      "total": "Borradores: {{total}} de {{limit}}",
-      "memoryOnWeb": "Borradores de Memoria de posiciones incluidos: {{number}}. Ábrelos en el sitio web.",
-      "unreadable": {
-        "newerVersion": "Actualiza la app para abrirlo",
-        "invalid": "No se puede abrir en esta app"
-      },
-      "actionsFor": "Acciones para {{title}}",
-      "open": "Abrir",
-      "delete": "Eliminar",
-      "deleteConfirm": {
-        "title": "¿Eliminar este borrador?",
-        "message": "No se puede deshacer."
-      }
+      "memoryOnWeb": "Borradores de Memoria de posiciones incluidos: {{number}}. Ábrelos en el sitio web."
     },
     "steps": {
       "position": "Posición · 1/3",

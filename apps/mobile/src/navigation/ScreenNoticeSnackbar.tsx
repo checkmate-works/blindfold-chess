@@ -172,9 +172,9 @@ function messageFor(
     case "topicPostDeleted":
       return t("topics.post.deletedNotice");
     case "puzzleDraftSaved":
-      return t("puzzleCompose.notice.draftSaved");
+      return t("positionCompose.notice.draftSaved");
     case "puzzleDraftDeleted":
-      return t("puzzleCompose.notice.draftDeleted");
+      return t("positionCompose.notice.draftDeleted");
     case "puzzlePublished":
       return t("puzzleCompose.notice.published");
   }

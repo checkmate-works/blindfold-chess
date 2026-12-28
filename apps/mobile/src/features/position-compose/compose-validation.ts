@@ -10,7 +10,7 @@ import {
 
 import { isTermsError } from "../account/terms-errors";
 import type { ComposeState } from "./compose-session";
-import { isSolutionPlayable } from "./solution-line";
+import { isSolutionPlayable } from "../puzzle-compose/solution-line";
 
 export type ComposePositionProblem =
   "positionEmpty" | "positionInvalid" | "positionNoMoves";
@@ -74,7 +74,7 @@ export function publishProblem(state: ComposeState): null | PublishProblem {
     : null;
 }
 
-/** The codes with words of their own under `puzzleCompose.errors`. */
+/** The codes with words of their own under `positionCompose.errors`. */
 const OWN_WORDS: ReadonlySet<string> = new Set([
   "positionEmpty",
   "positionInvalid",
@@ -109,7 +109,7 @@ function errorWord(code: string): string {
  * unknown reads as `generic` and is never shown itself: the server's 422
  * answers can carry an English sentence where a code is expected.
  *
- * Produces one of puzzleCompose.errors.{positionEmpty,positionInvalid,
+ * Produces one of positionCompose.errors.{positionEmpty,positionInvalid,
  * positionNoMoves,solutionRequired,solutionInvalid,titleRequired,
  * titleTooLong,descriptionTooLong,forkSourceUnavailable,draftConflict,
  * draftLimitReached,draftNewerVersion,draftTagsChanged,draftUnreadable,
@@ -117,5 +117,5 @@ function errorWord(code: string): string {
  * generic}.
  */
 export function composeErrorKey(code: string): string {
-  return `puzzleCompose.errors.${errorWord(code)}`;
+  return `positionCompose.errors.${errorWord(code)}`;
 }

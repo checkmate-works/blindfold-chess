@@ -98,18 +98,18 @@ export function useComposeConflictAlert(): void {
       i18n.language,
     );
     const keepMine = {
-      text: t("puzzleCompose.conflict.keepMine"),
+      text: t("positionCompose.conflict.keepMine"),
       onPress: () => void composeSession.keepMine(),
     };
     const useServer = {
-      text: t("puzzleCompose.conflict.useServer"),
+      text: t("positionCompose.conflict.useServer"),
       onPress: () => composeSession.useServer(),
     };
     Alert.alert(
-      t("puzzleCompose.conflict.title"),
+      t("positionCompose.conflict.title"),
       conflict.serverReadable
-        ? t("puzzleCompose.conflict.message", { savedAt })
-        : t("puzzleCompose.conflict.messageUnreadable", { savedAt }),
+        ? t("positionCompose.conflict.message", { savedAt })
+        : t("positionCompose.conflict.messageUnreadable", { savedAt }),
       conflict.serverReadable ? [keepMine, useServer] : [keepMine],
       { cancelable: false },
     );

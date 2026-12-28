@@ -155,11 +155,11 @@ function RootStack({ isDark }: { isDark: boolean }) {
         />
         <Stack.Screen
           name="practice/puzzle/compose/themes"
-          options={{ title: t("puzzleCompose.tags.themes") }}
+          options={{ title: t("positionCompose.tags.themes") }}
         />
         <Stack.Screen
           name="practice/puzzle/compose/chunks"
-          options={{ title: t("puzzleCompose.tags.chunks") }}
+          options={{ title: t("positionCompose.tags.chunks") }}
         />
         <Stack.Screen
           name="practice/position-memory/mine"

@@ -124,25 +124,25 @@ describe("publishProblem", () => {
 describe("composeErrorKey", () => {
   it("keeps the codes that have words of their own", () => {
     expect(composeErrorKey("titleRequired")).toBe(
-      "puzzleCompose.errors.titleRequired",
+      "positionCompose.errors.titleRequired",
     );
     expect(composeErrorKey("draftLimitReached")).toBe(
-      "puzzleCompose.errors.draftLimitReached",
+      "positionCompose.errors.draftLimitReached",
     );
   });
 
   it("reads the refusals over the terms and over the source as one each", () => {
     expect(composeErrorKey("moderation.termsAcceptanceRequired")).toBe(
-      "puzzleCompose.errors.termsRequired",
+      "positionCompose.errors.termsRequired",
     );
     expect(composeErrorKey("fork_source_forks_disabled")).toBe(
-      "puzzleCompose.errors.forkSourceUnavailable",
+      "positionCompose.errors.forkSourceUnavailable",
     );
   });
 
   it("never lets an unknown answer of the server through", () => {
     expect(composeErrorKey("Title must be 255 characters or fewer")).toBe(
-      "puzzleCompose.errors.generic",
+      "positionCompose.errors.generic",
     );
   });
 
@@ -169,16 +169,16 @@ describe("composeErrorKey", () => {
     "termsAcceptanceRequired",
     "an unknown code",
   ])("has words for the key it produces from %s", (code) => {
-    const word = composeErrorKey(code).slice("puzzleCompose.errors.".length);
-    expect(en.puzzleCompose.errors).toHaveProperty(word, expect.any(String));
+    const word = composeErrorKey(code).slice("positionCompose.errors.".length);
+    expect(en.positionCompose.errors).toHaveProperty(word, expect.any(String));
   });
 
   it("produces every key the dictionary has words for", () => {
-    const words = Object.keys(en.puzzleCompose.errors);
+    const words = Object.keys(en.positionCompose.errors);
     for (const code of words) {
       // These two are reached from other codes, never from their own name.
       if (code === "termsRequired" || code === "generic") continue;
-      expect(composeErrorKey(code)).toBe(`puzzleCompose.errors.${code}`);
+      expect(composeErrorKey(code)).toBe(`positionCompose.errors.${code}`);
     }
     expect(words).toContain("termsRequired");
     expect(words).toContain("generic");

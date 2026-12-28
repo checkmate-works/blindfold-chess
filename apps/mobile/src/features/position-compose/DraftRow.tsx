@@ -44,11 +44,11 @@ export function DraftRow({
   const { t, i18n } = useTranslation();
   const title = draft.title ?? t("puzzleCompose.drafts.untitled");
   const date = formatLocalDate(draft.updatedAt, i18n.language);
-  // puzzleCompose.drafts.unreadable.{newerVersion,invalid}
+  // positionCompose.drafts.unreadable.{newerVersion,invalid}
   const reason = draft.readable
     ? null
     : t(
-        `puzzleCompose.drafts.unreadable.${draft.unreadableReason ?? "invalid"}`,
+        `positionCompose.drafts.unreadable.${draft.unreadableReason ?? "invalid"}`,
       );
 
   return (
@@ -66,7 +66,7 @@ export function DraftRow({
       </View>
       <MoreButton
         onPress={onActions}
-        accessibilityLabel={t("puzzleCompose.drafts.actionsFor", { title })}
+        accessibilityLabel={t("positionCompose.drafts.actionsFor", { title })}
         testID={`puzzle-draft-${draft.id}-actions`}
       />
     </View>
@@ -119,9 +119,9 @@ export function DraftActionsSheet({
     confirmDelete(
       t,
       {
-        title: t("puzzleCompose.drafts.deleteConfirm.title"),
-        message: t("puzzleCompose.drafts.deleteConfirm.message"),
-        confirm: t("puzzleCompose.drafts.delete"),
+        title: t("positionCompose.drafts.deleteConfirm.title"),
+        message: t("positionCompose.drafts.deleteConfirm.message"),
+        confirm: t("positionCompose.drafts.delete"),
       },
       () => {
         setDeletingId(target.id);
@@ -144,8 +144,8 @@ export function DraftActionsSheet({
     >
       {shown === null ? null : shown.readable ? (
         <OwnContentActions
-          editLabel={t("puzzleCompose.drafts.open")}
-          deleteLabel={t("puzzleCompose.drafts.delete")}
+          editLabel={t("positionCompose.drafts.open")}
+          deleteLabel={t("positionCompose.drafts.delete")}
           onEdit={() => onOpen(shown)}
           onDelete={() => askToDelete(shown)}
           busy={busy}
@@ -157,7 +157,7 @@ export function DraftActionsSheet({
         <View style={styles.actions}>
           <ListSection>
             <ListRow
-              title={t("puzzleCompose.drafts.delete")}
+              title={t("positionCompose.drafts.delete")}
               leading={
                 <ListIcon ionicon="trash-outline" tint={feedbackColors.error} />
               }

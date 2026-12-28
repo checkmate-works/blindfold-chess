@@ -102,8 +102,8 @@ describe("screen notice", () => {
 
 describe("the snackbar of a notice about a puzzle being written", () => {
   it.each([
-    ["puzzleDraftSaved", "puzzleCompose.notice.draftSaved"],
-    ["puzzleDraftDeleted", "puzzleCompose.notice.draftDeleted"],
+    ["puzzleDraftSaved", "positionCompose.notice.draftSaved"],
+    ["puzzleDraftDeleted", "positionCompose.notice.draftDeleted"],
     ["puzzlePublished", "puzzleCompose.notice.published"],
   ] as const)("says %s in one line with no action", (kind, message) => {
     postScreenNotice({ kind });

@@ -12,17 +12,14 @@ import {
   ListSection,
 } from "../../components";
 import { formatLocalDate } from "../../lib/format-local-date";
-import {
-  createPuzzleChoices,
-  type CreatePuzzleChoices,
-} from "./create-puzzle-choices";
+import { createChoices, type CreateChoices } from "./create-choices";
 import { useDraftList } from "./use-draft-list";
 
-type Choices = Extract<CreatePuzzleChoices, { kind: "choose" }>;
+type Choices = Extract<CreateChoices, { kind: "choose" }>;
 
 /**
  * The puzzle list's "+": begins a puzzle, or, for a member with drafts,
- * first asks in a sheet whether to go on with one (`createPuzzleChoices` has
+ * first asks in a sheet whether to go on with one (`createChoices` has
  * the rules).
  *
  * @description
@@ -34,7 +31,7 @@ type Choices = Extract<CreatePuzzleChoices, { kind: "choose" }>;
  * Anyone without a username goes straight to the composer, whose first step
  * offers them the sign-up.
  */
-export function CreatePuzzleButton() {
+export function CreateProblemButton() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const isMember = mayHaveUsername(useAuth());
@@ -50,8 +47,8 @@ export function CreatePuzzleButton() {
     });
 
   const handlePress = () => {
-    const next: CreatePuzzleChoices = isMember
-      ? createPuzzleChoices(list)
+    const next: CreateChoices = isMember
+      ? createChoices(list)
       : { kind: "compose" };
     if (next.kind === "compose") {
       compose();
@@ -86,7 +83,7 @@ export function CreatePuzzleButton() {
             footer={
               choices.fullAt === null
                 ? undefined
-                : t("puzzleCompose.drafts.full", { limit: choices.fullAt })
+                : t("positionCompose.drafts.full", { limit: choices.fullAt })
             }
           >
             <ListRow
@@ -99,7 +96,7 @@ export function CreatePuzzleButton() {
             />
             {choices.latest && (
               <ListRow
-                title={t("puzzleCompose.entry.continue")}
+                title={t("positionCompose.entry.continue")}
                 subtitle={`${
                   choices.latest.title ?? t("puzzleCompose.drafts.untitled")
                 } · ${formatLocalDate(choices.latest.updatedAt, i18n.language)}`}
@@ -110,7 +107,7 @@ export function CreatePuzzleButton() {
             )}
             {choices.all !== null && (
               <ListRow
-                title={t("puzzleCompose.entry.allDrafts")}
+                title={t("positionCompose.entry.allDrafts")}
                 value={
                   choices.all === "unknown" ? undefined : String(choices.all)
                 }

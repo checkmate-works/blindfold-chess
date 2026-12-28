@@ -22,7 +22,7 @@ import {
 import { type PuzzleSummary } from "../../../features/puzzle/puzzles-api";
 import { usePuzzleHelp } from "../../../features/puzzle/use-puzzle-help";
 import { usePuzzleList } from "../../../features/puzzle/use-puzzle-list";
-import { CreatePuzzleButton } from "../../../features/puzzle-compose/CreatePuzzleButton";
+import { CreateProblemButton } from "../../../features/position-compose/CreateProblemButton";
 import { spacing } from "../../../theme";
 import { usePullToRefresh } from "../../../lib/use-pull-to-refresh";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
@@ -38,7 +38,7 @@ const FEATURED_SKELETON_ROWS = 4;
  * unmoderated user content.
  *
  * Over them floats the "+" that writes a puzzle or goes on with a draft
- * (`CreatePuzzleButton`), drawn whatever became of the read and for a
+ * (`CreateProblemButton`), drawn whatever became of the read and for a
  * signed-out player too. The viewer's published puzzles are not reached from
  * here: they are the viewer's own things rather than puzzles to solve, and
  * My Page's "Published" section leads to them. The composer is left back to
@@ -139,7 +139,7 @@ export default function PuzzleList() {
           </>
         )}
       </ScrollView>
-      <CreatePuzzleButton />
+      <CreateProblemButton />
       <AboveFloatingActionButton>
         <ScreenNoticeSnackbar />
       </AboveFloatingActionButton>

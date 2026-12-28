@@ -19,9 +19,9 @@ import {
   type MoveInputSource,
 } from "../../../../features/move-input";
 import { settleBodyHeight } from "../../../../features/puzzle-compose/body-height";
-import type { ComposeState } from "../../../../features/puzzle-compose/compose-session";
-import { composePositionProblem } from "../../../../features/puzzle-compose/compose-validation";
-import { ComposeStatusLine } from "../../../../features/puzzle-compose/ComposeStatusLine";
+import type { ComposeState } from "../../../../features/position-compose/compose-session";
+import { composePositionProblem } from "../../../../features/position-compose/compose-validation";
+import { ComposeStatusLine } from "../../../../features/position-compose/ComposeStatusLine";
 import {
   appendSolutionMove,
   isSolutionPlayable,
@@ -34,7 +34,7 @@ import {
   composeSession,
   useComposeConflictAlert,
   useRequireComposeSession,
-} from "../../../../features/puzzle-compose/use-compose-session";
+} from "../../../../features/position-compose/use-compose-session";
 import { useBoardSizeLimit, useContentSize } from "../../../../layout";
 import { moveRejectedHaptics } from "../../../../lib/haptics";
 import { HeaderIconButton } from "../../../../navigation/HeaderIconButton";

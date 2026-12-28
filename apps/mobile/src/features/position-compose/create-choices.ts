@@ -9,7 +9,7 @@ import type { DraftList } from "./use-draft-list";
  * What the puzzle list's "+" leads to: straight to an empty composer, or to a
  * sheet that offers the member's drafts beside it.
  */
-export type CreatePuzzleChoices =
+export type CreateChoices =
   | { readonly kind: "compose" }
   | {
       readonly kind: "choose";
@@ -43,9 +43,9 @@ export type CreatePuzzleChoices =
  *
  * @param list - The member's drafts of both kinds, newest first.
  */
-export function createPuzzleChoices(
+export function createChoices(
   list: DraftList | "failed" | null,
-): CreatePuzzleChoices {
+): CreateChoices {
   if (list === null || list === "failed") {
     return { kind: "choose", fullAt: null, latest: null, all: "unknown" };
   }
