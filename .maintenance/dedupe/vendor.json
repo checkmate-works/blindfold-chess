@@ -2,11 +2,11 @@
   "schema": 2,
   "source": "https://github.com/k0kishima/dedupe-refactor",
   "version": "0.1.0",
-  "commit": "60bf5f299a58cd4b3ba0c5c05ca7b1f883681aac",
+  "commit": "393277cba5689e77c8918b830e778f0292894dbe",
   "date": "2026-12-28",
   "license": "MIT",
   "files": {
-    "ledger.py": "b7f1936dfe380710fdde0338c78457a582fbbe978546284b6d90c0f840d35a2e",
+    "ledger.py": "5ae7a17a8b2cbd961f3bbb1c8f01ae92722ad8d88956bab7d4c396c6013fef8c",
     "procedure.md": "f884fadb4488e93f16d62e817f498855912e674e07d81fc4759614b1f847be7c",
     "README.md": "6be9bd7b4b0851c861dcc812ac0600599eda429272d76cc3942fff85e108ef43",
     "LICENSE": "ce15618069f9aac31faece4492c9731e1299b2ecef3f9ce1a1e6b31f7d19b6ae"

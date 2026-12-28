@@ -88,14 +88,14 @@ import fnmatch
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import uuid
-from pathlib import Path
 from typing import Any
+import uuid
 
 # config.json and ledger.json each count their own schema. config.json is repository-specific and is
 # not overwritten after deployment, so a change to the ledger's shape does not raise the config schema
@@ -204,7 +204,9 @@ def emit(obj: Any) -> None:
     sys.stdout.write(dump_json(obj))
 
 
-def run(cmd: list, cwd: Path | None = None, timeout: float | None = 60) -> subprocess.CompletedProcess:
+def run(
+    cmd: list, cwd: Path | None = None, timeout: float | None = 60
+) -> subprocess.CompletedProcess:
     return subprocess.run(
         cmd, cwd=str(cwd) if cwd else None, capture_output=True, text=True, timeout=timeout
     )
@@ -294,7 +296,9 @@ class Context:
 
     # --- git
 
-    def git(self, *args: str, check: bool = True, timeout: float = 120) -> subprocess.CompletedProcess:
+    def git(
+        self, *args: str, check: bool = True, timeout: float = 120
+    ) -> subprocess.CompletedProcess:
         try:
             proc = run(["git", *args], cwd=self.root, timeout=timeout)
         except (OSError, subprocess.SubprocessError) as exc:
@@ -323,7 +327,11 @@ class Context:
                 except json.JSONDecodeError as exc:
                     raise EnvError(f"cannot read config.json: {exc}") from exc
             self._config_raw = raw if self.config_path.exists() else None
-            self._config = deep_merge(DEFAULT_CONFIG, raw) if isinstance(raw, dict) else copy.deepcopy(DEFAULT_CONFIG)
+            self._config = (
+                deep_merge(DEFAULT_CONFIG, raw)
+                if isinstance(raw, dict)
+                else copy.deepcopy(DEFAULT_CONFIG)
+            )
         return self._config
 
     @property
@@ -334,7 +342,9 @@ class Context:
 
     def load_ledger(self) -> dict:
         if not self.ledger_path.is_file():
-            raise EnvError("ledger.json is missing; restore the tracked file or use ledger_setup.py for a new deployment")
+            raise EnvError(
+                "ledger.json is missing; restore the tracked file or use ledger_setup.py for a new deployment"
+            )
         try:
             data = json.loads(self.ledger_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
@@ -355,12 +365,17 @@ class Context:
         """
         state = self.fresh_state()
         pending = self.ledger.get("pendingRun")
-        if pending is not None and (not isinstance(pending, dict) or not state
-                                    or pending.get("runId") != state["runId"]):
-            raise EnvError("unfinished ledger edits: use preflight --continue on the original branch")
+        if pending is not None and (
+            not isinstance(pending, dict) or not state or pending.get("runId") != state["runId"]
+        ):
+            raise EnvError(
+                "unfinished ledger edits: use preflight --continue on the original branch"
+            )
         if state:
-            checkpoint = {key: state[key] for key in (
-                "runId", "branch", "baseBranch", "baseSha", "startedAt", "reconcile")}
+            checkpoint = {
+                key: state[key]
+                for key in ("runId", "branch", "baseBranch", "baseSha", "startedAt", "reconcile")
+            }
             checkpoint["scanned"] = state.get("scanned")
             checkpoint["changedFiles"] = state["scan"]["changedFiles"]
             checkpoint["since"] = state["scan"]["since"]
@@ -378,12 +393,20 @@ class Context:
         if self._state_path is None:
             digest = hashlib.sha1(str(self.root).encode("utf-8")).hexdigest()[:12]
             override = state_dir()
-            proc = None if override else self.git("rev-parse", "--git-path", "dedupe-run.json", check=False)
+            proc = (
+                None
+                if override
+                else self.git("rev-parse", "--git-path", "dedupe-run.json", check=False)
+            )
             if override:
-                if not Path(override).is_absolute() or Path(override).resolve().is_relative_to(self.root):
-                    raise EnvError("DEDUPE_STATE_DIR must be an absolute path outside the working tree")
+                if not Path(override).is_absolute() or Path(override).resolve().is_relative_to(
+                    self.root
+                ):
+                    raise EnvError(
+                        "DEDUPE_STATE_DIR must be an absolute path outside the working tree"
+                    )
                 self._state_path = Path(override) / f"dedupe-run-{digest}.json"
-            elif proc.returncode == 0 and proc.stdout.strip():
+            elif proc is not None and proc.returncode == 0 and proc.stdout.strip():
                 self._state_path = (self.root / proc.stdout.strip()).resolve()
             else:
                 raise EnvError("cannot locate the checkout Git directory for run state")
@@ -421,8 +444,10 @@ class Context:
             fresh = None
             if state and state.get("runId") and state.get("baseSha") and not state.get("recorded"):
                 if "scanHead" not in state:
-                    raise EnvError("unfinished run from an older script; finish with that version or "
-                                   "use preflight --restart on a clean work branch")
+                    raise EnvError(
+                        "unfinished run from an older script; finish with that version or "
+                        "use preflight --restart on a clean work branch"
+                    )
                 current = self.branch()
                 if state.get("branch") == current and self.is_ancestor(state["baseSha"]):
                     fresh = state
@@ -493,7 +518,10 @@ def validate_config(raw: Any, config: dict) -> list:
     if not isinstance(scan, dict):
         errors.append("config.scan must be an object")
     else:
-        if not (isinstance(scan.get("exclude"), list) and all(isinstance(p, str) for p in scan["exclude"])):
+        if not (
+            isinstance(scan.get("exclude"), list)
+            and all(isinstance(p, str) for p in scan["exclude"])
+        ):
             errors.append("config.scan.exclude must be an array of strings")
         if not _is_int(scan.get("fullIntervalDays"), 1):
             errors.append("config.scan.fullIntervalDays must be an integer >= 1")
@@ -512,28 +540,36 @@ def validate_config(raw: Any, config: dict) -> list:
 def validate_ledger(ledger: dict) -> list:
     errors = []
     if ledger.get("schema") != LEDGER_SCHEMA:
-        errors.append(f"ledger.schema must be {LEDGER_SCHEMA} (this ledger.py can read "
-                      f"{' / '.join(map(str, (*UPGRADABLE_SCHEMAS, LEDGER_SCHEMA)))})")
+        errors.append(
+            f"ledger.schema must be {LEDGER_SCHEMA} (this ledger.py can read "
+            f"{' / '.join(map(str, (*UPGRADABLE_SCHEMAS, LEDGER_SCHEMA)))})"
+        )
     if "pendingRun" in ledger:
         p = ledger["pendingRun"]
-        if not (isinstance(p, dict)
-                and all(isinstance(p.get(k), str) and p[k] for k in
-                        ("branch", "baseBranch", "startedAt", "runId", "baseSha"))
-                and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", p["baseSha"])
-                and re.fullmatch(r"\d{4}-\d{2}-\d{2}-[0-9a-f]{12}", p["runId"])
-                and all(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{7,64}", sha)
-                        for sha in (p.get("scanHead"), p.get("since") or p["baseSha"]))
-                and p.get("scanned") in (None, "full", "incremental")
-                and _is_int(p.get("changedFiles"))
-                and isinstance(p.get("reconcile"), dict)
-                and all(isinstance(p["reconcile"].get(k), list) for k in ("done", "expired", "stale"))):
+        if not (
+            isinstance(p, dict)
+            and all(
+                isinstance(p.get(k), str) and p[k]
+                for k in ("branch", "baseBranch", "startedAt", "runId", "baseSha")
+            )
+            and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", p["baseSha"])
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}-[0-9a-f]{12}", p["runId"])
+            and all(
+                isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{7,64}", sha)
+                for sha in (p.get("scanHead"), p.get("since") or p["baseSha"])
+            )
+            and p.get("scanned") in (None, "full", "incremental")
+            and _is_int(p.get("changedFiles"))
+            and isinstance(p.get("reconcile"), dict)
+            and all(isinstance(p["reconcile"].get(k), list) for k in ("done", "expired", "stale"))
+        ):
             errors.append("ledger.pendingRun is invalid")
     if ledger.get("kind") != "dedupe":
         errors.append('ledger.kind must be "dedupe"')
     for key in ("nextId", "nextFindingId", "nextKeptId"):
         if not _is_int(ledger.get(key), 1):
             errors.append(f"ledger.{key} must be an integer >= 1")
-    scan = ledger.get("scan")
+    scan = ledger["scan"]
     for key in ("lastFullScanAt", "lastFullScanCommit", "lastScanCommit"):
         if scan.get(key) is not None and not isinstance(scan.get(key), str):
             errors.append(f"ledger.scan.{key} must be a string or null")
@@ -554,14 +590,17 @@ def validate_ledger(ledger: dict) -> list:
             errors.append(f"{where}.id {item_id} is duplicated")
         else:
             seen.add(item_id)
-            next_id = ledger.get("nextId")
+            next_id = ledger.get("nextId", 0)
             if _is_int(next_id, 1) and id_number(item_id) >= next_id:
                 errors.append(f"{where}.id {item_id} is not below nextId")
         if item.get("status") not in ITEM_STATUSES:
             errors.append(f"{where}.status must be one of ({' / '.join(ITEM_STATUSES)})")
         if item.get("priority") not in PRIORITIES:
             errors.append(f"{where}.priority must be one of ({' / '.join(PRIORITIES)})")
-        if not (isinstance(item.get("locations"), list) and all(isinstance(x, str) for x in item["locations"])):
+        if not (
+            isinstance(item.get("locations"), list)
+            and all(isinstance(x, str) for x in item["locations"])
+        ):
             errors.append(f"{where}.locations must be an array of strings")
         if not isinstance(item.get("title"), str):
             errors.append(f"{where}.title must be a string")
@@ -579,11 +618,15 @@ def validate_ledger(ledger: dict) -> list:
         if item.get("target") is not None and not isinstance(item["target"], str):
             errors.append(f"{where}.target must be a string")
         reviews = item.get("reviews", [])
-        if not isinstance(reviews, list) or not all(isinstance(r, dict) and
-                r.get("outcome") in ("maintained", "retired") for r in reviews):
+        if not isinstance(reviews, list) or not all(
+            isinstance(r, dict) and r.get("outcome") in ("maintained", "retired") for r in reviews
+        ):
             errors.append(f"{where}.reviews must contain follow-up observations")
-    adopted = {i["id"] for i in items if isinstance(i, dict) and i.get("status") == "done"
-               and isinstance(i.get("id"), str)}
+    adopted = {
+        i["id"]
+        for i in items
+        if isinstance(i, dict) and i.get("status") == "done" and isinstance(i.get("id"), str)
+    }
     for item in items:
         if isinstance(item, dict) and item.get("recurrenceOf") is not None:
             parent = item["recurrenceOf"]
@@ -627,20 +670,25 @@ def validate_ledger(ledger: dict) -> list:
             errors.append(f"{where}.id {kept_id} is duplicated")
         else:
             seen.add(kept_id)
-            next_id = ledger.get("nextKeptId")
+            next_id = ledger.get("nextKeptId", 0)
             if _is_int(next_id, 1) and id_number(kept_id) >= next_id:
                 errors.append(f"{where}.id {kept_id} is not below nextKeptId")
         if record.get("status") not in KEPT_STATUSES:
             errors.append(f"{where}.status must be one of ({' / '.join(KEPT_STATUSES)})")
-        if not (isinstance(record.get("locations"), list) and record["locations"]
-                and all(isinstance(x, str) for x in record["locations"])):
+        if not (
+            isinstance(record.get("locations"), list)
+            and record["locations"]
+            and all(isinstance(x, str) for x in record["locations"])
+        ):
             errors.append(f"{where}.locations must be an array of one or more strings")
         for key in ("title", "reason"):
             if not isinstance(record.get(key), str) or not record[key]:
                 errors.append(f"{where}.{key} must be a non-empty string")
         if record.get("lens") is not None and not _is_int(record.get("lens"), 1):
             errors.append(f"{where}.lens must be an integer >= 1 or null")
-        if record.get("decidedCommit") is not None and not isinstance(record.get("decidedCommit"), str):
+        if record.get("decidedCommit") is not None and not isinstance(
+            record.get("decidedCommit"), str
+        ):
             errors.append(f"{where}.decidedCommit must be a string or null")
     for record in items + kept:
         if isinstance(record, dict):
@@ -649,8 +697,9 @@ def validate_ledger(ledger: dict) -> list:
                 errors.append("cloneKeys must be a list of strings")
             pairs = record.get("clonePairs", [])
             if not isinstance(pairs, list) or not all(
-                    isinstance(pair, list) and len(pair) == 3 and all(isinstance(x, str) for x in pair)
-                    for pair in pairs):
+                isinstance(pair, list) and len(pair) == 3 and all(isinstance(x, str) for x in pair)
+                for pair in pairs
+            ):
                 errors.append("clonePairs must contain two locations and a key per pair")
     return errors
 
@@ -713,7 +762,9 @@ def reconcile(ctx: Context, ledger: dict) -> dict:
         drift = judgment_drift(ctx, item.get("locations") or [], item.get("decidedCommit"))
         if drift:
             item["status"] = "stale"
-            item["reason"] = f"the locations changed after the withdrawal (to be revisited): {drift}"
+            item["reason"] = (
+                f"the locations changed after the withdrawal (to be revisited): {drift}"
+            )
             item["updatedRun"] = run_id
             result["expired"].append(item["id"])
     result["expired"].sort(key=lambda record_id: (record_id[0], id_number(record_id)))
@@ -751,13 +802,17 @@ def judgment_drift(ctx: Context, locations: list, commit: str | None) -> str | N
             continue  # binary files have no line count
         added, deleted, path = int(parts[0]), int(parts[1]), parts[2]
         try:
-            now_lines = len((ctx.root / path).read_text(encoding="utf-8", errors="replace").splitlines())
+            now_lines = len(
+                (ctx.root / path).read_text(encoding="utf-8", errors="replace").splitlines()
+            )
         except OSError:
             continue
         before_lines = max(now_lines - added + deleted, 1)
         if max(added, deleted) / before_lines >= JUDGMENT_CHURN_RATIO:
-            return (f"{path} changed substantially since the decision"
-                    f" (+{added} -{deleted}, {before_lines} lines at the time of the decision)")
+            return (
+                f"{path} changed substantially since the decision"
+                f" (+{added} -{deleted}, {before_lines} lines at the time of the decision)"
+            )
     return None
 
 
@@ -784,7 +839,11 @@ def changed_files(ctx: Context, since: str, head: str = "HEAD") -> list:
     files = []
     for path in proc.stdout.splitlines():
         path = path.strip()
-        if not path or (ledger_prefix and path.startswith(ledger_prefix)) or is_excluded(path, excludes):
+        if (
+            not path
+            or (ledger_prefix and path.startswith(ledger_prefix))
+            or is_excluded(path, excludes)
+        ):
             continue
         files.append(path)
     return sorted(set(files))
@@ -823,8 +882,10 @@ def full_scan_reasons(ctx: Context, ledger: dict, changed: int | None) -> list:
         elif last_full:
             reasons.append("no scan commit on record")
     elif changed > ctx.config["scan"]["incrementalMaxFiles"]:
-        reasons.append(f"the number of changed files ({changed}) exceeds the incremental scan limit"
-                       f" of {ctx.config['scan']['incrementalMaxFiles']} files")
+        reasons.append(
+            f"the number of changed files ({changed}) exceeds the incremental scan limit"
+            f" of {ctx.config['scan']['incrementalMaxFiles']} files"
+        )
     return reasons
 
 
@@ -834,9 +895,14 @@ def full_scan_reasons(ctx: Context, ledger: dict, changed: int | None) -> list:
 def base_ref(ctx: Context, base_branch: str) -> str:
     """A clone of a topic branch may have only origin's tracking ref for the base."""
     for ref in (f"refs/heads/{base_branch}", f"refs/remotes/origin/{base_branch}"):
-        if ctx.git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False).returncode == 0:
+        if (
+            ctx.git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False).returncode
+            == 0
+        ):
             return ref
-    raise EnvError(f"missing {base_branch} and origin/{base_branch}; fetch and verify the base first")
+    raise EnvError(
+        f"missing {base_branch} and origin/{base_branch}; fetch and verify the base first"
+    )
 
 
 def work_base_sha(ctx: Context, base_branch: str, current: str) -> str:
@@ -844,10 +910,16 @@ def work_base_sha(ctx: Context, base_branch: str, current: str) -> str:
     base_sha = ctx.git("rev-parse", base_ref(ctx, base_branch)).stdout.strip()
     if not ctx.is_ancestor(base_sha):
         raise EnvError(f"the work branch {current} is not cut from the latest {base_branch} commit")
-    if ctx.git("diff", "--quiet", base_sha, "HEAD", "--", ctx.rel("ledger.json"),
-               check=False).returncode != 0:
-        raise EnvError("the work branch's ledger differs from the base branch (run preflight at the "
-                       "start of the work; to reopen a run whose state was lost, use preflight --continue)")
+    if (
+        ctx.git(
+            "diff", "--quiet", base_sha, "HEAD", "--", ctx.rel("ledger.json"), check=False
+        ).returncode
+        != 0
+    ):
+        raise EnvError(
+            "the work branch's ledger differs from the base branch (run preflight at the "
+            "start of the work; to reopen a run whose state was lost, use preflight --continue)"
+        )
     return base_sha
 
 
@@ -877,28 +949,49 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
     state = None if args.restart else ctx.fresh_state()
     if ctx.state and not ctx.state.get("recorded") and not args.restart:
         if not state or not resumed:
-            raise EnvError("an unfinished run exists: use preflight --continue on its branch, "
-                           "or --restart on a clean branch to discard local state")
+            raise EnvError(
+                "an unfinished run exists: use preflight --continue on its branch, "
+                "or --restart on a clean branch to discard local state"
+            )
     if resumed:
         check_run_history(ctx)
         checkpoint = state or pending
-        if not checkpoint or checkpoint["branch"] != current or checkpoint["baseBranch"] != base_branch:
+        if (
+            not checkpoint
+            or checkpoint["branch"] != current
+            or checkpoint["baseBranch"] != base_branch
+        ):
             raise UsageError("no unfinished run for this branch and base")
         run_id = checkpoint["runId"]
         if any(row.get("runId") == run_id for row in read_runs(ctx)):
             raise UsageError("this run is already recorded")
         base_sha = checkpoint["baseSha"]
-        if not ctx.is_ancestor(base_sha) or not ctx.is_ancestor(base_sha, base_ref(ctx, base_branch)):
+        if not ctx.is_ancestor(base_sha) or not ctx.is_ancestor(
+            base_sha, base_ref(ctx, base_branch)
+        ):
             raise EnvError("the original base is no longer in both histories")
         if pending and pending["runId"] != run_id:
             raise EnvError("checkout and ledger belong to different runs")
-        if not pending and ctx.git("diff", "--quiet", base_sha, "--", ctx.rel("ledger.json"),
-                                   check=False).returncode:
+        if (
+            not pending
+            and ctx.git(
+                "diff", "--quiet", base_sha, "--", ctx.rel("ledger.json"), check=False
+            ).returncode
+        ):
             raise EnvError("unattributed ledger changes; restore the run checkpoint first")
         if state:
-            emit({"runId": run_id, "branch": current, "base": {"branch": base_branch, "sha": base_sha},
-                  "backlog": backlog_counts(ledger), "scan": state["scan"], "reconcile": state["reconcile"],
-                  "ledgerChanged": False, "continued": True})
+            emit(
+                {
+                    "runId": run_id,
+                    "branch": current,
+                    "base": {"branch": base_branch, "sha": base_sha},
+                    "backlog": backlog_counts(ledger),
+                    "scan": state["scan"],
+                    "reconcile": state["reconcile"],
+                    "ledgerChanged": False,
+                    "continued": True,
+                }
+            )
             return 0
         rec = checkpoint["reconcile"]
     else:
@@ -906,21 +999,29 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
             raise EnvError("the working tree has uncommitted changes")
         base_sha = work_base_sha(ctx, base_branch, current)
         if pending:
-            raise EnvError("unfinished ledger edits; use preflight --continue on the original branch")
+            raise EnvError(
+                "unfinished ledger edits; use preflight --continue on the original branch"
+            )
         run_id = f"{ctx.now.date()}-{uuid.uuid4().hex[:12]}"
         ctx._fresh = {"runId": run_id}
         rec = reconcile(ctx, ledger)
 
-    scan_head = pending["scanHead"] if resumed else ctx.git("rev-parse", "HEAD").stdout.strip()
-    since = pending.get("since") if resumed else ledger["scan"].get("lastScanCommit")
+    # From here on `pending` is set exactly when an interrupted run is being resumed without local state
+    scan_head = pending["scanHead"] if pending else ctx.git("rev-parse", "HEAD").stdout.strip()
+    since = pending.get("since") if pending else ledger["scan"].get("lastScanCommit")
     changed_list: list = []
     changed: int | None = None
-    if since and ctx.git("cat-file", "-e", f"{since}^{{commit}}", check=False).returncode == 0 \
-            and ctx.is_ancestor(since):
+    if (
+        since
+        and ctx.git("cat-file", "-e", f"{since}^{{commit}}", check=False).returncode == 0
+        and ctx.is_ancestor(since)
+    ):
         changed_list = changed_files(ctx, since, scan_head)
         changed = len(changed_list)
     full_reasons = full_scan_reasons(ctx, ledger, changed)
-    ledger_changed = not resumed and ctx.ledger_path.read_text(encoding="utf-8") != dump_json(ledger)
+    ledger_changed = not resumed and ctx.ledger_path.read_text(encoding="utf-8") != dump_json(
+        ledger
+    )
     ctx.changed_path.parent.mkdir(parents=True, exist_ok=True)
     ctx.changed_path.write_text("".join(f"{p}\n" for p in changed_list), encoding="utf-8")
 
@@ -952,7 +1053,7 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
         "reconcile": rec,
         "jscpd": {"before": None, "after": None},
     }
-    if resumed:
+    if pending:
         state.update(scanned=pending.get("scanned"), startedAt=pending["startedAt"], recovered=True)
         state["scan"]["changedFiles"] = pending["changedFiles"]
     ctx.save_state(state)
@@ -1025,24 +1126,40 @@ def cmd_list(ctx: Context, args: argparse.Namespace) -> int:
         records += ctx.ledger["items"]
     if args.kind in ("all", "kept"):
         records += ctx.ledger["kept"]
-    records = [r for r in records
-               if (not statuses or r.get("status") in statuses)
-               and (not priorities or r.get("priority") in priorities)]
+    records = [
+        r
+        for r in records
+        if (not statuses or r.get("status") in statuses)
+        and (not priorities or r.get("priority") in priorities)
+    ]
     if args.format == "json":
         emit(records)
     elif args.format == "compact":
         for record in records:
-            sys.stdout.write("\t".join([
-                record["id"], record.get("status", ""), record.get("priority") or "-",
-                one_line(record.get("title")), ", ".join(record.get("locations") or []),
-                record_reason(record)]) + "\n")
+            sys.stdout.write(
+                "\t".join(
+                    [
+                        record["id"],
+                        record.get("status", ""),
+                        record.get("priority") or "-",
+                        one_line(record.get("title")),
+                        ", ".join(record.get("locations") or []),
+                        record_reason(record),
+                    ]
+                )
+                + "\n"
+            )
     else:
-        sys.stdout.write("| ID | Status | Priority | Title | Locations | Reason |\n| --- | --- | --- | --- | --- | --- |\n")
+        sys.stdout.write(
+            "| ID | Status | Priority | Title | Locations | Reason |\n| --- | --- | --- | --- | --- | --- |\n"
+        )
         for record in records:
             locs = ", ".join(f"`{loc}`" for loc in record.get("locations") or [])
-            sys.stdout.write(f"| {record['id']} | {record.get('status')} | {record.get('priority') or '-'} | "
-                             f"{md_cell(record.get('title', ''))} | {locs} | "
-                             f"{md_cell(record_reason(record))} |\n")
+            sys.stdout.write(
+                f"| {record['id']} | {record.get('status')} | {record.get('priority') or '-'} | "
+                f"{md_cell(record.get('title', ''))} | {locs} | "
+                f"{md_cell(record_reason(record))} |\n"
+            )
     return 0
 
 
@@ -1069,14 +1186,29 @@ def cmd_add(ctx: Context, args: argparse.Namespace) -> int:
     run_id = ctx.run_id
     if args.recurrence_of and item_by_id(ctx, args.recurrence_of)["status"] != "done":
         raise UsageError("--recurrence-of needs an adopted item")
-    ledger["items"].append({
-        **matched_clones(ctx, locations), "recurrenceOf": args.recurrence_of,
-        "id": item_id, "title": args.title, "lens": args.lens, "priority": args.priority,
-        "status": args.status, "locations": locations, "plan": args.plan, "impact": args.impact,
-        "createdRun": run_id, "updatedRun": run_id,
-        "branch": None, "commit": None, "pr": None, "issue": None, "reason": args.reason,
-        "sitesBefore": None, "sitesAfter": None,
-    })
+    ledger["items"].append(
+        {
+            **matched_clones(ctx, locations),
+            "recurrenceOf": args.recurrence_of,
+            "id": item_id,
+            "title": args.title,
+            "lens": args.lens,
+            "priority": args.priority,
+            "status": args.status,
+            "locations": locations,
+            "plan": args.plan,
+            "impact": args.impact,
+            "createdRun": run_id,
+            "updatedRun": run_id,
+            "branch": None,
+            "commit": None,
+            "pr": None,
+            "issue": None,
+            "reason": args.reason,
+            "sitesBefore": None,
+            "sitesAfter": None,
+        }
+    )
     ctx.save_ledger()
     emit({"id": item_id})
     return 0
@@ -1116,22 +1248,36 @@ def cmd_keep(ctx: Context, args: argparse.Namespace) -> int:
         raise UsageError("--reason needs the reason for not consolidating")
     if args.lens is not None and args.lens < 1:
         raise UsageError("--lens must be 1 or greater")
-    missing = sorted({strip_line(loc) for loc in locations if not (ctx.root / strip_line(loc)).is_file()})
+    missing = sorted(
+        {strip_line(loc) for loc in locations if not (ctx.root / strip_line(loc)).is_file()}
+    )
     if missing:
         raise UsageError(f"no such location file: {', '.join(missing)}")
     ledger = ctx.ledger
     for record in ledger["kept"]:
-        if record.get("status") == "active" and record.get("title") == args.title \
-                and sorted(record.get("locations") or []) == sorted(locations):
+        if (
+            record.get("status") == "active"
+            and record.get("title") == args.title
+            and sorted(record.get("locations") or []) == sorted(locations)
+        ):
             emit({"id": record["id"], "existing": True})
             return 0
     kept_id = _allocate(ledger["kept"], "", "K", "nextKeptId", ledger)
-    ledger["kept"].append({
-        **matched_clones(ctx, locations),
-        "id": kept_id, "title": args.title, "lens": args.lens, "locations": locations,
-        "reason": args.reason, "status": "active", "decidedRun": ctx.run_id,
-        "decidedCommit": judgment_commit(ctx), "expiredRun": None, "expiredReason": None,
-    })
+    ledger["kept"].append(
+        {
+            **matched_clones(ctx, locations),
+            "id": kept_id,
+            "title": args.title,
+            "lens": args.lens,
+            "locations": locations,
+            "reason": args.reason,
+            "status": "active",
+            "decidedRun": ctx.run_id,
+            "decidedCommit": judgment_commit(ctx),
+            "expiredRun": None,
+            "expiredReason": None,
+        }
+    )
     ctx.save_ledger()
     emit({"id": kept_id})
     return 0
@@ -1146,11 +1292,20 @@ def set_kept(ctx: Context, args: argparse.Namespace) -> int:
     (if `--reason` is given, the reason for the decision is rewritten too).
     """
     record = kept_by_id(ctx, args.id)
-    other = [args.priority, args.commit, args.branch, args.issue, args.sites_before, args.sites_after]
+    other = [
+        args.priority,
+        args.commit,
+        args.branch,
+        args.issue,
+        args.sites_before,
+        args.sites_after,
+    ]
     if any(value is not None for value in other):
         raise UsageError("a decision (K-) accepts only --status and --reason")
     if args.status not in KEPT_STATUSES:
-        raise UsageError(f"the status of a decision must be one of {' / '.join(KEPT_STATUSES)} (--status is required)")
+        raise UsageError(
+            f"the status of a decision must be one of {' / '.join(KEPT_STATUSES)} (--status is required)"
+        )
     if args.status == "expired":
         if not args.reason:
             raise UsageError("expiring requires --reason (the reason for expiry)")
@@ -1174,10 +1329,17 @@ def set_kept(ctx: Context, args: argparse.Namespace) -> int:
 def cmd_add_finding(ctx: Context, args: argparse.Namespace) -> int:
     ledger = ctx.ledger
     finding_id = _allocate(ledger["findings"], "", "F", "nextFindingId", ledger)
-    ledger["findings"].append({
-        "id": finding_id, "title": args.title, "location": args.location, "note": args.note,
-        "status": "open", "issue": None, "createdRun": ctx.run_id,
-    })
+    ledger["findings"].append(
+        {
+            "id": finding_id,
+            "title": args.title,
+            "location": args.location,
+            "note": args.note,
+            "status": "open",
+            "issue": None,
+            "createdRun": ctx.run_id,
+        }
+    )
     ctx.save_ledger()
     emit({"id": finding_id})
     return 0
@@ -1194,8 +1356,9 @@ def sites_error(before: Any, after: Any) -> str | None:
 
 def sites_reduced(item: dict) -> int:
     """Number of sites removed by consolidation (before - after). 0 for an item with no record or a malformed one."""
-    before, after = item.get("sitesBefore"), item.get("sitesAfter")
-    return before - after if sites_error(before, after) is None else 0
+    if sites_error(item.get("sitesBefore"), item.get("sitesAfter")) is not None:
+        return 0
+    return item["sitesBefore"] - item["sitesAfter"]
 
 
 def check_outside_pr(ctx: Context, args: argparse.Namespace) -> None:
@@ -1210,12 +1373,16 @@ def check_outside_pr(ctx: Context, args: argparse.Namespace) -> None:
     if state["branch"] == ctx.config["baseBranch"]:
         raise UsageError("--outside-pr: record it on a work branch, not on the base branch")
     if args.outside_pr < 1 or args.status != "pr-open" or not ITEM_ID_RE.match(args.id):
-        raise UsageError("--outside-pr: use it as `set <D-ID> --status pr-open --outside-pr <PR number>`")
+        raise UsageError(
+            "--outside-pr: use it as `set <D-ID> --status pr-open --outside-pr <PR number>`"
+        )
     if not re.fullmatch(r"[a-fA-F0-9]{7,64}", args.commit or ""):
         raise UsageError("--outside-pr: --commit must be the SHA of the merged commit")
     if not ctx.is_ancestor(args.commit, state["baseSha"]):
-        raise UsageError(f"--outside-pr: {args.commit} is not on the base branch as of preflight "
-                         "(update the base, cut a new work branch and run preflight again)")
+        raise UsageError(
+            f"--outside-pr: {args.commit} is not on the base branch as of preflight "
+            "(update the base, cut a new work branch and run preflight again)"
+        )
 
 
 def check_implementation(ctx: Context, args: argparse.Namespace) -> None:
@@ -1233,8 +1400,9 @@ def check_implementation(ctx: Context, args: argparse.Namespace) -> None:
         raise UsageError("pr-open requires --commit with the implementation SHA")
     if not ctx.is_ancestor(args.commit) or ctx.is_ancestor(args.commit, state["baseSha"]):
         raise UsageError("--commit must be on this branch and not already on the preflight base")
-    paths = ctx.git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z",
-                    args.commit).stdout.split("\0")
+    paths = ctx.git(
+        "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", args.commit
+    ).stdout.split("\0")
     if not any(p and not p.startswith(ctx.rel_dir + "/") for p in paths):
         raise UsageError("--commit must include changes outside the ledger directory")
 
@@ -1244,8 +1412,9 @@ def cmd_unlink_recurrence(ctx: Context, args: argparse.Namespace) -> int:
     item = item_by_id(ctx, args.id)
     if not item.get("recurrenceOf") or not args.reason.strip():
         raise UsageError("unlink-recurrence needs a linked item and a nonblank correction reason")
-    item.setdefault("removedRecurrences", []).append({
-        "run": ctx.run_id, "recurrenceOf": item["recurrenceOf"], "reason": args.reason})
+    item.setdefault("removedRecurrences", []).append(
+        {"run": ctx.run_id, "recurrenceOf": item["recurrenceOf"], "reason": args.reason}
+    )
     item["recurrenceOf"] = None
     ctx.save_ledger()
     emit(item)
@@ -1308,7 +1477,9 @@ def cmd_set(ctx: Context, args: argparse.Namespace) -> int:
     item = item_by_id(ctx, args.id)
     current = item.get("status")
     target = args.status
-    if (args.commit is not None or args.branch is not None) and not (target == "pr-open" and current != target):
+    if (args.commit is not None or args.branch is not None) and not (
+        target == "pr-open" and current != target
+    ):
         raise UsageError("--branch and --commit are only set when entering pr-open")
     if args.outside_pr is not None:
         if current not in ("open", "stale", "needs-decision"):
@@ -1321,8 +1492,14 @@ def cmd_set(ctx: Context, args: argparse.Namespace) -> int:
     if args.review:
         if current != "done" or not args.reason or not args.reason.strip():
             raise UsageError("--review needs a done item and --reason with verification evidence")
-        item.setdefault("reviews", []).append({"run": ctx.run_id, "outcome": args.review,
-                                               "reason": args.reason, "commit": judgment_commit(ctx)})
+        item.setdefault("reviews", []).append(
+            {
+                "run": ctx.run_id,
+                "outcome": args.review,
+                "reason": args.reason,
+                "commit": judgment_commit(ctx),
+            }
+        )
         args.reason = None  # Preserve the reason the implementation was approved.
     if args.target is not None:
         if not args.target.strip() or (target or current) not in ("pr-open", "done"):
@@ -1347,22 +1524,48 @@ def cmd_set(ctx: Context, args: argparse.Namespace) -> int:
         if target == "pr-open" and not item.get("target"):
             raise UsageError("pr-open requires --target (shared implementation)")
         if target == "pr-open" and not sites_given:
-            raise UsageError("pr-open requires --sites-before and --sites-after (site counts before and after consolidation)")
+            raise UsageError(
+                "pr-open requires --sites-before and --sites-after (site counts before and after consolidation)"
+            )
         if target in ("needs-decision", "declined", "withdrawn") and not args.reason:
             raise UsageError(f"{target} requires --reason")
-        if (current == "needs-decision" or item.get("pendingDecision")) and target in ("pr-open", "open") and not args.reason:
-            raise UsageError("leaving needs-decision for implementation requires --reason (the human's approval)")
+        if (
+            (current == "needs-decision" or item.get("pendingDecision"))
+            and target in ("pr-open", "open")
+            and not args.reason
+        ):
+            raise UsageError(
+                "leaving needs-decision for implementation requires --reason (the human's approval)"
+            )
         if target in ("pr-open", "open") and item.get("pendingDecision"):
             item.pop("pendingDecision")
         if current == "done" and target == "open":
             if not args.reason or not args.reason.strip():
-                raise UsageError("reopening an adopted item requires --reason (why the adoption did not hold)")
+                raise UsageError(
+                    "reopening an adopted item requires --reason (why the adoption did not hold)"
+                )
             if any(other.get("recurrenceOf") == args.id for other in ctx.ledger["items"]):
-                raise UsageError(f"{args.id} has a recurrence linked to it; work on that item instead")
-            previous = {key: item.get(key) for key in
-                        ("branch", "commit", "pr", "target", "sitesBefore", "sitesAfter", "implementedRun")}
-            previous.update(run=ctx.run_id, reason=args.reason, previousReason=item.get("reason"),
-                            reviews=item.pop("reviews", []))
+                raise UsageError(
+                    f"{args.id} has a recurrence linked to it; work on that item instead"
+                )
+            previous = {
+                key: item.get(key)
+                for key in (
+                    "branch",
+                    "commit",
+                    "pr",
+                    "target",
+                    "sitesBefore",
+                    "sitesAfter",
+                    "implementedRun",
+                )
+            }
+            previous.update(
+                run=ctx.run_id,
+                reason=args.reason,
+                previousReason=item.get("reason"),
+                reviews=item.pop("reviews", []),
+            )
             item.setdefault("reopened", []).append(previous)
         if current in ("pr-open", "done") and target in ("open", "declined"):
             item["pr"] = None
@@ -1419,8 +1622,11 @@ def cmd_set_scan(ctx: Context, args: argparse.Namespace) -> int:
 
 def pr_open_items(ctx: Context) -> list:
     """Items set to pr-open in this run. Preflight reconciliation turns earlier pr-open items into done."""
-    return [i for i in ctx.ledger["items"] if i.get("status") == "pr-open"
-            and i.get("implementedRun") == ctx.run_id]
+    return [
+        i
+        for i in ctx.ledger["items"]
+        if i.get("status") == "pr-open" and i.get("implementedRun") == ctx.run_id
+    ]
 
 
 def _report_name(ctx: Context, name: str) -> str:
@@ -1469,8 +1675,19 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
             result["error"] = f"jscpd config not found: {config_path}"
         else:
             npx = os.environ.get("DEDUPE_NPX", "npx")
-            cmd = [npx, "--yes", f"jscpd@{measure['version']}", "--silent", "--reporters", "json",
-                   "--config", str(config_path), "--output", out_dir, str(ctx.root)]
+            cmd = [
+                npx,
+                "--yes",
+                f"jscpd@{measure['version']}",
+                "--silent",
+                "--reporters",
+                "json",
+                "--config",
+                str(config_path),
+                "--output",
+                out_dir,
+                str(ctx.root),
+            ]
             try:
                 proc = run(cmd, cwd=ctx.root, timeout=MEASURE_TIMEOUT_SEC)
             except FileNotFoundError:
@@ -1496,7 +1713,7 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
                         result["error"] = f"cannot read jscpd-report.json: {exc}"
         if isinstance(report, dict):
             duplicates = [d for d in report.get("duplicates") or [] if isinstance(d, dict)]
-            total = ((report.get("statistics") or {}).get("total") or {})
+            total = (report.get("statistics") or {}).get("total") or {}
             clones = total.get("clones")
             result["clones"] = clones if isinstance(clones, int) else len(duplicates)
             lines = total.get("duplicatedLines")
@@ -1522,8 +1739,11 @@ def cmd_measure(ctx: Context, args: argparse.Namespace) -> int:
         if args.label == "before":
             state["cloneEvidence"] = evidence
         state.setdefault("jscpd", {"before": None, "after": None})
-        state["jscpd"][args.label] = {"clones": result["clones"], "undecided": result["undecided"],
-                                      "duplicatedLines": result["duplicatedLines"]}
+        state["jscpd"][args.label] = {
+            "clones": result["clones"],
+            "undecided": result["undecided"],
+            "duplicatedLines": result["duplicatedLines"],
+        }
         ctx.save_state(state)
         result["recorded"] = True
     emit(result)
@@ -1569,8 +1789,11 @@ def judged_clones(ledger: dict, evidence: list) -> set:
     exact = {tuple(p) for record in records for p in record.get("clonePairs", [])}
     occurrences = Counter(p[2] for p in evidence)
     identities = Counter(map(tuple, evidence))
-    return {p for p, count in identities.items() if count == 1 and p[2] in keys
-            and (occurrences[p[2]] == 1 or p in exact)}
+    return {
+        p
+        for p, count in identities.items()
+        if count == 1 and p[2] in keys and (occurrences[p[2]] == 1 or p in exact)
+    }
 
 
 def cmd_rebind(ctx: Context, args: argparse.Namespace) -> int:
@@ -1589,9 +1812,14 @@ def cmd_rebind(ctx: Context, args: argparse.Namespace) -> int:
         raise UsageError("use both endpoints from this run's measure --label before")
     if not {strip_line(loc) for loc in ends} <= {strip_line(loc) for loc in record["locations"]}:
         raise UsageError("rebind is limited to files in the original decision")
-    record.setdefault("cloneRebindings", []).append({
-        "run": ctx.run_id, "reason": args.reason, "previousKeys": record.get("cloneKeys", []),
-        "previousPairs": record.get("clonePairs", [])})
+    record.setdefault("cloneRebindings", []).append(
+        {
+            "run": ctx.run_id,
+            "reason": args.reason,
+            "previousKeys": record.get("cloneKeys", []),
+            "previousPairs": record.get("clonePairs", []),
+        }
+    )
     record.update(matched)
     ctx.save_ledger()
     emit(record)
@@ -1601,10 +1829,19 @@ def cmd_rebind(ctx: Context, args: argparse.Namespace) -> int:
 def clone_pair(ctx: Context, dup: dict) -> tuple:
     """Turn one jscpd pair into (sort key, file A, start line A, file B, start line B, display text)."""
     first, second = dup.get("firstFile") or {}, dup.get("secondFile") or {}
-    a, b = _report_name(ctx, str(first.get("name", ""))), _report_name(ctx, str(second.get("name", "")))
+    a, b = (
+        _report_name(ctx, str(first.get("name", ""))),
+        _report_name(ctx, str(second.get("name", ""))),
+    )
     tokens = dup.get("tokens") or 0
-    return (-tokens, a, first.get("start"), b, second.get("start"),
-            f"{a}:{first.get('start')} <=> {b}:{second.get('start')} ({dup.get('lines')}L/{tokens}tok)")
+    return (
+        -tokens,
+        a,
+        first.get("start"),
+        b,
+        second.get("start"),
+        f"{a}:{first.get('start')} <=> {b}:{second.get('start')} ({dup.get('lines')}L/{tokens}tok)",
+    )
 
 
 def clone_seeds(ctx: Context, pairs: list, since: str | None) -> list:
@@ -1628,53 +1865,57 @@ def render_issue(ctx: Context, record_id: str) -> str:
     """
     if FINDING_ID_RE.match(record_id):
         finding = finding_by_id(ctx, record_id)
-        return "\n".join([
-            "A finding other than duplication, noted during a dedupe inventory. It has not been handled.",
+        return "\n".join(
+            [
+                "A finding other than duplication, noted during a dedupe inventory. It has not been handled.",
+                "",
+                "## Location",
+                f"- `{finding.get('location')}`",
+                "",
+                "## Details",
+                str(finding.get("note") or ""),
+                "",
+                "## Handoff",
+                "Leave .maintenance/dedupe/ unchanged. Report the finding ID and verification results.",
+                "A maintainer records the outcome after review.",
+                "",
+                f"<!-- dedupe-ledger: {record_id} -->",
+                "",
+            ]
+        )
+    item = item_by_id(ctx, record_id)
+    locations = [f"- `{loc}`" for loc in item.get("locations") or []]
+    return "\n".join(
+        [
+            f"A duplication recorded by a dedupe inventory ({record_id}, "
+            f"priority {item.get('priority')}, lens {item.get('lens')}, status {item.get('status')}).",
             "",
-            "## Location",
-            f"- `{finding.get('location')}`",
+            "## Duplication",
+            str(item.get("title") or ""),
             "",
-            "## Details",
-            str(finding.get("note") or ""),
+            "## Locations",
+            *locations,
+            "",
+            "## Plan",
+            str(item.get("plan") or ""),
+            "",
+            "## Impact",
+            str(item.get("impact") or ""),
+            "",
+            "## Decision context",
+            str(item.get("reason") or "Confirm the approved scope with the maintainer."),
             "",
             "## Handoff",
-            "Leave .maintenance/dedupe/ unchanged. Report the finding ID and verification results.",
-            "A maintainer records the outcome after review.",
+            "Send code and tests only. Leave .maintenance/dedupe/ unchanged.",
+            "Preserve behavior. Stop if the rule, approval or verification is unclear.",
+            f"In the PR give {record_id}, the shared rule, target file and symbol, independent sites",
+            "before and after (include the shared definition), and checks run with results.",
+            "A maintainer records the merged PR on a separate work branch after verifying the diff.",
             "",
             f"<!-- dedupe-ledger: {record_id} -->",
             "",
-        ])
-    item = item_by_id(ctx, record_id)
-    locations = [f"- `{loc}`" for loc in item.get("locations") or []]
-    return "\n".join([
-        f"A duplication recorded by a dedupe inventory ({record_id}, "
-        f"priority {item.get('priority')}, lens {item.get('lens')}, status {item.get('status')}).",
-        "",
-        "## Duplication",
-        str(item.get("title") or ""),
-        "",
-        "## Locations",
-        *locations,
-        "",
-        "## Plan",
-        str(item.get("plan") or ""),
-        "",
-        "## Impact",
-        str(item.get("impact") or ""),
-        "",
-        "## Decision context",
-        str(item.get("reason") or "Confirm the approved scope with the maintainer."),
-        "",
-        "## Handoff",
-        "Send code and tests only. Leave .maintenance/dedupe/ unchanged.",
-        "Preserve behavior. Stop if the rule, approval or verification is unclear.",
-        f"In the PR give {record_id}, the shared rule, target file and symbol, independent sites",
-        "before and after (include the shared definition), and checks run with results.",
-        "A maintainer records the merged PR on a separate work branch after verifying the diff.",
-        "",
-        f"<!-- dedupe-ledger: {record_id} -->",
-        "",
-    ])
+        ]
+    )
 
 
 def read_runs(ctx: Context) -> list:
@@ -1718,9 +1959,22 @@ def render_trend(ctx: Context, last: int) -> str:
     cannot be compared with the unmarked ones.
     """
     rows = read_runs(ctx)[-last:] if last > 0 else []
-    columns = ["Date", "mode", "Scan", "Backlog high", "Backlog medium", "Adopted total",
-               "Sites reduced, cumulative (adopted)", "Adoptions not reviewed", "Recurrences",
-               "Declined total", "Withdrawn total", "Clones", "Undecided clones", "Duplicated lines"]
+    columns = [
+        "Date",
+        "mode",
+        "Scan",
+        "Backlog high",
+        "Backlog medium",
+        "Adopted total",
+        "Sites reduced, cumulative (adopted)",
+        "Adoptions not reviewed",
+        "Recurrences",
+        "Declined total",
+        "Withdrawn total",
+        "Clones",
+        "Undecided clones",
+        "Duplicated lines",
+    ]
     lines = ["| " + " | ".join(columns) + " |", "|" + " --- |" * len(columns)]
     marked = False
     for row in rows:
@@ -1733,17 +1987,30 @@ def render_trend(ctx: Context, last: int) -> str:
         if undecided != "-" and row.get("cloneMatching") != CLONE_MATCHING:
             undecided += " †"
             marked = True
-        cells = [str(row.get("runId"))[:10], row.get("mode"), _num(scan.get("mode")), _num(backlog.get("high")), _num(backlog.get("medium")),
-                 _num(totals.get("done")), _num(totals.get("sitesReduced")), _num(totals.get("unreviewed")),
-                 _num(totals.get("recurrences")), _num(totals.get("declined")),
-                 _num(totals.get("withdrawn")),
-                 _num(measured.get("clones")), undecided,
-                 _num(measured.get("duplicatedLines"))]
+        cells = [
+            str(row.get("runId"))[:10],
+            row.get("mode"),
+            _num(scan.get("mode")),
+            _num(backlog.get("high")),
+            _num(backlog.get("medium")),
+            _num(totals.get("done")),
+            _num(totals.get("sitesReduced")),
+            _num(totals.get("unreviewed")),
+            _num(totals.get("recurrences")),
+            _num(totals.get("declined")),
+            _num(totals.get("withdrawn")),
+            _num(measured.get("clones")),
+            undecided,
+            _num(measured.get("duplicatedLines")),
+        ]
         lines.append("| " + " | ".join(str(c) for c in cells) + " |")
     if not rows:
         lines.append("| (no records) |" + " |" * (len(columns) - 1))
     if marked:
-        lines += ["", "† counted under an earlier matching rule; not comparable with the unmarked rows."]
+        lines += [
+            "",
+            "† counted under an earlier matching rule; not comparable with the unmarked rows.",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -1777,11 +2044,16 @@ def run_scan_kind(state: dict, args: argparse.Namespace) -> str:
     recorded = state.get("scanned")
     given = args.scan_mode
     if given and recorded and given != recorded:
-        raise UsageError(f"set-scan for this run recorded {recorded} (disagrees with --scan-mode {given})")
-    if given or recorded:
-        return given or recorded
-    raise UsageError("record-run needs --scan-mode to give the scan range"
-                     f" ({' / '.join(SCAN_KINDS)}; not needed in a run that ran set-scan)")
+        raise UsageError(
+            f"set-scan for this run recorded {recorded} (disagrees with --scan-mode {given})"
+        )
+    kind = given or recorded
+    if kind:
+        return kind
+    raise UsageError(
+        "record-run needs --scan-mode to give the scan range"
+        f" ({' / '.join(SCAN_KINDS)}; not needed in a run that ran set-scan)"
+    )
 
 
 def outcomes(items: list, run_id: str) -> dict:
@@ -1797,15 +2069,25 @@ def outcomes(items: list, run_id: str) -> dict:
         return result
 
     return {
-        "byPriority": group("priority"), "byLens": group("lens"),
+        "byPriority": group("priority"),
+        "byLens": group("lens"),
         "missingCounts": sum(i.get("sitesBefore") is None for i in done),
-        "newRecurrences": sum(bool(i.get("recurrenceOf")) and i.get("createdRun") == run_id for i in items),
-        "reviews": {status: sum(r["outcome"] == status and r.get("run") == run_id
-                                for i in done for r in i.get("reviews", []))
-                    for status in ("maintained", "retired")},
+        "newRecurrences": sum(
+            bool(i.get("recurrenceOf")) and i.get("createdRun") == run_id for i in items
+        ),
+        "reviews": {
+            status: sum(
+                r["outcome"] == status and r.get("run") == run_id
+                for i in done
+                for r in i.get("reviews", [])
+            )
+            for status in ("maintained", "retired")
+        },
         # The latest observation of each adopted item; "unreviewed" is the part nobody looked at again
-        "latestReview": {status: sum(1 for i in done if (i.get("reviews") or [{}])[-1].get("outcome") == status)
-                         for status in ("maintained", "retired")},
+        "latestReview": {
+            status: sum(1 for i in done if (i.get("reviews") or [{}])[-1].get("outcome") == status)
+            for status in ("maintained", "retired")
+        },
         "unreviewed": sum(1 for i in done if not i.get("reviews")),
     }
 
@@ -1813,15 +2095,19 @@ def outcomes(items: list, run_id: str) -> dict:
 def check_run_history(ctx: Context) -> None:
     """Never resume against a missing or shortened log and lose the duplicate-run guard."""
     if ctx.git("diff", "--quiet", "HEAD", "--", ctx.rel("runs.jsonl"), check=False).returncode:
-        raise EnvError("runs.jsonl differs from HEAD; check for a recorded run and restore history first")
+        raise EnvError(
+            "runs.jsonl differs from HEAD; check for a recorded run and restore history first"
+        )
 
 
 def cmd_record_run(ctx: Context, args: argparse.Namespace) -> int:
     state = ctx.fresh_state()
     if not state:
-        raise EnvError("record-run needs the run that preflight started on this branch (not started, "
-                       "already recorded, or on another branch; if the run state was lost, "
-                       "run preflight --continue)")
+        raise EnvError(
+            "record-run needs the run that preflight started on this branch (not started, "
+            "already recorded, or on another branch; if the run state was lost, "
+            "run preflight --continue)"
+        )
     scan_kind = run_scan_kind(state, args)
     if any(row.get("runId") == state["runId"] for row in read_runs(ctx)):
         raise UsageError("this run is already recorded; start a new run with preflight")
@@ -1832,10 +2118,16 @@ def cmd_record_run(ctx: Context, args: argparse.Namespace) -> int:
         raise EnvError("validation failed: " + "; ".join(errors))
     run_id = ctx.run_id
     pending = ledger.get("pendingRun")
-    if pending and any(pending[key] != state[key] for key in ("runId", "branch", "baseSha", "baseBranch")):
+    if pending and any(
+        pending[key] != state[key] for key in ("runId", "branch", "baseSha", "baseBranch")
+    ):
         raise EnvError("ledger checkpoint does not belong to this run")
-    if not pending and ctx.git("diff", "--quiet", state["baseSha"], "--", ctx.rel("ledger.json"),
-                               check=False).returncode:
+    if (
+        not pending
+        and ctx.git(
+            "diff", "--quiet", state["baseSha"], "--", ctx.rel("ledger.json"), check=False
+        ).returncode
+    ):
         raise EnvError("unattributed ledger changes; restore the run checkpoint first")
     items = ledger["items"]
     kept = ledger["kept"]
@@ -1859,25 +2151,36 @@ def cmd_record_run(ctx: Context, args: argparse.Namespace) -> int:
             "new": sum(1 for i in items if i.get("createdRun") == run_id),
             "implemented": len(pr_open_items(ctx)),
             "reverted": args.reverted,
-            "needsDecisionNew": sum(1 for i in items if i.get("status") == "needs-decision"
-                                    and i.get("updatedRun") == run_id),
-            "withdrawn": sum(1 for i in items if i.get("status") == "withdrawn"
-                             and i.get("updatedRun") == run_id),
-            "kept": sum(1 for k in kept if k.get("status") == "active" and k.get("decidedRun") == run_id),
+            "needsDecisionNew": sum(
+                1
+                for i in items
+                if i.get("status") == "needs-decision" and i.get("updatedRun") == run_id
+            ),
+            "withdrawn": sum(
+                1 for i in items if i.get("status") == "withdrawn" and i.get("updatedRun") == run_id
+            ),
+            "kept": sum(
+                1 for k in kept if k.get("status") == "active" and k.get("decidedRun") == run_id
+            ),
             "sitesReduced": sum(sites_reduced(i) for i in pr_open_items(ctx)),
         },
-        "reconcile": {"done": len(rec.get("done") or []), "stale": len(rec.get("stale") or []),
-                      "expired": len(rec.get("expired") or [])},
+        "reconcile": {
+            "done": len(rec.get("done") or []),
+            "stale": len(rec.get("stale") or []),
+            "expired": len(rec.get("expired") or []),
+        },
         "backlog": backlog_counts(ledger),
         # declined is human decisions only. An agent's withdrawal is counted separately as withdrawn.
         # sitesReduced is cumulative past work; unreviewed and recurrences say how far it was rechecked
-        "totals": {"done": len(done),
-                   "declined": sum(1 for i in items if i.get("status") == "declined"),
-                   "withdrawn": sum(1 for i in items if i.get("status") == "withdrawn"),
-                   "kept": sum(1 for k in kept if k.get("status") == "active"),
-                   "sitesReduced": sum(sites_reduced(i) for i in done),
-                   "unreviewed": sum(1 for i in done if not i.get("reviews")),
-                   "recurrences": sum(1 for i in items if i.get("recurrenceOf"))},
+        "totals": {
+            "done": len(done),
+            "declined": sum(1 for i in items if i.get("status") == "declined"),
+            "withdrawn": sum(1 for i in items if i.get("status") == "withdrawn"),
+            "kept": sum(1 for k in kept if k.get("status") == "active"),
+            "sitesReduced": sum(sites_reduced(i) for i in done),
+            "unreviewed": sum(1 for i in done if not i.get("reviews")),
+            "recurrences": sum(1 for i in items if i.get("recurrenceOf")),
+        },
         "jscpd": {"before": jscpd.get("before"), "after": jscpd.get("after")},
         "gates": args.gates,
         "branch": state.get("branch"),
@@ -1916,7 +2219,9 @@ def cmd_migrate(ctx: Context, args: argparse.Namespace) -> int:
         if item.get("status") != "declined":
             raise UsageError(f"{item_id} is not declined ({item.get('status')})")
         if item.get("pr") or item.get("issue"):
-            raise UsageError(f"{item_id} was declined by a PR / issue outcome (a human decision), so it is not reassigned")
+            raise UsageError(
+                f"{item_id} was declined by a PR / issue outcome (a human decision), so it is not reassigned"
+            )
         targets.append(item)
     commit = judgment_commit(ctx) if targets else None
     for item in targets:
@@ -1924,8 +2229,14 @@ def cmd_migrate(ctx: Context, args: argparse.Namespace) -> int:
         item["decidedCommit"] = commit
         item["updatedRun"] = ctx.run_id
     changed = ctx.save_ledger()
-    emit({"schema": ledger["schema"], "schemaOnDisk": ctx.ledger_schema_on_disk,
-          "withdrawn": [i["id"] for i in targets], "ledgerChanged": changed})
+    emit(
+        {
+            "schema": ledger["schema"],
+            "schemaOnDisk": ctx.ledger_schema_on_disk,
+            "withdrawn": [i["id"] for i in targets],
+            "ledgerChanged": changed,
+        }
+    )
     return 0
 
 
@@ -1948,16 +2259,26 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--now", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("preflight", parents=[common],
-                       help="start a run on a work branch cut from the latest base: reconcile and report the scan range")
+    p = sub.add_parser(
+        "preflight",
+        parents=[common],
+        help="start a run on a work branch cut from the latest base: reconcile and report the scan range",
+    )
     # Accepted and ignored: every run is manual now, and nothing contacts a hosting service
     p.add_argument("--manual", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--no-gh", action="store_true", help=argparse.SUPPRESS)
     continuation = p.add_mutually_exclusive_group()
-    continuation.add_argument("--restart", action="store_true",
-                              help="discard unfinished checkout state on a clean work branch")
-    continuation.add_argument("--continue", dest="resume", action="store_true",
-                   help="reopen a run on this work branch after its run state was lost (no reconciliation)")
+    continuation.add_argument(
+        "--restart",
+        action="store_true",
+        help="discard unfinished checkout state on a clean work branch",
+    )
+    continuation.add_argument(
+        "--continue",
+        dest="resume",
+        action="store_true",
+        help="reopen a run on this work branch after its run state was lost (no reconciliation)",
+    )
     p.set_defaults(func=cmd_preflight)
 
     p = sub.add_parser("list", parents=[common], help="list items and decisions not to consolidate")
@@ -2002,18 +2323,32 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--issue", type=int)
     p.add_argument("--outside-pr", type=int, help="record an already merged outside PR")
     p.add_argument("--target", help="shared implementation, e.g. src/prices.py#total")
-    p.add_argument("--review", choices=("maintained", "retired"), help="outcome of a follow-up inspection")
-    p.add_argument("--sites-before", type=int, help="number of sites before consolidation (required when setting pr-open)")
-    p.add_argument("--sites-after", type=int, help="number of sites after consolidation (required when setting pr-open)")
+    p.add_argument(
+        "--review", choices=("maintained", "retired"), help="outcome of a follow-up inspection"
+    )
+    p.add_argument(
+        "--sites-before",
+        type=int,
+        help="number of sites before consolidation (required when setting pr-open)",
+    )
+    p.add_argument(
+        "--sites-after",
+        type=int,
+        help="number of sites after consolidation (required when setting pr-open)",
+    )
     p.set_defaults(func=cmd_set)
 
-    p = sub.add_parser("rebind", parents=[common], help="attach a reviewed D/K decision to measured pairs")
+    p = sub.add_parser(
+        "rebind", parents=[common], help="attach a reviewed D/K decision to measured pairs"
+    )
     p.add_argument("id")
     p.add_argument("--locations", required=True, help="all current pair endpoints, comma-separated")
     p.add_argument("--reason", required=True)
     p.set_defaults(func=cmd_rebind)
 
-    p = sub.add_parser("unlink-recurrence", parents=[common], help="correct a mistaken recurrence link")
+    p = sub.add_parser(
+        "unlink-recurrence", parents=[common], help="correct a mistaken recurrence link"
+    )
     p.add_argument("id")
     p.add_argument("--reason", required=True)
     p.set_defaults(func=cmd_unlink_recurrence)
@@ -2036,17 +2371,27 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("record-run", parents=[common], help="append one line to runs.jsonl")
     p.add_argument("--mode", default="manual", help=argparse.SUPPRESS)
-    p.add_argument("--gates", choices=("pass", "baseline-same", "fail", "unverified"), required=True)
+    p.add_argument(
+        "--gates", choices=("pass", "baseline-same", "fail", "unverified"), required=True
+    )
     p.add_argument("--agents", type=int, default=0)
     p.add_argument("--reverted", type=int, default=0)
-    p.add_argument("--scan-mode", choices=SCAN_KINDS,
-                   help="the range of this run's scan (required unless the run ran set-scan)")
+    p.add_argument(
+        "--scan-mode",
+        choices=SCAN_KINDS,
+        help="the range of this run's scan (required unless the run ran set-scan)",
+    )
     p.add_argument("--notes")
     p.set_defaults(func=cmd_record_run)
 
-    p = sub.add_parser("migrate", parents=[common],
-                       help="rewrite the ledger in the current schema and reassign declined items to withdrawn (run by a human)")
-    p.add_argument("--withdrawn", help="IDs of the declined items to reassign to withdrawn (comma-separated)")
+    p = sub.add_parser(
+        "migrate",
+        parents=[common],
+        help="rewrite the ledger in the current schema and reassign declined items to withdrawn (run by a human)",
+    )
+    p.add_argument(
+        "--withdrawn", help="IDs of the declined items to reassign to withdrawn (comma-separated)"
+    )
     p.set_defaults(func=cmd_migrate)
 
     p = sub.add_parser("validate", parents=[common], help="validate config.json and ledger.json")
