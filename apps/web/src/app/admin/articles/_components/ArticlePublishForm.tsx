@@ -8,6 +8,7 @@ import { useSubmitError } from '@/_hooks/useSubmitError';
 import { fieldErrorProps } from '@/app/_components/FieldError';
 import { Button, Field, Input } from '@/app/admin/_components/forms';
 import { FormSummaryError } from '@/app/admin/_components/forms/FormSummaryError';
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
 
@@ -74,7 +75,10 @@ export function ArticlePublishForm({
       });
 
       if ('error' in result) {
-        submitError.report(result.field === 'publishedAt' ? 'publishedAt' : null, result.error);
+        submitError.report(
+          result.field === 'publishedAt' ? 'publishedAt' : null,
+          adminErrorMessage(result.error)
+        );
       } else {
         showToast(labels.published, 'success');
         router.push(`/admin/articles/slug/${encodeURIComponent(slug)}`);

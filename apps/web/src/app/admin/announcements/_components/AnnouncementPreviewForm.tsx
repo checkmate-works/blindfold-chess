@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button, Field, Input } from '@/app/admin/_components/forms';
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 
 import { formatDateTimeLocal } from '../../_lib/format';
 import { updateAnnouncement } from '../_actions/updateAnnouncement';
@@ -108,7 +109,7 @@ export function AnnouncementPreviewForm({
       });
 
       if ('error' in result) {
-        setError(result.error);
+        setError(adminErrorMessage(result.error));
       } else {
         router.push('/admin/announcements');
       }

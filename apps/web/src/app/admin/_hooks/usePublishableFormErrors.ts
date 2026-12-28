@@ -1,6 +1,7 @@
 'use client';
 
 import { useSubmitError } from '@/_hooks/useSubmitError';
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 
 /**
  * Submit-error plumbing of the draft-then-publish admin editors (articles,
@@ -34,7 +35,7 @@ export function usePublishableFormErrors({
   function reportSaveError(result: { error: string; field?: string }) {
     const field = result.field && anchorIds[result.field] ? result.field : null;
     if (field) beforeReport?.(field);
-    submitError.report(field, result.error);
+    submitError.report(field, adminErrorMessage(result.error));
   }
 
   return {

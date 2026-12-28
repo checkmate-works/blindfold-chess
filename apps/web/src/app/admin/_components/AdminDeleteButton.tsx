@@ -1,7 +1,8 @@
 'use client';
 
+import { useConfirmModalAction } from '@/app/admin/_hooks/useConfirmModalAction';
+
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
-import { useConfirmAction } from '@/app/[locale]/_hooks/use-confirm-action';
 
 type AdminDeleteButtonProps = {
   id: string;
@@ -18,19 +19,7 @@ type AdminDeleteButtonProps = {
 };
 
 export function AdminDeleteButton({ id, title, deleteAction, labels }: AdminDeleteButtonProps) {
-  const { isOpen, open, cancel, isPending, error, setError, run } = useConfirmAction();
-
-  function handleDelete() {
-    return run(
-      () => deleteAction(id),
-      (result) => ('error' in result ? result.error : null)
-    );
-  }
-
-  function handleCancel() {
-    cancel();
-    setError(null);
-  }
+  const { isOpen, open, cancel, isPending, error, run } = useConfirmModalAction();
 
   return (
     <>
@@ -50,8 +39,8 @@ export function AdminDeleteButton({ id, title, deleteAction, labels }: AdminDele
         confirmVariant="danger"
         isLoading={isPending}
         error={error}
-        onConfirm={handleDelete}
-        onCancel={handleCancel}
+        onConfirm={() => run(() => deleteAction(id))}
+        onCancel={cancel}
       >
         <p className="text-sm text-muted-foreground mb-2">
           <span className="font-medium text-foreground">{title}</span>
