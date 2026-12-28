@@ -78,6 +78,15 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * A refusal over tags deleted meanwhile (`draftTagsChanged`) keeps the author
  * here. The session has by then taken the draft without them, so the form
  * says what happened and the same button goes through the next time.
+ *
+ * **For a published problem the button saves the changes** and the steps
+ * close onto the problem's page they were opened from. The terms are asked
+ * for as before, since the server wants the current ones agreed to for an
+ * update too. The button stays off until something has changed: such a save
+ * would change nothing and only count against the author's rate limit. The
+ * note says that the published problem is replaced, and there is no "Delete
+ * draft": there is no draft, and deleting the problem itself is on its page,
+ * which a second button in the form would only repeat.
  */
 export function ComposeDetailsScreen({ kind }: { kind: PositionDraftKind }) {
   const auth = useAuth();
@@ -109,6 +118,8 @@ function DetailsForm({ state }: { state: ComposeState }) {
   // puzzleCompose.details.{titlePlaceholder,publishNote,deleteMessage},
   // memoryCompose.details.{titlePlaceholder,publishNote,deleteMessage}
   const { words, routes } = COMPOSE_KINDS[state.kind];
+  const { target } = state;
+  const unchanged = target !== null && !target.changed;
   const session = composeSessions[state.kind];
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -149,10 +160,18 @@ function DetailsForm({ state }: { state: ComposeState }) {
   };
 
   /**
-   * Takes the composer's screens off the stack: onto the published problem,
-   * or onto the screen under them after a deletion.
+   * Takes the composer's screens off the stack. `under` closes onto the
+   * screen under them; without it, or when nothing is under them (the app was
+   * opened on a link), `page` takes their place: a problem's page, or the
+   * list for `null`.
    */
-  const leave = (published: { id: string; title: string } | null) => {
+  const leave = ({
+    under,
+    page,
+  }: {
+    readonly under: boolean;
+    readonly page: { id: string; title: string } | null;
+  }) => {
     setLeaving(true);
     allowLeaving();
     const stack = navigation.getState();
@@ -163,22 +182,19 @@ function DetailsForm({ state }: { state: ComposeState }) {
         .length,
       1,
     );
-    if (published === null && opened.length > steps) {
+    if (under && opened.length > steps) {
       router.dismiss(steps);
       return;
     }
-    // One step stays to be replaced. After a deletion that is needed only
-    // when nothing is under the steps, as when the app was opened on a link.
+    // One step stays to be replaced.
     if (steps > 1) router.dismiss(steps - 1);
     router.replace(
-      published === null
-        ? routes.list
-        : { pathname: routes.detail, params: published },
+      page === null ? routes.list : { pathname: routes.detail, params: page },
     );
   };
 
   const publish = async () => {
-    if (busy !== null || !terms.satisfied) return;
+    if (busy !== null || !terms.satisfied || unchanged) return;
     const local = publishProblem(state);
     if (local !== null) {
       fail(local);
@@ -200,8 +216,14 @@ function DetailsForm({ state }: { state: ComposeState }) {
       fail({ field: null, code: result.error });
       return;
     }
-    postScreenNotice({ kind: "positionPublished", as: state.kind });
-    leave({ id: result.positionId, title: title.trim() });
+    postScreenNotice({
+      kind: target === null ? "positionPublished" : "positionUpdated",
+      as: state.kind,
+    });
+    leave({
+      under: target !== null,
+      page: { id: result.positionId, title: title.trim() },
+    });
   };
 
   const discard = async () => {
@@ -215,7 +237,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
       return;
     }
     postScreenNotice({ kind: "positionDraftDeleted" });
-    leave(null);
+    leave({ under: true, page: null });
   };
 
   const askToDiscard = () =>
@@ -344,7 +366,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
           // nothing that can be tapped is drawn there before that is known.
           <>
             <SkeletonText width="80%" lineHeight={NOTE_LINE_HEIGHT} />
-            <SkeletonBlock height={48} />
+            {target === null && <SkeletonBlock height={48} />}
           </>
         ) : (
           <>
@@ -358,17 +380,21 @@ function DetailsForm({ state }: { state: ComposeState }) {
               />
             )}
             <Text style={[styles.note, { color: colors.mutedForeground }]}>
-              {t(`${words}.details.publishNote`)}
+              {target === null
+                ? t(`${words}.details.publishNote`)
+                : t("positionCompose.details.editNote")}
             </Text>
-            <Button
-              title={t("positionCompose.details.deleteDraft")}
-              variant="destructive"
-              onPress={askToDiscard}
-              loading={busy === "delete"}
-              disabled={busy === "publish"}
-              fullWidth
-              testID="compose-delete"
-            />
+            {target === null && (
+              <Button
+                title={t("positionCompose.details.deleteDraft")}
+                variant="destructive"
+                onPress={askToDiscard}
+                loading={busy === "delete"}
+                disabled={busy === "publish"}
+                fullWidth
+                testID="compose-delete"
+              />
+            )}
           </>
         )}
       </ScrollView>
@@ -377,10 +403,14 @@ function DetailsForm({ state }: { state: ComposeState }) {
           <FormError message={formProblem} testID="compose-error" />
         )}
         <Button
-          title={t("positionCompose.details.publish")}
+          title={
+            target === null
+              ? t("positionCompose.details.publish")
+              : t("positionCompose.details.saveChanges")
+          }
           onPress={() => void publish()}
           loading={busy === "publish"}
-          disabled={!terms.satisfied || busy === "delete"}
+          disabled={!terms.satisfied || unchanged || busy === "delete"}
           size="lg"
           fullWidth
           testID="compose-publish"
