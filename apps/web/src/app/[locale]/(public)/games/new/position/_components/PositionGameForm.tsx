@@ -233,7 +233,11 @@ export function PositionGameForm({ locale, maiaAccess }: Props) {
         onSettingsChange={handleSettingsChange}
         start={{ startingFen: fullPositionFen }}
       />
-      <CollapsibleGameSettings settings={localSettings} onSettingsChange={handleSettingsChange} />
+      <CollapsibleGameSettings
+        settings={localSettings}
+        onSettingsChange={handleSettingsChange}
+        playerSide={color}
+      />
 
       <Button
         onClick={() => launch.start(engine)}
