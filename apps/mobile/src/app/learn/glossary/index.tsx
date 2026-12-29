@@ -3,14 +3,12 @@ import { ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { GLOSSARY_CATEGORIES } from "@blindfold-chess/features/glossary";
 
 import { ListRow, ListSection, Screen } from "../../../components";
 import { SearchField } from "../../../components/SearchField";
 import { GLOSSARY_TERMS } from "../../../features/glossary/generated/terms";
-import {
-  GLOSSARY_CATEGORIES,
-  termText,
-} from "../../../features/glossary/types";
+import { termText } from "../../../features/glossary/types";
 import { useTheme, borderRadius, fontSize, spacing } from "../../../theme";
 
 /**

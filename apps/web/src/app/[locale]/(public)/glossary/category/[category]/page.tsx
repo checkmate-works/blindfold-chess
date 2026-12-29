@@ -10,6 +10,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { SUPPORTED_LOCALES } from '@/config';
+import { GLOSSARY_CATEGORIES, type GlossaryCategory } from '@blindfold-chess/features/glossary';
 
 import { Divider, PagePanel, PageTitle, SectionTitle } from '@/app/[locale]/_components';
 import { Breadcrumb } from '@/app/[locale]/_components/Breadcrumb';
@@ -20,7 +21,6 @@ import { CategoryIndex } from '../../_components/CategoryIndex';
 import { GlossaryTermList } from '../../_components/GlossaryTermList';
 import { GlossaryCategoryIcon } from '../../_lib/category-icons';
 import { getTermsByCategory } from '../../_lib/queries';
-import { CATEGORY_STYLES, type GlossaryCategory } from '../../_lib/types';
 
 type Props = {
   params: Promise<{
@@ -29,7 +29,7 @@ type Props = {
   }>;
 };
 
-const VALID_CATEGORIES = Object.keys(CATEGORY_STYLES);
+const VALID_CATEGORIES: readonly string[] = GLOSSARY_CATEGORIES;
 
 export function generateStaticParams(): { locale: Locale; category: string }[] {
   return SUPPORTED_LOCALES.flatMap((locale) =>
@@ -80,7 +80,7 @@ export default async function GlossaryCategoryPage({ params }: Props) {
           size={36}
           className="text-muted-foreground"
         />
-        {/* glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (VALID_CATEGORIES = CATEGORY_STYLES keys; checked above) */}
+        {/* glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (VALID_CATEGORIES = GLOSSARY_CATEGORIES; checked above) */}
         <span>{t(`categories.${category}`)}</span>
       </PageTitle>
 
@@ -102,7 +102,7 @@ export default async function GlossaryCategoryPage({ params }: Props) {
           <Breadcrumb
             items={[
               { label: t('title'), href: '/glossary' },
-              // glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (VALID_CATEGORIES = CATEGORY_STYLES keys; checked above)
+              // glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (VALID_CATEGORIES = GLOSSARY_CATEGORIES; checked above)
               { label: t(`categories.${category}`) },
             ]}
             locale={locale}

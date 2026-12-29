@@ -1,5 +1,8 @@
+import type { GlossaryCategory } from '@blindfold-chess/features/glossary';
+
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 
+/** The colour classes of each category; the list and its order are `GLOSSARY_CATEGORIES`. */
 export const CATEGORY_STYLES = {
   tactics: { color: 'bg-destructive/10 text-destructive' },
   strategy: { color: 'bg-primary/10 text-primary' },
@@ -9,9 +12,7 @@ export const CATEGORY_STYLES = {
   general: { color: 'bg-card text-card-foreground' },
   /** Coaching rules the AI review links a moment to — see `@/lib/ai-review/principles`. */
   principle: { color: 'bg-primary/10 text-primary' },
-} as const;
-
-export type GlossaryCategory = keyof typeof CATEGORY_STYLES;
+} as const satisfies Record<GlossaryCategory, { color: string }>;
 
 /**
  * The colour classes of {@link CATEGORY_STYLES} by category. Derived rather

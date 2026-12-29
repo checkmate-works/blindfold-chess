@@ -44,6 +44,7 @@
     "./game-preferences": "./src/game-preferences/index.ts",
     "./game-record": "./src/game-record/index.ts",
     "./game-record/client": "./src/game-record/client.ts",
+    "./glossary": "./src/glossary/index.ts",
     "./knight-tour": "./src/knight-tour/index.ts",
     "./knight-tour/client": "./src/knight-tour/client.ts",
     "./lame-name": "./src/lame-name/index.ts",

@@ -32,6 +32,7 @@ const PURE_BARRELS = [
   "game-preferences/index.ts",
   "game-record/index.ts",
   "game-play/index.ts",
+  "glossary/index.ts",
   "fen-practice/index.ts",
   "practice-registry/index.ts",
   "practice-articles/index.ts",
