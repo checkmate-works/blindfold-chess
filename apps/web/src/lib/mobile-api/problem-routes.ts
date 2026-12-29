@@ -1,8 +1,13 @@
-import type { NextResponse } from 'next/server';
+import { type NextResponse, after } from 'next/server';
 
-import { MOBILE_PROBLEM_SORTS, type MobileProblemSort } from '@blindfold-chess/features/mobile-api';
+import {
+  MOBILE_POSITION_EDIT_REQUEST_ACTIONS,
+  MOBILE_PROBLEM_SORTS,
+  type MobileProblemSort,
+} from '@blindfold-chess/features/mobile-api';
 import 'server-only';
 
+import { checkPositionEditRequestTextNow } from '@/lib/content/check-unchecked-position-edit-request-texts';
 import { parsePageParam } from '@/lib/pagination';
 import type { PositionKind } from '@/lib/positions/kind';
 import { RATE_LIMITS, type RateLimitConfig } from '@/lib/security/rate-limit';
@@ -11,6 +16,14 @@ import { authorizeMobileRequest, readBearerToken } from './auth';
 import { listLikedMobileProblems } from './liked';
 import { authorizeMobileMember } from './member-auth';
 import { listOwnMobileProblems } from './own-problems';
+import {
+  listMobilePositionEditRequests,
+  readPositionEditRequestSubmit,
+  readShownProblem,
+  resolveMobilePositionEditRequest,
+  submitMobilePositionEditRequest,
+} from './position-edit-requests';
+import { parseTagLocale } from './position-tags';
 import { listMobileProblemCatalog } from './problem-catalog';
 import { loadMobileProblemHistory } from './problem-history';
 import {
@@ -180,6 +193,97 @@ export function problemDelete(route: string, kind: PositionKind) {
       if (!auth.ok) return auth.response;
       const { id } = await params;
       const result = await deleteMobileProblem(auth.user.id, kind, id);
+      return 'error' in result ? mobileError(result.error, result.status) : mobileJson(result);
+    });
+}
+
+type ProblemEditRequestParams = {
+  params: Promise<{ id: string; requestId: string; action: string }>;
+};
+
+/**
+ * The `GET` of `puzzles/[id]/edit-requests` and
+ * `position-memory/[id]/edit-requests` (`MobilePositionEditRequestsResponse`;
+ * `?locale=` for the themes' language): the problem's tags and its pending
+ * suggestions as the member is shown them, other members' for the problem's
+ * author, the member's own for anyone else. 404 `notFound` for a problem the
+ * app does not offer them. The rules are `position-edit-requests.ts`.
+ */
+export function problemEditRequestsGet(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const auth = await authorizeMobileMember(request);
+      if (!auth.ok) return auth.response;
+
+      const { id } = await params;
+      const problem = await readShownProblem(auth.user.id, kind, id);
+      if (!problem) return mobileError('notFound', 404);
+      const locale = parseTagLocale(new URL(request.url).searchParams.get('locale'));
+      return mobileJson(await listMobilePositionEditRequests(auth.user.id, problem, locale));
+    });
+}
+
+/**
+ * The `POST` of the same two paths: sends the member's suggestion
+ * (`MobilePositionEditRequestSubmit`), 201 `{ id }`. 403 `ownerCannotPropose`
+ * on one's own problem, 409 `alreadyHasPending`, 422 `nothingToAdd` or the
+ * code of the tag that is not one. Its reason is sent to the text check once
+ * the response is out; until it passes, the problem's author is not shown
+ * the suggestion.
+ */
+export function problemEditRequestsPost(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const auth = await authorizeMobileMember(request, {
+        rateLimit: RATE_LIMITS.submitPositionEditRequest,
+      });
+      if (!auth.ok) return auth.response;
+
+      const body = readPositionEditRequestSubmit(await readJsonBody(request));
+      if (!body) return mobileError('invalidInput', 400);
+
+      const { id } = await params;
+      const problem = await readShownProblem(auth.user.id, kind, id);
+      if (!problem) return mobileError('notFound', 404);
+
+      const result = await submitMobilePositionEditRequest(auth.user.id, problem, body);
+      if ('error' in result) return mobileError(result.error, result.status);
+      after(() => checkPositionEditRequestTextNow(result.id));
+      return mobileJson({ id: result.id }, { status: 201 });
+    });
+}
+
+/**
+ * `POST …/edit-requests/<id>/accept|reject|withdraw` under `puzzles/[id]`
+ * and `position-memory/[id]`: 200 `{ success: true }`. The problem's author
+ * accepts (the proposed tags are added to the problem, in one transaction)
+ * or rejects; the proposer withdraws. 404 `notFound` for a suggestion the
+ * member is not listed, 409 `alreadyResolved`.
+ *
+ * Accepting adds links to themes and chunks and changes no text of the
+ * problem, so nothing is sent to the text check.
+ */
+export function problemEditRequestActionPost(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemEditRequestParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const auth = await authorizeMobileMember(request, {
+        rateLimit: RATE_LIMITS.resolvePositionEditRequest,
+      });
+      if (!auth.ok) return auth.response;
+
+      const { id, requestId, action: named } = await params;
+      const action = MOBILE_POSITION_EDIT_REQUEST_ACTIONS.find((known) => known === named);
+      if (!action) return mobileError('notFound', 404);
+
+      const problem = await readShownProblem(auth.user.id, kind, id);
+      if (!problem) return mobileError('notFound', 404);
+
+      const result = await resolveMobilePositionEditRequest(
+        auth.user.id,
+        problem,
+        requestId,
+        action
+      );
       return 'error' in result ? mobileError(result.error, result.status) : mobileJson(result);
     });
 }

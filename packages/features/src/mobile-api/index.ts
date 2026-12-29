@@ -640,6 +640,13 @@ export type MobileProblemAuthorResponse = {
    * already holds.
    */
   self: boolean;
+  /**
+   * The pending tag suggestions on the problem that the viewer would be
+   * listed (`GET …/edit-requests`): for the author, other members'; for
+   * anyone else, their own, so 0 or 1. Sent by the author route only, and
+   * absent from a server older than the suggestions.
+   */
+  pendingEditRequests?: number;
 };
 
 /**
@@ -1263,6 +1270,78 @@ export type MobilePositionTagsResponse = {
   themes: MobilePositionTheme[];
   chunks: MobileChunkSummary[];
 };
+
+/**
+ * One suggestion of tags to add to a puzzle or a position-memory problem.
+ * The problem's author is sent other members' pending suggestions; everyone
+ * else only their own.
+ */
+export type MobilePositionEditRequest = {
+  id: string;
+  /** The proposed themes the problem does not have yet. */
+  themes: MobilePositionTheme[];
+  /**
+   * The proposed chunks the problem does not have yet, of those the viewer
+   * may be shown.
+   */
+  chunks: MobileChunkSummary[];
+  /**
+   * How many more tags the suggestion would add that the app cannot name
+   * for this viewer: a chunk they may not be shown or that was deleted, a
+   * theme that left the glossary. Accepting adds the ones that still exist.
+   */
+  hiddenTagCount: number;
+  /** Why the proposer suggests it. */
+  comment: string | null;
+  /** ISO 8601. */
+  createdAt: string;
+  /** `null` for the viewer's own suggestion. */
+  proposer: MobileLeaderboardPlayer | null;
+  self: boolean;
+  /**
+   * Whether the author is shown it. False only on the viewer's own
+   * suggestion whose comment the text check has not passed.
+   */
+  checked: boolean;
+};
+
+/**
+ * `GET /puzzles/<id>/edit-requests` and
+ * `GET /position-memory/<id>/edit-requests` (`?locale=` for the themes'
+ * language).
+ */
+export type MobilePositionEditRequestsResponse = {
+  /** The viewer wrote the problem, and so accepts or rejects. */
+  owner: boolean;
+  /** The tags the problem has now. */
+  currentThemes: MobilePositionTheme[];
+  /** Of the problem's chunks, those the viewer may be shown. */
+  currentChunks: MobileChunkSummary[];
+  requests: MobilePositionEditRequest[];
+};
+
+/**
+ * `POST /puzzles/<id>/edit-requests` and
+ * `POST /position-memory/<id>/edit-requests`: the tags to add, at least one
+ * of which the problem does not have yet.
+ */
+export type MobilePositionEditRequestSubmit = {
+  proposedThemeIds: string[];
+  proposedChunkIds: string[];
+  comment?: string | null;
+};
+
+/** The most characters the reason of a tag suggestion may hold, once trimmed. */
+export const POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
+
+/** What `POST …/edit-requests/<id>/<action>` may be. */
+export const MOBILE_POSITION_EDIT_REQUEST_ACTIONS = [
+  "accept",
+  "reject",
+  "withdraw",
+] as const;
+export type MobilePositionEditRequestAction =
+  (typeof MOBILE_POSITION_EDIT_REQUEST_ACTIONS)[number];
 
 /**
  * The most a published game's title and description may hold, in characters

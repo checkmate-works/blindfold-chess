@@ -15,6 +15,7 @@ import { isValidUUID } from '@/lib/validations/uuid';
 import { isNameableMember } from './nameable-member';
 import { offeredProblemSql } from './offered-problem';
 import { mobilePlayerColumns, toMobilePlayer } from './player';
+import { countShownPositionEditRequests } from './position-edit-requests';
 
 /** The author's row as the query hands it back, before the viewer is known. */
 export type ProblemAuthorRow = {
@@ -71,6 +72,11 @@ export function toMobileProblemAuthor(
  * `undefined` when `id` is not a problem of `kind` the app offers the viewer.
  * Their own answers `self`.
  *
+ * The answer also counts the pending tag suggestions the viewer would be
+ * listed (`pendingEditRequests`): the problem's page asks who wrote it
+ * anyway, and the row that leads to the suggestions needs the number from
+ * the same moment, so it rides along instead of costing the page a request.
+ *
  * A failed read of the viewer's blocks is thrown, not degraded, as on the
  * leaderboard: an answer that could not apply them would show the viewer a
  * member they blocked.
@@ -97,15 +103,22 @@ export async function loadMobileProblemAuthor(
   ]);
   const row = rows[0];
   if (!row) return undefined;
-  return toMobileProblemAuthor(
-    {
-      userId: row.userId,
-      username: row.username,
-      displayName: row.displayName,
-      checkedAvatarUrl: row.checkedAvatarUrl,
-      banned: row.bannedAt !== null,
-    },
-    viewerId,
-    blockedIds
-  );
+  return {
+    ...toMobileProblemAuthor(
+      {
+        userId: row.userId,
+        username: row.username,
+        displayName: row.displayName,
+        checkedAvatarUrl: row.checkedAvatarUrl,
+        banned: row.bannedAt !== null,
+      },
+      viewerId,
+      blockedIds
+    ),
+    pendingEditRequests: await countShownPositionEditRequests(viewerId, {
+      id,
+      ownerId: row.userId,
+      blockedIds,
+    }),
+  };
 }
