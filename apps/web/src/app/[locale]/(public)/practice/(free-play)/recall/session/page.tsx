@@ -16,7 +16,7 @@ import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/met
 import type { LocaleSearchPageProps as Props } from '@/app/[locale]/_lib/types';
 
 import { RecallSessionClient } from '../_components/RecallSessionClient';
-import { parseAutoOpponentParam } from '../_lib';
+import { parseAutoOpponentParam, readRecallPgn } from '../_lib';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -46,22 +46,23 @@ export default async function RecallSessionPage({ params, searchParams }: Props)
   const t = await getTranslations({ locale });
 
   const pgn = typeof search.pgn === 'string' ? search.pgn : undefined;
-  // Pre-parsed SAN move array, set by the paste-PGN setup form (and, redundantly
-  // but harmlessly, by the "Recall" deep-link from a finished game). Takes
-  // precedence over `pgn` in useRecallInit — see that hook for why.
+  const fen = typeof search.fen === 'string' ? search.fen : undefined;
+  // Every link the site builds lists its moves. The PGN is read only for a
+  // link without them, and an empty list counts as none: the finished-game
+  // recall link sends `moves=[]` (with `pgn=` empty) for a game that ended
+  // before its first move.
   const moves = parseMoves(typeof search.moves === 'string' ? search.moves : undefined);
+  const game =
+    moves && moves.length > 0 ? { moves, startingFen: fen } : pgn ? readRecallPgn(pgn, fen) : null;
 
-  // Session has nothing to replay without a PGN or a move list — send the user
-  // back to setup instead of rendering a broken review. An empty list counts as
-  // missing: the finished-game recall link sends `moves=[]` (with `pgn=` empty)
-  // for a game that ended before its first move.
-  if (!pgn && (!moves || moves.length === 0)) {
+  // Nothing to replay: send the user back to setup instead of rendering a
+  // broken review.
+  if (!game) {
     redirect(`/${locale}/practice/recall`);
   }
 
   const playerColor = search.color === 'black' ? 'black' : 'white';
   const offset = typeof search.offset === 'string' ? parseInt(search.offset, 10) || 0 : 0;
-  const startingFen = typeof search.fen === 'string' ? search.fen : undefined;
   const gameId = typeof search.gameId === 'string' ? search.gameId : undefined;
   // On for the finished-game recall link, off for every other entry — see
   // parseAutoOpponentParam.
@@ -76,12 +77,11 @@ export default async function RecallSessionPage({ params, searchParams }: Props)
   return (
     <RecallSessionClient
       locale={locale}
-      pgn={pgn ?? ''}
-      moves={moves}
+      moves={game.moves}
       playerColor={playerColor}
       initialOffset={offset}
       initialAutoOpponent={initialAutoOpponent}
-      startingFen={startingFen}
+      startingFen={game.startingFen}
       gameId={gameId}
       returnTo={returnTo}
       breadcrumbItems={[

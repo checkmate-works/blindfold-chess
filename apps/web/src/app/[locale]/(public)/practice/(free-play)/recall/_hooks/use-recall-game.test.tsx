@@ -5,15 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { computeRecallStats } from '../_lib';
 import { useRecallGame } from './use-recall-game';
 
-const PGN = '1. e4 e5 2. Nf3 Nc6';
+const MOVES = ['e4', 'e5', 'Nf3', 'Nc6'] as AlgebraicNotation[];
 
 describe('useRecallGame full-session flows', () => {
   it('runs a both-sides session: correct, wrong attempt, skip, then bulk fill', () => {
     const { result } = renderHook(() =>
-      useRecallGame({ pgn: PGN, playerColor: 'white', autoOpponent: false })
+      useRecallGame({ moves: MOVES, playerColor: 'white', autoOpponent: false })
     );
 
-    // PGN parsed on mount.
+    // The moves are loaded on mount.
     expect(result.current.gameProgress.originalMoves).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
     expect(result.current.settings.isPlayerTurn).toBe(true);
 
@@ -54,7 +54,7 @@ describe('useRecallGame full-session flows', () => {
 
   it('auto-fills the opponent after each player move in auto-opponent mode', () => {
     const { result } = renderHook(() =>
-      useRecallGame({ pgn: PGN, playerColor: 'white', autoOpponent: true })
+      useRecallGame({ moves: MOVES, playerColor: 'white', autoOpponent: true })
     );
 
     act(() => result.current.actions.handleSubmitMove('e4' as AlgebraicNotation));
@@ -83,7 +83,7 @@ describe('useRecallGame full-session flows', () => {
 
   it('completes via the auto-opponent when the last move is theirs', () => {
     const { result } = renderHook(() =>
-      useRecallGame({ pgn: PGN, playerColor: 'white', autoOpponent: true })
+      useRecallGame({ moves: MOVES, playerColor: 'white', autoOpponent: true })
     );
 
     act(() => result.current.actions.handleSubmitMove('e4' as AlgebraicNotation));
@@ -106,11 +106,11 @@ describe('useRecallGame full-session flows', () => {
 });
 
 describe('useRecallGame navigation', () => {
-  const LONG_PGN = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6';
+  const LONG_MOVES = [...MOVES, 'Bb5', 'a6', 'Ba4', 'Nf6'] as AlgebraicNotation[];
 
   it('never reaches a move that has not been recalled yet', () => {
     const { result } = renderHook(() =>
-      useRecallGame({ pgn: LONG_PGN, playerColor: 'white', autoOpponent: false })
+      useRecallGame({ moves: LONG_MOVES, playerColor: 'white', autoOpponent: false })
     );
     act(() => result.current.actions.handleSubmitMove('e4' as AlgebraicNotation));
     const afterE4 = result.current.boardState.currentFen;
@@ -128,7 +128,7 @@ describe('useRecallGame navigation', () => {
 
   it('stays on the starting position while nothing is recalled', () => {
     const { result } = renderHook(() =>
-      useRecallGame({ pgn: LONG_PGN, playerColor: 'white', autoOpponent: false })
+      useRecallGame({ moves: LONG_MOVES, playerColor: 'white', autoOpponent: false })
     );
     const start = result.current.boardState.currentFen;
 
@@ -142,7 +142,7 @@ describe('useRecallGame navigation', () => {
 
   it('returns to the latest position after stepping back and forward in a finished review', () => {
     const { result } = renderHook(() =>
-      useRecallGame({ pgn: LONG_PGN, playerColor: 'white', autoOpponent: false })
+      useRecallGame({ moves: LONG_MOVES, playerColor: 'white', autoOpponent: false })
     );
     act(() => result.current.actions.handleAnalyzeAll());
 

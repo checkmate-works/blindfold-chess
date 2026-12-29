@@ -34,10 +34,9 @@ type BuildRecallPathArgs = {
  * recall screen has no game-loading logic — it replays from the URL).
  *
  * The PGN is rendered move-pair by move-pair, including the `N..` prefix for a
- * leading black move (custom FEN starting with black to move). Recall
- * itself prefers the `moves` param (a plain SAN array) over this rendered
- * `pgn` string when both are present, since the `N..` form isn't safe input
- * for `pgn`'s regex-based cleaner — `pgn` is kept only as a legacy fallback.
+ * leading black move (custom FEN starting with black to move). Recall reads
+ * the `moves` param (a plain SAN array) and falls back to `pgn` only for a
+ * link without moves.
  *
  * Recall now lives at `/practice/recall` (setup) / `/practice/recall/session`
  * (review) as a standalone module (棋譜再現),

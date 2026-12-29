@@ -44,7 +44,6 @@ function renderSession(initialAutoOpponent: boolean) {
   render(
     <RecallSessionClient
       locale="en"
-      pgn=""
       moves={['e4', 'e5']}
       playerColor="white"
       initialOffset={2}

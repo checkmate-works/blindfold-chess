@@ -17,8 +17,7 @@ import type { RecallFeedback } from './RecallClient';
 
 type Props = {
   locale: Locale;
-  pgn: string;
-  moves?: AlgebraicNotation[];
+  moves: AlgebraicNotation[];
   playerColor: Side;
   initialOffset: number;
   /**
@@ -40,7 +39,6 @@ type Props = {
 
 export function RecallSessionClient({
   locale,
-  pgn,
   moves,
   playerColor,
   initialOffset,
@@ -135,7 +133,6 @@ export function RecallSessionClient({
     >
       <RecallClient
         key={runId}
-        pgn={pgn}
         moves={moves}
         playerColor={playerColor}
         autoOpponent={runAutoOpponent}

@@ -7,4 +7,5 @@ export {
 export type { MoveLogEntry, RecallStats } from '@blindfold-chess/features/recall';
 export { isPlayerTurn } from './move-notation';
 export { resolveModalPosition } from './resolve-modal-position';
+export { readRecallPgn } from './read-recall-pgn';
 export { parseAutoOpponentParam } from './parse-auto-opponent-param';

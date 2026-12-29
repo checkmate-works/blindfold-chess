@@ -19,9 +19,8 @@ import { useRecallInit } from './use-recall-init';
 import { useRecallSettings } from './use-recall-settings';
 
 type Props = {
-  pgn: string;
-  /** Pre-parsed SAN move list, taking precedence over `pgn` when present. See `useRecallInit`. */
-  moves?: AlgebraicNotation[];
+  /** The game's moves in SAN. */
+  moves: AlgebraicNotation[];
   playerColor: Side;
   autoOpponent: boolean;
   initialOffset?: number;
@@ -76,14 +75,13 @@ type RecallGameReturn = {
 };
 
 export function useRecallGame({
-  pgn,
   moves,
   playerColor,
   autoOpponent: initialAutoOpponent,
   initialOffset = 0,
   startingFen,
 }: Props): RecallGameReturn {
-  // Initialization: PGN parsing, move validation, game positions
+  // Initialization: move validation, game positions
   const {
     originalMoves,
     currentMoveIndex,
@@ -95,7 +93,7 @@ export function useRecallGame({
     startsAsBlack,
     startMoveNumber,
     gamePositions,
-  } = useRecallInit({ pgn, moves, initialOffset, startingFen });
+  } = useRecallInit({ moves, initialOffset, startingFen });
 
   // Local state
   const [moveInputValue, setMoveInputValue] = useState('');
