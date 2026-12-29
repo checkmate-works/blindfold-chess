@@ -10,10 +10,9 @@ vi.mock('@/lib/positions/tag-validation', () => ({
   filterLiveTagIds: (...args: unknown[]) => mockFilterLiveTagIds(...args),
 }));
 
-vi.mock('@/lib/positions/fork', () => ({
+vi.mock('@/lib/positions/fork', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/positions/fork')>()),
   validateForkSource: (...args: unknown[]) => mockValidateForkSource(...args),
-  PUZZLE_FORK_SOURCE_TYPES: ['puzzle', 'memory'],
-  POSITION_FORK_SOURCE_TYPES: ['memory'],
 }));
 
 const USER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
