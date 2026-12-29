@@ -29,21 +29,23 @@ describe('GET /api/mobile/v1/games/shared/mine', () => {
     listOwnMobileSharedGames.mockReset().mockResolvedValue(PAGE);
   });
 
-  it("answers the member's own page for the page and locale asked for", async () => {
-    const response = await get('?page=3&locale=ja');
+  it("answers the member's own page for the order, page and locale asked for", async () => {
+    const response = await get('?sort=strong&page=3&locale=ja');
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(PAGE);
     expect(listOwnMobileSharedGames).toHaveBeenCalledWith('u1', {
+      sort: 'strong',
       page: 3,
       locale: 'ja',
     });
   });
 
-  it('reads a missing page as the first', async () => {
+  it('reads a missing order as the newest and a missing page as the first', async () => {
     await get();
 
     expect(listOwnMobileSharedGames).toHaveBeenCalledWith('u1', {
+      sort: 'new',
       page: 1,
       locale: 'en',
     });

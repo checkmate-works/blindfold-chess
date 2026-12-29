@@ -16,10 +16,10 @@ import {
   type SharedGamesSort,
 } from "./shared-games-api";
 
-/** Which list: every member's in an order, the viewer's own, those they liked, or one member's. */
+/** Which list: every member's or the viewer's own, in an order, those they liked, or one member's. */
 export type SharedGamesSource =
   | { readonly kind: "all"; readonly sort: SharedGamesSort }
-  | { readonly kind: "mine" }
+  | { readonly kind: "mine"; readonly sort: SharedGamesSort }
   | { readonly kind: "liked" }
   | { readonly kind: "member"; readonly username: string };
 
@@ -110,7 +110,7 @@ async function fetchPage(
     case "all":
       return fetchSharedGamesPage({ sort: source.sort, page, locale });
     case "mine":
-      return fetchOwnSharedGamesPage({ page, locale });
+      return fetchOwnSharedGamesPage({ sort: source.sort, page, locale });
     case "liked":
       return fetchLikedSharedGamesPage({ page, locale });
     case "member":
@@ -124,7 +124,7 @@ function sourceKeyOf(source: SharedGamesSource): string {
     case "all":
       return `all:${source.sort}`;
     case "mine":
-      return "mine";
+      return `mine:${source.sort}`;
     case "liked":
       return "liked";
     case "member":

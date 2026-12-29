@@ -39,6 +39,13 @@ describe('listSharedGames', () => {
     await listSharedGames('new', 20, 0);
 
     expect(excludeBlockedAuthors).toHaveBeenCalledWith(games.authorId, undefined);
+    expect(lastWhereSql()).not.toContain('author_id');
+  });
+
+  it("lists one author's games when asked to", async () => {
+    await listSharedGames('strong', 20, 0, VIEWER, VIEWER);
+
+    expect(lastWhereSql()).toContain('"games"."author_id" = ');
   });
 });
 

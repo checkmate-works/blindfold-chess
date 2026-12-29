@@ -119,7 +119,8 @@ end).
   (a game published without an account is never sent: its author could not
   be blocked), and never one the viewer has an open report on. The viewer's
   own game is in the play tab's list once the check has passed it, as
-  anyone's is; before that it is only in their own published games, on
+  anyone's is; before that it is only in their own published games (that
+  list's own-games chip included), on
   their own profile and on its page, unchecked (`self`, `checked: false`, shown "In review"), so it
   does not look gone right after it is published. Its title and description
   are drawn as plain text, as a comment is. Each is checked

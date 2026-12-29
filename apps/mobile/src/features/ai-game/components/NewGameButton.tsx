@@ -9,10 +9,10 @@ import { NewGameSheet } from "./NewGameSheet";
  * (`NewGameSheet`).
  *
  * @description
- * It means a new game wherever it is drawn, the play tab's "Shared games"
- * side included, where it is not the way to publish one (that is a row over
- * the list): a "+" that changed its meaning with the side would be pressed by
- * mistake. It is not stopped when the device's game limit is reached: the
+ * It means a new game wherever it is drawn. The play tab's "Shared games" side
+ * has the button that publishes one in its place (`PublishGameButton`), with a
+ * mark of its own: a "+" that changed its meaning with the side would be
+ * pressed by mistake. It is not stopped when the device's game limit is reached: the
  * setup screen every start ends on stops the game and says why.
  */
 export function NewGameButton() {

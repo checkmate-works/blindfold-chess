@@ -28,7 +28,7 @@ export default function OwnSharedGamesScreen() {
   const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
-  const source = useMemo(() => ({ kind: "mine" }) as const, []);
+  const source = useMemo(() => ({ kind: "mine", sort: "new" }) as const, []);
   const list = useSharedGames(source, isMember);
 
   return (

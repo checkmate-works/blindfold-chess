@@ -217,14 +217,16 @@ export function fetchSharedGamesPage(params: {
 }
 
 /**
- * One page of the viewer's own published games, newest first
+ * One page of the viewer's own published games in `sort` order
  * (`GET /games/shared/mine`), whether their text has been checked yet or not.
  */
 export function fetchOwnSharedGamesPage(params: {
+  sort: SharedGamesSort;
   page: number;
   locale: string;
 }): Promise<SharedGamesPage | SharedGamesFailure> {
   const query = new URLSearchParams({
+    sort: params.sort,
     page: String(params.page),
     locale: params.locale,
   });

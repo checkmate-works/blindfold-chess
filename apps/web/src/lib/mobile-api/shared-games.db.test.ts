@@ -279,7 +279,7 @@ describe('mobile shared games in PostgreSQL', () => {
     expect(await listedIds()).not.toContain(ownUnchecked);
     expect(await listedIds()).toContain(ownChecked);
 
-    const mine = await listOwnMobileSharedGames(viewer, { page: 1, locale: 'en' });
+    const mine = await listOwnMobileSharedGames(viewer, { sort: 'new', page: 1, locale: 'en' });
     expect(mine.games.map((g) => [g.id, g.self, g.checked, g.author])).toEqual([
       [ownChecked, true, true, null],
       [ownUnchecked, true, false, null],
@@ -290,6 +290,20 @@ describe('mobile shared games in PostgreSQL', () => {
       author: null,
     });
     expect(await isMobileSharedGameShown(viewer, ownUnchecked)).toBe(true);
+  });
+
+  it("puts the viewer's own games in the order asked for", async () => {
+    const strong = await game(viewer);
+    const weak = await game(viewer, { checked: false });
+    await client`UPDATE games SET engine_elo = 2400 WHERE id = ${strong}`;
+    await client`UPDATE games SET engine_elo = 800 WHERE id = ${weak}`;
+    const ids = async (sort: 'new' | 'strong') =>
+      (await listOwnMobileSharedGames(viewer, { sort, page: 1, locale: 'en' })).games.map(
+        (g) => g.id
+      );
+
+    expect(await ids('new')).toEqual([weak, strong]);
+    expect(await ids('strong')).toEqual([strong, weak]);
   });
 
   it('pages twenty at a time newest first, with hasMore from one extra row', async () => {
@@ -361,7 +375,7 @@ describe('mobile shared games in PostgreSQL', () => {
       [own, 2, 2],
       [id, 2, 1],
     ]);
-    const mine = await listOwnMobileSharedGames(viewer, { page: 1, locale: 'en' });
+    const mine = await listOwnMobileSharedGames(viewer, { sort: 'new', page: 1, locale: 'en' });
     expect(mine.games.map((g) => g.setupPlies)).toEqual([2]);
     expect((await byAuthor(author)).games.map((g) => g.setupPlies)).toEqual([1]);
     expect(await getMobileSharedGame(viewer, id, 'en')).toMatchObject({ setupPlies: 1 });

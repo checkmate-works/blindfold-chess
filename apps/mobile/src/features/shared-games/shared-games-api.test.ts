@@ -205,12 +205,14 @@ describe("fetchSharedGamesPage", () => {
 });
 
 describe("fetchOwnSharedGamesPage", () => {
-  it("reads the viewer's own list", async () => {
+  it("reads the viewer's own list in the order asked for", async () => {
     api.mockResolvedValue(json({ games: [], page: 1, hasMore: false }));
     await expect(
-      fetchOwnSharedGamesPage({ page: 1, locale: "ja" }),
+      fetchOwnSharedGamesPage({ sort: "clean", page: 1, locale: "ja" }),
     ).resolves.toEqual({ games: [], page: 1, hasMore: false });
-    expect(api).toHaveBeenCalledWith("/games/shared/mine?page=1&locale=ja");
+    expect(api).toHaveBeenCalledWith(
+      "/games/shared/mine?sort=clean&page=1&locale=ja",
+    );
   });
 });
 

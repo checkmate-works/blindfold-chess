@@ -485,19 +485,20 @@ export async function readMobileSharedGamesByIds(
 }
 
 /**
- * One page of the viewer's own published games, newest first, checked or
- * not: what the member has published, as they see it while others may not
+ * One page of the viewer's own published games, in the shared list's order for
+ * `sort`, checked or not: what the member has published, as they see it while others may not
  * yet.
  */
 export async function listOwnMobileSharedGames(
   viewerId: string,
-  options: { page: number; locale: string }
+  options: { sort: MobileSharedGamesSort; page: number; locale: string }
 ): Promise<MobileSharedGamesPage> {
   return readPage(viewerId, {
     ownGames: 'any',
     where: eq(games.authorId, viewerId),
-    orderBy: [desc(games.id)],
-    ...options,
+    orderBy: sharedGamesOrderBy(options.sort),
+    page: options.page,
+    locale: options.locale,
   });
 }
 

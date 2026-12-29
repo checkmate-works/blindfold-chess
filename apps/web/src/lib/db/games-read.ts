@@ -210,15 +210,25 @@ export function sharedGamesOrderBy(sort: SharedGamesSort): SQL[] {
  * gallery whole. The count is deliberately not narrowed the same way — see
  * {@link excludeBlockedAuthors} — so a viewer with a block gets a page a few
  * cards short of the stated total rather than a per-viewer denominator.
+ *
+ * `authorId` narrows the gallery to one author's games, in the same orders;
+ * its count is {@link countGamesByAuthorId}.
  */
 export async function listSharedGames(
   sort: SharedGamesSort = 'new',
   limit: number,
   offset: number,
-  viewerId?: string
+  viewerId?: string,
+  authorId?: string
 ): Promise<SharedGameListItem[]> {
   const rows = await gameListQuery()
-    .where(and(publiclyVisible(), await excludeBlockedAuthors(games.authorId, viewerId)))
+    .where(
+      and(
+        publiclyVisible(),
+        authorId === undefined ? undefined : eq(games.authorId, authorId),
+        await excludeBlockedAuthors(games.authorId, viewerId)
+      )
+    )
     .orderBy(...sharedGamesOrderBy(sort))
     .limit(limit)
     .offset(offset);

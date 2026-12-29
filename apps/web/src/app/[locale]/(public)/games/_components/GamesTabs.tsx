@@ -6,13 +6,16 @@ import { FaGamepad, FaGlobe } from 'react-icons/fa';
 import { LinkTabs } from '@/app/[locale]/_components/LinkTabs';
 import type { LinkTabItem } from '@/app/[locale]/_components/LinkTabs';
 import { ListCreateLink } from '@/app/[locale]/_components/ListCreateLink';
+import type { Locale } from '@/app/[locale]/_lib/types';
+
+import { PublishExistingGameButton } from '../shared/_components/PublishExistingGameButton';
 
 export type GamesTabKey = 'mine' | 'shared';
 
 type Props = {
   /** Which tab is the current page (rendered highlighted). */
   active: GamesTabKey;
-  locale: string;
+  locale: Locale;
 };
 
 /**
@@ -22,13 +25,14 @@ type Props = {
  * place so both pages render an identical row and only pass which tab is
  * `active` — the same convention as {@link TopicTabs}.
  *
- * With them comes the "+" that starts a new game, floating on a phone and at
- * the right end of the tab row from `md` on. It is the same control in the same
- * place on both tabs, and always means a new game: on the community's tab it is
- * not the way to publish one, since a "+" that changed its meaning with the tab
- * would be pressed by mistake (publishing is `PublishExistingGameButton`). It
- * stays enabled at the device's game limit, because the page it opens says why
- * no game can be started and how to make room.
+ * With them comes the control that adds to the list shown, floating on a phone
+ * and at the right end of the tab row from `md` on: a new game on the player's
+ * own tab, publishing a finished one on the community's
+ * (`PublishExistingGameButton`). Since the two stand in the same place, only
+ * the new game is a "+"; publishing has the share mark, so that one is not
+ * pressed for the other. The new game stays enabled at the device's game limit,
+ * because the page it opens says why no game can be started and how to make
+ * room.
  *
  * Async Server Component (reads translations) — import directly, never via the
  * `_components` barrel, to keep it out of client bundles.
@@ -57,13 +61,17 @@ export async function GamesTabs({ active, locale }: Props) {
         aria-label={t('label')}
         variant="underline"
       />
-      <ListCreateLink
-        href="/games/new"
-        locale={locale}
-        label={tList('newGame')}
-        text={tList('newGame')}
-        tourId="games-new-button"
-      />
+      {active === 'mine' ? (
+        <ListCreateLink
+          href="/games/new"
+          locale={locale}
+          label={tList('newGame')}
+          text={tList('newGame')}
+          tourId="games-new-button"
+        />
+      ) : (
+        <PublishExistingGameButton locale={locale} />
+      )}
     </div>
   );
 }

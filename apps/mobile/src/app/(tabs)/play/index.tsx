@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../../auth/use-auth";
@@ -25,6 +25,7 @@ import {
 } from "../../../features/game-history/sort-saved-games";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { ModerationSnackbar } from "../../../features/moderation";
+import { PublishGameButton } from "../../../features/shared-games/PublishGameButton";
 import { SharedGamesList } from "../../../features/shared-games/SharedGamesList";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
 import { spacing } from "../../../theme";
@@ -38,8 +39,9 @@ type PlaySide = (typeof PLAY_SIDES)[number];
 
 /**
  * The play tab: two sides switched by a segmented control, the web's `/games`
- * tabs, and over them a "+" that starts a new game against the engine
- * (`NewGameButton`). The sides are the games played on this device ("Your
+ * tabs, and over each a button that adds to its list: a new game against the
+ * engine (`NewGameButton`), or publishing a finished one
+ * (`PublishGameButton`). The sides are the games played on this device ("Your
  * games", the web's list, which the web also keeps in the browser) and the
  * games members published ("Shared games", `SharedGamesList`). Recall is
  * reached from the practice tab only.
@@ -50,11 +52,13 @@ type PlaySide = (typeof PLAY_SIDES)[number];
  * two screens deep, and a tap on the tab's icon would then pop back to the
  * first instead of doing what it does on every other tab. The side chosen
  * is not remembered: the tab opens on the player's own games each time,
- * which is what most visits are for.
+ * which is what most visits are for. Another screen can open the tab on a
+ * side with `/play?side=<side>` (home's "All games" does, with the player's
+ * own).
  *
- * The "+" is the same button in the same place on both sides, for everyone:
- * unlike the lists of puzzles or chunks, what it starts needs no account, so
- * a signed-out player has it over the sign-up offer too.
+ * The "+" is there for everyone: unlike the lists of puzzles or chunks, what
+ * it starts needs no account. Publishing does, so a signed-out player has no
+ * button over the sign-up offer.
  *
  * Without accounts in the build (no backend), there are no published games
  * to show: the switch is left out and the tab is the player's own games.
@@ -63,6 +67,18 @@ export default function PlayTab() {
   const { t } = useTranslation();
   const auth = useAuth();
   const [side, setSide] = useState<PlaySide>("mine");
+  const router = useRouter();
+  const { side: sideParam } = useLocalSearchParams<{ side?: string }>();
+  // The tab stays mounted after it is left, on the side it was left on.
+  // Clearing the param once applied makes every `?side=` a fresh request: the
+  // same value twice in a row would otherwise not run this again.
+  useEffect(() => {
+    const asked = PLAY_SIDES.find((value) => value === sideParam);
+    if (asked === undefined) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- the request comes from another screen, as a param, and is used up here
+    setSide(asked);
+    router.setParams({ side: undefined });
+  }, [sideParam, router]);
   const showsSwitch = auth.status !== "unavailable";
   const shown = showsSwitch ? side : "mine";
 
@@ -90,7 +106,7 @@ export default function PlayTab() {
         {shown === "mine" ? <OwnGames /> : <SharedGamesList />}
       </TabScrollView>
       <FloatingOverTab>
-        <NewGameButton />
+        {shown === "mine" ? <NewGameButton /> : <PublishGameButton />}
         <AboveFloatingActionButton>
           <ScreenNoticeSnackbar />
           <ModerationSnackbar />

@@ -2784,7 +2784,8 @@
       "title": "Shared games",
       "empty": "No games have been shared yet.",
       "publishExisting": "Publish a finished game",
-      "myPublished": "Your published games",
+      "mineOnly": "Only games I published",
+      "mineEmpty": "You haven't published a game yet.",
       "sortBy": "Sort by",
       "sort": {
         "new": "Newest",

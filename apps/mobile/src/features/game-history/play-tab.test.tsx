@@ -4,20 +4,29 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SavedGame } from "./game-history";
 
-const { push, saved } = vi.hoisted(() => ({
+const { push, setParams, params, auth, saved } = vi.hoisted(() => ({
   push: vi.fn(),
+  setParams: vi.fn(),
+  params: { side: undefined as string | undefined },
+  auth: { status: "signedOut" },
   saved: { games: null as unknown },
 }));
 vi.mock("react-native", async () => ({
   ...(await import("../../test-support/react-native-mock")).reactNativeMock,
 }));
-vi.mock("expo-router", () => ({ useRouter: () => ({ push }) }));
+vi.mock("expo-router", () => {
+  const router = { push, setParams };
+  return {
+    useRouter: () => router,
+    useLocalSearchParams: () => ({ side: params.side }),
+  };
+});
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock("../../theme", () => ({ spacing: {} }));
 vi.mock("../../auth/use-auth", () => ({
-  useAuth: () => ({ status: "signedOut" }),
+  useAuth: () => auth,
 }));
 vi.mock("../../components", () => {
   const box = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
@@ -51,19 +60,33 @@ vi.mock("../../components", () => {
       </button>
     ),
     ListSection: box,
-    SegmentedControl: () => null,
+    SegmentedControl: ({
+      options,
+      onChange,
+    }: {
+      options: { value: string; label: string }[];
+      onChange: (value: string) => void;
+    }) =>
+      options.map((o) => (
+        <button key={o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      )),
     SkeletonListRow: () => null,
     TabScrollView: box,
   };
 });
 vi.mock("../ai-game/components/NewGameButton", () => ({
-  NewGameButton: () => null,
+  NewGameButton: () => <i data-testid="new-game" />,
 }));
 vi.mock("../dojo/BeltBadge", () => ({ BeltBadge: () => null }));
 vi.mock("../dojo/requirements", () => ({ requirementLabel: () => "" }));
 vi.mock("../moderation", () => ({ ModerationSnackbar: () => null }));
 vi.mock("../shared-games/SharedGamesList", () => ({
-  SharedGamesList: () => null,
+  SharedGamesList: () => <i data-testid="shared-list" />,
+}));
+vi.mock("../shared-games/PublishGameButton", () => ({
+  PublishGameButton: () => <i data-testid="publish" />,
 }));
 vi.mock("../../navigation/ScreenNoticeSnackbar", () => ({
   ScreenNoticeSnackbar: () => null,
@@ -92,7 +115,11 @@ const games = Array.from({ length: 6 }, (_, i): SavedGame => ({
 }));
 const shown = () => screen.getAllByTestId("game").map((e) => e.textContent);
 
-beforeEach(() => push.mockReset());
+beforeEach(() => {
+  push.mockReset();
+  setParams.mockReset();
+  params.side = undefined;
+});
 afterEach(cleanup);
 
 describe("the player's own games on the play tab", () => {
@@ -122,5 +149,37 @@ describe("the player's own games on the play tab", () => {
     expect(screen.queryByText("gameHistory.sort.created")).toBeNull();
     fireEvent.click(screen.getByTestId("game-rank-1dan"));
     expect(push).toHaveBeenCalledExactlyOnceWith("/dojo/ranks/1dan");
+  });
+});
+
+describe("the play tab's sides", () => {
+  const SHARED = "sharedGames.list.sides.shared";
+
+  it("floats the button that adds to the side shown", () => {
+    saved.games = games;
+    render(<PlayTab />);
+    expect(screen.getByTestId("new-game")).toBeTruthy();
+    expect(screen.queryByTestId("publish")).toBeNull();
+
+    fireEvent.click(screen.getByText(SHARED));
+    expect(screen.getByTestId("publish")).toBeTruthy();
+    expect(screen.queryByTestId("new-game")).toBeNull();
+  });
+
+  it("goes to the side another screen asks for, each time it asks", () => {
+    saved.games = games;
+    const { rerender } = render(<PlayTab />);
+    for (let i = 1; i <= 2; i += 1) {
+      fireEvent.click(screen.getByText(SHARED));
+      expect(screen.getByTestId("shared-list")).toBeTruthy();
+
+      params.side = "mine";
+      rerender(<PlayTab />);
+      expect(screen.queryByTestId("shared-list")).toBeNull();
+      expect(setParams).toHaveBeenCalledTimes(i);
+      expect(setParams).toHaveBeenLastCalledWith({ side: undefined });
+      params.side = undefined;
+      rerender(<PlayTab />);
+    }
   });
 });
