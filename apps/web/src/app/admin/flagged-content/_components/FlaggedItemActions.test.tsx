@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   deleteChunk: vi.fn(),
   removeChunkEditRequest: vi.fn(),
   deleteProblem: vi.fn(),
+  removeProblemRevision: vi.fn(),
   removeArticle: vi.fn(),
   allow: vi.fn(),
 }));
@@ -23,6 +24,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 vi.mock('@/app/admin/reports/_actions/removeChunkEditRequestAdmin', () => ({
   removeChunkEditRequestAdmin: mocks.removeChunkEditRequest,
+}));
+vi.mock('@/app/admin/reports/_actions/removeProblemRevisionAdmin', () => ({
+  removeProblemRevisionAdmin: mocks.removeProblemRevision,
 }));
 vi.mock('@/app/admin/reports/_actions/resetProfileContentAdmin', () => ({
   resetProfileContentAdmin: mocks.resetProfile,
@@ -93,6 +97,7 @@ describe('FlaggedItemActions', () => {
     ['chunk', 'Remove', mocks.deleteChunk],
     ['chunk_edit_request', 'Remove', mocks.removeChunkEditRequest],
     ['problem', 'Remove', mocks.deleteProblem],
+    ['problem_revision', 'Remove', mocks.removeProblemRevision],
     ['article', 'Take down', mocks.removeArticle],
   ] as const)('takes a flagged %s down with "%s" and refreshes', async (kind, button, action) => {
     decide(kind, button);
@@ -120,6 +125,13 @@ describe('FlaggedItemActions', () => {
 
     expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('bg-destructive');
     expect(screen.getByRole('button', { name: 'Allow' })).not.toHaveClass('bg-destructive');
+  });
+
+  it('says that removing an edit of a problem leaves the problem as it is', () => {
+    render(<FlaggedItemActions kind="problem_revision" id={ID} version={ID} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('The problem itself does not change');
   });
 
   it('says so, without refreshing, when the content changed since it was listed', async () => {

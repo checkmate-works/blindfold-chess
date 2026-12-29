@@ -22,6 +22,7 @@ const ACTIONS_IN_ORDER: Record<ModerationActionType, true> = {
   remove_article: true,
   remove_chunk_edit_request: true,
   delete_position: true,
+  remove_problem_revision: true,
   delete_chunk: true,
   delete_challenge_result: true,
   feature_puzzle: true,

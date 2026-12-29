@@ -96,7 +96,15 @@ export type ModerationActionType =
    * comment, the proposer, the chunk and the status it had. Always carries a
    * reason.
    */
-  | 'remove_chunk_edit_request';
+  | 'remove_chunk_edit_request'
+  /**
+   * One edit removed from a problem's edit history by an admin. The row is
+   * deleted, unlike the soft deletes above, so `metadata` holds the only copy
+   * of it: the changes (the words before and after), the problem, the editor
+   * and when the edit was made. The problem itself is unchanged. Always
+   * carries a reason.
+   */
+  | 'remove_problem_revision';
 
 /** What the action was performed on. Pairs with `targetId`. */
 export type ModerationTargetType =
@@ -116,7 +124,12 @@ export type ModerationTargetType =
    * A `chunk_edit_requests` row: a suggested title or description for a
    * draft chunk.
    */
-  | 'chunk_edit_request';
+  | 'chunk_edit_request'
+  /**
+   * A `position_content_revisions` row: one edit in a problem's history. The
+   * row is gone once it is removed; `metadata.positionId` names the problem.
+   */
+  | 'problem_revision';
 
 type LogInput = {
   /** The admin performing the action (`requireAdmin()`'s `userId`). */

@@ -5,6 +5,7 @@ import {
   getChunkEditRequestTextCheckStatus,
   getChunkTextCheckStatus,
   getPostTextCheckStatus,
+  getProblemRevisionTextCheckStatus,
 } from '@/app/admin/content-checks/_lib/queries';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { createHash, randomUUID } from 'node:crypto';
@@ -183,6 +184,34 @@ async function insertPuzzle(
   return id;
 }
 
+/** An edit of a problem's title and of the note on its first move. */
+const REVISION_CHANGES = {
+  title: { from: 'rude title', to: 'fine title' },
+  solutionMoves: {
+    from: [[{ san: 'e4', note: 'a rude note' }]],
+    to: [[{ san: 'e4', note: null }]],
+  },
+};
+
+/** An edit in the history of the problem `positionId`; the author is the editor. */
+async function insertRevision(
+  positionId: string,
+  changes: unknown,
+  fields: Omit<Row, 'verdict'> & { verdict?: Verdict | null } = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO position_content_revisions (id, position_id, editor_id, changes,
+                                            content_check_verdict, content_check_categories,
+                                            created_at)
+    VALUES (${id}, ${positionId}, ${fields.authorId ?? randomUUID()},
+            ${JSON.stringify(changes)}::text::jsonb,
+            ${fields.verdict === undefined ? 'flagged' : fields.verdict},
+            ${fields.reasons ?? null}, ${fields.createdAt ?? WRITTEN_AT})
+  `;
+  return id;
+}
+
 async function insertArticle(
   title: string,
   content: string,
@@ -257,6 +286,15 @@ const INSERT_FLAGGED: Record<
     const id = await insertPuzzle('rude title', 'rude words', 'a rude note', { authorId, reasons });
     return { id, authorId };
   },
+  problem_revision: async (reasons) => {
+    const authorId = await insertProfile();
+    const problemId = await insertPuzzle('fine title', null, 'a note', {
+      authorId,
+      verdict: 'passed',
+    });
+    const id = await insertRevision(problemId, REVISION_CHANGES, { authorId, reasons });
+    return { id, authorId };
+  },
   article: async (reasons) => {
     const authorId = await insertProfile();
     return { id: await insertArticle('rude title', 'rude body', { authorId, reasons }), authorId };
@@ -278,10 +316,21 @@ const EXPECTED_CONTENT: Record<
     imageUrl: null,
   },
   problem: { text: 'rude title\nrude words\na rude note', imageUrl: null },
+  problem_revision: { text: 'rude title\nfine title\na rude note', imageUrl: null },
   article: { text: 'rude title\nrude body', imageUrl: null },
 };
 
-const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
+/**
+ * The kinds whose content its author can change under a verdict. An edit in a
+ * problem's history is written once: its verdict is bound to the row, and
+ * only removing it or allowing it takes it off the queue.
+ */
+type EditableKind = Exclude<FlaggedContentKind, 'problem_revision'>;
+const EDITABLE_KINDS = FLAGGED_CONTENT_KINDS.filter(
+  (kind): kind is EditableKind => kind !== 'problem_revision'
+);
+
+const EXPECTED_VERSION: Record<EditableKind, string> = {
   avatar: 'https://example.test/a.webp?t=1',
   bio: sha256Hex('a rude bio'),
   post: sha256Hex('a rude post'),
@@ -293,8 +342,11 @@ const EXPECTED_VERSION: Record<FlaggedContentKind, string> = {
   article: sha256Hex('rude title\nrude body\nrude body'),
 };
 
+const expectedVersion = (kind: FlaggedContentKind, id: string): string =>
+  kind === 'problem_revision' ? id : EXPECTED_VERSION[kind];
+
 /** Changes the content of the row, as a member's edit does: the verdict columns stay. */
-const EDIT: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
+const EDIT: Record<EditableKind, (id: string) => Promise<unknown>> = {
   avatar: (id) =>
     client`UPDATE profiles SET avatar_url = 'https://example.test/a.webp?t=2' WHERE id = ${id}`,
   bio: (id) => client`UPDATE profiles SET bio = 'a new bio' WHERE id = ${id}`,
@@ -315,7 +367,8 @@ const softDelete = (table: string) => (id: string) =>
 /**
  * Takes the row out of what its check covers, as removing it does. An edit
  * request is never deleted: it stops being shown when its chunk is published.
- * A member article is taken down by its status.
+ * A member article is taken down by its status, and an edit in a problem's
+ * history is deleted.
  */
 const REMOVE: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
   avatar: softDelete('profiles'),
@@ -329,10 +382,11 @@ const REMOVE: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
     WHERE id = (SELECT chunk_id FROM chunk_edit_requests WHERE id = ${id})
   `,
   problem: softDelete('positions'),
+  problem_revision: (id) => client`DELETE FROM position_content_revisions WHERE id = ${id}`,
   article: (id) => client`UPDATE articles SET status = 'removed' WHERE id = ${id}`,
 };
 
-const TABLES: Record<FlaggedContentKind, string> = {
+const TABLES: Record<EditableKind, string> = {
   avatar: 'profiles',
   bio: 'profiles',
   post: 'topic_posts',
@@ -356,17 +410,18 @@ describe('flagged content in PostgreSQL', () => {
       'chunk_edit_requests',
       'positions',
       'puzzle_solutions',
+      'position_content_revisions',
       'articles',
       'text_check_usage',
       'rate_limit_events',
     ]) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
-    await addTextCheckColumns(client, ['positions']);
+    await addTextCheckColumns(client, ['positions', 'position_content_revisions']);
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, positions, puzzle_solutions, articles`;
+    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, positions, puzzle_solutions, position_content_revisions, articles`;
   });
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;
@@ -387,7 +442,7 @@ describe('flagged content in PostgreSQL', () => {
             authorBanned: false,
             ...EXPECTED_CONTENT[kind],
             reasons: ['ONE', 'TWO'],
-            version: EXPECTED_VERSION[kind],
+            version: expectedVersion(kind, id),
             createdAt: new Date(WRITTEN_AT),
           },
         ],
@@ -401,15 +456,13 @@ describe('flagged content in PostgreSQL', () => {
       expect((await list(kind)).rows.map((row) => row.reasons)).toEqual([null]);
     });
 
-    it('drops an item once it is edited, removed or judged passed', async () => {
-      const { id: edited } = await INSERT_FLAGGED[kind](['ONE']);
-      await EDIT[kind](edited);
+    it('drops an item once it is removed or judged passed', async () => {
       const { id: removed } = await INSERT_FLAGGED[kind](['ONE']);
       await REMOVE[kind](removed);
       const { id: passed, authorId } = await INSERT_FLAGGED[kind](['ONE']);
       expect((await list(kind)).rows.map((row) => row.id)).toEqual([passed]);
 
-      expect(await allow(kind, passed, EXPECTED_VERSION[kind])).toEqual({
+      expect(await allow(kind, passed, expectedVersion(kind, passed))).toEqual({
         authorId,
         ...EXPECTED_CONTENT[kind],
         reasons: ['ONE'],
@@ -418,17 +471,72 @@ describe('flagged content in PostgreSQL', () => {
       expect((await countFlaggedContent())[kind]).toBe(0);
     });
 
-    it('allows nothing when the item changed since it was read, or was already allowed', async () => {
-      const { id: edited } = await INSERT_FLAGGED[kind](['ONE']);
-      await EDIT[kind](edited);
-      expect(await allow(kind, edited, EXPECTED_VERSION[kind])).toBeNull();
-
+    it('allows nothing for another version than the listed one, or when it was already allowed', async () => {
       const { id } = await INSERT_FLAGGED[kind](['ONE']);
       expect(await allow(kind, id, 'another version')).toBeNull();
       expect((await list(kind)).rows).toMatchObject([{ id, reasons: ['ONE'] }]);
 
-      expect(await allow(kind, id, EXPECTED_VERSION[kind])).not.toBeNull();
+      expect(await allow(kind, id, expectedVersion(kind, id))).not.toBeNull();
+      expect(await allow(kind, id, expectedVersion(kind, id))).toBeNull();
+    });
+  });
+
+  it.each(EDITABLE_KINDS)(
+    'drops a %s once it is edited, and no longer allows the version that was read',
+    async (kind) => {
+      const { id } = await INSERT_FLAGGED[kind](['ONE']);
+      await EDIT[kind](id);
+
+      expect(await list(kind)).toEqual({ rows: [], totalCount: 0 });
       expect(await allow(kind, id, EXPECTED_VERSION[kind])).toBeNull();
+    }
+  );
+
+  it('decides an edit in the history of a problem apart from the problem and its other edits', async () => {
+    const problemId = await insertPuzzle('rude title', null, 'a note');
+    const first = await insertRevision(problemId, {
+      title: { from: 'a title', to: 'rude words' },
+    });
+    // The words the first edit wrote are what the second one replaced.
+    const second = await insertRevision(problemId, {
+      title: { from: 'rude words', to: 'rude title' },
+    });
+
+    await allow('problem_revision', first, first);
+
+    expect((await list('problem_revision')).rows.map((row) => row.id)).toEqual([second]);
+    expect((await list('problem')).rows.map((row) => row.id)).toEqual([problemId]);
+    const [row] = await client`
+      SELECT content_check_verdict, content_check_categories
+      FROM position_content_revisions WHERE id = ${first}`;
+    expect(row).toEqual({ content_check_verdict: 'passed', content_check_categories: null });
+  });
+
+  it('counts the edits of problems as the content check status page does, leaving out those without text or of a deleted problem', async () => {
+    const problemId = await insertPuzzle('a title', null, 'a note', { verdict: 'passed' });
+    await insertRevision(problemId, REVISION_CHANGES);
+    await insertRevision(problemId, REVISION_CHANGES, { verdict: 'passed' });
+    await insertRevision(problemId, REVISION_CHANGES, { verdict: null });
+    await insertRevision(
+      problemId,
+      { fen: { from: '8/8/8/8/8/8/8/8 w - - 0 1', to: '8/8/8/8/8/8/8/8 b - - 0 1' } },
+      { verdict: null }
+    );
+    const deleted = await insertPuzzle('gone', null, 'a note', { verdict: 'passed' });
+    await insertRevision(deleted, REVISION_CHANGES);
+    await REMOVE.problem(deleted);
+
+    const [counts, status] = await Promise.all([
+      countFlaggedContent(),
+      getProblemRevisionTextCheckStatus(),
+    ]);
+    expect(counts).toMatchObject({ problem_revision: 1 });
+    expect(status).toEqual({
+      passed: 1,
+      flagged: 1,
+      waiting: 1,
+      backingOff: 0,
+      oldestQueuedSince: new Date(WRITTEN_AT),
     });
   });
 

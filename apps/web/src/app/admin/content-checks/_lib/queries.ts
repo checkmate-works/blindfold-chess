@@ -13,7 +13,7 @@
  * drops when the queue drains.
  */
 import { utcDateKey } from '@blindfold-chess/features/exp';
-import { type AnyColumn, type SQL, eq, sql } from 'drizzle-orm';
+import { type AnyColumn, type SQL, eq, isNotNull, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import 'server-only';
 
@@ -25,6 +25,7 @@ import {
   chunkEditRequestCheckPopulation,
   postCheckPopulation,
   problemCheckPopulation,
+  problemRevisionCheckPopulation,
 } from '@/lib/content/check-population';
 import { textCheckBackingOffSql, textCheckRetryDueSql } from '@/lib/content/text-check-queue';
 import {
@@ -35,6 +36,7 @@ import {
   chunkTextHashSql,
   chunks,
   db,
+  positionContentRevisions,
   positions,
   problemTextHashSql,
   profileBioHashSql,
@@ -150,8 +152,7 @@ export async function getPostTextCheckStatus(now: Date = new Date()): Promise<Po
     queuedTextCheckStatus({
       table: topicPosts,
       population: postCheckPopulation(),
-      currentHash: topicPostContentHashSql(),
-      checkHash: topicPosts.contentCheckHash,
+      judged: eq(topicPosts.contentCheckHash, topicPostContentHashSql()),
       verdict: topicPosts.contentCheckVerdict,
       failedAt: topicPosts.contentCheckFailedAt,
       writtenAt: topicPosts.updatedAt,
@@ -208,8 +209,9 @@ export async function getBioTextCheckStatus(): Promise<BioTextCheckStatus> {
 
 /**
  * One kind of text the text check judges, counted over the rows its job takes
- * (`check-population.ts`): posts, chunks, chunk edit requests, problems or
- * member articles. They all spend the post check's daily budget.
+ * (`check-population.ts`): posts, chunks, chunk edit requests, problems, the
+ * edits in their history or member articles. They all spend the post check's
+ * daily budget.
  */
 export type QueuedTextCheckStatus = {
   /** Rows whose current text was judged `passed`. */
@@ -231,9 +233,11 @@ export type QueuedTextCheckStatus = {
 type QueuedTextCheckSource = {
   table: PgTable;
   population: SQL;
-  /** The hash of the row's current text, as the job computes it. */
-  currentHash: SQL<string>;
-  checkHash: AnyColumn;
+  /**
+   * The row's verdict is about its current text, as the job decides it; a row
+   * for which this is false or NULL is waiting.
+   */
+  judged: SQL;
   verdict: AnyColumn;
   failedAt: AnyColumn;
   /** When the row's text was last written; the check's own writes leave it alone. */
@@ -244,19 +248,18 @@ type QueuedTextCheckSource = {
 async function queuedTextCheckStatus(
   source: QueuedTextCheckSource
 ): Promise<QueuedTextCheckStatus> {
-  const judgedCurrent = sql`${source.checkHash} = ${source.currentHash}`;
-  const waiting = sql`${source.checkHash} IS DISTINCT FROM ${source.currentHash}`;
+  const waiting = sql`(${source.judged}) IS NOT TRUE`;
   const backingOff = textCheckBackingOffSql(source.failedAt);
   const queued = textCheckRetryDueSql(source.failedAt);
 
   const [row] = await db
     .select({
       passed:
-        sql<number>`count(*) filter (where ${source.verdict} = 'passed' and ${judgedCurrent})`.mapWith(
+        sql<number>`count(*) filter (where ${source.verdict} = 'passed' and ${source.judged})`.mapWith(
           Number
         ),
       flagged:
-        sql<number>`count(*) filter (where ${source.verdict} = 'flagged' and ${judgedCurrent})`.mapWith(
+        sql<number>`count(*) filter (where ${source.verdict} = 'flagged' and ${source.judged})`.mapWith(
           Number
         ),
       waiting: sql<number>`count(*) filter (where ${waiting})`.mapWith(Number),
@@ -288,8 +291,7 @@ export function getChunkTextCheckStatus(): Promise<QueuedTextCheckStatus> {
   return queuedTextCheckStatus({
     table: chunks,
     population: chunkCheckPopulation(),
-    currentHash: chunkTextHashSql(),
-    checkHash: chunks.contentCheckHash,
+    judged: eq(chunks.contentCheckHash, chunkTextHashSql()),
     verdict: chunks.contentCheckVerdict,
     failedAt: chunks.contentCheckFailedAt,
     writtenAt: chunks.updatedAt,
@@ -306,8 +308,7 @@ export function getChunkEditRequestTextCheckStatus(): Promise<QueuedTextCheckSta
   return queuedTextCheckStatus({
     table: chunkEditRequests,
     population: chunkEditRequestCheckPopulation(),
-    currentHash: chunkEditRequestTextHashSql(),
-    checkHash: chunkEditRequests.contentCheckHash,
+    judged: eq(chunkEditRequests.contentCheckHash, chunkEditRequestTextHashSql()),
     verdict: chunkEditRequests.contentCheckVerdict,
     failedAt: chunkEditRequests.contentCheckFailedAt,
     writtenAt: chunkEditRequests.createdAt,
@@ -323,11 +324,28 @@ export function getProblemTextCheckStatus(): Promise<QueuedTextCheckStatus> {
   return queuedTextCheckStatus({
     table: positions,
     population: problemCheckPopulation(),
-    currentHash: problemTextHashSql(),
-    checkHash: positions.contentCheckHash,
+    judged: eq(positions.contentCheckHash, problemTextHashSql()),
     verdict: positions.contentCheckVerdict,
     failedAt: positions.contentCheckFailedAt,
     writtenAt: positions.updatedAt,
+  });
+}
+
+/**
+ * The problem edit history check's status
+ * (`checkUncheckedProblemRevisionTexts`): the edits that hold text, of the
+ * problems the problem check covers. An edit's row is written once and has no
+ * hash: it is judged as soon as it has a verdict, and its wait is counted
+ * from `created_at`.
+ */
+export function getProblemRevisionTextCheckStatus(): Promise<QueuedTextCheckStatus> {
+  return queuedTextCheckStatus({
+    table: positionContentRevisions,
+    population: problemRevisionCheckPopulation(),
+    judged: isNotNull(positionContentRevisions.contentCheckVerdict),
+    verdict: positionContentRevisions.contentCheckVerdict,
+    failedAt: positionContentRevisions.contentCheckFailedAt,
+    writtenAt: positionContentRevisions.createdAt,
   });
 }
 
@@ -341,8 +359,7 @@ export function getArticleTextCheckStatus(): Promise<QueuedTextCheckStatus> {
   return queuedTextCheckStatus({
     table: articles,
     population: articleCheckPopulation(),
-    currentHash: articleTextHashSql(),
-    checkHash: articles.contentCheckHash,
+    judged: eq(articles.contentCheckHash, articleTextHashSql()),
     verdict: articles.contentCheckVerdict,
     failedAt: articles.contentCheckFailedAt,
     writtenAt: articles.updatedAt,

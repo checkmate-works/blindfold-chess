@@ -75,6 +75,7 @@ describe('allowFlaggedContent', () => {
     ['chunk', 'chunk'],
     ['chunk_edit_request', 'chunk_edit_request'],
     ['problem', 'position'],
+    ['problem_revision', 'problem_revision'],
     ['article', 'article'],
   ] as const)('logs a %s as a %s', async (kind, targetType) => {
     await allowFlaggedContent({ ...INPUT, kind });
@@ -120,6 +121,26 @@ describe('allowFlaggedContent', () => {
       text: 'a'.repeat(5_000),
       textTruncated: true,
       textHash: 'hash',
+    });
+  });
+
+  it('logs the start of a long edit of a problem, which its target id identifies without a hash', async () => {
+    mocks.markFlaggedContentPassed.mockResolvedValue({
+      authorId: AUTHOR_ID,
+      text: 'a'.repeat(10_000),
+      imageUrl: null,
+      reasons: ['HATE'],
+    });
+
+    await allowFlaggedContent({ ...INPUT, kind: 'problem_revision', version: ITEM_ID });
+
+    expect(mocks.logModerationAction.mock.calls[0]![1]).toMatchObject({ targetId: ITEM_ID });
+    expect(mocks.logModerationAction.mock.calls[0]![1].metadata).toEqual({
+      kind: 'problem_revision',
+      reasons: ['HATE'],
+      authorId: AUTHOR_ID,
+      text: 'a'.repeat(5_000),
+      textTruncated: true,
     });
   });
 

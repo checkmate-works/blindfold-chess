@@ -10,6 +10,7 @@ import { deleteProblem } from '@/app/admin/positions/_actions/deleteProblem';
 import { deleteGameAdmin } from '@/app/admin/reports/_actions/deleteGameAdmin';
 import { deleteGameCommentAdmin } from '@/app/admin/reports/_actions/deleteGameCommentAdmin';
 import { removeChunkEditRequestAdmin } from '@/app/admin/reports/_actions/removeChunkEditRequestAdmin';
+import { removeProblemRevisionAdmin } from '@/app/admin/reports/_actions/removeProblemRevisionAdmin';
 import { resetProfileContentAdmin } from '@/app/admin/reports/_actions/resetProfileContentAdmin';
 import { deletePostAdmin } from '@/app/admin/users/_actions/deletePostAdmin';
 
@@ -32,7 +33,7 @@ const COMMON_LABELS = {
 };
 
 /**
- * What takes each kind down: the admin actions that already exist, each of
+ * What takes each kind down: one admin action per kind, each of
  * which works without a report, requires a reason and records itself in the
  * audit log. An avatar or a bio is removed by resetting the whole profile.
  * There is deliberately no action that clears only one of the two: resetting
@@ -48,6 +49,10 @@ const COMMON_LABELS = {
  *
  * A chunk edit request's row stays too, with status `removed`, but it leaves
  * every list, its proposer's included, so its button says it is deleted.
+ *
+ * An edit in a problem's history has an action of its own, which deletes that
+ * one entry: the problem's delete would take down a problem whose current
+ * text may be fine.
  */
 const REMOVE_ACTIONS: Record<
   FlaggedContentKind,
@@ -61,6 +66,7 @@ const REMOVE_ACTIONS: Record<
   chunk: deleteChunk,
   chunk_edit_request: removeChunkEditRequestAdmin,
   problem: deleteProblem,
+  problem_revision: removeProblemRevisionAdmin,
   article: removeMemberArticle,
 };
 
@@ -86,6 +92,16 @@ function removeLabels(kind: FlaggedContentKind) {
         'The article is hidden from everyone but its author, who can no longer edit or publish it and can still delete it. The author is not notified.',
     };
   }
+  if (kind === 'problem_revision') {
+    return {
+      button: 'Remove',
+      title: 'Remove flagged edit',
+      confirm: 'Remove',
+      confirming: 'Removing...',
+      explanation:
+        'This one edit is deleted from the problem’s edit history for everyone. The problem itself does not change: if its current text breaks the rules too, remove the problem. The same words can also be in the edit before or after this one, which is listed here on its own. The author is not notified.',
+    };
+  }
   return {
     button: 'Remove',
     title: 'Remove flagged content',
@@ -93,6 +109,14 @@ function removeLabels(kind: FlaggedContentKind) {
     confirming: 'Removing...',
     explanation: 'The content is deleted for everyone. The author is not notified.',
   };
+}
+
+/** What allowing does to the kind, for the Allow dialog. */
+function allowExplanation(kind: FlaggedContentKind): string {
+  if (kind === 'problem_revision') {
+    return 'Overrides the automated check: the edit is no longer flagged and its words are shown in the app’s edit history too.';
+  }
+  return 'Overrides the automated check: the content is no longer flagged and is shown in the app too. If it is edited, it is checked again.';
 }
 
 /**
@@ -141,10 +165,7 @@ export function FlaggedItemActions({ kind, id, version }: Props) {
         }}
         action={refreshOnSuccess((reason) => allowFlaggedContent({ kind, id, version, reason }))}
       >
-        <p className="text-sm text-muted-foreground mb-4">
-          Overrides the automated check: the content is no longer flagged and is shown in the app
-          too. If it is edited, it is checked again.
-        </p>
+        <p className="text-sm text-muted-foreground mb-4">{allowExplanation(kind)}</p>
       </ReasonConfirmButton>
     </div>
   );
