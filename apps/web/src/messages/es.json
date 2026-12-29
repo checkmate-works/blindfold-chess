@@ -2366,8 +2366,8 @@
   "gamesPage": {
     "tabs": {
       "label": "Partidas",
-      "mine": "Mis partidas",
-      "shared": "Partidas públicas"
+      "mine": "Tus partidas",
+      "shared": "Partidas compartidas"
     },
     "pageTitle": "Partidas",
     "help": {
@@ -2780,15 +2780,15 @@
       "blackWon": "Ganan las negras"
     },
     "list": {
-      "title": "Partidas publicadas",
+      "title": "Partidas compartidas",
       "empty": "Aún no se ha compartido ninguna partida.",
       "publishExisting": "Publicar una partida terminada",
-      "myPublished": "Mis partidas publicadas",
+      "myPublished": "Tus partidas publicadas",
       "sortBy": "Ordenar por",
       "sort": {
         "new": "Más recientes",
-        "clean": "Más limpias",
-        "strong": "Fuerza del rival"
+        "clean": "Menos ayudas",
+        "strong": "Rival más fuerte"
       },
       "aiReviewedBadge": "Con revisión IA"
     },
@@ -2975,7 +2975,7 @@
       "inputMode": {
         "manual": "Pegar PGN",
         "lichess": "URL de Lichess",
-        "myGames": "Mis partidas"
+        "myGames": "Tus partidas"
       },
       "lichessImport": {
         "placeholder": "https://lichess.org/...",

@@ -52,8 +52,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedGamesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, cardLabels, sp, totalCount, currentUser] = await Promise.all([
+  const [t, tGames, cardLabels, sp, totalCount, currentUser] = await Promise.all([
     getTranslations({ locale, namespace: 'sharedGames' }),
+    getTranslations({ locale, namespace: 'gamesPage' }),
     getSharedGameCardLabels(locale),
     searchParams,
     countSharedGames(),
@@ -74,7 +75,8 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
   ]);
 
   return (
-    <PageLayout title={t('list.title')} locale={locale}>
+    // The same heading as `/games`: the tabs under it name the list shown.
+    <PageLayout title={tGames('pageTitle')} locale={locale}>
       <div className="mb-6">
         <GamesTabs active="shared" locale={locale} />
       </div>

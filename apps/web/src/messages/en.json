@@ -2366,8 +2366,8 @@
   "gamesPage": {
     "tabs": {
       "label": "Games",
-      "mine": "My Games",
-      "shared": "Shared Games"
+      "mine": "Your games",
+      "shared": "Shared games"
     },
     "pageTitle": "Games",
     "help": {
@@ -2780,15 +2780,15 @@
       "blackWon": "Black won"
     },
     "list": {
-      "title": "Published games",
+      "title": "Shared games",
       "empty": "No games have been shared yet.",
       "publishExisting": "Publish a finished game",
-      "myPublished": "My published games",
+      "myPublished": "Your published games",
       "sortBy": "Sort by",
       "sort": {
         "new": "Newest",
-        "clean": "Cleanest",
-        "strong": "Opponent strength"
+        "clean": "Fewest aids",
+        "strong": "Strongest opponent"
       },
       "aiReviewedBadge": "AI reviewed"
     },
@@ -2975,7 +2975,7 @@
       "inputMode": {
         "manual": "Paste PGN",
         "lichess": "Lichess URL",
-        "myGames": "My Games"
+        "myGames": "Your games"
       },
       "lichessImport": {
         "placeholder": "https://lichess.org/...",

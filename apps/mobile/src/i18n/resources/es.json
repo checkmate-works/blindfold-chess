@@ -31,7 +31,7 @@
   },
   "tabs": {
     "home": "Inicio",
-    "play": "Jugar",
+    "play": "Partidas",
     "practice": "Práctica",
     "settings": "Ajustes",
     "mypage": "Mi página",
@@ -870,7 +870,7 @@
       },
       "details": {
         "constrained": "Vale cualquier cosa salvo verlo todo: Modo a ciegas en «Vistazo bajo demanda», Color de las Piezas en «Todas blancas», etc.",
-        "standardStart": "Esta partida empieza desde la posición de una guía, así que no cuenta. Empieza una partida nueva desde la pestaña Jugar.",
+        "standardStart": "Esta partida empieza desde la posición de una guía, así que no cuenta. Empieza una partida nueva desde la pestaña Partidas.",
         "boardHidden": "Mantenlo así durante toda la partida."
       },
       "notMet": "No cumplido",
@@ -2211,7 +2211,7 @@
     "home": {
       "tabs": {
         "title": "Las pestañas",
-        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
+        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Partidas inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
       },
       "account": {
         "title": "Mi página",
@@ -2636,7 +2636,6 @@
     "emptyMember": "Todavía no hay publicaciones.",
     "loadFailed": "No se pudieron cargar las publicaciones.",
     "notFound": "Este tema no está disponible.",
-    "sortLabel": "Ordenar publicaciones",
     "sorts": {
       "new": "Nuevas",
       "popular": "Populares",
