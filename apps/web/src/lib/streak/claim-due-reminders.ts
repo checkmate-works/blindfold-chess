@@ -2,6 +2,8 @@ import { type SQL, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
+import { isLiveProfile } from '@/lib/db/profile-select';
+import { profiles } from '@/lib/db/schema';
 import type { DbTxOrDb } from '@/lib/db/types';
 
 /**
@@ -22,7 +24,7 @@ const CLAIM_LIMIT = 2_000;
  * and returns their IDs. Due means: the reminder is on; in the member's saved time zone it is
  * at or up to {@link SEND_WINDOW} past their chosen time; they have not
  * practised on its scheduled date; and that date has not been claimed.
- * Deleted and banned members are left out (a deleted member's settings are deleted too,
+ * Deleted and banned members are left out (`isLiveProfile`; a deleted member's settings are deleted too,
  * but a failed cleanup step must not mean another push), as are members with
  * no device to send to, whose day is left unclaimed for when they add one.
  *
@@ -66,8 +68,8 @@ export async function claimDueReminders(
             AND d.local_date = scheduled.at::date
         )
         AND EXISTS (
-          SELECT 1 FROM profiles pr
-          WHERE pr.id = p.user_id AND pr.deleted_at IS NULL AND pr.banned_at IS NULL
+          SELECT 1 FROM ${profiles}
+          WHERE ${profiles.id} = p.user_id AND ${isLiveProfile()}
         )
         AND EXISTS (SELECT 1 FROM push_tokens t WHERE t.user_id = p.user_id)
       LIMIT ${CLAIM_LIMIT}
