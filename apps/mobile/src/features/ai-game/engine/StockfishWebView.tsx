@@ -1,11 +1,11 @@
-import React, {
-  forwardRef,
+import {
   useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
   useState,
 } from "react";
+import type { Ref } from "react";
 import { Platform, StyleSheet } from "react-native";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
@@ -25,6 +25,7 @@ export type StockfishWebViewHandle = {
 };
 
 type StockfishWebViewProps = {
+  ref?: Ref<StockfishWebViewHandle>;
   onMessage: (message: string) => void;
   onReady?: () => void;
   onError?: (error: string) => void;
@@ -53,10 +54,12 @@ type WebViewSource = {
 type NoExtraProps = Record<never, never>;
 type PlainWebView = WebView<NoExtraProps>;
 
-export const StockfishWebView = forwardRef<
-  StockfishWebViewHandle,
-  StockfishWebViewProps
->(function StockfishWebView({ onMessage, onReady, onError }, ref) {
+export function StockfishWebView({
+  ref,
+  onMessage,
+  onReady,
+  onError,
+}: StockfishWebViewProps) {
   const webViewRef = useRef<PlainWebView>(null);
   const [webViewSource, setWebViewSource] = useState<WebViewSource | null>(
     null,
@@ -158,7 +161,7 @@ export const StockfishWebView = forwardRef<
       })}
     />
   );
-});
+}
 
 const styles = StyleSheet.create({
   hidden: {
