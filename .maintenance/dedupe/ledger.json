@@ -9183,7 +9183,7 @@
       "plan": "Use BOARD_ORIENTATIONS (2 -> 1)",
       "impact": "1 file",
       "createdRun": "2026-12-29-a4f0ac9d2356",
-      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29",
       "branch": "worktree-dedupe-2026-12-29b",
       "commit": "0891741a5ecd282de78a2ae6399094c7bf371cb1",
       "pr": null,
@@ -9191,7 +9191,7 @@
       "reason": null,
       "sitesBefore": 2,
       "sitesAfter": 1,
-      "target": "packages/types/src/board.ts#BOARD_ORIENTATIONS",
+      "target": "packages/types/src/types/board.ts#BOARD_ORIENTATIONS",
       "implementedRun": "2026-12-29-a4f0ac9d2356"
     },
     {
