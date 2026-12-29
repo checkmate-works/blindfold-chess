@@ -15,18 +15,28 @@ vi.mock('@/lib/db', async () => ({
   db: { select: () => ({ from: () => ({ where: matchingProfiles }) }) },
 }));
 
-const adminClient = {
-  auth: {
-    admin: {
-      listUsers: async () => ({ data: { users: [{ id: 'by-email', email: 'Ann@example.com' }] } }),
-    },
-  },
-} as unknown as SupabaseClient;
+// `list-all-auth-users` loads the real admin client for its default argument.
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }));
+
+const ANN = { id: 'by-email', email: 'Ann@example.com' };
+const listUsers = vi.fn();
+const adminClient = { auth: { admin: { listUsers } } } as unknown as SupabaseClient;
+
+/** Answers the pages asked for, as Supabase Auth does. */
+function signUp(users: { id: string; email: string }[]) {
+  listUsers.mockImplementation(async ({ page, perPage }: { page: number; perPage: number }) => ({
+    data: { users: users.slice((page - 1) * perPage, page * perPage) },
+    error: null,
+  }));
+}
 
 const queryOf = async (userFilter: string) =>
   new PgDialect().sqlToQuery(await userFilterCondition(adminClient, userFilter, topicPosts.userId));
 
-beforeEach(() => matchingProfiles.mockReset());
+beforeEach(() => {
+  matchingProfiles.mockReset();
+  signUp([ANN]);
+});
 
 it('matches the users found by name and by email', async () => {
   matchingProfiles.mockResolvedValue([{ id: 'by-name' }]);
@@ -43,4 +53,20 @@ it('takes the filter literally, wildcard characters included', async () => {
 it('is false for every row when nobody matches', async () => {
   matchingProfiles.mockResolvedValue([]);
   expect((await queryOf('nobody')).sql).toBe('false');
+});
+
+it('finds an email however many users signed up before it', async () => {
+  matchingProfiles.mockResolvedValue([]);
+  const others = Array.from({ length: 1000 }, (_, i) => ({
+    id: `user-${i}`,
+    email: `user-${i}@example.com`,
+  }));
+  signUp([...others, ANN]);
+  expect((await queryOf('ann')).params).toEqual(['by-email']);
+});
+
+it('fails instead of matching nobody when the users cannot be read', async () => {
+  matchingProfiles.mockResolvedValue([]);
+  listUsers.mockResolvedValue({ data: { users: [] }, error: { message: 'unavailable' } });
+  await expect(queryOf('ann')).rejects.toThrow('unavailable');
 });
