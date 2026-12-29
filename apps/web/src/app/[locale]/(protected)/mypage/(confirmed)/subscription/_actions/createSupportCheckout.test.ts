@@ -59,9 +59,9 @@ vi.mock('@sentry/nextjs');
 // `createSupportCheckout.ts` reads `SITE_URL` from `@/config` at the top of
 // the module. We pin it so the URL assertions below are deterministic
 // regardless of `process.env.NEXT_PUBLIC_SITE_URL` in the test runner.
-vi.mock('@/config', () => ({
+vi.mock('@/config', async () => ({
   SITE_URL: 'https://test.example.com',
-  SUPPORTED_LOCALES: ['en', 'es', 'pt-BR', 'ja'] as const,
+  SUPPORTED_LOCALES: (await import('@blindfold-chess/types')).SUPPORTED_LOCALES,
 }));
 
 const { createSupportCheckout } = await import('./createSupportCheckout');
