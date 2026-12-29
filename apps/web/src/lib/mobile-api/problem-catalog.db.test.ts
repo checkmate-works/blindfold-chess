@@ -35,6 +35,7 @@ const client = postgres(LOCAL_DATABASE_URL, {
 
 const TABLES = [
   'positions',
+  'position_content_revisions',
   'puzzle_solutions',
   'featured_puzzles',
   'featured_memory_positions',
