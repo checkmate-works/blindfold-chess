@@ -199,6 +199,23 @@ export const ADMIN_NOTIFICATION_KINDS = {
     listHref: flaggedContentHref('problem'),
   },
   /**
+   * The text check flagged a row of a problem's edit history: a title, a
+   * description or a note as it was before or after one edit. Its own kind,
+   * not the problem kind, because what was judged is a past text, which the
+   * problem may no longer have, and what the moderator can take down is that
+   * row of the history, not the problem. The rows are on their own tab of
+   * the review queue; as for every flagged-text kind, the notification
+   * carries no id and names nobody.
+   */
+  problem_revision_text_flagged: {
+    label: 'Problem edit history flagged by the text check',
+    emailNoun: ['flagged problem edit', 'flagged problem edits'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => flaggedContentHref('problem_revision'),
+    listHref: flaggedContentHref('problem_revision'),
+  },
+  /**
    * The text check flagged a published member article: its title, excerpt or
    * body. The row carries no article id; the articles are on their own tab
    * of the review queue, where one is taken down (status `removed`), not

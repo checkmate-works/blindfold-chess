@@ -14,6 +14,7 @@ export const FLAGGED_CONTENT_KINDS = [
   'chunk',
   'chunk_edit_request',
   'problem',
+  'problem_revision',
   'article',
 ] as const;
 

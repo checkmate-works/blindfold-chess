@@ -6,6 +6,7 @@ import { checkUncheckedChunkTexts } from '@/lib/content/check-unchecked-chunk-te
 import { checkUncheckedGameCommentTexts } from '@/lib/content/check-unchecked-game-comment-texts';
 import { checkUncheckedGameTexts } from '@/lib/content/check-unchecked-game-texts';
 import { checkUncheckedPostTexts } from '@/lib/content/check-unchecked-post-texts';
+import { checkUncheckedProblemRevisionTexts } from '@/lib/content/check-unchecked-problem-revision-texts';
 import { checkUncheckedProblemTexts } from '@/lib/content/check-unchecked-problem-texts';
 import { runCronJob } from '@/lib/cron';
 import { checkUncheckedBios } from '@/lib/users/check-unchecked-bios';
@@ -16,16 +17,20 @@ import { checkUncheckedBios } from '@/lib/users/check-unchecked-bios';
  * check existed). Each job judges a bounded batch and records a verdict,
  * never deleting anything — `checkUncheckedPostTexts` has the reasoning, and
  * each other job's TSDoc what differs for its texts. Games, game comments,
- * chunks, chunk edit requests, problems and member articles are also judged
- * one at a time right after they are written; for them this run picks up what that
- * after-response check could not judge. The jobs spend one daily budget, so
- * they share a run rather than having a cron each, and they run in the order
- * in which a spent budget should leave them waiting: posts are written most
- * often, a game is published far less often, a comment is left on a
- * published game, chunks, the edit requests on them and problems are rarer
- * still and as short, a member article is the rarest and by far the most expensive
- * (up to about 51 units where the others cost one or two, so it must not
- * take the budget from them), and a bio rarely changes.
+ * chunks, chunk edit requests, problems, the rows of a problem's edit
+ * history and member articles are also judged right after they are written;
+ * for them this run picks up what that after-response check could not judge,
+ * and it alone judges the edit history written before that check existed. The
+ * jobs spend one daily budget, so they share a run rather than having a cron
+ * each, and they run in the order in which a spent budget should leave them
+ * waiting: posts are written most often, a game is published far less often,
+ * a comment is left on a published game, chunks, the edit requests on them
+ * and problems are rarer still and as short, a row of a problem's edit
+ * history is written as rarely and is about as short (it comes right after
+ * the problems, so that their current text goes first), a member article is
+ * the rarest and by far the most expensive (up to about 51 units where the
+ * others cost one or two, so it must not take the budget from them), and a
+ * bio rarely changes.
  *
  * A thin shim: auth and the error funnel both come from `@/lib/cron`.
  * `runCronJob` compares `CRON_SECRET` in constant time and answers 500
@@ -40,6 +45,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const chunks = await checkUncheckedChunkTexts();
     const chunkEditRequests = await checkUncheckedChunkEditRequestTexts();
     const problems = await checkUncheckedProblemTexts();
+    const problemRevisions = await checkUncheckedProblemRevisionTexts();
     const articles = await checkUncheckedArticleTexts();
     const bios = await checkUncheckedBios();
     return NextResponse.json({
@@ -50,6 +56,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       chunks,
       chunkEditRequests,
       problems,
+      problemRevisions,
       articles,
       bios,
     });
