@@ -27,11 +27,11 @@ type ImageCreateAction = (formData: FormData) => Promise<ImageAttachResult>;
  * and the reader taken to the post) and a toast says that an image is missing,
  * why, and that editing the post is where to attach it again. Leaving the
  * form open for a retry instead published the same post twice. Remembering
- * the post id for a retry that only uploads was not taken either: React has
- * already emptied the text field when the action ends, and whatever the
- * author typed or attached the second time would have to be dropped or
- * turned into an edit. The message is a toast because it has to outlive the
- * form, which an inline reply form's refresh can unmount.
+ * the post id for a retry that only uploads was not taken either: the author
+ * can change the text or the attachment before sending again, and that change
+ * would have to be dropped or turned into an edit. The message is a toast
+ * because it has to outlive the form, which an inline reply form's refresh
+ * can unmount.
  *
  * This is a fundamentally different lifecycle from the PGN / FEN paths
  * (which redirect server-side): navigation must be DEFERRED. The flow first

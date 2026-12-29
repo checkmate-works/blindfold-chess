@@ -171,3 +171,64 @@ it('keeps the attachment and shows the error when the post itself was refused', 
   expect(fetchMock).not.toHaveBeenCalled();
   expect(router.push).not.toHaveBeenCalled();
 });
+
+describe('a post the server refused', () => {
+  const spoilerForm = (
+    <BasePostForm
+      attachmentActions={attachmentActions}
+      translationNamespace="topics.squares.newPostForm"
+      enableSpoilerToggle
+    />
+  );
+  const spoilerToggle = () => screen.getByRole<HTMLInputElement>('checkbox');
+
+  // React resets a form when its action ends, whatever the action answered.
+  it('leaves what was typed in the form, ready to be sent again', async () => {
+    createPlain.mockResolvedValueOnce({ error: 'rateLimited' });
+    render(spoilerForm);
+    fireEvent.click(spoilerToggle());
+    await submit('a long comment');
+
+    expect(screen.getByRole('alert').textContent).toBe('rateLimited');
+    expect(contentField().value).toBe('a long comment');
+    expect(spoilerToggle().checked).toBe(true);
+    expect(screen.getByText('14 / 2,000')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(submitButton());
+    });
+    const sent = createPlain.mock.calls[1][1] as FormData;
+    expect(sent.get('content')).toBe('a long comment');
+    expect(sent.get('isSpoiler')).toBe('on');
+  });
+
+  it('leaves the latest text when it is refused twice', async () => {
+    createPlain.mockResolvedValue({ error: 'rateLimited' });
+    render(spoilerForm);
+    fireEvent.click(spoilerToggle());
+    await submit('first');
+    fireEvent.click(spoilerToggle());
+    await submit('second');
+
+    expect(contentField().value).toBe('second');
+    expect(spoilerToggle().checked).toBe(false);
+  });
+
+  it('is cleared from the form once it is accepted', async () => {
+    createPlain.mockResolvedValueOnce({ error: 'rateLimited' });
+    render(spoilerForm);
+    fireEvent.click(spoilerToggle());
+    await submit('a long comment');
+    await submit('a long comment');
+
+    expect(contentField().value).toBe('');
+    expect(spoilerToggle().checked).toBe(false);
+  });
+
+  it('leaves the text beside the images that were to go with it', async () => {
+    createForImages.mockResolvedValue({ error: 'rateLimited' });
+    await submitWithImages(newPostForm);
+
+    expect(contentField().value).toBe('look at this');
+  });
+});

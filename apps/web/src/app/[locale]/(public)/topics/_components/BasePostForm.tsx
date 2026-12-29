@@ -32,6 +32,15 @@ import type { AggregatedAttachmentMode } from './AttachmentModal';
 type ServerAction = (prev: { error?: string }, formData: FormData) => Promise<{ error?: string }>;
 
 /**
+ * What the last submit left behind. A refused one carries the submitted text
+ * and spoiler flag: React resets a form to its fields' default values when the
+ * form's action ends, even with an error, so these become the defaults and
+ * the author does not lose what they wrote. An accepted one is empty, which
+ * lets the reset clear the form.
+ */
+type SubmitState = { error?: string; refused?: { content: string; isSpoiler: boolean } };
+
+/**
  * Image-attach action for the 2-step flow: create the post (no redirect)
  * and return its id so the client can POST each file to
  * `/api/posts/[id]/images`. Optional — surfaces that do not (yet) support
@@ -176,8 +185,8 @@ export function BasePostForm({
 
   // The asynchronous image create→upload→deferred-navigate lifecycle lives
   // in its own hook; the wrapped action below only dispatches into it.
-  // The text field itself needs no reset: React empties an uncontrolled field
-  // when the form's action ends.
+  // The text field itself needs no reset: React does that when the form's
+  // action ends (see `SubmitState`).
   const resetForm = useCallback(() => {
     setIsDirty(false);
     setContentLength(0);
@@ -229,7 +238,19 @@ export function BasePostForm({
     [attachmentActions, action, runImageAttach]
   );
 
-  const [state, formAction, isPending] = useActionState(wrappedAction, {});
+  const submitAction = useCallback(
+    async (prev: SubmitState, formData: FormData): Promise<SubmitState> => {
+      const refused = {
+        content: String(formData.get('content') ?? ''),
+        isSpoiler: formData.get('isSpoiler') !== null,
+      };
+      const { error } = await wrappedAction({ error: prev.error }, formData);
+      return error ? { error, refused } : {};
+    },
+    [wrappedAction]
+  );
+
+  const [state, formAction, isPending] = useActionState<SubmitState, FormData>(submitAction, {});
   const { isBlocking, confirm, cancel } = useUnsavedChanges({ isDirty });
   const markDirty = useCallback(() => setIsDirty(true), []);
 
@@ -273,6 +294,7 @@ export function BasePostForm({
         <Textarea
           id={textareaId}
           name="content"
+          defaultValue={state.refused?.content ?? ''}
           rows={textareaRows}
           maxLength={MAX_CONTENT_LENGTH}
           placeholder={t('contentPlaceholder')}
@@ -323,6 +345,7 @@ export function BasePostForm({
           <input
             type="checkbox"
             name="isSpoiler"
+            defaultChecked={state.refused?.isSpoiler ?? false}
             className="h-4 w-4 rounded border-border"
             onChange={() => setIsDirty(true)}
           />
