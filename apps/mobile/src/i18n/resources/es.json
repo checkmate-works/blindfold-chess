@@ -3,6 +3,7 @@
     "start": "Iniciar",
     "cancel": "Cancelar",
     "continue": "Continuar",
+    "actionsFor": "Acciones para {{title}}",
     "back": "Atrás",
     "backToHelp": "Volver a la ayuda",
     "settings": "Ajustes",
@@ -3016,7 +3017,6 @@
         "newerVersion": "Actualiza la app para abrirlo",
         "invalid": "No se puede abrir en esta app"
       },
-      "actionsFor": "Acciones para {{title}}",
       "open": "Abrir",
       "delete": "Eliminar",
       "deleteConfirm": {

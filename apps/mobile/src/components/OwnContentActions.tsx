@@ -7,7 +7,8 @@ import { ListIcon, ListRow, ListSection } from "./List";
 type Props = {
   readonly editLabel: string;
   readonly deleteLabel: string;
-  readonly onEdit: () => void;
+  /** Absent for what can only be deleted: there is no Edit row then. */
+  readonly onEdit?: () => void;
   /** Asks first (`confirmDelete`): nothing takes a deletion back. */
   readonly onDelete: () => void;
   /** A deletion is under way: neither row answers. */
@@ -33,13 +34,15 @@ export function OwnContentActions({
   return (
     <View style={styles.actions}>
       <ListSection>
-        <ListRow
-          title={editLabel}
-          leading={<ListIcon ionicon="create-outline" />}
-          onPress={onEdit}
-          disabled={busy}
-          testID={`${testIDPrefix}-edit`}
-        />
+        {onEdit ? (
+          <ListRow
+            title={editLabel}
+            leading={<ListIcon ionicon="create-outline" />}
+            onPress={onEdit}
+            disabled={busy}
+            testID={`${testIDPrefix}-edit`}
+          />
+        ) : null}
         <ListRow
           title={deleteLabel}
           leading={

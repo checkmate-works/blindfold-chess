@@ -3,6 +3,7 @@
     "start": "開始",
     "cancel": "キャンセル",
     "continue": "続ける",
+    "actionsFor": "{{title}} の操作",
     "back": "戻る",
     "backToHelp": "説明に戻る",
     "settings": "設定",
@@ -3016,7 +3017,6 @@
         "newerVersion": "アプリを更新すると開けます",
         "invalid": "このアプリでは開けません"
       },
-      "actionsFor": "{{title}} の操作",
       "open": "開く",
       "delete": "削除",
       "deleteConfirm": {
