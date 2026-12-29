@@ -3,6 +3,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import 'server-only';
 
 import { getStripe } from '@/lib/billing/stripe';
+import { canceledSubscriptionFields } from '@/lib/billing/subscription-constants';
 import { expireSubscriptionStatus } from '@/lib/cache-expire';
 import { db, subscriptions } from '@/lib/db';
 
@@ -29,9 +30,9 @@ import { db, subscriptions } from '@/lib/db';
  *   that is treated as success and we still sync the local row.
  * - The local row is also written by the `customer.subscription.deleted`
  *   webhook, which `stripe.subscriptions.cancel()` always emits, so that write
- *   normally lands second. Both writers set exactly `status` → `canceled`,
- *   `cancelAt` → `null`, which is what makes the pair idempotent: whichever
- *   arrives last leaves the row in the same state.
+ *   normally lands second. Both writers set {@link canceledSubscriptionFields},
+ *   which is what makes the pair idempotent: whichever arrives last leaves the
+ *   row in the same state.
  * - `cancelAt` is the timestamp at which a *scheduled* cancellation will take
  *   effect (Stripe sets it when a user cancels through the customer portal),
  *   not a record of when a cancellation was carried out. The subscription card
@@ -81,12 +82,10 @@ export async function cancelAllActiveSubscriptions(userId: string): Promise<void
       );
     }
 
-    // Sync the local mirror inline rather than waiting on the webhook. These are
-    // the same three columns and the same values `handleSubscriptionDeleted`
-    // writes, so the two writes are interchangeable in either order.
+    // Sync the local mirror inline rather than waiting on the webhook.
     await db
       .update(subscriptions)
-      .set({ status: 'canceled', cancelAt: null, updatedAt: new Date() })
+      .set(canceledSubscriptionFields())
       .where(eq(subscriptions.id, row.id));
     // The webhook handler expires the user's cached `hasActiveSubscription`
     // answer after the same write, and this write must too: it is the one that

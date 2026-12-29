@@ -109,3 +109,20 @@ export function isSubscriptionActive(subscription: { status: string }): boolean 
 export function isCancellationScheduled(subscription: { cancelAt: Date | null }): boolean {
   return subscription.cancelAt !== null;
 }
+
+/**
+ * The columns a mirror row takes when its subscription has ended.
+ *
+ * Cancelling through Stripe always emits `customer.subscription.deleted`, so
+ * the canceller (`cancelAllActiveSubscriptions`) and the webhook
+ * (`handleSubscriptionDeleted`) both write the row for one cancellation, in an
+ * order nobody controls. Both take the values from here, so the row ends the
+ * same whichever lands last.
+ *
+ * `cancelAt` is cleared because it means "a cancellation is scheduled for this
+ * moment" (see {@link isCancellationScheduled}), and an ended subscription has
+ * nothing scheduled.
+ */
+export function canceledSubscriptionFields() {
+  return { status: 'canceled', cancelAt: null, updatedAt: new Date() };
+}
