@@ -66,16 +66,24 @@ vi.mock("../../theme", () => ({
   spacing: {},
 }));
 vi.mock("../own-problems/OwnProblemSection", () => ({
-  OwnProblemSection: ({ onDeleted }: { onDeleted: () => void }) => (
-    <button onClick={onDeleted}>deleted</button>
+  OwnProblemSection: () => null,
+}));
+vi.mock("../own-problems/OwnProblemMenu", () => ({
+  OwnProblemMenu: ({ leave }: { leave: () => void }) => (
+    <button onClick={leave}>deleted</button>
   ),
 }));
 vi.mock("../own-problems/own-problems-api", () => ({
   OWN_PROBLEM_ROUTES: { puzzle: { practice: "/practice/puzzle" } },
 }));
 vi.mock("../problem-author/use-problem-byline", () => ({
-  useProblemByline: () => ({
-    row: null,
+  useProblemByline: (
+    _problem: unknown,
+    _likeCount: unknown,
+    _onActions: unknown,
+    ownMenu: ReactNode,
+  ) => ({
+    row: ownMenu,
     isOwn: true,
     authorId: "author",
     pendingEditRequests: 0,

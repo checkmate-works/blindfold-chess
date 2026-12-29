@@ -31,8 +31,8 @@ import { useFetchedRecord } from "../../../lib/use-fetched-record";
  * before it is solved, as on the web, and not only from the result screen.
  *
  * The viewer's own problem opens here too, featured or not (from their list,
- * `./mine`), and has the ways to edit and delete it
- * (`OwnProblemSection`). Saving an edit closes the composer onto this page,
+ * `./mine`), with Edit and Delete under its "⋯"
+ * (`OwnProblemMenu`). Saving an edit closes the composer onto this page,
  * mounted under it with the content from before, so the page reads the puzzle
  * again whenever one is saved: `useProblemRevision` is in the key of the read.
  * Until the answer comes the old content stays, rather than a spinner.

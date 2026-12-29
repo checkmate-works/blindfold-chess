@@ -1,4 +1,4 @@
-import { useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -19,6 +19,7 @@ import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { fontSize, spacing, useTheme } from "../../theme";
 import type { useHelpSheet } from "../help/ScreenHelp";
+import { OwnProblemMenu } from "../own-problems/OwnProblemMenu";
 import { OwnProblemSection } from "../own-problems/OwnProblemSection";
 import {
   OWN_PROBLEM_ROUTES,
@@ -62,10 +63,9 @@ type Props = {
  * the top under its cover, the line with the author and the heart, the
  * author's description (running text under its heading, on no panel: a
  * `ListSection` panel holds rows, not prose), what the player sets before
- * starting, the way to the edit history, what the viewer can do with a
- * problem of their own (edit it, answer the pattern suggestions for it,
- * delete it) or, for another member, the way to suggest patterns for it, the
- * comments, and the actions in the footer.
+ * starting, the way to the edit history, the way to the pattern suggestions
+ * sent for a problem of the viewer's own or, for another member, the way to
+ * suggest patterns for it, the comments, and the actions in the footer.
  *
  * The edit history's row carries the date of the last edit. It is there for
  * everyone, not in the author's own section, because the one it tells
@@ -86,7 +86,8 @@ type Props = {
  * opened, which reads itself again: from then on the server no longer offers
  * the problem to this viewer (a featured one keeps its page, without the
  * author). The block's notice, with Undo, is left to the screen underneath.
- * The viewer deleting their own problem closes it the same way, and the
+ * On the viewer's own problem the "⋯" opens Edit and Delete instead
+ * (`OwnProblemMenu`); deleting it closes the page the same way, and the
  * notice that it was deleted is left to that screen too.
  *
  * The notice of the action that led here (a problem just published, or its
@@ -117,11 +118,7 @@ export function ProblemDetailScreen({
       id === undefined ? null : problemCommentTopic(kind, id, i18n.language),
     [kind, id, i18n.language],
   );
-  const byline = useProblemByline(
-    loaded ? { kind, id: loaded.id } : null,
-    loaded?.likeCount,
-    comments.list.onActions,
-  );
+  const [deleting, setDeleting] = useState(false);
   const reported = useRef(false);
   const left = useRef(false);
 
@@ -132,6 +129,21 @@ export function ProblemDetailScreen({
     if (router.canGoBack()) router.back();
     else router.replace(OWN_PROBLEM_ROUTES[kind].practice);
   };
+  const byline = useProblemByline(
+    loaded ? { kind, id: loaded.id } : null,
+    loaded?.likeCount,
+    comments.list.onActions,
+    loaded ? (
+      <OwnProblemMenu
+        kind={kind}
+        id={loaded.id}
+        title={loaded.title}
+        deleting={deleting}
+        onDeletingChange={setDeleting}
+        leave={leave}
+      />
+    ) : null,
+  );
   const overlays = {
     ...comments,
     closeActions: () => {
@@ -210,7 +222,7 @@ export function ProblemDetailScreen({
                   kind={kind}
                   id={loaded.id}
                   pendingEditRequests={byline.pendingEditRequests ?? 0}
-                  onDeleted={leave}
+                  disabled={deleting}
                 />
               ) : byline.pendingEditRequests !== null ? (
                 <ProblemSuggestRow
