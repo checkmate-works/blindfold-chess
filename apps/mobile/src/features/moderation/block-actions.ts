@@ -26,7 +26,8 @@ export type ModeratedPlayer = {
         | "chunk"
         | "position"
         | "article"
-        | "chunk_edit_request";
+        | "chunk_edit_request"
+        | "position_edit_request";
     }
   >;
 };

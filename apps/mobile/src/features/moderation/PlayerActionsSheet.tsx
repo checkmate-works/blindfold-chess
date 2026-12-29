@@ -310,7 +310,7 @@ export function PlayerActionsSheet({
  * two target types only because the server keeps them in different tables.
  * A chunk's "⋯" names the chunk (its title and description are the
  * evidence), as a published game's names the game. An edit request's names
- * the request.
+ * the request, whether it is for a chunk or for a problem.
  */
 function reportedThing(
   target: ModeratedPlayer["reportTarget"],
@@ -335,6 +335,7 @@ function reportedThing(
     case "article":
       return "article";
     case "chunk_edit_request":
+    case "position_edit_request":
       return "editRequest";
     case undefined:
       return "user";

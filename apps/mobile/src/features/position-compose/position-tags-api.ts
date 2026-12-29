@@ -12,7 +12,7 @@ import { asChunkSummary } from "../chunks/chunks-api";
  * save. A definition of the wrong type costs only the definition: the theme
  * can still be chosen by its name.
  */
-function asTheme(value: unknown): MobilePositionTheme | null {
+export function asTheme(value: unknown): MobilePositionTheme | null {
   if (!isRecord(value)) return null;
   const { id, slug, label, category, definition } = value;
   if (

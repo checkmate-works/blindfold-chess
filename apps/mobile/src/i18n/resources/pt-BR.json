@@ -170,7 +170,9 @@
       "problemComment": "{{name}} comentou no seu problema",
       "problemCommentReply": "{{name}} respondeu ao seu comentário em um problema",
       "problemCommentLike": "{{name}} curtiu seu comentário em um problema",
-      "problemLike": "{{name}} curtiu seu problema"
+      "problemLike": "{{name}} curtiu seu problema",
+      "positionEditRequest": "{{name}} sugeriu padrões para o seu problema",
+      "positionEditRequestAccepted": "{{name}} aceitou a sua sugestão de padrões"
     }
   },
   "recordCta": {
@@ -2482,9 +2484,7 @@
     "comments": "{{count}} comentários",
     "edit": "Editar",
     "delete": "Excluir",
-    "deleteFailed": "Não foi possível excluir. Tente novamente.",
-    "openOnWeb": "Abrir no site",
-    "openOnWebDescription": "Sugestões de edição"
+    "deleteFailed": "Não foi possível excluir. Tente novamente."
   },
   "problemHistory": {
     "title": "Histórico de edições",
@@ -3101,6 +3101,74 @@
     "steps": {
       "position": "Posição · 1/2",
       "details": "Detalhes · 2/2"
+    }
+  },
+  "problemEditRequests": {
+    "title": "Sugestões de padrões",
+    "tagSeparator": ", ",
+    "hiddenTags_one": "Mais {{count}} não pode ser mostrado no app",
+    "hiddenTags_other": "Mais {{count}} não podem ser mostrados no app",
+    "currentTags": "Tags atuais",
+    "noCurrentTags": "Ainda não há tags",
+    "tagsToAdd": "Tags a adicionar",
+    "ownerNote": "Ao aceitar, os temas e chunks sugeridos são adicionados a este problema.",
+    "proposerNote": "O autor aceita ou rejeita a sua sugestão. Até lá, você pode retirá-la.",
+    "notFound": "Este problema ou sugestão não pode ser mostrado",
+    "suggest": {
+      "title": "Sugerir padrões",
+      "intro": "Sugira temas ou chunks para adicionar a este problema. O autor analisa cada sugestão.",
+      "noneChosen": "Nenhum escolhido",
+      "chosenCount_one": "{{count}} escolhido",
+      "chosenCount_other": "{{count}} escolhidos",
+      "checkNote": "Uma sugestão com motivo é mostrada ao autor após uma verificação, que leva até cerca de 10 minutos."
+    },
+    "row": {
+      "pendingCount_one": "{{count}} pendente",
+      "pendingCount_other": "{{count}} pendentes",
+      "nonePending": "Nenhuma sugestão pendente",
+      "suggestDescription": "Proponha temas ou chunks ao autor",
+      "sent": "Sua sugestão",
+      "sentDescription": "Aguardando o autor"
+    },
+    "confirm": {
+      "accept": {
+        "title": "Aceitar esta sugestão?",
+        "message": "As tags sugeridas são adicionadas a este problema imediatamente.",
+        "confirm": "Aceitar"
+      },
+      "reject": {
+        "title": "Rejeitar esta sugestão?",
+        "message": "Não é possível desfazer.",
+        "confirm": "Rejeitar"
+      },
+      "withdraw": {
+        "title": "Retirar esta sugestão?",
+        "message": "Não é possível desfazer. Depois você poderá enviar outra.",
+        "confirm": "Retirar"
+      }
+    },
+    "errors": {
+      "nothingToAdd": "Escolha pelo menos um tema ou chunk que o problema ainda não tenha",
+      "commentTooLong": "O motivo é longo demais",
+      "invalidTheme": "Alguns dos temas escolhidos não estão mais disponíveis. Escolha novamente.",
+      "invalidChunk": "Alguns dos chunks escolhidos não estão mais disponíveis. Escolha novamente.",
+      "alreadyHasPending": "Você já tem uma sugestão pendente neste problema. Retire-a primeiro para sugerir outra coisa.",
+      "alreadyResolved": "Esta sugestão já foi tratada",
+      "ownerCannotPropose": "Você não pode sugerir no seu próprio problema. Edite-o diretamente.",
+      "blocked": "Você não pode sugerir nos problemas deste membro",
+      "termsAcceptanceRequired": "Aceite os Termos de Serviço atuais para continuar",
+      "rateLimited": "Muitas tentativas. Aguarde um momento e tente novamente.",
+      "notFound": "Este problema ou sugestão não pode ser mostrado",
+      "signedOut": "Entre com uma conta que tenha nome de usuário para continuar",
+      "offline": "Você está offline. Verifique a conexão e tente novamente.",
+      "generic": "Algo deu errado. Tente novamente."
+    },
+    "notices": {
+      "sent": "Sugestão enviada. O autor a verá após uma verificação."
+    },
+    "signUp": {
+      "signUpMessage": "Crie uma conta para sugerir padrões.",
+      "usernameMessage": "Escolha um nome de usuário para sugerir padrões."
     }
   }
 }

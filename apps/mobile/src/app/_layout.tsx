@@ -138,6 +138,24 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="practice/puzzle/history"
           options={{ title: t("problemHistory.title") }}
         />
+        {/* Suggesting patterns for a problem: the list of suggestions, the
+          form, and the two pickers the form opens. */}
+        <Stack.Screen
+          name="practice/puzzle/edit-requests"
+          options={{ title: t("problemEditRequests.title") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/suggest"
+          options={{ title: t("problemEditRequests.suggest.title") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/suggest-themes"
+          options={{ title: t("positionCompose.tags.themes") }}
+        />
+        <Stack.Screen
+          name="practice/puzzle/suggest-chunks"
+          options={{ title: t("positionCompose.tags.chunks") }}
+        />
         <Stack.Screen
           name="practice/puzzle/drafts"
           options={{ title: t("puzzleCompose.drafts.title") }}
@@ -172,6 +190,24 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen
           name="practice/position-memory/history"
           options={{ title: t("problemHistory.title") }}
+        />
+        {/* Suggesting patterns for a problem: the list of suggestions, the
+          form, and the two pickers the form opens. */}
+        <Stack.Screen
+          name="practice/position-memory/edit-requests"
+          options={{ title: t("problemEditRequests.title") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/suggest"
+          options={{ title: t("problemEditRequests.suggest.title") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/suggest-themes"
+          options={{ title: t("positionCompose.tags.themes") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/suggest-chunks"
+          options={{ title: t("positionCompose.tags.chunks") }}
         />
         <Stack.Screen
           name="practice/position-memory/drafts"

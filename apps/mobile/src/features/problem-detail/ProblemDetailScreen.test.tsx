@@ -74,7 +74,15 @@ vi.mock("../own-problems/own-problems-api", () => ({
   OWN_PROBLEM_ROUTES: { puzzle: { practice: "/practice/puzzle" } },
 }));
 vi.mock("../problem-author/use-problem-byline", () => ({
-  useProblemByline: () => ({ row: null, isOwn: true, authorId: "author" }),
+  useProblemByline: () => ({
+    row: null,
+    isOwn: true,
+    authorId: "author",
+    pendingEditRequests: 0,
+  }),
+}));
+vi.mock("../problem-edit-requests/ProblemSuggestRow", () => ({
+  ProblemSuggestRow: () => null,
 }));
 vi.mock("../puzzle/components/DetailBoard", () => ({
   useDetailBoard: () => ({ board: null }),

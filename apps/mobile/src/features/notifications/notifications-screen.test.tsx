@@ -119,6 +119,12 @@ vi.mock("../../navigation/ScreenNoticeSnackbar", () => ({
   ScreenNoticeSnackbar: () => null,
 }));
 vi.mock("../moderation", () => ({ ModerationSnackbar: () => null }));
+vi.mock("../own-problems/own-problems-api", () => ({
+  OWN_PROBLEM_ROUTES: {
+    puzzle: { practice: "/practice/puzzle" },
+    memoryPosition: { practice: "/practice/position-memory" },
+  },
+}));
 vi.mock("./MemberNotificationRow", () => ({
   MemberNotificationRow: ({
     notification,
@@ -327,6 +333,55 @@ describe("signed in", () => {
     await renderScreen();
     await press("notification-n-3");
     expect(push).toHaveBeenCalledExactlyOnceWith(route);
+  });
+
+  it("opens the suggestions for the player's problem, and the problem once theirs is accepted", async () => {
+    const on = (
+      id: string,
+      kind: "positionEditRequest" | "positionEditRequestAccepted",
+      problemType: "puzzle" | "memoryPosition",
+    ): AppNotification => ({
+      id,
+      kind,
+      actor: {
+        userId: "u2",
+        username: "bob",
+        displayName: null,
+        avatarUrl: null,
+      },
+      createdAt: at,
+      read: false,
+      problemType,
+      problemId: "p1",
+      title: "Mate in two",
+    });
+    serve(
+      [
+        on("n-3", "positionEditRequest", "puzzle"),
+        on("n-4", "positionEditRequest", "memoryPosition"),
+        on("n-5", "positionEditRequestAccepted", "puzzle"),
+      ],
+      [],
+    );
+    await renderScreen();
+    await press("notification-n-3");
+    await press("notification-n-4");
+    await press("notification-n-5");
+    expect(push.mock.calls).toEqual([
+      [{ pathname: "/practice/puzzle/edit-requests", params: { id: "p1" } }],
+      [
+        {
+          pathname: "/practice/position-memory/edit-requests",
+          params: { id: "p1" },
+        },
+      ],
+      [
+        {
+          pathname: "/practice/puzzle/[id]",
+          params: { id: "p1", title: "Mate in two" },
+        },
+      ],
+    ]);
   });
 
   it("opens the problem a notification is about", async () => {

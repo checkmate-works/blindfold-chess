@@ -35,6 +35,7 @@ describe("parseProblemAuthor", () => {
     expect(parseProblemAuthor({ author: PLAYER, self: false })).toEqual({
       player: PLAYER,
       self: false,
+      pendingEditRequests: 0,
     });
   });
 
@@ -42,11 +43,24 @@ describe("parseProblemAuthor", () => {
     expect(parseProblemAuthor({ author: null, self: true })).toEqual({
       player: null,
       self: true,
+      pendingEditRequests: 0,
     });
     expect(parseProblemAuthor({ author: null, self: false })).toEqual({
       player: null,
       self: false,
+      pendingEditRequests: 0,
     });
+  });
+
+  it("reads how many pattern suggestions wait, and none from a server that sends no count", () => {
+    const pending = (pendingEditRequests: unknown) =>
+      parseProblemAuthor({ author: null, self: true, pendingEditRequests })
+        ?.pendingEditRequests;
+
+    expect(pending(3)).toBe(3);
+    expect(pending(undefined)).toBe(0);
+    expect(pending(-1)).toBe(0);
+    expect(pending("3")).toBe(0);
   });
 
   it("carries over only the fields the app draws", () => {
@@ -93,6 +107,7 @@ describe("fetchProblemAuthor", () => {
     expect(await fetchProblemAuthor({ kind: "puzzle", id: "p1" })).toEqual({
       player: PLAYER,
       self: false,
+      pendingEditRequests: 0,
     });
     expect(api).toHaveBeenCalledWith("/puzzles/p1/author");
   });

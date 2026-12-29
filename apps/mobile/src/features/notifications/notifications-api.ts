@@ -42,6 +42,12 @@ import { readMobileJson } from "../../auth/read-mobile-json";
  * A problem's page has its comments, so the `problem` group is drawn: a
  * like or a comment on the player's problem, a reply to or a like on their
  * comment under one. Each opens the problem.
+ * The pattern suggestions for a problem have their list, so the
+ * `problemEditRequest` group is drawn: a suggestion another member sent for
+ * the player's problem, which opens that list, and the player's own
+ * suggestion accepted, which opens the problem. They are a group of their
+ * own, not more `problem` kinds, so that a version from before them, which
+ * asks for `problem` and could not draw these, does not count them unread.
  *
  * Every call names the groups it is about (`?kinds=`), among those this
  * version draws: the server
@@ -75,7 +81,14 @@ export type NotificationTab = "personal" | "announcements";
 /** The groups this version of the app draws, by the tab they belong to. */
 const TAB_GROUPS: Record<NotificationTab, readonly MobileNotificationGroup[]> =
   {
-    personal: ["member", "game", "topic", "chunk", "problem"],
+    personal: [
+      "member",
+      "game",
+      "topic",
+      "chunk",
+      "problem",
+      "problemEditRequest",
+    ],
     announcements: ["announcement"],
   };
 
@@ -170,6 +183,8 @@ export function readNotification(v: unknown): AppNotification | undefined {
     case "problemCommentReply":
     case "problemCommentLike":
     case "problemLike":
+    case "positionEditRequest":
+    case "positionEditRequestAccepted":
       return isMobileProblemKind(v.problemType) &&
         typeof v.problemId === "string" &&
         typeof v.title === "string"

@@ -1,21 +1,17 @@
-import { useCallback, useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { MobileChunkEditRequestAction } from "@blindfold-chess/features/mobile-api";
 
-import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
+import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import {
-  Button,
   ListRow,
   ListSection,
   Screen,
   SkeletonListSection,
 } from "../../../components";
-import { MemberAvatar } from "../../../components/MemberAvatar";
-import { MoreButton } from "../../../components/MoreButton";
-import { InReviewBadge } from "../../../features/chunks/ChunkRow";
 import {
   chunkErrorKey,
   fetchChunkEditRequests,
@@ -24,7 +20,11 @@ import {
   type ChunkEditRequests,
 } from "../../../features/chunks/chunks-api";
 import { ChunksSignUpOffer } from "../../../features/chunks/ChunksPanels";
-import { MemberLink } from "../../../features/members/MemberLink";
+import {
+  EditRequestCard,
+  EditRequestPart,
+} from "../../../features/edit-requests/EditRequestCard";
+import { useResolveEditRequest } from "../../../features/edit-requests/use-resolve-edit-request";
 import {
   ModerationSnackbar,
   PlayerActionsSheet,
@@ -32,17 +32,8 @@ import {
 } from "../../../features/moderation";
 import { useHiddenByMe } from "../../../features/moderation/use-hidden-by-me";
 import { isHiddenHere } from "../../../features/topic-comments/comment-thread";
-import { memberName } from "../../../lib/member-name";
-import { formatLocalDate } from "../../../lib/format-local-date";
 import { useFocusedRead } from "../../../lib/use-focused-read";
-import {
-  borderRadius,
-  fontSize,
-  fontWeight,
-  spacing,
-  touchTarget,
-  useTheme,
-} from "../../../theme";
+import { fontSize, spacing, useTheme } from "../../../theme";
 
 /**
  * Edit Requests (修正提案): the pending suggestions on one chunk — the
@@ -79,58 +70,25 @@ export default function ChunkEditRequestsScreen() {
     isMember && slug ? slug : null,
     () => fetchChunkEditRequests(slug),
   );
-  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<ModeratedPlayer | null>(null);
   const { hidden, onBlocked, onUnblocked, onReported } = useHiddenByMe();
-  // An answer to accept, reject or withdraw that arrives after the player has
-  // left the screen shows nothing.
-  const active = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      active.current = true;
-      return () => {
-        active.current = false;
-      };
-    }, []),
-  );
-
-  const resolve = (
-    request: ChunkEditRequest,
-    action: MobileChunkEditRequestAction,
-  ) => {
-    if (busyId !== null || !slug) return;
+  const { busyId, resolve } = useResolveEditRequest({
+    send: (requestId, action) =>
+      resolveChunkEditRequest(slug ?? "", requestId, action),
     // chunks.editRequests.confirm.{accept,reject,withdraw}.{title,message,confirm}
-    const words = `chunks.editRequests.confirm.${action}` as const;
-    Alert.alert(t(`${words}.title`), t(`${words}.message`), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t(`${words}.confirm`),
-        style: action === "accept" ? "default" : "destructive",
-        onPress: () => {
-          setBusyId(request.id);
-          void resolveChunkEditRequest(slug, request.id, action).then(
-            (result) => {
-              // Before the check: the screen stays mounted under the one the
-              // player went to, and would come back with its buttons off.
-              setBusyId(null);
-              if (!active.current) return;
-              if ("error" in result) {
-                // chunks.errors.{titleRequired,titleTooLong,slugRequired,
-                // slugTooLong,slugInvalid,slugTaken,descriptionTooLong,
-                // descriptionRequired,cannotEditPublished,nothingProposed,
-                // commentTooLong,alreadyHasPending,alreadyResolved,
-                // chunkNotDraft,ownerCannotPropose,blocked,
-                // termsAcceptanceRequired,rateLimited,notFound,signedOut,
-                // offline,generic}
-                Alert.alert(t(chunkErrorKey(result.error)));
-              }
-              reload();
-            },
-          );
-        },
-      },
-    ]);
-  };
+    confirmWords: (action) => ({
+      title: t(`chunks.editRequests.confirm.${action}.title`),
+      message: t(`chunks.editRequests.confirm.${action}.message`),
+      confirm: t(`chunks.editRequests.confirm.${action}.confirm`),
+    }),
+    // chunks.errors.{titleRequired,titleTooLong,slugRequired,slugTooLong,
+    // slugInvalid,slugTaken,descriptionTooLong,descriptionRequired,
+    // cannotEditPublished,nothingProposed,commentTooLong,alreadyHasPending,
+    // alreadyResolved,chunkNotDraft,ownerCannotPropose,blocked,
+    // termsAcceptanceRequired,rateLimited,notFound,signedOut,offline,generic}
+    errorMessage: (code) => t(chunkErrorKey(code)),
+    reload,
+  });
 
   let body;
   if (auth.status === "loading") {
@@ -175,13 +133,13 @@ export default function ChunkEditRequestsScreen() {
           </ListSection>
         ) : (
           requests.map((request) => (
-            <EditRequestCard
+            <ChunkEditRequestCard
               key={request.id}
               request={request}
               owner={answer.owner}
               busy={busyId === request.id}
               disabled={busyId !== null}
-              onResolve={(action) => resolve(request, action)}
+              onResolve={(action) => resolve(request.id, action)}
               onActions={setActionsFor}
             />
           ))
@@ -205,19 +163,13 @@ export default function ChunkEditRequestsScreen() {
   );
 }
 
-const AVATAR_SIZE = 32;
-
 /**
- * One request: who proposes it and when, what they propose for the title
- * and the description, their reason, and what the viewer can do with it.
+ * One request: what it proposes for the title and the description, and the
+ * proposer's reason, inside the card every edit request is drawn as.
  */
-function EditRequestCard({
+function ChunkEditRequestCard({
   request,
-  owner,
-  busy,
-  disabled,
-  onResolve,
-  onActions,
+  ...card
 }: {
   request: ChunkEditRequest;
   owner: boolean;
@@ -226,129 +178,31 @@ function EditRequestCard({
   onResolve: (action: MobileChunkEditRequestAction) => void;
   onActions: (player: ModeratedPlayer) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
-  const auth = useAuth();
-  const proposer = request.proposer;
-  const name = proposer ? memberName(proposer) : t("leaderboard.you");
-  const avatarUrl = proposer ? proposer.avatarUrl : viewerAvatarUrl(auth);
-  const date = formatLocalDate(request.createdAt, i18n.language);
-  const part = (label: string, text: string | null, testID: string) =>
-    text === null ? null : (
-      <View style={styles.part}>
-        <Text style={[styles.partLabel, { color: colors.mutedForeground }]}>
-          {label}
-        </Text>
-        {/* Plain text on purpose: no Markdown, no link detection. */}
-        <Text
-          style={[styles.partText, { color: colors.foreground }]}
-          testID={testID}
-        >
-          {text}
-        </Text>
-      </View>
-    );
-
+  const { t } = useTranslation();
+  const testID = `chunk-edit-request-${request.id}`;
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.card, borderColor: colors.panelBorder },
-      ]}
-      testID={`chunk-edit-request-${request.id}`}
+    <EditRequestCard
+      request={request}
+      reportTargetType="chunk_edit_request"
+      testID={testID}
+      {...card}
     >
-      <View style={styles.proposerLine}>
-        <MemberLink
-          username={proposer ? proposer.username : null}
-          name={name}
-          accessibilityLabel={`${name}, ${date}`}
-          style={styles.proposer}
-        >
-          <MemberAvatar
-            key={avatarUrl ?? ""}
-            url={avatarUrl}
-            size={AVATAR_SIZE}
-          />
-          <View style={styles.proposerText}>
-            <Text
-              style={[styles.name, { color: colors.foreground }]}
-              numberOfLines={2}
-            >
-              {name}
-            </Text>
-            <Text style={[styles.date, { color: colors.mutedForeground }]}>
-              {date}
-            </Text>
-          </View>
-        </MemberLink>
-        {request.self && !request.checked ? (
-          <InReviewBadge
-            testID={`chunk-edit-request-${request.id}-in-review`}
-          />
-        ) : null}
-        {proposer ? (
-          <MoreButton
-            onPress={() =>
-              onActions({
-                userId: proposer.userId,
-                name,
-                reportTarget: {
-                  targetType: "chunk_edit_request",
-                  targetId: request.id,
-                },
-              })
-            }
-            accessibilityLabel={t("leaderboard.actionsFor", { name })}
-            testID={`chunk-edit-request-${request.id}-actions`}
-          />
-        ) : null}
-      </View>
-      {part(
-        t("chunks.editRequests.proposedTitle"),
-        request.proposedTitle,
-        `chunk-edit-request-${request.id}-title`,
-      )}
-      {part(
-        t("chunks.editRequests.proposedDescription"),
-        request.proposedDescription,
-        `chunk-edit-request-${request.id}-description`,
-      )}
-      {part(
-        t("chunks.editRequests.reason"),
-        request.comment,
-        `chunk-edit-request-${request.id}-comment`,
-      )}
-      {owner && !request.self ? (
-        <View style={styles.actions}>
-          <Button
-            title={t("chunks.editRequests.accept")}
-            onPress={() => onResolve("accept")}
-            loading={busy}
-            disabled={disabled && !busy}
-            style={styles.action}
-            testID={`chunk-edit-request-${request.id}-accept`}
-          />
-          <Button
-            title={t("chunks.editRequests.reject")}
-            variant="outline"
-            onPress={() => onResolve("reject")}
-            disabled={disabled}
-            style={styles.action}
-            testID={`chunk-edit-request-${request.id}-reject`}
-          />
-        </View>
-      ) : request.self ? (
-        <Button
-          title={t("chunks.editRequests.withdraw")}
-          variant="outline"
-          fullWidth
-          onPress={() => onResolve("withdraw")}
-          loading={busy}
-          disabled={disabled && !busy}
-          testID={`chunk-edit-request-${request.id}-withdraw`}
-        />
-      ) : null}
-    </View>
+      <EditRequestPart
+        label={t("chunks.editRequests.proposedTitle")}
+        text={request.proposedTitle}
+        testID={`${testID}-title`}
+      />
+      <EditRequestPart
+        label={t("chunks.editRequests.proposedDescription")}
+        text={request.proposedDescription}
+        testID={`${testID}-description`}
+      />
+      <EditRequestPart
+        label={t("chunks.editRequests.reason")}
+        text={request.comment}
+        testID={`${testID}-comment`}
+      />
+    </EditRequestCard>
   );
 }
 
@@ -361,56 +215,5 @@ const styles = StyleSheet.create({
   note: {
     fontSize: fontSize.sm,
     lineHeight: 20,
-  },
-  card: {
-    borderWidth: 1,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  proposerLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-  },
-  proposer: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: touchTarget.actionSize,
-    borderRadius: borderRadius.md,
-  },
-  proposerText: {
-    flexShrink: 1,
-  },
-  name: {
-    fontSize: fontSize.md,
-    lineHeight: 20,
-    fontWeight: fontWeight.medium,
-  },
-  date: {
-    fontSize: fontSize.sm,
-    lineHeight: 18,
-  },
-  part: {
-    gap: 2,
-  },
-  partLabel: {
-    fontSize: fontSize.sm,
-    lineHeight: 18,
-    fontWeight: fontWeight.medium,
-  },
-  partText: {
-    fontSize: fontSize.md,
-    lineHeight: 22,
-  },
-  actions: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  action: {
-    flex: 1,
   },
 });

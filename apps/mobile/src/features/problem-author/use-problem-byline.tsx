@@ -56,7 +56,11 @@ import {
  * is the viewer's own content and shown to them checked or not.
  *
  * `isOwn` is for the page's section that only the author is offered: editing
- * the problem, opening it on the web and deleting it (`OwnProblemSection`).
+ * the problem, the pattern suggestions sent for it and deleting it
+ * (`OwnProblemSection`). `pendingEditRequests` is the count that section
+ * shows, and for any other member whether they have a suggestion of their
+ * own waiting; it is `null` for a viewer who is not shown members, who can
+ * neither send a suggestion nor read one.
  *
  * The line is at least a touch target tall from the first frame, with or
  * without an author, and the heart is pinned to its right end, so the
@@ -78,6 +82,8 @@ export function useProblemByline(
   isOwn: boolean;
   /** The other member who wrote it; null until loaded, or when not named. */
   authorId: string | null;
+  /** Null until loaded, and for a viewer who is not shown members. */
+  pendingEditRequests: number | null;
 } {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -188,6 +194,7 @@ export function useProblemByline(
     row,
     isOwn: author?.self ?? false,
     authorId: player?.userId ?? null,
+    pendingEditRequests: author?.pendingEditRequests ?? null,
   };
 }
 

@@ -170,7 +170,9 @@
       "problemComment": "{{name}} があなたの問題にコメントしました",
       "problemCommentReply": "{{name}} が問題でのあなたのコメントに返信しました",
       "problemCommentLike": "{{name}} が問題でのあなたのコメントにいいねしました",
-      "problemLike": "{{name}} があなたの問題にいいねしました"
+      "problemLike": "{{name}} があなたの問題にいいねしました",
+      "positionEditRequest": "{{name}} があなたの問題にパターンを提案しました",
+      "positionEditRequestAccepted": "{{name}} があなたのパターンの提案を採用しました"
     }
   },
   "recordCta": {
@@ -2482,9 +2484,7 @@
     "comments": "コメント {{count}}件",
     "edit": "編集",
     "delete": "削除",
-    "deleteFailed": "削除できませんでした。もう一度お試しください。",
-    "openOnWeb": "Webサイトで開く",
-    "openOnWebDescription": "編集リクエストの確認"
+    "deleteFailed": "削除できませんでした。もう一度お試しください。"
   },
   "problemHistory": {
     "title": "編集履歴",
@@ -3102,5 +3102,73 @@
       "position": "局面 · 1/2",
       "details": "仕上げ · 2/2"
     }
+  },
+  "problemEditRequests": {
+    "title": "パターンの提案",
+    "tagSeparator": "、",
+    "currentTags": "現在のタグ",
+    "noCurrentTags": "まだタグはありません",
+    "tagsToAdd": "追加するタグ",
+    "ownerNote": "採用すると、提案されたテーマとチャンクがこの問題に追加されます。",
+    "proposerNote": "作者が提案を採用または却下します。それまでは取り下げられます。",
+    "notFound": "この問題または提案は表示できません",
+    "suggest": {
+      "title": "パターンを提案する",
+      "intro": "この問題に追加するテーマやチャンクを作者に提案できます。作者が提案を確認します。",
+      "noneChosen": "未選択",
+      "checkNote": "理由を書いた提案は確認後に作者へ表示されます。最大 10 分ほどかかります。",
+      "chosenCount_one": "{{count}} 件選択中",
+      "chosenCount_other": "{{count}} 件選択中"
+    },
+    "row": {
+      "nonePending": "未対応の提案はありません",
+      "suggestDescription": "追加するテーマやチャンクを作者に提案",
+      "sent": "送った提案",
+      "sentDescription": "作者の対応待ちです",
+      "pendingCount_one": "未対応 {{count}} 件",
+      "pendingCount_other": "未対応 {{count}} 件"
+    },
+    "confirm": {
+      "accept": {
+        "title": "この提案を採用しますか？",
+        "message": "提案されたタグが直ちにこの問題に追加されます。",
+        "confirm": "採用"
+      },
+      "reject": {
+        "title": "この提案を却下しますか？",
+        "message": "元に戻せません。",
+        "confirm": "却下"
+      },
+      "withdraw": {
+        "title": "この提案を取り下げますか？",
+        "message": "元に戻せません。取り下げたあとで別の提案を送れます。",
+        "confirm": "取り下げ"
+      }
+    },
+    "errors": {
+      "nothingToAdd": "まだ付いていないテーマかチャンクを 1 つ以上選んでください",
+      "commentTooLong": "理由が長すぎます",
+      "invalidTheme": "選んだテーマの一部が利用できません。選び直してください。",
+      "invalidChunk": "選んだチャンクの一部が利用できません。選び直してください。",
+      "alreadyHasPending": "この問題には未対応の提案がすでにあります。別の内容を提案するには先に取り下げてください。",
+      "alreadyResolved": "この提案はすでに処理済みです",
+      "ownerCannotPropose": "自分の問題には提案できません。直接編集してください。",
+      "blocked": "このメンバーの問題には提案できません",
+      "termsAcceptanceRequired": "続けるには現在の利用規約への同意が必要です",
+      "rateLimited": "操作が多すぎます。しばらく待ってからもう一度お試しください。",
+      "notFound": "この問題または提案は表示できません",
+      "signedOut": "続けるにはユーザー名のあるアカウントでログインしてください",
+      "offline": "オフラインです。接続を確認してもう一度お試しください。",
+      "generic": "問題が発生しました。もう一度お試しください。"
+    },
+    "notices": {
+      "sent": "提案を送信しました。確認後に作者へ表示されます。"
+    },
+    "signUp": {
+      "signUpMessage": "パターンを提案するには、アカウントを作成してください。",
+      "usernameMessage": "パターンを提案するには、ユーザー名を設定してください。"
+    },
+    "hiddenTags_one": "ほか {{count}} 件はアプリで表示できません",
+    "hiddenTags_other": "ほか {{count}} 件はアプリで表示できません"
   }
 }

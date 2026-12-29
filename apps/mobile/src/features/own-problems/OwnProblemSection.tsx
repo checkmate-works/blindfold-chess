@@ -12,7 +12,6 @@ import {
 } from "../../components";
 import { confirmDelete } from "../../lib/confirm-delete";
 import { useMountedRef } from "../../lib/use-mounted-ref";
-import { openWebPage } from "../../lib/web-pages";
 import { postScreenNotice } from "../../navigation/screen-notice";
 import { spacing } from "../../theme";
 import {
@@ -24,18 +23,19 @@ import { OWN_PROBLEM_ROUTES, type OwnProblemKind } from "./own-problems-api";
 
 /**
  * Own Problem Actions (自分の問題の編集・削除): what the author of a published
- * problem can do with it, on the problem's own page: edit it, open it on the
- * web, delete it.
+ * problem can do with it, on the problem's own page: edit it, answer the
+ * pattern suggestions other members sent for it, delete it.
  *
  * The order is that of a chunk's page: the ways on first, and under them,
  * apart from the rows, the red button for what cannot be undone. Because it
  * cannot, the deletion asks first; once done, the page closes and the screen
  * it lands on says so.
  *
- * The way to the web stays beside Edit because the edit requests other members
- * send are only there, and its subtitle names just those. The edit history is
- * not a row of this section: anyone who sees the problem can open it, from a
- * row of the page itself.
+ * The suggestions' row is beside Edit because accepting one edits the
+ * problem too (it adds tags), and its subtitle says how many are waiting so
+ * that the author need not open the list to find it empty. The edit history
+ * is not a row of this section: anyone who sees the problem can open it, from
+ * a row of the page itself.
  *
  * This is the only way in. A "⋯" on the rows of the problem lists would be a
  * second one, on a row those lists share with other members' problems.
@@ -47,14 +47,17 @@ import { OWN_PROBLEM_ROUTES, type OwnProblemKind } from "./own-problems-api";
 export function OwnProblemSection({
   kind,
   id,
+  pendingEditRequests,
   onDeleted,
 }: {
   kind: OwnProblemKind;
   id: string;
+  /** The pattern suggestions of other members that wait for an answer. */
+  pendingEditRequests: number;
   /** The problem is gone: close its page. */
   onDeleted: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const mounted = useMountedRef();
   const [deleting, setDeleting] = useState(false);
@@ -111,17 +114,23 @@ export function OwnProblemSection({
           testID="own-problem-edit"
         />
         <ListRow
-          leading={<ListIcon ionicon="globe-outline" />}
-          title={t("ownProblems.openOnWeb")}
-          subtitle={t("ownProblems.openOnWebDescription")}
-          accessory="external"
-          onPress={() =>
-            openWebPage(
-              `${OWN_PROBLEM_ROUTES[kind].practice}/${encodeURIComponent(id)}`,
-              i18n.language,
-            )
+          leading={<ListIcon ionicon="pricetags-outline" />}
+          title={t("problemEditRequests.title")}
+          subtitle={
+            pendingEditRequests > 0
+              ? t("problemEditRequests.row.pendingCount", {
+                  count: pendingEditRequests,
+                })
+              : t("problemEditRequests.row.nonePending")
           }
-          testID="own-problem-web"
+          onPress={() =>
+            router.push({
+              pathname: `${OWN_PROBLEM_ROUTES[kind].practice}/edit-requests`,
+              params: { id },
+            })
+          }
+          disabled={deleting}
+          testID="own-problem-edit-requests"
         />
       </ListSection>
       <Button

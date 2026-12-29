@@ -41,7 +41,11 @@ export type ReportTarget =
   | { readonly targetType: "chunk"; readonly targetId: string }
   | { readonly targetType: "position"; readonly targetId: string }
   | { readonly targetType: "article"; readonly targetId: string }
-  | { readonly targetType: "chunk_edit_request"; readonly targetId: string };
+  | { readonly targetType: "chunk_edit_request"; readonly targetId: string }
+  | {
+      readonly targetType: "position_edit_request";
+      readonly targetId: string;
+    };
 
 /**
  * Sends a report on `target` to the moderators (`POST /reports`), with a

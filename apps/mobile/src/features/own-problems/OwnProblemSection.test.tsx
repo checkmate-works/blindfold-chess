@@ -25,7 +25,6 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
 vi.mock("../../theme", () => ({ spacing: {} }));
-vi.mock("../../lib/web-pages", () => ({ openWebPage: vi.fn() }));
 vi.mock("../../navigation/screen-notice", () => ({
   postScreenNotice: mocks.postScreenNotice,
 }));
@@ -33,7 +32,10 @@ vi.mock("../position-compose/problem-edit-api", () => ({
   deleteProblem: mocks.deleteProblem,
 }));
 vi.mock("./own-problems-api", () => ({
-  OWN_PROBLEM_ROUTES: { puzzle: {}, memoryPosition: {} },
+  OWN_PROBLEM_ROUTES: {
+    puzzle: { practice: "/practice/puzzle" },
+    memoryPosition: { practice: "/practice/position-memory" },
+  },
 }));
 vi.mock("../../components", () => {
   type Pressed = {
@@ -42,12 +44,20 @@ vi.mock("../../components", () => {
     loading?: boolean;
     testID: string;
   };
-  const Press = ({ onPress, disabled, loading, testID }: Pressed) => (
+  const Press = ({
+    onPress,
+    disabled,
+    loading,
+    testID,
+    subtitle,
+  }: Pressed & { subtitle?: string }) => (
     <button
       data-testid={testID}
       disabled={disabled || loading}
       onClick={onPress}
-    />
+    >
+      {subtitle}
+    </button>
   );
   return {
     Button: Press,
@@ -94,12 +104,57 @@ describe("the author's actions on a published problem", () => {
     ["puzzle", "/practice/puzzle/compose/position"],
     ["memoryPosition", "/practice/position-memory/compose/position"],
   ] as const)("opens a %s in its own composer to edit", (kind, pathname) => {
-    render(<OwnProblemSection kind={kind} id="p1" onDeleted={onDeleted} />);
+    render(
+      <OwnProblemSection
+        kind={kind}
+        id="p1"
+        pendingEditRequests={0}
+        onDeleted={onDeleted}
+      />,
+    );
     fireEvent.click(button("own-problem-edit"));
     expect(mocks.push).toHaveBeenCalledExactlyOnceWith({
       pathname,
       params: { edit: "p1" },
     });
+  });
+
+  it.each([
+    ["puzzle", "/practice/puzzle/edit-requests"],
+    ["memoryPosition", "/practice/position-memory/edit-requests"],
+  ] as const)(
+    "opens the pattern suggestions of a %s inside the app",
+    (kind, pathname) => {
+      render(
+        <OwnProblemSection
+          kind={kind}
+          id="p1"
+          pendingEditRequests={2}
+          onDeleted={onDeleted}
+        />,
+      );
+      const row = button("own-problem-edit-requests");
+      expect(row.textContent).toBe("problemEditRequests.row.pendingCount");
+      fireEvent.click(row);
+      expect(mocks.push).toHaveBeenCalledExactlyOnceWith({
+        pathname,
+        params: { id: "p1" },
+      });
+    },
+  );
+
+  it("says so when no suggestion is waiting", () => {
+    render(
+      <OwnProblemSection
+        kind="puzzle"
+        id="p1"
+        pendingEditRequests={0}
+        onDeleted={onDeleted}
+      />,
+    );
+    expect(button("own-problem-edit-requests").textContent).toBe(
+      "problemEditRequests.row.nonePending",
+    );
   });
 
   it.each([
@@ -109,7 +164,14 @@ describe("the author's actions on a published problem", () => {
     "deletes a %s only once confirmed, then closes the page before saying so",
     async (kind, composeKind) => {
       const answer = holdDeletion();
-      render(<OwnProblemSection kind={kind} id="p1" onDeleted={onDeleted} />);
+      render(
+        <OwnProblemSection
+          kind={kind}
+          id="p1"
+          pendingEditRequests={0}
+          onDeleted={onDeleted}
+        />,
+      );
 
       fireEvent.click(button("own-problem-delete"));
       expect(mocks.alert).toHaveBeenCalledExactlyOnceWith(
@@ -140,7 +202,14 @@ describe("the author's actions on a published problem", () => {
 
   it("stays with an error when the deletion fails, and can be tried again", async () => {
     const answer = holdDeletion();
-    render(<OwnProblemSection kind="puzzle" id="p1" onDeleted={onDeleted} />);
+    render(
+      <OwnProblemSection
+        kind="puzzle"
+        id="p1"
+        pendingEditRequests={0}
+        onDeleted={onDeleted}
+      />,
+    );
     fireEvent.click(button("own-problem-delete"));
     confirm();
     await answer("offline");
@@ -162,7 +231,12 @@ describe("the author's actions on a published problem", () => {
   it("does not go back again when the page was left during the deletion", async () => {
     const answer = holdDeletion();
     const { unmount } = render(
-      <OwnProblemSection kind="puzzle" id="p1" onDeleted={onDeleted} />,
+      <OwnProblemSection
+        kind="puzzle"
+        id="p1"
+        pendingEditRequests={0}
+        onDeleted={onDeleted}
+      />,
     );
     fireEvent.click(button("own-problem-delete"));
     confirm();
