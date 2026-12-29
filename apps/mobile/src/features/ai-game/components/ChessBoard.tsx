@@ -395,11 +395,14 @@ export function ChessBoard({
 
   const pieceSize = squareSize * 0.8;
 
+  /** A board without `playerColor` draws every piece plainly, held or not. */
+  const displayOf = (piece: NonNullable<BoardPiece>): PieceDisplay =>
+    displaySettings
+      ? resolvePieceDisplay(piece, displaySettings)
+      : { kind: "piece", type: piece.type, color: piece.color };
+
   const draggedPiece = activeDrag ? input.pieceAt(activeDrag.from) : null;
-  const draggedDisplay: PieceDisplay | null =
-    draggedPiece && displaySettings
-      ? resolvePieceDisplay(draggedPiece, displaySettings)
-      : null;
+  const draggedDisplay = draggedPiece ? displayOf(draggedPiece) : null;
   const dragPieceSize = squareSize * DRAG_PIECE_SCALE;
 
   const promotionCell = input.promotion
@@ -437,11 +440,7 @@ export function ChessBoard({
                   square === highlightedMove.to),
               isExternalHighlight: false,
             });
-            const display: PieceDisplay | null = piece
-              ? displaySettings
-                ? resolvePieceDisplay(piece, displaySettings)
-                : { kind: "piece", type: piece.type, color: piece.color }
-              : null;
+            const display = piece ? displayOf(piece) : null;
             const labelColor = light ? theme.lightText : theme.darkText;
             return (
               <View
