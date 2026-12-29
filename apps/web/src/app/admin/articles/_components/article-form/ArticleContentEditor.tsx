@@ -50,7 +50,7 @@ export function ArticleContentEditor({
   };
   onMarkdownChange: (value: string) => void;
   onTiptapChange: (value: TiptapJsonContent) => void;
-  onTiptapImageError: (message: string) => void;
+  onTiptapImageError: (code: string) => void;
 }) {
   // The Tiptap editor receives its own callback so the parent can
   // pre-process the JSON before persisting (e.g. extract plain text

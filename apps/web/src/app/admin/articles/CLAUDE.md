@@ -36,5 +36,5 @@ Image upload flow (`useImageUpload`):
 2. A 1x1 transparent GIF placeholder is inserted at cursor position.
 3. File is POSTed to `/api/admin/articles/[id]/images` (multipart/form-data).
 4. API validates (MIME type, binary signature, 5 MB limit), uploads to Supabase Storage (`article-images/{articleId}/{timestamp}.{ext}`), and records in `article_images` table.
-5. On success, placeholder is replaced with the public URL. On failure, placeholder is removed.
+5. On success, placeholder is replaced with the public URL. On failure, placeholder is removed and the error code is reported to the form, which words it (`adminErrorMessage` in the admin form).
 6. Image upload is disabled until the article has been saved (requires `articleId`).

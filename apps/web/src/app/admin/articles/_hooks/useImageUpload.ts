@@ -16,7 +16,12 @@ import { IMAGE_CLASS } from '../_lib/constants';
 type UseImageUploadOptions = {
   editor: Editor | null;
   articleId?: string;
-  onImageUploadError?: (message: string) => void;
+  /**
+   * Told why an upload failed, as a code for the form to word: the route's
+   * own, or `file_too_large` / `upload_failed` for a file refused here and
+   * for an answer without one.
+   */
+  onImageUploadError?: (code: string) => void;
   /**
    * The URL the image is POSTed to, built from the article's ID. Omitted, it
    * is the admin route {@link adminArticleImageEndpoint}; the member editor
@@ -39,7 +44,7 @@ export function adminArticleImageEndpoint(articleId: string): string {
  * 2. POST the file as multipart/form-data to `uploadEndpoint(articleId)` (by default
  *    the admin route `/api/admin/articles/[id]/images`).
  * 3. On success, replace the placeholder with the final Supabase Storage public URL.
- * 4. On failure, remove the placeholder and show an error toast.
+ * 4. On failure, remove the placeholder and report the error code.
  *
  * @remarks
  * - Upload is disabled until the article has been saved (no `articleId` yet),
@@ -69,7 +74,7 @@ export function useImageUpload({
       if (!articleId || !imageUploadEnabled) return;
 
       if (file.size > ADMIN_IMAGE_MAX_FILE_SIZE) {
-        onImageUploadError?.('ファイルサイズが大きすぎます（最大5MB）');
+        onImageUploadError?.('file_too_large');
         return;
       }
 
@@ -103,7 +108,7 @@ export function useImageUpload({
 
         if (!res.ok) {
           removePlaceholderImage(currentEditor, placeholderId);
-          onImageUploadError?.((await readApiError(res)) ?? 'Upload failed');
+          onImageUploadError?.((await readApiError(res)) ?? 'upload_failed');
           return;
         }
 
@@ -111,7 +116,7 @@ export function useImageUpload({
         replacePlaceholderImage(currentEditor, placeholderId, image.publicUrl, image.altText ?? '');
       } catch {
         removePlaceholderImage(currentEditor, placeholderId);
-        onImageUploadError?.('Upload failed');
+        onImageUploadError?.('upload_failed');
       } finally {
         setUploadCount((c) => c - 1);
       }

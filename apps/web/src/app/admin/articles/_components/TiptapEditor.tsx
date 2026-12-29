@@ -28,7 +28,8 @@ type TiptapEditorProps = {
   placeholder?: string;
   ariaLabel?: string;
   articleId?: string;
-  onImageUploadError?: (message: string) => void;
+  /** Told why an image upload failed, as a code for the form to word. */
+  onImageUploadError?: (code: string) => void;
   /**
    * Where an inserted image is uploaded, built from `articleId`. Omitted, it
    * is the admin route `/api/admin/articles/{id}/images`, so the admin

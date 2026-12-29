@@ -68,6 +68,49 @@ describe('useImageUpload', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/articles/article-1/images');
   });
 
+  it.each([
+    [
+      "the server's code",
+      () => Response.json({ error: 'insert_failed' }, { status: 500 }),
+      'insert_failed',
+    ],
+    [
+      'upload_failed when the answer holds no code',
+      () => new Response('<html>', { status: 502 }),
+      'upload_failed',
+    ],
+    [
+      'upload_failed when there was no answer',
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      'upload_failed',
+    ],
+  ])('reports %s', async (_label, answer, code) => {
+    fetchMock.mockImplementation(async () => answer());
+    const onImageUploadError = vi.fn();
+    const { result } = renderHook(() =>
+      useImageUpload({ editor: fakeEditor(), articleId: 'article-1', onImageUploadError })
+    );
+
+    act(() => result.current.handleFiles([pngFile()]));
+
+    await waitFor(() => expect(onImageUploadError).toHaveBeenCalledTimes(1));
+    expect(onImageUploadError).toHaveBeenCalledWith(code);
+  });
+
+  it('reports file_too_large without uploading a file over the limit', () => {
+    const onImageUploadError = vi.fn();
+    const { result } = renderHook(() =>
+      useImageUpload({ editor: fakeEditor(), articleId: 'article-1', onImageUploadError })
+    );
+    const file = pngFile();
+    Object.defineProperty(file, 'size', { value: 5 * 1024 * 1024 + 1 });
+
+    act(() => result.current.handleFiles([file]));
+
+    expect(onImageUploadError).toHaveBeenCalledWith('file_too_large');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('uploads nothing before the article has been saved', () => {
     const { result } = renderHook(() =>
       useImageUpload({ editor: fakeEditor(), uploadEndpoint: (id) => `/api/articles/${id}/images` })
