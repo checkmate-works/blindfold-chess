@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
@@ -23,8 +24,8 @@ import { MemberLink } from "./MemberLink";
  * and "⋯" for Report and Block. The report names what they published, not
  * the member, so that the moderators get its text.
  *
- * On the viewer's own page (`author` is `null`) it shows their own avatar,
- * leads nowhere and has no "⋯".
+ * On the viewer's own page (`author` is `null`) it shows their own avatar and
+ * leads nowhere, and its "⋯" is `ownMenu`: what they can do with it.
  *
  * `testID` names the two buttons `<testID>-author` and `<testID>-actions`:
  * `chunk-author`, `chunk-actions`, `shared-game-author` and
@@ -36,6 +37,7 @@ export function DetailAuthorLine({
   date,
   reportTarget,
   onActions,
+  ownMenu,
   testID,
 }: {
   /** The other member who published it; `null` for the viewer. */
@@ -48,6 +50,8 @@ export function DetailAuthorLine({
   readonly reportTarget: NonNullable<ModeratedPlayer["reportTarget"]>;
   /** "⋯" was pressed: open the sheet with Report and Block for this member. */
   readonly onActions: (player: ModeratedPlayer) => void;
+  /** The "⋯" of what the viewer published, with its sheet (`OwnContentMenu`). */
+  readonly ownMenu: ReactNode;
   readonly testID: string;
 }) {
   const { t } = useTranslation();
@@ -91,7 +95,9 @@ export function DetailAuthorLine({
           accessibilityLabel={t("leaderboard.actionsFor", { name })}
           testID={`${testID}-actions`}
         />
-      ) : null}
+      ) : (
+        ownMenu
+      )}
     </View>
   );
 }

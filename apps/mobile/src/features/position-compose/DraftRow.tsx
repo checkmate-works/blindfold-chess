@@ -4,20 +4,13 @@ import { useTranslation } from "react-i18next";
 import { EMPTY_BOARD_FEN } from "@blindfold-chess/features/chess-core/fen";
 import type { PositionDraftSummary } from "@blindfold-chess/features/position-draft";
 
-import {
-  BoardThumb,
-  BottomSheet,
-  FormError,
-  ListIcon,
-  ListRow,
-  ListSection,
-} from "../../components";
+import { BoardThumb, BottomSheet, ListRow } from "../../components";
 import { MoreButton } from "../../components/MoreButton";
 import { OwnContentActions } from "../../components/OwnContentActions";
 import { confirmDelete } from "../../lib/confirm-delete";
 import { formatLocalDate } from "../../lib/format-local-date";
 import { useMountedRef } from "../../lib/use-mounted-ref";
-import { feedbackColors, spacing } from "../../theme";
+import { spacing } from "../../theme";
 import { COMPOSE_KINDS } from "./compose-kinds";
 import { composeErrorKey } from "./compose-validation";
 
@@ -75,7 +68,7 @@ export function DraftRow({
       </View>
       <MoreButton
         onPress={onActions}
-        accessibilityLabel={t("positionCompose.drafts.actionsFor", { title })}
+        accessibilityLabel={t("common.actionsFor", { title })}
         testID={`${draft.kind}-draft-${draft.id}-actions`}
       />
     </View>
@@ -152,35 +145,17 @@ export function DraftActionsSheet({
       onClose={onClose}
       title={shown === null ? "" : titleOf(shown)}
     >
-      {shown === null ? null : shown.readable ? (
+      {shown === null ? null : (
         <OwnContentActions
           editLabel={t("positionCompose.drafts.open")}
           deleteLabel={t("positionCompose.drafts.delete")}
-          onEdit={() => onOpen(shown)}
+          onEdit={shown.readable ? () => onOpen(shown) : undefined}
           onDelete={() => askToDelete(shown)}
           busy={busy}
           error={error}
           testIDPrefix={`${shown.kind}-draft`}
           errorTestID={`${shown.kind}-draft-error`}
         />
-      ) : (
-        <View style={styles.actions}>
-          <ListSection>
-            <ListRow
-              title={t("positionCompose.drafts.delete")}
-              leading={
-                <ListIcon ionicon="trash-outline" tint={feedbackColors.error} />
-              }
-              accessory="none"
-              onPress={() => askToDelete(shown)}
-              disabled={busy}
-              testID={`${shown.kind}-draft-delete`}
-            />
-          </ListSection>
-          {error !== null && (
-            <FormError message={error} testID={`${shown.kind}-draft-error`} />
-          )}
-        </View>
       )}
     </BottomSheet>
   );
@@ -194,8 +169,5 @@ const styles = StyleSheet.create({
   },
   main: {
     flex: 1,
-  },
-  actions: {
-    gap: spacing.md,
   },
 });

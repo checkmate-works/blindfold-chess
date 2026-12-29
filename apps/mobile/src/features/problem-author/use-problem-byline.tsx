@@ -55,9 +55,12 @@ import {
  * The viewer's own problem says "You" beside the account's own avatar, which
  * is the viewer's own content and shown to them checked or not.
  *
- * `isOwn` is for the page's section that only the author is offered: editing
- * the problem, the pattern suggestions sent for it and deleting it
- * (`OwnProblemSection`). `pendingEditRequests` is the count that section
+ * On the viewer's own problem the "⋯" is `ownMenu` instead, the page's menu
+ * with Edit and Delete (`OwnProblemMenu`).
+ *
+ * `isOwn` is for the page's section that only the author is offered, the
+ * pattern suggestions sent for the problem (`OwnProblemSection`).
+ * `pendingEditRequests` is the count that section
  * shows, and for any other member whether they have a suggestion of their
  * own waiting; it is `null` for a viewer who is not shown members, who can
  * neither send a suggestion nor read one.
@@ -76,6 +79,8 @@ export function useProblemByline(
   likeCount: number | undefined,
   /** "⋯" was pressed: open the sheet with Report and Block. */
   onActions: (player: ModeratedPlayer) => void,
+  /** The "⋯" of the viewer's own problem, with its sheet. */
+  ownMenu: ReactNode,
 ): {
   row: ReactNode;
   /** The viewer wrote the problem; false until the author has loaded. */
@@ -186,6 +191,8 @@ export function useProblemByline(
           accessibilityLabel={t("leaderboard.actionsFor", { name })}
           testID="problem-actions"
         />
+      ) : author?.self ? (
+        ownMenu
       ) : null}
     </View>
   );
