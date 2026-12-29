@@ -66,6 +66,16 @@ export function hasOptionalLikeCount(v: Record<string, unknown>): boolean {
 }
 
 /**
+ * When a problem's content was last edited (`MobileProblemEdits`), or `null`
+ * for one with no recorded edit. Anything but a string reads as `null` too, a
+ * field missing from an older server's answer included: the page then only
+ * leaves out the way to the history, so it is no reason to fail the problem.
+ */
+export function readLastEditedAt(v: Record<string, unknown>): string | null {
+  return typeof v.lastEditedAt === "string" ? v.lastEditedAt : null;
+}
+
+/**
  * Another member as the server names them, rebuilt from the fields the app
  * draws: the id, the two names and the avatar. A field the server may add
  * later is not carried over: the app shows of another member only what passed

@@ -10,6 +10,7 @@ import {
   hasOptionalLikeCount,
   isRecord,
   isTitledPositionSummary,
+  readLastEditedAt,
 } from "../../auth/json-guards";
 import {
   readMobileJson,
@@ -95,7 +96,8 @@ export function isPuzzleList(v: unknown): v is PuzzleList {
  */
 export async function fetchPuzzle(id: string): Promise<LoadResult<Puzzle>> {
   return readMobileRecordOrNotFound(
-    (body) => (isPuzzle(body) ? body : null),
+    (body) =>
+      isPuzzle(body) ? { ...body, lastEditedAt: readLastEditedAt(body) } : null,
     `/puzzles/${encodeURIComponent(id)}`,
     { tokenOptional: true },
   );

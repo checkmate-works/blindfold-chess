@@ -66,6 +66,7 @@ describe("fetchPuzzle", () => {
     ...summary,
     description: null,
     solutions: [[{ san: "Qh7+", note: null }]],
+    lastEditedAt: null,
   };
 
   it("returns a well-formed puzzle", async () => {
@@ -86,6 +87,19 @@ describe("fetchPuzzle", () => {
     });
     api.mockResolvedValueOnce(json({ ...puzzle, likeCount: "3" }));
     await expect(fetchPuzzle("p1")).resolves.toBe("failed");
+  });
+
+  it("keeps the time of the last edit, and reads a missing or mistyped one as null", async () => {
+    const lastEditedAt = "2026-12-01T00:00:00.000Z";
+    api.mockResolvedValueOnce(json({ ...puzzle, lastEditedAt }));
+    await expect(fetchPuzzle("p1")).resolves.toEqual({
+      ...puzzle,
+      lastEditedAt,
+    });
+    for (const other of [undefined, 7]) {
+      api.mockResolvedValueOnce(json({ ...puzzle, lastEditedAt: other }));
+      await expect(fetchPuzzle("p1")).resolves.toEqual(puzzle);
+    }
   });
 
   it("resolves to failed, not a rejection, when a 2xx body is not JSON", async () => {
