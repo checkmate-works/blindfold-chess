@@ -88,6 +88,10 @@ const mockCheckProblemTextNow = vi.fn();
 vi.mock('@/lib/content/check-unchecked-problem-texts', () => ({
   checkProblemTextNow: (...args: unknown[]) => mockCheckProblemTextNow(...args),
 }));
+const mockCheckProblemRevisionTextsNow = vi.fn();
+vi.mock('@/lib/content/check-unchecked-problem-revision-texts', () => ({
+  checkProblemRevisionTextsNow: (...args: unknown[]) => mockCheckProblemRevisionTextsNow(...args),
+}));
 
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
@@ -157,6 +161,7 @@ const baseCreateParams = {
 beforeEach(() => {
   afterCallbacks.length = 0;
   mockCheckProblemTextNow.mockReset();
+  mockCheckProblemRevisionTextsNow.mockReset();
   mockListTermSlugs.mockResolvedValue([]);
 });
 
@@ -884,9 +889,33 @@ describe('the text check', () => {
 
     afterCallbacks.length = 0;
     mockCheckProblemTextNow.mockClear();
+    mockCheckProblemRevisionTextsNow.mockClear();
     await createPositionEntry({ ...baseCreateParams, validate: () => 'invalid' });
     await runAfterResponseWork();
     expect(mockCheckProblemTextNow).not.toHaveBeenCalled();
+    expect(mockCheckProblemRevisionTextsNow).not.toHaveBeenCalled();
+  });
+
+  it("reads the problem's edit history after the response too, once its current text was read", async () => {
+    mockSelectLimit.mockResolvedValue([{ ...ownedRow, type: 'puzzle' }]);
+    const order: string[] = [];
+    mockCheckProblemTextNow.mockImplementation(async () => {
+      await Promise.resolve();
+      order.push('current text');
+    });
+    mockCheckProblemRevisionTextsNow.mockImplementation(async () => {
+      order.push('edit history');
+    });
+    const { updatePositionEntry } = await import('./user-position-mutations');
+
+    expect(await updatePositionEntry({ ...baseUpdateParams, kind: 'puzzle' })).toMatchObject({
+      success: true,
+    });
+    expect(mockCheckProblemRevisionTextsNow).not.toHaveBeenCalled();
+    await runAfterResponseWork();
+
+    expect(mockCheckProblemRevisionTextsNow).toHaveBeenCalledExactlyOnceWith(TEST_POSITION_ID);
+    expect(order).toEqual(['current text', 'edit history']);
   });
 });
 
