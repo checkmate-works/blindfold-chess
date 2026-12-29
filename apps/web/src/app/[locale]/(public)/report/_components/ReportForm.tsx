@@ -109,7 +109,7 @@ export function ReportForm({ locale, targetType, targetId, returnPath, blockHref
     );
   }
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!reason) return;
     setError(null);
