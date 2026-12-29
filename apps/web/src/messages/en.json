@@ -1,5 +1,6 @@
 {
   "Common": {
+    "create": "Create",
     "anonymousUser": "Anonymous",
     "lastUpdated": "Last Updated: {date}",
     "pagination": {
@@ -2223,7 +2224,6 @@
     },
     "positionDrafts": {
       "chooser": {
-        "create": "Create",
         "new": "Start a new one",
         "continue": "Continue your latest draft",
         "all": "All drafts"

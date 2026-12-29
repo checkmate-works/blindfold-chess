@@ -2,12 +2,11 @@
 
 import { type ReactNode, useState } from 'react';
 
-import { Modal } from '@/app/[locale]/_components/Modal';
-
 import {
-  CREATE_PROBLEM_TRIGGER_CLASSES,
-  CreateProblemTriggerContent,
-} from './create-problem-trigger';
+  LIST_CREATE_TRIGGER_CLASSES,
+  ListCreateTriggerContent,
+} from '@/app/[locale]/_components/ListCreateTrigger';
+import { Modal } from '@/app/[locale]/_components/Modal';
 
 /**
  * The create button of a problem list for a member with drafts: instead of
@@ -36,10 +35,10 @@ export function CreateProblemChooser({
         aria-label={label}
         aria-haspopup="dialog"
         data-tour-id={tourId}
-        className={CREATE_PROBLEM_TRIGGER_CLASSES}
+        className={LIST_CREATE_TRIGGER_CLASSES}
         onClick={() => setIsOpen(true)}
       >
-        <CreateProblemTriggerContent text={text} />
+        <ListCreateTriggerContent text={text} />
       </button>
       <Modal
         isOpen={isOpen}

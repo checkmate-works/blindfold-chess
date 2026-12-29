@@ -1,5 +1,6 @@
 {
   "Common": {
+    "create": "作成",
     "anonymousUser": "匿名ユーザー",
     "lastUpdated": "最終更新日: {date}",
     "pagination": {
@@ -2223,7 +2224,6 @@
     },
     "positionDrafts": {
       "chooser": {
-        "create": "作成",
         "new": "新しく作る",
         "continue": "下書きの続きから",
         "all": "すべての下書き"
