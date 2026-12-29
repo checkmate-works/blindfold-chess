@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EditPostForm } from './EditPostForm';
@@ -50,4 +50,41 @@ describe('EditPostForm error display', () => {
     renderForm('somethingUnexpected');
     expect(await screen.findByText('topics.edit:error')).toBeInTheDocument();
   });
+});
+
+// React resets a form when its action ends, whatever the action answered.
+it.each([
+  ['set', false],
+  ['cleared', true],
+])('keeps the text and a spoiler flag just %s when the save is refused', async (_name, initial) => {
+  const editPostAction = vi.fn().mockResolvedValue({ error: 'error' });
+  render(
+    <EditPostForm
+      postId="post-1"
+      locale="en"
+      initialContent="hello"
+      initialIsSpoiler={initial}
+      enableSpoilerToggle
+      editPostAction={editPostAction}
+      onSaved={vi.fn()}
+      onCancel={vi.fn()}
+    />
+  );
+  const spoilerToggle = screen.getByRole<HTMLInputElement>('checkbox');
+  const save = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'topics.edit:save' }));
+    });
+  };
+  expect(spoilerToggle.checked).toBe(initial);
+
+  fireEvent.click(spoilerToggle);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'hello again' } });
+  await save();
+  expect(spoilerToggle.checked).toBe(!initial);
+
+  await save();
+  const sent = editPostAction.mock.calls[1][2] as FormData;
+  expect(sent.get('content')).toBe('hello again');
+  expect(sent.has('isSpoiler')).toBe(!initial);
 });
