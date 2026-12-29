@@ -8,7 +8,7 @@ describe('CreateProblemChooser', () => {
 
   it('shows the choices only after the button is pressed, and closes on Escape', () => {
     render(
-      <CreateProblemChooser label="Create Puzzle">
+      <CreateProblemChooser label="Create Puzzle" text="Create" tourId="create">
         <p>choices</p>
       </CreateProblemChooser>
     );

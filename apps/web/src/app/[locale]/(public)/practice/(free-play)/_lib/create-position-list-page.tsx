@@ -157,7 +157,7 @@ export function createPositionListPage(config: PositionListPageConfig) {
               title: t('help.create.title'),
               description: nl2br(t('help.create.description')),
               side: 'bottom' as const,
-              align: 'center' as const,
+              align: 'end' as const,
             },
           ]
         : []),
@@ -172,21 +172,21 @@ export function createPositionListPage(config: PositionListPageConfig) {
       >
         {currentPage === 1 && renderLead?.(locale)}
 
-        <div data-tour-id={`${tourIdPrefix}-intro`}>
-          <SectionTitle>{t('list.sectionTitle')}</SectionTitle>
-        </div>
-
-        {currentUser && (
-          <div data-tour-id={`${tourIdPrefix}-create`}>
+        <div className="relative">
+          <div data-tour-id={`${tourIdPrefix}-intro`}>
+            <SectionTitle>{t('list.sectionTitle')}</SectionTitle>
+          </div>
+          {currentUser && (
             <CreateProblemEntry
               kind={positionType}
               basePath={basePath}
               namespace={namespace}
               drafts={drafts}
               locale={locale}
+              tourId={`${tourIdPrefix}-create`}
             />
-          </div>
-        )}
+          )}
+        </div>
 
         {totalCount > 0 && (
           <div className="flex justify-end">

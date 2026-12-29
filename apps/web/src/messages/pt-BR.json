@@ -1452,7 +1452,7 @@
         },
         "create": {
           "title": "Criar um Problema",
-          "description": "Use o botão \"Criar Problema\" para registrar suas próprias posições e criar problemas originais.\nOs problemas que você cria são publicados na lista, para que outros usuários também possam tentar resolvê-los."
+          "description": "Use o botão \"+\" para registrar suas próprias posições e criar problemas originais.\nOs problemas que você cria são publicados na lista, para que outros usuários também possam tentar resolvê-los."
         }
       },
       "create": {
@@ -1563,7 +1563,7 @@
         },
         "create": {
           "title": "Criar um Puzzle",
-          "description": "Use o botão \"Criar Puzzle\" para registrar suas próprias posições e soluções e criar puzzles originais.\nOs puzzles que você cria são publicados na lista, para que outros usuários também possam tentar resolvê-los."
+          "description": "Use o botão \"+\" para registrar suas próprias posições e soluções e criar puzzles originais.\nOs puzzles que você cria são publicados na lista, para que outros usuários também possam tentar resolvê-los."
         }
       },
       "create": {
@@ -2223,6 +2223,7 @@
     },
     "positionDrafts": {
       "chooser": {
+        "create": "Criar",
         "new": "Começar um novo",
         "continue": "Continuar o último rascunho",
         "all": "Todos os rascunhos"

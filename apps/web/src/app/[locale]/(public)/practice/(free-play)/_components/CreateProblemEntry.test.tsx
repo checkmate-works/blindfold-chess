@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 
 import type { PositionDraftSummary } from '@blindfold-chess/features/position-draft';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -10,8 +10,8 @@ vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: string) => key,
 }));
 vi.mock('@/i18n/routing', () => ({
-  Link: ({ href, children }: { href: string; children: ReactNode }) => (
-    <a href={href}>{children}</a>
+  Link: ({ locale: _locale, ...props }: ComponentProps<'a'> & { locale: string }) => (
+    <a {...props} />
   ),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
@@ -36,6 +36,7 @@ async function renderEntry(drafts: PositionDraftSummary[]) {
       namespace: 'practice.puzzle',
       drafts,
       locale: 'en',
+      tourId: 'puzzle-list-create',
     })
   );
 }
@@ -47,6 +48,16 @@ describe('CreateProblemEntry', () => {
   it('links straight to the empty form without a draft of the kind', async () => {
     await renderEntry([draft('m', { kind: 'memory' })]);
     expect(hrefs()).toEqual(['/practice/puzzle/new']);
+  });
+
+  // The phone's "+" shows no word, and the tour skips a step without a target.
+  it.each([
+    ['link', []],
+    ['button', [draft('a')]],
+  ] as const)('names the %s and marks it for the help tour', async (role, drafts) => {
+    await renderEntry([...drafts]);
+    const control = screen.getByRole(role, { name: 'list.createButton' });
+    expect(control.getAttribute('data-tour-id')).toBe('puzzle-list-create');
   });
 
   it('offers a single draft beside a new problem, without the list', async () => {
