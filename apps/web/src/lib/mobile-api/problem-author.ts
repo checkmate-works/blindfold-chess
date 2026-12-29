@@ -12,6 +12,7 @@ import { getBlockedUserIds } from '@/lib/moderation/block';
 import type { PositionKind } from '@/lib/positions/kind';
 import { isValidUUID } from '@/lib/validations/uuid';
 
+import { isNameableMember } from './nameable-member';
 import { offeredProblemSql } from './offered-problem';
 import { mobilePlayerColumns, toMobilePlayer } from './player';
 
@@ -59,11 +60,9 @@ export function toMobileProblemAuthor(
   viewerId: string,
   blockedIds: readonly string[]
 ): MobileProblemAuthorResponse {
-  if (row.userId === null) return NOBODY;
   if (row.userId === viewerId) return { author: null, self: true };
-  const author = toMobilePlayer(row);
-  if (!author || row.banned || blockedIds.includes(row.userId)) return NOBODY;
-  return { author, self: false };
+  if (!isNameableMember(row, new Set(blockedIds))) return NOBODY;
+  return { author: toMobilePlayer(row), self: false };
 }
 
 /**
