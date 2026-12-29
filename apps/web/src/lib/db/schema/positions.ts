@@ -380,7 +380,9 @@ export const positionEditRequests = pgTable(
     /**
      * Lifecycle: `pending` (default), `accepted`, `rejected`,
      * `withdrawn`. All terminal states are immutable; idempotent at the
-     * application layer.
+     * application layer. `removed` is a moderator's: from any of the four,
+     * listed nowhere, the row kept as evidence
+     * (`POSITION_EDIT_REQUEST_STATUS_REMOVED`).
      */
     status: varchar('status', { length: 20 }).notNull().default('pending'),
     /** Set when the request leaves `pending`. */
@@ -412,6 +414,47 @@ export const positionEditRequests = pgTable(
      * hard-deleted (FK SET NULL).
      */
     resolverId: uuid('resolver_id'),
+
+    // --- Text check of the comment ---
+    /**
+     * The SHA-256 (lowercase hex) of the text the text check last judged,
+     * `positionEditRequestTextSql()`, and what it found
+     * (`content_check_verdict`: `'passed'` or `'flagged'`). Same types and
+     * meaning as the `chunk_edit_requests` columns of the same names. Both
+     * `null` means never checked.
+     *
+     * @design Only the comment is judged
+     * The comment is the one thing in a request its proposer wrote. The
+     * proposed tags are ids: a theme is the operator's glossary term, and a
+     * chunk has a check of its own, on its own row. A request without a
+     * comment therefore has nothing to judge, is never queued, and counts as
+     * shown-able as it is (`positionEditRequestTextPassedSql()`).
+     *
+     * @design Bound to the text, although a request is never edited today
+     * As on `chunk_edit_requests`: the verdict is bound to the comment's
+     * hash so that an "edit your pending suggestion" flow added later cannot
+     * let a new comment inherit a pass, and so that Allow in the review
+     * queue clears exactly the verdict the moderator read.
+     *
+     * Judged right after the submit's response, with the cron behind it
+     * (`check-unchecked-position-edit-request-texts.ts`). Never sent to
+     * visitors: the suggestions page selects
+     * {@link PUBLIC_POSITION_EDIT_REQUEST_COLUMNS}.
+     */
+    contentCheckHash: varchar('content_check_hash', { length: 64 }),
+    contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * The categories the text check flagged the comment for
+     * (`TextCheckCategory` names), for the moderator who decides about it.
+     * Written with the verdict, with a value only for `'flagged'`.
+     */
+    contentCheckCategories: text('content_check_categories').array(),
+    /**
+     * When the text check last failed to judge this request; `null` when it
+     * has not failed since its last verdict. The same back-off as
+     * `chunks.content_check_failed_at`.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
     ...timestamps,
   },
   (table) => [
@@ -437,11 +480,77 @@ export const positionEditRequests = pgTable(
     uniqueIndex('uq_position_edit_requests_one_pending')
       .on(table.positionId, table.proposerId)
       .where(sql`status = 'pending'`),
+    check(
+      'position_edit_requests_chk_content_check_verdict',
+      sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
+    ),
   ]
 );
 
 export type PositionEditRequest = typeof positionEditRequests.$inferSelect;
 export type NewPositionEditRequest = typeof positionEditRequests.$inferInsert;
+
+/**
+ * The `position_edit_requests` columns a page may read: every column but the
+ * text check's own (`content_check_*`), which are the moderators'. Listed one
+ * by one, so a column added later stays private until it is added here.
+ */
+export const PUBLIC_POSITION_EDIT_REQUEST_COLUMNS = {
+  id: positionEditRequests.id,
+  positionId: positionEditRequests.positionId,
+  proposerId: positionEditRequests.proposerId,
+  proposedThemeIds: positionEditRequests.proposedThemeIds,
+  proposedChunkIds: positionEditRequests.proposedChunkIds,
+  comment: positionEditRequests.comment,
+  status: positionEditRequests.status,
+  resolvedAt: positionEditRequests.resolvedAt,
+  resolvedBaseThemeIds: positionEditRequests.resolvedBaseThemeIds,
+  resolvedBaseChunkIds: positionEditRequests.resolvedBaseChunkIds,
+  resolverId: positionEditRequests.resolverId,
+  createdAt: positionEditRequests.createdAt,
+  updatedAt: positionEditRequests.updatedAt,
+} as const;
+
+/** The text check's own columns, by their name prefix so that a new one is covered. */
+type PositionEditRequestCheckColumn = Extract<keyof PositionEditRequest, `contentCheck${string}`>;
+
+/**
+ * An edit request as {@link PUBLIC_POSITION_EDIT_REQUEST_COLUMNS} selects it,
+ * with the check's columns declared absent so that a whole
+ * {@link PositionEditRequest} is not accepted in its place.
+ */
+export type PublicPositionEditRequest = Pick<
+  PositionEditRequest,
+  keyof typeof PUBLIC_POSITION_EDIT_REQUEST_COLUMNS
+> & {
+  [Column in PositionEditRequestCheckColumn]?: never;
+};
+
+/**
+ * SQL: the text of an edit request that the text check judges: its comment,
+ * empty when the request has none. What is judged, what is hashed
+ * ({@link positionEditRequestTextHashSql}) and what is compared before a
+ * verdict is written are this one expression.
+ */
+export const positionEditRequestTextSql = (): SQL<string> =>
+  sql<string>`coalesce(${positionEditRequests.comment}, '')`;
+
+/**
+ * SQL: the SHA-256 (hex) of the request's current
+ * {@link positionEditRequestTextSql}, as Postgres computes it; the value to
+ * store in `content_check_hash` and to compare it against.
+ */
+export const positionEditRequestTextHashSql = (): SQL<string> =>
+  sql<string>`encode(sha256(convert_to(${positionEditRequestTextSql()}, 'UTF8')), 'hex')`;
+
+/**
+ * SQL: nothing in the request waits for a verdict. Either it has no comment,
+ * so no member's text is in it, or its current comment was judged `passed`.
+ * False for a flagged comment, a never-checked one, and one changed since its
+ * check.
+ */
+export const positionEditRequestTextPassedSql = (): SQL<boolean> =>
+  sql<boolean>`(${positionEditRequestTextSql()} = '' or (${positionEditRequests.contentCheckVerdict} = 'passed' and ${positionEditRequests.contentCheckHash} = ${positionEditRequestTextHashSql()}))`;
 
 /**
  * Position Themes — junction between positions and the glossary terms

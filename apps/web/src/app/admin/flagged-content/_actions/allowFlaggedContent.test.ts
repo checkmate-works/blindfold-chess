@@ -76,6 +76,7 @@ describe('allowFlaggedContent', () => {
     ['chunk_edit_request', 'chunk_edit_request'],
     ['problem', 'position'],
     ['problem_revision', 'problem_revision'],
+    ['position_edit_request', 'position_edit_request'],
     ['article', 'article'],
   ] as const)('logs a %s as a %s', async (kind, targetType) => {
     await allowFlaggedContent({ ...INPUT, kind });

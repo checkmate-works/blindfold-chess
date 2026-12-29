@@ -7,14 +7,18 @@ import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translat
 
 import type { EditRequestStatus } from '@/lib/edit-requests/shared';
 import { localizeActionError } from '@/lib/i18n/localize-action-error';
+import { buildReportHref } from '@/lib/moderation/reports/report-href';
 import type { AuthorProfile } from '@/lib/users/author-profile';
 
+import { ActionsMenu } from '@/app/[locale]/_components/ActionsMenu';
+import { ReportedContentGate } from '@/app/[locale]/_components/ReportedContentGate';
 import { EditRequestHeader } from '@/app/[locale]/_components/edit-request/EditRequestHeader';
 import { EditRequestProposerComment } from '@/app/[locale]/_components/edit-request/EditRequestProposerComment';
 import { EditRequestResolutionControls } from '@/app/[locale]/_components/edit-request/EditRequestResolutionControls';
 import { buildResolutionLabels } from '@/app/[locale]/_components/edit-request/resolution-labels';
 import { useEditRequestResolution } from '@/app/[locale]/_components/edit-request/use-edit-request-resolution';
 import { useToast } from '@/app/[locale]/_contexts/ToastContext';
+import { useCurrentPathAsNext } from '@/app/[locale]/_hooks/use-current-path-as-next';
 
 import { acceptPositionEditRequest } from '../../_actions/acceptPositionEditRequest';
 import { rejectPositionEditRequest } from '../../_actions/rejectPositionEditRequest';
@@ -53,8 +57,19 @@ const WELL_KNOWN_ERRORS = new Set([
   'alreadyResolved',
 ]);
 
+/**
+ * One suggestion in a position's list. Every viewer but the proposer has "⋯"
+ * with Report, signed-out visitors included: the list is public, and the
+ * report page sends them to sign in and back. The report is about the
+ * comment, the one text the proposer wrote, so that is what folds away on
+ * the reporter's own screen while the report is open; the proposed tags and
+ * the owner's controls stay, since a reported suggestion can still be
+ * rejected.
+ */
 export function PositionEditRequestItem(props: Props) {
   const t = useTranslations('practice.positionEditRequests');
+  const tTopics = useTranslations('topics');
+  const currentPath = useCurrentPathAsNext();
   const tToast = useTranslations('toast');
   const router = useRouter();
   const { showToast } = useToast();
@@ -96,11 +111,36 @@ export function PositionEditRequestItem(props: Props) {
           // practice.positionEditRequests.status.<EditRequestStatus>: practice.positionEditRequests.status.pending, practice.positionEditRequests.status.accepted, practice.positionEditRequests.status.rejected, practice.positionEditRequests.status.withdrawn (EDIT_REQUEST_STATUSES)
           status: t(`status.${props.status}` as 'status.pending'),
         }}
+        menu={
+          props.viewerIsProposer ? undefined : (
+            <ActionsMenu
+              ariaLabel={tTopics('moreActions')}
+              items={[
+                {
+                  key: 'report',
+                  label: tTopics('report'),
+                  href: buildReportHref(
+                    props.locale,
+                    'position_edit_request',
+                    props.requestId,
+                    currentPath
+                  ),
+                },
+              ]}
+            />
+          )
+        }
       />
 
       {props.diff}
 
-      <EditRequestProposerComment label={t('proposerComment')} comment={props.comment} />
+      <ReportedContentGate
+        targetType="position_edit_request"
+        targetId={props.requestId}
+        labels={{ notice: tTopics('reportedNotice'), show: tTopics('showReported') }}
+      >
+        <EditRequestProposerComment label={t('proposerComment')} comment={props.comment} />
+      </ReportedContentGate>
 
       {resolution.error && (
         <p role="alert" className="text-sm text-destructive">

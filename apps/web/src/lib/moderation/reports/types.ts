@@ -53,8 +53,15 @@ export type { ReportReason } from '@blindfold-chess/features/mobile-api';
  * the request's status to `removed` (audit action
  * `remove_chunk_edit_request`), which takes it out of every list while
  * keeping the row. The entries are the "⋯" on a request in the chunk's list,
- * on the web and in the app. Edit requests for a puzzle or a position are not
- * reportable: nothing removes one yet.
+ * on the web and in the app.
+ *
+ * `position_edit_request` is a suggestion of tags for a puzzle or a
+ * position-memory problem, reported for its comment: the one text in it the
+ * proposer wrote (the tags are ids of glossary themes and of chunks, which
+ * are reported as chunks). "Remove content" sets the request's status to
+ * `removed` (audit action `remove_position_edit_request`), which takes it
+ * out of every list while keeping the row. The entries are the "⋯" on a
+ * request in the problem's list of suggestions, on the web and in the app.
  *
  * Adding a target needs all of the following, in this order:
  *  1. A way for an admin to remove or neutralise it, logged to the moderation
@@ -81,6 +88,7 @@ export const REPORT_TARGET_TYPES = [
   'game',
   'article',
   'chunk_edit_request',
+  'position_edit_request',
 ] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 

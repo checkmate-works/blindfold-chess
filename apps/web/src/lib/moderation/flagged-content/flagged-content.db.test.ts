@@ -158,6 +158,25 @@ async function insertEditRequest(
   return id;
 }
 
+/** A suggestion of tags for the problem `positionId`, with the proposer's `comment`. */
+async function insertPositionEditRequest(
+  positionId: string,
+  comment: string,
+  fields: Row = {}
+): Promise<string> {
+  const id = fields.id ?? randomUUID();
+  await client`
+    INSERT INTO position_edit_requests (id, position_id, proposer_id, proposed_theme_ids,
+                                        proposed_chunk_ids, comment, content_check_hash,
+                                        content_check_verdict, content_check_categories,
+                                        created_at, updated_at)
+    VALUES (${id}, ${positionId}, ${fields.authorId ?? randomUUID()}, ${JSON.stringify([randomUUID()])}::text::jsonb,
+            '[]'::jsonb, ${comment}, ${sha256Hex(comment)}, ${fields.verdict ?? 'flagged'},
+            ${fields.reasons ?? null}, ${fields.createdAt ?? WRITTEN_AT}, ${WRITTEN_AT})
+  `;
+  return id;
+}
+
 /** A puzzle whose solution's second move carries `note`. */
 async function insertPuzzle(
   title: string,
@@ -295,6 +314,12 @@ const INSERT_FLAGGED: Record<
     const id = await insertRevision(problemId, REVISION_CHANGES, { authorId, reasons });
     return { id, authorId };
   },
+  position_edit_request: async (reasons) => {
+    const authorId = await insertProfile();
+    const problemId = await insertPuzzle('a puzzle', null, 'a note', { verdict: 'passed' });
+    const id = await insertPositionEditRequest(problemId, 'a rude reason', { authorId, reasons });
+    return { id, authorId };
+  },
   article: async (reasons) => {
     const authorId = await insertProfile();
     return { id: await insertArticle('rude title', 'rude body', { authorId, reasons }), authorId };
@@ -317,6 +342,7 @@ const EXPECTED_CONTENT: Record<
   },
   problem: { text: 'rude title\nrude words\na rude note', imageUrl: null },
   problem_revision: { text: 'rude title\nfine title\na rude note', imageUrl: null },
+  position_edit_request: { text: 'a rude reason', imageUrl: null },
   article: { text: 'rude title\nrude body', imageUrl: null },
 };
 
@@ -339,6 +365,7 @@ const EXPECTED_VERSION: Record<EditableKind, string> = {
   chunk: sha256Hex('rude name\nrude words'),
   chunk_edit_request: sha256Hex('rude name\n\na rude reason'),
   problem: sha256Hex('rude title\nrude words\na rude note'),
+  position_edit_request: sha256Hex('a rude reason'),
   article: sha256Hex('rude title\nrude body\nrude body'),
 };
 
@@ -358,6 +385,8 @@ const EDIT: Record<EditableKind, (id: string) => Promise<unknown>> = {
     client`UPDATE chunk_edit_requests SET comment = 'a new reason' WHERE id = ${id}`,
   problem: (id) =>
     client`UPDATE puzzle_solutions SET solution_moves = '[]'::jsonb WHERE position_id = ${id}`,
+  position_edit_request: (id) =>
+    client`UPDATE position_edit_requests SET comment = 'a new reason' WHERE id = ${id}`,
   article: (id) => client`UPDATE articles SET content = 'a new body' WHERE id = ${id}`,
 };
 
@@ -366,7 +395,8 @@ const softDelete = (table: string) => (id: string) =>
 
 /**
  * Takes the row out of what its check covers, as removing it does. An edit
- * request is never deleted: it stops being shown when its chunk is published.
+ * request for a chunk is never deleted: it stops being shown when its chunk is
+ * published. One for a problem is taken off every list by its status.
  * A member article is taken down by its status, and an edit in a problem's
  * history is deleted.
  */
@@ -383,6 +413,8 @@ const REMOVE: Record<FlaggedContentKind, (id: string) => Promise<unknown>> = {
   `,
   problem: softDelete('positions'),
   problem_revision: (id) => client`DELETE FROM position_content_revisions WHERE id = ${id}`,
+  position_edit_request: (id) =>
+    client`UPDATE position_edit_requests SET status = 'removed' WHERE id = ${id}`,
   article: (id) => client`UPDATE articles SET status = 'removed' WHERE id = ${id}`,
 };
 
@@ -395,6 +427,7 @@ const TABLES: Record<EditableKind, string> = {
   chunk: 'chunks',
   chunk_edit_request: 'chunk_edit_requests',
   problem: 'positions',
+  position_edit_request: 'position_edit_requests',
   article: 'articles',
 };
 
@@ -411,17 +444,22 @@ describe('flagged content in PostgreSQL', () => {
       'positions',
       'puzzle_solutions',
       'position_content_revisions',
+      'position_edit_requests',
       'articles',
       'text_check_usage',
       'rate_limit_events',
     ]) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
-    await addTextCheckColumns(client, ['positions', 'position_content_revisions']);
+    await addTextCheckColumns(client, [
+      'positions',
+      'position_content_revisions',
+      'position_edit_requests',
+    ]);
     state.db = drizzle(client);
   });
   beforeEach(async () => {
-    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, positions, puzzle_solutions, position_content_revisions, articles`;
+    await client`TRUNCATE profiles, topic_posts, games, game_comments, chunks, chunk_edit_requests, positions, puzzle_solutions, position_content_revisions, position_edit_requests, articles`;
   });
   afterAll(async () => {
     await client`DROP SCHEMA ${client(schemaName)} CASCADE`;

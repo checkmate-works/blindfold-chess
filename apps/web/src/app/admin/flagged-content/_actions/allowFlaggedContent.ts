@@ -25,6 +25,7 @@ const AUDIT_TARGET_TYPES = {
   chunk_edit_request: 'chunk_edit_request',
   problem: 'position',
   problem_revision: 'problem_revision',
+  position_edit_request: 'position_edit_request',
   article: 'article',
 } as const satisfies Record<FlaggedContentKind, string>;
 

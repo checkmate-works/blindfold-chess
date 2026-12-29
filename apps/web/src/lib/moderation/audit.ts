@@ -104,7 +104,14 @@ export type ModerationActionType =
    * and when the edit was made. The problem itself is unchanged. Always
    * carries a reason.
    */
-  | 'remove_problem_revision';
+  | 'remove_problem_revision'
+  /**
+   * An edit request for a problem removed by an admin: its status set to
+   * `'removed'`, the row kept. `metadata` holds the comment, the proposed
+   * tag ids, the proposer, the problem and the status it had. Always carries
+   * a reason.
+   */
+  | 'remove_position_edit_request';
 
 /** What the action was performed on. Pairs with `targetId`. */
 export type ModerationTargetType =
@@ -129,7 +136,12 @@ export type ModerationTargetType =
    * A `position_content_revisions` row: one edit in a problem's history. The
    * row is gone once it is removed; `metadata.positionId` names the problem.
    */
-  | 'problem_revision';
+  | 'problem_revision'
+  /**
+   * A `position_edit_requests` row: tags suggested for a puzzle or a
+   * position-memory problem, with the proposer's comment.
+   */
+  | 'position_edit_request';
 
 type LogInput = {
   /** The admin performing the action (`requireAdmin()`'s `userId`). */

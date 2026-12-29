@@ -10,6 +10,7 @@ import { deleteProblem } from '@/app/admin/positions/_actions/deleteProblem';
 import { deleteGameAdmin } from '@/app/admin/reports/_actions/deleteGameAdmin';
 import { deleteGameCommentAdmin } from '@/app/admin/reports/_actions/deleteGameCommentAdmin';
 import { removeChunkEditRequestAdmin } from '@/app/admin/reports/_actions/removeChunkEditRequestAdmin';
+import { removePositionEditRequestAdmin } from '@/app/admin/reports/_actions/removePositionEditRequestAdmin';
 import { removeProblemRevisionAdmin } from '@/app/admin/reports/_actions/removeProblemRevisionAdmin';
 import { resetProfileContentAdmin } from '@/app/admin/reports/_actions/resetProfileContentAdmin';
 import { deletePostAdmin } from '@/app/admin/users/_actions/deletePostAdmin';
@@ -67,6 +68,7 @@ const REMOVE_ACTIONS: Record<
   chunk_edit_request: removeChunkEditRequestAdmin,
   problem: deleteProblem,
   problem_revision: removeProblemRevisionAdmin,
+  position_edit_request: removePositionEditRequestAdmin,
   article: removeMemberArticle,
 };
 
@@ -100,6 +102,16 @@ function removeLabels(kind: FlaggedContentKind) {
       confirming: 'Removing...',
       explanation:
         'This one edit is deleted from the problem’s edit history for everyone. The problem itself does not change: if its current text breaks the rules too, remove the problem. The same words can also be in the edit before or after this one, which is listed here on its own. The author is not notified.',
+    };
+  }
+  if (kind === 'position_edit_request') {
+    return {
+      button: 'Remove',
+      title: 'Remove flagged edit request',
+      confirm: 'Remove',
+      confirming: 'Removing...',
+      explanation:
+        'The request leaves every list, whatever its status. Tags it proposed that were already accepted stay on the problem. The proposer is not notified.',
     };
   }
   return {

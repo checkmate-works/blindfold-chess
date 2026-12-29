@@ -9,6 +9,7 @@ import {
   gameComments,
   type games,
   type positionContentRevisions,
+  positionEditRequests,
   positions,
   type profiles,
   topicPosts,
@@ -117,6 +118,11 @@ const PASSED = {
     contentCheckVerdict: 'passed',
     contentCheckCategories: null,
   } satisfies PgUpdateSetSource<typeof positionContentRevisions>,
+  position_edit_request: {
+    contentCheckVerdict: 'passed',
+    contentCheckCategories: null,
+    updatedAt: sql`${positionEditRequests.updatedAt}`,
+  } satisfies PgUpdateSetSource<typeof positionEditRequests>,
   article: {
     contentCheckVerdict: 'passed',
     contentCheckCategories: null,

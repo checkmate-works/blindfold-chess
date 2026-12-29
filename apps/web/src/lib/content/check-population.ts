@@ -25,6 +25,8 @@ import {
   chunks,
   games,
   positionContentRevisions,
+  positionEditRequestTextSql,
+  positionEditRequests,
   positions,
   problemRevisionTextSql,
   profiles,
@@ -33,6 +35,7 @@ import {
 import { publiclyVisibleMemberArticle } from '@/lib/db/articles-visibility';
 import { publiclyVisible } from '@/lib/db/games-visibility';
 import { isLiveProfile } from '@/lib/db/profile-select';
+import { POSITION_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/position-edit-requests/constants';
 import { POSITION_KINDS } from '@/lib/positions/kind';
 
 /** A member's avatar: one is set, and the account is not deleted. */
@@ -127,6 +130,34 @@ export function problemRevisionCheckPopulation(): SQL {
   return and(
     sql`${problemRevisionTextSql()} <> ''`,
     sql`exists (select 1 from ${positions} where ${positions.id} = ${positionContentRevisions.positionId} and ${problemCheckPopulation()})`
+  ) as SQL;
+}
+
+/**
+ * An edit request for a problem that has something to judge: it carries a
+ * comment (`positionEditRequestTextSql()`), its proposer has an account, no
+ * moderator removed it, and its problem is one the problem check covers
+ * ({@link problemCheckPopulation}: not deleted, a puzzle or a position-memory
+ * problem, with an author account).
+ *
+ * A request without a comment is left out for the reason an edit without
+ * text is left out of {@link problemRevisionCheckPopulation}: its tags are
+ * ids, nothing in it waits for a verdict, and a call to the check would
+ * spend budget on an empty text.
+ *
+ * Resolved requests stay in: the problem's suggestions page lists accepted,
+ * rejected and withdrawn ones with their comment, to every visitor.
+ *
+ * The problem's state is an `exists()` rather than a join for the reason
+ * given on {@link chunkEditRequestCheckPopulation}: the one condition also
+ * fits an UPDATE's WHERE (the review queue's Allow).
+ */
+export function positionEditRequestCheckPopulation(): SQL {
+  return and(
+    sql`${positionEditRequestTextSql()} <> ''`,
+    isNotNull(positionEditRequests.proposerId),
+    ne(positionEditRequests.status, POSITION_EDIT_REQUEST_STATUS_REMOVED),
+    sql`exists (select 1 from ${positions} where ${positions.id} = ${positionEditRequests.positionId} and ${problemCheckPopulation()})`
   ) as SQL;
 }
 

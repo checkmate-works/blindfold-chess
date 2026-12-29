@@ -57,6 +57,7 @@ import {
   getBioTextCheckStatus,
   getChunkEditRequestTextCheckStatus,
   getChunkTextCheckStatus,
+  getPositionEditRequestTextCheckStatus,
   getPostTextCheckStatus,
   getProblemRevisionTextCheckStatus,
   getProblemTextCheckStatus,
@@ -75,6 +76,7 @@ export default async function AdminContentChecksPage() {
     chunkEditRequestText,
     problemText,
     problemRevisionText,
+    positionEditRequestText,
     articleText,
   ] = await Promise.all([
     getTranslations({ locale: 'en', namespace: 'Admin' }),
@@ -85,6 +87,7 @@ export default async function AdminContentChecksPage() {
     getChunkEditRequestTextCheckStatus(),
     getProblemTextCheckStatus(),
     getProblemRevisionTextCheckStatus(),
+    getPositionEditRequestTextCheckStatus(),
     getArticleTextCheckStatus(),
   ]);
   const avatarConfig = avatarCheckConfiguration();
@@ -189,6 +192,13 @@ export default async function AdminContentChecksPage() {
           flaggedHref={flaggedContentHref('problem_revision')}
           now={now}
           sinceHelp="Since the edit was made"
+        />
+        <QueuedTextStats
+          title="Problem edit requests: the comment, when there is one (from the same budget)"
+          status={positionEditRequestText}
+          flaggedHref={flaggedContentHref('position_edit_request')}
+          now={now}
+          sinceHelp="Since it was submitted"
         />
         <QueuedTextStats
           title="Member articles: title, excerpt and body, 5 a run, a long body in several calls (from the same budget)"

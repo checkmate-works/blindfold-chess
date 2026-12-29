@@ -186,6 +186,7 @@ const PUBLIC_LINK_TARGET_TYPES: Record<FlaggedContentKind, string> = {
   chunk_edit_request: 'chunk_edit_request',
   problem: 'position',
   problem_revision: 'problem_revision',
+  position_edit_request: 'position_edit_request',
   article: 'article',
 };
 
