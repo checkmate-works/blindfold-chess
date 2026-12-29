@@ -1319,6 +1319,7 @@
   "gameHistory": {
     "title": "Your games",
     "rankGoals": "Ranks earned by beating the AI",
+    "sortLabel": "Sort your games",
     "detailTitle": "Game",
     "empty": "Your games will appear here. A game you leave can be resumed.",
     "note": "Games are kept on this device only (up to {{max}}).",
@@ -2637,6 +2638,7 @@
     "emptyMember": "No posts yet.",
     "loadFailed": "Couldn't load the posts.",
     "notFound": "This topic isn't available.",
+    "sortLabel": "Sort posts",
     "sorts": {
       "new": "New",
       "popular": "Popular",

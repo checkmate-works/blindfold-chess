@@ -1319,6 +1319,7 @@
   "gameHistory": {
     "title": "Suas partidas",
     "rankGoals": "Graduações obtidas ao vencer a IA",
+    "sortLabel": "Ordenar suas partidas",
     "detailTitle": "Partida",
     "empty": "Suas partidas aparecerão aqui. Você pode retomar uma partida que deixou.",
     "note": "As partidas ficam salvas só neste dispositivo (até {{max}}).",
@@ -2637,6 +2638,7 @@
     "emptyMember": "Ainda não há publicações.",
     "loadFailed": "Não foi possível carregar as publicações.",
     "notFound": "Este tópico não está disponível.",
+    "sortLabel": "Ordenar publicações",
     "sorts": {
       "new": "Novas",
       "popular": "Populares",

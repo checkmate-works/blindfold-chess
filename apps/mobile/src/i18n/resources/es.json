@@ -1319,6 +1319,7 @@
   "gameHistory": {
     "title": "Tus partidas",
     "rankGoals": "Rangos que se obtienen al vencer a la IA",
+    "sortLabel": "Ordenar tus partidas",
     "detailTitle": "Partida",
     "empty": "Tus partidas aparecerán aquí. Puedes reanudar una partida que dejaste.",
     "note": "Las partidas se guardan solo en este dispositivo (hasta {{max}}).",
@@ -2637,6 +2638,7 @@
     "emptyMember": "Todavía no hay publicaciones.",
     "loadFailed": "No se pudieron cargar las publicaciones.",
     "notFound": "Este tema no está disponible.",
+    "sortLabel": "Ordenar publicaciones",
     "sorts": {
       "new": "Nuevas",
       "popular": "Populares",

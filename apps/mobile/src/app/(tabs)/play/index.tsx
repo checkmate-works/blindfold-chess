@@ -18,6 +18,11 @@ import { NewGameButton } from "../../../features/ai-game/components/NewGameButto
 import { GameRankGoals } from "../../../features/game-history/GameRankGoals";
 import { GameRow } from "../../../features/game-history/GameRow";
 import { PublishNudge } from "../../../features/game-history/PublishNudge";
+import { SavedGameSortChips } from "../../../features/game-history/SavedGameSortChips";
+import {
+  sortSavedGames,
+  type SavedGameSort,
+} from "../../../features/game-history/sort-saved-games";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import { ModerationSnackbar } from "../../../features/moderation";
 import { SharedGamesList } from "../../../features/shared-games/SharedGamesList";
@@ -96,27 +101,38 @@ export default function PlayTab() {
 }
 
 /**
- * The games played on this device, the newest first, and "See all" past
- * the first few.
+ * The games played on this device: the order they are in, the first few of
+ * them, "See all" past those, and the ranks a won game earns.
+ *
+ * @description
+ * The list has no heading: the side switch over it already names it. "See
+ * all" opens the full list in the order chosen here. The order is left out
+ * once the list is known to be empty, when there is nothing to put in order;
+ * until the first read answers it is drawn, so the rows do not move down
+ * under it.
  */
 function OwnGames() {
   const { t } = useTranslation();
   const router = useRouter();
   const { games, reload } = useSavedGames();
+  const [sort, setSort] = useState<SavedGameSort>("lastPlayed");
 
   // A fragment, so each part of this side is a child of the tab's scroll
   // view and takes its spacing; a notice for this side goes before the list.
   return (
     <>
       <PublishNudge games={games} />
-      <ListSection title={t("gameHistory.title")}>
+      {games === null || games.length > 0 ? (
+        <SavedGameSortChips value={sort} onChange={setSort} />
+      ) : null}
+      <ListSection>
         {games === null ? (
           // The first read has not answered: neither the rows nor "no
           // games" yet, so the list does not flash the wrong one.
           <SkeletonListRow subtitle />
         ) : games.length > 0 ? (
           [
-            ...games
+            ...sortSavedGames(games, sort)
               .slice(0, RECENT_COUNT)
               .map((game) => (
                 <GameRow key={game.id} game={game} onDeleted={reload} />
@@ -126,7 +142,9 @@ function OwnGames() {
                   <ListRow
                     key="all"
                     title={t("gameHistory.seeAll", { count: games.length })}
-                    onPress={() => router.push("/play/games")}
+                    onPress={() =>
+                      router.push({ pathname: "/play/games", params: { sort } })
+                    }
                   />,
                 ]
               : []),
