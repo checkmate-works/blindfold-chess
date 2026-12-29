@@ -1599,7 +1599,13 @@ export const MEMBER_ARTICLE_TITLE_MAX_LENGTH = 120;
  * down, which its author can still open and delete but no longer save or
  * publish.
  */
-export type MobileOwnArticleStatus = "draft" | "published" | "removed";
+export const MOBILE_OWN_ARTICLE_STATUSES = [
+  "draft",
+  "published",
+  "removed",
+] as const;
+export type MobileOwnArticleStatus =
+  (typeof MOBILE_OWN_ARTICLE_STATUSES)[number];
 
 /** One of the member's own articles as a row of their list draws it. */
 export type MobileOwnArticleSummary = {
