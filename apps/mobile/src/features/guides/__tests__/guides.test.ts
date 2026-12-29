@@ -259,6 +259,17 @@ describe("guideLinkTarget", () => {
     }
   });
 
+  it("opens the chunks' list and the form that writes one inside the app", () => {
+    expect(guideLinkTarget("/chunks")).toEqual({
+      kind: "app",
+      href: "/chunks",
+    });
+    expect(guideLinkTarget("/chunks/new")).toEqual({
+      kind: "app",
+      href: "/chunks/new",
+    });
+  });
+
   it("sends what the app does not have to the web", () => {
     for (const path of [
       "/practice/diagonal-quiz/tutorial/extra",
@@ -266,7 +277,8 @@ describe("guideLinkTarget", () => {
       "/practice/position-memory/custom/abc",
       "/practice/position-memory/custom/!!",
       "/repertoires",
-      "/chunks/new",
+      "/chunks/back-rank",
+      "/chunks/new/extra",
       "/articles/switched-to-quadrant-method",
       "/games/new/position?fen=x",
       "/games/new/position",
