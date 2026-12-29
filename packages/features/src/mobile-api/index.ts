@@ -222,6 +222,11 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `problem`: what another member did to the player's problem or in the
  *   comments under a problem, theirs or one they commented on (the
  *   `problem…` kinds). Its own group for the same reason as `game`.
+ * - `problemEditRequest`: a tag suggestion another member sent for the
+ *   player's problem, and the acceptance of one the player sent (the
+ *   `positionEditRequest…` kinds). A group of its own, not more `problem`
+ *   kinds, because an app from before the suggestions asks for `problem`
+ *   and would count these rows in the bell's dot without drawing them.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
@@ -230,6 +235,7 @@ export const MOBILE_NOTIFICATION_GROUPS = [
   "topic",
   "chunk",
   "problem",
+  "problemEditRequest",
 ] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
@@ -298,6 +304,13 @@ type MobileNotificationBase = {
  *   the problem `problemId`. Sent only while the problem, and the comment if
  *   there is one, are ones the app would show the player; `title` is the
  *   problem's, and no comment's text is in the notification.
+ * - `positionEditRequest`: the actor suggested tags for the player's
+ *   problem; `positionEditRequestAccepted`: the actor accepted the tags the
+ *   player suggested. The first opens the problem's suggestions, the second
+ *   the problem `problemId`. Sent only while the problem is one the app
+ *   offers the player, and the first only while the suggestion is one the
+ *   app lists to them; `title` is the problem's, and the suggestion's
+ *   reason is not in the notification.
  *
  * The kinds about a comment in a topic's thread (`comment…`, `post…` and
  * `chunkComment…`) carry its id as `commentId`, so that the page opens on it:
@@ -381,7 +394,9 @@ export type MobileNotification =
         | "problemComment"
         | "problemCommentReply"
         | "problemCommentLike"
-        | "problemLike";
+        | "problemLike"
+        | "positionEditRequest"
+        | "positionEditRequestAccepted";
       actor: MobileLeaderboardPlayer;
       problemType: MobileProblemKind;
       /** The problem it opens (`GET /puzzles/<id>`, `/position-memory/<id>`). */

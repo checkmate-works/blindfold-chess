@@ -32,6 +32,8 @@ import {
   gameComments,
   games,
   notifications,
+  positionEditRequestTextPassedSql,
+  positionEditRequests,
   positions,
   profiles,
   topicPosts,
@@ -45,6 +47,7 @@ import { MEMBER_JOINED_LIKE_TARGET } from '@/lib/feed-items/member-joined';
 import { RANK_UPDATE_LIKE_TARGET } from '@/lib/feed-items/rank-update';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { resolvePagination } from '@/lib/pagination';
+import { POSITION_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/position-edit-requests/constants';
 import { POSITION_KIND_CONFIG, type PositionKind, isPositionKind } from '@/lib/positions/kind';
 import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
@@ -138,6 +141,19 @@ import { viewerOpenReportSql } from './viewer-open-report';
  *   only while the comment and the top of its thread are ones the app would
  *   show them, so a reply reaches the bell once its text has passed. The rows
  *   carry the problem's id and title, never a comment's text.
+ *
+ * - **`problemEditRequest`**: a tag suggestion another member sent for the
+ *   player's problem, and the acceptance of one the player sent
+ *   ({@link problemEditRequestKinds}). The first opens the problem's
+ *   suggestions, the second the problem. A group of its own, not more
+ *   `problem` kinds: an app from before the suggestions asks for `problem`
+ *   and would count rows it cannot draw.
+ *
+ *   A row is sent only while the problem is one the app offers the player,
+ *   and a suggestion's only while the app lists it to the problem's author
+ *   (its reason passed the check or it has none, no moderator removed it,
+ *   and the author has no open report on it or on its sender). The rows
+ *   carry the problem's id and title, never the suggestion's reason.
  *
  * A member notification shows its actor the way a leaderboard row shows a
  * player, under the same three conditions App Store Guideline 1.2 asks of
@@ -462,13 +478,16 @@ const PROBLEM_TOPIC_TYPES = PROBLEM_KINDS.map((kind) => POSITION_KIND_CONFIG[kin
 
 /**
  * SQL: the id of the problem a row is about: the target of a like on the
- * problem itself, and for a comment under it the topic key in the metadata.
+ * problem itself, the problem of a tag suggestion, and for a comment under
+ * it the topic key in the metadata.
  * `NULL` for any other row and for a key that is not a UUID, so a malformed
  * row matches no problem instead of failing the query.
  */
 function notifiedProblemId(): SQL<string | null> {
   return sql<string | null>`(case
     when ${notifications.targetType} = ${POSITION_LIKE_TARGET} then ${notifications.targetId}
+    when ${notifications.targetType} = 'position_edit_request' then (
+      select er.position_id from position_edit_requests er where er.id = ${notifications.targetId})
     when ${notifications.targetType} = 'topic_post'
       and ${inArray(metadataText('topicType'), PROBLEM_TOPIC_TYPES)}
       and ${metadataText('topicKey')} ~* '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'
@@ -518,6 +537,60 @@ function problemKinds(userId: string, blockedIds: readonly string[]): SQL {
   ) as SQL;
 }
 
+/**
+ * A tag suggestion sent for the player's problem, while it is one the app
+ * lists to them: its reason passed the check or it has none, no moderator
+ * removed it, and they have no open report on it or on its sender (the
+ * sender is the row's actor, whose own conditions
+ * {@link problemEditRequestKinds} applies).
+ */
+function positionEditRequestSubmittedKind(userId: string): SQL {
+  return and(
+    eq(notifications.type, 'position_edit_request_submitted'),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(positionEditRequests)
+        .where(
+          and(
+            eq(positionEditRequests.id, notifications.targetId),
+            ne(positionEditRequests.status, POSITION_EDIT_REQUEST_STATUS_REMOVED),
+            positionEditRequestTextPassedSql(),
+            sql`not ${viewerOpenReportSql(userId, 'position_edit_request', positionEditRequests.id)}`,
+            sql`not ${viewerOpenReportSql(userId, 'user', positionEditRequests.proposerId)}`
+          )
+        )
+    )
+  ) as SQL;
+}
+
+/**
+ * A tag suggestion for the player's problem and the acceptance of one they
+ * sent, while the problem ({@link notifiedProblemId}) is a puzzle or a
+ * position-memory problem the app offers `userId`.
+ */
+function problemEditRequestKinds(userId: string, blockedIds: readonly string[]): SQL {
+  return and(
+    nameableMemberSql(notifications.actorId, blockedIds),
+    eq(notifications.targetType, 'position_edit_request'),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(positions)
+        .where(
+          and(
+            eq(positions.id, notifiedProblemId()),
+            or(...PROBLEM_KINDS.map((kind) => offeredProblemsSql(kind, userId)))
+          )
+        )
+    ),
+    or(
+      positionEditRequestSubmittedKind(userId),
+      eq(notifications.type, 'position_edit_request_accepted')
+    )
+  ) as SQL;
+}
+
 function memberKinds(blockedIds: readonly string[]): SQL {
   return and(
     nameableMemberSql(notifications.actorId, blockedIds),
@@ -553,7 +626,10 @@ export function appNotifications(
       groups.includes('game') ? gameKinds(userId, blockedIds) : undefined,
       groups.includes('chunk') ? chunkKinds(userId, blockedIds) : undefined,
       groups.includes('topic') ? topicKinds(userId, blockedIds) : undefined,
-      groups.includes('problem') ? problemKinds(userId, blockedIds) : undefined
+      groups.includes('problem') ? problemKinds(userId, blockedIds) : undefined,
+      groups.includes('problemEditRequest')
+        ? problemEditRequestKinds(userId, blockedIds)
+        : undefined
     ),
     ...conditions
   );
@@ -566,6 +642,7 @@ const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = [
   'topic',
   'chunk',
   'problem',
+  'problemEditRequest',
 ];
 
 /** The viewer's blocks, read only when they can change the answer. */
@@ -791,6 +868,11 @@ function chunkKindOf(row: MobileNotificationRow): ChunkNotificationKind | undefi
 
 function problemKindOf(row: Pick<MobileNotificationRow, 'type' | 'targetType'>) {
   if (row.targetType === 'topic_post') return PROBLEM_COMMENT_KINDS[row.type];
+  if (row.targetType === 'position_edit_request') {
+    if (row.type === 'position_edit_request_submitted') return 'positionEditRequest';
+    if (row.type === 'position_edit_request_accepted') return 'positionEditRequestAccepted';
+    return undefined;
+  }
   return row.targetType === POSITION_LIKE_TARGET && row.type === 'like' ? 'problemLike' : undefined;
 }
 
