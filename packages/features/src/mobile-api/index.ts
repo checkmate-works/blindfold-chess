@@ -45,16 +45,33 @@ export type MobileTitledPositionSummary = {
  */
 export type MobileLikeCount = { likeCount?: number };
 
+/**
+ * When a puzzle's or a position-memory problem's content was last edited
+ * (ISO 8601): the time of its newest recorded edit, or `null` when none is
+ * recorded. The page shows the way to the edit history only with a time, so
+ * that the history it opens is never empty.
+ *
+ * A player who solved the problem earlier reads here that it has changed
+ * since. An edit made before edits were recorded leaves no time, as there is
+ * nothing to show of it.
+ *
+ * The server always sends it; it was added after the pages, so the app
+ * treats a missing one as `null`.
+ */
+export type MobileProblemEdits = { lastEditedAt?: string | null };
+
 /** A featured puzzle's page: the row, the description and every answer line. */
 export type MobilePuzzle = MobileTitledPositionSummary &
-  MobileLikeCount & {
+  MobileLikeCount &
+  MobileProblemEdits & {
     description: string | null;
     solutions: PuzzleSolutionMove[][];
   };
 
 /** A featured position-memory problem's page: the row plus the description. */
 export type MobileMemoryPosition = MobileTitledPositionSummary &
-  MobileLikeCount & {
+  MobileLikeCount &
+  MobileProblemEdits & {
     description: string | null;
   };
 
@@ -1651,4 +1668,63 @@ export type MobileOwnArticleRequest = {
   title: string;
   blocks: MobileArticleBlock[];
   locale?: string;
+};
+
+/**
+ * One field an edit of a puzzle or a position-memory problem changed, with
+ * its value before (`from`) and after (`to`). `solution` is a puzzle's
+ * answer lines, one array per line, each move with its author's note.
+ *
+ * The position and the moves are always sent: they were validated as chess
+ * when they were written and are no text of the member's. An earlier title
+ * or description, and the notes on the moves, are the author's text, and the
+ * app shows another member's text only once the text check has passed it.
+ * They are sent to the author, and to another registered member once the
+ * check has passed this edit's text, under the rules of another member's
+ * problem (a nameable author, no block either way, no open report). Anyone
+ * else is told only that the field changed: `withheld` in place of the two
+ * values, or `notesWithheld` with every note sent as `null`.
+ *
+ * The set of fields is closed: the server drops a stored change of any other
+ * field, which an app built before that field existed could not draw.
+ */
+export type MobileProblemRevisionChange =
+  | { field: "title" | "description"; from: string | null; to: string | null }
+  | { field: "title" | "description"; withheld: true }
+  | { field: "fen"; from: string; to: string }
+  | {
+      field: "solution";
+      from: PuzzleSolutionMove[][];
+      to: PuzzleSolutionMove[][];
+      notesWithheld: boolean;
+    };
+
+/**
+ * One edit of a problem. `changes` is empty when the edit changed only
+ * fields this version of the API does not send; the edit is still listed,
+ * so that it does not go unseen.
+ *
+ * No editor is sent. Only a problem's author can edit its content, and the
+ * problem's page already names the author under the rules for showing a
+ * member, so the history has no member to show.
+ */
+export type MobileProblemRevision = {
+  id: string;
+  /** ISO 8601. */
+  createdAt: string;
+  changes: MobileProblemRevisionChange[];
+};
+
+/**
+ * `GET /puzzles/[id]/history` and `GET /position-memory/[id]/history`: the
+ * edits made to a problem, newest first, for anyone the app offers the
+ * problem itself (a featured one without a token; with one, also the
+ * caller's own and another member's that the app shows them). 404
+ * `notFound` for any other problem.
+ *
+ * Open to every reader of the problem, as the web's history page is: a
+ * player who solved it earlier must be able to see that it changed, and how.
+ */
+export type MobileProblemHistory = {
+  revisions: MobileProblemRevision[];
 };
