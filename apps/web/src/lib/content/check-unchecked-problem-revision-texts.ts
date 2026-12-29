@@ -65,7 +65,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, positionContentRevisions, problemRevisionTextSql } from '@/lib/db';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -147,9 +147,7 @@ function judgeRevisions(
         tx
           .update(positionContentRevisions)
           .set({
-            contentCheckVerdict: result.verdict,
-            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
-            contentCheckFailedAt: null,
+            ...textVerdictColumns(result),
           })
           .where(stillUnchecked(row))
           .returning({ id: positionContentRevisions.id })

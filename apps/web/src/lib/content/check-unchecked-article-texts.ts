@@ -64,7 +64,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { articleTextHashSql, articleTextSql, articles, db } from '@/lib/db';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -152,9 +152,7 @@ function judgeArticles(
           .update(articles)
           .set({
             contentCheckHash: articleTextHashSql(),
-            contentCheckVerdict: result.verdict,
-            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
-            contentCheckFailedAt: null,
+            ...textVerdictColumns(result),
             updatedAt: sql`${articles.updatedAt}`,
           })
           .where(sameText(row))
