@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
+import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import {
   BoardThumb,
@@ -12,6 +12,7 @@ import {
   ListRow,
   ListSection,
   Screen,
+  SectionTitle,
 } from "../../../components";
 import { OwnContentMenu } from "../../../components/OwnContentMenu";
 import { ScreenMessage } from "../../../components/ScreenMessage";
@@ -33,7 +34,7 @@ import { ChunksSignUpOffer } from "../../../features/chunks/ChunksPanels";
 import { LikeToggle } from "../../../features/likes/LikeButton";
 import { DetailAuthorLine } from "../../../features/members/DetailAuthorLine";
 import { OWN_PROBLEM_ROUTES } from "../../../features/own-problems/own-problems-api";
-import { SharedGameRow } from "../../../features/shared-games/SharedGameRow";
+import { SharedGameCard } from "../../../features/shared-games/SharedGameCard";
 import {
   TopicCommentOverlays,
   useTopicCommentsController,
@@ -109,16 +110,19 @@ export default function ChunkScreen() {
 
   // Read on every focus: coming back from the form shows the edited text,
   // and from the edit requests an accepted one.
-  const { result, reload } = useFocusedRead<ChunkDetail>(request, () => {
-    // The form renamed the chunk: the page goes on under its new slug.
-    const current = currentChunkSlug(slug);
-    if (current !== slug) {
-      setSlug(current);
-      router.setParams({ slug: current });
-      return null;
-    }
-    return fetchChunk(slug, locale);
-  });
+  const { result, reload, update } = useFocusedRead<ChunkDetail>(
+    request,
+    () => {
+      // The form renamed the chunk: the page goes on under its new slug.
+      const current = currentChunkSlug(slug);
+      if (current !== slug) {
+        setSlug(current);
+        router.setParams({ slug: current });
+        return null;
+      }
+      return fetchChunk(slug, locale);
+    },
+  );
 
   const header = (title: string) => <Stack.Screen options={{ title }} />;
   const fallbackTitle = params.title ?? t("chunks.title");
@@ -162,7 +166,19 @@ export default function ChunkScreen() {
     );
   }
   return (
-    <ChunkPage chunk={result} reload={reload} focusCommentId={params.comment} />
+    <ChunkPage
+      chunk={result}
+      reload={reload}
+      setGameLike={(id, liked, likeCount) =>
+        update((shown) => ({
+          ...shown,
+          games: shown.games.map((game) =>
+            game.id === id ? { ...game, liked, likeCount } : game,
+          ),
+        }))
+      }
+      focusCommentId={params.comment}
+    />
   );
 }
 
@@ -172,18 +188,20 @@ const SIDE_PADDING = spacing.md;
 function ChunkPage({
   chunk,
   reload,
+  setGameLike,
   focusCommentId,
 }: {
   chunk: ChunkDetail;
   /** Reads the chunk again, after a change made on the page itself. */
   reload: () => void;
+  /** Puts the new like of one of the linked games in the page at once. */
+  setGameLike: (id: string, liked: boolean, likeCount: number) => void;
   /** The comment a notification opened the page on. */
   focusCommentId: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const auth = useAuth();
   const comments = useTopicCommentsController();
   const { scrollRef, onScrollViewLayout, scrollIntoView } = useScrollIntoView();
   const commentTopic = useMemo(
@@ -468,15 +486,12 @@ function ChunkPage({
         ) : null}
 
         {chunk.games.length > 0 ? (
-          <ListSection title={t("chunks.detail.games")}>
+          <View style={styles.games}>
+            <SectionTitle>{t("chunks.detail.games")}</SectionTitle>
             {chunk.games.map((game) => (
-              <SharedGameRow
-                key={game.id}
-                game={game}
-                selfAvatarUrl={viewerAvatarUrl(auth)}
-              />
+              <SharedGameCard key={game.id} game={game} setLike={setGameLike} />
             ))}
-          </ListSection>
+          </View>
         ) : null}
 
         <TopicComments
@@ -497,6 +512,9 @@ function ChunkPage({
 }
 
 const styles = StyleSheet.create({
+  games: {
+    gap: 12,
+  },
   message: {
     padding: spacing.md,
   },

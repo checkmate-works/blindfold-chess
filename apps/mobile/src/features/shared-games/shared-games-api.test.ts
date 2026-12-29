@@ -92,6 +92,24 @@ describe("asSharedGameSummary", () => {
     expect(asSharedGameSummary(summary)).not.toHaveProperty("commentCount");
   });
 
+  it("passes on what the board and the opening's code are drawn from, and nothing of another shape", () => {
+    const drawn = {
+      ...summary,
+      startingFen: null,
+      playSettings: { boardVisibility: "never" },
+      openingEcoCode: "B20",
+    };
+    expect(asSharedGameSummary(drawn)).toEqual(drawn);
+    expect(
+      asSharedGameSummary({
+        ...summary,
+        startingFen: 1,
+        playSettings: "never",
+        openingEcoCode: null,
+      }),
+    ).toEqual(summary);
+  });
+
   it("reads how many moves were set up, and none from a server that does not say", () => {
     expect(asSharedGameSummary({ ...summary, setupPlies: 20 })).toEqual({
       ...summary,

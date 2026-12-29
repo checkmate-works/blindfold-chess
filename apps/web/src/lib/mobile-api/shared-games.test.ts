@@ -40,7 +40,12 @@ const VIEWER = '11111111-1111-4111-8111-111111111111';
 const AUTHOR = '22222222-2222-4222-8222-222222222222';
 const GAME = '33333333-3333-4333-8333-333333333333';
 
-const EXTRAS = { openingName: 'Italian Game', likeCount: 2, liked: true, commentCount: 5 };
+const EXTRAS = {
+  opening: { name: 'Italian Game', ecoCode: 'C50' },
+  likeCount: 2,
+  liked: true,
+  commentCount: 5,
+};
 
 const row = (overrides: Partial<SharedGameSummaryRow> = {}): SharedGameSummaryRow => ({
   id: GAME,
@@ -61,6 +66,8 @@ const row = (overrides: Partial<SharedGameSummaryRow> = {}): SharedGameSummaryRo
   banned: false,
   textPassed: true,
   reportedByViewer: false,
+  startingFen: null,
+  playSettings: { boardVisibility: 'never' },
   ...overrides,
 });
 
@@ -87,6 +94,7 @@ describe('toMobileSharedGameSummary', () => {
       setupPlies: 6,
       cleanRate: 90,
       openingName: 'Italian Game',
+      openingEcoCode: 'C50',
       likeCount: 2,
       liked: true,
       commentCount: 5,
@@ -98,7 +106,19 @@ describe('toMobileSharedGameSummary', () => {
       },
       self: false,
       checked: true,
+      startingFen: null,
+      playSettings: { boardVisibility: 'never' },
     });
+  });
+
+  it('leaves out the ECO code and the settings of a game that has none', () => {
+    const summary = toMobileSharedGameSummary(row({ playSettings: null }), VIEWER, [], 'checked', {
+      ...EXTRAS,
+      opening: null,
+    });
+    expect(summary).toMatchObject({ openingName: null });
+    expect(summary).not.toHaveProperty('openingEcoCode');
+    expect(summary).not.toHaveProperty('playSettings');
   });
 
   describe("does not send another member's game", () => {
@@ -173,7 +193,7 @@ describe('toMobileSharedGameDetail', () => {
     startingFen: null,
     operationLogs: [{ ply: 0 }],
     operationTotals: { peeks: 1 },
-    playSettings: undefined,
+    playSettings: null,
     playSettingsLog: null,
     ...overrides,
   });

@@ -126,7 +126,7 @@ vi.mock("../../components/OwnContentMenu", () => ({
   ),
 }));
 vi.mock("./publish-api", () => ({ withdrawSharedGame: vi.fn() }));
-vi.mock("./SharedGameRow", () => ({
+vi.mock("./SharedGameCard", () => ({
   sharedGameAuthorName: () => "Bob",
   sharedGameOpponent: () => "Stockfish",
 }));

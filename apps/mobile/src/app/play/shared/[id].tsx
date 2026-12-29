@@ -28,7 +28,7 @@ import { withdrawSharedGame } from "../../../features/shared-games/publish-api";
 import {
   sharedGameAuthorName,
   sharedGameOpponent,
-} from "../../../features/shared-games/SharedGameRow";
+} from "../../../features/shared-games/SharedGameCard";
 import { SharedGamesSignUpOffer } from "../../../features/shared-games/SharedGamesList";
 import {
   fetchSharedGame,

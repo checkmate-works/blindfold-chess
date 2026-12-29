@@ -46,7 +46,8 @@
  * The row holds more than the app may show (the stored avatar, the moves
  * the opening is derived from, the verdict columns), and the summary picks
  * each field, so nothing reaches the wire by being spread. The list never carries the moves or the play records
- * (JSONB that grows with the game); only one game's page does.
+ * (JSONB that grows with the game); only one game's page does. It does carry
+ * the start-of-game settings, a small fixed set its card's board is drawn with.
  *
  * @design No count of the list
  * One more row than a page is read, and its presence is `hasMore`. A total
@@ -137,21 +138,22 @@ export type SharedGameSummaryRow = {
   textPassed: boolean;
   /** The viewer has an open report on this game. */
   reportedByViewer: boolean;
+  startingFen: string | null;
+  playSettings: unknown;
 };
 
 /** A game's page as its query hands it back: the summary row and the record. */
 export type SharedGameDetailRow = SharedGameSummaryRow & {
   moves: string[];
-  startingFen: string | null;
   operationLogs: unknown[] | null;
   operationTotals: unknown;
-  playSettings: unknown;
   playSettingsLog: unknown[] | null;
 };
 
 /** What a summary carries that the game row does not: the derived and the counted. */
 export type SharedGameExtras = {
-  openingName: string | null;
+  /** The opening reached, its name in the app's language; null when none is detected. */
+  opening: { name: string; ecoCode: string } | null;
   likeCount: number;
   liked: boolean;
   /** See {@link countedGameCommentsSql}. */
@@ -175,7 +177,7 @@ export function isSharedGameShownTo(
 
 /**
  * The summary the app is sent for `row`, or `undefined` when `viewerId` may
- * not be shown it. `extras.openingName` is already in the app's language:
+ * not be shown it. `extras.opening`'s name is already in the app's language:
  * the opening names' translations exist only on the web, and a copy in the
  * app would fall behind them, so the server translates (`?locale=`).
  *
@@ -204,13 +206,16 @@ export function toMobileSharedGameSummary(
     moveCount: row.moveCount,
     setupPlies: row.setupPlies,
     cleanRate: row.cleanRate,
-    openingName: extras.openingName,
+    openingName: extras.opening?.name ?? null,
+    ...(extras.opening ? { openingEcoCode: extras.opening.ecoCode } : {}),
     likeCount: extras.likeCount,
     liked: extras.liked,
     commentCount: extras.commentCount,
     author: self ? null : toMobilePlayer({ ...row, userId: row.authorId }),
     self,
     checked: row.textPassed,
+    startingFen: row.startingFen,
+    ...(row.playSettings ? { playSettings: row.playSettings } : {}),
   };
 }
 
@@ -278,6 +283,7 @@ function summaryColumns(viewerId: string) {
     reportedByViewer: viewerOpenReportSql(viewerId, 'game', games.id),
     moves: games.moves,
     startingFen: games.startingFen,
+    playSettings: games.playSettings,
   };
 }
 
@@ -309,6 +315,8 @@ function toSummaryRow(row: SummaryQueryRow): SharedGameSummaryRow {
     // SQL NULL (no verdict yet) is not a pass.
     textPassed: row.textPassed === true,
     reportedByViewer: row.reportedByViewer === true,
+    startingFen: row.startingFen,
+    playSettings: row.playSettings,
   };
 }
 
@@ -337,17 +345,22 @@ async function countGameComments(gameIds: readonly string[]): Promise<Map<string
   return new Map(rows.map((row) => [row.gameId, row.count]));
 }
 
-/** The display name of the opening `game` reaches, or null when none is detected. */
-async function openingNameFor(
+/** The opening `game` reaches as the app is sent it, or null when none is detected. */
+async function openingOf(
   game: { moves: string[]; startingFen: string | null },
   nameT: (key: never) => string
-): Promise<string | null> {
+): Promise<SharedGameExtras['opening']> {
   const opening = await detectGameOpening(game);
-  return opening ? getOpeningDisplayName(nameT, opening.slug, opening.name) : null;
+  return (
+    opening && {
+      name: getOpeningDisplayName(nameT, opening.slug, opening.name),
+      ecoCode: opening.ecoCode,
+    }
+  );
 }
 
 /** A list query's row with what the opening is derived from. */
-type ListQueryRow = SummaryQueryRow & { moves: string[]; startingFen: string | null };
+type ListQueryRow = SummaryQueryRow & { moves: string[] };
 
 /** The summaries the app is sent from `rows`, with their openings, likes and comment counts. */
 async function toSummaries(
@@ -367,7 +380,7 @@ async function toSummaries(
     rows.map(async (row) => {
       const meta = likeMeta.get(row.id);
       return toMobileSharedGameSummary(toSummaryRow(row), viewerId, blockedIds, ownGames, {
-        openingName: await openingNameFor(row, nameT as (key: never) => string),
+        opening: await openingOf(row, nameT as (key: never) => string),
         likeCount: meta?.likeCount ?? 0,
         liked: meta?.likedByMe ?? false,
         commentCount: commentCounts.get(row.id) ?? 0,
@@ -442,9 +455,9 @@ export async function listMobileSharedGames(
  * content, by id: the shared list's rules, so the viewer's own game too only
  * once checked. An id the viewer may not be shown is absent from the map.
  *
- * Each comes with its final position and its start-of-game blindfold
- * settings, which the timeline draws. The lists of
- * games draw no board, so they do not pay for replaying every game of a page.
+ * Each comes with its final position, which the timeline draws. The lists of
+ * games draw the starting one, so they do not pay for replaying every game of
+ * a page.
  *
  * `blockedIds` is the caller's own read of the viewer's blocks, so that every
  * part of the answer it builds applies the same ones.
@@ -456,7 +469,7 @@ export async function readMobileSharedGamesByIds(
 ): Promise<ReadonlyMap<string, MobileFeedSharedGame>> {
   if (ids.length === 0) return new Map();
   const rows = await db
-    .select({ ...summaryColumns(viewerId), playSettings: games.playSettings })
+    .select(summaryColumns(viewerId))
     .from(games)
     .leftJoin(profiles, presentableProfileJoinOn(games.authorId))
     .where(and(inArray(games.id, [...ids]), shownToViewerSql(viewerId, blockedIds, 'checked')));
@@ -466,15 +479,7 @@ export async function readMobileSharedGamesByIds(
     summaries.map((game) => {
       const row = rowsById.get(game.id);
       const finalFen = row && finalFenOf(row);
-      const playSettings = row?.playSettings;
-      return [
-        game.id,
-        {
-          ...game,
-          ...(finalFen === undefined ? {} : { finalFen }),
-          ...(playSettings ? { playSettings } : {}),
-        },
-      ];
+      return [game.id, { ...game, ...(finalFen === undefined ? {} : { finalFen }) }];
     })
   );
 }
@@ -598,7 +603,6 @@ export async function getMobileSharedGame(
       ...summaryColumns(viewerId),
       operationLogs: games.operationLogs,
       operationTotals: games.operationTotals,
-      playSettings: games.playSettings,
       playSettingsLog: games.playSettingsLog,
     })
     .from(games)
@@ -616,16 +620,14 @@ export async function getMobileSharedGame(
     {
       ...toSummaryRow(row),
       moves: row.moves,
-      startingFen: row.startingFen,
       operationLogs: row.operationLogs,
       operationTotals: row.operationTotals,
-      playSettings: row.playSettings,
       playSettingsLog: row.playSettingsLog,
     },
     viewerId,
     blockedIds,
     {
-      openingName: await openingNameFor(row, nameT as (key: never) => string),
+      opening: await openingOf(row, nameT as (key: never) => string),
       likeCount: likeMeta.likeCount,
       liked: likeMeta.likedByMe,
       commentCount: commentCounts.get(row.id) ?? 0,

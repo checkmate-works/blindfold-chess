@@ -172,6 +172,8 @@ export type UseSharedGames = {
   loadMore: () => void;
   /** Reads the list again, as many pages as it shows. */
   reload: () => Promise<void>;
+  /** Puts the new like of the game `id` in the list at once. */
+  setLike: (id: string, liked: boolean, likeCount: number) => void;
 };
 
 /**
@@ -211,6 +213,11 @@ export function useSharedGames(
   // more" sent before it began is dropped, as it may hold what a block or a
   // report has taken away since.
   const reading = useRef(0);
+  // The likes changed since the newest refresh began, whose answer may have
+  // been read before them.
+  const likesSince = useRef(
+    new Map<string, { liked: boolean; likeCount: number }>(),
+  );
 
   const update = useCallback(
     (forKey: string, next: (prev: SharedGamesState) => SharedGamesState) => {
@@ -232,6 +239,7 @@ export function useSharedGames(
       locale: forLocale,
     } = latest.current;
     const mine = ++reading.current;
+    likesSince.current = new Map();
     const pagesShown = () => {
       const now = latest.current;
       return now.key === forKey && now.state.status === "loaded"
@@ -240,8 +248,14 @@ export function useSharedGames(
     };
     const result = await fetchPages(forSource, pagesShown, forLocale);
     if (mine !== reading.current) return;
+    const likes = likesSince.current;
     update(forKey, (prev) => {
-      if (typeof result !== "string") return result;
+      if (typeof result !== "string") {
+        return {
+          ...result,
+          games: result.games.map((g) => ({ ...g, ...likes.get(g.id) })),
+        };
+      }
       if (result !== "failed") return { status: result };
       // A failed refresh keeps the games already shown.
       return prev.status === "loaded" ? prev : { status: "failed" };
@@ -297,5 +311,25 @@ export function useSharedGames(
     });
   }, [update]);
 
-  return { state, loadMore, reload };
+  const setLike = useCallback(
+    (id: string, liked: boolean, likeCount: number) => {
+      // `key` is the list and the viewer the press was made in: an answer
+      // that comes after either changed is not for the list now shown.
+      if (latest.current.key !== key) return;
+      likesSince.current.set(id, { liked, likeCount });
+      update(key, (prev) =>
+        prev.status === "loaded"
+          ? {
+              ...prev,
+              games: prev.games.map((g) =>
+                g.id === id ? { ...g, liked, likeCount } : g,
+              ),
+            }
+          : prev,
+      );
+    },
+    [key, update],
+  );
+
+  return { state, loadMore, reload, setLike };
 }

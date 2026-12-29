@@ -1414,6 +1414,19 @@ export type MobileSharedGameSummary = {
    * everyone, not per viewer. Absent from a server that predates comments.
    */
   commentCount?: number;
+  /**
+   * The position the game started at, which its card's board shows; `null`
+   * for the standard one. Absent from a server that predates the board.
+   */
+  startingFen?: string | null;
+  /**
+   * The start-of-game blindfold settings as stored, which the board is drawn
+   * with; absent for a game that has none, or from an older server. The app
+   * validates them (`normalizePlaySettings`).
+   */
+  playSettings?: unknown;
+  /** The ECO code of `openingName`; absent with none, or from an older server. */
+  openingEcoCode?: string;
 };
 
 /**

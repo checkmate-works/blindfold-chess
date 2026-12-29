@@ -1,9 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername, viewerAvatarUrl } from "../../auth/membership";
+import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
 import {
   BottomSheet,
@@ -21,7 +21,7 @@ import type { SavedGame } from "../game-history/game-history";
 import { SideMark } from "../game-history/SideMark";
 import { useSavedGames } from "../game-history/useSavedGames";
 import { canPublishGame } from "./publish-api";
-import { SharedGameRow, SharedGameRowSkeleton } from "./SharedGameRow";
+import { SharedGameCard, SharedGameCardSkeleton } from "./SharedGameCard";
 import { SHARED_GAMES_SORTS, type SharedGamesSort } from "./shared-games-api";
 import {
   useSharedGames,
@@ -29,8 +29,8 @@ import {
   type UseSharedGames,
 } from "./use-shared-games";
 
-/** Placeholder rows while the first page loads. */
-const SKELETON_ROWS = 4;
+/** Placeholder cards while the first page loads. */
+const SKELETON_CARDS = 4;
 
 /**
  * Shared Games (みんなの対局): every member's published games, on the play
@@ -49,14 +49,14 @@ const SKELETON_ROWS = 4;
  * blocked and the games the viewer has reported, and sends another member's
  * game only once its title and description have passed the text check
  * (`shared-games-api.ts`). Report and Block are on a game's page and Block
- * on its author's profile, never on a row (`SharedGameRow`), so the list
+ * on its author's profile, never on a card (`SharedGameCard`), so the list
  * takes nothing off itself: it is read again when the player comes back to
  * it, and the server no longer sends the reported game or the blocked
  * author's games. The screen renders `ModerationSnackbar` all the same: a
  * game's page closes as its author is blocked and leaves the notice, with
  * its Undo, to the screen underneath.
  *
- * The first read holds the list's room with rows of a game row's shape; a
+ * The first read holds the list's room with cards of a game card's shape; a
  * list shown before in this run is drawn from its last answer at once and
  * refreshed behind it (`useSharedGames`). "Load more" is the list's last
  * row, as the web's button under the gallery.
@@ -71,16 +71,15 @@ export function SharedGamesList() {
     [sort],
   );
   const list = useSharedGames(source, isMember);
-  const selfAvatarUrl = viewerAvatarUrl(auth);
 
   if (auth.status === "unavailable") return null;
   if (auth.status === "loading") {
     return (
-      <ListSection>
-        {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-          <SharedGameRowSkeleton key={i} index={i} />
+      <View style={styles.cards}>
+        {Array.from({ length: SKELETON_CARDS }, (_, i) => (
+          <SharedGameCardSkeleton key={i} index={i} />
         ))}
-      </ListSection>
+      </View>
     );
   }
   if (!isMember || list.state.status === "signUp") {
@@ -108,76 +107,77 @@ export function SharedGamesList() {
         />
       </View>
 
-      <SharedGamesRows
-        list={list}
-        emptyTitle={t("sharedGames.list.empty")}
-        selfAvatarUrl={selfAvatarUrl}
-      />
+      <SharedGamesCards list={list} emptyTitle={t("sharedGames.list.empty")} />
     </View>
   );
 }
 
 /**
- * The rows of a list of published games in their panel: skeleton rows until
- * the first answer, then the games, "Load more" while there are more, and a
- * line for an empty list or a failure.
+ * The cards of a list of published games, apart from each other as on the
+ * web: skeleton cards until the first answer, then the games, "Load more"
+ * while there are more, and a line for an empty list or a failure.
  */
-export function SharedGamesRows({
+export function SharedGamesCards({
   list,
   emptyTitle,
-  selfAvatarUrl,
   showAuthor = true,
 }: {
   list: UseSharedGames;
   emptyTitle: string;
-  selfAvatarUrl?: string | null;
-  /** `false` on a list of one member's games (`SharedGameRow`). */
+  /** `false` on a list of one member's games (`SharedGameCard`). */
   showAuthor?: boolean;
 }) {
   const { t } = useTranslation();
   const { state } = list;
 
-  let rows: ReactNode;
   if (state.status === "loading") {
-    rows = Array.from({ length: SKELETON_ROWS }, (_, i) => (
-      <SharedGameRowSkeleton key={i} index={i} showAuthor={showAuthor} />
-    ));
-  } else if (state.status !== "loaded") {
-    rows = (
-      <ListRow
-        title={t("sharedGames.list.loadFailed")}
-        subtitle={t("sharedGames.list.tapToRetry")}
-        onPress={() => void list.reload()}
-        testID="shared-games-failed"
-      />
+    return (
+      <View style={styles.cards}>
+        {Array.from({ length: SKELETON_CARDS }, (_, i) => (
+          <SharedGameCardSkeleton key={i} index={i} showAuthor={showAuthor} />
+        ))}
+      </View>
     );
-  } else {
-    const items: ReactNode[] = state.games.map((game) => (
-      <SharedGameRow
-        key={game.id}
-        game={game}
-        selfAvatarUrl={selfAvatarUrl}
-        showAuthor={showAuthor}
-      />
-    ));
-    if (items.length === 0) {
-      items.push(
-        <ListRow key="empty" title={emptyTitle} testID="shared-games-empty" />,
-      );
-    }
-    if (state.hasMore) {
-      items.push(
-        <LoadMoreRow
-          key="more"
-          more={state.more}
-          onPress={list.loadMore}
-          testID="shared-games-load-more"
-        />,
-      );
-    }
-    rows = items;
   }
-  return <ListSection>{rows}</ListSection>;
+  if (state.status !== "loaded") {
+    return (
+      <ListSection>
+        <ListRow
+          title={t("sharedGames.list.loadFailed")}
+          subtitle={t("sharedGames.list.tapToRetry")}
+          onPress={() => void list.reload()}
+          testID="shared-games-failed"
+        />
+      </ListSection>
+    );
+  }
+  return (
+    <View style={styles.cards}>
+      {state.games.length === 0 ? (
+        <ListSection>
+          <ListRow title={emptyTitle} testID="shared-games-empty" />
+        </ListSection>
+      ) : (
+        state.games.map((game) => (
+          <SharedGameCard
+            key={game.id}
+            game={game}
+            setLike={list.setLike}
+            showAuthor={showAuthor}
+          />
+        ))
+      )}
+      {state.hasMore ? (
+        <ListSection>
+          <LoadMoreRow
+            more={state.more}
+            onPress={list.loadMore}
+            testID="shared-games-load-more"
+          />
+        </ListSection>
+      ) : null}
+    </View>
+  );
 }
 
 /**
@@ -310,6 +310,10 @@ export function SharedGamesSignUpOffer({
 const styles = StyleSheet.create({
   root: {
     gap: spacing.lg,
+  },
+  // The web's `space-y-3`.
+  cards: {
+    gap: 12,
   },
   // Cancels the tab's side padding: the chips scroll under the screen's
   // edges and line up with the content at rest (`FilterChips`).

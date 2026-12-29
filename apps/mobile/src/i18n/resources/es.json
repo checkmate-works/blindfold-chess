@@ -2376,8 +2376,6 @@
       "tapToRetry": "Toca para reintentar",
       "retry": "Reintentar",
       "opponent": "{{engine}} (Elo {{elo}})",
-      "rowFacts": "{{result}} · contra {{opponent}} · {{moves}} jugadas",
-      "likes": "{{count}} me gusta",
       "comments": "{{count}} comentarios",
       "inReview": "En revisión",
       "signUpMessage": "Regístrate gratis para ver las partidas que publican otros miembros",

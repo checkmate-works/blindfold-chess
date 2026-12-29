@@ -335,4 +335,25 @@ describe("useSharedGames, when reads overlap", () => {
     expect(idsOf(result)).toEqual(["a"]);
     expect(result.current.state).toMatchObject({ more: "idle", hasMore: true });
   });
+
+  it("keeps a like made while a refresh was under way", async () => {
+    fetchPage.mockResolvedValueOnce(pageOf(1, ["a", "b"], false));
+    const { result } = renderHook(() => useSharedGames(NEWEST, true));
+    await waitFor(() => expect(result.current.state.status).toBe("loaded"));
+
+    const answer = answerLater();
+    act(() => notifySharedGamesChanged());
+    act(() => result.current.setLike("a", true, 1));
+    const likes = () =>
+      result.current.state.status === "loaded" &&
+      result.current.state.games.map((g) => [g.liked, g.likeCount]);
+    const expected = [
+      [true, 1],
+      [false, 0],
+    ];
+    expect(likes()).toEqual(expected);
+
+    await answer(pageOf(1, ["a", "b"], false));
+    expect(likes()).toEqual(expected);
+  });
 });

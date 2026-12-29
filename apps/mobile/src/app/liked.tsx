@@ -10,7 +10,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { isBlackToMoveFromFen } from "@blindfold-chess/features/chess-core";
 
-import { mayHaveUsername, viewerAvatarUrl } from "../auth/membership";
+import { mayHaveUsername } from "../auth/membership";
 import { useAuth } from "../auth/use-auth";
 import {
   BoardThumb,
@@ -39,7 +39,7 @@ import {
 } from "../features/problem-list/ProblemListSections";
 import { usePagedProblems } from "../features/problem-list/use-paged-problems";
 import {
-  SharedGamesRows,
+  SharedGamesCards,
   SharedGamesSignUpOffer,
 } from "../features/shared-games/SharedGamesList";
 import { useSharedGames } from "../features/shared-games/use-shared-games";
@@ -214,10 +214,9 @@ export default function LikedScreen() {
                 showTopic
               />
             ) : (
-              <SharedGamesRows
+              <SharedGamesCards
                 list={games}
                 emptyTitle={t("liked.empty.sharedGame")}
-                selfAvatarUrl={viewerAvatarUrl(auth)}
               />
             )}
             <Text style={[styles.note, { color: colors.mutedForeground }]}>

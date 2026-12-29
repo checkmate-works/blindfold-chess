@@ -19,7 +19,14 @@ const NAME_WIDTHS = [120, 88, 104] as const;
  * A timeline item's shape while the timeline first loads: the frame of the
  * item itself with bars in it, so the two cannot come to differ.
  */
-export function FeedRowSkeleton({ index }: { index: number }) {
+export function FeedRowSkeleton({
+  index,
+  showAuthor = true,
+}: {
+  index: number;
+  /** `false` where the items are drawn without their author. */
+  showAuthor?: boolean;
+}) {
   return (
     <View
       testID="feed-skeleton"
@@ -35,17 +42,21 @@ export function FeedRowSkeleton({ index }: { index: number }) {
           />
         }
         author={
-          <View style={styles.author}>
-            <SkeletonBlock
-              width={ACTIVITY_AVATAR}
-              height={ACTIVITY_AVATAR}
-              radius={ACTIVITY_AVATAR / 2}
-            />
-            <SkeletonText
-              width={NAME_WIDTHS[index % NAME_WIDTHS.length] ?? NAME_WIDTHS[0]}
-              lineHeight={24}
-            />
-          </View>
+          showAuthor ? (
+            <View style={styles.author}>
+              <SkeletonBlock
+                width={ACTIVITY_AVATAR}
+                height={ACTIVITY_AVATAR}
+                radius={ACTIVITY_AVATAR / 2}
+              />
+              <SkeletonText
+                width={
+                  NAME_WIDTHS[index % NAME_WIDTHS.length] ?? NAME_WIDTHS[0]
+                }
+                lineHeight={24}
+              />
+            </View>
+          ) : undefined
         }
         footer={
           <View style={styles.footer}>

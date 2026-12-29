@@ -2376,8 +2376,6 @@
       "tapToRetry": "Tap to try again",
       "retry": "Try Again",
       "opponent": "{{engine}} (Elo {{elo}})",
-      "rowFacts": "{{result}} · vs {{opponent}} · {{moves}} moves",
-      "likes": "{{count}} likes",
       "comments": "{{count}} comments",
       "inReview": "In review",
       "signUpMessage": "Sign up free to see the games other members published",

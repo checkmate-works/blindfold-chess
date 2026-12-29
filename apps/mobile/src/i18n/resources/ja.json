@@ -2376,8 +2376,6 @@
       "tapToRetry": "タップして再試行",
       "retry": "再試行",
       "opponent": "{{engine}}（Elo {{elo}}）",
-      "rowFacts": "{{result}} · 対 {{opponent}} · {{moves}}手",
-      "likes": "いいね {{count}}件",
       "comments": "コメント {{count}}件",
       "inReview": "確認中",
       "signUpMessage": "無料登録すると、他のメンバーが公開した対局を見られます",

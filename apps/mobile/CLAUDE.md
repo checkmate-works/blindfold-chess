@@ -10,11 +10,12 @@ end).
 - **Port the web's features, not its look.** Whatever reads as a web page on
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
-  equivalent. The one exception is home: the timeline's items are drawn as the
+  equivalent. The exceptions are home (the timeline's items are drawn as the
   web's home feed draws them, and the AI-game card over it has the parts of the
-  web's. Change each pair together (`FeedRow.tsx` and the web's
+  web's) and a published game's card, drawn as the web's gallery draws it.
+  Change each pair together (`FeedRow.tsx` and the web's
   `(home)/_components/FeedCard.tsx`; `VsAiCard.tsx` and the web's file of the
-  same name).
+  same name; `SharedGameCard.tsx` and the web's `SharedGameListCard.tsx`).
 - **Other members appear in thirteen places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
   the sheet of a challenge's setup,

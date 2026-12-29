@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { StyleProp, ViewStyle } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { ListRow, ListSection } from "../../components";
-import { SharedGameRow } from "../shared-games/SharedGameRow";
-import type { SharedGamesState } from "../shared-games/use-shared-games";
+import { ListRow, ListSection, SectionTitle } from "../../components";
+import { SharedGameCard } from "../shared-games/SharedGameCard";
+import type { UseSharedGames } from "../shared-games/use-shared-games";
 
 /** How many games the profile itself lists; the rest are a screen away. */
 export const PROFILE_GAMES_SHOWN = 3;
@@ -22,11 +22,11 @@ export const PROFILE_GAMES_SHOWN = 3;
  */
 export function MemberGamesSection({
   username,
-  state,
+  list: { state, setLike },
   style,
 }: {
   username: string;
-  state: SharedGamesState;
+  list: Pick<UseSharedGames, "state" | "setLike">;
   style?: StyleProp<ViewStyle>;
 }) {
   const { t } = useTranslation();
@@ -34,23 +34,36 @@ export function MemberGamesSection({
   if (state.status !== "loaded" || state.games.length === 0) return null;
 
   return (
-    <ListSection title={t("memberProfile.games")} style={style}>
+    <View style={[styles.cards, style]}>
+      <SectionTitle>{t("memberProfile.games")}</SectionTitle>
       {state.games.slice(0, PROFILE_GAMES_SHOWN).map((game) => (
-        <SharedGameRow key={game.id} game={game} showAuthor={false} />
+        <SharedGameCard
+          key={game.id}
+          game={game}
+          setLike={setLike}
+          showAuthor={false}
+        />
       ))}
       {state.hasMore || state.games.length > PROFILE_GAMES_SHOWN ? (
-        <ListRow
-          key="all"
-          title={t("memberProfile.gamesSeeAll")}
-          onPress={() =>
-            router.push({
-              pathname: "/members/[username]/games",
-              params: { username },
-            })
-          }
-          testID="member-profile-games-all"
-        />
+        <ListSection>
+          <ListRow
+            title={t("memberProfile.gamesSeeAll")}
+            onPress={() =>
+              router.push({
+                pathname: "/members/[username]/games",
+                params: { username },
+              })
+            }
+            testID="member-profile-games-all"
+          />
+        </ListSection>
       ) : null}
-    </ListSection>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  cards: {
+    gap: 12,
+  },
+});

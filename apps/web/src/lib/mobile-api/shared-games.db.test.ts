@@ -155,6 +155,8 @@ describe('mobile shared games in PostgreSQL', () => {
           id,
           author: { userId: author, username: 'author', displayName: null, avatarUrl: null },
           openingName: 'Italian Game',
+          openingEcoCode: 'C50',
+          startingFen: null,
           likeCount: 1,
           liked: true,
           self: false,
