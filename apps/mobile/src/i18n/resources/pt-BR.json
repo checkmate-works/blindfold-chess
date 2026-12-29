@@ -31,7 +31,7 @@
   },
   "tabs": {
     "home": "Início",
-    "play": "Jogar",
+    "play": "Partidas",
     "practice": "Prática",
     "settings": "Configurações",
     "mypage": "Minha página",
@@ -870,7 +870,7 @@
       },
       "details": {
         "constrained": "Vale qualquer coisa, menos ver tudo: Modo às cegas em “Espiar sob demanda”, Cor das Peças em “Todas brancas” etc.",
-        "standardStart": "Esta partida começa da posição de um guia, então não conta. Comece uma nova partida pela aba Jogar.",
+        "standardStart": "Esta partida começa da posição de um guia, então não conta. Comece uma nova partida pela aba Partidas.",
         "boardHidden": "Mantenha assim durante toda a partida."
       },
       "notMet": "Não cumprido",
@@ -1318,6 +1318,8 @@
   },
   "gameHistory": {
     "title": "Suas partidas",
+    "rankGoals": "Graduações obtidas ao vencer a IA",
+    "sortLabel": "Ordenar suas partidas",
     "detailTitle": "Partida",
     "empty": "Suas partidas aparecerão aqui. Você pode retomar uma partida que deixou.",
     "note": "As partidas ficam salvas só neste dispositivo (até {{max}}).",
@@ -2211,7 +2213,7 @@
     "home": {
       "tabs": {
         "title": "As abas",
-        "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Jogar inicia uma partida contra a IA e Prática deixa você escolher cada exercício."
+        "body": "Dojo mostra o caminho até a faixa preta e os guias para ler, Partidas inicia uma partida contra a IA e Prática deixa você escolher cada exercício."
       },
       "account": {
         "title": "Minha página",

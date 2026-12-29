@@ -30,6 +30,16 @@ export type GameRankGoal = {
 };
 
 /**
+ * Every rank that asks for a won game, the lower first, read off the ranks'
+ * requirements: what both apps list under the player's own games.
+ */
+export const GAME_RANK_GOALS: readonly GameRankGoal[] =
+  EARNED_RANK_SLUGS.flatMap((rank) => {
+    const requirement = RANK_REQUIREMENTS[rank].find(isGameWinRequirement);
+    return requirement ? [{ rank, requirement }] : [];
+  });
+
+/**
  * The game rank a game setup points the player at: the lowest rank asking
  * for a won game (1kyu, then 1dan) that the player does not hold.
  * Undefined once both are held.
@@ -42,12 +52,9 @@ export type GameRankGoal = {
 export function gameRankGoal(
   highest: RankSlug | undefined,
 ): GameRankGoal | undefined {
-  for (const rank of EARNED_RANK_SLUGS) {
-    if (rankStanding(rank, highest) === "achieved") continue;
-    const requirement = RANK_REQUIREMENTS[rank].find(isGameWinRequirement);
-    if (requirement) return { rank, requirement };
-  }
-  return undefined;
+  return GAME_RANK_GOALS.find(
+    ({ rank }) => rankStanding(rank, highest) !== "achieved",
+  );
 }
 
 /**

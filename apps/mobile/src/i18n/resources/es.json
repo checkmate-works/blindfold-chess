@@ -31,7 +31,7 @@
   },
   "tabs": {
     "home": "Inicio",
-    "play": "Jugar",
+    "play": "Partidas",
     "practice": "Práctica",
     "settings": "Ajustes",
     "mypage": "Mi página",
@@ -870,7 +870,7 @@
       },
       "details": {
         "constrained": "Vale cualquier cosa salvo verlo todo: Modo a ciegas en «Vistazo bajo demanda», Color de las Piezas en «Todas blancas», etc.",
-        "standardStart": "Esta partida empieza desde la posición de una guía, así que no cuenta. Empieza una partida nueva desde la pestaña Jugar.",
+        "standardStart": "Esta partida empieza desde la posición de una guía, así que no cuenta. Empieza una partida nueva desde la pestaña Partidas.",
         "boardHidden": "Mantenlo así durante toda la partida."
       },
       "notMet": "No cumplido",
@@ -1318,6 +1318,8 @@
   },
   "gameHistory": {
     "title": "Tus partidas",
+    "rankGoals": "Rangos que se obtienen al vencer a la IA",
+    "sortLabel": "Ordenar tus partidas",
     "detailTitle": "Partida",
     "empty": "Tus partidas aparecerán aquí. Puedes reanudar una partida que dejaste.",
     "note": "Las partidas se guardan solo en este dispositivo (hasta {{max}}).",
@@ -2211,7 +2213,7 @@
     "home": {
       "tabs": {
         "title": "Las pestañas",
-        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Jugar inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
+        "body": "Dojo muestra el camino al cinturón negro y las guías para leer, Partidas inicia una partida contra la IA y Práctica te deja elegir cada ejercicio."
       },
       "account": {
         "title": "Mi página",

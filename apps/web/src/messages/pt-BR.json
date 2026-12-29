@@ -2291,6 +2291,7 @@
       "inProgress": "Em Andamento",
       "bulkDelete": "Exclusão em Massa",
       "ranksLink": "Programa para vencer a IA",
+      "rankGoals": "Graduações obtidas ao vencer a IA",
       "publishNudge": {
         "body1dan": "Você tem uma partida anterior que cumpre as condições da faixa preta (1.º Dan), mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
         "body1kyu": "Você tem uma partida anterior que cumpre as condições de promoção a 1.º Kyū, mas ainda não conta para a sua graduação. Você pode publicá-la para ser promovido.",
@@ -2366,8 +2367,8 @@
   "gamesPage": {
     "tabs": {
       "label": "Partidas",
-      "mine": "Minhas partidas",
-      "shared": "Partidas públicas"
+      "mine": "Suas partidas",
+      "shared": "Partidas compartilhadas"
     },
     "pageTitle": "Partidas",
     "help": {
@@ -2780,15 +2781,15 @@
       "blackWon": "Pretas venceram"
     },
     "list": {
-      "title": "Partidas publicadas",
+      "title": "Partidas compartilhadas",
       "empty": "Nenhuma partida foi compartilhada ainda.",
       "publishExisting": "Publicar uma partida encerrada",
-      "myPublished": "Minhas partidas publicadas",
+      "myPublished": "Suas partidas publicadas",
       "sortBy": "Ordenar por",
       "sort": {
         "new": "Mais recentes",
-        "clean": "Mais limpas",
-        "strong": "Força do adversário"
+        "clean": "Menos ajudas",
+        "strong": "Adversário mais forte"
       },
       "aiReviewedBadge": "Com revisão IA"
     },
@@ -2975,7 +2976,7 @@
       "inputMode": {
         "manual": "Colar PGN",
         "lichess": "URL do Lichess",
-        "myGames": "Minhas partidas"
+        "myGames": "Suas partidas"
       },
       "lichessImport": {
         "placeholder": "https://lichess.org/...",

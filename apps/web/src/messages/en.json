@@ -2291,6 +2291,7 @@
       "inProgress": "In Progress",
       "bulkDelete": "Bulk Delete",
       "ranksLink": "Curriculum to beat the AI",
+      "rankGoals": "Ranks earned by beating the AI",
       "publishNudge": {
         "body1dan": "One of your earlier games meets the black belt (1st Dan) conditions but has not counted toward your rank yet. You can publish it to be promoted.",
         "body1kyu": "One of your earlier games meets the 1st Kyū promotion conditions but has not counted toward your rank yet. You can publish it to be promoted.",
@@ -2366,8 +2367,8 @@
   "gamesPage": {
     "tabs": {
       "label": "Games",
-      "mine": "My Games",
-      "shared": "Shared Games"
+      "mine": "Your games",
+      "shared": "Shared games"
     },
     "pageTitle": "Games",
     "help": {
@@ -2780,15 +2781,15 @@
       "blackWon": "Black won"
     },
     "list": {
-      "title": "Published games",
+      "title": "Shared games",
       "empty": "No games have been shared yet.",
       "publishExisting": "Publish a finished game",
-      "myPublished": "My published games",
+      "myPublished": "Your published games",
       "sortBy": "Sort by",
       "sort": {
         "new": "Newest",
-        "clean": "Cleanest",
-        "strong": "Opponent strength"
+        "clean": "Fewest aids",
+        "strong": "Strongest opponent"
       },
       "aiReviewedBadge": "AI reviewed"
     },
@@ -2975,7 +2976,7 @@
       "inputMode": {
         "manual": "Paste PGN",
         "lichess": "Lichess URL",
-        "myGames": "My Games"
+        "myGames": "Your games"
       },
       "lichessImport": {
         "placeholder": "https://lichess.org/...",

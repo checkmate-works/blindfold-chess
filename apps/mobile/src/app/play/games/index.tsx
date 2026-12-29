@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Stack, useFocusEffect } from "expo-router";
+import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -10,7 +10,6 @@ import {
   ListRow,
   ListSection,
   Screen,
-  SegmentedControl,
   SkeletonListRow,
   useFloatingActionButtonClearance,
 } from "../../../components";
@@ -23,6 +22,7 @@ import {
 import { HeaderTapGuard } from "../../../navigation/HeaderTapGuard";
 import { postScreenNotice } from "../../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../../navigation/ScreenNoticeSnackbar";
+import { SavedGameSortChips } from "../../../features/game-history/SavedGameSortChips";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
 import {
   SAVED_GAME_SORTS,
@@ -34,11 +34,12 @@ import { spacing, useTheme } from "../../../theme";
 const NONE_SELECTED: ReadonlySet<string> = new Set();
 
 /**
- * Every game kept on the device, the last played first or, switched above
+ * Every game kept on the device, the last played first or, chosen above
  * the list, the last started first (`sortSavedGames`), as the web's
- * `/games` sorts. The switch is drawn from the first frame, whatever the
- * list holds, so the rows never move down when it would appear; the order
- * chosen is not remembered, as the web's is not.
+ * `/games` sorts. The chips are drawn from the first frame, whatever the
+ * list holds, so the rows never move down when they would appear; the order
+ * chosen is not remembered, as the web's is not. `?sort=` opens the list in
+ * the order the play tab's own list was in.
  *
  * @description
  * The "+" that starts a new game (`NewGameButton`) floats over the list, as
@@ -62,7 +63,10 @@ export default function SavedGamesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { games, reload } = useSavedGames();
-  const [sort, setSort] = useState<SavedGameSort>("lastPlayed");
+  const params = useLocalSearchParams<{ sort?: string }>();
+  const [sort, setSort] = useState<SavedGameSort>(
+    () => SAVED_GAME_SORTS.find((s) => s === params.sort) ?? "lastPlayed",
+  );
   const [selectMode, setSelectMode] = useState(false);
   const [picked, setPicked] = useState(NONE_SELECTED);
   // A second press before the first deletion is written must not post a
@@ -140,16 +144,7 @@ export default function SavedGamesScreen() {
             !selecting && { paddingBottom: buttonClearance + spacing.md },
           ]}
         >
-          <SegmentedControl
-            // gameHistory.sort.{lastPlayed,created}
-            options={SAVED_GAME_SORTS.map((value) => ({
-              value,
-              label: t(`gameHistory.sort.${value}`),
-            }))}
-            value={sort}
-            onChange={setSort}
-            testIDPrefix="saved-games-sort-"
-          />
+          <SavedGameSortChips value={sort} onChange={setSort} />
           {selecting ? (
             <Button
               title={t(

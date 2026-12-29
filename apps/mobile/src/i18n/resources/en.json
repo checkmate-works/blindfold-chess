@@ -31,7 +31,7 @@
   },
   "tabs": {
     "home": "Home",
-    "play": "Play",
+    "play": "Games",
     "practice": "Practice",
     "settings": "Settings",
     "mypage": "My Page",
@@ -870,7 +870,7 @@
       },
       "details": {
         "constrained": "Anything but full sight counts: Blindfold on “Peek on demand”, Piece Color on “All White”, and so on.",
-        "standardStart": "This game starts from a guide's position, so it does not count. Start a new game from the Play tab.",
+        "standardStart": "This game starts from a guide's position, so it does not count. Start a new game from the Games tab.",
         "boardHidden": "Keep it that way for the whole game."
       },
       "notMet": "Not met",
@@ -1318,6 +1318,8 @@
   },
   "gameHistory": {
     "title": "Your games",
+    "rankGoals": "Ranks earned by beating the AI",
+    "sortLabel": "Sort your games",
     "detailTitle": "Game",
     "empty": "Your games will appear here. A game you leave can be resumed.",
     "note": "Games are kept on this device only (up to {{max}}).",
@@ -2211,7 +2213,7 @@
     "home": {
       "tabs": {
         "title": "The tabs",
-        "body": "Dojo shows the road to black belt and the guides to read, Play starts a game against the AI, and Practice lets you pick each exercise."
+        "body": "Dojo shows the road to black belt and the guides to read, Games starts a game against the AI, and Practice lets you pick each exercise."
       },
       "account": {
         "title": "My Page",

@@ -10,7 +10,6 @@ import { FaExclamationTriangle } from 'react-icons/fa';
 
 import type { GameSortOption, SortDirection } from '@/lib/games/saved-game-types';
 
-import { BeltRankBadge } from '@/app/[locale]/(public)/dojo/_components/BeltRankBadge';
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { TEXT_LINK_CLASSES, TEXT_LINK_MUTED_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -20,6 +19,7 @@ import { GameList } from '../../(home)/_components/GameList';
 import { GameListSkeleton } from '../../(home)/_components/GameListSkeleton';
 import { useGameDelete } from '../../(home)/_hooks/use-game-delete';
 import { useGameList } from '../../(home)/_hooks/use-game-list';
+import { GameRankGoals } from './GameRankGoals';
 import { PublishNudgeBanner } from './PublishNudgeBanner';
 import { SortButton } from './SortButton';
 
@@ -31,7 +31,6 @@ type Props = {
 
 export function GamesPageClient({ locale }: Props) {
   const t = useTranslations('home.gameList');
-  const tRanks = useTranslations('ranks');
   const [sortBy, setSortBy] = useState<GameSortOption>('lastPlayed');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const { handleDeleteGame, confirmationModalProps } = useGameDelete();
@@ -76,11 +75,6 @@ export function GamesPageClient({ locale }: Props) {
         </div>
       )}
 
-      <div className="flex justify-end gap-2 !mt-5">
-        <BeltRankBadge slug="1kyu" label={tRanks('rankNames.1kyu')} locale={locale} />
-        <BeltRankBadge slug="1dan" label={tRanks('rankNames.1dan')} locale={locale} />
-      </div>
-
       {!isLoading && games.length > 0 && (
         <>
           <div className="flex justify-end">
@@ -107,7 +101,10 @@ export function GamesPageClient({ locale }: Props) {
           </div>
         </>
       ) : games.length === 0 ? (
-        <EmptyGameList locale={locale} />
+        <>
+          <EmptyGameList locale={locale} />
+          <GameRankGoals locale={locale} />
+        </>
       ) : (
         <>
           <div data-tour-id="games-list">
@@ -123,6 +120,7 @@ export function GamesPageClient({ locale }: Props) {
               {t('bulkDelete')}
             </Link>
           </div>
+          <GameRankGoals locale={locale} />
           <div className="mt-4 rounded-lg bg-amber-50 p-3 text-center dark:bg-amber-950/20">
             <Link
               href="/dojo/ranks"
