@@ -9,9 +9,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
-import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
 import { getChunkLikeMetaMap } from '@/lib/chunks/like-queries';
@@ -37,6 +35,7 @@ import {
 } from '@/app/[locale]/_components';
 import type { HelpStep } from '@/app/[locale]/_components';
 import { CatalogListCard } from '@/app/[locale]/_components/CatalogListCard';
+import { ListCreateLink } from '@/app/[locale]/_components/ListCreateLink';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { Skeleton } from '@/app/[locale]/_components/Skeleton';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
@@ -160,8 +159,8 @@ async function ChunksListContent({ params, searchParams }: Props) {
             targetId: 'chunks-list-create',
             title: t('list.help.create.title'),
             description: t('list.help.create.description'),
-            side: 'top' as const,
-            align: 'center' as const,
+            side: 'bottom' as const,
+            align: 'end' as const,
           },
         ]
       : []),
@@ -174,8 +173,19 @@ async function ChunksListContent({ params, searchParams }: Props) {
       locale={locale}
       breadcrumb={[{ label: t('listTitle') }]}
     >
-      <div data-tour-id="chunks-list-intro">
-        <SectionTitle>{t('listSubtitle')}</SectionTitle>
+      <div className="relative">
+        <div data-tour-id="chunks-list-intro">
+          <SectionTitle>{t('listSubtitle')}</SectionTitle>
+        </div>
+        {user && (
+          <ListCreateLink
+            href="/chunks/new"
+            locale={locale}
+            label={t('list.newCta')}
+            text={tCommon('create')}
+            tourId="chunks-list-create"
+          />
+        )}
       </div>
 
       <div className="mb-6">
@@ -274,16 +284,6 @@ async function ChunksListContent({ params, searchParams }: Props) {
           }}
           locale={locale}
         />
-      )}
-
-      {user && (
-        <div className="py-4" data-tour-id="chunks-list-create">
-          <Link href="/chunks/new" locale={locale}>
-            <Button asChild variant="primary" size="lg" icon={<FaPlus />} fullWidth>
-              {t('list.newCta')}
-            </Button>
-          </Link>
-        </div>
       )}
     </PageLayout>
   );

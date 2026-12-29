@@ -16,8 +16,9 @@
  * polymorphic infrastructure (`targetType` / `topicType` = `'repertoire'`).
  *
  * @flow
- * 1. The "Create Kata" CTA (signed-in only) sits at the top and routes to
- *    /repertoires/new to play moves on a board or paste a PGN.
+ * 1. The "Create Kata" control (signed-in only: a floating "+" on a phone,
+ *    beside the list's heading on a wider screen) routes to /repertoires/new
+ *    to play moves on a board or paste a PGN.
  * 2. A signed-in user with `building` (unpublished) repertoires sees them in
  *    their own section — the only listing surface they have, since building
  *    repertoires are excluded from every public/community query below.
@@ -28,10 +29,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import { isSide } from '@blindfold-chess/features/common';
-import { FaPlus } from 'react-icons/fa';
 
 import { getOptionalUser } from '@/lib/auth';
 import {
@@ -49,6 +48,7 @@ import {
 
 import { HelpTourButton, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import type { HelpStep } from '@/app/[locale]/_components';
+import { ListCreateLink } from '@/app/[locale]/_components/ListCreateLink';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { LocaleSearchPageProps as Props } from '@/app/[locale]/_lib/types';
@@ -77,8 +77,9 @@ export default async function RepertoiresPage({ params, searchParams }: Props) {
   // absent) is "all".
   const side = isSide(sp.side) ? sp.side : undefined;
 
-  const [t, user, totalCount] = await Promise.all([
+  const [t, tCommon, user, totalCount] = await Promise.all([
     getTranslations({ locale, namespace: 'Repertoires' }),
+    getTranslations({ locale, namespace: 'Common' }),
     getOptionalUser(),
     countPublicRepertoires(side),
   ]);
@@ -136,7 +137,7 @@ export default async function RepertoiresPage({ params, searchParams }: Props) {
             title: t('help.import.title'),
             description: t('help.import.description'),
             side: 'bottom' as const,
-            align: 'center' as const,
+            align: 'end' as const,
           },
         ]
       : []),
@@ -169,17 +170,18 @@ export default async function RepertoiresPage({ params, searchParams }: Props) {
         </>
       )}
 
-      <SectionTitle>{t('sectionTitle')}</SectionTitle>
-
-      {user && (
-        <div data-tour-id={IMPORT_HELP_TARGET}>
-          <Link href="/repertoires/new" locale={locale}>
-            <Button asChild variant="primary" size="lg" icon={<FaPlus />} fullWidth>
-              {t('importCta')}
-            </Button>
-          </Link>
-        </div>
-      )}
+      <div className="relative">
+        <SectionTitle>{t('sectionTitle')}</SectionTitle>
+        {user && (
+          <ListCreateLink
+            href="/repertoires/new"
+            locale={locale}
+            label={t('importCta')}
+            text={tCommon('create')}
+            tourId={IMPORT_HELP_TARGET}
+          />
+        )}
+      </div>
 
       <nav className="flex flex-wrap gap-2" aria-label={t('filter.label')}>
         {sideFilters.map((f) => (
