@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import type { Side } from '@blindfold-chess/types';
 import { FaChevronDown } from 'react-icons/fa';
 
 import {
@@ -23,6 +24,12 @@ import { GameSettingsContent } from './GameSettingsContent';
 type Props = {
   settings: PerGamePreferences;
   onSettingsChange: (updates: Partial<PerGamePreferences>) => void;
+  /**
+   * The side chosen for the game being set up: the preview is seen from it and
+   * the "own" / "opponent" samples take its colours. Omitted on the Preferences
+   * tab, where no game (and so no side) is chosen; white is used there.
+   */
+  playerSide?: Side;
 };
 
 /**
@@ -55,7 +62,7 @@ type Props = {
  * The mid-game settings modal renders `GameSettingsContent` directly, without
  * this wrapper, so it has neither the ladder nor the tour.
  */
-export function CollapsibleGameSettings({ settings, onSettingsChange }: Props) {
+export function CollapsibleGameSettings({ settings, onSettingsChange, playerSide }: Props) {
   const tPrefs = useTranslations('Preferences');
   const { preferences } = useGamePreferences();
   const customizeId = useId();
@@ -201,6 +208,7 @@ export function CollapsibleGameSettings({ settings, onSettingsChange }: Props) {
                 showBoardButtonOption={false}
                 showBoardAppearance={false}
                 showPreview={false}
+                playerSide={playerSide}
                 compact={true}
               />
             )}
@@ -210,7 +218,7 @@ export function CollapsibleGameSettings({ settings, onSettingsChange }: Props) {
 
       {settings.boardVisibility !== 'never' && (
         <div data-tour-id="settings-preview">
-          <BoardPreview settings={settingsForContent} />
+          <BoardPreview settings={settingsForContent} playerSide={playerSide} />
         </div>
       )}
     </div>

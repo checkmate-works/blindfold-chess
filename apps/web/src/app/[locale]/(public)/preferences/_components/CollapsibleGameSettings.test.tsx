@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { Side } from '@blindfold-chess/types';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,8 +29,11 @@ vi.mock('@/app/[locale]/_components/HelpTourButton', () => ({
   ),
 }));
 
-vi.mock('./BoardPreview', () => ({
-  BoardPreview: () => <div data-testid="board-preview" />,
+vi.mock('@/app/_components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/app/_components')>()),
+  ChessBoard: ({ flipped, playerSide }: { flipped?: boolean; playerSide?: Side }) => (
+    <div data-testid="board-preview" data-flipped={flipped} data-player-side={playerSide} />
+  ),
 }));
 
 const BASE: PerGamePreferences = {
@@ -42,13 +46,14 @@ const BASE: PerGamePreferences = {
 
 let latest: PerGamePreferences = BASE;
 
-function Harness({ initial }: { initial: PerGamePreferences }) {
+function Harness({ initial, playerSide }: { initial: PerGamePreferences; playerSide?: Side }) {
   const [settings, setSettings] = useState(initial);
   latest = settings;
   return (
     <CollapsibleGameSettings
       settings={settings}
       onSettingsChange={(updates) => setSettings((prev) => ({ ...prev, ...updates }))}
+      playerSide={playerSide}
     />
   );
 }
@@ -134,5 +139,38 @@ describe('CollapsibleGameSettings difficulty ladder', () => {
 
     expect(customizeToggle()).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('switch', { name: 'game.hideBoard' })).toBeInTheDocument();
+  });
+});
+
+describe('CollapsibleGameSettings preview side', () => {
+  const tree = (playerSide?: Side) => (
+    <GamePreferencesProvider>
+      <Harness initial={BASE} playerSide={playerSide} />
+    </GamePreferencesProvider>
+  );
+  const expectSide = (side: Side) => {
+    const board = screen.getByTestId('board-preview');
+    expect(board).toHaveAttribute('data-player-side', side);
+    expect(board).toHaveAttribute('data-flipped', String(side === 'black'));
+  };
+
+  it('is seen from white when no side is chosen', () => {
+    render(tree());
+    expectSide('white');
+  });
+
+  it('starts from black when black is already chosen', () => {
+    render(tree('black'));
+    expectSide('black');
+  });
+
+  it('follows a later change of side, and can still be flipped by hand', () => {
+    const { rerender } = render(tree('white'));
+
+    rerender(tree('black'));
+    expectSide('black');
+
+    fireEvent.click(screen.getByRole('button', { name: 'game.preview.whiteView' }));
+    expectSide('white');
   });
 });

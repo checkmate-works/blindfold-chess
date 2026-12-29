@@ -110,7 +110,11 @@ export function PgnSetupForm({
         onSettingsChange={onSettingsChange}
         start={gameStart}
       />
-      <CollapsibleGameSettings settings={localSettings} onSettingsChange={onSettingsChange} />
+      <CollapsibleGameSettings
+        settings={localSettings}
+        onSettingsChange={onSettingsChange}
+        playerSide={color}
+      />
 
       <Button
         onClick={onStartGame}

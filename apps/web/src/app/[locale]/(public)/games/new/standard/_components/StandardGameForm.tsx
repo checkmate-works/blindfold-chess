@@ -100,7 +100,11 @@ export function StandardGameForm({ locale, maiaAccess }: Props) {
 
       <SectionTitle>{t('settings')}</SectionTitle>
       <RankGoalButton settings={localSettings} onSettingsChange={handleSettingsChange} />
-      <CollapsibleGameSettings settings={localSettings} onSettingsChange={handleSettingsChange} />
+      <CollapsibleGameSettings
+        settings={localSettings}
+        onSettingsChange={handleSettingsChange}
+        playerSide={color}
+      />
 
       <Button
         onClick={() => launch.start(engineKind)}
