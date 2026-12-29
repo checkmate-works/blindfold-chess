@@ -4,7 +4,7 @@ import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 /**
  * The look of the control that adds to what a list shows (puzzles, position
- * memory, chunks, kata). A plain link is `ListCreateLink`; a control that does
+ * memory, chunks, kata, games). A plain link is `ListCreateLink`; a control that does
  * something else first wears these classes itself (`CreateProblemChooser`).
  *
  * @description
@@ -13,8 +13,9 @@ import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
  * the consent banner does). It stays under the bar, the toasts and the banner
  * (`z-30`), which may cover it for as long as they are up.
  *
- * From `md` on it is a small button at the right end of the list's heading, so
- * its parent must be `relative` and as wide as that heading.
+ * From `md` on it is a small button at the right end of the list's heading, or
+ * of its tab row where it has no heading (games), so its parent must be
+ * `relative` and as wide as that heading or row.
  *
  * The phone shows no word, so whoever uses this names the control with
  * `aria-label`.

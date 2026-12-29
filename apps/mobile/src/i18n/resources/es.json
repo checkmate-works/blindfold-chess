@@ -698,7 +698,11 @@
       }
     },
     "starts": {
-      "otherStarts": "Otras formas de empezar",
+      "newGame": "Nueva partida",
+      "standard": {
+        "title": "Partida estándar",
+        "description": "Juega desde la posición inicial"
+      },
       "position": {
         "title": "Desde una posición",
         "description": "Juega desde una posición que coloques en el tablero",

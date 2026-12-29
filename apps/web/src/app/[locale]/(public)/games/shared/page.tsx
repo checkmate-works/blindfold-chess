@@ -78,7 +78,6 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
       <div className="mb-6">
         <GamesTabs active="shared" locale={locale} />
       </div>
-      <PublishExistingGameButton locale={locale} />
 
       {/*
        * "My published games" points at the viewer's own profile archive
@@ -89,8 +88,9 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
        * links. Absent for viewers with nothing to show — see
        * {@link getMyPublishedGames}.
        */}
-      {myPublished && (
-        <div className="mt-3 flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <PublishExistingGameButton locale={locale} />
+        {myPublished && (
           <Link
             href={`/u/${myPublished.username}/games`}
             locale={locale}
@@ -98,8 +98,8 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
           >
             {t('list.myPublished')} ({myPublished.count})
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Kept on its own line directly above the list it orders. */}
       <div className="mt-3 mb-4 flex justify-end">

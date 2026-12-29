@@ -50,21 +50,22 @@ vi.mock("../../../components", () => ({
   ),
 }));
 
-import { OtherStartsSheet } from "./OtherStartsSheet";
+import { NewGameSheet } from "./NewGameSheet";
 
 afterEach(() => {
   cleanup();
   calls.length = 0;
 });
 
-describe("OtherStartsSheet", () => {
-  it("lists the position, the opening and the PGN start in the web's order, each with a line on what it does", () => {
-    render(<OtherStartsSheet visible onClose={vi.fn()} />);
+describe("NewGameSheet", () => {
+  it("lists the standard game first, then the other starts in the web's order, each with a line on what it does", () => {
+    render(<NewGameSheet visible onClose={vi.fn()} />);
     expect(screen.getByRole("heading").textContent).toBe(
-      "aiGame.starts.otherStarts",
+      "aiGame.starts.newGame",
     );
     expect(screen.getAllByRole("button").map((row) => row.textContent)).toEqual(
       [
+        "aiGame.starts.standard.titleaiGame.starts.standard.description",
         "aiGame.starts.position.titleaiGame.starts.position.description",
         "aiGame.starts.opening.titleaiGame.starts.opening.description",
         "aiGame.starts.pgn.titleaiGame.starts.pgn.description",
@@ -74,22 +75,26 @@ describe("OtherStartsSheet", () => {
 
   it("closes the sheet before it opens the chosen start's screen", () => {
     const onClose = vi.fn(() => calls.push("close"));
-    render(<OtherStartsSheet visible onClose={onClose} />);
+    render(<NewGameSheet visible onClose={onClose} />);
 
-    fireEvent.click(screen.getByTestId("other-start-pgn"));
+    fireEvent.click(screen.getByTestId("new-game-standard"));
+    expect(calls).toEqual(["close", "push /play/ai-game"]);
+
+    calls.length = 0;
+    fireEvent.click(screen.getByTestId("new-game-pgn"));
     expect(calls).toEqual(["close", "push /play/ai-game/pgn"]);
 
     calls.length = 0;
-    fireEvent.click(screen.getByTestId("other-start-opening"));
+    fireEvent.click(screen.getByTestId("new-game-opening"));
     expect(calls).toEqual(["close", "push /play/ai-game/opening"]);
 
     calls.length = 0;
-    fireEvent.click(screen.getByTestId("other-start-position"));
+    fireEvent.click(screen.getByTestId("new-game-position"));
     expect(calls).toEqual(["close", "push /play/ai-game/position"]);
   });
 
   it("draws nothing while closed", () => {
-    render(<OtherStartsSheet visible={false} onClose={vi.fn()} />);
+    render(<NewGameSheet visible={false} onClose={vi.fn()} />);
     expect(screen.queryByRole("button")).toBeNull();
   });
 });

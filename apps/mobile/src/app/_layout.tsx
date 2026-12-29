@@ -195,8 +195,8 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="practice/position-memory/compose/chunks"
           options={{ title: t("positionCompose.tags.chunks") }}
         />
-        {/* The play tab's other ways to start, each opening the AI-game
-          setup with the start it chose. */}
+        {/* The ways to start a game from elsewhere than the standard
+          position, each opening the AI-game setup with the start it chose. */}
         <Stack.Screen
           name="play/ai-game/position"
           options={{ title: t("aiGame.starts.position.title") }}

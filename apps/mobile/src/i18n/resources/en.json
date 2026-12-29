@@ -698,7 +698,11 @@
       }
     },
     "starts": {
-      "otherStarts": "Other ways to start",
+      "newGame": "New game",
+      "standard": {
+        "title": "Standard game",
+        "description": "Play from the starting position"
+      },
       "position": {
         "title": "From a position",
         "description": "Play on from a position you set up on a board",
