@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import {
   type FenPosition,
+  type FenSessionSummary,
   selectInitialPositions,
   summarizeFenSession,
 } from '@blindfold-chess/features/fen-practice';
@@ -35,6 +36,20 @@ type Props = {
   customFen?: string;
   fens?: string[];
 };
+
+/** The result page's address, which carries the whole result in its query. */
+function fenResultUrl(locale: Locale, accuracyLabel: string, summary: FenSessionSummary): string {
+  const { totalAccuracy, totalCorrect, totalPieces } = summary.aggregated;
+  const data = JSON.stringify({
+    score: summary.score,
+    total: 100,
+    results: summary.results,
+    detailedStats: summary.detailedStats,
+  });
+  const scoreText = `${accuracyLabel}: ${totalAccuracy.toFixed(1)}% (${totalCorrect}/${totalPieces})`;
+
+  return `/${locale}/practice/fen/result?data=${encodeURIComponent(data)}&scoreText=${encodeURIComponent(scoreText)}`;
+}
 
 export function FenSession({
   locale,
@@ -111,6 +126,21 @@ export function FenSession({
     setShowQuitModal(false);
   }, []);
 
+  const resultUrl =
+    phase === 'result'
+      ? fenResultUrl(
+          locale,
+          t('accuracy'),
+          summarizeFenSession({ positions, problemResults, recreatedPositions, skippedProblems })
+        )
+      : null;
+
+  // Opened from an effect, not while rendering: React may render more than
+  // once for one update, and each render would start the navigation again.
+  useEffect(() => {
+    if (resultUrl) window.location.href = resultUrl;
+  }, [resultUrl]);
+
   // Wait for preferences to be loaded (positions are initialized synchronously).
   if (!isLoaded || positions.length === 0) {
     return null;
@@ -164,41 +194,6 @@ export function FenSession({
     );
   }
 
-  // Final result phase
-  if (phase === 'result') {
-    const summary = summarizeFenSession({
-      positions,
-      problemResults,
-      recreatedPositions,
-      skippedProblems,
-    });
-
-    if (summary.empty) {
-      const data = JSON.stringify({
-        score: 0,
-        total: 100,
-        results: [],
-        detailedStats: null,
-      });
-      const scoreText = `${t('accuracy')}: 0.0% (0/0)`;
-      window.location.href = `/${locale}/practice/fen/result?data=${encodeURIComponent(data)}&scoreText=${encodeURIComponent(scoreText)}`;
-      return <PracticeResultSkeleton />;
-    }
-
-    const { totalAccuracy, totalCorrect, totalPieces } = summary.aggregated;
-
-    const data = JSON.stringify({
-      score: summary.score,
-      total: 100,
-      results: summary.results,
-      detailedStats: summary.detailedStats,
-    });
-
-    const scoreText = `${t('accuracy')}: ${totalAccuracy.toFixed(1)}% (${totalCorrect}/${totalPieces})`;
-
-    window.location.href = `/${locale}/practice/fen/result?data=${encodeURIComponent(data)}&scoreText=${encodeURIComponent(scoreText)}`;
-    return <PracticeResultSkeleton />;
-  }
-
+  // The session is over: the effect above is opening the result page.
   return <PracticeResultSkeleton />;
 }
