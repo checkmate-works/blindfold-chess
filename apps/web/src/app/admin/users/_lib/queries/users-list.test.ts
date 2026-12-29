@@ -99,6 +99,18 @@ describe('fetchUsersPageData', () => {
     expect(result.users).toEqual([]);
   });
 
+  it('fails instead of listing nobody when Supabase Auth reports an error', async () => {
+    const mockAdminClient = createMockAdminClient();
+    mockAdminClient.auth.admin.listUsers.mockResolvedValue({
+      data: { users: [] },
+      error: { message: 'unavailable' },
+    });
+
+    await expect(
+      fetchUsersPageData(mockAdminClient as never, 1, EMPTY_ADMIN_USER_FILTERS)
+    ).rejects.toThrow('unavailable');
+  });
+
   it('should default totalCount to 0 when API response lacks total property', async () => {
     const mockAdminClient = {
       auth: {

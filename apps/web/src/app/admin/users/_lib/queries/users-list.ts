@@ -101,10 +101,15 @@ export async function fetchUsersPageData(
       if (engagement) engagementMap.set(u.id, engagement);
     }
   } else {
-    const { data: usersData } = await adminClient.auth.admin.listUsers({
-      page: page,
+    const { data: usersData, error } = await adminClient.auth.admin.listUsers({
+      page: Math.max(1, page),
       perPage: DEFAULT_PAGE_SIZE,
     });
+    // Supabase Auth reports a failure beside an empty list. Reading only the
+    // list would tell the admin that there are no users.
+    if (error) {
+      throw new Error(`Failed to fetch users (page ${page}): ${error.message}`);
+    }
 
     users = usersData?.users ?? [];
     totalCount = usersData && 'total' in usersData ? (usersData.total as number) : 0;
