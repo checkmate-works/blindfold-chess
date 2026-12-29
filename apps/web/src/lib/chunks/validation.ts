@@ -1,35 +1,29 @@
 import { validateFenStructure } from '@blindfold-chess/features/chess-core';
+import {
+  CHUNK_DESCRIPTION_MAX_LENGTH,
+  CHUNK_SLUG_MAX_LENGTH,
+  CHUNK_TITLE_MAX_LENGTH,
+} from '@blindfold-chess/features/mobile-api';
 
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
 import { SLUG_PATTERN } from '@/lib/validations/slug';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 /**
- * Maximum length of `chunks.title`. Must match the `varchar(255)` declared in
- * `src/lib/db/schema/tables.ts`.
- */
-export const CHUNK_TITLE_MAX_LENGTH = 255;
-
-/**
- * Maximum length of `chunks.slug`. The DB column is `varchar(255)` (see
- * `src/lib/db/schema/tables.ts`), but discussions about a chunk are stored
- * in `topic_posts` with `topic_key=chunk.slug`, and `topic_posts.topic_key`
- * is `varchar(50)`. The application-layer cap below the column width keeps
- * every chunk slug round-trippable through the topic_posts storage path.
+ * The text limits of a chunk, which the app's form and the mobile API read
+ * from the same place. Each has to fit where the text is stored:
  *
- * Lowering the column itself was deliberately rejected — it would invalidate
- * any existing chunk that happens to exceed 50 chars. The check is therefore
- * applied only on new submissions via `validateChunkMutationData`.
+ * - The title limit is the `varchar(255)` of `chunks.title`.
+ * - The slug limit is lower than its own `varchar(255)`: discussions about a
+ *   chunk are stored in `topic_posts` with `topic_key=chunk.slug`, and
+ *   `topic_posts.topic_key` is `varchar(50)`. Narrowing the column itself was
+ *   deliberately rejected, since it would invalidate any existing chunk with
+ *   a longer slug; `validateChunkMutationData` applies the limit to new
+ *   submissions only.
+ * - The description column is `text` without a limit. The bound refuses
+ *   pathological inputs and still leaves room for long annotations.
  */
-export const CHUNK_SLUG_MAX_LENGTH = 50;
-
-/**
- * Practical upper bound for `chunks.description`. The DB column is `text`
- * (no length constraint), but the admin form should still refuse pathological
- * inputs. 5,000 chars comfortably covers long annotations while still being
- * safe to render in the admin UI.
- */
-export const CHUNK_DESCRIPTION_MAX_LENGTH = 5000;
+export { CHUNK_DESCRIPTION_MAX_LENGTH, CHUNK_SLUG_MAX_LENGTH, CHUNK_TITLE_MAX_LENGTH };
 
 export type ChunkMutationMode = 'create' | 'update';
 
