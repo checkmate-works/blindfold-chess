@@ -25,6 +25,7 @@ import {
   type NotificationList,
 } from "../features/notifications/use-notification-list";
 import { useUnreadAnnouncements } from "../features/notifications/use-unread-announcements";
+import { OWN_PROBLEM_ROUTES } from "../features/own-problems/own-problems-api";
 import { problemPage } from "../features/problem-detail/problem-page";
 import { HeaderIconButton } from "../navigation/HeaderIconButton";
 import { ScreenNoticeSnackbar } from "../navigation/ScreenNoticeSnackbar";
@@ -186,6 +187,7 @@ export default function NotificationsScreen() {
       case "problemCommentReply":
       case "problemCommentLike":
       case "problemLike":
+      case "positionEditRequestAccepted":
         router.push(
           problemPage(
             notification.problemType,
@@ -193,6 +195,12 @@ export default function NotificationsScreen() {
             notification.title,
           ),
         );
+        return;
+      case "positionEditRequest":
+        router.push({
+          pathname: `${OWN_PROBLEM_ROUTES[notification.problemType].practice}/edit-requests`,
+          params: { id: notification.problemId },
+        });
         return;
       case "gameLike":
         router.push({

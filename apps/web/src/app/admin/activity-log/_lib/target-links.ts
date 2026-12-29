@@ -8,6 +8,7 @@ import {
   gameComments,
   games,
   positionContentRevisions,
+  positionEditRequests,
   positions,
   profiles,
   repertoires,
@@ -143,8 +144,8 @@ const TARGET_RESOLVERS: Record<
 /**
  * The resolvers {@link resolveTargetLinks} uses: every UGC kind above plus
  * `user`, which links to the public profile, and the three kinds only the
- * moderation queues target: an `article`, a `chunk_edit_request` and a
- * `problem_revision`. The activity log writes none of them as a target, so
+ * moderation queues target: an `article`, a `chunk_edit_request`, a
+ * `problem_revision` and a `position_edit_request`. The activity log writes none of them as a target, so
  * they are kept out of
  * {@link TARGET_RESOLVERS} like `user`.
  *
@@ -210,6 +211,25 @@ const TARGET_RESOLVERS_WITH_USERS: typeof TARGET_RESOLVERS = {
         ? { path: getPositionHistoryPath(row.type, row.positionId), label: row.title }
         : null
     );
+  },
+
+  // An edit request for a problem is read in the list on the problem's
+  // suggestions page, which exists as long as the problem's page does.
+  position_edit_request: async (ids) => {
+    const rows = await db
+      .select({
+        id: positionEditRequests.id,
+        positionId: positions.id,
+        type: positions.type,
+        title: positions.title,
+      })
+      .from(positionEditRequests)
+      .innerJoin(positions, eq(positions.id, positionEditRequests.positionId))
+      .where(and(inArray(positionEditRequests.id, ids), isNull(positions.deletedAt)));
+    return collectLinks(rows, (row) => {
+      const detailPath = getPositionDetailPathForStoredType(row.type, row.positionId);
+      return detailPath ? { path: `${detailPath}/suggestions`, label: row.title } : null;
+    });
   },
 };
 

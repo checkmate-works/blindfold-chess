@@ -1,14 +1,27 @@
 import { cache } from 'react';
 
-import { eq } from 'drizzle-orm';
+import { eq, ne } from 'drizzle-orm';
 
-import { db, positionChunks, positionEditRequests, positionThemes } from '@/lib/db';
+import {
+  PUBLIC_POSITION_EDIT_REQUEST_COLUMNS,
+  type PublicPositionEditRequest,
+  db,
+  positionChunks,
+  positionEditRequests,
+  positionThemes,
+} from '@/lib/db';
 import { makeEditRequestQueries } from '@/lib/edit-requests/queries-factory';
 import { UUID_RE } from '@/lib/validations/uuid';
 
-const queries = makeEditRequestQueries({
+import { POSITION_EDIT_REQUEST_STATUS_REMOVED } from './constants';
+
+// The text check's verdict stays out of every row read here, and a request a
+// moderator removed out of the list and its count.
+const queries = makeEditRequestQueries<typeof positionEditRequests, PublicPositionEditRequest>({
   table: positionEditRequests,
   parentIdColumn: positionEditRequests.positionId,
+  columns: PUBLIC_POSITION_EDIT_REQUEST_COLUMNS,
+  listed: ne(positionEditRequests.status, POSITION_EDIT_REQUEST_STATUS_REMOVED),
 });
 
 /** See {@link makeEditRequestQueries} for the shared read-side semantics. */

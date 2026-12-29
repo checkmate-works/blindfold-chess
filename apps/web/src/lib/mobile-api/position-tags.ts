@@ -27,6 +27,7 @@ import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileChunkSummary,
   MobilePositionTagsResponse,
+  MobilePositionTheme,
 } from '@blindfold-chess/features/mobile-api';
 import { POSITION_DRAFT_MAX_TAG_IDS } from '@blindfold-chess/features/position-draft';
 import type { Locale } from '@blindfold-chess/types';
@@ -35,6 +36,7 @@ import 'server-only';
 import { userHasProfile } from '@/lib/auth';
 import { getBlockedUserIds } from '@/lib/moderation/block';
 import { getAllAvailableThemes } from '@/lib/themes/queries';
+import type { ThemeOption } from '@/lib/themes/types';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { readMobileChunksByIds } from './chunks';
@@ -69,10 +71,21 @@ async function readShownChunks(
 }
 
 /**
- * The tag picker's answer for `viewerId`. Each theme is built field by field:
- * the query's example positions and reading are for the web's cards, and
- * would multiply the size of an answer that lists every theme.
+ * A theme as the app is sent it, built field by field: the query's example
+ * positions and reading are for the web's cards, and would multiply the size
+ * of an answer that lists every theme.
  */
+export function toMobilePositionTheme(theme: ThemeOption): MobilePositionTheme {
+  return {
+    id: theme.id,
+    slug: theme.slug,
+    label: theme.label,
+    category: theme.category,
+    definition: theme.definition,
+  };
+}
+
+/** The tag picker's answer for `viewerId`. */
 export async function getMobilePositionTags(
   viewerId: string,
   { locale, chunkIds }: { locale: Locale; chunkIds: readonly string[] }
@@ -82,13 +95,7 @@ export async function getMobilePositionTags(
     readShownChunks(viewerId, chunkIds),
   ]);
   return {
-    themes: themes.map((theme) => ({
-      id: theme.id,
-      slug: theme.slug,
-      label: theme.label,
-      category: theme.category,
-      definition: theme.definition,
-    })),
+    themes: themes.map(toMobilePositionTheme),
     chunks,
   };
 }

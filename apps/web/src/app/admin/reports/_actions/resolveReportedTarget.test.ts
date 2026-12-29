@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   deleteGameCommentAdmin: vi.fn(),
   deleteGameAdmin: vi.fn(),
   removeChunkEditRequestAdmin: vi.fn(),
+  removePositionEditRequestAdmin: vi.fn(),
   removeMemberArticleByModerator: vi.fn(),
   deleteChunk: vi.fn(),
   deletePosition: vi.fn(),
@@ -47,6 +48,9 @@ vi.mock('../../positions/puzzle/_actions/deletePuzzle', () => ({
 vi.mock('./deleteGameAdmin', () => ({ deleteGameAdmin: mocks.deleteGameAdmin }));
 vi.mock('@/lib/articles/member-article-mutations', () => ({
   removeMemberArticleByModerator: mocks.removeMemberArticleByModerator,
+}));
+vi.mock('./removePositionEditRequestAdmin', () => ({
+  removePositionEditRequestAdmin: mocks.removePositionEditRequestAdmin,
 }));
 vi.mock('./removeChunkEditRequestAdmin', () => ({
   removeChunkEditRequestAdmin: mocks.removeChunkEditRequestAdmin,
@@ -89,6 +93,7 @@ beforeEach(() => {
     mocks.deleteGameCommentAdmin,
     mocks.deleteGameAdmin,
     mocks.removeChunkEditRequestAdmin,
+    mocks.removePositionEditRequestAdmin,
     mocks.deleteChunk,
     mocks.deletePosition,
     mocks.deletePuzzle,
@@ -211,6 +216,16 @@ describe('resolveReportedTarget: removal by content type', () => {
     expect(mocks.deleteChunk).not.toHaveBeenCalled();
     expect(mocks.banUser).not.toHaveBeenCalled();
     expectClosedAs('remove', 'chunk_edit_request');
+  });
+
+  it('removes a reported problem edit request alone, leaving the problem, then closes the reports', async () => {
+    expect(await resolve('position_edit_request', 'remove')).toEqual(ok);
+
+    expect(mocks.removePositionEditRequestAdmin).toHaveBeenCalledWith(TARGET_ID, REASON);
+    expect(mocks.deletePosition).not.toHaveBeenCalled();
+    expect(mocks.deletePuzzle).not.toHaveBeenCalled();
+    expect(mocks.banUser).not.toHaveBeenCalled();
+    expectClosedAs('remove', 'position_edit_request');
   });
 
   it('leaves the reports on a game open when it could not be taken down', async () => {

@@ -170,7 +170,9 @@
       "problemComment": "{{name}} commented on your problem",
       "problemCommentReply": "{{name}} replied to your comment on a problem",
       "problemCommentLike": "{{name}} liked your comment on a problem",
-      "problemLike": "{{name}} liked your problem"
+      "problemLike": "{{name}} liked your problem",
+      "positionEditRequest": "{{name}} suggested patterns for your problem",
+      "positionEditRequestAccepted": "{{name}} accepted your pattern suggestion"
     }
   },
   "recordCta": {
@@ -2482,9 +2484,7 @@
     "comments": "{{count}} comments",
     "edit": "Edit",
     "delete": "Delete",
-    "deleteFailed": "Could not delete it. Please try again.",
-    "openOnWeb": "Open on the website",
-    "openOnWebDescription": "Edit requests"
+    "deleteFailed": "Could not delete it. Please try again."
   },
   "problemHistory": {
     "title": "Edit history",
@@ -3101,6 +3101,74 @@
     "steps": {
       "position": "Position · 1/2",
       "details": "Details · 2/2"
+    }
+  },
+  "problemEditRequests": {
+    "title": "Pattern suggestions",
+    "tagSeparator": ", ",
+    "hiddenTags_one": "{{count}} more cannot be shown in the app",
+    "hiddenTags_other": "{{count}} more cannot be shown in the app",
+    "currentTags": "Current tags",
+    "noCurrentTags": "No tags yet",
+    "tagsToAdd": "Tags to add",
+    "ownerNote": "Accepting adds the suggested themes and chunks to this problem.",
+    "proposerNote": "The author accepts or rejects your suggestion. Until then you can withdraw it.",
+    "notFound": "This problem or suggestion cannot be shown",
+    "suggest": {
+      "title": "Suggest patterns",
+      "intro": "Suggest themes or chunks to add to this problem. Its author reviews each suggestion.",
+      "noneChosen": "None chosen",
+      "chosenCount_one": "{{count}} chosen",
+      "chosenCount_other": "{{count}} chosen",
+      "checkNote": "A suggestion with a reason is shown to the author after a check, which takes up to about 10 minutes."
+    },
+    "row": {
+      "pendingCount_one": "{{count}} pending",
+      "pendingCount_other": "{{count}} pending",
+      "nonePending": "No pending suggestions",
+      "suggestDescription": "Propose themes or chunks to the author",
+      "sent": "Your suggestion",
+      "sentDescription": "Waiting for the author"
+    },
+    "confirm": {
+      "accept": {
+        "title": "Accept this suggestion?",
+        "message": "The suggested tags are added to this problem right away.",
+        "confirm": "Accept"
+      },
+      "reject": {
+        "title": "Reject this suggestion?",
+        "message": "This cannot be undone.",
+        "confirm": "Reject"
+      },
+      "withdraw": {
+        "title": "Withdraw this suggestion?",
+        "message": "This cannot be undone. You can send another one afterwards.",
+        "confirm": "Withdraw"
+      }
+    },
+    "errors": {
+      "nothingToAdd": "Choose at least one theme or chunk the problem does not have yet",
+      "commentTooLong": "The reason is too long",
+      "invalidTheme": "Some of the chosen themes are no longer available. Choose again.",
+      "invalidChunk": "Some of the chosen chunks are no longer available. Choose again.",
+      "alreadyHasPending": "You already have a pending suggestion on this problem. Withdraw it first to suggest something else.",
+      "alreadyResolved": "This suggestion has already been handled",
+      "ownerCannotPropose": "You cannot suggest on your own problem. Edit it directly.",
+      "blocked": "You cannot suggest on this member's problems",
+      "termsAcceptanceRequired": "Agree to the current Terms of Service to continue",
+      "rateLimited": "Too many attempts. Wait a moment and try again.",
+      "notFound": "This problem or suggestion cannot be shown",
+      "signedOut": "Sign in with an account that has a username to continue",
+      "offline": "You are offline. Check your connection and try again.",
+      "generic": "Something went wrong. Try again."
+    },
+    "notices": {
+      "sent": "Suggestion sent. The author sees it after a check."
+    },
+    "signUp": {
+      "signUpMessage": "Create an account to suggest patterns.",
+      "usernameMessage": "Choose a username to suggest patterns."
     }
   }
 }

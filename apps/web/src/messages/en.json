@@ -7319,7 +7319,8 @@
       "position": "Puzzle or position",
       "game": "Shared game (title and description)",
       "article": "Article",
-      "chunk_edit_request": "Edit suggestion for a chunk"
+      "chunk_edit_request": "Edit suggestion for a chunk",
+      "position_edit_request": "Tag suggestion for a problem"
     },
     "preview": {
       "empty": "(no text)"

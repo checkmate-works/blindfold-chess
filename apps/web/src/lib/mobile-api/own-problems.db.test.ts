@@ -38,6 +38,7 @@ const client = postgres(LOCAL_DATABASE_URL, {
 const TABLES = [
   'positions',
   'position_content_revisions',
+  'position_edit_requests',
   'puzzle_solutions',
   'featured_puzzles',
   'featured_memory_positions',
@@ -73,7 +74,7 @@ describe('own problems in PostgreSQL', () => {
     for (const table of TABLES) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
-    await addTextCheckColumns(client, ['positions']);
+    await addTextCheckColumns(client, ['positions', 'position_edit_requests']);
     state.db = drizzle(client);
   });
   beforeEach(async () => {
@@ -137,7 +138,11 @@ describe('own problems in PostgreSQL', () => {
     expect(await loadMobileProblemAuthor(other, 'puzzle', id)).toBeUndefined();
     expect((await readOfferedProblem('puzzle', id, me))?.id).toBe(id);
     expect(await readOfferedProblem('memory', id, me)).toBeNull();
-    expect(await loadMobileProblemAuthor(me, 'puzzle', id)).toEqual({ author: null, self: true });
+    expect(await loadMobileProblemAuthor(me, 'puzzle', id)).toEqual({
+      author: null,
+      self: true,
+      pendingEditRequests: 0,
+    });
 
     await client`INSERT INTO featured_puzzles (position_id) VALUES (${id})`;
     expect((await readOfferedProblem('puzzle', id))?.id).toBe(id);

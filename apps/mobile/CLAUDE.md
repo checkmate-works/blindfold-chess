@@ -15,7 +15,7 @@ end).
   web's. Change each pair together (`FeedRow.tsx` and the web's
   `(home)/_components/FeedCard.tsx`; `VsAiCard.tsx` and the web's file of the
   same name).
-- **Other members appear in twelve places:** the leaderboards (each
+- **Other members appear in thirteen places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
   the sheet of a challenge's setup,
   `features/leaderboard/LeaderboardPreviewSection.tsx`, and the Exp
@@ -35,7 +35,8 @@ end).
   notifications (`features/notifications/MemberNotificationRow.tsx`: a
   follow, a like, a reply, a comment on the player's published game or
   post, a followed member's new post, or a comment, a like or an edit
-  request on the player's chunk, a like on their problem, or a comment under one,
+  request on the player's chunk, a like on their problem, a comment under
+  one, or patterns suggested for it,
   only of the kinds the app has a screen for), the published games, their
   list on the play tab, those the viewer liked (`app/liked.tsx`) and each
   game's page with the comments on it
@@ -43,13 +44,16 @@ end).
   `features/shared-games/GameComments.tsx`), and a member's profile
   (`app/members/[username]/index.tsx`, with all their published games on
   `app/members/[username]/games.tsx`), which the other
-  eleven open through `MemberLink` when a member is tapped (the chunk picker
+  twelve open through `MemberLink` when a member is tapped (the chunk picker
   below only through the chunk's page), the chunks
   (`app/chunks/`: the list, a chunk's page with the comments on it, those
   the viewer liked, `app/liked.tsx`, and the edit requests for the viewer's
-  own chunk, `app/chunks/[slug]/edit-requests.tsx`), the chunks a puzzle
+  own chunk, `app/chunks/[slug]/edit-requests.tsx`), the pattern suggestions
+  for the viewer's own puzzle or position-memory problem
+  (`features/problem-edit-requests/ProblemEditRequestsScreen.tsx`, with the
+  chunks a suggestion picks from on the picker below), the chunks a puzzle
   or a position-memory problem being written can be tagged with
-  (`features/position-compose/ComposeChunksScreen.tsx`: title, board, status and the
+  (`features/position-compose/ChunkPicker.tsx`: title, board, status and the
   author's name, under the chunk list's rules; the description is sent but
   not drawn, and a button on each row opens the chunk's page), a member's
   article (`app/articles/[slug].tsx`, reached from the profile's article
@@ -94,7 +98,12 @@ end).
   as the leaderboards do, plus the title, the description and the reason they
   proposed, once the text check has passed the three, and only to the
   chunk's author (the proposer sees their own, nobody else sees any); one
-  the author has an open report on, itself or its proposer, is not sent. All of it is drawn
+  the author has an open report on, itself or its proposer, is not sent. A
+  pattern suggestion for a problem is an edit request too, under the same
+  rules, whose only text is the reason: the themes it proposes are the
+  operator's terms, and its chunks are sent under the chunk list's rules,
+  each a link to the chunk's page, one the viewer may not be shown only
+  counted. All of it is drawn
   as plain text. The
   first two and a notification show the username, display name and avatar of
   `MobileLeaderboardPlayer` and nothing else; a comment shows its author the
@@ -156,7 +165,7 @@ end).
   author line of a puzzle's or a position-memory problem's page (it names the
   problem; Block, its author), on each
   comment under a chunk or a problem, as under an announcement, and on the proposer line
-  of an edit request (it names the request; Block, its proposer). A ranking row, a row of the lists of problems, a
+  of an edit request, a chunk's or a problem's (it names the request; Block, its proposer). A ranking row, a row of the lists of problems, a
   row of a list of games and a notification's row have no
   "⋯": they show the name and avatar (a game's or a problem's row, its title and
   description too), and tapping the name opens the profile, or the row the
@@ -185,7 +194,10 @@ end).
   accepted and rejected, all through the web's own cores, so the rules are
   the web's (a published chunk is locked; a slug changes only before that).
   An edit that did not touch the arrows and circles sends none, and the
-  server keeps the stored ones. Puzzles and position-memory problems are drafted and
+  server keeps the stored ones. Pattern suggestions for a puzzle or a
+  position-memory problem are sent, withdrawn, accepted and rejected in the
+  app as well (`features/problem-edit-requests/`), through the web's own
+  core. Puzzles and position-memory problems are drafted and
   published in the app (`features/position-compose/`); a published one is
   edited and deleted from its own page, the edit on the same screens that
   write a new one, without making a draft. A member the
@@ -337,6 +349,17 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `apps/web/src/lib/mobile-api/problem-catalog.ts` and `offered-problem.ts`
 - A problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
+- Pattern suggestions for a problem (the edit requests that propose themes
+  and chunks): `features/problem-edit-requests/` (`ProblemSuggestRow.tsx`
+  the way in for another member, `OwnProblemSection.tsx` the author's,
+  `ProblemSuggestScreen.tsx` the form, `suggestion-draft.ts` what is chosen
+  between the form and its pickers, `ProblemEditRequestsScreen.tsx` the
+  list); the card and the confirmation shared with a chunk's edit requests:
+  `features/edit-requests/`; the server side
+  `apps/web/src/lib/mobile-api/position-edit-requests.ts`, over the web's
+  core in `apps/web/src/lib/position-edit-requests/mutations.ts`, and the
+  text check of the reason
+  `apps/web/src/lib/content/check-unchecked-position-edit-request-texts.ts`
 - A problem's edit history: `features/problem-history/ProblemHistoryScreen.tsx`,
   the way in `features/problem-detail/ProblemDetailScreen.tsx`; the server
   side `apps/web/src/lib/mobile-api/problem-history.ts`, and the text check
@@ -409,6 +432,8 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   server side `apps/web/src/lib/position-drafts/`, for a published problem
   `apps/web/src/lib/mobile-api/problem-writes.ts`, and for the themes and
   chunks it is tagged with `apps/web/src/lib/mobile-api/position-tags.ts`
+  (the two pickers, `ThemePicker.tsx` and `ChunkPicker.tsx`, also choose
+  what a pattern suggestion adds)
 - What the viewer has liked: `app/liked.tsx`, `features/liked/liked-api.ts`;
   the server side `apps/web/src/lib/mobile-api/liked.ts` and, for the games,
   `shared-games.ts`. The list itself, shared with the viewer's own problems:

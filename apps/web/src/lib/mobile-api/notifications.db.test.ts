@@ -1,5 +1,5 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,6 +77,8 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE chunk_edit_requests (LIKE public.chunk_edit_requests INCLUDING ALL)`;
     // The list reads the title of the problem a comment is under.
     await client`CREATE TABLE positions (LIKE public.positions INCLUDING ALL)`;
+    // The list reads the problem a tag suggestion is for.
+    await client`CREATE TABLE position_edit_requests (LIKE public.position_edit_requests INCLUDING ALL)`;
     await client`CREATE TABLE puzzle_solutions (LIKE public.puzzle_solutions INCLUDING ALL)`;
     await client`CREATE TABLE user_blocks (LIKE public.user_blocks INCLUDING ALL)`;
     await client`CREATE TABLE featured_puzzles (LIKE public.featured_puzzles INCLUDING ALL)`;
@@ -88,6 +90,7 @@ describe('mobile notifications in PostgreSQL', () => {
       'chunks',
       'chunk_edit_requests',
       'positions',
+      'position_edit_requests',
     ]) {
       await client`
         ALTER TABLE ${client(table)}
@@ -830,6 +833,106 @@ describe('mobile notifications in PostgreSQL', () => {
 
         expect(await list()).toEqual([]);
         expect(await getMobileUnreadNotificationCount(userId, PROBLEMS)).toBe(0);
+      });
+
+      describe('tag suggestions', () => {
+        const SUGGESTIONS = ['problemEditRequest'] as const;
+
+        /** A suggestion by `proposerId`; its reason passed the check unless `extra` says otherwise. */
+        async function suggestion(
+          positionId: string,
+          proposerId: string,
+          extra: { comment?: string | null; passed?: boolean; status?: string } = {}
+        ): Promise<string> {
+          const id = randomUUID();
+          const comment = extra.comment === undefined ? 'Because' : extra.comment;
+          await client`
+            INSERT INTO position_edit_requests (id, position_id, proposer_id, proposed_theme_ids,
+                                                proposed_chunk_ids, comment, status,
+                                                content_check_verdict, content_check_hash)
+            VALUES (${id}, ${positionId}, ${proposerId},
+                    ${JSON.stringify([randomUUID()])}::text::jsonb, '[]'::jsonb, ${comment},
+                    ${extra.status ?? 'pending'},
+                    ${extra.passed === false || comment === null ? null : 'passed'},
+                    ${comment === null ? null : createHash('sha256').update(comment).digest('hex')})`;
+          return id;
+        }
+
+        const submitted = (actorId: string, requestId: string) =>
+          about(actorId, 'position_edit_request_submitted', requestId, {}, 'position_edit_request');
+
+        const suggestions = async () =>
+          (await listMobileNotifications(userId, 'en', 1, SUGGESTIONS)).items;
+
+        it("lists a suggestion for the player's problem and the acceptance of their own, and only to an app that asks", async () => {
+          const bob = await member('bob');
+          const own = await problem(userId, 'memory');
+          const bobs = await problem(bob, 'puzzle', { featured: true });
+          await submitted(bob, await suggestion(own, bob));
+          // A suggestion without a reason has nothing to wait for.
+          await submitted(bob, await suggestion(own, bob, { comment: null, status: 'rejected' }));
+          await about(
+            bob,
+            'position_edit_request_accepted',
+            await suggestion(bobs, userId, { status: 'accepted', passed: false }),
+            {},
+            'position_edit_request'
+          );
+
+          const items = await suggestions();
+          expect(items).toHaveLength(3);
+          expect(items).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({
+                kind: 'positionEditRequest',
+                problemType: 'memoryPosition',
+                problemId: own,
+                title: 'The memory',
+              }),
+              expect.objectContaining({
+                kind: 'positionEditRequestAccepted',
+                problemType: 'puzzle',
+                problemId: bobs,
+                title: 'The puzzle',
+              }),
+            ])
+          );
+          expect(await getMobileUnreadNotificationCount(userId, SUGGESTIONS)).toBe(3);
+
+          // An app from before the suggestions asks for `problem` and gets none of them.
+          expect(await list()).toEqual([]);
+          expect(await getMobileUnreadNotificationCount(userId, PROBLEMS)).toBe(0);
+        });
+
+        it('leaves out a suggestion the app does not list to the author, and a problem it does not offer', async () => {
+          const bob = await member('bob');
+          const carol = await member('carol');
+          const reportedMember = await member('reported');
+          const own = await problem(userId, 'puzzle');
+          // One member holds one pending suggestion per problem, so each case has its own sender.
+          const hasty = await member('hasty');
+          await submitted(hasty, await suggestion(own, hasty, { passed: false }));
+          await submitted(bob, await suggestion(own, bob, { status: 'removed' }));
+          const reportedSuggestion = await suggestion(own, bob);
+          await submitted(bob, reportedSuggestion);
+          await submitted(reportedMember, await suggestion(own, reportedMember));
+          for (const [targetType, targetId] of [
+            ['position_edit_request', reportedSuggestion],
+            ['user', reportedMember],
+          ]) {
+            await client`
+              INSERT INTO content_reports (reporter_id, target_type, target_id, reason, content_hash)
+              VALUES (${userId}, ${targetType!}, ${targetId!}, 'spam', ${randomUUID()})`;
+          }
+          await submitted(carol, await suggestion(own, carol));
+          state.blockedIds = [carol];
+          const gone = await problem(userId, 'puzzle', { deleted: true });
+          await submitted(bob, await suggestion(gone, bob));
+          await submitted(bob, randomUUID());
+
+          expect(await suggestions()).toEqual([]);
+          expect(await getMobileUnreadNotificationCount(userId, SUGGESTIONS)).toBe(0);
+        });
       });
     });
 

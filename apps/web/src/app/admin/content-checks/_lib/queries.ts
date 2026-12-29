@@ -23,6 +23,7 @@ import {
   bioCheckPopulation,
   chunkCheckPopulation,
   chunkEditRequestCheckPopulation,
+  positionEditRequestCheckPopulation,
   postCheckPopulation,
   problemCheckPopulation,
   problemRevisionCheckPopulation,
@@ -37,6 +38,8 @@ import {
   chunks,
   db,
   positionContentRevisions,
+  positionEditRequestTextHashSql,
+  positionEditRequests,
   positions,
   problemTextHashSql,
   profileBioHashSql,
@@ -328,6 +331,24 @@ export function getProblemTextCheckStatus(): Promise<QueuedTextCheckStatus> {
     verdict: positions.contentCheckVerdict,
     failedAt: positions.contentCheckFailedAt,
     writtenAt: positions.updatedAt,
+  });
+}
+
+/**
+ * The status of the check of edit requests for problems
+ * (`checkUncheckedPositionEditRequestTexts`): the requests that carry a
+ * comment, of the problems the problem check covers. A comment is written
+ * once, so its wait is counted from `created_at`; `updated_at` moves when the
+ * request is resolved.
+ */
+export function getPositionEditRequestTextCheckStatus(): Promise<QueuedTextCheckStatus> {
+  return queuedTextCheckStatus({
+    table: positionEditRequests,
+    population: positionEditRequestCheckPopulation(),
+    judged: eq(positionEditRequests.contentCheckHash, positionEditRequestTextHashSql()),
+    verdict: positionEditRequests.contentCheckVerdict,
+    failedAt: positionEditRequests.contentCheckFailedAt,
+    writtenAt: positionEditRequests.createdAt,
   });
 }
 

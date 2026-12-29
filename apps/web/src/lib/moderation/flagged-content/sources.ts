@@ -9,6 +9,7 @@ import {
   chunkCheckPopulation,
   chunkEditRequestCheckPopulation,
   gameCheckPopulation,
+  positionEditRequestCheckPopulation,
   postCheckPopulation,
   problemCheckPopulation,
   problemRevisionCheckPopulation,
@@ -25,6 +26,8 @@ import {
   gameTextHashSql,
   games,
   positionContentRevisions,
+  positionEditRequestTextHashSql,
+  positionEditRequests,
   positions,
   problemRevisionTextSql,
   problemTextHashSql,
@@ -269,6 +272,32 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
         isFlagged: all(
           problemRevisionCheckPopulation(),
           eq(positionContentRevisions.contentCheckVerdict, 'flagged')
+        ),
+      };
+    /**
+     * An edit request for a problem, flagged for its comment: the only text
+     * of the proposer's in it. Remove takes the whole request off every list
+     * (status `removed`); the tags it proposed, if already accepted, stay on
+     * the problem, which is reported and removed as the problem.
+     */
+    case 'position_edit_request':
+      return {
+        table: positionEditRequests,
+        id: sql<string>`${positionEditRequests.id}`,
+        authorId: sql<string | null>`${positionEditRequests.proposerId}`,
+        text: sql<string | null>`${positionEditRequests.comment}`,
+        imageUrl: NO_TEXT,
+        reasons: sql<string[] | null>`${positionEditRequests.contentCheckCategories}`.mapWith(
+          positionEditRequests.contentCheckCategories
+        ),
+        version: sql<string>`${positionEditRequests.contentCheckHash}`,
+        createdAt: sql<Date>`${positionEditRequests.createdAt}`.mapWith(
+          positionEditRequests.createdAt
+        ),
+        isFlagged: all(
+          positionEditRequestCheckPopulation(),
+          eq(positionEditRequests.contentCheckVerdict, 'flagged'),
+          eq(positionEditRequests.contentCheckHash, positionEditRequestTextHashSql())
         ),
       };
     case 'article':

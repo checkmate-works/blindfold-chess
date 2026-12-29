@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   removeChunkEditRequest: vi.fn(),
   deleteProblem: vi.fn(),
   removeProblemRevision: vi.fn(),
+  removePositionEditRequest: vi.fn(),
   removeArticle: vi.fn(),
   allow: vi.fn(),
 }));
@@ -24,6 +25,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
 vi.mock('@/app/admin/reports/_actions/removeChunkEditRequestAdmin', () => ({
   removeChunkEditRequestAdmin: mocks.removeChunkEditRequest,
+}));
+vi.mock('@/app/admin/reports/_actions/removePositionEditRequestAdmin', () => ({
+  removePositionEditRequestAdmin: mocks.removePositionEditRequest,
 }));
 vi.mock('@/app/admin/reports/_actions/removeProblemRevisionAdmin', () => ({
   removeProblemRevisionAdmin: mocks.removeProblemRevision,
@@ -98,6 +102,7 @@ describe('FlaggedItemActions', () => {
     ['chunk_edit_request', 'Remove', mocks.removeChunkEditRequest],
     ['problem', 'Remove', mocks.deleteProblem],
     ['problem_revision', 'Remove', mocks.removeProblemRevision],
+    ['position_edit_request', 'Remove', mocks.removePositionEditRequest],
     ['article', 'Take down', mocks.removeArticle],
   ] as const)('takes a flagged %s down with "%s" and refreshes', async (kind, button, action) => {
     decide(kind, button);

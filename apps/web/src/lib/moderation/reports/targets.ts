@@ -1,4 +1,4 @@
-import { type SQL, and, asc, eq, isNull, ne, sql } from 'drizzle-orm';
+import { type SQL, and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import 'server-only';
 
@@ -13,6 +13,7 @@ import {
   db,
   gameComments,
   games,
+  positionEditRequests,
   positions,
   postFenAttachments,
   postGameEmbedAttachments,
@@ -25,7 +26,8 @@ import {
 import { isAnnouncementThreadVisibleTo } from '@/lib/db/announcement-comments';
 import { publiclyVisibleArticle } from '@/lib/db/articles-visibility';
 import { getPublicGameAuthorId } from '@/lib/db/games-read';
-import { getPositionKindForTopicType, isPositionKind } from '@/lib/positions/kind';
+import { POSITION_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/position-edit-requests/constants';
+import { POSITION_KINDS, getPositionKindForTopicType, isPositionKind } from '@/lib/positions/kind';
 import { getPositionById } from '@/lib/positions/queries';
 import { getRepertoireVisibleTo } from '@/lib/repertoires/queries';
 import { profileContentColumns } from '@/lib/users/profile-content';
@@ -481,6 +483,67 @@ async function readChunkEditRequest(id: string): Promise<ReadTarget | null> {
   };
 }
 
+/**
+ * A reported edit request for a problem. The proposer's comment is the
+ * snapshot's body: it is the only text of theirs in the request. The proposed
+ * tag ids go to the context with the problem's id, so the moderator can see
+ * what the comment argues for; the problem's title is left out, since its
+ * owner can change it and the hash must change only with what the proposer
+ * sent.
+ *
+ * A member may see a request, resolved ones included, while the problem's
+ * suggestions page lists it: the problem is live. The app shows a request to
+ * fewer members (the problem's author and the proposer), never to more. One a
+ * moderator removed counts as gone for both readers.
+ */
+async function readPositionEditRequest(id: string): Promise<ReadTarget | null> {
+  const [request] = await db
+    .select({
+      positionId: positionEditRequests.positionId,
+      proposerId: positionEditRequests.proposerId,
+      proposedThemeIds: positionEditRequests.proposedThemeIds,
+      proposedChunkIds: positionEditRequests.proposedChunkIds,
+      comment: positionEditRequests.comment,
+    })
+    .from(positionEditRequests)
+    .where(
+      and(
+        eq(positionEditRequests.id, id),
+        ne(positionEditRequests.status, POSITION_EDIT_REQUEST_STATUS_REMOVED)
+      )
+    )
+    .limit(1);
+  if (!request) return null;
+
+  return {
+    authorId: request.proposerId,
+    snapshot: {
+      title: null,
+      body: request.comment,
+      context: {
+        positionId: request.positionId,
+        proposedThemeIds: request.proposedThemeIds.join(','),
+        proposedChunkIds: request.proposedChunkIds.join(','),
+      },
+      attachments: [],
+    },
+    isVisibleTo: async () => {
+      const [position] = await db
+        .select({ id: positions.id })
+        .from(positions)
+        .where(
+          and(
+            eq(positions.id, request.positionId),
+            isNull(positions.deletedAt),
+            inArray(positions.type, POSITION_KINDS)
+          )
+        )
+        .limit(1);
+      return position !== undefined;
+    },
+  };
+}
+
 const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | null>> = {
   topic_post: readTopicPost,
   game_comment: readGameComment,
@@ -490,6 +553,7 @@ const READERS: Record<ReportTargetType, (id: string) => Promise<ReadTarget | nul
   game: readGame,
   article: readArticle,
   chunk_edit_request: readChunkEditRequest,
+  position_edit_request: readPositionEditRequest,
 };
 
 async function readTarget(targetType: ReportTargetType, targetId: string) {

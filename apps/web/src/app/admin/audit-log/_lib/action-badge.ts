@@ -40,6 +40,7 @@ const ACTION_BADGE_VARIANTS: Record<ModerationActionType, AdminBadgeVariant> = {
   remove_article: 'caution',
   remove_chunk_edit_request: 'caution',
   remove_problem_revision: 'caution',
+  remove_position_edit_request: 'caution',
 };
 
 /**

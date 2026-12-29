@@ -170,6 +170,8 @@ function messageFor(
       return t("chunks.notices.deleted");
     case "chunkEditRequestSent":
       return t("chunks.notices.editRequestSent");
+    case "problemEditRequestSent":
+      return t("problemEditRequests.notices.sent");
     case "topicPostDeleted":
       return t("topics.post.deletedNotice");
     case "positionDraftSaved":

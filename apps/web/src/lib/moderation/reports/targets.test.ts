@@ -608,3 +608,64 @@ describe('hashReportSnapshot', () => {
     expect(hashReportSnapshot(changed)).not.toBe(hashReportSnapshot(base));
   });
 });
+
+describe('loadReportTarget — position_edit_request', () => {
+  const POSITION_ID = '00000000-0000-4000-8000-0000000000ef';
+  const THEME_ID = '00000000-0000-4000-8000-0000000000f1';
+
+  function seedRequest() {
+    rowsByTable.set(schema.positionEditRequests, [
+      {
+        positionId: POSITION_ID,
+        proposerId: AUTHOR_ID,
+        proposedThemeIds: [THEME_ID],
+        proposedChunkIds: [],
+        comment: 'A rude reason',
+      },
+    ]);
+    rowsByTable.set(schema.positions, [{ id: POSITION_ID }]);
+    seedAuthor();
+  }
+
+  it('returns the comment as the body, the proposed tags as context, and the proposer as its author', async () => {
+    seedRequest();
+
+    expect(await loadReportTarget('position_edit_request', TARGET_ID, VIEWER_ID)).toMatchObject({
+      authorId: AUTHOR_ID,
+      authorUsername: 'author',
+      snapshot: {
+        title: null,
+        body: 'A rude reason',
+        context: { positionId: POSITION_ID, proposedThemeIds: THEME_ID, proposedChunkIds: '' },
+        attachments: [],
+      },
+    });
+  });
+
+  it('is visible only while its problem is a live puzzle or position-memory problem, except to the admin reader', async () => {
+    seedRequest();
+    await loadReportTarget('position_edit_request', TARGET_ID, VIEWER_ID);
+    const { sql, params } = new PgDialect().sqlToQuery(whereByTable.get(schema.positions)!);
+    expect(sql).toContain('"deleted_at" is null');
+    expect(params).toEqual([POSITION_ID, 'memory', 'puzzle']);
+
+    rowsByTable.delete(schema.positions);
+    await expect(
+      loadReportTarget('position_edit_request', TARGET_ID, VIEWER_ID)
+    ).resolves.toBeNull();
+    await expect(
+      loadReportTargetForAdmin('position_edit_request', TARGET_ID)
+    ).resolves.not.toBeNull();
+  });
+
+  it('treats one a moderator removed as gone', async () => {
+    seedRequest();
+    await loadReportTargetForAdmin('position_edit_request', TARGET_ID);
+
+    const { sql, params } = new PgDialect().sqlToQuery(
+      whereByTable.get(schema.positionEditRequests)!
+    );
+    expect(sql).toContain('"status" <> $2');
+    expect(params).toEqual([TARGET_ID, 'removed']);
+  });
+});

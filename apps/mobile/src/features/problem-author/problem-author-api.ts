@@ -3,6 +3,8 @@ import type {
   MobileProblemKind,
 } from "@blindfold-chess/features/mobile-api";
 
+import { isNonNegativeInteger } from "@blindfold-chess/features/common";
+
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
 
@@ -21,6 +23,13 @@ export type AuthoredProblem = {
 export type ProblemAuthor = {
   player: MobileLeaderboardPlayer | null;
   self: boolean;
+  /**
+   * The pattern suggestions on the problem that wait for an answer, as far
+   * as they concern the viewer: for its author, those of other members the
+   * author is shown; for anyone else, their own (none or one). None when
+   * the server is older than the suggestions and sends no count.
+   */
+  pendingEditRequests: number;
 };
 
 export function problemAuthorPath(problem: AuthoredProblem): string {
@@ -36,9 +45,12 @@ export function problemAuthorPath(problem: AuthoredProblem): string {
 export function parseProblemAuthor(body: unknown): ProblemAuthor | undefined {
   if (!isRecord(body) || typeof body.self !== "boolean") return undefined;
   const { author, self } = body;
-  if (author === null) return { player: null, self };
+  const pendingEditRequests = isNonNegativeInteger(body.pendingEditRequests)
+    ? body.pendingEditRequests
+    : 0;
+  if (author === null) return { player: null, self, pendingEditRequests };
   const player = parseMobilePlayer(author);
-  return player && { player, self };
+  return player && { player, self, pendingEditRequests };
 }
 
 /**

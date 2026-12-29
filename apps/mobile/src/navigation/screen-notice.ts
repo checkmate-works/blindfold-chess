@@ -102,6 +102,12 @@ export type ScreenNoticeKind =
   | { readonly kind: "chunkPublished" }
   | { readonly kind: "chunkDeleted" }
   | { readonly kind: "chunkEditRequestSent" }
+  /**
+   * Patterns were suggested for another member's problem: the form closed
+   * onto the problem's page. The line says the author sees it only after
+   * the check, so that the sender does not expect an answer at once.
+   */
+  | { readonly kind: "problemEditRequestSent" }
   /** The viewer deleted their own post under a topic (after its confirmation). */
   | { readonly kind: "topicPostDeleted" }
   /**

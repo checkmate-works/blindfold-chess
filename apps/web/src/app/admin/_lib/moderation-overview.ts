@@ -78,6 +78,7 @@ const FLAGGED_LABELS: Record<FlaggedContentKind, string> = {
   chunk_edit_request: 'Flagged chunk edit requests',
   problem: 'Flagged problems',
   problem_revision: 'Flagged problem edits',
+  position_edit_request: 'Flagged problem edit requests',
   article: 'Flagged member articles',
 };
 

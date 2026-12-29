@@ -216,6 +216,21 @@ export const ADMIN_NOTIFICATION_KINDS = {
     listHref: flaggedContentHref('problem_revision'),
   },
   /**
+   * The text check flagged the comment of an edit request for a puzzle or a
+   * position-memory problem. Its own kind for the reason a chunk edit
+   * request has one: what the moderator removes is the request, not the
+   * problem. As for every flagged-text kind the row carries no id and names
+   * nobody.
+   */
+  position_edit_request_text_flagged: {
+    label: 'Problem edit request flagged by the text check',
+    emailNoun: ['flagged problem edit request', 'flagged problem edit requests'],
+    urgency: 'action',
+    resolution: 'none',
+    href: () => flaggedContentHref('position_edit_request'),
+    listHref: flaggedContentHref('position_edit_request'),
+  },
+  /**
    * The text check flagged a published member article: its title, excerpt or
    * body. The row carries no article id; the articles are on their own tab
    * of the review queue, where one is taken down (status `removed`), not

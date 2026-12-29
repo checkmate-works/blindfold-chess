@@ -24,6 +24,7 @@ import {
   OWN_PROBLEM_ROUTES,
   type OwnProblemKind,
 } from "../own-problems/own-problems-api";
+import { ProblemSuggestRow } from "../problem-edit-requests/ProblemSuggestRow";
 import { useProblemByline } from "../problem-author/use-problem-byline";
 import { useDetailBoard } from "../puzzle/components/DetailBoard";
 import {
@@ -62,7 +63,8 @@ type Props = {
  * author's description (running text under its heading, on no panel: a
  * `ListSection` panel holds rows, not prose), what the player sets before
  * starting, the way to the edit history, what the viewer can do with a
- * problem of their own (edit it, open it on the web, delete it), the
+ * problem of their own (edit it, answer the pattern suggestions for it,
+ * delete it) or, for another member, the way to suggest patterns for it, the
  * comments, and the actions in the footer.
  *
  * The edit history's row carries the date of the last edit. It is there for
@@ -207,7 +209,14 @@ export function ProblemDetailScreen({
                 <OwnProblemSection
                   kind={kind}
                   id={loaded.id}
+                  pendingEditRequests={byline.pendingEditRequests ?? 0}
                   onDeleted={leave}
+                />
+              ) : byline.pendingEditRequests !== null ? (
+                <ProblemSuggestRow
+                  kind={kind}
+                  id={loaded.id}
+                  pending={byline.pendingEditRequests > 0}
                 />
               ) : null}
               {commentTopic ? (

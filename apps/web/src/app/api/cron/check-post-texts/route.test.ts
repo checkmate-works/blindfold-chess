@@ -44,6 +44,11 @@ vi.mock('@/lib/content/check-unchecked-problem-revision-texts', () => ({
   checkUncheckedProblemRevisionTexts: () => mockCheckProblemRevisions(),
 }));
 
+const mockCheckPositionEditRequests = vi.fn();
+vi.mock('@/lib/content/check-unchecked-position-edit-request-texts', () => ({
+  checkUncheckedPositionEditRequestTexts: () => mockCheckPositionEditRequests(),
+}));
+
 const mockCheckArticles = vi.fn();
 vi.mock('@/lib/content/check-unchecked-article-texts', () => ({
   checkUncheckedArticleTexts: () => mockCheckArticles(),
@@ -68,13 +73,14 @@ describe('GET /api/cron/check-post-texts — auth', () => {
     mockCheckChunkEditRequests.mockReset();
     mockCheckProblems.mockReset();
     mockCheckProblemRevisions.mockReset();
+    mockCheckPositionEditRequests.mockReset();
     mockCheckArticles.mockReset();
     mockCheckBios.mockReset();
   });
 
   itRejectsUnauthenticatedCronCalls({ path: PATH, handler: GET, job: mockCheck });
 
-  it('runs the checks of posts, games, game comments, chunks, chunk edit requests, problems, problem edit histories, member articles and bios in that order, and returns every count when bearer matches CRON_SECRET exactly', async () => {
+  it('runs the checks of posts, games, game comments, chunks, chunk edit requests, problems, problem edit histories, problem edit requests, member articles and bios in that order, and returns every count when bearer matches CRON_SECRET exactly', async () => {
     process.env.CRON_SECRET = 'super-secret';
     const order: string[] = [];
     mockCheck.mockImplementationOnce(async () => {
@@ -105,6 +111,10 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       order.push('problemRevisions');
       return { checked: 7, passed: 6, flagged: 0, failed: 1 };
     });
+    mockCheckPositionEditRequests.mockImplementationOnce(async () => {
+      order.push('positionEditRequests');
+      return { checked: 2, passed: 1, flagged: 1, failed: 0 };
+    });
     mockCheckArticles.mockImplementationOnce(async () => {
       order.push('articles');
       return { checked: 5, passed: 4, flagged: 0, failed: 1 };
@@ -128,6 +138,7 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       chunkEditRequests: { checked: 1, passed: 0, flagged: 1, failed: 0 },
       problems: { checked: 6, passed: 5, flagged: 1, failed: 0 },
       problemRevisions: { checked: 7, passed: 6, flagged: 0, failed: 1 },
+      positionEditRequests: { checked: 2, passed: 1, flagged: 1, failed: 0 },
       articles: { checked: 5, passed: 4, flagged: 0, failed: 1 },
       bios: { checked: 1, passed: 1, flagged: 0, failed: 0 },
     });
@@ -139,6 +150,7 @@ describe('GET /api/cron/check-post-texts — auth', () => {
       'chunkEditRequests',
       'problems',
       'problemRevisions',
+      'positionEditRequests',
       'articles',
       'bios',
     ]);

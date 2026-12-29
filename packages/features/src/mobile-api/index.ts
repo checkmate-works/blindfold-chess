@@ -222,6 +222,11 @@ export type MobileAnnouncement = MobileLikeCount & {
  * - `problem`: what another member did to the player's problem or in the
  *   comments under a problem, theirs or one they commented on (the
  *   `problem…` kinds). Its own group for the same reason as `game`.
+ * - `problemEditRequest`: a tag suggestion another member sent for the
+ *   player's problem, and the acceptance of one the player sent (the
+ *   `positionEditRequest…` kinds). A group of its own, not more `problem`
+ *   kinds, because an app from before the suggestions asks for `problem`
+ *   and would count these rows in the bell's dot without drawing them.
  */
 export const MOBILE_NOTIFICATION_GROUPS = [
   "announcement",
@@ -230,6 +235,7 @@ export const MOBILE_NOTIFICATION_GROUPS = [
   "topic",
   "chunk",
   "problem",
+  "problemEditRequest",
 ] as const;
 export type MobileNotificationGroup =
   (typeof MOBILE_NOTIFICATION_GROUPS)[number];
@@ -298,6 +304,13 @@ type MobileNotificationBase = {
  *   the problem `problemId`. Sent only while the problem, and the comment if
  *   there is one, are ones the app would show the player; `title` is the
  *   problem's, and no comment's text is in the notification.
+ * - `positionEditRequest`: the actor suggested tags for the player's
+ *   problem; `positionEditRequestAccepted`: the actor accepted the tags the
+ *   player suggested. The first opens the problem's suggestions, the second
+ *   the problem `problemId`. Sent only while the problem is one the app
+ *   offers the player, and the first only while the suggestion is one the
+ *   app lists to them; `title` is the problem's, and the suggestion's
+ *   reason is not in the notification.
  *
  * The kinds about a comment in a topic's thread (`comment…`, `post…` and
  * `chunkComment…`) carry its id as `commentId`, so that the page opens on it:
@@ -381,7 +394,9 @@ export type MobileNotification =
         | "problemComment"
         | "problemCommentReply"
         | "problemCommentLike"
-        | "problemLike";
+        | "problemLike"
+        | "positionEditRequest"
+        | "positionEditRequestAccepted";
       actor: MobileLeaderboardPlayer;
       problemType: MobileProblemKind;
       /** The problem it opens (`GET /puzzles/<id>`, `/position-memory/<id>`). */
@@ -640,6 +655,13 @@ export type MobileProblemAuthorResponse = {
    * already holds.
    */
   self: boolean;
+  /**
+   * The pending tag suggestions on the problem that the viewer would be
+   * listed (`GET …/edit-requests`): for the author, other members'; for
+   * anyone else, their own, so 0 or 1. Sent by the author route only, and
+   * absent from a server older than the suggestions.
+   */
+  pendingEditRequests?: number;
 };
 
 /**
@@ -1039,7 +1061,8 @@ export type MobileReportRequest = {
     | "position"
     | "game"
     | "article"
-    | "chunk_edit_request";
+    | "chunk_edit_request"
+    | "position_edit_request";
   targetId: string;
   reason: ReportReason;
   /**
@@ -1262,6 +1285,78 @@ export type MobilePositionTagsResponse = {
   themes: MobilePositionTheme[];
   chunks: MobileChunkSummary[];
 };
+
+/**
+ * One suggestion of tags to add to a puzzle or a position-memory problem.
+ * The problem's author is sent other members' pending suggestions; everyone
+ * else only their own.
+ */
+export type MobilePositionEditRequest = {
+  id: string;
+  /** The proposed themes the problem does not have yet. */
+  themes: MobilePositionTheme[];
+  /**
+   * The proposed chunks the problem does not have yet, of those the viewer
+   * may be shown.
+   */
+  chunks: MobileChunkSummary[];
+  /**
+   * How many more tags the suggestion would add that the app cannot name
+   * for this viewer: a chunk they may not be shown or that was deleted, a
+   * theme that left the glossary. Accepting adds the ones that still exist.
+   */
+  hiddenTagCount: number;
+  /** Why the proposer suggests it. */
+  comment: string | null;
+  /** ISO 8601. */
+  createdAt: string;
+  /** `null` for the viewer's own suggestion. */
+  proposer: MobileLeaderboardPlayer | null;
+  self: boolean;
+  /**
+   * Whether the author is shown it. False only on the viewer's own
+   * suggestion whose comment the text check has not passed.
+   */
+  checked: boolean;
+};
+
+/**
+ * `GET /puzzles/<id>/edit-requests` and
+ * `GET /position-memory/<id>/edit-requests` (`?locale=` for the themes'
+ * language).
+ */
+export type MobilePositionEditRequestsResponse = {
+  /** The viewer wrote the problem, and so accepts or rejects. */
+  owner: boolean;
+  /** The tags the problem has now. */
+  currentThemes: MobilePositionTheme[];
+  /** Of the problem's chunks, those the viewer may be shown. */
+  currentChunks: MobileChunkSummary[];
+  requests: MobilePositionEditRequest[];
+};
+
+/**
+ * `POST /puzzles/<id>/edit-requests` and
+ * `POST /position-memory/<id>/edit-requests`: the tags to add, at least one
+ * of which the problem does not have yet.
+ */
+export type MobilePositionEditRequestSubmit = {
+  proposedThemeIds: string[];
+  proposedChunkIds: string[];
+  comment?: string | null;
+};
+
+/** The most characters the reason of a tag suggestion may hold, once trimmed. */
+export const POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
+
+/** What `POST …/edit-requests/<id>/<action>` may be. */
+export const MOBILE_POSITION_EDIT_REQUEST_ACTIONS = [
+  "accept",
+  "reject",
+  "withdraw",
+] as const;
+export type MobilePositionEditRequestAction =
+  (typeof MOBILE_POSITION_EDIT_REQUEST_ACTIONS)[number];
 
 /**
  * The most a published game's title and description may hold, in characters

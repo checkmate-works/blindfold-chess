@@ -403,21 +403,22 @@ after they are written.
 
 ## What the mobile app shows of other members
 
-The app shows other members in twelve places only: the leaderboards (each
+The app shows other members in thirteen places only: the leaderboards (each
 challenge board, its top three in the sheet of that challenge's setup screen
 under the board's own rules, and the Exp ranking of the experience members earned), the lists of the puzzles and the position-memory problems members submitted, the author line on the page of a puzzle or a
 position-memory problem with the comments under it, the comments under an
 announcement, the posts under a square or an opening with the replies to them, the player's
 notifications, the published games with their comments, a member's
-profile, which each of the other eleven opens when its member is tapped (the
+profile, which each of the other twelve opens when its member is tapped (the
 chunk picker only through the chunk's page), the
 chunks with their comments and the edit requests for the viewer's own chunk,
+the pattern suggestions for the viewer's own problem,
 the chunk picker of the puzzle and position-memory forms, a member's article, opened from the profile's list of them or from a link to
 it (the app's own list of articles has the operator's only), and the home
 screen's timeline of what members posted, shared and achieved. The
 leaderboards, the author line and the notifications show the same three
 kinds of content from the table below (a notification adds only what the
-member did: followed, liked, replied, commented, posted, suggested an edit, and for a chunk its title); the comments show one
+member did: followed, liked, replied, commented, posted, suggested an edit or patterns, and for a chunk or a problem its title); the comments show one
 more, the text of the comment itself; a post under a square or an opening
 shows its text the same way, and under an opening the two ratings its
 author gave (how much they like the opening and how well they know it, each
@@ -454,7 +455,13 @@ chunks as the chunk list and so under the same conditions; it adds no kind of
 content. An edit request shows the
 title, the description and the reason its sender proposed, once the three
 passed the text check, to the chunk's author only; its sender sees their
-own, and nobody else is sent any. The profile also has a button with which the viewer follows or
+own, and nobody else is sent any. A pattern suggestion for a problem (an
+edit request that proposes themes and chunks to add) shows the reason its
+sender wrote, once it passed the text check, to the problem's author only;
+its sender sees their own, and nobody else is sent any. The themes it
+proposes are the operator's terms, and the chunks are shown by title, for the
+same chunks as the chunk list and so under the same conditions; one that may
+not be shown is only counted. The profile also has a button with which the viewer follows or
 unfollows the member. It shows only the viewer's own choice: the profile
 does not say whom the member follows or who follows them, so the button adds
 no kind of content either. The timeline adds none: a post, a published game, a
@@ -502,6 +509,7 @@ is filtered, and reports alone do not count as filtering.
 | Past titles, descriptions and notes, in a problem's edit history | None when the edit is saved. `checkText` judges what the edit replaced and what it wrote together as one text, per edit, right after the edit is answered, or else in the same cron after the problems (see "The text check"). The app shows another member's words from an edit only once that edit passed (`GET /api/mobile/v1/puzzles/[id]/history` and `.../position-memory/[id]/history`). Positions and moves are always shown: they are no text of the member's                                               | Remove content (takes the problem and its history down)       |
 | Chunks in the picker of the puzzle and position-memory forms     | No new field: the title, the board, the status and the author's name of a chunk, as the chunk list shows them; the description is in the answer but not drawn. The picker reads that list, and the chunks a draft already holds come from `GET /api/mobile/v1/position-tags`, which sends only those the list would show the same viewer (`src/lib/mobile-api/position-tags.ts`); one that may not be shown is left out                                                                                              | As a chunk: Remove content                                    |
 | Chunk edit request text                                          | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | Remove content (takes the request off every list)             |
+| Problem edit request reason (pattern suggestions)                | None when it is written. `checkText` judges the reason right after the request is submitted is answered, or else in the same cron after the edits in a problem's history (see "The text check"). A request without a reason has no text and is not judged. The app shows a request to the problem's author only once its reason passed, or when it has none (`src/lib/mobile-api/position-edit-requests.ts`); the chunks it proposes are sent as the chunk picker's are                                              | Remove content (takes the request off every list)             |
 | Member article title, excerpt and body                           | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
 | Topic post text, under a square or an opening, and its replies   | The same as an announcement comment's, since all are `topic_posts`: `containsObjectionableText` when it is created and when it is edited, and `checkText` on its current text in the cron. The app sends a post or a reply only under the conditions of an announcement's comments (see "Who sees the posts under squares and openings in the app"). A comment under a problem or a chunk is the same kind of row, under the same rules                                                                              | Remove content                                                |
 | Topic post attachments: a position and a game's moves            | The server sends only what it validated itself: a FEN it parsed as a legal position, and a game's starting position and main line, which it replayed (`src/lib/mobile-api/post-attachments.ts`). No text of the member's is in either. Everything else of an attachment is not sent                                                                                                                                                                                                                                  | Remove content (takes the post down, its attachments with it) |
@@ -531,7 +539,10 @@ is filtered, and reports alone do not count as filtering.
   while the report is open. App versions from before that target type report
   the sender (`user`), which hides all of the sender's requests from the
   author. The web's list of a chunk's suggestions has the same ⋯ for every
-  visitor. No row of
+  visitor. On a pattern suggestion for a problem, the ⋯ beside its sender
+  reports the request (target type `position_edit_request`), and the
+  problem's author stops being sent it while the report is open; the web's
+  list of a problem's suggestions has the same ⋯ for every visitor. No row of
   the home screen's timeline has a ⋯, a post under a square or an opening
   included: each is reported and blocked from the page of what it shows, or
   from the profile its member's name opens. A leaderboard row, a row of the lists of problems, a row
@@ -660,6 +671,19 @@ is filtered, and reports alone do not count as filtering.
   Notifications about chunks are a group of their own (`chunk` in
   `?kinds=`), so a version of the app from before these screens is not sent
   them.
+- **Who suggests patterns for a problem in the app:** signed-in members with
+  a username (`/api/mobile/v1/puzzles/[id]/edit-requests`,
+  `/api/mobile/v1/position-memory/[id]/edit-requests` and the routes under
+  them). A member sends a suggestion for another member's problem and
+  withdraws it, and the problem's author accepts or rejects it, through the
+  core the web's Server Actions call
+  (`src/lib/position-edit-requests/mutations.ts`), so the terms acceptance,
+  the rate limits and the rules (one pending suggestion per member and
+  problem, a blocked member cannot propose) are the web's. The author is
+  sent only the pending suggestions of members the app may show, never one
+  the author reported. Notifications about them are a group of their own
+  (`problemEditRequest` in `?kinds=`), so a version of the app from before
+  these screens is not sent them.
 - **Who writes articles in the app:** the members the web lets write them
   (`MEMBER_ARTICLES_ALLOWED_USER_IDS`), from "My articles" on My Page
   (`/api/mobile/v1/my-articles` and the routes under it). The app sends a
@@ -833,13 +857,13 @@ avatars and posts passed, were flagged or wait for a verdict, the posts
 backing off after a failure, how long the oldest waiting item has waited,
 and today's usage against each daily cap. Under the posts, the same five
 numbers (passed, flagged, waiting, backing off, oldest in queue) are shown
-for chunks, for chunk edit requests, for problems, for the edits in their history and for member articles, and passed,
+for chunks, for chunk edit requests, for problems, for the edits in their history, for problem edit requests and for member articles, and passed,
 flagged and waiting for bios; published games and game comments are not
 counted on this page.
 
 The text check's cron takes its queues in a fixed order, so that a day whose
 budget runs out leaves the later ones waiting: posts, published games, game
-comments, chunks, chunk edit requests, problems, the edits in their history, member articles, bios. Every queue
+comments, chunks, chunk edit requests, problems, the edits in their history, problem edit requests, member articles, bios. Every queue
 gives 25 texts a run except member articles, which give 5: one article can
 be three calls and about 51 units (see "The daily budget"). An oldest-waiting age that keeps
 growing while usage is under its cap means the cron is not getting through:
@@ -851,7 +875,7 @@ what they flagged is a separate page, the next section.
 
 `/admin/flagged-content` (Flagged content in the admin sidebar) lists what is
 flagged now, one tab per kind: avatars, bios, posts, games, game comments,
-chunks, chunk edit requests, problems, problem edit history and member articles.
+chunks, chunk edit requests, problems, problem edit history, problem edit requests and member articles.
 Each row shows the content itself, what it was flagged for, its author and
 its public page. The "Flagged ..." rows on `/admin/moderation`, the flagged numbers on
 `/admin/content-checks` and the notifications about flagged content all lead
@@ -866,6 +890,7 @@ goes to the audit log.
 | ------------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Remove (posts, games, game comments, chunks, problems) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game`, `delete_game_comment`, `delete_chunk` or `delete_position`                                                                             |
 | Remove (chunk edit requests)                           | It breaks the rules | Takes the request off every list, whatever its status; the row stays with status `removed`. Text already accepted into the chunk stays there. Logged as `remove_chunk_edit_request`                                                                  |
+| Remove (problem edit requests)                         | It breaks the rules | Takes the request off every list, whatever its status; the row stays with status `removed`. Tags already accepted into the problem stay there. Logged as `remove_position_edit_request`                                                              |
 | Remove (problem edit history)                          | It breaks the rules | Deletes that one edit from the problem's history, on the web and in the app. The problem and its other edits stay. Logged as `remove_problem_revision`, with the whole edit: the audit log has the only copy left                                    |
 | Take down (member articles)                            | It breaks the rules | Hides the article from everyone but its author, who can no longer edit or publish it and can still delete it, as Remove content on a report of it does. Logged as `remove_article`                                                                   |
 | Reset profile (avatars, bios)                          | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                                                                                                   |
@@ -880,6 +905,11 @@ goes to the audit log.
   was already accepted, its text is the chunk's now: remove the chunk when that
   text breaks the rules. The proposer may send another request for the same
   chunk; a ban is what stops that.
+- **Removing a problem edit request leaves the problem as it is.** What is
+  flagged is the reason its sender wrote; the tags it proposed are themes and
+  chunks that exist on their own. If the request was already accepted, those
+  tags are the problem's now and stay. The proposer may send another request
+  for the same problem; a ban is what stops that.
 - **Removing an edit leaves the problem as it is.** What is flagged on the
   Problem edit history tab is what the author wrote or replaced in one past
   edit; "Public page" opens the web's history page, which shows which words
@@ -924,13 +954,15 @@ UPDATE public.chunk_edit_requests SET content_check_verdict = NULL, content_chec
 UPDATE public.positions SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND type IN ('puzzle', 'memory') AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Edit in a problem's history (no hash: the verdict alone decides)
 UPDATE public.position_content_revisions SET content_check_verdict = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Problem edit request
+UPDATE public.position_edit_requests SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Member article (judging it again can cost up to about 51 units)
 UPDATE public.articles SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND origin = 'member' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 ```
 
-Chunks, chunk edit requests, problems, the edits in their history and member articles have stored their reasons
+Chunks, chunk edit requests, problems, the edits in their history, problem edit requests and member articles have stored their reasons
 from their first verdict, so for them "Not recorded" does not occur and the
-last five statements match nothing; they are here for the day one of these
+last six statements match nothing; they are here for the day one of these
 verdicts has to be given again for another cause, with the last condition
 (`content_check_categories IS NULL`) left off.
 
@@ -1224,7 +1256,7 @@ verdict covers its current text only. Each edit is one row of
 `position_content_revisions`, judged on its own right after the edit is
 answered (`checkProblemRevisionTextsNow` in
 `check-unchecked-problem-revision-texts.ts`), and otherwise by the same cron
-after the problems and before the member articles, 25 a run, oldest edit
+after the problems and before the problem edit requests, 25 a run, oldest edit
 first. An edit's text is what it changed of the title, the description and
 the notes, before and after, judged as one; an edit of the position or the
 moves alone has no text and is not judged, nor is one of a deleted problem or
@@ -1243,6 +1275,30 @@ the checks flagged"). The list as rows:
 
 ```sql
 SELECT r.id, r.position_id, r.editor_id, r.created_at, r.changes, r.content_check_categories FROM public.position_content_revisions r JOIN public.positions p ON p.id = r.position_id WHERE p.deleted_at IS NULL AND p.user_id IS NOT NULL AND r.content_check_verdict = 'flagged' ORDER BY r.created_at DESC LIMIT 20;
+```
+
+**Problem edit requests** (the pattern suggestions for a puzzle or a
+position-memory problem) are judged right after they are submitted
+(`checkPositionEditRequestTextNow` in
+`check-unchecked-position-edit-request-texts.ts`), and otherwise by the same
+cron after the edits in a problem's history and before the member articles,
+25 a run, oldest request first. A request's text is the reason its sender
+wrote; the themes and chunks it proposes are ids and are not text. A request
+without a reason is therefore not judged and counts as passed. The requests
+judged are those the web shows: every request on a problem that is not
+deleted, whatever became of the request (an accepted, rejected or withdrawn
+one stays in the list on the problem's suggestions page), whose proposer has
+an account, and that no moderator removed. The verdict is bound to the text
+in the same way (`position_edit_requests.content_check_hash` and the other
+three columns). A flagged request stays on the web; each one puts "Problem
+edit request flagged by the text check" in the admin inbox, and the Sentry
+warnings are `position-edit-request-text-check-flagged` and
+`position-edit-request-text-check-cron-failed`, counts only. Decide each on
+the Problem edit requests tab of `/admin/flagged-content` (see "Deciding what
+the checks flagged"). The list as rows:
+
+```sql
+SELECT r.id, r.position_id, r.proposer_id, r.status, r.created_at, r.comment, r.content_check_categories FROM public.position_edit_requests r JOIN public.positions p ON p.id = r.position_id WHERE p.deleted_at IS NULL AND r.proposer_id IS NOT NULL AND r.status <> 'removed' AND r.content_check_verdict = 'flagged' ORDER BY r.created_at DESC LIMIT 20;
 ```
 
 **Member articles** are judged right after they are published, and after

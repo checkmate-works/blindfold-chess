@@ -12,6 +12,7 @@ describe('report vocabulary guards', () => {
     'game',
     'article',
     'chunk_edit_request',
+    'position_edit_request',
   ])('accepts the target type %s', (value) => {
     expect(isReportTargetType(value)).toBe(true);
   });

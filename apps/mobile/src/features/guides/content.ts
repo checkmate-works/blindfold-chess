@@ -151,7 +151,8 @@ export function parseProse(text: string): ProseSegment[] {
  * Where a guide's link card goes: a screen of the app when the app has the
  * page — a learn article it bundles, a practice's setup screen, another
  * guide, a position-memory problem, a practice's tutorial, an AI game from
- * a position — otherwise the web page.
+ * a position, the chunks' list or the form that writes one — otherwise the
+ * web page.
  */
 export type GuideLinkTarget =
   | { readonly kind: "app"; readonly href: string }
@@ -244,6 +245,17 @@ export function guideLinkTarget(path: string): GuideLinkTarget {
     (GUIDE_RANKS as readonly string[]).includes(second)
   ) {
     return { kind: "app", href: `/dojo/guides/${second}` };
+  }
+  // The chunks' list and the form that writes a chunk (`/chunks`,
+  // `/chunks/new`) are screens of the app at the same paths. A chunk's own
+  // page is not mapped: no guide links to one, and the app opens it with the
+  // title at hand, which a bare path does not carry.
+  if (
+    section === "chunks" &&
+    (first === undefined || (first === "new" && second === undefined)) &&
+    query === ""
+  ) {
+    return { kind: "app", href: pathname };
   }
   return { kind: "web", path };
 }

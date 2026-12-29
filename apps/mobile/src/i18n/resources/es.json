@@ -170,7 +170,9 @@
       "problemComment": "{{name}} comentó en tu problema",
       "problemCommentReply": "{{name}} respondió a tu comentario en un problema",
       "problemCommentLike": "A {{name}} le gustó tu comentario en un problema",
-      "problemLike": "A {{name}} le gustó tu problema"
+      "problemLike": "A {{name}} le gustó tu problema",
+      "positionEditRequest": "{{name}} sugirió patrones para tu problema",
+      "positionEditRequestAccepted": "{{name}} aceptó tu sugerencia de patrones"
     }
   },
   "recordCta": {
@@ -2482,9 +2484,7 @@
     "comments": "{{count}} comentarios",
     "edit": "Editar",
     "delete": "Eliminar",
-    "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
-    "openOnWeb": "Abrir en el sitio web",
-    "openOnWebDescription": "Sugerencias de edición"
+    "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo."
   },
   "problemHistory": {
     "title": "Historial de ediciones",
@@ -3101,6 +3101,74 @@
     "steps": {
       "position": "Posición · 1/2",
       "details": "Detalles · 2/2"
+    }
+  },
+  "problemEditRequests": {
+    "title": "Sugerencias de patrones",
+    "tagSeparator": ", ",
+    "hiddenTags_one": "{{count}} más no se puede mostrar en la app",
+    "hiddenTags_other": "{{count}} más no se pueden mostrar en la app",
+    "currentTags": "Etiquetas actuales",
+    "noCurrentTags": "Aún no hay etiquetas",
+    "tagsToAdd": "Etiquetas a añadir",
+    "ownerNote": "Al aceptar, los temas y chunks sugeridos se añaden a este problema.",
+    "proposerNote": "El autor acepta o rechaza tu sugerencia. Hasta entonces puedes retirarla.",
+    "notFound": "No se puede mostrar este problema o sugerencia",
+    "suggest": {
+      "title": "Sugerir patrones",
+      "intro": "Sugiere temas o chunks para añadir a este problema. Su autor revisa cada sugerencia.",
+      "noneChosen": "Ninguno elegido",
+      "chosenCount_one": "{{count}} elegido",
+      "chosenCount_other": "{{count}} elegidos",
+      "checkNote": "Una sugerencia con motivo se muestra al autor tras una revisión, que tarda hasta unos 10 minutos."
+    },
+    "row": {
+      "pendingCount_one": "{{count}} pendiente",
+      "pendingCount_other": "{{count}} pendientes",
+      "nonePending": "No hay sugerencias pendientes",
+      "suggestDescription": "Propón temas o chunks al autor",
+      "sent": "Tu sugerencia",
+      "sentDescription": "A la espera del autor"
+    },
+    "confirm": {
+      "accept": {
+        "title": "¿Aceptar esta sugerencia?",
+        "message": "Las etiquetas sugeridas se añaden a este problema de inmediato.",
+        "confirm": "Aceptar"
+      },
+      "reject": {
+        "title": "¿Rechazar esta sugerencia?",
+        "message": "No se puede deshacer.",
+        "confirm": "Rechazar"
+      },
+      "withdraw": {
+        "title": "¿Retirar esta sugerencia?",
+        "message": "No se puede deshacer. Después podrás enviar otra.",
+        "confirm": "Retirar"
+      }
+    },
+    "errors": {
+      "nothingToAdd": "Elige al menos un tema o chunk que el problema aún no tenga",
+      "commentTooLong": "El motivo es demasiado largo",
+      "invalidTheme": "Algunos de los temas elegidos ya no están disponibles. Elige de nuevo.",
+      "invalidChunk": "Algunos de los chunks elegidos ya no están disponibles. Elige de nuevo.",
+      "alreadyHasPending": "Ya tienes una sugerencia pendiente en este problema. Retírala primero para sugerir otra cosa.",
+      "alreadyResolved": "Esta sugerencia ya fue gestionada",
+      "ownerCannotPropose": "No puedes sugerir en tu propio problema. Edítalo directamente.",
+      "blocked": "No puedes sugerir en los problemas de este miembro",
+      "termsAcceptanceRequired": "Acepta los Términos del servicio vigentes para continuar",
+      "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "notFound": "No se puede mostrar este problema o sugerencia",
+      "signedOut": "Inicia sesión con una cuenta que tenga nombre de usuario para continuar",
+      "offline": "No tienes conexión. Compruébala e inténtalo de nuevo.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "notices": {
+      "sent": "Sugerencia enviada. El autor la verá tras una revisión."
+    },
+    "signUp": {
+      "signUpMessage": "Crea una cuenta para sugerir patrones.",
+      "usernameMessage": "Elige un nombre de usuario para sugerir patrones."
     }
   }
 }

@@ -120,9 +120,9 @@ function Prose({ text, style }: { text: string; style: StyleProp<TextStyle> }) {
 /**
  * The web's link card as a list row. The app's own screen opens when it has
  * the page (a bundled article, a practice, another guide, a position-memory
- * problem, a practice's tutorial, the AI game from a position); anything
- * else — kata, chunks, community articles — opens on the web, marked with
- * the external accessory.
+ * problem, a practice's tutorial, the AI game from a position, the chunks'
+ * list and the form that writes one); anything else — kata, community
+ * articles — opens on the web, marked with the external accessory.
  */
 function GuideLinkCard({ link }: { link: GuideInlineLink }) {
   const { i18n } = useTranslation();

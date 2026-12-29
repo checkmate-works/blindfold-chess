@@ -38,7 +38,7 @@ beforeEach(() => {
 
 describe("fetchNotificationPage", () => {
   it.each([
-    ["personal", "member,game,topic,chunk,problem"],
+    ["personal", "member,game,topic,chunk,problem,problemEditRequest"],
     ["announcements", "announcement"],
   ] as const)(
     "asks for the page of the %s tab's kinds, in the app's language",
@@ -283,6 +283,8 @@ describe("fetchNotificationPage", () => {
       "problemCommentReply",
       "problemCommentLike",
       "problemLike",
+      "positionEditRequest",
+      "positionEditRequestAccepted",
     ].map((kind, i) => ({
       ...base,
       id: `z-${i}`,
@@ -353,7 +355,7 @@ describe("fetchUnreadNotificationCount", () => {
     api.mockResolvedValue(json({ unreadCount: 4 }));
     await expect(fetchUnreadNotificationCount()).resolves.toBe(4);
     expect(api).toHaveBeenCalledWith(
-      "/notifications/unread-count?kinds=announcement,member,game,topic,chunk,problem",
+      "/notifications/unread-count?kinds=announcement,member,game,topic,chunk,problem,problemEditRequest",
     );
   });
 
@@ -368,8 +370,16 @@ describe("fetchUnreadNotificationCount", () => {
 describe("markNotificationsRead", () => {
   it.each([
     [{ slug: "app-release" }, "announcement", { slug: "app-release" }],
-    [{ id: "n-2" }, "member,game,topic,chunk,problem", { id: "n-2" }],
-    [{ all: "personal" }, "member,game,topic,chunk,problem", { all: true }],
+    [
+      { id: "n-2" },
+      "member,game,topic,chunk,problem,problemEditRequest",
+      { id: "n-2" },
+    ],
+    [
+      { all: "personal" },
+      "member,game,topic,chunk,problem,problemEditRequest",
+      { all: true },
+    ],
     [{ all: "announcements" }, "announcement", { all: true }],
   ] as const)(
     "posts %o to its own tab's kinds and reads the count left there",

@@ -87,7 +87,22 @@ export async function submitPositionEditRequestEntry(params: {
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return submitPositionEditRequestForUser(guardResult.user.id, params);
+}
+
+/**
+ * {@link submitPositionEditRequestEntry} once the proposer is known: `userId`
+ * is a member the caller has authenticated (not suspended, with a profile) and
+ * charged `RATE_LIMITS.submitPositionEditRequest` for. The web's Server Action
+ * reaches it through `submitPositionEditRequestEntry` (cookie session), the
+ * app's route directly (bearer token); every rule from the terms on is here
+ * only, so the two cannot differ in what a request may be.
+ */
+export async function submitPositionEditRequestForUser(
+  userId: string,
+  params: { positionId: string; payload: SubmitPositionEditRequestPayload }
+): Promise<SubmitPositionEditRequestResult> {
+  const user = { id: userId };
 
   // The suggestion is shown to the position's owner, so it needs the current terms.
   const termsError = await requireCurrentTermsAcceptance(user.id);
@@ -187,7 +202,21 @@ async function resolvePositionEditRequest(
   if ('error' in guardResult) {
     return { error: guardResult.error };
   }
-  const { user } = guardResult;
+  return resolvePositionEditRequestForUser(guardResult.user.id, params);
+}
+
+/**
+ * Accept, reject or withdraw a request as `userId`, a member the caller has
+ * authenticated (not suspended) and charged
+ * `RATE_LIMITS.resolvePositionEditRequest` for. Shared by the web's three
+ * Server Actions (through `resolvePositionEditRequest`) and the app's routes,
+ * like {@link submitPositionEditRequestForUser}.
+ */
+export async function resolvePositionEditRequestForUser(
+  userId: string,
+  params: ResolveEditRequestParams
+): Promise<ResolvePositionEditRequestResult> {
+  const user = { id: userId };
 
   if (!params.requestId || !UUID_RE.test(params.requestId)) {
     return { error: 'notFound' };

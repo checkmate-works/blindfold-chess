@@ -144,6 +144,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
     game: t('targetLabel.game'),
     article: t('targetLabel.article'),
     chunk_edit_request: t('targetLabel.chunk_edit_request'),
+    position_edit_request: t('targetLabel.position_edit_request'),
   };
 
   const labels: ReportFormLabels = {
