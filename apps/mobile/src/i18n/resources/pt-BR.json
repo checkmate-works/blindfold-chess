@@ -2480,7 +2480,25 @@
     "delete": "Excluir",
     "deleteFailed": "Não foi possível excluir. Tente novamente.",
     "openOnWeb": "Abrir no site",
-    "openOnWebDescription": "Histórico de edições e sugestões de edição"
+    "openOnWebDescription": "Sugestões de edição"
+  },
+  "problemHistory": {
+    "title": "Histórico de edições",
+    "lastEdited": "Última edição: {{date}}",
+    "loadFailed": "Não foi possível carregar o histórico de edições.",
+    "empty": "Ainda não há edições registradas.",
+    "emptyValue": "(vazio)",
+    "before": "Antes",
+    "after": "Depois",
+    "textWithheld": "Foi alterado. O texto anterior não é exibido.",
+    "notesWithheld": "As notas dos lances não são exibidas.",
+    "unknownChange": "Esta versão do app não consegue exibir esta alteração.",
+    "fields": {
+      "title": "Título",
+      "description": "Descrição",
+      "fen": "Posição (FEN)",
+      "solution": "Solução"
+    }
   },
   "problemList": {
     "loadFailed": "Não foi possível carregar a lista.",
