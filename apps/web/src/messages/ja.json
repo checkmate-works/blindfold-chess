@@ -4247,6 +4247,7 @@
     "unknownNotification": "新しい通知があります",
     "announcementMessage": "新しいお知らせ: {title}",
     "newPostMessage": "{actor} さんが新しい投稿をシェアしました",
+    "newCommentMessage": "{actor} さんがコメントを投稿しました",
     "newCommentOnTopicMessage": "{actor} さんがあなたの投稿にコメントしました",
     "newCommentOnGameMessage": "{actor} さんがあなたの対局にコメントしました",
     "gameChunkLinkedMessage": "{actor} さんがあなたの対局の手にチャンクを紐づけました",
