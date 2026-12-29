@@ -7,7 +7,7 @@ import { z } from 'zod';
  * Bounding the string before it reaches Supabase also keeps an arbitrarily
  * long body out of the auth call.
  */
-const emailSchema = z.string().email().max(254);
+const emailSchema = z.email().max(254);
 
 /**
  * Whether a submitted address is worth sending to Supabase at all.

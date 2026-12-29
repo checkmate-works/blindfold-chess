@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import {
   Pressable,
   Text,
@@ -52,14 +53,14 @@ type ButtonProps = {
    * or, for a mark Ionicons does not have (a site's logo), a function that
    * draws it in the colour and size it is given.
    */
-  icon?: keyof typeof Ionicons.glyphMap | ButtonIconRenderer;
+  icon?: IoniconsIconName | ButtonIconRenderer;
   /**
    * A smaller glyph after the title, in the muted colour. Where `icon` says
    * what the button is about, this says what pressing it does
    * (`EXTERNAL_LINK_ICON`: leaves the app), so the two read as separate
    * marks rather than a pair of icons side by side.
    */
-  trailingIcon?: keyof typeof Ionicons.glyphMap;
+  trailingIcon?: IoniconsIconName;
   testID?: string;
   /**
    * What a screen reader says, when the visible title leans on a logo `icon`

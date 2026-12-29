@@ -69,7 +69,7 @@ vi.mock("react-native", () => ({
     </button>
   ),
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({
+vi.mock("@react-native-vector-icons/ionicons", () => ({
   default: ({ name }: { name: string }) => <i data-icon={name} />,
 }));
 vi.mock("react-i18next", () => ({

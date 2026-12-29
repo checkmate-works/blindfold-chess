@@ -46,7 +46,7 @@ vi.mock("../members/MemberLink", () => ({
     username: string | null;
   }) => <div data-username={username ?? ""}>{children}</div>,
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({
+vi.mock("@react-native-vector-icons/ionicons", () => ({
   default: ({ name }: { name: string }) => <i data-icon={name} />,
 }));
 

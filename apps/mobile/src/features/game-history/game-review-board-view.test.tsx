@@ -29,7 +29,7 @@ vi.mock("react-native", () => {
     View: Box,
   };
 });
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("react-i18next", () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t, i18n: { language: "en" } }) };

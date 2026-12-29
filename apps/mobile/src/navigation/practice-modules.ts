@@ -1,4 +1,4 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import {
   PRACTICE_MODULE_REGISTRY,
   sortByPracticeListOrder,
@@ -48,7 +48,7 @@ export type MobilePracticeModule = {
   slug: PracticeModuleSlug;
   route?: string;
   i18nKey: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconsIconName;
   hasTraining?: boolean;
   sessionHeader?: boolean;
   howToPlayOnSetup?: boolean;

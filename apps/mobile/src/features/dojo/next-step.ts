@@ -1,4 +1,4 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import type { TFunction } from "i18next";
 import { challengeNameKey } from "@blindfold-chess/features/dojo-ranks";
 import {
@@ -23,7 +23,7 @@ import { EXTERNAL_LINK_ICON } from "../../components/external-link-icon";
 /** One suggestion of what to do next: a button's copy, glyph and route. */
 export type NextStep = {
   readonly label: string;
-  readonly icon: keyof typeof Ionicons.glyphMap;
+  readonly icon: IoniconsIconName;
   readonly target: RequirementTarget;
 };
 

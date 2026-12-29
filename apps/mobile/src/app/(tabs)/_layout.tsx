@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Redirect } from "expo-router";
 import { Platform } from "react-native";

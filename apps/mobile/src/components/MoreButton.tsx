@@ -1,4 +1,4 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { Pressable, StyleSheet } from "react-native";
 
 import { borderRadius, touchTarget, useTheme } from "../theme";

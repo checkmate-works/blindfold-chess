@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import type { BlindfoldDisplaySettings } from "@blindfold-chess/features/board-display";
 import { LEGAL_MOVES_PIECE_OF } from "@blindfold-chess/features/legal-moves";
 import {

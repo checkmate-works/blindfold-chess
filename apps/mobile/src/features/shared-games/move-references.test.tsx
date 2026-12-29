@@ -30,7 +30,7 @@ vi.mock("react-native", async () => {
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("../../layout", () => ({ useFontScale: () => 1 }));
 vi.mock("../../theme", () => ({
   useTheme: () => ({ colors: {} }),

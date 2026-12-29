@@ -1,4 +1,4 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { StyleSheet, View } from "react-native";
 
 import { useTheme } from "../theme";

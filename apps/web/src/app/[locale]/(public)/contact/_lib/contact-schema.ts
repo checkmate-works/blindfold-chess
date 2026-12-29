@@ -10,7 +10,7 @@ export const contactFormSchema = z.object({
     .min(1, 'nameRequired')
     .max(100, 'nameMaxLength')
     .regex(NO_NEWLINES, 'nameInvalid'),
-  email: z.string().min(1, 'emailRequired').email('emailInvalid'),
+  email: z.string().min(1, 'emailRequired').check(z.email('emailInvalid')),
   subject: z
     .string()
     .min(1, 'subjectRequired')

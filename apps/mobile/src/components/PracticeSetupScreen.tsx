@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import type { ReactNode } from "react";
 import {
   View,
@@ -47,7 +47,7 @@ import { useTheme, spacing, fontSize, fontWeight } from "../theme";
 
 /** A header button of a setup screen's own, beside the help. */
 export type HeaderAction = {
-  readonly icon: keyof typeof Ionicons.glyphMap;
+  readonly icon: IoniconsIconName;
   readonly accessibilityLabel: string;
   readonly onPress: () => void;
   readonly testID?: string;

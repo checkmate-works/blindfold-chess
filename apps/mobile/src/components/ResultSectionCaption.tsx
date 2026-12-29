@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { StyleSheet, Text, View } from "react-native";
 
 import { fontSize, fontWeight, spacing, useTheme } from "../theme";
@@ -23,7 +24,7 @@ export function ResultSectionCaption({
   hint,
 }: {
   children: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IoniconsIconName;
   hint?: string;
 }) {
   const { colors } = useTheme();

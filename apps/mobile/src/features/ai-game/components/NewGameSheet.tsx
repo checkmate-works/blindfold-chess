@@ -1,4 +1,4 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -18,7 +18,7 @@ type GameStart = {
    * setup screen with it.
    */
   readonly href: Href;
-  readonly icon: keyof typeof Ionicons.glyphMap;
+  readonly icon: IoniconsIconName;
 };
 
 /**

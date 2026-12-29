@@ -3,7 +3,7 @@ import { OperaGameDiagram } from "./OperaGameDiagram";
 import { diagramKind } from "@blindfold-chess/features/learn-diagrams";
 import { LearnDiagram } from "./LearnDiagram";
 import { Fragment, useMemo, useState } from "react";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import {
   Image,
   Pressable,

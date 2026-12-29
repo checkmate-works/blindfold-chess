@@ -9,7 +9,7 @@ import {
   View,
   type AlertButton,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useTranslation } from "react-i18next";
 
 import { refreshAccount } from "../../auth/use-auth";

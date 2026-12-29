@@ -6,7 +6,7 @@ import {
   View,
   type ViewInstance,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useNavigation } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { AlgebraicNotation } from "@blindfold-chess/types";

@@ -31,7 +31,7 @@ vi.mock("expo-router", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("../../auth/use-auth", () => ({
   useAuth: () => ({ status: "signedIn", account: { username: "viewer" } }),
 }));

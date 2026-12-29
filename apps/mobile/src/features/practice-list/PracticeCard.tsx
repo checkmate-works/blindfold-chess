@@ -1,4 +1,4 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { PracticeIcon, isPracticeIconName } from "@blindfold-chess/icons";
 import { practiceLevel } from "@blindfold-chess/features/practice-registry";
 import { Pressable, StyleSheet, Text, View } from "react-native";

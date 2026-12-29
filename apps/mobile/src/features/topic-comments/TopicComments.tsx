@@ -6,7 +6,7 @@ import {
   View,
   type ViewInstance,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useTranslation } from "react-i18next";
 
 import { hasUsername, viewerAvatarUrl } from "../../auth/membership";

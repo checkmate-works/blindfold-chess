@@ -45,6 +45,7 @@ const EXCLUDED_FILES = ['tests/e2e/**', 'node_modules/**', 'dist/**', DB_TEST_FI
 const FORKS_FILES = [
   // Replace `window.location`.
   'src/app/\\[locale\\]/\\(public\\)/practice/\\(free-play\\)/_hooks/use-position-draft-sync.test.ts',
+  'src/app/\\[locale\\]/\\(public\\)/practice/\\(free-play\\)/fen/_components/FenSession.test.tsx',
   'src/app/\\[locale\\]/\\(public\\)/practice/\\(free-play\\)/puzzle/_hooks/use-puzzle-completion.test.ts',
   'src/app/\\[locale\\]/\\(public\\)/sign-in/_components/EmailPasswordForm.test.tsx',
   'src/app/admin/announcements/_components/AnnouncementForm.test.tsx',

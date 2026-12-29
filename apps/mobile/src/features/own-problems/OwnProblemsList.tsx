@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { useCallback } from "react";
 import {
   RefreshControl,
@@ -158,13 +159,7 @@ function OwnProblemRow({
   );
 }
 
-function Count({
-  icon,
-  count,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  count: number;
-}) {
+function Count({ icon, count }: { icon: IoniconsIconName; count: number }) {
   const { colors } = useTheme();
   return (
     <View style={styles.count}>

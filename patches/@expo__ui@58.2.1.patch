@@ -1,0 +1,44 @@
+diff --git a/build/universal/BottomSheet/index.android.js b/build/universal/BottomSheet/index.android.js
+index 642e8199f205a20ec1d2a321ecdcfba77fbba242..5a5b4f118c67b73d05a46c2fc08a7c472c5f07fc 100644
+--- a/build/universal/BottomSheet/index.android.js
++++ b/build/universal/BottomSheet/index.android.js
+@@ -27,9 +27,11 @@ export function BottomSheet({ children, isPresented, onDismiss, showDragIndicato
+             return;
+         }
+         let cancelled = false;
+-        sheetRef.current?.hide().then(()=>{
++        // Patched: same change as src/universal/BottomSheet/index.android.tsx, which explains it.
++        const unmount = ()=>{
+             if (!cancelled) setMount(false);
+-        });
++        };
++        sheetRef.current?.hide().then(unmount, unmount);
+         return ()=>{
+             cancelled = true;
+         };
+diff --git a/src/universal/BottomSheet/index.android.tsx b/src/universal/BottomSheet/index.android.tsx
+index d2e227d0f25d3a8d11864acd6ec3e53c1964365b..a295f467a79b0e218815d2140ac845855c353d24 100644
+--- a/src/universal/BottomSheet/index.android.tsx
++++ b/src/universal/BottomSheet/index.android.tsx
+@@ -58,9 +58,19 @@ export function BottomSheet({
+       return;
+     }
+     let cancelled = false;
+-    sheetRef.current?.hide().then(() => {
++    // Patched: `hide()` is an async call into the native sheet, and it
++    // rejects when the native view is already gone by the time the call
++    // reaches it ("Unable to find ... view with tag"). That happens when the
++    // sheet is closed in the same step as the screen holding it is left
++    // (a button in the sheet that closes it and navigates away): the screen's
++    // views are torn down before the queued call runs. With no handler the
++    // rejection surfaced as an unhandled one. A sheet whose view is gone has
++    // nothing left to animate, so a failed hide unmounts it just as a
++    // finished one does.
++    const unmount = () => {
+       if (!cancelled) setMount(false);
+-    });
++    };
++    sheetRef.current?.hide().then(unmount, unmount);
+     return () => {
+       cancelled = true;
+     };

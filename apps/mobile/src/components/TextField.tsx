@@ -1,7 +1,9 @@
-import { forwardRef, useState } from "react";
+import { useState } from "react";
+import type { Ref } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputInstance, TextInputProps } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 
 import { useLiveRegion } from "../lib/live-region";
 import {
@@ -28,11 +30,13 @@ export type TextFieldRequirement = {
  */
 export type TextFieldNote = {
   text: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconsIconName;
   tone?: "neutral" | "warning";
 };
 
 type Props = TextInputProps & {
+  /** The `TextInput` itself, for moving the focus to it. */
+  ref?: Ref<TextInputInstance>;
   label: string;
   requirement?: TextFieldRequirement;
   /** Shown between the label and the field: what the value is for. */
@@ -88,105 +92,99 @@ export type TextFieldHintAction = {
  * the mistake stays visible while it is being fixed. An error's hint is
  * announced when it appears, through `useLiveRegion`. A form's error
  * that no one field owns is a `FormError` instead. The caller's own
- * `onFocus` / `onBlur` still run, and the ref is forwarded to the
- * `TextInput`.
+ * `onFocus` / `onBlur` still run, and `ref` is the `TextInput`'s.
  */
-export const TextField = forwardRef<TextInputInstance, Props>(
-  function TextField(
-    {
-      label,
-      requirement,
-      description,
-      note,
-      hint,
-      hintAction,
-      error = false,
-      style,
-      onFocus,
-      onBlur,
-      ...input
-    },
-    ref,
-  ) {
-    const { colors } = useTheme();
-    const [focused, setFocused] = useState(false);
-    // Only an error's hint is announced. The hint stays a live region when
-    // it is not an error too: such a hint does not change while it is
-    // shown, so Android finds nothing to read in it.
-    const liveRegion = useLiveRegion(error && hint ? hint : null);
-    const borderColor = error
-      ? colors.destructive
-      : focused
-        ? colors.primary
-        : colors.border;
-    return (
-      <View style={styles.field}>
-        <FieldHeader
-          label={label}
-          requirement={requirement}
-          description={description}
-          note={note}
-        />
-        <TextInput
-          ref={ref}
-          accessibilityLabel={
-            requirement ? `${label}, ${requirement.text}` : label
-          }
-          accessibilityHint={
-            [description, note?.text, hint].filter(Boolean).join(" ") ||
-            undefined
-          }
-          underlineColorAndroid="transparent"
-          placeholderTextColor={colors.mutedForeground}
-          style={[
-            styles.input,
-            {
-              color: colors.foreground,
-              backgroundColor: colors.card,
-              borderColor,
-            },
-            style,
-          ]}
-          {...input}
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
-          }}
-        />
-        {hint ? (
-          <View>
+export function TextField({
+  ref,
+  label,
+  requirement,
+  description,
+  note,
+  hint,
+  hintAction,
+  error = false,
+  style,
+  onFocus,
+  onBlur,
+  ...input
+}: Props) {
+  const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
+  // Only an error's hint is announced. The hint stays a live region when
+  // it is not an error too: such a hint does not change while it is
+  // shown, so Android finds nothing to read in it.
+  const liveRegion = useLiveRegion(error && hint ? hint : null);
+  const borderColor = error
+    ? colors.destructive
+    : focused
+      ? colors.primary
+      : colors.border;
+  return (
+    <View style={styles.field}>
+      <FieldHeader
+        label={label}
+        requirement={requirement}
+        description={description}
+        note={note}
+      />
+      <TextInput
+        ref={ref}
+        accessibilityLabel={
+          requirement ? `${label}, ${requirement.text}` : label
+        }
+        accessibilityHint={
+          [description, note?.text, hint].filter(Boolean).join(" ") || undefined
+        }
+        underlineColorAndroid="transparent"
+        placeholderTextColor={colors.mutedForeground}
+        style={[
+          styles.input,
+          {
+            color: colors.foreground,
+            backgroundColor: colors.card,
+            borderColor,
+          },
+          style,
+        ]}
+        {...input}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+      />
+      {hint ? (
+        <View>
+          <Text
+            {...liveRegion}
+            style={[
+              styles.hint,
+              { color: error ? colors.destructive : colors.mutedForeground },
+            ]}
+          >
+            {hint}
+          </Text>
+          {hintAction ? (
             <Text
-              {...liveRegion}
+              accessibilityRole="link"
+              onPress={hintAction.onPress}
               style={[
                 styles.hint,
-                { color: error ? colors.destructive : colors.mutedForeground },
+                styles.hintAction,
+                { color: colors.linkPrimary },
               ]}
             >
-              {hint}
+              {hintAction.title}
             </Text>
-            {hintAction ? (
-              <Text
-                accessibilityRole="link"
-                onPress={hintAction.onPress}
-                style={[
-                  styles.hint,
-                  styles.hintAction,
-                  { color: colors.linkPrimary },
-                ]}
-              >
-                {hintAction.title}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
-    );
-  },
-);
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
 
 type FieldHeaderProps = {
   label: string;

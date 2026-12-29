@@ -1,5 +1,5 @@
 import { matchLanguageTag } from "@blindfold-chess/features/locale";
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 
 /**
  * The Ionicons line icon on an article's row, by its category. Line icons
@@ -7,10 +7,7 @@ import type Ionicons from "@expo/vector-icons/Ionicons";
  * `MobilePracticeModule.icon`); keyed by `string` because an article's
  * `category` is the generated data's plain string.
  */
-export const LEARN_CATEGORY_ICONS: Record<
-  string,
-  keyof typeof Ionicons.glyphMap
-> = {
+export const LEARN_CATEGORY_ICONS: Record<string, IoniconsIconName> = {
   moves: "move-outline",
   coordinates: "locate-outline",
   notation: "create-outline",

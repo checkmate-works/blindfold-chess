@@ -24,7 +24,7 @@ vi.mock("../../theme", () => ({
 vi.mock("../../components", () => ({
   UnreadDot: ({ testID }: { testID?: string }) => <b data-testid={testID} />,
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({
+vi.mock("@react-native-vector-icons/ionicons", () => ({
   default: ({ name }: { name: string }) => <i data-icon={name} />,
 }));
 const openRootScreen = vi.fn();

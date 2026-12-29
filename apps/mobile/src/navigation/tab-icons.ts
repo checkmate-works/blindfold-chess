@@ -1,4 +1,4 @@
-import type MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import type { MaterialDesignIconsIconName } from "@react-native-vector-icons/material-design-icons";
 import type { SymbolViewProps } from "expo-symbols";
 
 /** A symbol name, as `SymbolView` takes it on iOS. */
@@ -8,7 +8,7 @@ export type TabIcon = {
   /** The SF Symbol iOS draws: outlined, and filled while the tab is selected. */
   sf: { default: SFSymbol; selected: SFSymbol };
   /** Android has no symbol set in the OS, so it draws this icon font glyph. */
-  material: keyof typeof MaterialCommunityIcons.glyphMap;
+  material: MaterialDesignIconsIconName;
 };
 
 /**

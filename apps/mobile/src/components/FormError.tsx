@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { useLiveRegion } from "../lib/live-region";
 import { useTheme, borderRadius, spacing } from "../theme";

@@ -92,6 +92,15 @@ describe('contactFormSchema', () => {
     it('rejects malformed emails', () => {
       const result = contactFormSchema.safeParse({ ...base, email: 'not-an-email' });
       expect(result.success).toBe(false);
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual(['emailInvalid']);
+    });
+
+    it('reports an empty address as missing before malformed', () => {
+      const result = contactFormSchema.safeParse({ ...base, email: '' });
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+        'emailRequired',
+        'emailInvalid',
+      ]);
     });
   });
 });

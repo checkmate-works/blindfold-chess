@@ -1,4 +1,4 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { Animated, Pressable, StyleSheet } from "react-native";
 
 import { DONT_KNOW_PROMPT_THRESHOLD } from "@blindfold-chess/features/recall";

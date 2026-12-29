@@ -81,7 +81,7 @@ vi.mock("../../../theme", () => ({
   spacing: {},
   touchTarget: {},
 }));
-vi.mock("@expo/vector-icons/MaterialCommunityIcons", () => ({
+vi.mock("@react-native-vector-icons/material-design-icons", () => ({
   default: () => null,
 }));
 vi.mock("expo-symbols", () => ({ SymbolView: () => null }));

@@ -26,7 +26,7 @@ vi.mock("react-native-screens/experimental", () => ({
     <div data-testid="scroll-to-top-guard">{children}</div>
   ),
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

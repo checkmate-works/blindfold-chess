@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { useRouter } from 'next/navigation';
 
@@ -67,13 +67,11 @@ export default function QuadrantsChallenge({ locale, orientation }: Props) {
 
   // Simple redirect without saving (no leaderboard)
   const redirectedRef = useRef(false);
-  if (isFinished && !redirectedRef.current) {
+  useEffect(() => {
+    if (!isFinished || redirectedRef.current) return;
     redirectedRef.current = true;
-    // Use setTimeout to avoid state update during render
-    setTimeout(() => {
-      router.push(resultUrl);
-    }, 0);
-  }
+    router.push(resultUrl);
+  }, [isFinished, resultUrl, router]);
 
   if (isFinished) {
     return <PracticeResultSkeleton grantsExp />;

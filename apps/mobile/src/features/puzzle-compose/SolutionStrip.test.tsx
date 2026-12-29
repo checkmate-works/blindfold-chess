@@ -9,7 +9,7 @@ vi.mock("react-native", async () => ({
   ...(await import("../../test-support/react-native-mock")).reactNativeMock,
   ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
