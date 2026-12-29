@@ -13,6 +13,7 @@ import {
   validateUsername,
 } from '@blindfold-chess/features/username';
 
+import { trackSignUp } from '@/lib/analytics/track-sign-up';
 import { CURRENT_TERMS_VERSION } from '@/lib/legal/terms';
 import { DISPLAY_NAME_MAX_LENGTH } from '@/lib/users/profile-limits';
 
@@ -103,6 +104,7 @@ export function UsernameForm({ locale }: Props) {
         return;
       }
 
+      trackSignUp();
       router.push(`/${locale}/mypage/onboarding`);
     } catch {
       setError(getValidationMessage('unknown'));
