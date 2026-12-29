@@ -56,11 +56,12 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * in its route params (`fen`, `moves`: `decodeStartParams`), sent by a
  * guide's link card or by one of the other ways to start (a position set up
  * by hand, an opening, a PGN). Those three are not offered here: they are
- * reached from the play tab's "other ways to start", whose sheet leads to a
- * screen for each, and that screen opens this one with the start it chose.
+ * reached from the "+" of the lists of games, whose sheet (`NewGameSheet`)
+ * leads to a screen for each, and that screen opens this one with the start
+ * it chose.
  * They were once placed at the top of this screen (2026-11), where choices
  * most games never use pushed the settings every game needs down the
- * screen; so they stay off it, and the standard game is one tap to start.
+ * screen; so they stay off it.
  *
  * Only a game given a start shows the "starting position" section, so the
  * standard game's screen is exactly as it was: the position the game will
@@ -74,10 +75,9 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * The rank sheet is told the start too: 1dan asks for a win from the
  * standard start with nothing set up, and the sheet says so when it is not.
  *
- * Every way into a new game passes through here (the play tab and its
- * other ways to start, a guide's link card, a finished game's Play Again),
- * so this is where the device's
- * game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
+ * Every way into a new game passes through here (home's card, the "+" of
+ * the lists of games, a guide's link card, a finished game's Play Again),
+ * so this is where the device's game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
  * the screen opens on a row into the saved games, where one is deleted.
  * Resuming a saved game does not come here and is never stopped.
  *

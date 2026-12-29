@@ -6,6 +6,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+import { contentColumn } from "../layout";
 import { borderRadius, shadows, spacing, useTheme } from "../theme";
 
 /** Material's regular floating button; above both platforms' touch minimum. */
@@ -14,6 +15,13 @@ const ICON_SIZE = 28;
 
 /** From the button to the side of the column and to the bottom inset. */
 const MARGIN = spacing.md;
+
+/**
+ * How much the button takes above the bottom inset, for scrolling content
+ * whose inset the OS adds by itself (`TabScrollView`); elsewhere use
+ * `useFloatingActionButtonClearance`, which includes it.
+ */
+export const FLOATING_ACTION_BUTTON_ROOM = MARGIN + SIZE;
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -39,6 +47,9 @@ type Props = {
  * content pads its end by `useFloatingActionButtonClearance`, so that the
  * last row can be scrolled out from under the button, and a `Snackbar` goes
  * in an `AboveFloatingActionButton`.
+ *
+ * On a tab's entry screen both go in a `FloatingOverTab` after the
+ * `TabScrollView`, whose end is padded by `FLOATING_ACTION_BUTTON_ROOM`.
  */
 export function FloatingActionButton({
   icon,
@@ -78,7 +89,7 @@ export function FloatingActionButton({
  * to the button's top.
  */
 export function useFloatingActionButtonClearance(): number {
-  return useSafeAreaInsets().bottom + MARGIN + SIZE;
+  return useSafeAreaInsets().bottom + FLOATING_ACTION_BUTTON_ROOM;
 }
 
 /**
@@ -102,13 +113,36 @@ export function AboveFloatingActionButton({
   );
 }
 
+/**
+ * What floats over a tab's entry screen: the button and the snackbars above
+ * it, laid over the `TabScrollView` in the same column, so that on a wide
+ * window the button is at the corner of the list and not of the window.
+ *
+ * It comes after the scroll view, never around it: the native header and the
+ * tab bar look for the scroll view as the screen's first view. Touches
+ * outside the children pass through to the list.
+ */
+export function FloatingOverTab({ children }: { children: ReactNode }) {
+  return (
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <View pointerEvents="box-none" style={styles.tabColumn}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  tabColumn: {
+    ...contentColumn,
+    flex: 1,
+  },
   above: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    bottom: MARGIN + SIZE,
+    bottom: FLOATING_ACTION_BUTTON_ROOM,
   },
   host: {
     position: "absolute",

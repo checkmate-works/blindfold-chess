@@ -4,6 +4,7 @@ import { Stack, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import {
+  AboveFloatingActionButton,
   BottomBar,
   Button,
   ListRow,
@@ -11,7 +12,9 @@ import {
   Screen,
   SegmentedControl,
   SkeletonListRow,
+  useFloatingActionButtonClearance,
 } from "../../../components";
+import { NewGameButton } from "../../../features/ai-game/components/NewGameButton";
 import { GameRow } from "../../../features/game-history/GameRow";
 import {
   deleteSavedGames,
@@ -38,6 +41,9 @@ const NONE_SELECTED: ReadonlySet<string> = new Set();
  * chosen is not remembered, as the web's is not.
  *
  * @description
+ * The "+" that starts a new game (`NewGameButton`) floats over the list, as
+ * on the play tab, and is put away while games are being picked.
+ *
  * **Deleting several at once.** The header's Select turns the rows into
  * things to pick, a game in progress as well as a finished one, and a bar at
  * the bottom deletes the picked ones together. It does not ask first: the
@@ -100,9 +106,10 @@ export default function SavedGamesScreen() {
       });
   };
 
+  const buttonClearance = useFloatingActionButtonClearance();
   const note = t("gameHistory.note", { max: MAX_SAVED_GAMES });
   return (
-    <Screen edges={selecting ? [] : ["bottom"]} wide>
+    <Screen edges={[]} wide>
       <Stack.Screen
         options={{
           headerRight: hasGames
@@ -127,7 +134,12 @@ export default function SavedGamesScreen() {
         }}
       />
       <View style={styles.body}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            !selecting && { paddingBottom: buttonClearance + spacing.md },
+          ]}
+        >
           <SegmentedControl
             // gameHistory.sort.{lastPlayed,created}
             options={SAVED_GAME_SORTS.map((value) => ({
@@ -189,7 +201,13 @@ export default function SavedGamesScreen() {
             )}
           </ListSection>
         </ScrollView>
-        <ScreenNoticeSnackbar />
+        {selecting ? null : <NewGameButton />}
+        {/* In the same place with and without the button: the deletion's
+            notice arrives as the select mode ends, and a snackbar mounted
+            anew for that would lose it, with its Undo. */}
+        <AboveFloatingActionButton>
+          <ScreenNoticeSnackbar />
+        </AboveFloatingActionButton>
       </View>
       {selecting ? (
         <BottomBar>

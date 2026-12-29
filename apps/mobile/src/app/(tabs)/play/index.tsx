@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../../auth/use-auth";
 import {
-  Button,
+  AboveFloatingActionButton,
+  FLOATING_ACTION_BUTTON_ROOM,
+  FloatingOverTab,
   ListRow,
   ListSection,
   SegmentedControl,
   SkeletonListRow,
   TabScrollView,
 } from "../../../components";
-import { OtherStartsSheet } from "../../../features/ai-game/components/OtherStartsSheet";
+import { NewGameButton } from "../../../features/ai-game/components/NewGameButton";
 import { GameRow } from "../../../features/game-history/GameRow";
 import { PublishNudge } from "../../../features/game-history/PublishNudge";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
@@ -29,11 +31,12 @@ const PLAY_SIDES = ["mine", "shared"] as const;
 type PlaySide = (typeof PLAY_SIDES)[number];
 
 /**
- * The play tab: a new game against the engine, then two sides switched by
- * a segmented control, the web's `/games` tabs: the games played on this
- * device ("Your games", the web's list, which the web also keeps in the
- * browser) and the games members published ("Shared games",
- * `SharedGamesList`). Recall is reached from the practice tab only.
+ * The play tab: two sides switched by a segmented control, the web's `/games`
+ * tabs, and over them a "+" that starts a new game against the engine
+ * (`NewGameButton`). The sides are the games played on this device ("Your
+ * games", the web's list, which the web also keeps in the browser) and the
+ * games members published ("Shared games", `SharedGamesList`). Recall is
+ * reached from the practice tab only.
  *
  * @description
  * The two sides are one screen with a switch rather than two routes, as on
@@ -43,55 +46,28 @@ type PlaySide = (typeof PLAY_SIDES)[number];
  * is not remembered: the tab opens on the player's own games each time,
  * which is what most visits are for.
  *
- * "Start a game" is the same button in the same place on both sides, at
- * the top under nothing that loads: below the list it would sit under a
- * long list on one side and a few rows on the other. It is
- * drawn from the first frame, so it never moves. Right under it, a quiet
- * text button, "Other ways to start", opens a sheet (`OtherStartsSheet`) of
- * the starts that do not begin from the standard position: a choice most
- * games never use, so it stays one line and leaves the standard game one
- * tap away. It is not stopped when the device's game limit is reached: the
- * setup screen every start ends on stops the game and says why.
+ * The "+" is the same button in the same place on both sides, for everyone:
+ * unlike the lists of puzzles or chunks, what it starts needs no account, so
+ * a signed-out player has it over the sign-up offer too.
  *
  * Without accounts in the build (no backend), there are no published games
  * to show: the switch is left out and the tab is the player's own games.
  */
 export default function PlayTab() {
   const { t } = useTranslation();
-  const router = useRouter();
   const auth = useAuth();
   const [side, setSide] = useState<PlaySide>("mine");
-  const [otherStartsOpen, setOtherStartsOpen] = useState(false);
   const showsSwitch = auth.status !== "unavailable";
   const shown = showsSwitch ? side : "mine";
 
-  // The snackbars are the scroll view's siblings, not its children: the
-  // scroll view stays the screen's first view, which the native header and
-  // the tab bar look for to inset it and to collapse on scroll. The
-  // moderation one shows the block notice, with its Undo, that a published
-  // game's page leaves here when it closes on a block of its author.
+  // What floats is the scroll view's sibling, not its child: the scroll view
+  // stays the screen's first view, which the native header and the tab bar
+  // look for to inset it and to collapse on scroll. The moderation snackbar
+  // shows the block notice, with its Undo, that a published game's page
+  // leaves here when it closes on a block of its author.
   return (
     <>
-      <TabScrollView>
-        {/* One block, so the quiet button sits right under the one it is an
-          alternative to rather than a section's gap away. */}
-        <View style={styles.starts}>
-          <Button
-            title={t("aiGame.setup.startGame")}
-            onPress={() => router.push("/play/ai-game")}
-            size="lg"
-            fullWidth
-            testID="play-start-game"
-          />
-          <Button
-            title={t("aiGame.starts.otherStarts")}
-            variant="ghost"
-            onPress={() => setOtherStartsOpen(true)}
-            fullWidth
-            testID="play-other-starts"
-          />
-        </View>
-
+      <TabScrollView contentContainerStyle={styles.content}>
         {showsSwitch ? (
           <SegmentedControl
             // sharedGames.list.sides.{mine,shared}
@@ -107,12 +83,13 @@ export default function PlayTab() {
 
         {shown === "mine" ? <OwnGames /> : <SharedGamesList />}
       </TabScrollView>
-      <ScreenNoticeSnackbar />
-      <ModerationSnackbar />
-      <OtherStartsSheet
-        visible={otherStartsOpen}
-        onClose={() => setOtherStartsOpen(false)}
-      />
+      <FloatingOverTab>
+        <NewGameButton />
+        <AboveFloatingActionButton>
+          <ScreenNoticeSnackbar />
+          <ModerationSnackbar />
+        </AboveFloatingActionButton>
+      </FloatingOverTab>
     </>
   );
 }
@@ -162,7 +139,7 @@ function OwnGames() {
 }
 
 const styles = StyleSheet.create({
-  starts: {
-    gap: spacing.xs,
+  content: {
+    paddingBottom: FLOATING_ACTION_BUTTON_ROOM + spacing.md,
   },
 });

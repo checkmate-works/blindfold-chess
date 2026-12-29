@@ -698,7 +698,11 @@
       }
     },
     "starts": {
-      "otherStarts": "ほかの始め方",
+      "newGame": "新しい対局",
+      "standard": {
+        "title": "通常の対局",
+        "description": "最初の配置から対局します"
+      },
       "position": {
         "title": "局面から",
         "description": "盤に並べた局面から対局します",

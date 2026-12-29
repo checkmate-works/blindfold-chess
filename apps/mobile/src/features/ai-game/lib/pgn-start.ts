@@ -48,7 +48,7 @@ export type PgnStartCheck =
  * wrong (its parser and chess.js disagree in a few corners), chess.js's own
  * error is asked, as on the web. A PGN with neither a move nor a `[FEN]`
  * position reads as "no moves": it would only be the standard game, which
- * the play tab starts in one tap.
+ * is a choice of its own (`NewGameSheet`).
  */
 export function checkPgnStart(pgn: string): PgnStartCheck {
   if (!pgn.trim()) return { status: "empty" };
