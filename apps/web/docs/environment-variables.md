@@ -81,6 +81,16 @@ The application supports Google Analytics 4 for usage tracking. To enable it:
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 
+#### Registrations by source
+
+The web app sends GA4's `sign_up` event when a member finishes registering (`src/lib/analytics/track-sign-up.ts`). To see which link brought them:
+
+1. Put UTM parameters on every link published elsewhere, for example `?utm_source=linkedin&utm_medium=social&utm_campaign=profile`. Keep the values lowercase; GA4 treats `LinkedIn` and `linkedin` as two sources.
+2. In the GA4 property, mark `sign_up` as a key event, and list `accounts.google.com` and `appleid.apple.com` as unwanted referrals so that the trip through a provider's sign-in page is not taken for the source.
+3. Read the event by **First user source / medium**.
+
+Visitors who have not allowed analytics, and members who registered in the mobile app, are not in these figures.
+
 ### Cookie Consent Banner (Required for EU/UK users)
 
 The consent banner is this repository's own code and needs no configuration: it stores the visitor's decision in a cookie and withholds Google Analytics until consent is granted. There is no dashboard to visit and no environment variable to set. Start at `src/app/_components/ConsentBanner.tsx` for the rationale and `src/lib/consent/` for the mechanism.
