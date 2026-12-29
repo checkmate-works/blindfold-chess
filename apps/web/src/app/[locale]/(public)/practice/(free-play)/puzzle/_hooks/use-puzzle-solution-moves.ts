@@ -18,12 +18,12 @@ import type { MoveSquares } from '@/lib/board/move-squares';
 import { parseFenMeta } from '@/app/[locale]/(public)/games/play/_lib/fen-utils';
 
 import type { SideToMove } from '../../_lib/board-editor-constants';
-import type { MoveSubmitLabels } from './use-move-submit-labels';
+import type { LineEndedLabels } from './use-line-ended-labels';
 
 export type PuzzleSolutionMovesOptions = {
   /** Validated starting FEN. Empty string while the board is invalid. */
   baseFen: string;
-  moveSubmitLabels: MoveSubmitLabels;
+  lineEndedLabels: LineEndedLabels;
 };
 
 type SolutionPosition = {
@@ -33,11 +33,9 @@ type SolutionPosition = {
   lastMove: MoveSquares | null;
 };
 
-export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolutionMovesOptions) {
+export function usePuzzleSolutionMoves({ baseFen, lineEndedLabels }: PuzzleSolutionMovesOptions) {
   const [moves, setMoves] = useState<string[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
-  const [moveInput, setMoveInput] = useState('');
-  const [moveError, setMoveError] = useState<string | null>(null);
   const [solutionError, setSolutionError] = useState<string | null>(null);
   // Which ply of the entered line the board displays. `null` follows the
   // tip, so a newly added move is shown without any bookkeeping; a number
@@ -87,8 +85,8 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
   // on its own; no extra state.
   const lineEndedMessage = useMemo(() => {
     const end = solutionLineEnd(currentFen, moves.length);
-    return end === 'open' ? null : moveSubmitLabels.lineEnded[end];
-  }, [currentFen, moves.length, moveSubmitLabels]);
+    return end === 'open' ? null : lineEndedLabels[end];
+  }, [currentFen, moves.length, lineEndedLabels]);
 
   const firstTurn: SideToMove = useMemo(() => {
     if (!baseFen) return 'w';
@@ -99,9 +97,8 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
     }
   }, [baseFen]);
 
-  // Drives MoveInputPanel's piece-icon color — must reflect the side
-  // about to play at the *current* position, not the puzzle's starting
-  // side (which would freeze after the first move).
+  // The side about to play at the *current* position, not the puzzle's
+  // starting side (which would freeze after the first move).
   const currentTurn: SideToMove = useMemo(() => {
     if (!currentFen) return firstTurn;
     try {
@@ -111,41 +108,25 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
     }
   }, [currentFen, firstTurn]);
 
+  /** Appends a move played on the board or picked from the engine's
+   * candidates. Both offer only moves legal at the tip, so one that is not
+   * is ignored without a message. */
   const handleMoveSubmit = useCallback(
-    (move: AlgebraicNotation): boolean => {
-      const trimmed = move.trim();
-      if (!trimmed) return false;
-      if (!baseFen) {
-        setMoveError(moveSubmitLabels.positionInvalid);
-        return false;
-      }
-      if (lineEndedMessage !== null) {
-        setMoveError(lineEndedMessage);
-        return false;
-      }
-      const r = executeMove(currentFen, trimmed);
-      if (!r) {
-        setMoveError(moveSubmitLabels.invalidMove);
-        return false;
-      }
-      // Store the engine-normalized SAN (e.g. "Rh8#"), not the raw input —
-      // the two can differ when the author's typed notation omits the
-      // check/checkmate suffix, and the move list should display it correctly.
+    (move: AlgebraicNotation) => {
+      if (!baseFen || lineEndedMessage !== null) return;
+      const r = executeMove(currentFen, move);
+      if (!r) return;
       setMoves((prev) => [...prev, r.moveResult.san]);
       setNotes((prev) => [...prev, '']);
-      setMoveInput('');
-      setMoveError(null);
       setSolutionError(null);
       setViewPly(null);
-      return true;
     },
-    [baseFen, currentFen, lineEndedMessage, moveSubmitLabels]
+    [baseFen, currentFen, lineEndedMessage]
   );
 
   function handleRemoveLast() {
     setMoves((prev) => prev.slice(0, -1));
     setNotes((prev) => prev.slice(0, -1));
-    setMoveError(null);
     setSolutionError(null);
     // Snap the view back to the (new) tip — removal always acts on the
     // line's end, even while an earlier ply is being browsed.
@@ -165,10 +146,6 @@ export function usePuzzleSolutionMoves({ baseFen, moveSubmitLabels }: PuzzleSolu
     setMoves,
     notes,
     setNotes,
-    moveInput,
-    setMoveInput,
-    moveError,
-    setMoveError,
     solutionError,
     setSolutionError,
     currentFen,

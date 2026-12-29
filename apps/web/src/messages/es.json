@@ -1579,7 +1579,7 @@
         "solutionPlaceholder": "ej. Nf3 o Qh7+ Kf8 Qh8#",
         "solutionRequired": "La solución es obligatoria",
         "solutionInvalid": "Secuencia de movimientos inválida para esta posición",
-        "movePlaceholder": "Introduce el movimiento (ej. e4, Nf3)",
+        "boardMoveHint": "Arrastra una pieza en el tablero, o selecciónala y luego su casilla de destino, para añadir un movimiento.",
         "addMoveNote": "Nota (opcional)",
         "noteAriaLabel": "Comentario para el movimiento {move}",
         "removeLastMove": "Eliminar último movimiento ({move})",

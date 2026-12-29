@@ -23,30 +23,6 @@ vi.mock('../_actions/updatePuzzle', () => ({
 
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
-vi.mock('@/app/[locale]/_components/MoveInputPanel', () => ({
-  MoveInputPanel: ({
-    disabled,
-    onSubmit,
-  }: {
-    disabled?: boolean;
-    onSubmit: (move: string) => boolean | void | Promise<void>;
-  }) => (
-    <div data-testid="move-input-panel" data-disabled={disabled ? 'true' : 'false'}>
-      <input type="hidden" data-testid="stub-move-value" defaultValue="" />
-      <button
-        type="button"
-        data-testid="stub-submit"
-        onClick={(e) => {
-          const input = (e.currentTarget as HTMLElement).parentElement?.querySelector(
-            '[data-testid="stub-move-value"]'
-          ) as HTMLInputElement | null;
-          onSubmit(input?.value ?? '');
-        }}
-      />
-    </div>
-  ),
-}));
-
 vi.mock('next-navigation-guard');
 
 // The shared stubs, plus a board this suite drives.
@@ -55,9 +31,7 @@ vi.mock('@/app/_components', async () => ({
   ChessBoard: ({ fen, onMove }: { fen: string; onMove?: (san: string) => void }) => (
     <div data-testid="chess-board" data-fen={fen} data-interactive={onMove ? 'true' : 'false'}>
       {onMove && (
-        <button type="button" data-testid="stub-board-move" onClick={() => onMove('Nf3')}>
-          simulate drag move
-        </button>
+        <input data-testid="stub-board-move" onChange={(e) => onMove(e.currentTarget.value)} />
       )}
     </div>
   ),
@@ -76,9 +50,9 @@ function makeEditDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDr
   });
 }
 
-function seedMoveValue(value: string) {
-  const input = screen.getByTestId('stub-move-value') as HTMLInputElement;
-  input.value = value;
+/** Plays a move on the stubbed board, which hands over its SAN as the real one does. */
+function enterMove(san: string) {
+  fireEvent.change(screen.getByTestId('stub-board-move'), { target: { value: san } });
 }
 
 beforeEach(() => {
@@ -112,11 +86,11 @@ describe('EditPuzzleSolutionForm', () => {
     expect(screen.getByText(/^2\s*\/\s*20$/)).toBeInTheDocument();
   });
 
-  it('dragging a move on the board (simulated) appends it just like typing one', () => {
+  it('a move played on the board is appended to the solution', () => {
     sessionStorage.setItem(editDraftStorageKey(POSITION_ID), JSON.stringify(makeEditDraft()));
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
-    fireEvent.click(screen.getByTestId('stub-board-move'));
+    enterMove('Nf3');
 
     expect(screen.getByText(/^1\s*\/\s*20$/)).toBeInTheDocument();
   });
@@ -131,18 +105,17 @@ describe('EditPuzzleSolutionForm', () => {
     );
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
-    seedMoveValue('Re8');
-    fireEvent.click(screen.getByTestId('stub-submit'));
+    enterMove('Re8');
 
     expect(screen.getByText('checkmateReached')).toBeInTheDocument();
-    expect(screen.queryByTestId('move-input-panel')).not.toBeInTheDocument();
+    expect(screen.queryByText('boardMoveHint')).not.toBeInTheDocument();
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'false');
     expect(screen.getAllByText('Re8#').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'removeLastMove' }));
 
     expect(screen.queryByText('checkmateReached')).not.toBeInTheDocument();
-    expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+    expect(screen.getByText('boardMoveHint')).toBeInTheDocument();
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
   });
 
@@ -150,8 +123,7 @@ describe('EditPuzzleSolutionForm', () => {
     sessionStorage.setItem(editDraftStorageKey(POSITION_ID), JSON.stringify(makeEditDraft()));
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
-    seedMoveValue('Nf3');
-    fireEvent.click(screen.getByTestId('stub-submit'));
+    enterMove('Nf3');
     fireEvent.click(screen.getByRole('button', { name: 'backToPosition' }));
 
     expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}/edit`);
@@ -175,8 +147,7 @@ describe('EditPuzzleSolutionForm', () => {
 
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
-    seedMoveValue('Nf3');
-    fireEvent.click(screen.getByTestId('stub-submit'));
+    enterMove('Nf3');
 
     const previewBtn = screen.getByRole('button', { name: 'continueToPreview' });
     expect(previewBtn).not.toBeDisabled();

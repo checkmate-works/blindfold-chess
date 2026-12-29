@@ -1579,7 +1579,7 @@
         "solutionPlaceholder": "e.g. Nf3 or Qh7+ Kf8 Qh8#",
         "solutionRequired": "Enter at least one move",
         "solutionInvalid": "Invalid move sequence for this position",
-        "movePlaceholder": "Enter move (e.g., e4, Nf3)",
+        "boardMoveHint": "Drag a piece on the board, or select it and then its destination, to add a move.",
         "addMoveNote": "Note (optional)",
         "noteAriaLabel": "Comment for move {move}",
         "removeLastMove": "Remove last move ({move})",

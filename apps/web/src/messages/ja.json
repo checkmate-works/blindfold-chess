@@ -1579,7 +1579,7 @@
         "solutionPlaceholder": "例: Nf3 または Qh7+ Kf8 Qh8#",
         "solutionRequired": "手を1つ以上入力してください",
         "solutionInvalid": "このポジションでは無効な手順です",
-        "movePlaceholder": "手を入力 (例: e4, Nf3)",
+        "boardMoveHint": "盤の駒をドラッグするか、駒と移動先を順に選ぶと、手を追加できます。",
         "addMoveNote": "メモ (任意)",
         "noteAriaLabel": "{move} のコメント",
         "removeLastMove": "最後の手 ({move}) を削除",

@@ -37,11 +37,7 @@ function answer(byTurn: { w: PositionAnalysis; b: PositionAnalysis }) {
 function Harness({ readOnly = false }: { readOnly?: boolean }) {
   const solution = usePuzzleSolutionMoves({
     baseFen: FEN,
-    moveSubmitLabels: {
-      positionInvalid: '',
-      invalidMove: 'invalid',
-      lineEnded: { checkmate: '', noMoves: '', full: '' },
-    },
+    lineEndedLabels: { checkmate: '', noMoves: '', full: '' },
   });
   const engine = useSolutionEngine({
     baseFen: FEN,

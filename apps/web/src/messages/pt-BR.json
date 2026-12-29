@@ -1579,7 +1579,7 @@
         "solutionPlaceholder": "ex: Nf3 ou Qh7+ Kf8 Qh8#",
         "solutionRequired": "Solução é obrigatória",
         "solutionInvalid": "Sequência de lances inválida para esta posição",
-        "movePlaceholder": "Digite o lance (ex: e4, Nf3)",
+        "boardMoveHint": "Arraste uma peça no tabuleiro, ou selecione-a e depois a casa de destino, para adicionar um lance.",
         "addMoveNote": "Nota (opcional)",
         "noteAriaLabel": "Comentário para o lance {move}",
         "removeLastMove": "Remover último lance ({move})",

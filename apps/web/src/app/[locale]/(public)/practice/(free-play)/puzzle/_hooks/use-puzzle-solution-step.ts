@@ -8,7 +8,7 @@ import { useLatestRef } from '@blindfold-chess/features/common/client';
 import { flushSync } from 'react-dom';
 
 import { stringArraysEqual } from '../_lib/string-arrays-equal';
-import { useMoveSubmitLabels } from './use-move-submit-labels';
+import { useLineEndedLabels } from './use-line-ended-labels';
 import { usePuzzleSolutionMoves } from './use-puzzle-solution-moves';
 
 /** The draft fields the solution step itself reads and edits. */
@@ -78,7 +78,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
   beforeNavigate,
 }: Options<T>) {
   const router = useRouter();
-  const moveSubmitLabels = useMoveSubmitLabels();
+  const lineEndedLabels = useLineEndedLabels();
 
   const [draft, setDraft] = useState<T | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -88,7 +88,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
   // While `beforeNavigate` runs: the step's buttons wait for it.
   const [navigating, setNavigating] = useState(false);
 
-  const solution = usePuzzleSolutionMoves({ baseFen: draft?.fen ?? '', moveSubmitLabels });
+  const solution = usePuzzleSolutionMoves({ baseFen: draft?.fen ?? '', lineEndedLabels });
 
   // Baseline moves/notes as of hydration — dirty-check compares against
   // this, not against empty, so re-entering this step with an already
