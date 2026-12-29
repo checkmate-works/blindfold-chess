@@ -12,6 +12,7 @@ import { listLikedMobileProblems } from './liked';
 import { authorizeMobileMember } from './member-auth';
 import { listOwnMobileProblems } from './own-problems';
 import { listMobileProblemCatalog } from './problem-catalog';
+import { loadMobileProblemHistory } from './problem-history';
 import {
   deleteMobileProblem,
   readProblemEditSource,
@@ -47,6 +48,34 @@ export function problemGet<T extends object>(
       if (!auth.ok) return auth.response;
       const offered = await load(id, auth.user.id);
       return offered ? mobileJson(offered) : mobileError('notFound', 404);
+    });
+}
+
+/**
+ * The `GET` of `puzzles/[id]/history` and `position-memory/[id]/history`
+ * (`MobileProblemHistory`): the edits of a problem the app offers the caller,
+ * a featured one also without a token. 404 for any other.
+ *
+ * Unlike {@link problemGet}, a token that was sent is looked at first, for a
+ * featured problem as well. The page of a featured problem is the same for
+ * everyone, but its history is not: who the viewer is decides whether the
+ * earlier texts are sent. Answering before asking would tell an author that
+ * their own words are withheld. So a refused token is refused here, with the
+ * 401 on which the app refreshes its session and asks again, rather than
+ * answered as if nobody were signed in.
+ */
+export function problemHistoryGet(route: string, kind: PositionKind) {
+  return (request: Request, { params }: ProblemParams): Promise<NextResponse> =>
+    withMobileErrors(route, async () => {
+      const { id } = await params;
+      let viewerId: string | undefined;
+      if (readBearerToken(request)) {
+        const auth = await authorizeMobileRequest(request);
+        if (!auth.ok) return auth.response;
+        viewerId = auth.user.id;
+      }
+      const history = await loadMobileProblemHistory(kind, id, viewerId);
+      return history ? mobileJson(history) : mobileError('notFound', 404);
     });
 }
 

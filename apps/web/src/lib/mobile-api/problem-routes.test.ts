@@ -10,6 +10,7 @@ import {
   problemDelete,
   problemEditGet,
   problemGet,
+  problemHistoryGet,
   problemPatch,
 } from './problem-routes';
 
@@ -24,6 +25,11 @@ vi.mock('./own-problems', () => ({
 const listLikedMobileProblems = vi.fn();
 vi.mock('./liked', () => ({
   listLikedMobileProblems: (...args: unknown[]) => listLikedMobileProblems(...args),
+}));
+
+const loadMobileProblemHistory = vi.fn();
+vi.mock('./problem-history', () => ({
+  loadMobileProblemHistory: (...args: unknown[]) => loadMobileProblemHistory(...args),
 }));
 
 const writes = vi.hoisted(() => ({
@@ -43,6 +49,7 @@ beforeEach(() => {
   authorizeMobileRequest.mockReset().mockResolvedValue({ ok: true, user: { id: 'u1' } });
   userHasProfile.mockReset().mockResolvedValue(true);
   listOwnMobileProblems.mockReset();
+  loadMobileProblemHistory.mockReset();
   for (const mock of Object.values(writes)) mock.mockReset();
 });
 
@@ -87,6 +94,47 @@ describe('problemGet', () => {
     });
     const load = vi.fn().mockResolvedValue(null);
     expect((await problemGet('x', load)(request(), params)).status).toBe(401);
+  });
+});
+
+describe('problemHistoryGet', () => {
+  const HISTORY = { revisions: [{ id: 'r1', createdAt: '2026-12-01T10:00:00.000Z', changes: [] }] };
+
+  it('answers without a token, reading for no viewer and asking the Auth server nothing', async () => {
+    loadMobileProblemHistory.mockResolvedValue(HISTORY);
+    const response = await problemHistoryGet('x', 'puzzle')(request('', {}), params);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(HISTORY);
+    expect(loadMobileProblemHistory).toHaveBeenCalledOnce();
+    expect(loadMobileProblemHistory.mock.calls[0]?.[2]).toBeUndefined();
+    expect(authorizeMobileRequest).not.toHaveBeenCalled();
+  });
+
+  it('reads for the viewer when a token was sent, asking for no username', async () => {
+    userHasProfile.mockResolvedValue(false);
+    loadMobileProblemHistory.mockResolvedValue(HISTORY);
+    const response = await problemHistoryGet('x', 'memory')(request(), params);
+
+    expect(await response.json()).toEqual(HISTORY);
+    expect(loadMobileProblemHistory).toHaveBeenCalledExactlyOnceWith('memory', 'p1', 'u1');
+  });
+
+  it('passes a refused token on, reading nothing, not even as a signed-out viewer', async () => {
+    authorizeMobileRequest.mockResolvedValue(refusedToken());
+    const response = await problemHistoryGet('x', 'puzzle')(request(), params);
+
+    expect(response.status).toBe(401);
+    expect(loadMobileProblemHistory).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 for a problem that is not offered, with a token and without', async () => {
+    loadMobileProblemHistory.mockResolvedValue(null);
+    for (const sent of [request(), request('', {})]) {
+      const response = await problemHistoryGet('x', 'puzzle')(sent, params);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: 'notFound' });
+    }
   });
 });
 
