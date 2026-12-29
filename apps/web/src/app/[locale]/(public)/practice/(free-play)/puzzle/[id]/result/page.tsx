@@ -20,6 +20,7 @@ import { getPositionWithProfileById } from '@/lib/positions/queries';
 import { resolveAuthorName } from '@/lib/users/display-name';
 
 import { resolveExpInfoFromGrantParam } from '@/app/[locale]/(public)/practice/_lib/createPracticeResultPage';
+import { profileProblemsHref } from '@/app/[locale]/(public)/u/[username]/_lib/profile-archive-href';
 import { PageLayout } from '@/app/[locale]/_components';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -109,7 +110,7 @@ export default async function PuzzleResultPage({ params, searchParams }: Props) 
       authorLink={
         profile?.username
           ? {
-              href: `/u/${profile.username}/problems/puzzles`,
+              href: profileProblemsHref(profile.username, 'puzzle'),
               label: t('detail.viewOtherPuzzles'),
             }
           : undefined

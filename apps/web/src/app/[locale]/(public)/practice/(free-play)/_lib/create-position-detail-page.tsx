@@ -15,6 +15,7 @@ import { resolveAuthorName } from '@/lib/users/display-name';
 import { RankAchievementModal } from '@/app/[locale]/(public)/practice/_components/RankAchievementModal';
 import { MoveNotationText } from '@/app/[locale]/(public)/topics/_components/MoveNotationText';
 import { validateSort } from '@/app/[locale]/(public)/topics/_lib/pagination';
+import { profileProblemsHref } from '@/app/[locale]/(public)/u/[username]/_lib/profile-archive-href';
 import { SectionTitle } from '@/app/[locale]/_components';
 import { ActionsMenu, type ActionsMenuItem } from '@/app/[locale]/_components/ActionsMenu';
 import { RelatedTags } from '@/app/[locale]/_components/RelatedTags';
@@ -78,8 +79,8 @@ export interface PositionDetailPageOptions {
   nextPositionsLabels: (
     t: RouteTranslator
   ) => ComponentProps<typeof NextPositionsSection>['labels'];
-  /** The author's list of this kind, under `/u/<username>/problems/`, and its link label. */
-  authorList: { pathSegment: string; label: (t: RouteTranslator) => string };
+  /** Label of the link to the author's list of this kind. */
+  authorListLabel: (t: RouteTranslator) => string;
   comments: (args: {
     positionId: string;
     locale: Locale;
@@ -117,7 +118,7 @@ export function createPositionDetailPage(
     renderDeleteButton,
     renderPlay,
     nextPositionsLabels,
-    authorList,
+    authorListLabel,
     comments,
   } = options;
 
@@ -302,8 +303,8 @@ export function createPositionDetailPage(
               authorLink={
                 profile?.username
                   ? {
-                      href: `/u/${profile.username}/problems/${authorList.pathSegment}`,
-                      label: authorList.label(t),
+                      href: profileProblemsHref(profile.username, positionType),
+                      label: authorListLabel(t),
                     }
                   : undefined
               }

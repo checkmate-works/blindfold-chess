@@ -52,10 +52,7 @@ const { generateMetadata, Page } = createPositionDetailPage(POSITION_MEMORY_ROUT
   // No side-to-move dot in the grid — nothing else on this page names a side
   // to move, and the task is to rebuild the board, not to find a move.
   nextPositionsLabels: (t) => ({ sectionTitle: t('detail.otherProblems') }),
-  authorList: {
-    pathSegment: 'position-memory',
-    label: (t) => t('detail.viewOtherPositions'),
-  },
+  authorListLabel: (t) => t('detail.viewOtherPositions'),
   comments: ({ positionId, locale, sortBy }) => ({
     sortTranslationKey: 'topics.positionMemory.sort',
     commentsNamespace: 'topics.positionMemory',

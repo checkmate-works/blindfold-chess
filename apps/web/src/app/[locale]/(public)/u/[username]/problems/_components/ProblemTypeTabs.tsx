@@ -4,6 +4,8 @@ import { LinkTabs } from '@/app/[locale]/_components/LinkTabs';
 import type { LinkTabItem } from '@/app/[locale]/_components/LinkTabs';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { profileProblemsHref } from '../../_lib/profile-archive-href';
+
 type Props = {
   username: string;
   activeType: PositionKind;
@@ -33,7 +35,7 @@ export function ProblemTypeTabs({
   const tabItems: LinkTabItem[] = [
     {
       value: 'puzzle',
-      href: `/u/${username}/problems/puzzles`,
+      href: profileProblemsHref(username, 'puzzle'),
       label: (
         <>
           {labels.puzzlesTab} <span className="font-normal">{puzzleCount}</span>
@@ -42,7 +44,7 @@ export function ProblemTypeTabs({
     },
     {
       value: 'memory',
-      href: `/u/${username}/problems/position-memory`,
+      href: profileProblemsHref(username, 'memory'),
       label: (
         <>
           {labels.positionMemoryTab} <span className="font-normal">{memoryCount}</span>

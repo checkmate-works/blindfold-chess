@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { profileArchiveHref } from '../_lib/profile-archive-href';
+
 type Props = {
   params: Promise<{ locale: Locale; username: string }>;
 };
@@ -14,5 +16,5 @@ type Props = {
  */
 export default async function ProblemsIndexPage({ params }: Props) {
   const { username } = await params;
-  redirect(`/u/${username}/problems/puzzles`);
+  redirect(profileArchiveHref(username, 'problems'));
 }
