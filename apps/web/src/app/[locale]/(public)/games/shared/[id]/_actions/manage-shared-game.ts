@@ -6,7 +6,7 @@ import { getOptionalUser } from '@/lib/auth';
 import { checkGameTextNow } from '@/lib/content/check-unchecked-game-texts';
 import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { softDeleteSharedGame, updateSharedGameFields } from '@/lib/db/games-write';
-import { MAX_DESCRIPTION_LENGTH, isValidGameTitle } from '@/lib/games/publish-constants';
+import { parseGameText } from '@/lib/games/publish-constants';
 import { findObjectionableGameText } from '@/lib/games/publish-game-for-author';
 import { CURRENT_TERMS_VERSION, TERMS_VERSION_MISMATCH_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
@@ -83,22 +83,11 @@ export async function updateSharedGameAction(
       return { success: false, error: 'invalid_input' };
     }
 
-    const title = typeof input.title === 'string' ? input.title.trim() : '';
-    if (!isValidGameTitle(title)) {
-      return { success: false, error: 'invalid_title' };
-    }
+    const parsed = parseGameText(input);
+    if (!parsed.ok) return { success: false, error: parsed.error };
+    const { text } = parsed;
 
-    let description: string | null = null;
-    if (input.description != null) {
-      if (typeof input.description !== 'string')
-        return { success: false, error: 'invalid_description' };
-      const trimmed = input.description.trim();
-      if (trimmed.length > MAX_DESCRIPTION_LENGTH)
-        return { success: false, error: 'invalid_description' };
-      description = trimmed.length > 0 ? trimmed : null;
-    }
-
-    const objectionable = findObjectionableGameText({ title, description });
+    const objectionable = findObjectionableGameText(text);
     if (objectionable) return { success: false, error: objectionable };
 
     const userId = await currentUserId();
@@ -117,11 +106,7 @@ export async function updateSharedGameAction(
     });
     if (auth !== 'ok') return { success: false, error: auth };
 
-    await updateSharedGameFields(
-      gameId,
-      { title, description },
-      userId === null ? CURRENT_TERMS_VERSION : undefined
-    );
+    await updateSharedGameFields(gameId, text, userId === null ? CURRENT_TERMS_VERSION : undefined);
     after(() => checkGameTextNow(gameId));
     return { success: true };
   } catch (error) {

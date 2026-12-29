@@ -20,24 +20,17 @@ import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 import { SectionTitle } from '@/app/[locale]/_components';
 
 import { createChunk } from '../_actions/createChunk';
-import { saveChunkEdit, submitChunkPublish } from '../_lib/chunk-form-actions';
+import {
+  CHUNK_FORM_ERROR_CODES,
+  saveChunkEdit,
+  submitChunkPublish,
+} from '../_lib/chunk-form-actions';
 import { type ChunkDraftV1, clearChunkDraft, readChunkDraft } from '../_lib/draft-storage';
 import { type ChunkIdentity, diffChunkIdentity } from '../_lib/identity-changes';
 import { type ChunkReferenceCounts, ChunkReferenceWarning } from './ChunkReferenceWarning';
 
-const PREVIEW_ERROR_CODES = new Set([
-  'signInRequired',
-  'banned',
-  'rateLimited',
-  'slugTaken',
-  'notFound',
-  'unauthorized',
-  'alreadyDeleted',
-  'invalidFeedbackTopic',
-  'descriptionRequired',
-  'profileRequired',
-  'cannotEditPublished',
-]);
+/** The form's codes, and the one only creating answers: the author has no profile yet. */
+const PREVIEW_ERROR_CODES = new Set([...CHUNK_FORM_ERROR_CODES, 'profileRequired']);
 
 type Props =
   | { mode: 'create' }

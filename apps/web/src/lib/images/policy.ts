@@ -22,6 +22,20 @@
 
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
+/**
+ * The `accept` of a file picker for an image a member uploads (avatar, post
+ * image): what the server takes, plus HEIC, which iPhones shoot by default and
+ * `prepareImageForUpload` turns into JPEG before the upload. HEIC is named by
+ * extension as well because browsers often report no MIME type for it.
+ */
+export const IMAGE_PICKER_ACCEPT = [
+  ...ALLOWED_IMAGE_MIME_TYPES,
+  'image/heic',
+  'image/heif',
+  '.heic',
+  '.heif',
+].join(',');
+
 export type ImageMimeType = (typeof ALLOWED_IMAGE_MIME_TYPES)[number];
 
 /**

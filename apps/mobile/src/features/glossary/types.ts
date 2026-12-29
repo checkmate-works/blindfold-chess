@@ -1,13 +1,4 @@
-/** The web's glossary categories, in the order the list groups them. */
-export const GLOSSARY_CATEGORIES = [
-  "tactics",
-  "strategy",
-  "endgame",
-  "opening",
-  "structure",
-  "general",
-  "principle",
-] as const;
+import type { GlossaryCategory } from "@blindfold-chess/features/glossary";
 
 /** One glossary entry, from the web's seed data. */
 export type GlossaryTerm = {
@@ -20,7 +11,7 @@ export type GlossaryTerm = {
   aliases: string[];
   /** Slugs of related terms. */
   relatedTerms: string[];
-  category: string;
+  category: GlossaryCategory;
 };
 
 /**

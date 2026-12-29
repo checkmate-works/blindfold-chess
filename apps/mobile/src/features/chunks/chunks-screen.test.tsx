@@ -46,8 +46,9 @@ vi.mock("../../components", () => {
   };
 });
 vi.mock("../../theme", () => ({ spacing: {} }));
-vi.mock("./chunks-api", () => ({
-  CHUNK_FILTERS: ["all", "draft", "published"],
+vi.mock("./chunks-api", async () => ({
+  CHUNK_FILTERS: (await import("@blindfold-chess/features/mobile-api"))
+    .MOBILE_CHUNK_FILTERS,
   fetchChunks: vi.fn(),
 }));
 vi.mock("./ChunksPanels", () => ({

@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import {
+  GLOSSARY_CATEGORIES,
+  type GlossaryCategory,
+} from "@blindfold-chess/features/glossary";
 import type { MobilePositionTheme } from "@blindfold-chess/features/mobile-api";
 import {
   POSITION_DRAFT_MAX_TAG_IDS,
@@ -14,7 +18,6 @@ import {
   SkeletonListSection,
 } from "../../components";
 import { SearchField } from "../../components/SearchField";
-import { GLOSSARY_CATEGORIES } from "../glossary/types";
 import {
   composeSessions,
   useRequireComposeSession,
@@ -28,10 +31,8 @@ import {
   useTheme,
 } from "../../theme";
 
-type Category = (typeof GLOSSARY_CATEGORIES)[number];
-
 /** A category this build has no heading for is listed with the general terms. */
-const categoryOf = ({ category }: MobilePositionTheme): Category =>
+const categoryOf = ({ category }: MobilePositionTheme): GlossaryCategory =>
   GLOSSARY_CATEGORIES.find((known) => known === category) ?? "general";
 
 const NO_CHUNK_IDS: readonly string[] = [];

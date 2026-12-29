@@ -4,6 +4,7 @@ import 'server-only';
 import type Stripe from 'stripe';
 
 import { getStripe } from '@/lib/billing/stripe';
+import { canceledSubscriptionFields } from '@/lib/billing/subscription-constants';
 import { recordSupporter } from '@/lib/billing/supporter-record';
 import { expireSubscriptionStatus } from '@/lib/cache-expire';
 import { db, stripeCustomers, subscriptions } from '@/lib/db';
@@ -224,11 +225,7 @@ export async function handleSubscriptionUpdated(payload: Stripe.Subscription) {
 export async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
   const deleted = await db
     .update(subscriptions)
-    .set({
-      status: 'canceled',
-      cancelAt: null,
-      updatedAt: new Date(),
-    })
+    .set(canceledSubscriptionFields())
     .where(eq(subscriptions.stripeSubscriptionId, subscription.id))
     .returning({ userId: subscriptions.userId });
 

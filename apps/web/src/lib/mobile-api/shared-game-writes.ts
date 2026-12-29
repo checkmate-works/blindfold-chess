@@ -15,7 +15,7 @@ import 'server-only';
 
 import { authorizeGameMutation } from '@/lib/db/games-auth';
 import { softDeleteSharedGame, updateSharedGameFields } from '@/lib/db/games-write';
-import { MAX_DESCRIPTION_LENGTH, isValidGameTitle } from '@/lib/games/publish-constants';
+import { parseGameText } from '@/lib/games/publish-constants';
 import { findObjectionableGameText } from '@/lib/games/publish-game-for-author';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
@@ -42,18 +42,11 @@ export async function updateSharedGameForOwner(
 ): Promise<SharedGameWriteResult> {
   if (!UUID_RE.test(id)) return { error: 'notFound' };
 
-  const title = typeof input.title === 'string' ? input.title.trim() : '';
-  if (!isValidGameTitle(title)) return { error: 'invalid_title' };
+  const parsed = parseGameText(input);
+  if (!parsed.ok) return { error: parsed.error };
+  const { text } = parsed;
 
-  let description: string | null = null;
-  if (input.description != null) {
-    if (typeof input.description !== 'string') return { error: 'invalid_description' };
-    const trimmed = input.description.trim();
-    if (trimmed.length > MAX_DESCRIPTION_LENGTH) return { error: 'invalid_description' };
-    description = trimmed.length > 0 ? trimmed : null;
-  }
-
-  const objectionable = findObjectionableGameText({ title, description });
+  const objectionable = findObjectionableGameText(text);
   if (objectionable) return { error: objectionable };
 
   const termsError = await requireCurrentTermsAcceptance(userId);
@@ -63,7 +56,7 @@ export async function updateSharedGameForOwner(
     return { error: 'notFound' };
   }
 
-  await updateSharedGameFields(id, { title, description });
+  await updateSharedGameFields(id, text);
   return { success: true };
 }
 

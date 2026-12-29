@@ -1,10 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 
+import { GLOSSARY_CATEGORIES } from '@blindfold-chess/features/glossary';
+
 import { IconTileCard } from '@/app/[locale]/_components/IconTileCard';
 
 import { GlossaryCategoryIcon } from '../_lib/category-icons';
 import { getCategoryCounts } from '../_lib/queries';
-import { CATEGORY_STYLES, type GlossaryCategory } from '../_lib/types';
 
 type Props = {
   currentCategory?: string;
@@ -17,7 +18,7 @@ export async function CategoryIndex({ currentCategory, locale }: Props) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-      {(Object.keys(CATEGORY_STYLES) as GlossaryCategory[]).map((category) => {
+      {GLOSSARY_CATEGORIES.map((category) => {
         const count = categoryCounts[category] || 0;
 
         return (
@@ -28,7 +29,7 @@ export async function CategoryIndex({ currentCategory, locale }: Props) {
             icon={
               <GlossaryCategoryIcon category={category} size={24} className="text-foreground" />
             }
-            // glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (CATEGORY_STYLES keys)
+            // glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (GLOSSARY_CATEGORIES)
             title={t(`categories.${category}`)}
             subtitle={
               <p className="text-sm text-muted-foreground">

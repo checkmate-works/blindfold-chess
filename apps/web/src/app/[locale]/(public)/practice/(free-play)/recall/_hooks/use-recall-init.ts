@@ -10,15 +10,8 @@ import type { AlgebraicNotation } from '@blindfold-chess/types';
 import { parseFenMeta } from '@/app/[locale]/(public)/games/play/_lib/fen-utils';
 
 type UseRecallInitProps = {
-  pgn: string;
-  /**
-   * Pre-parsed SAN move list, taking precedence over `pgn` when present. Lets
-   * callers that already have a clean move array (e.g. `parsePgnWithFen`)
-   * skip the regex-based `pgn` cleanup below entirely, which only handles
-   * plain movetext and mis-parses a leading black-to-move segment (an
-   * `"N.."`-style prefix collapses to a stray `"."` token).
-   */
-  moves?: AlgebraicNotation[];
+  /** The game's moves in SAN. */
+  moves: AlgebraicNotation[];
   initialOffset: number;
   startingFen?: string;
 };
@@ -37,11 +30,10 @@ type UseRecallInitReturn = {
 };
 
 /**
- * Hook responsible for PGN parsing, move validation, and initial game state setup.
+ * Hook responsible for move validation and initial game state setup.
  */
 export function useRecallInit({
-  pgn,
-  moves: preParsedMoves,
+  moves,
   initialOffset,
   startingFen,
 }: UseRecallInitProps): UseRecallInitReturn {
@@ -56,18 +48,9 @@ export function useRecallInit({
     [startingFen]
   );
 
-  // Parse PGN on mount
+  // Load the moves on mount
   useEffect(() => {
     try {
-      const moves =
-        preParsedMoves ??
-        pgn
-          .replace(/\d+\.\s*/g, '')
-          .replace(/\.\./g, '')
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
-
       const fen = startingFen ?? getStartingFen();
       const result = validateMoveSequence(fen, moves);
       const validMoves = result.validMoves;
@@ -84,9 +67,9 @@ export function useRecallInit({
         }
       }
     } catch (error) {
-      console.error('Error parsing PGN:', error);
+      console.error('Error loading the recall moves:', error);
     }
-  }, [pgn, preParsedMoves, initialOffset, startingFen]);
+  }, [moves, initialOffset, startingFen]);
 
   // Pre-compute all game positions
   const gamePositions = useMemo(() => {

@@ -56,9 +56,8 @@ export type RecallFeedback = {
 const noOpRecordPeek = () => {};
 
 type Props = {
-  pgn: string;
-  /** Pre-parsed SAN move list, taking precedence over `pgn` when present. See `useRecallInit`. */
-  moves?: AlgebraicNotation[];
+  /** The game's moves in SAN. */
+  moves: AlgebraicNotation[];
   playerColor: Side;
   autoOpponent: boolean;
   initialOffset?: number;
@@ -94,7 +93,6 @@ type Props = {
 };
 
 export function RecallClient({
-  pgn,
   moves,
   playerColor,
   autoOpponent: initialAutoOpponent,
@@ -118,7 +116,6 @@ export function RecallClient({
     actions,
     formattedPgn,
   } = useRecallGame({
-    pgn,
     moves,
     playerColor,
     autoOpponent: initialAutoOpponent,

@@ -37,9 +37,8 @@ vi.mock('@/lib/db', async () => ({
   },
 }));
 
-vi.mock('@/config', () => ({
-  // Keep in sync with SUPPORTED_LOCALES in @/config
-  SUPPORTED_LOCALES: ['en', 'es', 'pt-BR', 'ja'],
+vi.mock('@/config', async () => ({
+  SUPPORTED_LOCALES: (await import('@blindfold-chess/types')).SUPPORTED_LOCALES,
 }));
 
 vi.mock('../../../_components/AdminDataTable', () => ({

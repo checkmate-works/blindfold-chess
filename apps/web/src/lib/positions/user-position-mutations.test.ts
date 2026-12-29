@@ -48,10 +48,9 @@ vi.mock('@/lib/db/rank-evaluation', () => ({
 
 vi.mock('@/lib/notifications/notification');
 
-vi.mock('@/lib/positions/fork', () => ({
+vi.mock('@/lib/positions/fork', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/positions/fork')>()),
   validateForkSource: (...args: unknown[]) => mockValidateForkSource(...args),
-  PUZZLE_FORK_SOURCE_TYPES: ['puzzle', 'memory'],
-  POSITION_FORK_SOURCE_TYPES: ['memory'],
 }));
 
 vi.mock('@/lib/positions/tag-validation', () => ({

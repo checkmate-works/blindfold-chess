@@ -24,10 +24,8 @@ vi.mock('@/lib/positions/ui/ThemedBoardThumbnail', () => ({
 // The confirm path is not under test here; stubbed so the module graph
 // stays free of Server Actions.
 vi.mock('../_actions/createChunk', () => ({ createChunk: vi.fn() }));
-vi.mock('../_lib/chunk-form-actions', () => ({
-  saveChunkEdit: vi.fn(),
-  submitChunkPublish: vi.fn(),
-}));
+vi.mock('../_actions/updateChunk', () => ({ updateChunk: vi.fn() }));
+vi.mock('../_actions/publishChunk', () => ({ publishChunk: vi.fn() }));
 
 const readChunkDraft = vi.fn();
 vi.mock('../_lib/draft-storage', () => ({

@@ -11,7 +11,11 @@ import * as Sentry from '@sentry/nextjs';
 
 import { prepareImageForUpload } from '@/lib/client-images/prepare-image-for-upload';
 import { readApiError } from '@/lib/http/read-api-error';
-import { AVATAR_MAX_FILE_SIZE, isAllowedImageMimeType } from '@/lib/images/policy';
+import {
+  AVATAR_MAX_FILE_SIZE,
+  IMAGE_PICKER_ACCEPT,
+  isAllowedImageMimeType,
+} from '@/lib/images/policy';
 
 import { ConfirmationModal } from '@/app/[locale]/_components/ConfirmationModal';
 import { useAuth } from '@/app/[locale]/_contexts/AuthContext';
@@ -294,7 +298,7 @@ export function AvatarUpload({ currentAvatarUrl, onAvatarChange }: Props) {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+        accept={IMAGE_PICKER_ACCEPT}
         onChange={handleChange}
         className="hidden"
         aria-label={t('avatarUploadLabel')}

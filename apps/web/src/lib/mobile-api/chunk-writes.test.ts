@@ -10,13 +10,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BoardAnnotations } from '@/lib/board-annotations/types';
-import {
-  CHUNK_FEEDBACK_TOPICS,
-  CHUNK_STATUSES,
-  CHUNK_DESCRIPTION_MAX_LENGTH as WEB_DESCRIPTION_MAX,
-  CHUNK_SLUG_MAX_LENGTH as WEB_SLUG_MAX,
-  CHUNK_TITLE_MAX_LENGTH as WEB_TITLE_MAX,
-} from '@/lib/chunks/validation';
+import { CHUNK_FEEDBACK_TOPICS, CHUNK_STATUSES } from '@/lib/chunks/validation';
 import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@/lib/edit-requests/shared';
 import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { SLUG_PATTERN } from '@/lib/validations/slug';
@@ -56,17 +50,11 @@ const body = { title: ' Rook battery ', slug: 'rook-battery', representativeFen:
 describe('the limits the app is told', () => {
   it("are the web's own", () => {
     expect([
-      CHUNK_TITLE_MAX_LENGTH,
-      CHUNK_SLUG_MAX_LENGTH,
-      CHUNK_DESCRIPTION_MAX_LENGTH,
       CHUNK_EDIT_REQUEST_COMMENT_MAX_LENGTH,
       CHUNK_SLUG_PATTERN.source,
       [...MOBILE_CHUNK_STATUSES],
       [...MOBILE_CHUNK_FEEDBACK_TOPICS],
     ]).toEqual([
-      WEB_TITLE_MAX,
-      WEB_SLUG_MAX,
-      WEB_DESCRIPTION_MAX,
       EDIT_REQUEST_COMMENT_MAX_LENGTH,
       SLUG_PATTERN.source,
       [...CHUNK_STATUSES],

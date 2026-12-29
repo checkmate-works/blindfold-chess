@@ -1,8 +1,9 @@
-import type {
-  MobileOwnArticleRequest,
-  MobileOwnArticleStatus,
-  MobileOwnArticleSummary,
-  MobileOwnArticles,
+import { isOneOf } from "@blindfold-chess/features/common";
+import {
+  MOBILE_OWN_ARTICLE_STATUSES,
+  type MobileOwnArticleRequest,
+  type MobileOwnArticleSummary,
+  type MobileOwnArticles,
 } from "@blindfold-chess/features/mobile-api";
 
 import { isRecord } from "../../auth/json-guards";
@@ -50,19 +51,13 @@ export type OwnArticle = OwnArticleSummary & {
   source: string | null;
 };
 
-const STATUSES: ReadonlySet<unknown> = new Set<MobileOwnArticleStatus>([
-  "draft",
-  "published",
-  "removed",
-]);
-
 function readSummary(v: unknown): OwnArticleSummary | null {
   if (
     !isRecord(v) ||
     typeof v.id !== "string" ||
     typeof v.slug !== "string" ||
     typeof v.title !== "string" ||
-    !STATUSES.has(v.status) ||
+    !isOneOf(MOBILE_OWN_ARTICLE_STATUSES, v.status) ||
     typeof v.updatedAt !== "string"
   ) {
     return null;
@@ -71,7 +66,7 @@ function readSummary(v: unknown): OwnArticleSummary | null {
     id: v.id,
     slug: v.slug,
     title: v.title,
-    status: v.status as MobileOwnArticleStatus,
+    status: v.status,
     publishedAt: typeof v.publishedAt === "string" ? v.publishedAt : null,
     updatedAt: v.updatedAt,
     checked: v.checked === true,

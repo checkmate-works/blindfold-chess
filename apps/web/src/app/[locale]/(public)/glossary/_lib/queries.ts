@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 
+import type { GlossaryCategory } from '@blindfold-chess/features/glossary';
 import { eq, sql } from 'drizzle-orm';
 
 import { parseBoardAnnotations } from '@/lib/board-annotations/parse';
@@ -14,7 +15,7 @@ import {
   glossaryTerms,
 } from '@/lib/db';
 
-import type { ChessTerm, GlossaryCategory } from './types';
+import type { ChessTerm } from './types';
 
 export type TermWithAliasRow = {
   termId: string;

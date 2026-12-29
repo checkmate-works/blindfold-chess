@@ -1,9 +1,9 @@
 {
   "schema": 3,
   "kind": "dedupe",
-  "nextId": 343,
-  "nextFindingId": 42,
-  "nextKeptId": 62,
+  "nextId": 356,
+  "nextFindingId": 45,
+  "nextKeptId": 64,
   "scan": {
     "lastFullScanAt": "2026-12-28T15:36:34+09:00",
     "lastFullScanCommit": "efa1829a8c340ec5ddf6f4ca54e23ea90188b8bb",
@@ -1143,14 +1143,14 @@
       "plan": "Add sleep(ms) and clamp(v, lo, hi) to packages/features utils (about 18 -> 2)",
       "impact": "about 18 files",
       "createdRun": "2026-12-13",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "attempts": 0,
       "branch": null,
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": "Looked at again: sleep is one line in three places and clamp a one-line idiom; no rule they share has to change together",
-      "decidedCommit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
+      "reason": "sleep and clamp are generic one-line idioms with no shared rule behind them; each site may change alone",
+      "decidedCommit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340"
     },
     {
       "id": "D-0048",
@@ -2465,7 +2465,7 @@
       "plan": "One exported constant interpolated into the script string, as consent-bootstrap-script does with CONSENT_COOKIE_NAME. 3 -> 1",
       "impact": "3-4 files; banner and script tests exist",
       "createdRun": "2026-12-23",
-      "updatedRun": "2026-12-24",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "attempts": 0,
       "branch": "worktree-dedupe-refactor",
       "commit": "e4aaeecaf",
@@ -2473,7 +2473,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 3,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-29-a4f0ac9d2356",
+          "outcome": "maintained",
+          "reason": "2026-12-29 に検索で確認。写しは戻っていない",
+          "commit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340"
+        }
+      ]
     },
     {
       "id": "D-0097",
@@ -2489,7 +2497,7 @@
       "plan": "Export enPassantRank(turn) from chess-core and use it at the three sites. 3 -> 1",
       "impact": "3-4 files; chess-core tests cover both package sites",
       "createdRun": "2026-12-23",
-      "updatedRun": "2026-12-24",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "attempts": 0,
       "branch": "worktree-dedupe-refactor",
       "commit": "722a97489",
@@ -2497,7 +2505,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 3,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-29-a4f0ac9d2356",
+          "outcome": "maintained",
+          "reason": "2026-12-29 に検索で確認。写しは戻っていない",
+          "commit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340"
+        }
+      ]
     },
     {
       "id": "D-0098",
@@ -3159,7 +3175,7 @@
       "plan": "A remove-folder function beside removeStorageObjectsBestEffort, used by both. 2 -> 0",
       "impact": "3 files; no test covers either folder removal",
       "createdRun": "2026-12-24",
-      "updatedRun": "2026-12-26",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "attempts": 0,
       "branch": "worktree-dedupe-2026-12-24",
       "commit": "4748455aae9a738aeeddf813ebf53c93b12a5404",
@@ -3167,7 +3183,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 2,
-      "sitesAfter": 0
+      "sitesAfter": 0,
+      "reviews": [
+        {
+          "run": "2026-12-29-a4f0ac9d2356",
+          "outcome": "maintained",
+          "reason": "2026-12-29 に検索で確認。写しは戻っていない",
+          "commit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340"
+        }
+      ]
     },
     {
       "id": "D-0123",
@@ -5792,7 +5816,7 @@
       "plan": "createStatelessClient() in lib/supabase with fetchWithTimeout; 2 -> 1. Adds the 10 s deadline the other clients have",
       "impact": "4 files; both callers have tests",
       "createdRun": "2026-12-27",
-      "updatedRun": "2026-12-27",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "attempts": 0,
       "branch": "worktree-dedupe-2026-12-27",
       "commit": "78b759c0a7cbb337a8e66c36eb0748dd528a3c82",
@@ -5800,7 +5824,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 2,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-29-a4f0ac9d2356",
+          "outcome": "maintained",
+          "reason": "2026-12-29 に検索で確認。写しは戻っていない",
+          "commit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340"
+        }
+      ]
     },
     {
       "id": "D-0224",
@@ -6567,7 +6599,7 @@
       "plan": "Use replayMoves of chess-core; keep null for an unplayable line, no throw on a bad FEN and the given FEN at ply 0; 3 -> 0",
       "impact": "3 files; solution-line.test.ts and the web form tests cover it",
       "createdRun": "2026-12-27",
-      "updatedRun": "2026-12-28",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "attempts": 0,
       "branch": "worktree-dedupe-2026-12-27b",
       "commit": "312eb0804b060fedaa157b04ba997c18ad680131",
@@ -6575,7 +6607,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 3,
-      "sitesAfter": 0
+      "sitesAfter": 0,
+      "reviews": [
+        {
+          "run": "2026-12-29-a4f0ac9d2356",
+          "outcome": "maintained",
+          "reason": "2026-12-29 に検索で確認。写しは戻っていない",
+          "commit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340"
+        }
+      ]
     },
     {
       "id": "D-0253",
@@ -8440,7 +8480,7 @@
       "title": "Who the app may name to a viewer is spelled again in the problem queries",
       "lens": 2,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/mobile-api/offered-problem.ts:70",
         "apps/web/src/lib/mobile-api/problem-author.ts:64",
@@ -8449,7 +8489,7 @@
       "plan": "Use nameableMemberSql and isNameableMember; the blocks stay a condition of the query's own (4 -> 2)",
       "impact": "2 files; database and unit tests cover private, banned and blocked authors",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "3467d63e291378a430d35898cea76d57381870fa",
       "pr": null,
@@ -8468,7 +8508,7 @@
       "title": "The reminder claim spells the live-account condition in raw SQL",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/streak/claim-due-reminders.ts:71",
         "apps/web/src/lib/db/profile-select.ts:46"
@@ -8476,7 +8516,7 @@
       "plan": "Interpolate isLiveProfile() (2 -> 1)",
       "impact": "1 file; streak.db.test covers deleted and banned",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "7bc93aacc928a2693b0cb70e3b07148fc5faddcb",
       "pr": null,
@@ -8495,7 +8535,7 @@
       "title": "Eight text checks set the same three verdict columns",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/content/check-unchecked-article-texts.ts:1",
         "apps/web/src/lib/content/check-unchecked-chunk-edit-request-texts.ts:1",
@@ -8509,7 +8549,7 @@
       "plan": "textVerdictColumns(result) beside writeCheckVerdict; hash and updated_at stay per job (8 -> 1)",
       "impact": "9 files; every job has unit tests, several database tests",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "b4faf17775d0c50075f0af7c78877d8b5d9b2867",
       "pr": null,
@@ -8528,14 +8568,14 @@
       "title": "Notification types let through are listed beside the tables that give them a kind",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/mobile-api/notifications.ts:230"
       ],
       "plan": "Take the types of the four queries from the kind tables (8 -> 4)",
       "impact": "1 file; notifications.test and notifications.db.test",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "b2529e3af369c1622bc864f85ca872a906444c25",
       "pr": null,
@@ -8554,7 +8594,7 @@
       "title": "Topic type to the app's topic kind is mapped twice",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/mobile-api/notifications.ts:732",
         "apps/web/src/lib/mobile-api/topic-posts.ts:96"
@@ -8562,7 +8602,7 @@
       "plan": "Export the lookup of topic-posts (2 -> 1)",
       "impact": "2 files; notifications.test",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "745520ffe49625681b3418ba27727080a4a5a01b",
       "pr": null,
@@ -8581,7 +8621,7 @@
       "title": "Two admin deletes each refresh the Daily Puzzle after the shared soft delete",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/positions/_actions/deleteProblem.ts:16",
         "apps/web/src/app/admin/positions/puzzle/_actions/deletePuzzle.ts:9",
@@ -8590,7 +8630,7 @@
       "plan": "Refresh in softDeletePosition when the row is a puzzle (2 -> 1)",
       "impact": "3 files; characterization test added",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "8c0813c3668c22e269dead400832677e5bd68230",
       "pr": null,
@@ -8609,7 +8649,7 @@
       "title": "A member's problem list URL is built in nine places",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(public)/u/[username]/_lib/profile-archive-href.ts:21",
         "apps/web/src/app/[locale]/(public)/u/[username]/problems/page.tsx:19",
@@ -8623,7 +8663,7 @@
       "plan": "profileProblemsHref(username, kind) beside profileArchiveHref (9 -> 1)",
       "impact": "10 files; unit test added",
       "createdRun": "2026-12-29-30e93203d91a",
-      "updatedRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
       "branch": "worktree-dedupe-2026-12-29",
       "commit": "dae19581afc6fd0733ecaf7b776b3fb420df708f",
       "pr": null,
@@ -8961,6 +9001,361 @@
       "pr": null,
       "issue": null,
       "reason": "An empty or missing pattern file would let every path through, and it has to be read from origin/main rather than the checked-out branch; the safety of the guard outweighs two copies unless a person decides otherwise",
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0343",
+      "title": "Title and description of a shared game are validated in three places",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/games/publish-game.ts:90",
+        "apps/web/src/app/[locale]/(public)/games/shared/[id]/_actions/manage-shared-game.ts:86",
+        "apps/web/src/lib/mobile-api/shared-game-writes.ts:45"
+      ],
+      "plan": "One parser in publish-constants.ts (3 -> 1). A rule changed for publishing only could be got around by editing",
+      "impact": "4 files; publish and mobile edit tested, web edit needs tests for invalid values first",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "f92cad0a31aa32a80565465ac56042376d33c6ec",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/games/publish-constants.ts#parseGameText",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0344",
+      "title": "Values that mark a subscription canceled are written twice",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/billing/cancel-subscriptions.ts:89",
+        "apps/web/src/lib/billing/stripe-webhook-handlers.ts:227"
+      ],
+      "plan": "Share the values, not the query (2 -> 1). Either write may land last, so they must set the same columns",
+      "impact": "2 files; both tested",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "1da9f255dd56889a0e5e45f04f4db23634a1b84a",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/billing/subscription-constants.ts#canceledSubscriptionFields",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0345",
+      "title": "Glossary categories are listed on web and on mobile",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/glossary/_lib/types.ts:3",
+        "apps/mobile/src/features/glossary/types.ts:2"
+      ],
+      "plan": "One list in packages/features, web styles tied to it by type (2 -> 1). A category missing on mobile drops its terms from the list",
+      "impact": "about 4 files; no test ties them",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "19e0f4b381bc3be6c6b6262fc06115140ef59d71",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "packages/features/src/glossary/index.ts#GLOSSARY_CATEGORIES",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0346",
+      "title": "Error codes of the chunk preview repeat those of the chunk form",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/chunks/_components/ChunkPreviewClient.tsx:28",
+        "apps/web/src/app/[locale]/(public)/chunks/_lib/chunk-form-actions.ts:16"
+      ],
+      "plan": "Build the preview set from the form set plus profileRequired (2 -> 1)",
+      "impact": "1 file",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "b7565cac33a7ddf10da0ebd8f0fd2da8e7f1e309",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/app/[locale]/(public)/chunks/_lib/chunk-form-actions.ts#CHUNK_FORM_ERROR_CODES",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0347",
+      "title": "Chunk title, slug and description limits are declared on web beside the package",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/chunks/validation.ts:11",
+        "packages/features/src/mobile-api/chunks.ts:20"
+      ],
+      "plan": "Re-export the package constants on web (2 -> 1)",
+      "impact": "1 file; chunk-writes.test.ts compares the two",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "14cb7f7e1d27eda4f57eab88aaba7caf68b7de3f",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "packages/features/src/mobile-api/chunks.ts#CHUNK_TITLE_MAX_LENGTH",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0348",
+      "title": "Image formats a file picker offers are written twice",
+      "lens": 2,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/profile/_components/AvatarUpload.tsx:297",
+        "apps/web/src/app/[locale]/(public)/topics/_components/ImageAttachmentInput.tsx:161"
+      ],
+      "plan": "One constant beside prepare-image-for-upload.ts (2 -> 1)",
+      "impact": "3 files; post side tested",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "bcd5ea8969bf535b6aa4c074368635b7789f5727",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/images/policy.ts#IMAGE_PICKER_ACCEPT",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0349",
+      "title": "Mobile orientation selector lists the orientations beside BOARD_ORIENTATIONS",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/components/BoardOrientationSelector.tsx:15",
+        "packages/types/src/types/board.ts:1"
+      ],
+      "plan": "Use BOARD_ORIENTATIONS (2 -> 1)",
+      "impact": "1 file",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "0891741a5ecd282de78a2ae6399094c7bf371cb1",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "packages/types/src/types/board.ts#BOARD_ORIENTATIONS",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0350",
+      "title": "Statuses of an own article are listed on mobile beside their type",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/features/articles/own-articles-api.ts:53",
+        "packages/features/src/mobile-api/index.ts:1602"
+      ],
+      "plan": "Export the list from the package and derive the type (2 -> 1)",
+      "impact": "2 files; reader tested",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "f923a37806eb625d21674cdbbfb99fd8f4d45ebb",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "packages/features/src/mobile-api/index.ts#MOBILE_OWN_ARTICLE_STATUSES",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0351",
+      "title": "Chunk notification kinds are listed on mobile beside the union",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/features/notifications/MemberNotificationRow.tsx:29",
+        "apps/web/src/lib/mobile-api/notifications.ts:188"
+      ],
+      "plan": "Tell them by the chunk prefix, as web does (2 -> 1)",
+      "impact": "1-2 files; no test renders a chunk kind",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "dbaf2e8a0e01847d6411b868e0d4aa4c309aae0a",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/mobile/src/features/notifications/MemberNotificationRow.tsx#isChunkNotification",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0352",
+      "title": "Tests write the fork source types inside their mock of fork.ts",
+      "lens": 5,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/position-drafts/publish.test.ts:45",
+        "apps/web/src/lib/position-drafts/references.test.ts:15",
+        "apps/web/src/lib/positions/user-position-mutations.test.ts:53"
+      ],
+      "plan": "Keep the real constants and mock validateForkSource only (4 -> 1)",
+      "impact": "3 test files",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "84dd144b7e5bc3821e7cfd0b78ba3453f2859e24",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 4,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/positions/fork.ts#PUZZLE_FORK_SOURCE_TYPES",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0353",
+      "title": "Test mocks write the locale list and the chunk filters by hand",
+      "lens": 5,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/subscription/_actions/createPortalSession.test.ts:43",
+        "apps/web/src/app/[locale]/(protected)/mypage/(confirmed)/subscription/_actions/createSupportCheckout.test.ts:64",
+        "apps/web/src/app/api/stripe/checkout/return/route.test.ts:46",
+        "apps/web/src/app/admin/articles/slug/[slug]/page.test.tsx:42",
+        "apps/mobile/src/features/chunks/chunks-screen.test.tsx:50"
+      ],
+      "plan": "Use the exported lists (7 -> 2)",
+      "impact": "5 test files",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "3534fea396a699899ba21feb1fb7bf935539fbba",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 7,
+      "sitesAfter": 2,
+      "target": "packages/types/src/locale.ts#SUPPORTED_LOCALES",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0354",
+      "title": "An unused Maia default rating stands beside the one in use, with another value",
+      "lens": 4,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/engines/maia/models.ts:19",
+        "packages/features/src/ai-game/maia/ratings.ts:30"
+      ],
+      "plan": "Delete DEFAULT_MAIA_CONFIG and its re-exports (2 -> 1)",
+      "impact": "3 files; nothing uses it",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": "worktree-dedupe-2026-12-29b",
+      "commit": "d4813e77a858d46f17fb76e12faeb8bc7a3acb9d",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "packages/features/src/ai-game/maia/ratings.ts#DEFAULT_MAIA_RATING",
+      "implementedRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0355",
+      "title": "Prompt loading and toolchain setup are repeated in the agent workflows",
+      "lens": 3,
+      "priority": "low",
+      "status": "needs-decision",
+      "locations": [
+        ".github/workflows/claude-issue-solve.yml:117",
+        ".github/workflows/claude-nightly-issue-solve.yml:189",
+        ".github/workflows/claude-merge-pr.yml:113"
+      ],
+      "plan": "A composite action (3 -> 1)",
+      "impact": "3 workflows; no test",
+      "createdRun": "2026-12-29-a4f0ac9d2356",
+      "updatedRun": "2026-12-29-a4f0ac9d2356",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": "The workflows are protected and guard what the agent may do; a person decides, as with D-0342",
       "sitesBefore": null,
       "sitesAfter": null
     }
@@ -9334,6 +9729,33 @@
       "status": "closed",
       "issue": null,
       "createdRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "id": "F-0042",
+      "title": "Admin user filter matches e-mail addresses of the first 100 Auth users only",
+      "location": "apps/web/src/app/admin/_lib/resolve-user-filter.ts:29",
+      "note": "listAllAuthUsers exists; an Auth error also reads as nobody matching",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "id": "F-0043",
+      "title": "Admin users list shows an empty page when Auth answers an error",
+      "location": "apps/web/src/app/admin/users/_lib/queries/users-list.ts:104",
+      "note": "The error of listUsers is not read",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-a4f0ac9d2356"
+    },
+    {
+      "id": "F-0044",
+      "title": "Web recall fallback for a URL with pgn only stops at headers and comments",
+      "location": "apps/web/src/app/[locale]/(public)/practice/(free-play)/recall/_hooks/use-recall-init.ts:62",
+      "note": "A hand-written movetext parser beside parsePgnWithFen; reachable only from old or hand-made URLs",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-a4f0ac9d2356"
     }
   ],
   "kept": [
@@ -10290,6 +10712,40 @@
       "status": "active",
       "decidedRun": "2026-12-29-30e93203d91a",
       "decidedCommit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0062",
+      "title": "Project id and database port are read from config.toml in two cloud scripts",
+      "lens": null,
+      "locations": [
+        "scripts/claude-cloud/session-start.sh:115",
+        "scripts/claude-cloud/stack-up.sh:134"
+      ],
+      "reason": "Two sites, and a difference would only change a printed hint",
+      "status": "active",
+      "decidedRun": "2026-12-29-a4f0ac9d2356",
+      "decidedCommit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0063",
+      "title": "Text-check categories in Terraform and in TypeScript",
+      "lens": null,
+      "locations": [
+        "infra/aws/text-check.tf:44",
+        "apps/web/src/lib/content/text-check.ts:75"
+      ],
+      "reason": "The languages differ, so no definition can be shared; the five categories rarely change",
+      "status": "active",
+      "decidedRun": "2026-12-29-a4f0ac9d2356",
+      "decidedCommit": "97fc50de0ee60dd5beff5cc2e0b484b48325f340",
       "expiredRun": null,
       "expiredReason": null
     }

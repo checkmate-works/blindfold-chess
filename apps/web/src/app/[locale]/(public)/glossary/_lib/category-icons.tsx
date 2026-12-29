@@ -1,8 +1,7 @@
+import type { GlossaryCategory } from '@blindfold-chess/features/glossary';
 import { ChessPieceIcon, type PieceType } from '@blindfold-chess/icons';
 import type { IconType } from 'react-icons';
 import { LuBookOpen, LuClipboardList, LuLightbulb, LuSwords, LuTarget } from 'react-icons/lu';
-
-import type { GlossaryCategory } from './types';
 
 /**
  * The endgame and pawn-structure categories take a piece, the rest a Lucide

@@ -38,9 +38,9 @@ vi.mock('@/lib/security/rate-limit');
 
 vi.mock('@sentry/nextjs');
 
-vi.mock('@/config', () => ({
+vi.mock('@/config', async () => ({
   SITE_URL: 'https://test.example.com',
-  SUPPORTED_LOCALES: ['en', 'es', 'pt-BR', 'ja'] as const,
+  SUPPORTED_LOCALES: (await import('@blindfold-chess/types')).SUPPORTED_LOCALES,
 }));
 
 const { createPortalSession } = await import('./createPortalSession');

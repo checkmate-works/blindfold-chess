@@ -40,10 +40,10 @@ vi.mock('@/lib/sentry/capture-error');
 
 vi.mock('@sentry/nextjs');
 
-vi.mock('@/config', () => ({
+vi.mock('@/config', async () => ({
   DEFAULT_LOCALE: 'en',
   IS_LOCAL_DEV: true,
-  SUPPORTED_LOCALES: ['en', 'es', 'pt-BR', 'ja'] as const,
+  SUPPORTED_LOCALES: (await import('@blindfold-chess/types')).SUPPORTED_LOCALES,
 }));
 
 const { GET } = await import('./route');

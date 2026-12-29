@@ -67,6 +67,21 @@ function renderRow(notification: MemberNotification) {
 }
 
 describe("MemberNotificationRow", () => {
+  it("words a notification about a chunk with the chunks' words", () => {
+    renderRow({
+      ...follow,
+      kind: "chunkEditRequestAccepted",
+      slug: "rook-battery",
+      title: "Rook battery",
+    });
+
+    expect(
+      screen.getByLabelText(
+        /chunks\.notifications\.chunkEditRequestAccepted \{"name":"Bob"\}/,
+      ),
+    ).toBeTruthy();
+  });
+
   it("says what the actor did, when, and that it is unread", () => {
     renderRow(follow);
 

@@ -16,7 +16,7 @@ import type { FinalGameOutcome, Side } from '@blindfold-chess/types';
 import { engineApproxElo, isEngineConfig } from '@/lib/engines';
 import type { EngineConfig, EngineKind } from '@/lib/engines';
 
-import { MAX_DESCRIPTION_LENGTH, MAX_MOVES, isValidGameTitle } from './publish-constants';
+import { MAX_MOVES, parseGameText } from './publish-constants';
 import { sanitizeOperationLogs, sanitizeUndoneLogs } from './sanitize-published-logs';
 import type {
   GamePlaySettings,
@@ -87,18 +87,9 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
   if (!input || typeof input !== 'object') return { ok: false, error: 'invalid_input' };
   const v = input as Record<string, unknown>;
 
-  const title = typeof v.title === 'string' ? v.title.trim() : '';
-  if (!isValidGameTitle(title)) {
-    return { ok: false, error: 'invalid_title' };
-  }
-
-  let description: string | null = null;
-  if (v.description != null) {
-    if (typeof v.description !== 'string') return { ok: false, error: 'invalid_description' };
-    const trimmed = v.description.trim();
-    if (trimmed.length > MAX_DESCRIPTION_LENGTH) return { ok: false, error: 'invalid_description' };
-    description = trimmed.length > 0 ? trimmed : null;
-  }
+  const parsedText = parseGameText(v);
+  if (!parsedText.ok) return parsedText;
+  const { title, description } = parsedText.text;
 
   if (!Array.isArray(v.moves) || !v.moves.every((m) => typeof m === 'string')) {
     return { ok: false, error: 'invalid_moves' };

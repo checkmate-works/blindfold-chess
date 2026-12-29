@@ -25,23 +25,15 @@ export type MemberNotification = Exclude<
 
 const AVATAR_SIZE = 40;
 
-/** The kinds about a chunk, whose sentences are with the chunks' words. */
-const CHUNK_KINDS = [
-  "chunkComment",
-  "chunkCommentReply",
-  "chunkCommentLike",
-  "chunkLike",
-  "chunkEditRequest",
-  "chunkEditRequestAccepted",
-] as const;
-
+/**
+ * Whether the notification is about a chunk, whose sentences are with the
+ * chunks' words. Told by the kind's prefix, as the server types these kinds,
+ * so that a new one is worded from there without being listed here.
+ */
 function isChunkNotification(
   notification: MemberNotification,
-): notification is Extract<
-  MemberNotification,
-  { kind: (typeof CHUNK_KINDS)[number] }
-> {
-  return CHUNK_KINDS.some((kind) => kind === notification.kind);
+): notification is Extract<MemberNotification, { kind: `chunk${string}` }> {
+  return notification.kind.startsWith("chunk");
 }
 
 /**

@@ -1,7 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import { boardThemeColors } from "@blindfold-chess/ui";
-import type { BoardOrientation } from "@blindfold-chess/types";
+import {
+  BOARD_ORIENTATIONS,
+  type BoardOrientation,
+} from "@blindfold-chess/types";
 
 import { useGamePreferences } from "../lib/game-preferences";
 import {
@@ -11,8 +14,6 @@ import {
   fontWeight,
   spacing,
 } from "../theme";
-
-const ORIENTATIONS: readonly BoardOrientation[] = ["white", "black", "random"];
 
 const SWATCH_SIZE = 64;
 const BADGE_SIZE = 22;
@@ -56,7 +57,7 @@ export function BoardOrientationSelector({
     <View style={styles.field}>
       <Text style={[styles.label, { color: colors.foreground }]}>{label}</Text>
       <View style={styles.options} accessibilityRole="radiogroup">
-        {ORIENTATIONS.map((orientation) => {
+        {BOARD_ORIENTATIONS.map((orientation) => {
           const selected = orientation === value;
           const optionLabel = formatOption(orientation);
           return (

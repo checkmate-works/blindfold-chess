@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getOptionalUser } from '@/lib/__mocks__/auth';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '@/lib/games/publish-constants';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/__mocks__/terms-acceptance';
 import {
   CURRENT_TERMS_VERSION,
@@ -154,6 +155,35 @@ describe('updateSharedGameAction text rules', () => {
       expect(afterCallbacks).toHaveLength(0);
     }
   );
+
+  it.each([
+    ['a blank title', { title: '   ' }, 'invalid_title'],
+    ['a title that is not text', { title: 42 }, 'invalid_title'],
+    ['an over-long title', { title: 'x'.repeat(MAX_TITLE_LENGTH + 1) }, 'invalid_title'],
+    ['a description that is not text', { title: 'My game', description: 7 }, 'invalid_description'],
+    [
+      'an over-long description',
+      { title: 'My game', description: 'x'.repeat(MAX_DESCRIPTION_LENGTH + 1) },
+      'invalid_description',
+    ],
+    ['the title first when both are invalid', { title: '', description: 7 }, 'invalid_title'],
+  ])('refuses %s and writes nothing', async (_case, fields, error) => {
+    const input = { gameId: GAME_ID, ...fields } as Parameters<typeof updateSharedGameAction>[0];
+    expect(await updateSharedGameAction(input)).toEqual({ success: false, error });
+    expect(mockUpdateFields).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [' Note ', 'Note'],
+    ['   ', null],
+    [null, null],
+  ])('stores the description %o as %o, beside the trimmed title', async (description, stored) => {
+    await updateSharedGameAction({ gameId: GAME_ID, title: '  My game ', description });
+    expect(mockUpdateFields.mock.lastCall?.[1]).toEqual({
+      title: 'My game',
+      description: stored,
+    });
+  });
 
   it('sends the edited text to the text check once the response is out', async () => {
     await updateSharedGameAction({ gameId: GAME_ID, title: 'My game' });

@@ -167,7 +167,7 @@ export default async function GlossaryTermPage({ params, searchParams }: Props) 
                   CATEGORY_COLORS[term.category] || CATEGORY_COLORS.general
                 }`}
               >
-                {/* glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (CATEGORY_STYLES keys) */}
+                {/* glossary.categories.<GlossaryCategory>: glossary.categories.tactics, glossary.categories.strategy, glossary.categories.endgame, glossary.categories.opening, glossary.categories.structure, glossary.categories.general, glossary.categories.principle (GLOSSARY_CATEGORIES) */}
                 {t(`categories.${term.category}`)}
               </Link>
             )}
