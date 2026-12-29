@@ -45,3 +45,35 @@ export type TopicType =
  * every other type a post is a comment on the thing the topic is about.
  */
 export const POST_TOPIC_TYPES = ['square', 'opening'] as const satisfies readonly TopicType[];
+
+/**
+ * The topics whose subject was itself announced to its author's followers
+ * when it was created (`new_position`, `new_chunk_draft` /
+ * `chunk_published`). The author's own comment there is not announced again:
+ * the first notification already leads to the page the comment is on.
+ *
+ * Repertoires are absent because creating one notifies nobody, so a comment
+ * by its author repeats nothing.
+ */
+const TOPICS_ANNOUNCED_ON_CREATION: readonly TopicType[] = [
+  'chunk',
+  'position_memory',
+  'position_puzzle',
+];
+
+/**
+ * Whether a new top-level post is announced to its author's followers: always,
+ * except an author's comment on their own content that was already announced
+ * ({@link TOPICS_ANNOUNCED_ON_CREATION}), however long ago that was.
+ */
+export function announcesPostToFollowers({
+  topicType,
+  actorId,
+  topicAuthorId,
+}: {
+  topicType: TopicType;
+  actorId: string;
+  topicAuthorId: string | null | undefined;
+}): boolean {
+  return !(topicAuthorId === actorId && TOPICS_ANNOUNCED_ON_CREATION.includes(topicType));
+}

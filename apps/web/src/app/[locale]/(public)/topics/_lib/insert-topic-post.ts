@@ -36,7 +36,7 @@ import { UUID_RE, validateUUID } from '@/lib/validations/uuid';
 
 import type { CreatePostParams } from '../_actions/createPost';
 import type { CreateReplyParams } from '../_actions/createReply';
-import { VALID_REPLY_PERMISSIONS } from './constants';
+import { VALID_REPLY_PERMISSIONS, announcesPostToFollowers } from './constants';
 import { enforceReplyPermission } from './permissions';
 import { planReplyNotifications } from './reply-notifications';
 import { resolveReplyTarget } from './reply-resolution';
@@ -163,12 +163,14 @@ export async function insertPost(
   // it. Outside the transaction because revalidation observes the commit.
   expireTopicPostCounts();
 
-  notifyFollowersOfNewPost({
-    actorId: user.id,
-    postId: inserted.id,
-    topicType,
-    topicKey,
-  });
+  if (announcesPostToFollowers({ topicType, actorId: user.id, topicAuthorId })) {
+    notifyFollowersOfNewPost({
+      actorId: user.id,
+      postId: inserted.id,
+      topicType,
+      topicKey,
+    });
+  }
 
   // Only paths that supply a topic author notify them — and a null id (the
   // author was anonymised: account purged) is likewise skipped, since the
