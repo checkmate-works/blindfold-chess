@@ -57,7 +57,11 @@ import { offeredProblemsSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 import { toMobileProblemKind } from './problem-kind';
 import { shownToViewerSql } from './shared-games';
-import { MOBILE_POST_TOPIC_TYPES, topicPostShownOnItsOwnSql } from './topic-posts';
+import {
+  MOBILE_POST_TOPIC_TYPES,
+  mobileTopicKindOf,
+  topicPostShownOnItsOwnSql,
+} from './topic-posts';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
@@ -725,7 +729,7 @@ export function toMobileNotification(
     };
   }
   const postKind = row.targetType === 'topic_post' ? TOPIC_POST_KINDS[row.type] : undefined;
-  const topicKind = MOBILE_TOPIC_KIND_OF[readString(row.metadata, 'topicType') ?? ''];
+  const topicKind = mobileTopicKindOf(readString(row.metadata, 'topicType') ?? '');
   if (postKind !== undefined && topicKind !== undefined) {
     const topicKey = readString(row.metadata, 'topicKey');
     if (topicKey === null || row.postThreadRootId === null) return undefined;
@@ -789,12 +793,6 @@ function problemKindOf(row: Pick<MobileNotificationRow, 'type' | 'targetType'>) 
   if (row.targetType === 'topic_post') return PROBLEM_COMMENT_KINDS[row.type];
   return row.targetType === POSITION_LIKE_TARGET && row.type === 'like' ? 'problemLike' : undefined;
 }
-
-/** The app's kind of topic for each `topic_posts.topic_type` it has screens for. */
-const MOBILE_TOPIC_KIND_OF: Readonly<Record<string, 'squares' | 'openings' | undefined>> = {
-  square: 'squares',
-  opening: 'openings',
-};
 
 /**
  * One page of the app's notifications in `groups`, newest first, each
