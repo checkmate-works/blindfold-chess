@@ -44,8 +44,8 @@ export function numberedSolutionMoves(
  * the board, with how many moves it has, "take back one move" and the way to
  * the notes.
  *
- * One row and not a list with a note field per move, as the web has it: the
- * board and the move input take nearly the whole height of a phone. A line
+ * One row and not a list with a note field per move, as the web has it: a
+ * list would push the board off a phone's screen as the line grows. A line
  * too long for the row scrolls sideways and shows its end, since the next
  * move is played there.
  *

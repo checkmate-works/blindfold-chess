@@ -3043,7 +3043,7 @@
       }
     },
     "solution": {
-      "empty": "Introduce la primera jugada en el tablero o el teclado",
+      "empty": "Arrastra o toca una pieza del tablero para hacer la primera jugada",
       "countLabel": "{{moves}} de {{max}} jugadas",
       "takeBack": "Deshacer una jugada",
       "takenBack": "Se deshizo {{move}}",

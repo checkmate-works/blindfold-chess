@@ -3043,7 +3043,7 @@
       }
     },
     "solution": {
-      "empty": "Insira o primeiro lance no tabuleiro ou no teclado",
+      "empty": "Arraste ou toque em uma peça do tabuleiro para fazer o primeiro lance",
       "countLabel": "{{moves}} de {{max}} lances",
       "takeBack": "Desfazer um lance",
       "takenBack": "{{move}} desfeito",

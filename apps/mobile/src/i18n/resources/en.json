@@ -3043,7 +3043,7 @@
       }
     },
     "solution": {
-      "empty": "Enter the first move on the board or the keypad",
+      "empty": "Drag or tap a piece on the board to play the first move",
       "countLabel": "{{moves}} of {{max}} moves",
       "takeBack": "Take back one move",
       "takenBack": "Took back {{move}}",
