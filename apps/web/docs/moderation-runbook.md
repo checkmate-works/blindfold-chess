@@ -37,7 +37,7 @@ it is sent; reply to it from there, as the app does not store it:
   stays unread until the target is resolved.
 - **The bell counts what is new; the overview counts what is left.** The
   "Needs a decision" numbers on `/admin/moderation`
-  (open reports, and flagged avatars, bios, posts, games and game comments),
+  (open reports, and flagged content of each kind the checks judge)
   are the work still outstanding, whether or not anyone has read the
   notification about it.
 - Notifications read more than 90 days ago, and emails sent more than 90 days
@@ -470,7 +470,12 @@ author wrote on the moves, and a position-memory problem its title, its
 description and the position: only one whose current title, description and
 notes passed the text check, by an author the app can name, not blocked
 either way and not under the viewer's open report; the author alone gets
-their own before the check, marked "In review" in the list. A
+their own before the check, marked "In review" in the list. The edit
+history opened from such a page belongs to it and is not a place of its own:
+it shows when the problem was edited and what each edit changed, the
+position, the moves, and the titles, descriptions and notes the problem used
+to have (see "Who sees a problem's edit history in the app"), and names
+nobody. A
 leaderboard rank update and an arrival ("joined") show the three kinds of the
 leaderboards alone, beside the board and the rank or nothing more. Everything
 else the app shows is the member's own or curated by the operator (a featured problem, title and description
@@ -494,6 +499,7 @@ is filtered, and reports alone do not count as filtering.
 | External account names                                           | None                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Not shown in the app                                          |
 | Chunk title and description                                      | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges the title and description together as one text, right after the chunk is created or edited (an accepted edit request included) is answered, or else in the same cron after the game comments (see "The text check"). The app shows another member's chunk only once its current text passed (`src/lib/mobile-api/chunks.ts`)                                                                                                                 | Remove content                                                |
 | Problem title and description, and the notes on a puzzle's moves | None when it is written. `checkText` (Amazon Bedrock Guardrails) judges them together as one text, right after the problem is submitted or edited is answered, or else in the same cron after the chunk edit requests (see "The text check"). The app shows another member's problem only once its current text passed (`src/lib/mobile-api/offered-problem.ts`), or an operator featured it                                                                                                                         | Remove content                                                |
+| Past titles, descriptions and notes, in a problem's edit history | None when the edit is saved. `checkText` judges what the edit replaced and what it wrote together as one text, per edit, right after the edit is answered, or else in the same cron after the problems (see "The text check"). The app shows another member's words from an edit only once that edit passed (`GET /api/mobile/v1/puzzles/[id]/history` and `.../position-memory/[id]/history`). Positions and moves are always shown: they are no text of the member's                                               | Remove content (takes the problem and its history down)       |
 | Chunks in the picker of the puzzle and position-memory forms     | No new field: the title, the board, the status and the author's name of a chunk, as the chunk list shows them; the description is in the answer but not drawn. The picker reads that list, and the chunks a draft already holds come from `GET /api/mobile/v1/position-tags`, which sends only those the list would show the same viewer (`src/lib/mobile-api/position-tags.ts`); one that may not be shown is left out                                                                                              | As a chunk: Remove content                                    |
 | Chunk edit request text                                          | None when it is written. `checkText` judges the proposed title, the proposed description and the comment together as one text, right after the request is submitted is answered, or else in the same cron after the chunks (see "The text check"). The app shows a request to the chunk's author only once its text passed (`src/lib/mobile-api/chunk-edit-requests.ts`)                                                                                                                                             | Remove content (takes the request off every list)             |
 | Member article title, excerpt and body                           | None when it is written. `checkLongText` judges the three together, a long body in several calls, right after the article is published, or saved while published, is answered, or else in the same cron after the edit requests, 5 articles a run (see "The text check"). The app shows another member's article only once its current text passed (`src/lib/mobile-api/member-articles.ts`), without its images, embeds and link destinations, which have no check. Articles written by the operator are not judged | Remove content (takes the article down)                       |
@@ -515,7 +521,11 @@ is filtered, and reports alone do not count as filtering.
   `chunk`), and the ⋯ on the author line of a puzzle's or a position-memory
   problem's page, where Report names the problem (target type `position`); a
   comment under a chunk or a problem has the ⋯ of an
-  announcement's. On an
+  announcement's. A problem's edit history has no ⋯ of its own: no report
+  names a single edit, and the history opens only from the problem's page,
+  whose ⋯ reports the problem or blocks its author; either takes the history
+  away together with the problem (of a featured one, which stays open, the
+  past words). On an
   edit request, the ⋯ beside its sender reports the request (target type
   `chunk_edit_request`), and the chunk's author stops being sent that request
   while the report is open. App versions from before that target type report
@@ -577,6 +587,20 @@ is filtered, and reports alone do not count as filtering.
   comments and its like follow the same rule, so a problem that is flagged,
   removed or edited leaves all of them at once. A signed-out player gets the
   daily puzzle and the featured problems only.
+- **Who sees a problem's edit history in the app:** whoever the app shows the
+  problem's page (`GET /api/mobile/v1/puzzles/[id]/history`,
+  `.../position-memory/[id]/history`), so a signed-out player gets that of a
+  featured problem only, and a report, a block or a flag on another member's
+  problem takes the history away with the problem. (A featured problem stays
+  open in each case, and its history with it, but without the past words;
+  Remove content takes both away.) What an edit changed in the
+  position and the moves is always there. A past title, description or note is
+  sent to registered members, and only when the edit it belongs to passed the
+  text check and the problem meets the conditions of another member's problem
+  above, featured or not; otherwise the app says that the text changed without
+  showing it. The author always sees their own words. No name is sent with the
+  history. The web's history page is unchanged: it shows every edit in full to
+  everyone, whatever the check says.
 - **Who sees a problem's author in the app:** the same members
   (`GET /api/mobile/v1/puzzles/[id]/author`, `.../position-memory/[id]/author`).
   A featured problem's page itself is open to everyone; a signed-out player, or one
@@ -809,13 +833,13 @@ avatars and posts passed, were flagged or wait for a verdict, the posts
 backing off after a failure, how long the oldest waiting item has waited,
 and today's usage against each daily cap. Under the posts, the same five
 numbers (passed, flagged, waiting, backing off, oldest in queue) are shown
-for chunks, for chunk edit requests, for problems and for member articles, and passed,
+for chunks, for chunk edit requests, for problems, for the edits in their history and for member articles, and passed,
 flagged and waiting for bios; published games and game comments are not
 counted on this page.
 
 The text check's cron takes its queues in a fixed order, so that a day whose
 budget runs out leaves the later ones waiting: posts, published games, game
-comments, chunks, chunk edit requests, problems, member articles, bios. Every queue
+comments, chunks, chunk edit requests, problems, the edits in their history, member articles, bios. Every queue
 gives 25 texts a run except member articles, which give 5: one article can
 be three calls and about 51 units (see "The daily budget"). An oldest-waiting age that keeps
 growing while usage is under its cap means the cron is not getting through:
@@ -827,7 +851,7 @@ what they flagged is a separate page, the next section.
 
 `/admin/flagged-content` (Flagged content in the admin sidebar) lists what is
 flagged now, one tab per kind: avatars, bios, posts, games, game comments,
-chunks, chunk edit requests, problems and member articles.
+chunks, chunk edit requests, problems, problem edit history and member articles.
 Each row shows the content itself, what it was flagged for, its author and
 its public page. The "Flagged ..." rows on `/admin/moderation`, the flagged numbers on
 `/admin/content-checks` and the notifications about flagged content all lead
@@ -842,6 +866,7 @@ goes to the audit log.
 | ------------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Remove (posts, games, game comments, chunks, problems) | It breaks the rules | Deletes the content for everyone, as Remove content on a report does. Logged as `delete_post`, `delete_game`, `delete_game_comment`, `delete_chunk` or `delete_position`                                                                             |
 | Remove (chunk edit requests)                           | It breaks the rules | Takes the request off every list, whatever its status; the row stays with status `removed`. Text already accepted into the chunk stays there. Logged as `remove_chunk_edit_request`                                                                  |
+| Remove (problem edit history)                          | It breaks the rules | Deletes that one edit from the problem's history, on the web and in the app. The problem and its other edits stay. Logged as `remove_problem_revision`, with the whole edit: the audit log has the only copy left                                    |
 | Take down (member articles)                            | It breaks the rules | Hides the article from everyone but its author, who can no longer edit or publish it and can still delete it, as Remove content on a report of it does. Logged as `remove_article`                                                                   |
 | Reset profile (avatars, bios)                          | It breaks the rules | Clears the whole public profile, not only the avatar or the bio (see "Profile reports"). Logged as `reset_profile`                                                                                                                                   |
 | Allow                                                  | A false positive    | Turns the verdict into `passed`, so the item leaves the list and the app may show it. Logged as `allow_flagged_content`, with the content and what it was flagged for (of a long article, its first 5,000 characters and the hash of the whole text) |
@@ -855,6 +880,15 @@ goes to the audit log.
   was already accepted, its text is the chunk's now: remove the chunk when that
   text breaks the rules. The proposer may send another request for the same
   chunk; a ban is what stops that.
+- **Removing an edit leaves the problem as it is.** What is flagged on the
+  Problem edit history tab is what the author wrote or replaced in one past
+  edit; "Public page" opens the web's history page, which shows which words
+  were before and which after, and shows them whatever the check says until
+  the edit is removed. When the problem's current text breaks the rules,
+  remove the problem on its own tab. The same words are often in two edits
+  (what one wrote, the next replaced): each is a row here, decided on its own.
+  Allow such an edit when the words are harmless: an edit is never judged
+  again, so without Allow the app would withhold them for good.
 - **Removing here closes no report.** When the same content was also
   reported, close the report at `/admin/reports` with Mark handled.
 
@@ -888,18 +922,21 @@ UPDATE public.chunks SET content_check_verdict = NULL, content_check_hash = NULL
 UPDATE public.chunk_edit_requests SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Puzzle or position-memory problem
 UPDATE public.positions SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND type IN ('puzzle', 'memory') AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
+-- Edit in a problem's history (no hash: the verdict alone decides)
+UPDATE public.position_content_revisions SET content_check_verdict = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 -- Member article (judging it again can cost up to about 51 units)
 UPDATE public.articles SET content_check_verdict = NULL, content_check_hash = NULL, content_check_categories = NULL, content_check_failed_at = NULL WHERE id = '<id>' AND origin = 'member' AND content_check_verdict = 'flagged' AND content_check_categories IS NULL;
 ```
 
-Chunks, chunk edit requests, problems and member articles have stored their reasons
+Chunks, chunk edit requests, problems, the edits in their history and member articles have stored their reasons
 from their first verdict, so for them "Not recorded" does not occur and the
-last four statements match nothing; they are here for the day one of these
+last five statements match nothing; they are here for the day one of these
 verdicts has to be given again for another cause, with the last condition
 (`content_check_categories IS NULL`) left off.
 
 The hash (for an avatar, the URL) is what puts the row back in the cron's
-queue: with only the verdict emptied it would never be judged again. The
+queue: with only the verdict emptied it would never be judged again (an edit
+in a problem's history has no hash, and there the verdict does it). The
 failure time is emptied because the cron skips a text for six hours after a
 failure; avatars have no such column.
 
@@ -1179,6 +1216,33 @@ problem edited since its verdict is listed as well, until it is judged again):
 
 ```sql
 SELECT id, type, user_id, created_at, title, description, content_check_categories FROM public.positions WHERE type IN ('puzzle', 'memory') AND deleted_at IS NULL AND user_id IS NOT NULL AND content_check_verdict = 'flagged' ORDER BY created_at DESC LIMIT 20;
+```
+
+**The edits in a problem's history** are judged too, because the app shows the
+titles, descriptions and notes a problem used to have, and the problem's own
+verdict covers its current text only. Each edit is one row of
+`position_content_revisions`, judged on its own right after the edit is
+answered (`checkProblemRevisionTextsNow` in
+`check-unchecked-problem-revision-texts.ts`), and otherwise by the same cron
+after the problems and before the member articles, 25 a run, oldest edit
+first. An edit's text is what it changed of the title, the description and
+the notes, before and after, judged as one; an edit of the position or the
+moves alone has no text and is not judged, nor is one of a deleted problem or
+of a problem whose author has no account. A row is written once and never
+edited, so it has no hash: a verdict (`content_check_verdict`) is final unless
+a moderator changes it. The edits from before this check have no verdict
+either, so the cron works through them. A flagged edit does not touch the
+problem, which has a verdict of its own; the app withholds the edit's words,
+and the web's history page shows them as before. Each one puts "Problem edit
+history flagged by the text check" in the admin inbox, and the Sentry warnings
+are `problem-revision-text-check-flagged` and
+`problem-revision-text-check-cron-failed`, counts only. Decide each on the
+Problem edit history tab of `/admin/flagged-content`: Remove deletes that one
+edit from the history, Allow lets the app show its words (see "Deciding what
+the checks flagged"). The list as rows:
+
+```sql
+SELECT r.id, r.position_id, r.editor_id, r.created_at, r.changes, r.content_check_categories FROM public.position_content_revisions r JOIN public.positions p ON p.id = r.position_id WHERE p.deleted_at IS NULL AND p.user_id IS NOT NULL AND r.content_check_verdict = 'flagged' ORDER BY r.created_at DESC LIMIT 20;
 ```
 
 **Member articles** are judged right after they are published, and after
