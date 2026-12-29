@@ -23,6 +23,7 @@ describe('actionBadgeVariant', () => {
     ['grant_rank', 'neutral'],
     ['delete_chunk', 'neutral'],
     ['remove_article', 'caution'],
+    ['remove_problem_revision', 'caution'],
   ])('draws %s as %s', (action, variant) => {
     expect(actionBadgeVariant(action)).toBe(variant);
   });

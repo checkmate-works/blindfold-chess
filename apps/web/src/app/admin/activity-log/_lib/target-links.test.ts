@@ -14,6 +14,8 @@ vi.mock('@/lib/db', async () => {
 
 const USER_ID = '00000000-0000-4000-8000-000000000001';
 const CHUNK_ID = '00000000-0000-4000-8000-000000000002';
+const REVISION_ID = '00000000-0000-4000-8000-000000000003';
+const POSITION_ID = '00000000-0000-4000-8000-000000000004';
 
 function log(targetType: string, targetId: string): UserActivityLog {
   return { targetType, targetId } as UserActivityLog;
@@ -53,6 +55,24 @@ describe('resolveTargetLinks', () => {
     expect(links.get(activityTargetKey('chunk', CHUNK_ID))).toEqual({
       path: '/chunks/italian',
       label: 'Italian',
+    });
+  });
+
+  it.each([
+    ['puzzle', `/practice/puzzle/${POSITION_ID}/history`],
+    ['memory', `/practice/position-memory/${POSITION_ID}/history`],
+  ])("links an edit of a %s problem to the problem's edit history", async (type, path) => {
+    mockSelect.mockReturnValueOnce(
+      mockChain([{ id: REVISION_ID, positionId: POSITION_ID, type, title: 'Mate in two' }])
+    );
+
+    const links = await resolveTargetLinks([
+      { targetType: 'problem_revision', targetId: REVISION_ID },
+    ]);
+
+    expect(links.get(activityTargetKey('problem_revision', REVISION_ID))).toEqual({
+      path,
+      label: 'Mate in two',
     });
   });
 
