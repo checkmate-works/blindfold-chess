@@ -374,7 +374,7 @@ export async function loadSavedGames(): Promise<SavedGame[]> {
 
 /**
  * The saved games as last read, for a list's first frame: the play tab's
- * badge reads them as the app starts, so the play tab and the saved games
+ * badge reads them as the app starts, so the tab and the home card
  * open with their rows in place instead of drawing "no games" for the
  * moment the read takes. The list reads again as it mounts, so a write
  * since is only a frame away. Null before the first read.

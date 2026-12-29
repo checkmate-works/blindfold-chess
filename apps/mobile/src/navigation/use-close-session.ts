@@ -29,7 +29,7 @@ import { routeNameBelow } from "./route-below";
  * - `closeToMenu()` — "back to menu" — returns to the screen the setup
  *   was opened from: it pops the modal and the screen under it (the setup,
  *   or a saved game's page), landing on the practice list, a dojo rank's
- *   requirements, My Records or the saved games, wherever the player chose
+ *   requirements or My Records, wherever the player chose
  *   this from. With only the tabs under the modal it pops to them.
  *
  * When the modal is the first route (the app was opened on a deep link, or

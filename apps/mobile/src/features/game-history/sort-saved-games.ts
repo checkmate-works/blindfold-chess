@@ -1,14 +1,14 @@
 import type { SavedGame } from "./game-history";
 
 /**
- * The orders the lists of saved games can be shown in, the web's
+ * The orders the saved games can be shown in, the web's
  * `/games` sort reduced to the two keys, each newest first: the game played
  * most recently (`lastPlayed`, the default and the order the games are
  * stored in), or the game started most recently (`created`).
  *
  * The web also offers each key oldest first. Left out here: with at most
  * `MAX_SAVED_GAMES` games on the device, the oldest is a short scroll away
- * in the full list, and two chips fit one row at any width.
+ * down the list, and two chips fit one row at any width.
  */
 export const SAVED_GAME_SORTS = ["lastPlayed", "created"] as const;
 export type SavedGameSort = (typeof SAVED_GAME_SORTS)[number];

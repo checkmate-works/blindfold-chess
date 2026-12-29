@@ -1318,13 +1318,11 @@
     "recallThisGame": "Recall this game"
   },
   "gameHistory": {
-    "title": "Your games",
     "rankGoals": "Ranks earned by beating the AI",
     "sortLabel": "Sort your games",
     "detailTitle": "Game",
     "empty": "Your games will appear here. A game you leave can be resumed.",
     "note": "Games are kept on this device only (up to {{max}}).",
-    "seeAll": "See all ({{count}})",
     "rowDetail": "Level {{level}} · {{moves}} moves · {{date}}",
     "result": {
       "win": "Win",

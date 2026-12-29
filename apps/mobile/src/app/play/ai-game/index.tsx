@@ -26,6 +26,7 @@ import {
   RankGoalSheet,
   SettingsForm,
 } from "../../../features/ai-game/components";
+import { openTab } from "../../../features/dojo/stage-target";
 import { useDojoJourney } from "../../../features/dojo/use-dojo-journey";
 import { useGameSettings } from "../../../features/ai-game/hooks";
 import {
@@ -56,7 +57,7 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * in its route params (`fen`, `moves`: `decodeStartParams`), sent by a
  * guide's link card or by one of the other ways to start (a position set up
  * by hand, an opening, a PGN). Those three are not offered here: they are
- * reached from the "+" of the lists of games, whose sheet (`NewGameSheet`)
+ * reached from the play tab's "+", whose sheet (`NewGameSheet`)
  * leads to a screen for each, and that screen opens this one with the start
  * it chose.
  * They were once placed at the top of this screen (2026-11), where choices
@@ -75,10 +76,11 @@ const START_BOARD_INSET = (spacing.lg + 1 + spacing.md) * 2;
  * The rank sheet is told the start too: 1dan asks for a win from the
  * standard start with nothing set up, and the sheet says so when it is not.
  *
- * Every way into a new game passes through here (home's card, the "+" of
- * the lists of games, a guide's link card, a finished game's Play Again),
+ * Every way into a new game passes through here (home's card, the play tab's
+ * "+", a guide's link card, a finished game's Play Again),
  * so this is where the device's game limit stops one: with {@link MAX_SAVED_GAMES} kept, Start is off and
- * the screen opens on a row into the saved games, where one is deleted.
+ * the screen opens on a row that closes it onto the play tab's own games,
+ * where one is deleted.
  * Resuming a saved game does not come here and is never stopped.
  *
  * The header's ribbon opens the next game rank's conditions
@@ -197,7 +199,7 @@ export default function AiGameSetup() {
             <ListRow
               title={t("gameHistory.manageGames")}
               leading={<ListIcon ionicon="trash-outline" />}
-              onPress={() => router.push("/play/games")}
+              onPress={() => openTab(router, "/play?side=mine")}
               testID="game-limit-manage"
             />
           </ListSection>

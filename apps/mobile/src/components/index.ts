@@ -15,6 +15,7 @@ export type { FilterChipOption } from "./FilterChips";
 export {
   AboveFloatingActionButton,
   FLOATING_ACTION_BUTTON_ROOM,
+  FloatingActionBar,
   FloatingActionButton,
   FloatingOverTab,
   useFloatingActionButtonClearance,

@@ -5,12 +5,11 @@ import { FloatingActionButton } from "../../../components";
 import { NewGameSheet } from "./NewGameSheet";
 
 /**
- * The "+" of the lists of games: opens the ways to start a new one
+ * The "+" of the player's own games on the play tab: opens the ways to start a new one
  * (`NewGameSheet`).
  *
  * @description
- * It means a new game wherever it is drawn. The play tab's "Shared games" side
- * has the button that publishes one in its place (`PublishGameButton`), with a
+ * The tab's "Shared games" side has the button that publishes one in its place (`PublishGameButton`), with a
  * mark of its own: a "+" that changed its meaning with the side would be
  * pressed by mistake. It is not stopped when the device's game limit is reached: the
  * setup screen every start ends on stops the game and says why.

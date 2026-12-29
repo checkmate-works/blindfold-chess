@@ -34,9 +34,7 @@ const DETAIL_LINE = 20;
  * app, it holds its room with the shape of a game in progress.
  *
  * "All games" opens the play tab on the player's own games, where the "+", the
- * order and the published games are too, as the web's link opens `/games`. It
- * used to push the full list (`/play/games`), which looked like the tab
- * without being it.
+ * order and the published games are too, as the web's link opens `/games`.
  *
  * It names no engine, where the web draws the engine's logo: the app plays
  * Stockfish only.
