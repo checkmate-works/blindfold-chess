@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { chunkEditRequests, chunks, db } from '@/lib/db';
 import { guardOwnership } from '@/lib/ownership-guard';
@@ -75,21 +75,27 @@ export async function loadOwnedChunk(
 type ChunkEditRequestRejectTx = { update: typeof db.update };
 
 /**
- * Auto-reject every still-pending edit request for a chunk. Used by both the
- * publish and delete paths: once a chunk leaves the draft state its
- * `/chunks/[slug]/edit-requests` review page 404s, so pending requests would
- * otherwise strand with no path to resolve. Resolution metadata mirrors the
- * owner-driven reject path so the audit history stays uniform. Intentionally
- * silent — reject does not notify.
+ * Auto-reject every still-pending edit request for the given chunks. Used by
+ * the publish path and by every delete (the author's, an admin's, and the
+ * retirement of a deleted account's drafts): once a chunk leaves the draft
+ * state its `/chunks/[slug]/edit-requests` review page 404s, so pending
+ * requests would otherwise strand with no path to resolve. Resolution metadata
+ * mirrors the owner-driven reject path so the audit history stays uniform.
+ * Intentionally silent — reject does not notify.
+ *
+ * @param resolverId - Who took the chunks out of the draft state: their
+ *   author, or the admin who deleted one.
  */
 export async function autoRejectPendingEditRequests(
   tx: ChunkEditRequestRejectTx,
-  chunkId: string,
+  chunkIds: readonly string[],
   resolverId: string,
   resolvedAt: Date
 ): Promise<void> {
   await tx
     .update(chunkEditRequests)
     .set({ status: 'rejected', resolvedAt, resolverId })
-    .where(and(eq(chunkEditRequests.chunkId, chunkId), eq(chunkEditRequests.status, 'pending')));
+    .where(
+      and(inArray(chunkEditRequests.chunkId, chunkIds), eq(chunkEditRequests.status, 'pending'))
+    );
 }

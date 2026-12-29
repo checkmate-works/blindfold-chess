@@ -41,10 +41,19 @@ const mockDeletePositionDraftsForUser = vi.fn();
 const mockDeleteMemberArticlesOfUser = vi.fn();
 
 const mockSet = vi.fn();
-// The chunk soft-delete awaits `update(...).set(...).where(...)` directly while
-// the profile anonymisation chains `.returning({ username })` onto it, so the
-// stub has to be a thenable AND a builder.
-const mockReturning = vi.fn().mockResolvedValue([{ username: 'retained-name' }]);
+const mockUpdate = () => ({
+  set: (values: Record<string, unknown>) => {
+    mockSet(values);
+    return { where: mockWhere };
+  },
+});
+// The edit-request rejection awaits `update(...).set(...).where(...)` directly
+// while the profile anonymisation chains `.returning({ username })` and the
+// chunk soft-delete `.returning({ id })` onto it, so the stub has to be a
+// thenable AND a builder.
+const mockReturning = vi
+  .fn()
+  .mockResolvedValue([{ username: 'retained-name', id: 'retired-chunk-id' }]);
 const mockWhere = vi.fn((..._args: unknown[]) => ({
   returning: mockReturning,
   then: (resolve: (value: unknown) => unknown) => resolve(undefined),
@@ -99,12 +108,9 @@ vi.mock('@/lib/position-drafts/delete-for-user', () => ({
 vi.mock('@/lib/db', async () => ({
   ...(await actualDbSchema()),
   db: {
-    update: () => ({
-      set: (values: Record<string, unknown>) => {
-        mockSet(values);
-        return { where: mockWhere };
-      },
-    }),
+    update: () => mockUpdate(),
+    transaction: (run: (tx: { update: typeof mockUpdate }) => Promise<unknown>) =>
+      run({ update: mockUpdate }),
     delete: (...args: unknown[]) => mockDelete(...args),
     select: (...args: unknown[]) => mockSelect(...args),
   },
@@ -599,7 +605,10 @@ describe('deleteAccount', () => {
     it('retires drafts, deletes received likes and revokes Apple tokens, without touching the profile', async () => {
       await retireOwnedLeftovers(testUserId);
 
-      expect(mockSet.mock.calls).toEqual([[{ deletedAt: expect.any(Date) }]]);
+      expect(mockSet.mock.calls).toEqual([
+        [{ deletedAt: expect.any(Date) }],
+        [{ status: 'rejected', resolvedAt: expect.any(Date), resolverId: testUserId }],
+      ]);
       expect(mockDelete).toHaveBeenCalledTimes(8);
       expect(mockRevokeAppleTokens).toHaveBeenCalledWith(testUserId);
       expect(mockRemove).not.toHaveBeenCalled();

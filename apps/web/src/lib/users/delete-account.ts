@@ -5,6 +5,7 @@ import { revokeAppleTokens } from '@/lib/apple/refresh-tokens';
 import { deleteMemberArticlesOfUser } from '@/lib/articles/member-article-mutations';
 import { cancelAllActiveSubscriptions } from '@/lib/billing/cancel-subscriptions';
 import { expireLeaderboards, expireProfileCache } from '@/lib/cache-expire';
+import { autoRejectPendingEditRequests } from '@/lib/chunks/chunk-mutation-guards';
 import {
   chunks,
   db,
@@ -342,12 +343,27 @@ async function runCleanupStep(
  * same soft-delete the author's own `deleteChunkEntry` uses — an UPDATE, so it
  * never trips the `position_chunks` / `game_chunks` chunk_id RESTRICT FKs
  * (drafts cannot be attached anyway; attachment is published-only).
+ *
+ * As there, the edit requests still pending on the drafts are rejected in the
+ * same transaction, in the leaving member's name. A retry finds no draft that
+ * is not deleted, so the two must not be able to succeed separately.
  */
 async function softDeleteDraftChunks(userId: string): Promise<void> {
-  await db
-    .update(chunks)
-    .set({ deletedAt: new Date() })
-    .where(and(eq(chunks.userId, userId), eq(chunks.status, 'draft'), isNull(chunks.deletedAt)));
+  const deletedAt = new Date();
+  await db.transaction(async (tx) => {
+    const retired = await tx
+      .update(chunks)
+      .set({ deletedAt })
+      .where(and(eq(chunks.userId, userId), eq(chunks.status, 'draft'), isNull(chunks.deletedAt)))
+      .returning({ id: chunks.id });
+    if (retired.length === 0) return;
+    await autoRejectPendingEditRequests(
+      tx,
+      retired.map(({ id }) => id),
+      userId,
+      deletedAt
+    );
+  });
 }
 
 /**

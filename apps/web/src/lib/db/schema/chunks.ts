@@ -462,7 +462,8 @@ export const chunkEditRequests = pgTable(
     resolvedAt: timestamp('resolved_at', { withTimezone: true }),
     /**
      * The user who moved the request out of `pending`. For
-     * accept / reject this is the chunk owner; for withdraw this is
+     * accept / reject this is the chunk owner, or the admin whose
+     * deletion of the chunk rejected it; for withdraw this is
      * the proposer (equal to `proposer_id`). NULL while pending or
      * after the resolver's account is hard-deleted (FK SET NULL).
      */

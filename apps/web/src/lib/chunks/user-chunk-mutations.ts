@@ -494,7 +494,7 @@ export async function publishChunkForUser(userId: string, id: string): Promise<U
     // Auto-reject any still-pending edit requests so they don't
     // strand behind the now-inaccessible review UI (the
     // /chunks/[slug]/edit-requests page 404s for non-draft chunks).
-    await autoRejectPendingEditRequests(tx, id, user.id, now);
+    await autoRejectPendingEditRequests(tx, [id], user.id, now);
 
     // Surface the publish in the home timeline. A chunk created as
     // draft and later promoted thus emits two feed rows (one `created`
@@ -563,7 +563,7 @@ export async function deleteChunkForUser(userId: string, id: string): Promise<De
     // 404s for deleted chunks (soft delete doesn't cascade to
     // chunk_edit_requests at the FK level), so without this sweep
     // the rows would sit pending forever with no path to resolve.
-    await autoRejectPendingEditRequests(tx, id, user.id, deletedAt);
+    await autoRejectPendingEditRequests(tx, [id], user.id, deletedAt);
   });
 
   dispatchChunkEvent({

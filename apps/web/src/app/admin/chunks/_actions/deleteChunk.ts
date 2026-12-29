@@ -7,6 +7,7 @@ import type { DeleteResult } from '@/app/admin/_lib/action-factories';
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { and, eq, isNull } from 'drizzle-orm';
 
+import { autoRejectPendingEditRequests } from '@/lib/chunks/chunk-mutation-guards';
 import { chunks, db } from '@/lib/db';
 import { logModerationAction } from '@/lib/moderation/audit';
 import { validateModerationReason } from '@/lib/moderation/validate-reason';
@@ -60,8 +61,13 @@ export async function deleteChunk(id: string, reason?: string): Promise<DeleteRe
 
   const ipAddress = await getClientIp();
 
+  const deletedAt = new Date();
+
   await db.transaction(async (tx) => {
-    await tx.update(chunks).set({ deletedAt: new Date() }).where(eq(chunks.id, id));
+    await tx.update(chunks).set({ deletedAt }).where(eq(chunks.id, id));
+
+    // Nobody can review them once the chunk's pages are gone.
+    await autoRejectPendingEditRequests(tx, [id], auth.userId, deletedAt);
 
     await logModerationAction(tx, {
       actorId: auth.userId,
