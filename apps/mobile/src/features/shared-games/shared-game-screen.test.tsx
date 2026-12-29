@@ -75,7 +75,18 @@ vi.mock("../../components/Snackbar", () => ({
   ),
 }));
 vi.mock("../game-history/GameReview", () => ({
-  GameReview: ({ notice }: { notice?: ReactNode }) => <>{notice}</>,
+  GameReview: ({
+    actions,
+    notice,
+  }: {
+    actions?: ReactNode;
+    notice?: ReactNode;
+  }) => (
+    <>
+      {actions}
+      {notice}
+    </>
+  ),
 }));
 vi.mock("../game-history/reviewed-game", () => ({
   reviewedGameOfShared: () => ({ moves: [] }),
@@ -87,7 +98,33 @@ vi.mock("../members/MemberLink", () => ({ MemberLink: () => null }));
 vi.mock("./GameComments", () => ({
   useGameComments: () => ({ sheet: null, onUnblocked: vi.fn() }),
 }));
-vi.mock("./PublishGameForm", () => ({ confirmSharedGameWithdrawal: vi.fn() }));
+vi.mock("./PublishGameForm", () => ({
+  sharedGameWithdrawalQuestion: () => ({}),
+}));
+// The menu reduced to its Withdraw row, already confirmed.
+vi.mock("../../components/OwnContentMenu", () => ({
+  OwnContentMenu: ({
+    onDelete,
+    leave,
+    onDeleted,
+  }: {
+    onDelete: () => Promise<string | null>;
+    leave: () => void;
+    onDeleted: () => void;
+  }) => (
+    <button
+      onClick={() =>
+        void onDelete().then((failure) => {
+          if (failure !== null) return;
+          leave();
+          onDeleted();
+        })
+      }
+    >
+      withdraw
+    </button>
+  ),
+}));
 vi.mock("./publish-api", () => ({ withdrawSharedGame: vi.fn() }));
 vi.mock("./SharedGameRow", () => ({
   sharedGameAuthorName: () => "Bob",
@@ -134,6 +171,7 @@ import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
 import { ModerationSnackbar } from "../moderation";
 import { blockPlayer, unblockPlayer } from "../moderation/moderation-api";
 import { takeModerationNotice } from "../moderation/moderation-notice";
+import { withdrawSharedGame } from "./publish-api";
 import { fetchSharedGame, type SharedGameDetail } from "./shared-games-api";
 
 beforeEach(() => {
@@ -168,6 +206,34 @@ describe("SharedGameScreen", () => {
     expect(screen.queryByText("moderation.blocked")).not.toBeNull();
     fireEvent.click(screen.getByText("moderation.undo"));
     expect(unblockPlayer).toHaveBeenCalledWith("bob");
+  });
+
+  it("has no Withdraw on another member's game", async () => {
+    render(<SharedGameScreen />);
+    await screen.findByText("block");
+    expect(screen.queryByText("withdraw")).toBeNull();
+  });
+
+  it("leaves the notice of the viewer's withdrawal to the screen it goes back to", async () => {
+    router.back.mockClear();
+    vi.mocked(withdrawSharedGame).mockResolvedValue({ ok: true });
+    vi.mocked(fetchSharedGame).mockResolvedValue({
+      id: "g1",
+      title: "A game",
+      createdAt: "2026-01-01T00:00:00Z",
+      author: null,
+      self: true,
+      checked: true,
+    } as unknown as SharedGameDetail);
+    const page = render(<SharedGameScreen />);
+    fireEvent.click(await screen.findByText("withdraw"));
+    await waitFor(() => expect(router.back).toHaveBeenCalledOnce());
+    const withdrawn = "sharedGames.publish.withdrawnNotice";
+    expect(screen.queryByText(withdrawn)).toBeNull();
+    page.unmount();
+
+    render(<ScreenNoticeSnackbar />);
+    expect(screen.queryByText(withdrawn)).not.toBeNull();
   });
 });
 

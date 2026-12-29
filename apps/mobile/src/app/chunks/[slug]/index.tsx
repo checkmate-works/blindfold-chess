@@ -13,6 +13,7 @@ import {
   ListSection,
   Screen,
 } from "../../../components";
+import { OwnContentMenu } from "../../../components/OwnContentMenu";
 import { ScreenMessage } from "../../../components/ScreenMessage";
 import { ChunkBoard } from "../../../features/chunks/ChunkBoard";
 import {
@@ -83,7 +84,9 @@ import {
  * and reads the edit requests other members sent; another member sends one,
  * or looks at the one they sent. Settling locks the chunk for good and
  * deleting cannot be undone, so each asks first; an edit request is closed
- * by either.
+ * by either. Edit and Delete are under the "⋯" of the author's line, Delete
+ * alone once the chunk is settled; settling is a button of the page, being
+ * the step the chunk still waits for.
  *
  * A notification about a comment opens the page as `?comment=<id>`, with the
  * comment scrolled into sight and highlighted for a moment.
@@ -225,13 +228,13 @@ function ChunkPage({
     },
   };
 
-  const fail = (code: string) =>
+  const errorText = (code: string) =>
     // chunks.errors.{titleRequired,titleTooLong,slugRequired,slugTooLong,
     // slugInvalid,slugTaken,descriptionTooLong,descriptionRequired,
     // cannotEditPublished,nothingProposed,commentTooLong,alreadyHasPending,
     // alreadyResolved,chunkNotDraft,ownerCannotPropose,blocked,
     // termsAcceptanceRequired,rateLimited,notFound,signedOut,offline,generic}
-    Alert.alert(t(chunkErrorKey(code)));
+    t(chunkErrorKey(code));
 
   const publish = () => {
     if (busy !== null) return;
@@ -247,7 +250,7 @@ function ChunkPage({
             void publishChunk(chunk.slug).then((result) => {
               setBusy(null);
               if ("error" in result) {
-                fail(result.error);
+                Alert.alert(errorText(result.error));
                 return;
               }
               postScreenNotice({ kind: "chunkPublished" });
@@ -260,32 +263,37 @@ function ChunkPage({
     );
   };
 
-  const remove = () => {
-    if (busy !== null) return;
-    Alert.alert(
-      t("chunks.detail.deleteConfirm.title"),
-      t("chunks.detail.deleteConfirm.message"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("chunks.detail.deleteConfirm.confirm"),
-          style: "destructive",
-          onPress: () => {
-            setBusy("delete");
-            void deleteChunk(chunk.slug).then((result) => {
-              setBusy(null);
-              if ("error" in result) {
-                fail(result.error);
-                return;
-              }
-              leave();
-              postScreenNotice({ kind: "chunkDeleted" });
-            });
-          },
-        },
-      ],
-    );
-  };
+  const ownMenu = (
+    <OwnContentMenu
+      title={chunk.title}
+      editLabel={t("chunks.detail.edit")}
+      onEdit={
+        isDraft
+          ? () =>
+              router.push({
+                pathname: "/chunks/[slug]/edit",
+                params: { slug: chunk.slug },
+              })
+          : undefined
+      }
+      deleteLabel={t("chunks.detail.delete")}
+      question={{
+        title: t("chunks.detail.deleteConfirm.title"),
+        message: t("chunks.detail.deleteConfirm.message"),
+        confirm: t("chunks.detail.deleteConfirm.confirm"),
+      }}
+      onDelete={async () => {
+        setBusy("delete");
+        const result = await deleteChunk(chunk.slug);
+        setBusy(null);
+        return "error" in result ? errorText(result.error) : null;
+      }}
+      leave={leave}
+      onDeleted={() => postScreenNotice({ kind: "chunkDeleted" })}
+      busy={busy !== null}
+      testIDPrefix="chunk"
+    />
+  );
 
   const feedback =
     isDraft && chunk.feedbackTopics.length > 0
@@ -363,6 +371,7 @@ function ChunkPage({
             date={date}
             reportTarget={{ targetType: "chunk", targetId: chunk.id }}
             onActions={comments.list.onActions}
+            ownMenu={ownMenu}
             testID="chunk"
           />
           <LikeToggle
@@ -421,50 +430,21 @@ function ChunkPage({
           </ListSection>
         ) : null}
 
-        {chunk.self ? (
-          <View style={styles.ownerActions}>
-            {isDraft ? (
-              <>
-                <Button
-                  title={t("chunks.detail.edit")}
-                  variant="outline"
-                  fullWidth
-                  onPress={() =>
-                    router.push({
-                      pathname: "/chunks/[slug]/edit",
-                      params: { slug: chunk.slug },
-                    })
-                  }
-                  disabled={busy !== null}
-                  testID="chunk-edit"
-                />
-                <Button
-                  title={t("chunks.detail.publish")}
-                  variant="outline"
-                  fullWidth
-                  onPress={publish}
-                  loading={busy === "publish"}
-                  disabled={busy === "delete"}
-                  testID="chunk-publish"
-                />
-              </>
-            ) : (
-              <Text style={[styles.note, { color: colors.mutedForeground }]}>
-                {t("chunks.detail.lockedNote")}
-              </Text>
-            )}
-            <Button
-              title={t("chunks.detail.delete")}
-              variant="ghost"
-              fullWidth
-              onPress={remove}
-              loading={busy === "delete"}
-              disabled={busy === "publish"}
-              textStyle={{ color: colors.destructive }}
-              testID="chunk-delete"
-            />
-          </View>
-        ) : null}
+        {!chunk.self ? null : isDraft ? (
+          <Button
+            title={t("chunks.detail.publish")}
+            variant="outline"
+            fullWidth
+            onPress={publish}
+            loading={busy === "publish"}
+            disabled={busy === "delete"}
+            testID="chunk-publish"
+          />
+        ) : (
+          <Text style={[styles.note, { color: colors.mutedForeground }]}>
+            {t("chunks.detail.lockedNote")}
+          </Text>
+        )}
 
         {chunk.problems.length > 0 ? (
           <ListSection title={t("chunks.detail.problems")} collection>
@@ -552,8 +532,5 @@ const styles = StyleSheet.create({
   note: {
     fontSize: fontSize.sm,
     lineHeight: 20,
-  },
-  ownerActions: {
-    gap: spacing.sm,
   },
 });

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import {
   TextField,
 } from "../../components";
 import { TermsAgreementField } from "../account/TermsAgreementField";
+import { confirmDelete } from "../../lib/confirm-delete";
 import { useMountedRef } from "../../lib/use-mounted-ref";
 import { fontSize, spacing, useTheme } from "../../theme";
 import {
@@ -215,18 +216,16 @@ export function confirmSharedGameWithdrawal(
   t: TFunction,
   onConfirm: () => void,
 ): void {
-  Alert.alert(
-    t("sharedGames.publish.withdrawConfirm.title"),
-    t("sharedGames.publish.withdrawConfirm.message"),
-    [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("sharedGames.publish.withdrawConfirm.confirm"),
-        style: "destructive",
-        onPress: onConfirm,
-      },
-    ],
-  );
+  confirmDelete(t, sharedGameWithdrawalQuestion(t), onConfirm);
+}
+
+/** What is asked before a published game is withdrawn. */
+export function sharedGameWithdrawalQuestion(t: TFunction) {
+  return {
+    title: t("sharedGames.publish.withdrawConfirm.title"),
+    message: t("sharedGames.publish.withdrawConfirm.message"),
+    confirm: t("sharedGames.publish.withdrawConfirm.confirm"),
+  };
 }
 
 /** The minimum height of the description field: about four lines. */

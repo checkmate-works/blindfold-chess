@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Button, ListRow, Screen } from "../../../components";
+import { OwnContentMenu } from "../../../components/OwnContentMenu";
 import { ScreenMessage } from "../../../components/ScreenMessage";
 import { GameReview } from "../../../features/game-history/GameReview";
 import { NewGameFromPosition } from "../../../features/game-history/NewGameFromPosition";
@@ -22,7 +23,7 @@ import {
 } from "../../../features/moderation";
 import { useGameComments } from "../../../features/shared-games/GameComments";
 import { boardPlyOfCommentPly } from "../../../features/shared-games/game-comment-thread";
-import { confirmSharedGameWithdrawal } from "../../../features/shared-games/PublishGameForm";
+import { sharedGameWithdrawalQuestion } from "../../../features/shared-games/PublishGameForm";
 import { withdrawSharedGame } from "../../../features/shared-games/publish-api";
 import {
   sharedGameAuthorName,
@@ -50,9 +51,9 @@ import {
 /**
  * Shared Game (公開された対局): one game a member published, replayed, with
  * its title, description and author, its like, Share, and Report and Block
- * on the author's line (or, on the viewer's own game, editing and
- * withdrawing it). Pushed on the root stack, never as a modal: it leads on
- * to a member's profile and the publish form.
+ * under the "⋯" of the author's line (on the viewer's own game, editing and
+ * withdrawing it instead). Pushed on the root stack, never as a modal: it
+ * leads on to a member's profile and the publish form.
  *
  * @description
  * The game is replayed by `GameReview`, the same review a game saved on this
@@ -217,27 +218,34 @@ function SharedGameReview({
   const share = () =>
     void Share.share({ message: sharedGameWebUrl(game.id, i18n.language) });
 
-  const edit = () =>
-    router.push({
-      pathname: "/play/games/publish",
-      params: { sharedGameId: game.id },
-    });
-  const withdraw = () => {
-    if (withdrawing) return;
-    confirmSharedGameWithdrawal(t, () => {
-      setWithdrawing(true);
-      void withdrawSharedGame(game.id).then((result) => {
+  const ownMenu = (
+    <OwnContentMenu
+      title={game.title}
+      editLabel={t("sharedGames.publish.row.edit")}
+      onEdit={() =>
+        router.push({
+          pathname: "/play/games/publish",
+          params: { sharedGameId: game.id },
+        })
+      }
+      deleteLabel={t("sharedGames.publish.row.withdraw")}
+      question={sharedGameWithdrawalQuestion(t)}
+      onDelete={async () => {
+        setWithdrawing(true);
+        const result = await withdrawSharedGame(game.id);
         setWithdrawing(false);
-        if ("ok" in result) {
-          notifySharedGamesChanged();
-          leave();
-          postScreenNotice({ kind: "sharedGameWithdrawn" });
-        } else {
-          postScreenNotice({ kind: "sharedGameWithdrawFailed" });
+        if (!("ok" in result)) {
+          return t("sharedGames.publish.withdrawFailedNotice");
         }
-      });
-    });
-  };
+        notifySharedGamesChanged();
+        return null;
+      }}
+      leave={leave}
+      onDeleted={() => postScreenNotice({ kind: "sharedGameWithdrawn" })}
+      busy={withdrawing}
+      testIDPrefix="shared-game"
+    />
+  );
 
   return (
     <>
@@ -312,6 +320,7 @@ function SharedGameReview({
                 date={date}
                 reportTarget={{ targetType: "game", targetId: game.id }}
                 onActions={setActionsFor}
+                ownMenu={ownMenu}
                 testID="shared-game"
               />
               <LikeToggle
@@ -328,27 +337,6 @@ function SharedGameReview({
               onPress={share}
               testID="shared-game-share"
             />
-            {game.self ? (
-              <>
-                <Button
-                  title={t("sharedGames.publish.row.edit")}
-                  variant="outline"
-                  fullWidth
-                  onPress={edit}
-                  disabled={withdrawing}
-                  testID="shared-game-edit"
-                />
-                <Button
-                  title={t("sharedGames.publish.row.withdraw")}
-                  variant="ghost"
-                  fullWidth
-                  onPress={withdraw}
-                  loading={withdrawing}
-                  textStyle={{ color: colors.destructive }}
-                  testID="shared-game-withdraw"
-                />
-              </>
-            ) : null}
           </>
         }
         notice={
