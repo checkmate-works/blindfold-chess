@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockGame, createMockGames } from '@/lib/games/__test-support__/game-fixture';
@@ -171,7 +171,7 @@ describe('GamesPageClient', () => {
 
       render(<GamesPageClient locale="en" />);
 
-      expect(screen.getAllByRole('listitem')).toHaveLength(10);
+      expect(within(screen.getByTestId('game-list')).getAllByRole('listitem')).toHaveLength(10);
     });
 
     it('should limit display to 20 games maximum', () => {
@@ -180,7 +180,7 @@ describe('GamesPageClient', () => {
 
       render(<GamesPageClient locale="en" />);
 
-      expect(screen.getAllByRole('listitem')).toHaveLength(20);
+      expect(within(screen.getByTestId('game-list')).getAllByRole('listitem')).toHaveLength(20);
     });
 
     it('should show sort button when games exist', () => {
@@ -201,6 +201,36 @@ describe('GamesPageClient', () => {
       const bulkDeleteLink = screen.getByText('bulkDelete');
       expect(bulkDeleteLink).toBeInTheDocument();
       expect(bulkDeleteLink.closest('a')).toHaveAttribute('href', '/games/bulk-delete');
+    });
+  });
+
+  describe('ranks a won game earns', () => {
+    const rankLinks = () =>
+      screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('href')?.startsWith('/dojo/ranks/'));
+
+    it('lists them after the games, away from the sort button', () => {
+      mockUseGameList.mockReturnValue({ games: createMockGames(3), isLoading: false });
+
+      render(<GamesPageClient locale="en" />);
+
+      expect(rankLinks().map((link) => link.getAttribute('href'))).toEqual([
+        '/dojo/ranks/1kyu',
+        '/dojo/ranks/1dan',
+      ]);
+      const list = screen.getByTestId('game-list');
+      expect(
+        list.compareDocumentPosition(rankLinks()[0]!) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('lists them before the first game is played too', () => {
+      mockUseGameList.mockReturnValue({ games: [], isLoading: false });
+
+      render(<GamesPageClient locale="en" />);
+
+      expect(rankLinks()).toHaveLength(2);
     });
   });
 

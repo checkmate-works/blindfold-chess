@@ -15,6 +15,7 @@ import {
   TabScrollView,
 } from "../../../components";
 import { NewGameButton } from "../../../features/ai-game/components/NewGameButton";
+import { GameRankGoals } from "../../../features/game-history/GameRankGoals";
 import { GameRow } from "../../../features/game-history/GameRow";
 import { PublishNudge } from "../../../features/game-history/PublishNudge";
 import { useSavedGames } from "../../../features/game-history/useSavedGames";
@@ -134,6 +135,7 @@ function OwnGames() {
           <ListRow title={t("gameHistory.empty")} />
         )}
       </ListSection>
+      <GameRankGoals />
     </>
   );
 }

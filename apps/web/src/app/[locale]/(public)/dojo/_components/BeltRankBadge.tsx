@@ -24,8 +24,8 @@ type Props = {
    * What the badge is saying about the rank.
    *
    * `'target'` (default) invites the reader toward a rank they could earn —
-   * under a practice card, or above the games list — and carries a trailing
-   * arrow, because there the badge is a call to action.
+   * under a practice card — and carries a trailing arrow, because there the
+   * badge is a call to action.
    *
    * `'held'` states a rank someone already holds, on their public profile.
    * There is nowhere the reader is being sent, so the arrow is noise: it
@@ -46,9 +46,9 @@ type Props = {
 /**
  * Belt-colored pill link to a rank detail page (`/<locale>/dojo/ranks/<slug>`).
  *
- * The one way a kyu/dan rank is shown anywhere: under each practice card, on
- * the games page, and as a member's held rank on their public profile. The
- * belt's colour has to be the pill's own fill rather than a swatch beside a
+ * How a kyu/dan rank is shown as a pill: under each practice card, and as a
+ * member's held rank on their public profile. The belt's colour has to be the
+ * pill's own fill rather than a swatch beside a
  * neutral pill — a small dark dot on a white pill reads as a white belt, which
  * is what 初段 looked like on the profile before this became shared.
  *

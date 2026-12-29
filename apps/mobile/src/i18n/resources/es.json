@@ -1318,6 +1318,7 @@
   },
   "gameHistory": {
     "title": "Tus partidas",
+    "rankGoals": "Rangos que se obtienen al vencer a la IA",
     "detailTitle": "Partida",
     "empty": "Tus partidas aparecerán aquí. Puedes reanudar una partida que dejaste.",
     "note": "Las partidas se guardan solo en este dispositivo (hasta {{max}}).",
