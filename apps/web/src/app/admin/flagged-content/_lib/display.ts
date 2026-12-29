@@ -11,6 +11,7 @@ export const KIND_LABELS: Record<FlaggedContentKind, string> = {
   chunk: 'Chunks',
   chunk_edit_request: 'Chunk edit requests',
   problem: 'Problems',
+  problem_revision: 'Problem edit history',
   article: 'Member articles',
 };
 

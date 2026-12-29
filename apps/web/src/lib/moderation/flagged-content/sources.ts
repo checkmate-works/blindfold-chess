@@ -11,6 +11,7 @@ import {
   gameCheckPopulation,
   postCheckPopulation,
   problemCheckPopulation,
+  problemRevisionCheckPopulation,
 } from '@/lib/content/check-population';
 import {
   articleTextHashSql,
@@ -23,7 +24,9 @@ import {
   gameComments,
   gameTextHashSql,
   games,
+  positionContentRevisions,
   positions,
+  problemRevisionTextSql,
   problemTextHashSql,
   problemTextSql,
   profileBioHashSql,
@@ -45,7 +48,10 @@ export type FlaggedContentSource = {
   /** The judged image's URL; `null` for a text. */
   imageUrl: SQL<string | null>;
   reasons: SQL<string[] | null>;
-  /** What the verdict is bound to: the judged text's hash, or the judged avatar's URL. */
+  /**
+   * What the verdict is bound to: the judged text's hash, the judged avatar's
+   * URL, or, for an edit in a problem's history, the row's own id.
+   */
   version: SQL<string>;
   createdAt: SQL<Date>;
   /**
@@ -228,6 +234,41 @@ export function flaggedContentSource(kind: FlaggedContentKind): FlaggedContentSo
           problemCheckPopulation(),
           eq(positions.contentCheckVerdict, 'flagged'),
           eq(positions.contentCheckHash, problemTextHashSql())
+        ),
+      };
+    /**
+     * An edit in a problem's history, judged apart from the problem: the
+     * words it replaced, which the problem's own check no longer covers, are
+     * still read in the history.
+     *
+     * Both decisions are needed here. Without Allow, an edit flagged by
+     * mistake would be withheld in the app for good, since a row of the
+     * history is never edited and so never judged again. Without Remove, the
+     * past words, which the web's history page shows whatever their verdict,
+     * could only be taken down with the whole problem.
+     */
+    case 'problem_revision':
+      return {
+        table: positionContentRevisions,
+        id: sql<string>`${positionContentRevisions.id}`,
+        authorId: sql<string | null>`${positionContentRevisions.editorId}`,
+        // The judged text itself: what the edit replaced and what it wrote,
+        // each on a line of its own. The history page behind the row's link
+        // shows which is which.
+        text: sql<string | null>`${problemRevisionTextSql()}`,
+        imageUrl: NO_TEXT,
+        reasons: sql<string[] | null>`${positionContentRevisions.contentCheckCategories}`.mapWith(
+          positionContentRevisions.contentCheckCategories
+        ),
+        // No hash: the row is written once and its text never changes, so a
+        // verdict is bound to the row itself.
+        version: sql<string>`${positionContentRevisions.id}::text`,
+        createdAt: sql<Date>`${positionContentRevisions.createdAt}`.mapWith(
+          positionContentRevisions.createdAt
+        ),
+        isFlagged: all(
+          problemRevisionCheckPopulation(),
+          eq(positionContentRevisions.contentCheckVerdict, 'flagged')
         ),
       };
     case 'article':

@@ -24,16 +24,18 @@ const AUDIT_TARGET_TYPES = {
   chunk: 'chunk',
   chunk_edit_request: 'chunk_edit_request',
   problem: 'position',
+  problem_revision: 'problem_revision',
   article: 'article',
 } as const satisfies Record<FlaggedContentKind, string>;
 
 /**
- * Characters of an allowed text kept in the audit row. Every kind but a
- * member article is far shorter and is kept whole. An article can be 50,000
- * characters, and unlike a removed post it is not lost by being allowed: the
- * row stays published, and the audit row names the hash of the exact text
- * that was allowed (`version`), so the start of the text is enough to
- * recognise it without copying whole articles into the audit log.
+ * Characters of an allowed text kept in the audit row, which holds nearly
+ * every text whole. A member article can be 50,000 characters, and an edit of
+ * a problem about 22,000 (two versions of its description and notes). Unlike
+ * a removed post, such a text is not lost by being allowed: its row stays,
+ * and the audit row says exactly which text was allowed (by its hash, or by
+ * the edit's own id), so the start of the text is enough to recognise it
+ * without copying the whole into the audit log.
  */
 const AUDIT_TEXT_MAX_CHARACTERS = 5_000;
 
@@ -47,7 +49,8 @@ const AUDIT_TEXT_MAX_CHARACTERS = 5_000;
  * action: the item leaves the review queue, the flagged counts drop, and the
  * app shows it. What the verdict is bound to (the text's hash, the avatar's
  * URL) stays, so an edit still returns the content to unchecked and it is
- * judged again; the stored reasons are erased, as for any `passed` verdict,
+ * judged again (an entry of a problem's edit history is never edited, so its
+ * allowance is final); the stored reasons are erased, as for any `passed` verdict,
  * and survive in the audit row.
  *
  * Marking the item "reviewed" and leaving it `flagged` was rejected: the app
@@ -106,7 +109,7 @@ export async function allowFlaggedContent({
           authorId: content.authorId,
           ...(kind === 'avatar'
             ? { avatarUrl: content.imageUrl }
-            : auditText(content.text, version)),
+            : auditText(kind, content.text, version)),
         },
         ipAddress,
       });
@@ -133,9 +136,12 @@ export async function allowFlaggedContent({
 /**
  * The allowed text for the audit row: whole, or cut at
  * {@link AUDIT_TEXT_MAX_CHARACTERS} and then with the hash of the whole
- * judged text (`version`), which identifies exactly what was allowed.
+ * judged text (`version`), which identifies exactly what was allowed. An edit
+ * in a problem's history has no hash: its `version` is its id, which the
+ * audit row has as its target already.
  */
 function auditText(
+  kind: FlaggedContentKind,
   text: string | null,
   version: string
 ): { text: string | null; textTruncated?: true; textHash?: string } {
@@ -143,6 +149,6 @@ function auditText(
   return {
     text: text.slice(0, AUDIT_TEXT_MAX_CHARACTERS),
     textTruncated: true,
-    textHash: version,
+    ...(kind === 'problem_revision' ? {} : { textHash: version }),
   };
 }
