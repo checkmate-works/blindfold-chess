@@ -2,12 +2,11 @@
 
 import { useState } from 'react';
 
-import { Button } from '@/app/_components';
 import { GAME_LIMIT_WARNING_THRESHOLD, MAX_GAMES } from '@/config';
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { BeltIcon } from '@blindfold-chess/icons';
-import { FaExclamationTriangle, FaPlus } from 'react-icons/fa';
+import { FaExclamationTriangle } from 'react-icons/fa';
 
 import type { GameSortOption, SortDirection } from '@/lib/games/saved-game-types';
 
@@ -42,7 +41,6 @@ export function GamesPageClient({ locale }: Props) {
   const displayGames = games.slice(0, GAMES_PAGE_MAX_COUNT);
   const remainingSlots = MAX_GAMES - games.length;
   const showLimitWarning = !isLoading && remainingSlots <= GAME_LIMIT_WARNING_THRESHOLD;
-  const isAtLimit = !isLoading && remainingSlots <= 0;
 
   const handleSortChange = (value: string) => {
     const [column, direction] = value.split('-') as [GameSortOption, SortDirection];
@@ -77,31 +75,6 @@ export function GamesPageClient({ locale }: Props) {
           </span>
         </div>
       )}
-
-      <div data-tour-id="games-new-button" className="!mb-5">
-        {isAtLimit ? (
-          <Button
-            variant="primary"
-            size="lg"
-            icon={<FaPlus className="w-5 h-5" />}
-            className="w-full touch-manipulation"
-            disabled
-          >
-            {t('newGame')}
-          </Button>
-        ) : (
-          <Link href="/games/new" locale={locale} className="block w-full">
-            <Button
-              variant="primary"
-              size="lg"
-              icon={<FaPlus className="w-5 h-5" />}
-              className="w-full touch-manipulation"
-            >
-              {t('newGame')}
-            </Button>
-          </Link>
-        )}
-      </div>
 
       <div className="flex justify-end gap-2 !mt-5">
         <BeltRankBadge slug="1kyu" label={tRanks('rankNames.1kyu')} locale={locale} />

@@ -6,6 +6,7 @@
  * and bulk deletion capabilities. Limited to 20 games maximum.
  *
  * @flow
+ * - New Game: The "+" that comes with the tabs (`GamesTabs`)
  * - Sort: Change display order by last played or creation date
  * - Game List: View, resume, or delete past games stored in localStorage
  * - Bulk Delete: Navigate to bulk deletion page for mass cleanup
@@ -48,7 +49,7 @@ export default async function GamesPage({ params }: Props) {
       title: tHelp('newGame.title'),
       description: tHelp('newGame.description'),
       side: 'bottom',
-      align: 'start',
+      align: 'end',
     },
     {
       targetId: 'games-list',

@@ -22,8 +22,9 @@ type Props = { locale: Locale };
 /**
  * Shared-gallery entry point for publishing an already-finished game.
  *
- * Sits at the same slot the `/games` (mine) page gives its "New game" button,
- * but instead of starting a game it opens a picker of this browser's finished,
+ * A quiet button above the list, beside the link to the viewer's own published
+ * games: the page's main action is the "+" of `GamesTabs`, which starts a new
+ * game on both tabs. This one opens a picker of this browser's finished,
  * not-yet-published games (localStorage). Picking one routes to the existing
  * publish form (`/games/shared/new?gameId=…`) so title/description entry and
  * the `publishGameAction` flow are reused unchanged.
@@ -58,10 +59,9 @@ export function PublishExistingGameButton({ locale }: Props) {
   return (
     <>
       <Button
-        variant="primary"
-        size="lg"
-        icon={<FaShareSquare className="h-5 w-5" />}
-        className="w-full touch-manipulation"
+        variant="outline"
+        icon={<FaShareSquare className="h-3 w-3" />}
+        className="cursor-pointer touch-manipulation"
         onClick={handleOpen}
       >
         {t('list.publishExisting')}
