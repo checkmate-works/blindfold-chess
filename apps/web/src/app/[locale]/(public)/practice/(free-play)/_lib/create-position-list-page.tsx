@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { getTranslations } from 'next-intl/server';
 
 import type { PositionDraftKind } from '@blindfold-chess/features/position-draft';
@@ -50,6 +52,9 @@ export interface PositionListPageConfig {
   /** When set, the overview help step appends a tutorial link pointing at this
    * path (without locale prefix, e.g. `'practice/position-memory/tutorial'`). */
   tutorialPath?: string;
+  /** Drawn above the list's heading, on the first page only: the later pages
+   * go on with the list. */
+  renderLead?: (locale: string) => ReactNode;
 }
 
 /**
@@ -60,7 +65,15 @@ export interface PositionListPageConfig {
  * this factory returns.
  */
 export function createPositionListPage(config: PositionListPageConfig) {
-  const { slug, namespace, positionType, replyMetaType, sortTranslationKey, tutorialPath } = config;
+  const {
+    slug,
+    namespace,
+    positionType,
+    replyMetaType,
+    sortTranslationKey,
+    tutorialPath,
+    renderLead,
+  } = config;
   const basePath = `/practice/${slug}`;
   const canonicalPath = `practice/${slug}`;
   const tourIdPrefix = `${slug}-list`;
@@ -144,7 +157,7 @@ export function createPositionListPage(config: PositionListPageConfig) {
               title: t('help.create.title'),
               description: nl2br(t('help.create.description')),
               side: 'bottom' as const,
-              align: 'center' as const,
+              align: 'end' as const,
             },
           ]
         : []),
@@ -157,21 +170,23 @@ export function createPositionListPage(config: PositionListPageConfig) {
         locale={locale}
         breadcrumb={[{ label: tNav('practice'), href: '/practice' }, { label: t('list.title') }]}
       >
-        <div data-tour-id={`${tourIdPrefix}-intro`}>
-          <SectionTitle>{t('list.sectionTitle')}</SectionTitle>
-        </div>
+        {currentPage === 1 && renderLead?.(locale)}
 
-        {currentUser && (
-          <div data-tour-id={`${tourIdPrefix}-create`}>
+        <div className="relative">
+          <div data-tour-id={`${tourIdPrefix}-intro`}>
+            <SectionTitle>{t('list.sectionTitle')}</SectionTitle>
+          </div>
+          {currentUser && (
             <CreateProblemEntry
               kind={positionType}
               basePath={basePath}
               namespace={namespace}
               drafts={drafts}
               locale={locale}
+              tourId={`${tourIdPrefix}-create`}
             />
-          </div>
-        )}
+          )}
+        </div>
 
         {totalCount > 0 && (
           <div className="flex justify-end">

@@ -2,10 +2,12 @@
 
 import { type ReactNode, useState } from 'react';
 
-import { Button } from '@/app/_components/Button';
-import { FaPlus } from 'react-icons/fa';
-
 import { Modal } from '@/app/[locale]/_components/Modal';
+
+import {
+  CREATE_PROBLEM_TRIGGER_CLASSES,
+  CreateProblemTriggerContent,
+} from './create-problem-trigger';
 
 /**
  * The create button of a problem list for a member with drafts: instead of
@@ -15,26 +17,30 @@ import { Modal } from '@/app/[locale]/_components/Modal';
  */
 export function CreateProblemChooser({
   label,
+  text,
+  tourId,
   children,
 }: {
-  /** The button's text, which also names the sheet. */
+  /** Names the button and the sheet. */
   label: string;
+  /** The word on the button where there is room for one. */
+  text: string;
+  tourId: string;
   children: ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
-      <Button
+      <button
         type="button"
-        variant="primary"
-        size="lg"
-        icon={<FaPlus />}
-        fullWidth
+        aria-label={label}
         aria-haspopup="dialog"
+        data-tour-id={tourId}
+        className={CREATE_PROBLEM_TRIGGER_CLASSES}
         onClick={() => setIsOpen(true)}
       >
-        {label}
-      </Button>
+        <CreateProblemTriggerContent text={text} />
+      </button>
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}

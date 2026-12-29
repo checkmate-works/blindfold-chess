@@ -1452,7 +1452,7 @@
         },
         "create": {
           "title": "Crear un Problema",
-          "description": "Usa el botón \"Crear Problema\" para registrar tus propias posiciones y crear problemas originales.\nLos problemas que creas se publican en la lista, para que otros usuarios también puedan resolverlos."
+          "description": "Usa el botón \"+\" para registrar tus propias posiciones y crear problemas originales.\nLos problemas que creas se publican en la lista, para que otros usuarios también puedan resolverlos."
         }
       },
       "create": {
@@ -1551,7 +1551,9 @@
         "empty": "Aun no hay puzzles disponibles",
         "submittedBy": "enviado",
         "createDescription": "Coloca una posición e introduce su solución",
-        "createButton": "Crear Puzzle"
+        "createButton": "Crear Puzzle",
+        "whiteToMove": "Juegan blancas",
+        "blackToMove": "Juegan negras"
       },
       "help": {
         "label": "Ayuda",
@@ -1561,7 +1563,7 @@
         },
         "create": {
           "title": "Crear un Puzzle",
-          "description": "Usa el botón \"Crear Puzzle\" para registrar tus propias posiciones y soluciones y crear puzzles originales.\nLos puzzles que creas se publican en la lista, para que otros usuarios también puedan resolverlos."
+          "description": "Usa el botón \"+\" para registrar tus propias posiciones y soluciones y crear puzzles originales.\nLos puzzles que creas se publican en la lista, para que otros usuarios también puedan resolverlos."
         }
       },
       "create": {
@@ -2221,6 +2223,7 @@
     },
     "positionDrafts": {
       "chooser": {
+        "create": "Crear",
         "new": "Empezar uno nuevo",
         "continue": "Seguir con el último borrador",
         "all": "Todos los borradores"
@@ -3544,7 +3547,7 @@
       "welcomeDefaultName": "Jugador",
       "viewMypage": "Mi Página",
       "viewHome": "Inicio",
-      "dailyPuzzleTitle": "Puzzle del Día",
+      "dailyPuzzleTitle": "Problema del día",
       "dailyPuzzleAction": "Resolver",
       "announcements": "Anuncios",
       "articles": "Artículos y Guías",

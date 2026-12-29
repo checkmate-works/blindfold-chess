@@ -1452,7 +1452,7 @@
         },
         "create": {
           "title": "問題を作成する",
-          "description": "「問題を作成する」ボタンから、自分でポジションを登録してオリジナルの問題を作れます。\n作成した問題は一覧で公開され、ほかのユーザーも挑戦できます。"
+          "description": "「+」ボタンから、自分でポジションを登録してオリジナルの問題を作れます。\n作成した問題は一覧で公開され、ほかのユーザーも挑戦できます。"
         }
       },
       "create": {
@@ -1551,7 +1551,9 @@
         "empty": "パズルはまだありません",
         "submittedBy": "作成",
         "createDescription": "局面を並べて正解手順を入力する",
-        "createButton": "パズルを作成"
+        "createButton": "パズルを作成",
+        "whiteToMove": "白番",
+        "blackToMove": "黒番"
       },
       "help": {
         "label": "ヘルプ",
@@ -1561,7 +1563,7 @@
         },
         "create": {
           "title": "パズルを作成する",
-          "description": "「パズルを作成」ボタンから、自分でポジションと正解手を登録してオリジナルのパズルを作れます。\n作成したパズルは一覧で公開され、ほかのユーザーも挑戦できます。"
+          "description": "「+」ボタンから、自分でポジションと正解手を登録してオリジナルのパズルを作れます。\n作成したパズルは一覧で公開され、ほかのユーザーも挑戦できます。"
         }
       },
       "create": {
@@ -2221,6 +2223,7 @@
     },
     "positionDrafts": {
       "chooser": {
+        "create": "作成",
         "new": "新しく作る",
         "continue": "下書きの続きから",
         "all": "すべての下書き"
@@ -3544,7 +3547,7 @@
       "welcomeDefaultName": "プレイヤー",
       "viewMypage": "マイページ",
       "viewHome": "ホーム",
-      "dailyPuzzleTitle": "今日の問題",
+      "dailyPuzzleTitle": "今日のパズル",
       "dailyPuzzleAction": "挑戦する",
       "announcements": "お知らせ",
       "articles": "記事・ガイド",

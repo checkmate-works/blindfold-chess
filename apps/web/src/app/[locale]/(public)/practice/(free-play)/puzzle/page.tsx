@@ -2,7 +2,8 @@
  * Puzzle — Problem List (パズル, `/practice/puzzle`)
  *
  * @description
- * Displays a paginated list of user-submitted puzzle positions.
+ * The Daily Puzzle's card (as atop the mobile app's puzzle list), and under it
+ * a paginated list of user-submitted puzzle positions.
  * Each card shows a board thumbnail, title, description excerpt,
  * and author information.
  *
@@ -21,6 +22,8 @@
  * The page body is shared with the position-memory list via
  * `createPositionListPage` — see that factory for the rendering logic.
  */
+import { DailyPuzzleCard } from '@/app/_components/DailyPuzzleCard';
+
 import { createPositionListPage } from '../_lib/create-position-list-page';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +34,7 @@ const { generateMetadata, Page } = createPositionListPage({
   positionType: 'puzzle',
   replyMetaType: 'position_puzzle',
   sortTranslationKey: 'topics.positionPuzzle.sort',
+  renderLead: (locale) => <DailyPuzzleCard locale={locale} variant="compact" />,
 });
 
 export { generateMetadata };

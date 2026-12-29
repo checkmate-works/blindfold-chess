@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { Button } from '@/app/_components';
 import { Link } from '@/i18n/routing';
 import {
   type PositionDraftKind,
@@ -14,14 +13,18 @@ import { ListIcon, ListRow, ListSection } from '@/app/[locale]/_components/AppLi
 
 import { CreateProblemChooser } from './CreateProblemChooser';
 import { RefreshOnDraftChange } from './RefreshOnDraftChange';
+import {
+  CREATE_PROBLEM_TRIGGER_CLASSES,
+  CreateProblemTriggerContent,
+} from './create-problem-trigger';
 
 /**
  * The way to write a problem, over a problem list: a link to the empty form,
  * or, for a member with drafts of this kind, a button that first offers to go
- * on with one. The app's puzzle list asks the same (`CreatePuzzleButton`),
- * from a floating "+"; here the button keeps its place over the list, as on
- * the other lists of the web, where the bottom right corner of a phone is
- * already shared by the tab bar, the toasts and the consent banner.
+ * on with one. The app's lists ask the same (`CreateProblemButton`). On a
+ * phone it is the app's floating "+", on a wider screen a small button beside
+ * the list's heading (`CREATE_PROBLEM_TRIGGER_CLASSES`, which says what the
+ * parent has to be).
  *
  * @description
  * A member at the limit of drafts can still start a new problem, unlike in
@@ -35,6 +38,7 @@ export async function CreateProblemEntry({
   namespace,
   drafts,
   locale,
+  tourId,
 }: {
   kind: PositionDraftKind;
   /** The list's path without the locale, e.g. `/practice/puzzle`. */
@@ -44,6 +48,8 @@ export async function CreateProblemEntry({
   /** The member's drafts of both kinds, newest first. */
   drafts: readonly PositionDraftSummary[];
   locale: string;
+  /** The control's `data-tour-id`, for the page's help tour. */
+  tourId: string;
 }) {
   const [t, tDrafts, tList] = await Promise.all([
     getTranslations({ locale, namespace }),
@@ -57,10 +63,14 @@ export async function CreateProblemEntry({
     return (
       <>
         <RefreshOnDraftChange kind={kind} />
-        <Link href={`${basePath}/new`} locale={locale}>
-          <Button asChild variant="primary" size="lg" icon={<FaPlus />} fullWidth>
-            {label}
-          </Button>
+        <Link
+          href={`${basePath}/new`}
+          locale={locale}
+          aria-label={label}
+          data-tour-id={tourId}
+          className={CREATE_PROBLEM_TRIGGER_CLASSES}
+        >
+          <CreateProblemTriggerContent text={tDrafts('create')} />
         </Link>
       </>
     );
@@ -71,7 +81,7 @@ export async function CreateProblemEntry({
   return (
     <>
       <RefreshOnDraftChange kind={kind} />
-      <CreateProblemChooser label={label}>
+      <CreateProblemChooser label={label} text={tDrafts('create')} tourId={tourId}>
         <ListSection>
           <ListRow
             href={newHref}

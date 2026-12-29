@@ -1452,7 +1452,7 @@
         },
         "create": {
           "title": "Create a Problem",
-          "description": "Use the \"Create Problem\" button to register your own positions and build original problems.\nThe problems you create are published in the list, so other users can try them too."
+          "description": "Use the \"+\" button to register your own positions and build original problems.\nThe problems you create are published in the list, so other users can try them too."
         }
       },
       "create": {
@@ -1551,7 +1551,9 @@
         "empty": "No puzzles available yet",
         "submittedBy": "submitted",
         "createDescription": "Set up a position and enter its solution",
-        "createButton": "Create Puzzle"
+        "createButton": "Create Puzzle",
+        "whiteToMove": "White to move",
+        "blackToMove": "Black to move"
       },
       "help": {
         "label": "Help",
@@ -1561,7 +1563,7 @@
         },
         "create": {
           "title": "Create a Puzzle",
-          "description": "Use the \"Create Puzzle\" button to register your own positions and solutions and build original puzzles.\nThe puzzles you create are published in the list, so other users can try them too."
+          "description": "Use the \"+\" button to register your own positions and solutions and build original puzzles.\nThe puzzles you create are published in the list, so other users can try them too."
         }
       },
       "create": {
@@ -2221,6 +2223,7 @@
     },
     "positionDrafts": {
       "chooser": {
+        "create": "Create",
         "new": "Start a new one",
         "continue": "Continue your latest draft",
         "all": "All drafts"
