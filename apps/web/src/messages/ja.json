@@ -1551,7 +1551,9 @@
         "empty": "パズルはまだありません",
         "submittedBy": "作成",
         "createDescription": "局面を並べて正解手順を入力する",
-        "createButton": "パズルを作成"
+        "createButton": "パズルを作成",
+        "whiteToMove": "白番",
+        "blackToMove": "黒番"
       },
       "help": {
         "label": "ヘルプ",
@@ -3544,7 +3546,7 @@
       "welcomeDefaultName": "プレイヤー",
       "viewMypage": "マイページ",
       "viewHome": "ホーム",
-      "dailyPuzzleTitle": "今日の問題",
+      "dailyPuzzleTitle": "今日のパズル",
       "dailyPuzzleAction": "挑戦する",
       "announcements": "お知らせ",
       "articles": "記事・ガイド",

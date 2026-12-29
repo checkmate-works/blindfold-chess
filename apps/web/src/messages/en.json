@@ -1551,7 +1551,9 @@
         "empty": "No puzzles available yet",
         "submittedBy": "submitted",
         "createDescription": "Set up a position and enter its solution",
-        "createButton": "Create Puzzle"
+        "createButton": "Create Puzzle",
+        "whiteToMove": "White to move",
+        "blackToMove": "Black to move"
       },
       "help": {
         "label": "Help",

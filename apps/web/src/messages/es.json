@@ -1551,7 +1551,9 @@
         "empty": "Aun no hay puzzles disponibles",
         "submittedBy": "enviado",
         "createDescription": "Coloca una posición e introduce su solución",
-        "createButton": "Crear Puzzle"
+        "createButton": "Crear Puzzle",
+        "whiteToMove": "Juegan blancas",
+        "blackToMove": "Juegan negras"
       },
       "help": {
         "label": "Ayuda",
@@ -3544,7 +3546,7 @@
       "welcomeDefaultName": "Jugador",
       "viewMypage": "Mi Página",
       "viewHome": "Inicio",
-      "dailyPuzzleTitle": "Puzzle del Día",
+      "dailyPuzzleTitle": "Problema del día",
       "dailyPuzzleAction": "Resolver",
       "announcements": "Anuncios",
       "articles": "Artículos y Guías",
