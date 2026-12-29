@@ -52,8 +52,9 @@ export interface PositionListPageConfig {
   /** When set, the overview help step appends a tutorial link pointing at this
    * path (without locale prefix, e.g. `'practice/position-memory/tutorial'`). */
   tutorialPath?: string;
-  /** Drawn above the list's heading, on the first page only: the later pages
-   * go on with the list. */
+  /** Drawn between the page's `SectionTitle` and the list, on the first page
+   * only: the later pages go on with the list. The title stays first, as on
+   * every other page. */
   renderLead?: (locale: string) => ReactNode;
 }
 
@@ -170,8 +171,6 @@ export function createPositionListPage(config: PositionListPageConfig) {
         locale={locale}
         breadcrumb={[{ label: tNav('practice'), href: '/practice' }, { label: t('list.title') }]}
       >
-        {currentPage === 1 && renderLead?.(locale)}
-
         <div className="relative">
           <div data-tour-id={`${tourIdPrefix}-intro`}>
             <SectionTitle>{t('list.sectionTitle')}</SectionTitle>
@@ -187,6 +186,8 @@ export function createPositionListPage(config: PositionListPageConfig) {
             />
           )}
         </div>
+
+        {currentPage === 1 && renderLead?.(locale)}
 
         {totalCount > 0 && (
           <div className="flex justify-end">

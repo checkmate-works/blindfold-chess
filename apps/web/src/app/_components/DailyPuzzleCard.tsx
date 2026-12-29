@@ -17,9 +17,10 @@ type Props = {
    * dashboard: full-width board on top, uppercase label, title, description,
    * bottom-right CTA.
    *
-   * `'compact'` — the mobile app's card, drawn atop the puzzle list as the
-   * app draws it: the board on the left, and beside it the caption, the title,
-   * the side to move and the button. It is as wide as the list under it.
+   * `'compact'` — the mobile app's card, drawn between the puzzle list's
+   * section title and its rows: the board on the left, and beside it the
+   * caption, the title, the side to move and the button. It is as wide as the
+   * list under it.
    */
   variant?: 'full' | 'compact';
 };
@@ -29,7 +30,7 @@ type Props = {
  *
  * Async Server Component, so it must NOT be re-exported from the
  * `_components` barrel; import it by path. Rendered on the signed-in
- * dashboard (`/`) and at the top of the puzzle list
+ * dashboard (`/`) and over the rows of the puzzle list
  * (`/[locale]/practice/puzzle`); both share the same puzzle for the day because
  * `getDailyPuzzle` is seeded on the UTC date. The pick comes from the
  * admin-curated `featured_puzzles` pool; when the pool is empty this renders

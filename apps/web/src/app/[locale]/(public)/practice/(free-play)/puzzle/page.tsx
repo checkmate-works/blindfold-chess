@@ -2,8 +2,8 @@
  * Puzzle — Problem List (パズル, `/practice/puzzle`)
  *
  * @description
- * The Daily Puzzle's card (as atop the mobile app's puzzle list), and under it
- * a paginated list of user-submitted puzzle positions.
+ * Under the section title, the Daily Puzzle's card (the one atop the mobile
+ * app's puzzle list), and then a paginated list of user-submitted puzzle positions.
  * Each card shows a board thumbnail, title, description excerpt,
  * and author information.
  *
