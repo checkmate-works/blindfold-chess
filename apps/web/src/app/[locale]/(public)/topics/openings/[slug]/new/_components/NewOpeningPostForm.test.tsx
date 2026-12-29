@@ -50,6 +50,10 @@ vi.mock('@/i18n/use-safe-translations', () => ({
 
 vi.mock('next-navigation-guard');
 
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 vi.mock('react', async () => {
   const actual = await vi.importActual('react');
   return {

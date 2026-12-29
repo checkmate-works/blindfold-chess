@@ -11,7 +11,6 @@ import { readSessionItem, removeSessionItem } from '@/lib/storage/session-storag
 
 import { SESSION_STORAGE_KEYS as GAME_SESSION_STORAGE_KEYS } from '@/app/[locale]/(public)/games/play/_lib/session-storage-keys';
 import { SESSION_STORAGE_KEYS as PRACTICE_SESSION_STORAGE_KEYS } from '@/app/[locale]/(public)/practice/_lib/session-storage-keys';
-import { UI_TIMEOUTS } from '@/app/[locale]/_constants/ui-timeouts';
 import type { ToastType } from '@/app/[locale]/_contexts/ToastContext';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -197,7 +196,7 @@ export function ToastContainer({ locale: localeProp }: ToastContainerProps = {})
             key={toast.id}
             toast={toast}
             onClose={() => hideToast(toast.id)}
-            duration={UI_TIMEOUTS.TOAST_DURATION}
+            duration={toast.durationMs}
             onNavigate={(href) => localizedRouter.push(href)}
           />
         ))}

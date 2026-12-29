@@ -76,4 +76,20 @@ describe('ToastProvider', () => {
       vi.useRealTimers();
     }
   });
+
+  it('keeps a toast for as long as it asks', () => {
+    vi.useFakeTimers();
+    try {
+      const api = renderToastApi();
+
+      act(() => api().showToast('long', 'error', { durationMs: 10_000 }));
+      act(() => vi.advanceTimersByTime(9_999));
+      expect(api().toasts).toHaveLength(1);
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(api().toasts).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

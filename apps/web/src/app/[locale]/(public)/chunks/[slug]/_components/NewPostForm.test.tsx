@@ -46,6 +46,10 @@ vi.mock('@/i18n/use-safe-translations');
 
 vi.mock('next-navigation-guard');
 
+vi.mock('@/app/[locale]/_contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
 // Make `useActionState` invoke the wrapped server action and
 // reflect its resolved state back into the component so error
 // messages flow through `<FormErrorBanner>`. `useTransition` is

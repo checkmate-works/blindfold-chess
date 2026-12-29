@@ -123,7 +123,11 @@ export function EditPostForm({
           <input
             type="checkbox"
             name="isSpoiler"
-            checked={isSpoiler}
+            // Not `checked`: React resets the form when its action ends, even
+            // with an error, and a controlled checkbox then shows and submits
+            // its first value while the state keeps the author's. As the
+            // default, the state is what the reset goes back to.
+            defaultChecked={isSpoiler}
             onChange={(e) => setIsSpoiler(e.target.checked)}
             className="h-4 w-4 rounded border-border"
           />

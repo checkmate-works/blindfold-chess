@@ -6276,7 +6276,8 @@
       "alreadyAttached": "この投稿にはすでに添付があります。先に既存の添付を削除してください。",
       "alreadyDeleted": "この投稿は削除されています。",
       "notFound": "この投稿は存在しません。",
-      "unauthorized": "自分の投稿にのみ添付できます。"
+      "unauthorized": "自分の投稿にのみ添付できます。",
+      "postedWithoutImage": "投稿しましたが、添付できなかった画像があります。{reason} 画像は投稿の編集から添付し直せます。"
     }
   },
   "unsavedChanges": {

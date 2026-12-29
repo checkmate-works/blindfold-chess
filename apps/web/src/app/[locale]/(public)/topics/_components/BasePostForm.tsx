@@ -32,6 +32,15 @@ import type { AggregatedAttachmentMode } from './AttachmentModal';
 type ServerAction = (prev: { error?: string }, formData: FormData) => Promise<{ error?: string }>;
 
 /**
+ * What the last submit left behind. A refused one carries the submitted text
+ * and spoiler flag: React resets a form to its fields' default values when the
+ * form's action ends, even with an error, so these become the defaults and
+ * the author does not lose what they wrote. An accepted one is empty, which
+ * lets the reset clear the form.
+ */
+type SubmitState = { error?: string; refused?: { content: string; isSpoiler: boolean } };
+
+/**
  * Image-attach action for the 2-step flow: create the post (no redirect)
  * and return its id so the client can POST each file to
  * `/api/posts/[id]/images`. Optional — surfaces that do not (yet) support
@@ -111,12 +120,13 @@ type Props = {
    */
   emitReplyPermissionField?: boolean;
   /**
-   * Destination after a successful image attachment (2-step flow). The
+   * Path of the created post's page, for the image path (2-step flow). The
    * PGN / FEN paths redirect server-side via the Server Action; the
    * image path cannot (it must return the post id first), so navigation
    * happens client-side here. New-post forms pass this to land on the
-   * created post's detail page, mirroring the PGN / FEN redirect. When
-   * omitted (e.g. inline reply forms), the thread is refreshed in place.
+   * created post's detail page, mirroring the PGN / FEN redirect (the
+   * `toast` parameter is added by the flow). When omitted (e.g. inline reply
+   * forms), the thread is refreshed in place.
    */
   imageRedirectPath?: (postId: string) => string;
 };
@@ -168,15 +178,24 @@ export function BasePostForm({
 
   const [attachment, setAttachment] = useState<AggregatedAttachmentMode>({ kind: 'empty' });
   const [modalOpen, setModalOpen] = useState(false);
+  // The modal keeps its own drafts while closed; a new key discards them.
+  const [modalResetKey, setModalResetKey] = useState(0);
   const [contentLength, setContentLength] = useState(0);
   const [isDirty, setIsDirty] = useState(false);
 
   // The asynchronous image create→upload→deferred-navigate lifecycle lives
   // in its own hook; the wrapped action below only dispatches into it.
-  const clearDirty = useCallback(() => setIsDirty(false), []);
+  // The text field itself needs no reset: React does that when the form's
+  // action ends (see `SubmitState`).
+  const resetForm = useCallback(() => {
+    setIsDirty(false);
+    setContentLength(0);
+    setAttachment({ kind: 'empty' });
+    setModalResetKey((key) => key + 1);
+  }, []);
   const { runImageAttach } = usePostImageAttachFlow({
     isDirty,
-    clearDirty,
+    resetForm,
     imageRedirectPath,
   });
 
@@ -219,7 +238,19 @@ export function BasePostForm({
     [attachmentActions, action, runImageAttach]
   );
 
-  const [state, formAction, isPending] = useActionState(wrappedAction, {});
+  const submitAction = useCallback(
+    async (prev: SubmitState, formData: FormData): Promise<SubmitState> => {
+      const refused = {
+        content: String(formData.get('content') ?? ''),
+        isSpoiler: formData.get('isSpoiler') !== null,
+      };
+      const { error } = await wrappedAction({ error: prev.error }, formData);
+      return error ? { error, refused } : {};
+    },
+    [wrappedAction]
+  );
+
+  const [state, formAction, isPending] = useActionState<SubmitState, FormData>(submitAction, {});
   const { isBlocking, confirm, cancel } = useUnsavedChanges({ isDirty });
   const markDirty = useCallback(() => setIsDirty(true), []);
 
@@ -263,6 +294,7 @@ export function BasePostForm({
         <Textarea
           id={textareaId}
           name="content"
+          defaultValue={state.refused?.content ?? ''}
           rows={textareaRows}
           maxLength={MAX_CONTENT_LENGTH}
           placeholder={t('contentPlaceholder')}
@@ -299,6 +331,7 @@ export function BasePostForm({
 
       {showAttachment && (
         <AttachmentModal
+          key={modalResetKey}
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
           onApply={onApplyAttachment}
@@ -312,6 +345,7 @@ export function BasePostForm({
           <input
             type="checkbox"
             name="isSpoiler"
+            defaultChecked={state.refused?.isSpoiler ?? false}
             className="h-4 w-4 rounded border-border"
             onChange={() => setIsDirty(true)}
           />

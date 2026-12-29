@@ -19,9 +19,7 @@ export function NewPostForm({ locale, square }: Props) {
   return (
     <BasePostForm
       attachmentActions={{ pgn, fen, image }}
-      imageRedirectPath={(postId) =>
-        `/${locale}/topics/squares/${square}/posts/${postId}?toast=post_created`
-      }
+      imageRedirectPath={(postId) => `/${locale}/topics/squares/${square}/posts/${postId}`}
       translationNamespace="topics.squares.newPostForm"
       contentRequired
     />
