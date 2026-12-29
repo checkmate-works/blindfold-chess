@@ -3,6 +3,8 @@ import type { InterpolatingTranslator, TranslatorWithHas } from '@/i18n/translat
 import { getAchievementDisplayName } from '@/lib/achievements/display';
 import { truncateContent } from '@/lib/content/truncate-content';
 
+import { POST_TOPIC_TYPES } from '@/app/[locale]/(public)/topics/_lib/constants';
+
 import type { NotificationWithActor } from './queries';
 import {
   getPositionTypeFromMetadata,
@@ -10,6 +12,7 @@ import {
   isAnnouncementMetadata,
   isPositionForkedMetadata,
   isPositionMetadata,
+  isPostMetadata,
   isRankGrantMetadata,
 } from './type-guards';
 
@@ -49,6 +52,14 @@ export function buildNotificationMessage(
     case 'reply':
       return t('replyMessage', { actor: actorName });
     case 'new_post':
+      // The same type covers a post under a square or an opening and a comment
+      // on someone's content; only the topic tells the two apart.
+      if (
+        isPostMetadata(notification.metadata) &&
+        !(POST_TOPIC_TYPES as readonly string[]).includes(notification.metadata.topicType)
+      ) {
+        return t('newCommentMessage', { actor: actorName });
+      }
       return t('newPostMessage', { actor: actorName });
     case 'new_comment_on_topic':
       // A comment on your shared game reads "commented on your game";

@@ -4247,6 +4247,7 @@
     "unknownNotification": "You have a new notification",
     "announcementMessage": "New announcement: {title}",
     "newPostMessage": "{actor} shared a new post",
+    "newCommentMessage": "{actor} posted a comment",
     "newCommentOnTopicMessage": "{actor} commented on your post",
     "newCommentOnGameMessage": "{actor} commented on your game",
     "gameChunkLinkedMessage": "{actor} linked a chunk to a move in your game",

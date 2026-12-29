@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { notifyAdminsOfAnnouncementComment } from '@/lib/admin-notifications/announcement-comment';
+import {
+  notifyFollowersOfNewPost,
+  notifyTopicAuthorOfNewComment,
+} from '@/lib/notifications/notification';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 import type { TopicType } from './constants';
@@ -51,7 +55,7 @@ function params(topicType: TopicType) {
   };
 }
 
-const post = (topicType: TopicType) =>
+const post = (topicType: TopicType, topicAuthorId?: string | null) =>
   insertPost(
     {
       ...params(topicType),
@@ -59,6 +63,7 @@ const post = (topicType: TopicType) =>
       rateLimit: RATE_LIMITS.createPost,
       validateContent: () => ({ content: 'hi' }),
       emitFeedItem: false,
+      topicAuthorId,
     },
     authorize
   );
@@ -86,5 +91,59 @@ describe('telling the operators about a comment on an announcement', () => {
     expect(await write('chunk')).toMatchObject({ ok: true });
 
     expect(notifyAdminsOfAnnouncementComment).not.toHaveBeenCalled();
+  });
+});
+
+describe("telling the commenter's followers", () => {
+  beforeEach(() => {
+    vi.mocked(notifyFollowersOfNewPost).mockReset();
+    vi.mocked(notifyTopicAuthorOfNewComment).mockReset();
+  });
+
+  it.each(['position_puzzle', 'position_memory', 'chunk'] as const)(
+    'stays silent when the author of a %s comments on it, its creation having been announced',
+    async (topicType) => {
+      expect(await post(topicType, 'author')).toMatchObject({ ok: true });
+
+      expect(notifyFollowersOfNewPost).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['position_puzzle', 'position_memory', 'chunk'] as const)(
+    "tells them, and the content's author, of a comment on someone else's %s",
+    async (topicType) => {
+      expect(await post(topicType, 'owner')).toMatchObject({ ok: true });
+
+      expect(notifyFollowersOfNewPost).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ actorId: 'author', topicType })
+      );
+      expect(notifyTopicAuthorOfNewComment).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ authorId: 'owner', actorId: 'author' })
+      );
+    }
+  );
+
+  it.each(['repertoire', 'repertoire_move'] as const)(
+    'tells them when the author of a %s comments on it, since creating one announces nothing',
+    async (topicType) => {
+      expect(await post(topicType, 'author')).toMatchObject({ ok: true });
+
+      expect(notifyFollowersOfNewPost).toHaveBeenCalledOnce();
+    }
+  );
+
+  it.each(['square', 'opening', 'announcement'] as const)(
+    'tells them of a post under a %s, which has no author',
+    async (topicType) => {
+      expect(await post(topicType)).toMatchObject({ ok: true });
+
+      expect(notifyFollowersOfNewPost).toHaveBeenCalledOnce();
+    }
+  );
+
+  it('tells them when the author of the content is anonymised', async () => {
+    expect(await post('position_puzzle', null)).toMatchObject({ ok: true });
+
+    expect(notifyFollowersOfNewPost).toHaveBeenCalledOnce();
   });
 });

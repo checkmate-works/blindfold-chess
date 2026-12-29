@@ -35,6 +35,7 @@ vi.mock('@/i18n/use-safe-translations', () => ({
     if (key === 'likeGameMessage' && params) return `${params.actor} liked your game`;
     if (key === 'replyMessage' && params) return `${params.actor} replied to your comment`;
     if (key === 'newPostMessage' && params) return `${params.actor} shared a new post`;
+    if (key === 'newCommentMessage' && params) return `${params.actor} posted a comment`;
     if (key === 'chunkEditRequestSubmittedMessage' && params)
       return `${params.actor} suggested an edit to your chunk`;
     if (key === 'chunkEditRequestAcceptedMessage' && params)
@@ -405,6 +406,21 @@ describe('NotificationItem', () => {
       );
       expect(screen.getByText('Alice shared a new post')).toBeDefined();
     });
+
+    it.each(['position_puzzle', 'chunk', 'repertoire_move', 'announcement'])(
+      'calls a new_post under a %s a comment',
+      (topicType) => {
+        render(
+          <NotificationItem
+            notification={createNotification({
+              type: 'new_post',
+              metadata: { topicType, topicKey: 'key', postId: 'post-1' },
+            })}
+          />
+        );
+        expect(screen.getByText('Alice posted a comment')).toBeDefined();
+      }
+    );
 
     it('renders the reply message', () => {
       render(

@@ -221,21 +221,23 @@ function buildSupersedeContext(params: {
  * failures without even a console line. A required label leaves no such
  * path.
  *
- * @design What earns a fan-out: publishing, not participating
+ * @design What earns a fan-out: new content and top-level comments
  *
- * Only the creation of a new piece of content a follower might want to open
- * broadcasts — a published game, a topic post, a chunk, a position. Comments,
- * replies, likes and forks stay strictly 1:1 to the one person they concern
- * (content owner / parent comment author / liked comment's author), and a
- * reply inside a thread does NOT re-broadcast even though the thread's root
- * did. Deliberate: fan-out volume scales with the actor's follower count, so
+ * A published game, a chunk, a position and a top-level `topic_posts` row
+ * broadcast. That row is a post under a square or an opening, or a comment on
+ * a position, chunk, repertoire or announcement: followers want to know that
+ * someone they follow commented. The exception is an author's comment on
+ * their own content whose creation was already broadcast, which would give
+ * each follower two notifications leading to the same page; the caller
+ * withholds it (`announcesPostToFollowers`).
+ *
+ * Replies, likes and forks stay strictly 1:1 to the one person they concern
+ * (parent comment author / liked content's author / fork source's owner).
+ * Deliberate: fan-out volume scales with the actor's follower count, so
  * routing conversation through it would let a single busy thread flood every
  * follower's list, and the recipient's only escape would be to unfollow.
- *
- * So "someone commented on a game you follow" is not a missing feature —
- * adding a `notifyFollowersOfNewComment` here would break that rule. If a
- * follower-visible signal for activity is ever wanted, it belongs in a feed
- * (pull), not in notifications (push).
+ * Comments on a shared game do not broadcast either; they are written by a
+ * separate path that notifies only the game's author.
  *
  * Each createNotification triggers up to 2 DB queries (dedup SELECT + INSERT),
  * plus one more for the fan-out types that take part in a supersede class

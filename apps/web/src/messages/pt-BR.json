@@ -4247,6 +4247,7 @@
     "unknownNotification": "Você tem uma nova notificação",
     "announcementMessage": "Novo anúncio: {title}",
     "newPostMessage": "{actor} compartilhou uma nova publicação",
+    "newCommentMessage": "{actor} publicou um comentário",
     "newCommentOnTopicMessage": "{actor} comentou na sua publicação",
     "newCommentOnGameMessage": "{actor} comentou na sua partida",
     "gameChunkLinkedMessage": "{actor} vinculou um chunk a um lance da sua partida",

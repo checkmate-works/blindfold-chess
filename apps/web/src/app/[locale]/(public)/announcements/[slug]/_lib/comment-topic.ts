@@ -37,8 +37,8 @@ export const ANNOUNCEMENT_TOPIC = {
  * member, so there is no topic author to notify; the shared create and reply
  * paths tell the operators through the admin inbox instead
  * (`announcement_comment`). The commenter's followers
- * are still told (`new_post`, sent by the shared create path for every topic
- * type), and a reply notifies the comment's author through the shared reply
+ * are still told (`new_post`, which the shared create path withholds only from
+ * an author commenting on their own content), and a reply notifies the comment's author through the shared reply
  * path. No feed item: like a comment on a chunk or a kata, it belongs to its
  * page and is not a post of its own on the home feed.
  */
