@@ -111,12 +111,13 @@ type Props = {
    */
   emitReplyPermissionField?: boolean;
   /**
-   * Destination after a successful image attachment (2-step flow). The
+   * Path of the created post's page, for the image path (2-step flow). The
    * PGN / FEN paths redirect server-side via the Server Action; the
    * image path cannot (it must return the post id first), so navigation
    * happens client-side here. New-post forms pass this to land on the
-   * created post's detail page, mirroring the PGN / FEN redirect. When
-   * omitted (e.g. inline reply forms), the thread is refreshed in place.
+   * created post's detail page, mirroring the PGN / FEN redirect (the
+   * `toast` parameter is added by the flow). When omitted (e.g. inline reply
+   * forms), the thread is refreshed in place.
    */
   imageRedirectPath?: (postId: string) => string;
 };
@@ -168,15 +169,24 @@ export function BasePostForm({
 
   const [attachment, setAttachment] = useState<AggregatedAttachmentMode>({ kind: 'empty' });
   const [modalOpen, setModalOpen] = useState(false);
+  // The modal keeps its own drafts while closed; a new key discards them.
+  const [modalResetKey, setModalResetKey] = useState(0);
   const [contentLength, setContentLength] = useState(0);
   const [isDirty, setIsDirty] = useState(false);
 
   // The asynchronous image create→upload→deferred-navigate lifecycle lives
   // in its own hook; the wrapped action below only dispatches into it.
-  const clearDirty = useCallback(() => setIsDirty(false), []);
+  // The text field itself needs no reset: React empties an uncontrolled field
+  // when the form's action ends.
+  const resetForm = useCallback(() => {
+    setIsDirty(false);
+    setContentLength(0);
+    setAttachment({ kind: 'empty' });
+    setModalResetKey((key) => key + 1);
+  }, []);
   const { runImageAttach } = usePostImageAttachFlow({
     isDirty,
-    clearDirty,
+    resetForm,
     imageRedirectPath,
   });
 
@@ -299,6 +309,7 @@ export function BasePostForm({
 
       {showAttachment && (
         <AttachmentModal
+          key={modalResetKey}
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
           onApply={onApplyAttachment}

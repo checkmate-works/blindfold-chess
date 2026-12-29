@@ -11,6 +11,8 @@ import React, {
   useState,
 } from 'react';
 
+import { UI_TIMEOUTS } from '@/app/[locale]/_constants/ui-timeouts';
+
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
 export type ToastOptions = {
@@ -20,6 +22,11 @@ export type ToastOptions = {
    * nav.
    */
   href?: string;
+  /**
+   * How long the toast stays, when the default is too short: a message of
+   * more than one sentence, or one the reader has to act on.
+   */
+  durationMs?: number;
 };
 
 export type Toast = {
@@ -27,6 +34,7 @@ export type Toast = {
   message: string;
   type: ToastType;
   href?: string;
+  durationMs: number;
 };
 
 type ToastContextValue = {
@@ -76,6 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         message,
         type,
         href: options?.href,
+        durationMs: options?.durationMs ?? UI_TIMEOUTS.TOAST_DURATION,
       };
 
       setToasts((prev) => {
@@ -83,11 +92,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         return updated;
       });
 
-      // Auto-hide after 3 seconds
       const timerId = setTimeout(() => {
         setToasts((prev) => prev.filter((toast) => toast.id !== id));
         timerIdsRef.current.delete(id);
-      }, 3000);
+      }, newToast.durationMs);
       timerIdsRef.current.set(id, timerId);
     },
     []

@@ -6276,7 +6276,8 @@
       "alreadyAttached": "Esta publicação já tem um anexo. Remova o existente primeiro.",
       "alreadyDeleted": "Esta publicação foi excluída.",
       "notFound": "Esta publicação não existe mais.",
-      "unauthorized": "Você só pode anexar às suas próprias publicações."
+      "unauthorized": "Você só pode anexar às suas próprias publicações.",
+      "postedWithoutImage": "Publicado, mas não foi possível anexar uma imagem. {reason} Para anexá-la novamente, edite sua publicação."
     }
   },
   "unsavedChanges": {

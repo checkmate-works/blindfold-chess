@@ -47,9 +47,7 @@ export function NewOpeningPostForm({ locale, slug }: Props) {
   return (
     <BasePostForm
       attachmentActions={{ pgn, fen, image }}
-      imageRedirectPath={(postId) =>
-        `/${locale}/topics/openings/${slug}/posts/${postId}?toast=post_created`
-      }
+      imageRedirectPath={(postId) => `/${locale}/topics/openings/${slug}/posts/${postId}`}
       translationNamespace="topics.openings.newPostForm"
       contentRequired={false}
       submitDisabled={!hasAnyInput}
