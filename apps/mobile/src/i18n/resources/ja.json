@@ -2480,7 +2480,25 @@
     "delete": "削除",
     "deleteFailed": "削除できませんでした。もう一度お試しください。",
     "openOnWeb": "Webサイトで開く",
-    "openOnWebDescription": "編集履歴と編集リクエストの確認"
+    "openOnWebDescription": "編集リクエストの確認"
+  },
+  "problemHistory": {
+    "title": "編集履歴",
+    "lastEdited": "最終編集: {{date}}",
+    "loadFailed": "編集履歴を読み込めませんでした。",
+    "empty": "まだ編集はありません。",
+    "emptyValue": "(空)",
+    "before": "変更前",
+    "after": "変更後",
+    "textWithheld": "変更されました。以前の文面は表示されません。",
+    "notesWithheld": "手の解説は表示されません。",
+    "unknownChange": "このバージョンのアプリでは表示できない変更です。",
+    "fields": {
+      "title": "タイトル",
+      "description": "説明",
+      "fen": "局面(FEN)",
+      "solution": "解答"
+    }
   },
   "problemList": {
     "loadFailed": "一覧を読み込めませんでした。",

@@ -4,8 +4,16 @@ import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { MobileMemoryPosition } from "@blindfold-chess/features/mobile-api";
 
-import { BottomBar, Screen, SectionTitle } from "../../components";
+import {
+  BottomBar,
+  ListIcon,
+  ListRow,
+  ListSection,
+  Screen,
+  SectionTitle,
+} from "../../components";
 import { ScreenMessage } from "../../components/ScreenMessage";
+import { formatLocalDate } from "../../lib/format-local-date";
 import type { useFetchedRecord } from "../../lib/use-fetched-record";
 import { useScrollIntoView } from "../../lib/use-scroll-into-view";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
@@ -52,9 +60,18 @@ type Props = {
  * A problem's page, a puzzle's or a position-memory problem's: the board at
  * the top under its cover, the line with the author and the heart, the
  * author's description (running text under its heading, on no panel: a
- * `ListSection` panel holds rows, not prose), what the viewer can do with a
+ * `ListSection` panel holds rows, not prose), what the player sets before
+ * starting, the way to the edit history, what the viewer can do with a
  * problem of their own (edit it, open it on the web, delete it), the
  * comments, and the actions in the footer.
+ *
+ * The edit history's row carries the date of the last edit. It is there for
+ * everyone, not in the author's own section, because the one it tells
+ * something is a player who solved the problem earlier: the date says that it
+ * has changed since. It shows only when an edit is recorded
+ * (`lastEditedAt`), as the web makes "edited" a link only then; a problem
+ * edited before edits were recorded has nothing to open. The date comes with
+ * the problem itself, so the row never appears late and moves nothing.
  *
  * The comments are other members' text, shown to signed-in members only and
  * once checked, each with its own Report and Block (`TopicComments`). They
@@ -87,7 +104,7 @@ export function ProblemDetailScreen({
   children,
   footer,
 }: Props) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const comments = useTopicCommentsController();
@@ -168,6 +185,24 @@ export function ProblemDetailScreen({
                 </View>
               ) : null}
               {children}
+              {loaded.lastEditedAt ? (
+                <ListSection>
+                  <ListRow
+                    leading={<ListIcon ionicon="time-outline" />}
+                    title={t("problemHistory.title")}
+                    subtitle={t("problemHistory.lastEdited", {
+                      date: formatLocalDate(loaded.lastEditedAt, i18n.language),
+                    })}
+                    onPress={() =>
+                      router.push({
+                        pathname: `${OWN_PROBLEM_ROUTES[kind].practice}/history`,
+                        params: { id: loaded.id },
+                      })
+                    }
+                    testID="problem-history"
+                  />
+                </ListSection>
+              ) : null}
               {byline.isOwn ? (
                 <OwnProblemSection
                   kind={kind}
