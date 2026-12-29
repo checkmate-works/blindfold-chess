@@ -23,7 +23,8 @@ const APP_DIR = join(__dirname, "..", "..", "app");
 
 /**
  * The components that frame a screen. `Screen` and `TabScrollView` apply
- * the column; the `Practice*Screen` parts, `ProblemDetailScreen`, the
+ * the column; the `Practice*Screen` parts, `ProblemDetailScreen`,
+ * `ProblemHistoryScreen` (every state of it, loading and failed included), the
  * screens that write a problem (`Compose*Screen`, `DraftsScreen`) and
  * `OnboardingScreen` are built on `Screen` (the introduction's sideways
  * pager pages by the column's width, not the window's); `SessionScreen` is `Screen` for a session with
@@ -44,6 +45,7 @@ const FRAMES = [
   "PracticeResultScreen",
   "OnboardingScreen",
   "ProblemDetailScreen",
+  "ProblemHistoryScreen",
   "ComposePositionScreen",
   "ComposeDetailsScreen",
   "ComposeThemesScreen",
