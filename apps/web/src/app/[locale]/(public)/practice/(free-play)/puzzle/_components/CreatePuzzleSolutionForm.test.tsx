@@ -32,30 +32,6 @@ vi.mock('@/i18n/use-safe-translations');
 
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
-vi.mock('@/app/[locale]/_components/MoveInputPanel', () => ({
-  MoveInputPanel: ({
-    disabled,
-    onSubmit,
-  }: {
-    disabled?: boolean;
-    onSubmit: (move: string) => boolean | void | Promise<void>;
-  }) => (
-    <div data-testid="move-input-panel" data-disabled={disabled ? 'true' : 'false'}>
-      <input type="hidden" data-testid="stub-move-value" defaultValue="" />
-      <button
-        type="button"
-        data-testid="stub-submit"
-        onClick={(e) => {
-          const input = (e.currentTarget as HTMLElement).parentElement?.querySelector(
-            '[data-testid="stub-move-value"]'
-          ) as HTMLInputElement | null;
-          onSubmit(input?.value ?? '');
-        }}
-      />
-    </div>
-  ),
-}));
-
 vi.mock('next-navigation-guard');
 
 vi.mock('@/app/[locale]/(public)/practice/(free-play)/_actions/createPositionDraft', () => ({
@@ -74,9 +50,7 @@ vi.mock('@/app/_components', async () => ({
   ChessBoard: ({ fen, onMove }: { fen: string; onMove?: (san: string) => void }) => (
     <div data-testid="chess-board" data-fen={fen} data-interactive={onMove ? 'true' : 'false'}>
       {onMove && (
-        <button type="button" data-testid="stub-board-move" onClick={() => onMove('Nf3')}>
-          simulate drag move
-        </button>
+        <input data-testid="stub-board-move" onChange={(e) => onMove(e.currentTarget.value)} />
       )}
     </div>
   ),
@@ -92,9 +66,9 @@ function makeDraft(overrides: Partial<PuzzleDraftV1> = {}): PuzzleDraftV1 {
   });
 }
 
-function seedMoveValue(value: string) {
-  const input = screen.getByTestId('stub-move-value') as HTMLInputElement;
-  input.value = value;
+/** Plays a move on the stubbed board, which hands over its SAN as the real one does. */
+function enterMove(san: string) {
+  fireEvent.change(screen.getByTestId('stub-board-move'), { target: { value: san } });
 }
 
 beforeEach(() => {
@@ -132,11 +106,6 @@ function holdOpening() {
   trackLeavingSave('puzzle', DRAFT_ID, new Promise<void>((resolve) => (sent = resolve)));
   onTestFinished(() => sent());
   return () => act(async () => sent());
-}
-
-function enterMove(san: string) {
-  seedMoveValue(san);
-  fireEvent.click(screen.getByTestId('stub-submit'));
 }
 
 function readSlot(): PuzzleDraftV1 {
@@ -178,11 +147,11 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(screen.queryByLabelText('fenLabel')).not.toBeInTheDocument();
   });
 
-  it('dragging a move on the board (simulated) appends it just like typing one', () => {
+  it('a move played on the board is appended to the solution', () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
     render(<CreatePuzzleSolutionForm />);
 
-    fireEvent.click(screen.getByTestId('stub-board-move'));
+    enterMove('Nf3');
 
     expect(screen.getByText(/^1\s*\/\s*20$/)).toBeInTheDocument();
   });
@@ -206,21 +175,19 @@ describe('CreatePuzzleSolutionForm', () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft({ fen: MATE_IN_ONE_FEN })));
     render(<CreatePuzzleSolutionForm />);
 
-    seedMoveValue('Re8');
-    fireEvent.click(screen.getByTestId('stub-submit'));
+    enterMove('Re8');
 
     expect(screen.getByText('checkmateReached')).toBeInTheDocument();
-    expect(screen.queryByTestId('move-input-panel')).not.toBeInTheDocument();
+    expect(screen.queryByText('boardMoveHint')).not.toBeInTheDocument();
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'false');
-    // The move list shows the engine-normalized SAN, including "#" — not
-    // whatever the author actually typed ("Re8").
+    // The move list shows the engine-normalized SAN, including "#".
     expect(screen.getAllByText('Re8#').length).toBeGreaterThan(0);
 
     // Undo (remove the last/mating move) restores editability.
     fireEvent.click(screen.getByRole('button', { name: 'removeLastMove' }));
 
     expect(screen.queryByText('checkmateReached')).not.toBeInTheDocument();
-    expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+    expect(screen.getByText('boardMoveHint')).toBeInTheDocument();
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
   });
 
@@ -237,21 +204,20 @@ describe('CreatePuzzleSolutionForm', () => {
 
     expect(screen.getByText('noMovesLeft')).toBeInTheDocument();
     expect(screen.queryByText('checkmateReached')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('move-input-panel')).not.toBeInTheDocument();
+    expect(screen.queryByText('boardMoveHint')).not.toBeInTheDocument();
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'false');
 
     fireEvent.click(screen.getByRole('button', { name: 'removeLastMove' }));
 
     expect(screen.queryByText('noMovesLeft')).not.toBeInTheDocument();
-    expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+    expect(screen.getByText('boardMoveHint')).toBeInTheDocument();
   });
 
   it('Back persists newly-entered moves to the draft and navigates to /new?resumed=1', async () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
     render(<CreatePuzzleSolutionForm />);
 
-    seedMoveValue('Nf3');
-    fireEvent.click(screen.getByTestId('stub-submit'));
+    enterMove('Nf3');
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'backToPosition' }));
@@ -273,8 +239,7 @@ describe('CreatePuzzleSolutionForm', () => {
     sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(makeDraft()));
     render(<CreatePuzzleSolutionForm />);
 
-    seedMoveValue('Nf3');
-    fireEvent.click(screen.getByTestId('stub-submit'));
+    enterMove('Nf3');
 
     const continueBtn = screen.getByRole('button', { name: 'continueToDetails' });
     expect(continueBtn).not.toBeDisabled();
@@ -302,7 +267,7 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(board.getAttribute('data-fen')).not.toBe(tipFen);
     expect(board).toHaveAttribute('data-interactive', 'false');
     expect(screen.getByText('viewingHistory')).toBeInTheDocument();
-    expect(screen.queryByTestId('move-input-panel')).not.toBeInTheDocument();
+    expect(screen.queryByText('boardMoveHint')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'goToStart' }));
     expect(screen.getByTestId('chess-board').getAttribute('data-fen')).toBe(VALID_FEN);
@@ -310,7 +275,7 @@ describe('CreatePuzzleSolutionForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'goToEnd' }));
     expect(screen.getByTestId('chess-board').getAttribute('data-fen')).toBe(tipFen);
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
-    expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+    expect(screen.getByText('boardMoveHint')).toBeInTheDocument();
   });
 
   it('clicking a move in the horizontal move list jumps there; removing the last move snaps back to the tip', () => {
@@ -335,7 +300,7 @@ describe('CreatePuzzleSolutionForm', () => {
     expect(screen.getByTestId('chess-board').getAttribute('data-fen')).toBe(ply1Fen);
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
     expect(screen.queryByText('viewingHistory')).not.toBeInTheDocument();
-    expect(screen.getByTestId('move-input-panel')).toBeInTheDocument();
+    expect(screen.getByText('boardMoveHint')).toBeInTheDocument();
   });
   describe('a saved draft (?draft=)', () => {
     it("sends the author back to the first step of the URL's draft when the slot names another", async () => {
@@ -362,11 +327,14 @@ describe('CreatePuzzleSolutionForm', () => {
       await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/practice/puzzle/new'));
     });
 
-    it('saves a move added while the draft is still opening', async () => {
+    it('saves a note edited while the draft is still opening, when no move can be added yet', async () => {
       vi.mocked(savePositionDraft).mockResolvedValue({ success: true, revision: 4 } as never);
       const opening = holdOpening();
       openAttached({ moves: ['Nf3'], notes: ['develop'] });
-      enterMove('e5');
+      expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'false');
+      fireEvent.change(screen.getByRole('textbox', { name: 'noteAriaLabel' }), {
+        target: { value: 'fork' },
+      });
       expect(screen.getByRole('button', { name: 'continueToDetails' })).toBeDisabled();
       await opening();
 
@@ -374,10 +342,7 @@ describe('CreatePuzzleSolutionForm', () => {
         expect.objectContaining({
           baseRevision: 3,
           payload: expect.objectContaining({
-            solution: [
-              { san: 'Nf3', note: 'develop' },
-              { san: 'e5', note: '' },
-            ],
+            solution: [{ san: 'Nf3', note: 'fork' }],
           }),
         })
       );

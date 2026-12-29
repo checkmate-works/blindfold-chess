@@ -11,8 +11,6 @@ import { PUZZLE_NOTE_MAX_LENGTH } from '@/lib/positions/validation';
 
 import { HorizontalMoveList } from '@/app/[locale]/(public)/games/play/_components/HorizontalMoveList';
 import { MoveNavigationRow } from '@/app/[locale]/(public)/games/play/_components/MoveNavigationRow';
-import { MoveInputPanel } from '@/app/[locale]/_components/MoveInputPanel';
-import { useGamePreferences } from '@/app/[locale]/_contexts/GamePreferencesContext';
 import { useBoardDisplay } from '@/app/[locale]/_hooks/use-board-display';
 
 import type { usePuzzleSolutionMoves } from '../_hooks/use-puzzle-solution-moves';
@@ -38,27 +36,29 @@ type Props = {
 };
 
 /**
- * The shared field body of the solution step — board, solution move list,
- * and move input — used by both the create and edit flows' solution-step
- * wrapper components.
+ * The shared field body of the solution step — board and solution move
+ * list — used by both the create and edit flows' solution-step wrapper
+ * components.
  *
  * The board shows the currently viewed ply of the entered line
  * (`solution.viewedFen`) and, like the game screen, carries a clickable move
  * strip above it and first/prev/next/last controls below it for stepping
- * through the line. At the tip it is drag-enabled
- * (`movablePieces="side-to-move"` since a solution line alternates sides
- * across moves) as an alternative to typing into `MoveInputPanel` below it —
- * both funnel into the same `solution.handleMoveSubmit`, which independently
- * re-validates whatever SAN it receives, so there's no special-casing needed
- * between the two input paths. While an earlier ply is browsed, all move
- * entry is locked (a dragged move would otherwise read as "branch from
- * here", which this line-shaped editor doesn't support). Visibility is
- * forced fully-visible (not the author's own blindfold practice prefs)
- * since this is an authoring screen, not a practice session.
+ * through the line.
  *
- * The board can never invalidate already-entered moves here (dragging only
- * appends a new move, exactly like typing one), so `onBack` is a plain
- * navigation with no confirmation needed.
+ * Moves are entered on the board, by dragging a piece or clicking it and its
+ * destination (`movablePieces="side-to-move"` since a solution line alternates
+ * sides across moves). There is no notation, keypad or voice input as there is
+ * where a puzzle is solved: those exist to play without seeing the board, and
+ * an author has the whole position in view. Visibility is forced fully-visible
+ * for the same reason, whatever the author's blindfold practice prefs.
+ *
+ * While an earlier ply is browsed, all move entry is locked (a dragged move
+ * would otherwise read as "branch from here", which this line-shaped editor
+ * doesn't support).
+ *
+ * The board can never invalidate already-entered moves here (a move on it is
+ * only appended), so `onBack` is a plain navigation with no confirmation
+ * needed.
  */
 export function PuzzleSolutionFields({
   baseFen,
@@ -74,8 +74,6 @@ export function PuzzleSolutionFields({
   primaryActionLoading = false,
 }: Props) {
   const t = useTranslations('practice.puzzle.create');
-  const tPlay = useTranslations('play');
-  const { preferences, updatePreferences } = useGamePreferences();
 
   // No further move can be added to a line that has ended. Removing the last
   // move (Undo, via SolutionMoveList's "remove last") opens it again.
@@ -171,31 +169,12 @@ export function PuzzleSolutionFields({
           />
         )}
 
-        {solution.isViewingHistory ? (
-          // Move entry always appends to the line's tip, so while an earlier
-          // ply is on the board the input is hidden — a submitted move would
-          // otherwise apply to a position the author isn't looking at.
-          <p className="text-sm text-muted-foreground">{t('viewingHistory')}</p>
-        ) : inputLocked ? (
-          <p className="text-sm text-muted-foreground">{solution.lineEndedMessage}</p>
-        ) : (
-          <MoveInputPanel
-            preferences={preferences}
-            updatePreferences={updatePreferences}
-            currentFen={solution.currentFen}
-            moveInput={solution.moveInput}
-            onMoveInputChange={solution.setMoveInput}
-            error={solution.moveError}
-            onErrorClear={() => solution.setMoveError(null)}
-            onSubmit={solution.handleMoveSubmit}
-            disabled={pending}
-            inputPlaceholder={t('movePlaceholder')}
-            selectPlaceholder={tPlay('selectMove')}
-            toggleTitle={tPlay('switchInputMode')}
-            playerColor={solution.currentTurn}
-            showLegalMovesHint={false}
-          />
-        )}
+        {/* How a move is added, or why none can be right now. */}
+        <p className="text-sm text-muted-foreground">
+          {solution.isViewingHistory
+            ? t('viewingHistory')
+            : (solution.lineEndedMessage ?? t('boardMoveHint'))}
+        </p>
 
         {/*
          * Sits directly above the Continue button that rejected the step,
