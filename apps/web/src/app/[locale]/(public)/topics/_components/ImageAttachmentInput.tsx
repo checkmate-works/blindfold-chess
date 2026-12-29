@@ -7,6 +7,7 @@ import * as Sentry from '@sentry/nextjs';
 import { FaImage, FaTimes } from 'react-icons/fa';
 
 import { prepareImageForUpload } from '@/lib/client-images/prepare-image-for-upload';
+import { IMAGE_PICKER_ACCEPT } from '@/lib/images/policy';
 import { MAX_IMAGES_PER_POST, POST_IMAGES_MAX_FILE_SIZE } from '@/lib/post-images/validation';
 
 import type { ValidationStatus } from './attachment-validation-status';
@@ -158,7 +159,7 @@ export function ImageAttachmentInput({ onChange, onModeChange, onValidationStatu
         id="attachmentImageFiles"
         name="attachmentImageFiles"
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+        accept={IMAGE_PICKER_ACCEPT}
         multiple
         onChange={handleFilesChange}
         className="sr-only"
