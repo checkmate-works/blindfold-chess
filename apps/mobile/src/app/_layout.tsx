@@ -135,6 +135,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
           options={{ title: t("ownProblems.puzzle.title") }}
         />
         <Stack.Screen
+          name="practice/puzzle/history"
+          options={{ title: t("problemHistory.title") }}
+        />
+        <Stack.Screen
           name="practice/puzzle/drafts"
           options={{ title: t("puzzleCompose.drafts.title") }}
         />
@@ -164,6 +168,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen
           name="practice/position-memory/mine"
           options={{ title: t("ownProblems.memoryPosition.title") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/history"
+          options={{ title: t("problemHistory.title") }}
         />
         <Stack.Screen
           name="practice/position-memory/drafts"

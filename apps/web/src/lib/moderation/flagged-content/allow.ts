@@ -8,6 +8,7 @@ import {
   chunks,
   gameComments,
   type games,
+  type positionContentRevisions,
   positions,
   type profiles,
   topicPosts,
@@ -112,6 +113,10 @@ const PASSED = {
     contentCheckCategories: null,
     updatedAt: sql`${positions.updatedAt}`,
   } satisfies PgUpdateSetSource<typeof positions>,
+  problem_revision: {
+    contentCheckVerdict: 'passed',
+    contentCheckCategories: null,
+  } satisfies PgUpdateSetSource<typeof positionContentRevisions>,
   article: {
     contentCheckVerdict: 'passed',
     contentCheckCategories: null,

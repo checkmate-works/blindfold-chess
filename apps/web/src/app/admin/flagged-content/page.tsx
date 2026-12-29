@@ -4,7 +4,7 @@
  * @description
  * The review queue of what the automated checks flagged: who wrote it, what
  * it says or shows, and what it was flagged for, one tab per kind
- * (`?kind=avatar|bio|post|game|game_comment|chunk|chunk_edit_request|problem|article`,
+ * (`?kind=avatar|bio|post|game|game_comment|chunk|chunk_edit_request|problem|problem_revision|article`,
  * posts by default). It lists what is flagged now, so an item leaves when it
  * is removed, allowed or edited. Whether the checks are running is
  * `/admin/content-checks`.
@@ -13,9 +13,8 @@
  * 1. A check flags something; a notification on the bell links to its tab.
  * 2. The moderator reads it here and either removes it (for an avatar or a
  *    bio, resets the profile; a member article is taken down, not deleted)
- *    or allows it, with a reason for the audit log. A chunk edit request can
- *    only be allowed here: nothing removes one (see `FlaggedItemActions`).
- *    Banning the author is on the user page behind the author's name.
+ *    or allows it, with a reason for the audit log. Removing an edit from a
+ *    problem's history leaves the problem as it is. Banning the author is on the user page behind the author's name.
  * 3. An allowed item is shown in the app from then on; an edit sends it back
  *    to the checks.
  */
@@ -175,7 +174,7 @@ export default async function AdminFlaggedContentPage({
  * The `resolveTargetLinks` type of each kind's public page. An avatar and a
  * bio are seen on the member's profile, which a banned member no longer has.
  * An edit request is read on its chunk's page, in the list of submitted
- * suggestions.
+ * suggestions, and an edit of a problem on the problem's edit history page.
  */
 const PUBLIC_LINK_TARGET_TYPES: Record<FlaggedContentKind, string> = {
   avatar: 'user',
@@ -186,6 +185,7 @@ const PUBLIC_LINK_TARGET_TYPES: Record<FlaggedContentKind, string> = {
   chunk: 'chunk',
   chunk_edit_request: 'chunk_edit_request',
   problem: 'position',
+  problem_revision: 'problem_revision',
   article: 'article',
 };
 

@@ -1,4 +1,4 @@
-import { type SQL, and, eq, exists, isNotNull, isNull, not, or } from 'drizzle-orm';
+import { type SQL, and, eq, exists, isNotNull, isNull, not, or, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -6,6 +6,7 @@ import { isLiveProfile, presentableProfileJoinOn } from '@/lib/db/profile-select
 import {
   featuredMemoryPositions,
   featuredPuzzles,
+  positionContentRevisions,
   positions,
   problemTextPassedSql,
   profiles,
@@ -48,8 +49,15 @@ export function featuredProblemSql(kind: PositionKind): SQL {
  *
  * The blocks are read inside the condition, so every caller of
  * {@link offeredProblemsSql} applies them without having to pass them in.
+ *
+ * The earlier texts of a problem, which its edit history holds, are another
+ * member's text as much as the current one, so the history
+ * (`problem-history.ts`) sends them under this same condition, plus the
+ * verdict of the edit's own text, which the first rule does not cover. It
+ * asks this of a featured problem too: featuring lets everyone read the text
+ * the operator read, not the texts that came before it.
  */
-function memberProblemSql(viewerId: string): SQL {
+export function memberProblemSql(viewerId: string): SQL {
   return and(
     problemTextPassedSql(),
     exists(
@@ -94,7 +102,7 @@ function memberProblemSql(viewerId: string): SQL {
  * {@link memberProblemSql}. Without a viewer, only the featured set.
  *
  * This is the one gate of a problem in the app: its page, its like, its
- * author, its comments, and every list, feed item and notification that
+ * author, its comments, its edit history, and every list, feed item and notification that
  * leads to it. What a list shows therefore always opens. The viewer's own is
  * their own content and needs no check.
  */
@@ -114,7 +122,27 @@ export function offeredProblemSql(kind: PositionKind, id: string, viewerId?: str
   return and(eq(positions.id, id), offeredProblemsSql(kind, viewerId)) as SQL;
 }
 
-/** The problem's own fields, or `null` when it is not one offered to `viewerId`. */
+/**
+ * SQL: when the problem's newest recorded edit was made, or NULL when none is
+ * recorded. For a query whose rows are `positions`.
+ *
+ * @design `positions.id` is spelled out inside the subquery
+ * Drizzle drops the table name of a column it renders in the select list of a
+ * query over a single table. Inside the subquery a bare `id` would mean the
+ * revision's own id, and every problem would come out as never edited.
+ */
+function lastEditedAtSql(): SQL<Date | null> {
+  return sql`(
+    select max(revision.created_at) from ${positionContentRevisions} as revision
+    where revision.position_id = ${positions}.${sql.identifier('id')}
+  )`.mapWith(positionContentRevisions.createdAt);
+}
+
+/**
+ * The problem's own fields, or `null` when it is not one offered to
+ * `viewerId`. `lastEditedAt` travels with them, so that the problem's page
+ * knows from its first frame whether there is an edit history to open.
+ */
 export async function readOfferedProblem(kind: PositionKind, id: string, viewerId?: string) {
   if (!isValidUUID(id)) return null;
   const [row] = await db
@@ -123,6 +151,7 @@ export async function readOfferedProblem(kind: PositionKind, id: string, viewerI
       title: positions.title,
       fen: positions.fen,
       description: positions.description,
+      lastEditedAt: lastEditedAtSql(),
     })
     .from(positions)
     .where(offeredProblemSql(kind, id, viewerId))

@@ -39,6 +39,7 @@ const ACTION_BADGE_VARIANTS: Record<ModerationActionType, AdminBadgeVariant> = {
   // moderated: they are ours, not a member's post.
   remove_article: 'caution',
   remove_chunk_edit_request: 'caution',
+  remove_problem_revision: 'caution',
 };
 
 /**

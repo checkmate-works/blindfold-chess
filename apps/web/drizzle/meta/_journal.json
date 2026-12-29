@@ -813,6 +813,13 @@
       "when": 1798459938644,
       "tag": "20261228121218_add_text_check_to_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798506917512,
+      "tag": "20261229011517_add_text_check_to_position_content_revisions",
+      "breakpoints": true
     }
   ]
 }

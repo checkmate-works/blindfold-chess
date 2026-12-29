@@ -8,7 +8,7 @@
 // (positionTags), `chunks` from ./chunks (positionChunks), and `glossaryTerms`
 // from ./glossary (positionThemes) — all `references()` clauses survive the
 // split because Drizzle resolves them at runtime.
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import {
   check,
   index,
@@ -558,20 +558,108 @@ export const positionContentRevisions = pgTable(
     // references auth.users — FK defined in custom SQL (ON DELETE SET NULL).
     editorId: uuid('editor_id'),
     changes: jsonb('changes').$type<Record<string, { from: unknown; to: unknown }>>().notNull(),
+
+    // --- Text check of the author's words this edit replaced and wrote ---
+    /**
+     * What the text check found in the text this row holds,
+     * {@link problemRevisionTextSql}: `'passed'` or `'flagged'`, and `null`
+     * while it has not been judged (or has no text to judge).
+     *
+     * @design A verdict per row, and no hash of the judged text
+     * The other checked tables store the SHA-256 of the text a verdict was
+     * made for, because their text can be edited under the verdict. A
+     * revision is append-only: its `changes` are written once and never
+     * updated, so a verdict on the row is a verdict on its text for good.
+     * It is the row's own verdict, not a copy of the problem's: the
+     * problem's covers its current text only, and would leave unjudged both
+     * the rows older than these columns and a row whose problem was edited
+     * again before the check read it.
+     *
+     * @design Who reads it
+     * The verdict and the categories are a classifier's judgement about a
+     * member's writing, kept for the moderators and never sent to visitors.
+     * The web's edit history page shows every row whatever its verdict, as
+     * it did before the check. The app shows another member's words from a
+     * row only when the verdict is `'passed'`, since it may show other
+     * members' text only when it is filtered.
+     */
+    contentCheckVerdict: varchar('content_check_verdict', { length: 16 }),
+    /**
+     * The categories the text check flagged the row for (`TextCheckCategory`
+     * names), for the moderator who decides about it. Written with the
+     * verdict, with a value only for `'flagged'`.
+     */
+    contentCheckCategories: text('content_check_categories').array(),
+    /**
+     * When the text check last failed to judge this row; `null` when it has
+     * not failed since its last verdict. The same back-off as
+     * `positions.content_check_failed_at`.
+     */
+    contentCheckFailedAt: timestamp('content_check_failed_at', { withTimezone: true }),
     ...createdAtOnly,
   },
   (table) => [
-    // "Show this position's edit history, newest first" — the only read
-    // pattern this table serves.
+    // "Show this position's edit history, newest first" — the read the pages
+    // make. The text check's queue has no index of its own: the table is
+    // small, and the check reads it once every ten minutes.
     index('idx_position_content_revisions_position_created').on(
       table.positionId,
       table.createdAt.desc()
+    ),
+    check(
+      'position_content_revisions_chk_content_check_verdict',
+      sql`${table.contentCheckVerdict} IN ('passed', 'flagged')`
     ),
   ]
 );
 
 export type PositionContentRevision = typeof positionContentRevisions.$inferSelect;
 export type NewPositionContentRevision = typeof positionContentRevisions.$inferInsert;
+
+/** SQL: `changes.<field>.<side>` when it is a non-empty string, else NULL. */
+const changedTextSql = (field: 'title' | 'description', side: 'from' | 'to'): SQL => {
+  const path = sql.raw(`'{${field},${side}}'`);
+  return sql`case jsonb_typeof(${positionContentRevisions.changes} #> ${path}) when 'string' then nullif(${positionContentRevisions.changes} #>> ${path}, '') end`;
+};
+
+/**
+ * SQL: the text of an edit that the text check judges — the title and the
+ * description before and after the edit, then every note on the solution's
+ * moves before and after it, joined by newlines. Only what the edit changed
+ * and what is not empty is there; `''` when the edit changed no text (the
+ * FEN alone, or the moves of a solution without notes). For a query or an
+ * UPDATE whose rows are `position_content_revisions`.
+ *
+ * What is judged and what decides whether a row has anything to judge
+ * (`problemRevisionCheckPopulation`) are this one expression.
+ *
+ * @design Both sides of the edit
+ * A row is shown as "from … to …", so the words an edit replaced are read as
+ * much as the words it wrote. They are judged as one text because one
+ * verdict decides for the row.
+ *
+ * @design The notes are part of the text, the moves and the FEN are not
+ * The notes are the author's own words, so a verdict without them would let
+ * a note through unread, as for a problem (`problemTextSql`). The moves (SAN)
+ * and the FEN are structure that was verified as legal chess when it was
+ * written and has no room for a sentence; judging them would only spend the
+ * budget.
+ *
+ * @design A malformed `changes` is not an error
+ * The column is JSON without a schema in the database. A part that does not
+ * have the expected shape comes out empty (a `case` on the type, and a `lax`
+ * path for the notes) instead of failing the query, because one failing row
+ * would stop the whole queue.
+ */
+export const problemRevisionTextSql = (): SQL<string> =>
+  sql<string>`concat_ws(E'\\n',
+    ${changedTextSql('title', 'from')},
+    ${changedTextSql('title', 'to')},
+    ${changedTextSql('description', 'from')},
+    ${changedTextSql('description', 'to')},
+    (select string_agg(note.value #>> '{}', E'\\n')
+     from jsonb_path_query(${positionContentRevisions.changes}, 'lax $.solutionMoves.*[*][*].note ? (@.type() == "string" && @ != "")') as note(value))
+  )`;
 
 // Re-exported so existing imports of `PuzzleSolutionMove` from
 // '@/lib/db/schema/positions' keep working after the puzzles split.

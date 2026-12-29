@@ -6,6 +6,7 @@ import 'server-only';
 import type { ActionResult } from '@/lib/action-types';
 import { authenticateAndGuard, userHasProfile } from '@/lib/auth';
 import { expireDailyPuzzle, expireGlossaryTermPositions } from '@/lib/cache-expire';
+import { checkProblemRevisionTextsNow } from '@/lib/content/check-unchecked-problem-revision-texts';
 import { checkProblemTextNow } from '@/lib/content/check-unchecked-problem-texts';
 import { db, feedItems, positionContentRevisions, positions } from '@/lib/db';
 import type { GrantedRank } from '@/lib/db/data/ranks';
@@ -173,9 +174,18 @@ function expirePagesShowingPosition(
  * is sent: the app shows it to other members only after it passed, and the
  * cron behind this may be ten minutes away. The write neither waits for the
  * check nor fails with it.
+ *
+ * The problem's edit history is read next, for the same reason: an edit adds
+ * a row holding the words it replaced, which the check of the current text
+ * does not cover. One after the other, the current text first, because that
+ * is what decides whether the problem is shown at all. A new problem has no
+ * history, and nothing is judged for it.
  */
 function checkTextAfterWrite(positionId: string): void {
-  after(() => checkProblemTextNow(positionId));
+  after(async () => {
+    await checkProblemTextNow(positionId);
+    await checkProblemRevisionTextsNow(positionId);
+  });
 }
 
 /** The fields of a new `positions` row a caller supplies. */

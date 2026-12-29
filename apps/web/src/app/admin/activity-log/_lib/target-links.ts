@@ -7,6 +7,7 @@ import {
   db,
   gameComments,
   games,
+  positionContentRevisions,
   positions,
   profiles,
   repertoires,
@@ -15,7 +16,8 @@ import {
 import { publiclyVisibleArticle } from '@/lib/db/articles-visibility';
 import { isLiveProfile } from '@/lib/db/profile-select';
 import type { UserActivityLog } from '@/lib/db/schema';
-import { getPositionDetailPathForStoredType } from '@/lib/positions/routes';
+import { isPositionKind } from '@/lib/positions/kind';
+import { getPositionDetailPathForStoredType, getPositionHistoryPath } from '@/lib/positions/routes';
 
 import { buildTopicPostHref } from '@/app/[locale]/(public)/topics/_lib/topic-paths';
 
@@ -140,9 +142,10 @@ const TARGET_RESOLVERS: Record<
 
 /**
  * The resolvers {@link resolveTargetLinks} uses: every UGC kind above plus
- * `user`, which links to the public profile, and the two kinds only the
- * moderation queues target: an `article` and a `chunk_edit_request`. The
- * activity log writes neither as a target, so they are kept out of
+ * `user`, which links to the public profile, and the three kinds only the
+ * moderation queues target: an `article`, a `chunk_edit_request` and a
+ * `problem_revision`. The activity log writes none of them as a target, so
+ * they are kept out of
  * {@link TARGET_RESOLVERS} like `user`.
  *
  * `user` is kept out of {@link TARGET_RESOLVERS} because the activity log
@@ -187,6 +190,26 @@ const TARGET_RESOLVERS_WITH_USERS: typeof TARGET_RESOLVERS = {
         )
       );
     return collectLinks(rows, (row) => ({ path: `/chunks/${row.slug}`, label: row.title }));
+  },
+
+  // One edit of a problem has no page of its own: it is read in the problem's
+  // edit history, which exists as long as the problem's page does.
+  problem_revision: async (ids) => {
+    const rows = await db
+      .select({
+        id: positionContentRevisions.id,
+        positionId: positions.id,
+        type: positions.type,
+        title: positions.title,
+      })
+      .from(positionContentRevisions)
+      .innerJoin(positions, eq(positions.id, positionContentRevisions.positionId))
+      .where(and(inArray(positionContentRevisions.id, ids), isNull(positions.deletedAt)));
+    return collectLinks(rows, (row) =>
+      isPositionKind(row.type)
+        ? { path: getPositionHistoryPath(row.type, row.positionId), label: row.title }
+        : null
+    );
   },
 };
 

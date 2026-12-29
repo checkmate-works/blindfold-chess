@@ -9,6 +9,7 @@ import {
   hasOptionalLikeCount,
   isRecord,
   isTitledPositionSummary,
+  readLastEditedAt,
 } from "../../auth/json-guards";
 import {
   readMobileJson,
@@ -61,7 +62,10 @@ export async function fetchMemoryPosition(
   id: string,
 ): Promise<LoadResult<MemoryPosition>> {
   return readMobileRecordOrNotFound(
-    (body) => (isPosition(body) ? body : null),
+    (body) =>
+      isPosition(body)
+        ? { ...body, lastEditedAt: readLastEditedAt(body) }
+        : null,
     `/position-memory/${encodeURIComponent(id)}`,
     { tokenOptional: true },
   );

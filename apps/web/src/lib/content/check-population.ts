@@ -12,7 +12,8 @@
  * being public, which the job states as a join and the queue as `exists()`
  * (the queue's condition must also fit an UPDATE's WHERE). Chunk edit
  * requests depend on their chunk in the same way and are here, stated once
- * as an `exists()` that all three use.
+ * as an `exists()` that all three use, and so are the rows of a problem's
+ * edit history, which depend on their problem.
  */
 import { type SQL, and, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import 'server-only';
@@ -23,7 +24,9 @@ import {
   chunkEditRequests,
   chunks,
   games,
+  positionContentRevisions,
   positions,
+  problemRevisionTextSql,
   profiles,
   topicPosts,
 } from '@/lib/db';
@@ -102,6 +105,28 @@ export function problemCheckPopulation(): SQL {
     inArray(positions.type, POSITION_KINDS),
     isNull(positions.deletedAt),
     isNotNull(positions.userId)
+  ) as SQL;
+}
+
+/**
+ * An edit in a problem's history that has something to judge: the row holds
+ * text (`problemRevisionTextSql()`), and its problem is one the problem check
+ * covers ({@link problemCheckPopulation}: not deleted, a puzzle or a
+ * position-memory problem, with an author account).
+ *
+ * An edit of the FEN alone, or of moves without notes, has no text. It is
+ * left out rather than recorded as passed: nothing in it waits for a
+ * verdict, and a call to the check would spend budget on an empty text. The
+ * history of a problem nobody can open is read by nobody.
+ *
+ * The problem's state is an `exists()` rather than a join for the reason
+ * given on {@link chunkEditRequestCheckPopulation}: the one condition also
+ * fits an UPDATE's WHERE (the review queue's Allow).
+ */
+export function problemRevisionCheckPopulation(): SQL {
+  return and(
+    sql`${problemRevisionTextSql()} <> ''`,
+    sql`exists (select 1 from ${positions} where ${positions.id} = ${positionContentRevisions.positionId} and ${problemCheckPopulation()})`
   ) as SQL;
 }
 

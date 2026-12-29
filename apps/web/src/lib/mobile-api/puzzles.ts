@@ -8,6 +8,7 @@ import 'server-only';
 import { db, puzzleSolutions } from '@/lib/db';
 import { getLikeCount } from '@/lib/db/like-queries';
 import { featuredPuzzles, positions } from '@/lib/db/schema';
+import { timestampToIso } from '@/lib/db/timestamp-iso';
 import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 import { getDailyPuzzle } from '@/lib/positions/queries';
 
@@ -56,8 +57,8 @@ export async function isMobilePuzzle(id: string, viewerId?: string): Promise<boo
 }
 
 /**
- * A puzzle the app offers `viewerId` with its solution lines and its like
- * count, or null if it is not one (`offeredProblemSql`).
+ * A puzzle the app offers `viewerId` with its solution lines, its like count
+ * and the time of its last edit, or null if it is not one (`offeredProblemSql`).
  */
 export async function getMobilePuzzle(id: string, viewerId?: string): Promise<MobilePuzzle | null> {
   const row = await readOfferedProblem('puzzle', id, viewerId);
@@ -69,5 +70,10 @@ export async function getMobilePuzzle(id: string, viewerId?: string): Promise<Mo
       .where(eq(puzzleSolutions.positionId, id)),
     getLikeCount(POSITION_LIKE_TARGET, id),
   ]);
-  return { ...row, solutions: solutions.map((s) => s.solutionMoves), likeCount };
+  return {
+    ...row,
+    lastEditedAt: timestampToIso(row.lastEditedAt),
+    solutions: solutions.map((s) => s.solutionMoves),
+    likeCount,
+  };
 }

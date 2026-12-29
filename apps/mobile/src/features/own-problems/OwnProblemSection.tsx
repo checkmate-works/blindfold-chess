@@ -32,8 +32,10 @@ import { OWN_PROBLEM_ROUTES, type OwnProblemKind } from "./own-problems-api";
  * cannot, the deletion asks first; once done, the page closes and the screen
  * it lands on says so.
  *
- * The way to the web stays beside Edit because the problem's edit history and
- * the edit requests other members send are only there; the app has neither.
+ * The way to the web stays beside Edit because the edit requests other members
+ * send are only there, and its subtitle names just those. The edit history is
+ * not a row of this section: anyone who sees the problem can open it, from a
+ * row of the page itself.
  *
  * This is the only way in. A "⋯" on the rows of the problem lists would be a
  * second one, on a row those lists share with other members' problems.

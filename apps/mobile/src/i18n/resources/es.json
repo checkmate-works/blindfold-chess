@@ -2480,7 +2480,25 @@
     "delete": "Eliminar",
     "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
     "openOnWeb": "Abrir en el sitio web",
-    "openOnWebDescription": "Historial de ediciones y sugerencias de edición"
+    "openOnWebDescription": "Sugerencias de edición"
+  },
+  "problemHistory": {
+    "title": "Historial de ediciones",
+    "lastEdited": "Última edición: {{date}}",
+    "loadFailed": "No se pudo cargar el historial de ediciones.",
+    "empty": "Aún no hay ediciones registradas.",
+    "emptyValue": "(vacío)",
+    "before": "Antes",
+    "after": "Después",
+    "textWithheld": "Se modificó. El texto anterior no se muestra.",
+    "notesWithheld": "Las notas de las jugadas no se muestran.",
+    "unknownChange": "Esta versión de la app no puede mostrar este cambio.",
+    "fields": {
+      "title": "Título",
+      "description": "Descripción",
+      "fen": "Posición (FEN)",
+      "solution": "Solución"
+    }
   },
   "problemList": {
     "loadFailed": "No se pudo cargar la lista.",

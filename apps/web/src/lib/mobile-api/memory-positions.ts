@@ -8,6 +8,7 @@ import 'server-only';
 import { db } from '@/lib/db';
 import { getLikeCount } from '@/lib/db/like-queries';
 import { featuredMemoryPositions, positions } from '@/lib/db/schema';
+import { timestampToIso } from '@/lib/db/timestamp-iso';
 import { POSITION_LIKE_TARGET } from '@/lib/positions/like-actions';
 
 import { readOfferedProblem } from './offered-problem';
@@ -46,7 +47,8 @@ export async function listMobileMemoryPositions(): Promise<{
 
 /**
  * A position-memory problem the app offers `viewerId`
- * (`offeredProblemsSql`) with its like count, or null if `id` is not one.
+ * (`offeredProblemsSql`) with its like count and the time of its last edit,
+ * or null if `id` is not one.
  */
 export async function getMobileMemoryPosition(
   id: string,
@@ -54,7 +56,11 @@ export async function getMobileMemoryPosition(
 ): Promise<MobileMemoryPosition | null> {
   const row = await readOfferedProblem('memory', id, viewerId);
   if (!row) return null;
-  return { ...row, likeCount: await getLikeCount(POSITION_LIKE_TARGET, id) };
+  return {
+    ...row,
+    lastEditedAt: timestampToIso(row.lastEditedAt),
+    likeCount: await getLikeCount(POSITION_LIKE_TARGET, id),
+  };
 }
 
 /** Whether `id` is a position-memory problem the app offers `viewerId`. */

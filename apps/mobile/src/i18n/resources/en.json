@@ -2480,7 +2480,25 @@
     "delete": "Delete",
     "deleteFailed": "Could not delete it. Please try again.",
     "openOnWeb": "Open on the website",
-    "openOnWebDescription": "Edit history and edit requests"
+    "openOnWebDescription": "Edit requests"
+  },
+  "problemHistory": {
+    "title": "Edit history",
+    "lastEdited": "Last edited: {{date}}",
+    "loadFailed": "Could not load the edit history.",
+    "empty": "No edits recorded yet.",
+    "emptyValue": "(empty)",
+    "before": "Before",
+    "after": "After",
+    "textWithheld": "This was changed. The earlier text is not shown.",
+    "notesWithheld": "The notes on the moves are not shown.",
+    "unknownChange": "This version of the app cannot show this change.",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "fen": "Position (FEN)",
+      "solution": "Solution"
+    }
   },
   "problemList": {
     "loadFailed": "Couldn't load the list.",
