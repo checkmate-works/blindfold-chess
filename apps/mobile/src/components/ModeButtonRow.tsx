@@ -1,4 +1,4 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { StyleSheet, View } from "react-native";
 
 import { Button } from "./Button";
@@ -6,7 +6,7 @@ import { spacing } from "../theme";
 
 type ModeButton = {
   title: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IoniconsIconName;
   onPress: () => void;
   /** Disables this button alone, on top of the row's `disabled`. */
   disabled?: boolean;

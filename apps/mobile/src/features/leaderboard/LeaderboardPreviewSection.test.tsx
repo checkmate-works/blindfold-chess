@@ -41,7 +41,7 @@ vi.mock("../../components", () => ({
     </button>
   ),
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("./use-leaderboard-preview", () => ({ PREVIEW_ROWS: 3 }));
 const steps: unknown[] = [];
 vi.mock("../../navigation/use-open-root-screen", () => ({

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useTranslation } from "react-i18next";
 import { isSupportedLocale } from "@blindfold-chess/features/locale";
 import { countryCodeToFlag, type CountryCode } from "@blindfold-chess/types";

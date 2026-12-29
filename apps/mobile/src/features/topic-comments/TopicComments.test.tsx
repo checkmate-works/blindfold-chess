@@ -44,7 +44,7 @@ vi.mock("react-i18next", () => ({
     i18n: { language: "en" },
   }),
 }));
-vi.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("../../theme", () => ({
   useTheme: () => ({ colors: { infoSoft: "tint" } }),
   borderRadius: {},

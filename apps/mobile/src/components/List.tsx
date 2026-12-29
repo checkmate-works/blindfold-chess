@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { Children, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -319,7 +320,7 @@ export function ListRow({
 
 type ListIconProps = {
   /** An Ionicons name for the tile's icon. */
-  ionicon?: keyof typeof Ionicons.glyphMap;
+  ionicon?: IoniconsIconName;
   /**
    * The tile's colour. `neutral` (the default) is a grey tile with a
    * text-coloured glyph, for settings and the like. `blue` and `purple` are

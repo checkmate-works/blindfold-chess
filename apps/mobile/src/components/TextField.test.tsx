@@ -21,7 +21,7 @@ vi.mock("react-native", async () => ({
     onFocus?: () => void;
   }) => <input ref={ref} aria-label={accessibilityLabel} onFocus={onFocus} />,
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("../lib/live-region", () => ({ useLiveRegion: () => ({}) }));
 vi.mock("../theme", () => ({
   useTheme: () => ({ colors: {} }),

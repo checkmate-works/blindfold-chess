@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { Pressable, StyleSheet, Text } from "react-native";
 import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
 
@@ -37,7 +38,7 @@ export function BeltButton({
 }: {
   readonly slug: RankSlug;
   readonly title: string;
-  readonly icon?: keyof typeof Ionicons.glyphMap;
+  readonly icon?: IoniconsIconName;
   readonly onPress: () => void;
   readonly testID?: string;
 }) {

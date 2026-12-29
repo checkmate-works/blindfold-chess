@@ -44,8 +44,7 @@ vi.mock("react-i18next", () => {
   const i18n = { language: "en" };
   return { useTranslation: () => ({ t, i18n }) };
 });
-vi.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 const auth = vi.hoisted(() => ({ current: {} as unknown }));
 vi.mock("../../auth/use-auth", () => ({ useAuth: () => auth.current }));
 vi.mock("../../auth/supabase-client", () => ({

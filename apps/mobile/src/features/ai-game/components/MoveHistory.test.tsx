@@ -20,7 +20,7 @@ vi.mock("../../../theme", () => ({
   monoFont: "mono",
   touchTarget: {},
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({
+vi.mock("@react-native-vector-icons/ionicons", () => ({
   default: ({ name, color }: { name: string; color: string }) => (
     <i data-icon={name} data-color={color} />
   ),

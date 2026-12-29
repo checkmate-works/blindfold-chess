@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { type RefObject } from "react";
 import {
   Animated,
@@ -13,7 +14,7 @@ import { useTheme, touchTarget, borderRadius } from "../theme";
 import { HeaderTapGuard } from "./HeaderTapGuard";
 
 type Props = {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconsIconName;
   accessibilityLabel: string;
   onPress: () => void;
   testID?: string;

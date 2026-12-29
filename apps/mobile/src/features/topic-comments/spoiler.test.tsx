@@ -27,7 +27,7 @@ vi.mock("react-native", () => ({
   ),
   StyleSheet: { create: (styles: unknown) => styles },
 }));
-vi.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
+vi.mock("@react-native-vector-icons/ionicons", () => ({ default: () => null }));
 vi.mock("expo-router", async () => {
   const { useEffect } = await import("react");
   return {

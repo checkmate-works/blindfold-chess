@@ -1,4 +1,4 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 
 /**
  * The one mark for "this opens outside the app": a box with an arrow out of
@@ -11,5 +11,4 @@ import type Ionicons from "@expo/vector-icons/Ionicons";
  * the app's own screens. A control that opens one of the app's screens
  * never uses it, even when the page also exists on the web.
  */
-export const EXTERNAL_LINK_ICON =
-  "open-outline" satisfies keyof typeof Ionicons.glyphMap;
+export const EXTERNAL_LINK_ICON = "open-outline" satisfies IoniconsIconName;

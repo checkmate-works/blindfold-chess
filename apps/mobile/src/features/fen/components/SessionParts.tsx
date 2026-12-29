@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons";
 import { useNavigation } from "expo-router";
 import { useLayoutEffect, type ReactNode } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";

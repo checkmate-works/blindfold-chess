@@ -1,4 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
@@ -24,7 +25,7 @@ const MARGIN = spacing.md;
 export const FLOATING_ACTION_BUTTON_ROOM = MARGIN + SIZE;
 
 type Props = {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconsIconName;
   onPress: () => void;
   /** What a screen reader says; the glyph is all that is drawn. */
   accessibilityLabel: string;

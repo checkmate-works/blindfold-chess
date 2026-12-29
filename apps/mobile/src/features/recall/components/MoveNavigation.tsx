@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { useTranslation } from "react-i18next";
 
 import { borderRadius, controlSize, useTheme } from "../../../theme";
@@ -96,7 +97,7 @@ function StepButton({
   onPress,
   testID,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconsIconName;
   label: string;
   disabled: boolean;
   onPress: () => void;

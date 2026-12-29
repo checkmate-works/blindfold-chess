@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Ref } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputInstance, TextInputProps } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 
 import { useLiveRegion } from "../lib/live-region";
 import {
@@ -29,7 +30,7 @@ export type TextFieldRequirement = {
  */
 export type TextFieldNote = {
   text: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IoniconsIconName;
   tone?: "neutral" | "warning";
 };
 

@@ -26,7 +26,7 @@ vi.mock("../../components", () => ({
   SkeletonBlock: () => null,
   SkeletonText: () => null,
 }));
-vi.mock("@expo/vector-icons/Ionicons", () => ({
+vi.mock("@react-native-vector-icons/ionicons", () => ({
   default: ({ name }: { name: string }) => <i data-icon={name} />,
 }));
 const openRootScreen = vi.fn();

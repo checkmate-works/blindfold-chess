@@ -1,5 +1,6 @@
 import { Pressable, View, Text, StyleSheet } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import type { IoniconsIconName } from "@react-native-vector-icons/ionicons";
 import { useTranslation } from "react-i18next";
 import {
   fullmoveNumberFromFen,
@@ -34,7 +35,7 @@ const MOVE_NUMBER_WIDTH = 48;
  * it ("e4, has comments"), since the glyph alone says nothing when read out.
  */
 export type MoveMark = {
-  readonly icon: keyof typeof Ionicons.glyphMap;
+  readonly icon: IoniconsIconName;
   /** A colour from `useTheme().colors`. */
   readonly color: string;
   readonly label: string;

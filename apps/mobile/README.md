@@ -104,6 +104,17 @@ and `check:all` run it whenever `mobile` is checked, and name it as not run
 when Playwright's Chromium is missing
 (`pnpm exec playwright-core install chromium` installs it).
 
+### Icon fonts
+
+Icons come from `@react-native-vector-icons/ionicons` and
+`@react-native-vector-icons/material-design-icons` (Material Community Icons
+under its new name). Import them from the package itself, not from its
+`/static` entry: the plain import loads the font from the JavaScript bundle,
+which Expo Go needs too, while `/static` works only in a build with the font
+compiled in. Autolinking would compile the same fonts into the app a second
+time, so `expo.autolinking.exclude` in `package.json` lists both packages; a
+new icon package goes on that list as well.
+
 ### Running on a physical device
 
 ```bash
