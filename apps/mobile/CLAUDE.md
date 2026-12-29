@@ -24,7 +24,9 @@ end).
   (`features/problem-list/ProblemCatalog.tsx`), the author line on a puzzle's or
   position-memory problem's page
   (`features/problem-author/use-problem-byline.tsx`) and the comments at
-  its end (`features/problem-detail/ProblemDetailScreen.tsx`), the comments
+  its end (`features/problem-detail/ProblemDetailScreen.tsx`), with the edit
+  history that opens from the page
+  (`features/problem-history/ProblemHistoryScreen.tsx`), the comments
   under an announcement (`features/topic-comments/TopicComments.tsx`), the posts
   under a square or an opening with the replies to them (`app/topics/`:
   the newest posts, a topic's, a post's page; the posts a member wrote,
@@ -81,8 +83,15 @@ end).
   without the notes, under a chunk's rules: the text check, a
   nameable author, no block, no open report, the viewer's own marked "In
   review" in the list. A featured problem needs no check and is the only kind
-  a signed-out player is sent. An edit request shows its proposer
-  the same way, plus the title, the description and the reason they
+  a signed-out player is sent. The edit history of either, open to whoever is
+  sent the problem, always has the positions and the moves of each edit; an
+  earlier title, description or note is sent only once the text check has
+  passed that edit's text, under the conditions of the problem page's own
+  text, and the history of the viewer's own problem always comes whole. It
+  names no one (only the author can edit the content, and the page's author
+  line names them) and has no "⋯" of its own: the one on that author line
+  serves. An edit request shows its proposer
+  as the leaderboards do, plus the title, the description and the reason they
   proposed, once the text check has passed the three, and only to the
   chunk's author (the proposer sees their own, nobody else sees any); one
   the author has an open report on, itself or its proposer, is not sent. All of it is drawn
@@ -328,6 +337,11 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `apps/web/src/lib/mobile-api/problem-catalog.ts` and `offered-problem.ts`
 - A problem's author: `features/problem-author/use-problem-byline.tsx`;
   the server side `apps/web/src/lib/mobile-api/problem-author.ts`
+- A problem's edit history: `features/problem-history/ProblemHistoryScreen.tsx`,
+  the way in `features/problem-detail/ProblemDetailScreen.tsx`; the server
+  side `apps/web/src/lib/mobile-api/problem-history.ts`, and the text check
+  of the earlier texts
+  `apps/web/src/lib/content/check-unchecked-problem-revision-texts.ts`
 - A member's profile: `app/members/[username]/index.tsx`, opened through
   `features/members/MemberLink.tsx`; their published games:
   `features/members/MemberGamesSection.tsx` (the newest three) and
