@@ -74,7 +74,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, topicPostContentHashSql, topicPosts } from '@/lib/db';
 
 /**
@@ -160,9 +160,7 @@ export async function checkUncheckedPostTexts(): Promise<CheckUncheckedPostTexts
           .update(topicPosts)
           .set({
             contentCheckHash: topicPostContentHashSql(),
-            contentCheckVerdict: result.verdict,
-            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
-            contentCheckFailedAt: null,
+            ...textVerdictColumns(result),
             // Drizzle refreshes `updated_at` on every UPDATE it builds unless the
             // column is set explicitly; set it to itself so the post does not
             // turn "edited".

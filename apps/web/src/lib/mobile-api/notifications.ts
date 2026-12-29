@@ -57,7 +57,11 @@ import { offeredProblemsSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 import { toMobileProblemKind } from './problem-kind';
 import { shownToViewerSql } from './shared-games';
-import { MOBILE_POST_TOPIC_TYPES, topicPostShownOnItsOwnSql } from './topic-posts';
+import {
+  MOBILE_POST_TOPIC_TYPES,
+  mobileTopicKindOf,
+  topicPostShownOnItsOwnSql,
+} from './topic-posts';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
@@ -181,6 +185,52 @@ function publicAnnouncementWhere(condition: SQL): SQL {
   );
 }
 
+type ChunkNotificationKind = Extract<MobileNotification['kind'], `chunk${string}`>;
+
+/** The app's kind for each notification type on a comment in a chunk's thread. */
+const CHUNK_COMMENT_KINDS: Readonly<Record<string, ChunkNotificationKind | undefined>> = {
+  new_comment_on_topic: 'chunkComment',
+  reply: 'chunkCommentReply',
+  like: 'chunkCommentLike',
+};
+
+/** The app's kind for each notification type on a comment under a problem. */
+const PROBLEM_COMMENT_KINDS: Readonly<
+  Record<string, 'problemComment' | 'problemCommentReply' | 'problemCommentLike' | undefined>
+> = {
+  new_comment_on_topic: 'problemComment',
+  reply: 'problemCommentReply',
+  like: 'problemCommentLike',
+};
+
+/** The app's kind for each notification type on a post under a square or an opening. */
+const TOPIC_POST_KINDS: Readonly<
+  Record<string, 'postComment' | 'postReply' | 'postLike' | 'followedPost' | undefined>
+> = {
+  new_comment_on_topic: 'postComment',
+  reply: 'postReply',
+  like: 'postLike',
+  new_post: 'followedPost',
+};
+
+/** The app's kind for each notification type on a game comment. */
+const GAME_COMMENT_KINDS: Readonly<
+  Record<string, 'gameComment' | 'gameCommentReply' | 'gameCommentLike' | undefined>
+> = {
+  new_comment_on_topic: 'gameComment',
+  reply: 'gameCommentReply',
+  like: 'gameCommentLike',
+};
+
+/**
+ * SQL: the row's type is one `kinds` names a kind for. The tables above are
+ * read by the queries and by {@link toMobileNotification} alike, so a type
+ * added to one is both let through and given its kind.
+ */
+function typeHasKindIn(kinds: Readonly<Record<string, string | undefined>>): SQL {
+  return inArray(notifications.type, Object.keys(kinds));
+}
+
 function announcementKind(): SQL {
   return and(
     eq(notifications.type, 'announcement'),
@@ -245,7 +295,7 @@ function commentShownOnItsOwnWhere(
  */
 function gameCommentKind(userId: string, blockedIds: readonly string[]): SQL {
   return and(
-    inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
+    typeHasKindIn(GAME_COMMENT_KINDS),
     eq(notifications.targetType, GAME_COMMENT_LIKE_TARGET),
     exists(
       db
@@ -381,10 +431,7 @@ function chunkKinds(userId: string, blockedIds: readonly string[]): SQL {
     shownChunkWhere(userId, blockedIds),
     or(
       and(eq(notifications.type, 'like'), eq(notifications.targetType, 'chunk')),
-      and(
-        inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
-        eq(notifications.targetType, 'topic_post')
-      ),
+      and(typeHasKindIn(CHUNK_COMMENT_KINDS), eq(notifications.targetType, 'topic_post')),
       chunkEditRequestSubmittedKind(userId),
       and(
         eq(notifications.type, 'chunk_edit_request_accepted'),
@@ -402,7 +449,7 @@ function topicKinds(userId: string, blockedIds: readonly string[]): SQL {
   const isReplyRow = inArray(notifications.type, ['reply', 'new_comment_on_topic']);
   return and(
     nameableMemberSql(notifications.actorId, blockedIds),
-    inArray(notifications.type, ['like', 'reply', 'new_comment_on_topic', 'new_post']),
+    typeHasKindIn(TOPIC_POST_KINDS),
     eq(notifications.targetType, 'topic_post'),
     inArray(metadataText('topicType'), MOBILE_POST_TOPIC_TYPES),
     shownPostWhere(userId, blockedIds, notifiedThreadRootSql, isNull(topicPosts.parentId)),
@@ -462,7 +509,7 @@ function problemKinds(userId: string, blockedIds: readonly string[]): SQL {
     or(
       and(eq(notifications.type, 'like'), eq(notifications.targetType, POSITION_LIKE_TARGET)),
       and(
-        inArray(notifications.type, ['new_comment_on_topic', 'reply', 'like']),
+        typeHasKindIn(PROBLEM_COMMENT_KINDS),
         eq(notifications.targetType, 'topic_post'),
         shownPostWhere(userId, blockedIds, notifiedThreadRootSql, isNull(topicPosts.parentId)),
         shownPostWhere(userId, blockedIds, commentId)
@@ -682,7 +729,7 @@ export function toMobileNotification(
     };
   }
   const postKind = row.targetType === 'topic_post' ? TOPIC_POST_KINDS[row.type] : undefined;
-  const topicKind = MOBILE_TOPIC_KIND_OF[readString(row.metadata, 'topicType') ?? ''];
+  const topicKind = mobileTopicKindOf(readString(row.metadata, 'topicType') ?? '');
   if (postKind !== undefined && topicKind !== undefined) {
     const topicKey = readString(row.metadata, 'topicKey');
     if (topicKey === null || row.postThreadRootId === null) return undefined;
@@ -732,15 +779,6 @@ export function toMobileNotification(
   return undefined;
 }
 
-type ChunkNotificationKind = Extract<MobileNotification['kind'], `chunk${string}`>;
-
-/** The app's kind for each notification type on a comment in a chunk's thread. */
-const CHUNK_COMMENT_KINDS: Readonly<Record<string, ChunkNotificationKind | undefined>> = {
-  new_comment_on_topic: 'chunkComment',
-  reply: 'chunkCommentReply',
-  like: 'chunkCommentLike',
-};
-
 /** The app's kind of a row that carries a chunk, or `undefined` for one it has none for. */
 function chunkKindOf(row: MobileNotificationRow): ChunkNotificationKind | undefined {
   if (row.targetType === 'topic_post') return CHUNK_COMMENT_KINDS[row.type];
@@ -751,44 +789,10 @@ function chunkKindOf(row: MobileNotificationRow): ChunkNotificationKind | undefi
   return undefined;
 }
 
-/** The app's kind for each notification type on a comment under a problem. */
-const PROBLEM_COMMENT_KINDS: Readonly<
-  Record<string, 'problemComment' | 'problemCommentReply' | 'problemCommentLike' | undefined>
-> = {
-  new_comment_on_topic: 'problemComment',
-  reply: 'problemCommentReply',
-  like: 'problemCommentLike',
-};
-
 function problemKindOf(row: Pick<MobileNotificationRow, 'type' | 'targetType'>) {
   if (row.targetType === 'topic_post') return PROBLEM_COMMENT_KINDS[row.type];
   return row.targetType === POSITION_LIKE_TARGET && row.type === 'like' ? 'problemLike' : undefined;
 }
-
-/** The app's kind for each notification type on a post under a square or an opening. */
-const TOPIC_POST_KINDS: Readonly<
-  Record<string, 'postComment' | 'postReply' | 'postLike' | 'followedPost' | undefined>
-> = {
-  new_comment_on_topic: 'postComment',
-  reply: 'postReply',
-  like: 'postLike',
-  new_post: 'followedPost',
-};
-
-/** The app's kind of topic for each `topic_posts.topic_type` it has screens for. */
-const MOBILE_TOPIC_KIND_OF: Readonly<Record<string, 'squares' | 'openings' | undefined>> = {
-  square: 'squares',
-  opening: 'openings',
-};
-
-/** The app's kind for each notification type on a game comment. */
-const GAME_COMMENT_KINDS: Readonly<
-  Record<string, 'gameComment' | 'gameCommentReply' | 'gameCommentLike' | undefined>
-> = {
-  new_comment_on_topic: 'gameComment',
-  reply: 'gameCommentReply',
-  like: 'gameCommentLike',
-};
 
 /**
  * One page of the app's notifications in `groups`, newest first, each

@@ -35,6 +35,7 @@ vi.mock('@/lib/db', async () => {
       title: 'title',
       deletedAt: 'deleted_at',
     },
+    chunkEditRequests: { chunkId: 'chunk_id', status: 'status' },
   };
 });
 
@@ -116,7 +117,8 @@ describe('deleteChunk', () => {
     expect(result).toEqual({ success: true });
 
     expect(mockTransaction).toHaveBeenCalledTimes(1);
-    expect(mockUpdateSetWhere).toHaveBeenCalledTimes(1);
+    // The chunk, then the edit requests still pending on it.
+    expect(mockUpdateSetWhere).toHaveBeenCalledTimes(2);
     expect(mockInsertValues).toHaveBeenCalledTimes(1);
     expect(mockInsertValues).toHaveBeenCalledWith({
       actorId: adminUserId,

@@ -2,8 +2,6 @@
 
 import type { DeleteResult } from '@/app/admin/_lib/action-factories';
 
-import { expireDailyPuzzle } from '@/lib/cache-expire';
-
 import { softDeletePosition } from '../_lib/soft-delete-position';
 
 /**
@@ -15,7 +13,7 @@ import { softDeletePosition } from '../_lib/soft-delete-position';
  * @param reason - Why, for the audit row.
  */
 export async function deleteProblem(id: string, reason: string): Promise<DeleteResult> {
-  const result = await softDeletePosition(id, {
+  return softDeletePosition(id, {
     revalidatePaths: [
       '/admin/positions/puzzle',
       '/admin/positions/memory',
@@ -25,12 +23,4 @@ export async function deleteProblem(id: string, reason: string): Promise<DeleteR
     excludeAlreadyDeleted: true,
     reason,
   });
-
-  // A featured puzzle must leave the Daily Puzzle card at once. Picking the
-  // day's puzzle again is one small query, so the kind is not checked first.
-  if ('success' in result) {
-    expireDailyPuzzle();
-  }
-
-  return result;
 }

@@ -48,7 +48,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import {
   chunkEditRequestTextHashSql,
   chunkEditRequestTextSql,
@@ -140,9 +140,7 @@ function judgeRequests(
           .update(chunkEditRequests)
           .set({
             contentCheckHash: chunkEditRequestTextHashSql(),
-            contentCheckVerdict: result.verdict,
-            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
-            contentCheckFailedAt: null,
+            ...textVerdictColumns(result),
             updatedAt: sql`${chunkEditRequests.updatedAt}`,
           })
           .where(sameText(row))

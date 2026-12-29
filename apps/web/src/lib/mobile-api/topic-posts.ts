@@ -92,7 +92,8 @@ type PostTopicType = (typeof TOPIC_TYPE_OF)[MobileTopicKind];
 /** The `topic_posts.topic_type` values whose posts the app has screens for. */
 export const MOBILE_POST_TOPIC_TYPES: readonly PostTopicType[] = Object.values(TOPIC_TYPE_OF);
 
-function topicKindOf(topicType: string): MobileTopicKind | undefined {
+/** The app's kind of topic for `topicType`, or `undefined` for one it has no screens for. */
+export function mobileTopicKindOf(topicType: string): MobileTopicKind | undefined {
   return MOBILE_TOPIC_KINDS.find((kind) => TOPIC_TYPE_OF[kind] === topicType);
 }
 
@@ -297,7 +298,7 @@ export function toMobileTopicPost(
   blockedIds: ReadonlySet<string>,
   extras: TopicPostExtras
 ): MobileTopicPost | undefined {
-  const topicKind = topicKindOf(row.topicType);
+  const topicKind = mobileTopicKindOf(row.topicType);
   if (topicKind === undefined || row.reportedByViewer) return undefined;
   const self = row.userId === viewerId;
   if (!self && !(row.textPassed && isNameableMember(row, blockedIds))) return undefined;

@@ -5,6 +5,8 @@ import { notifyAdmins } from '@/lib/admin-notifications/notify';
 import { db } from '@/lib/db';
 import type { DbTx } from '@/lib/db/types';
 
+import type { RecordedTextVerdict } from './text-check-queue';
+
 /**
  * Records a content check's verdict and, when it is `flagged`, asks the
  * admins to look, in one transaction.
@@ -28,4 +30,21 @@ export function writeCheckVerdict(
     if (verdict === 'flagged') await notifyAdmins(tx, { kind: flaggedKind });
     return true;
   });
+}
+
+/**
+ * The `content_check_*` columns an UPDATE sets to record a text check's
+ * verdict: the verdict, its categories only when it is `flagged` (an earlier
+ * verdict's are cleared), and no failure mark, because the check succeeded.
+ *
+ * The hash of the judged text and an `updated_at` to keep as it is are the
+ * job's own, as they differ per table. A bio's columns have other names, so
+ * that job writes them itself.
+ */
+export function textVerdictColumns(result: RecordedTextVerdict) {
+  return {
+    contentCheckVerdict: result.verdict,
+    contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
+    contentCheckFailedAt: null,
+  };
 }

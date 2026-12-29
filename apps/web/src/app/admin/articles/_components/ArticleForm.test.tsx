@@ -24,36 +24,44 @@ vi.mock('next-navigation-guard', () => ({
   useNavigationGuard: (...args: unknown[]) => mockUseNavigationGuard(...args),
 }));
 
+// What the form handed the Tiptap editor on its last render.
+let reportImageUploadError: ((code: string) => void) | undefined;
+
 // Mock TiptapEditor to a simple textarea for testing
 vi.mock('./TiptapEditor', () => ({
   TiptapEditor: ({
     onChange,
     placeholder,
     ariaLabel,
+    onImageUploadError,
   }: {
     initialContent?: unknown;
     onChange: (json: Record<string, unknown>) => void;
     placeholder?: string;
     ariaLabel?: string;
-  }) => (
-    <textarea
-      data-testid="tiptap-editor"
-      placeholder={placeholder}
-      aria-label={ariaLabel}
-      onChange={(e) => {
-        // Simulate Tiptap JSON output
-        onChange({
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              content: [{ type: 'text', text: e.target.value }],
-            },
-          ],
-        });
-      }}
-    />
-  ),
+    onImageUploadError?: (code: string) => void;
+  }) => {
+    reportImageUploadError = onImageUploadError;
+    return (
+      <textarea
+        data-testid="tiptap-editor"
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        onChange={(e) => {
+          // Simulate Tiptap JSON output
+          onChange({
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                content: [{ type: 'text', text: e.target.value }],
+              },
+            ],
+          });
+        }}
+      />
+    );
+  },
 }));
 
 // Mock MarkdownEditor to a simple textarea for testing
@@ -124,6 +132,26 @@ describe('ArticleForm', () => {
 
     expect(screen.getByPlaceholderText('Article title')).toBeInTheDocument();
     expect(screen.getByTestId('tiptap-editor')).toBeInTheDocument();
+  });
+
+  // Every code the admin image route and the editor itself can report.
+  it.each([
+    ['forbidden', 'The request was refused. Reload the page and try again.'],
+    ['unauthorized', 'You are not authorized to do this.'],
+    ['rateLimited', 'Too many requests. Wait a little and try again.'],
+    ['article_not_found', 'That article does not exist or has already been removed.'],
+    ['invalid_form_data', 'The image could not be read. Please try again.'],
+    ['file_required', 'The image could not be read. Please try again.'],
+    ['invalid_file_type', 'That file is not an image this editor accepts, or it is damaged.'],
+    ['file_too_large', 'The image is too large. The maximum size is 5 MB.'],
+    ['upload_failed', 'The image could not be uploaded. Please try again.'],
+    ['insert_failed', 'The image could not be uploaded. Please try again.'],
+  ])('words an image upload that failed with %s', (code, message) => {
+    render(<ArticleForm onSaveDraft={vi.fn()} labels={defaultLabels} />);
+
+    act(() => reportImageUploadError?.(code));
+
+    expect(mockShowToast).toHaveBeenCalledWith(message, 'error');
   });
 
   it('should render slug and locale in the editor pane', () => {

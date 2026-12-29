@@ -113,10 +113,7 @@ const { generateMetadata, Page } = createPositionDetailPage(PUZZLE_ROUTE, {
     whiteToMove: t('detail.whiteToMove'),
     blackToMove: t('detail.blackToMove'),
   }),
-  authorList: {
-    pathSegment: 'puzzles',
-    label: (t) => t('detail.viewOtherPuzzles'),
-  },
+  authorListLabel: (t) => t('detail.viewOtherPuzzles'),
   comments: ({ positionId, locale, sortBy }) => ({
     sortTranslationKey: 'topics.positionPuzzle.sort',
     commentsNamespace: 'topics.positionPuzzle',

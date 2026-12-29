@@ -1,5 +1,4 @@
 import type { Mock } from 'vitest';
-import { vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
 
@@ -21,10 +20,10 @@ export type AdminImageRouteDbSpies = {
  * lookup.
  *
  * Kept apart from the route tests so an admin image route's suite does not
- * write this double, the Sharp stub below and the caller wrapper out in
- * full. The spies arrive behind a thunk because
- * `vi.mock` factories run while the test module's own top-level `const
- * mockX = vi.fn()` bindings are still in their temporal dead zone.
+ * write this double and the caller wrapper out in full. The spies arrive
+ * behind a thunk because `vi.mock` factories run while the test module's own
+ * top-level `const mockX = vi.fn()` bindings are still in their temporal dead
+ * zone.
  */
 export async function adminImageRouteDbMock(spies: () => AdminImageRouteDbSpies) {
   const schema = await actualDbSchema();
@@ -40,21 +39,6 @@ export async function adminImageRouteDbMock(spies: () => AdminImageRouteDbSpies)
         }),
       }),
     },
-  };
-}
-
-/**
- * A `sharp` that is never reached — the prelude tests reject the request or
- * stop at the record lookup — but which the route's upload helper imports at
- * module load.
- */
-export function sharpMock() {
-  return {
-    default: vi.fn(() => ({
-      rotate: vi.fn().mockReturnThis(),
-      resize: vi.fn().mockReturnThis(),
-      toBuffer: vi.fn(),
-    })),
   };
 }
 

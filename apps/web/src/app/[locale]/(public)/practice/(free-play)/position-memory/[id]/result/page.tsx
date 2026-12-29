@@ -18,6 +18,7 @@ import { getPositionWithProfileById } from '@/lib/positions/queries';
 import { resolveAuthorName } from '@/lib/users/display-name';
 import { UUID_RE } from '@/lib/validations/uuid';
 
+import { profileProblemsHref } from '@/app/[locale]/(public)/u/[username]/_lib/profile-archive-href';
 import { Breadcrumb } from '@/app/[locale]/_components/Breadcrumb';
 import { generateCanonicalMetadata, resolveTitle } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -101,7 +102,7 @@ export default async function PositionResultPage({ params, searchParams }: Props
       authorLink={
         row?.profile?.username
           ? {
-              href: `/u/${row.profile.username}/problems/position-memory`,
+              href: profileProblemsHref(row.profile.username, 'memory'),
               label: t('detail.viewOtherPositions'),
             }
           : undefined

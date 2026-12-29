@@ -74,3 +74,16 @@ export async function parseImageUpload(
 
   return { file, buffer, formData };
 }
+
+/** What the `alt_text` column of every image table holds. */
+const ALT_TEXT_MAX_LENGTH = 255;
+
+/**
+ * The `altText` field of an image upload, cut to what its column holds: a
+ * longer one would fail the insert after the file was already stored. `null`
+ * when it is missing, empty or not a text.
+ */
+export function readImageAltText(formData: FormData): string | null {
+  const altText = formData.get('altText');
+  return typeof altText === 'string' ? altText.slice(0, ALT_TEXT_MAX_LENGTH) || null : null;
+}

@@ -10,6 +10,7 @@ import type { Locale } from '@/app/[locale]/_lib/types';
 import { ProfileShell } from '../../_components/ProfileShell';
 import { buildProfileArchiveMetadata } from '../../_lib/archive-metadata';
 import { loadProfileArchiveContext, resolveProfileViewer } from '../../_lib/load-archive-context';
+import { PROFILE_PROBLEMS_SEGMENT, profileProblemsHref } from '../../_lib/profile-archive-href';
 import { loadProblemsPageData } from '../_lib/load-problems-page-data';
 import { ProblemPositionList } from './ProblemPositionList';
 import { ProblemTypeTabs } from './ProblemTypeTabs';
@@ -19,11 +20,6 @@ const PAGE_SIZE = 10;
 type Props = {
   params: Promise<{ locale: Locale; username: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-const TYPE_ROUTE_SEGMENT: Record<PositionKind, string> = {
-  puzzle: 'puzzles',
-  memory: 'position-memory',
 };
 
 export async function generateProblemsTypeMetadata(
@@ -36,7 +32,7 @@ export async function generateProblemsTypeMetadata(
     locale,
     username,
     labelKey: type === 'puzzle' ? 'problemTypePuzzle' : 'problemTypeMemory',
-    segment: `problems/${TYPE_ROUTE_SEGMENT[type]}`,
+    segment: PROFILE_PROBLEMS_SEGMENT[type],
   });
 }
 
@@ -71,7 +67,7 @@ export async function ProblemsTypePage({
     getTranslations({ locale, namespace: 'Common' }),
   ]);
 
-  const buildHref = buildPageHref(`/${locale}/u/${username}/problems/${TYPE_ROUTE_SEGMENT[type]}`);
+  const buildHref = buildPageHref(`/${locale}${profileProblemsHref(username, type)}`);
 
   return (
     <ProfileShell context={context} locale={locale} activeTab="problems">

@@ -5,7 +5,7 @@ import type { DeleteResult } from '@/app/admin/_lib/action-factories';
 import { requireAdmin } from '@/app/admin/_lib/auth';
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { expireGlossaryTermPositions } from '@/lib/cache-expire';
+import { expireDailyPuzzle, expireGlossaryTermPositions } from '@/lib/cache-expire';
 import { db, positions } from '@/lib/db';
 import { listTermSlugsOfPosition } from '@/lib/glossary/position-term-slugs';
 import { logModerationAction } from '@/lib/moderation/audit';
@@ -101,6 +101,9 @@ export async function softDeletePosition(
   });
 
   expireGlossaryTermPositions(termSlugs);
+  // A featured puzzle must leave the Daily Puzzle card immediately, not at
+  // the hourly revalidate. Cheap enough to skip checking pool membership.
+  if (position.type === 'puzzle') expireDailyPuzzle();
   for (const path of config.revalidatePaths) {
     revalidatePath(path);
   }

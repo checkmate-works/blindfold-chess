@@ -15,6 +15,7 @@ import { AdminFormTopBar } from '@/app/admin/_components/forms';
 import { FormSummaryError } from '@/app/admin/_components/forms/FormSummaryError';
 import { useDraftPublishWorkflow } from '@/app/admin/_hooks/useDraftPublishWorkflow';
 import { usePublishableFormErrors } from '@/app/admin/_hooks/usePublishableFormErrors';
+import { adminErrorMessage } from '@/app/admin/_lib/action-errors';
 import { LuSettings } from 'react-icons/lu';
 
 import type { ActionResult } from '@/lib/action-types';
@@ -354,7 +355,7 @@ export function ArticleForm({
                 }}
                 onMarkdownChange={setMarkdownContent}
                 onTiptapChange={setContentJson}
-                onTiptapImageError={(message) => showToast(message, 'error')}
+                onTiptapImageError={(code) => showToast(adminErrorMessage(code), 'error')}
               />
             </div>
           </div>

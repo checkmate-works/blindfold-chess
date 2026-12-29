@@ -15,6 +15,7 @@ import {
 import type { PositionKind } from '@/lib/positions/kind';
 import { isValidUUID } from '@/lib/validations/uuid';
 
+import { nameableMemberSql } from './nameable-member';
 import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
@@ -37,9 +38,9 @@ export function featuredProblemSql(kind: PositionKind): SQL {
  *
  * - **The problem's current text passed the text check** (the title, the
  *   description and the notes on a puzzle's moves, `problemTextPassedSql`).
- * - **Its author can be named**: an account, a public profile with a
- *   username, and no suspension. Nobody could be blocked for a problem whose
- *   author cannot be.
+ * - **Its author can be named** (`nameableMemberSql`): an account, a public
+ *   profile with a username, and no suspension. Nobody could be blocked for a
+ *   problem whose author cannot be.
  * - **The viewer and the author are not in a block relationship**, either way.
  * - **The viewer has no open report on it.**
  * - **The viewer is a registered member** (a username, no suspension): only
@@ -64,12 +65,9 @@ export function memberProblemSql(viewerId: string): SQL {
       db
         .select({ id: profiles.id })
         .from(profiles)
+        // No blocked ids: the blocks are the next condition.
         .where(
-          and(
-            presentableProfileJoinOn(positions.userId),
-            isNotNull(profiles.username),
-            isNull(profiles.bannedAt)
-          )
+          and(presentableProfileJoinOn(positions.userId), nameableMemberSql(positions.userId, []))
         )
     ),
     not(

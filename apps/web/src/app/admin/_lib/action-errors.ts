@@ -1,8 +1,10 @@
 import type { ActionResult } from '@/lib/action-types';
+import { ADMIN_IMAGE_MAX_FILE_SIZE } from '@/lib/images/policy';
 import { MODERATION_REASON_MAX_LENGTH } from '@/lib/moderation/validate-reason';
 
 /**
- * English text for every error code an admin Server Action can return.
+ * English text for every error code an admin Server Action can return, and for
+ * those the article image route answers.
  *
  * Admin actions answer with a code, never a sentence: several of them share a
  * failure (`unauthorized`, `reasonRequired`, `reasonTooLong` come from helpers
@@ -61,6 +63,18 @@ const ADMIN_ERROR_MESSAGES = {
 
   // Member articles (/admin/member-articles).
   articleNotFound: 'That article does not exist or has already been removed.',
+
+  // Images in an article's body (POST /api/admin/articles/[id]/images). The
+  // codes are the route's, which spells them as every API route here does.
+  forbidden: 'The request was refused. Reload the page and try again.',
+  rateLimited: 'Too many requests. Wait a little and try again.',
+  article_not_found: 'That article does not exist or has already been removed.',
+  invalid_form_data: 'The image could not be read. Please try again.',
+  file_required: 'The image could not be read. Please try again.',
+  invalid_file_type: 'That file is not an image this editor accepts, or it is damaged.',
+  file_too_large: `The image is too large. The maximum size is ${ADMIN_IMAGE_MAX_FILE_SIZE / 1024 / 1024} MB.`,
+  upload_failed: 'The image could not be uploaded. Please try again.',
+  insert_failed: 'The image could not be uploaded. Please try again.',
 
   // Notifications (/admin/notifications).
   invalidNotification: 'That notification is not valid. Reload the page and try again.',

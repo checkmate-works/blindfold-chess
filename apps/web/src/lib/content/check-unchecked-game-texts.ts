@@ -63,7 +63,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -141,9 +141,7 @@ function judgeGames(
           .update(games)
           .set({
             contentCheckHash: gameTextHashSql(),
-            contentCheckVerdict: result.verdict,
-            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
-            contentCheckFailedAt: null,
+            ...textVerdictColumns(result),
           })
           .where(and(eq(games.id, row.id), sql`${gameTextSql()} = ${row.text}`))
           .returning({ id: games.id })

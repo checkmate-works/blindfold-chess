@@ -49,7 +49,7 @@ import {
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, positions, problemTextHashSql, problemTextSql } from '@/lib/db';
 import { captureError } from '@/lib/sentry/capture-error';
 
@@ -127,9 +127,7 @@ function judgeProblems(
           .update(positions)
           .set({
             contentCheckHash: problemTextHashSql(),
-            contentCheckVerdict: result.verdict,
-            contentCheckCategories: result.verdict === 'flagged' ? result.categories : null,
-            contentCheckFailedAt: null,
+            ...textVerdictColumns(result),
             updatedAt: sql`${positions.updatedAt}`,
           })
           .where(and(eq(positions.id, row.id), sql`${problemTextSql()} = ${row.text}`))

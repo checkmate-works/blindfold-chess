@@ -1,9 +1,9 @@
 {
   "schema": 3,
   "kind": "dedupe",
-  "nextId": 324,
-  "nextFindingId": 37,
-  "nextKeptId": 59,
+  "nextId": 343,
+  "nextFindingId": 42,
+  "nextKeptId": 62,
   "scan": {
     "lastFullScanAt": "2026-12-28T15:36:34+09:00",
     "lastFullScanCommit": "efa1829a8c340ec5ddf6f4ca54e23ea90188b8bb",
@@ -1132,7 +1132,7 @@
       "title": "sleep and clamp one-liners are written inline or locally across both apps",
       "lens": 1,
       "priority": "low",
-      "status": "stale",
+      "status": "withdrawn",
       "locations": [
         "apps/mobile/src/features/ai-game/hooks/useAiVersus.ts:22",
         "apps/mobile/src/features/challenge/challenge-api.ts:152",
@@ -1143,14 +1143,14 @@
       "plan": "Add sleep(ms) and clamp(v, lo, hi) to packages/features utils (about 18 -> 2)",
       "impact": "about 18 files",
       "createdRun": "2026-12-13",
-      "updatedRun": "2026-12-23",
+      "updatedRun": "2026-12-29-30e93203d91a",
       "attempts": 0,
       "branch": null,
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": "the locations changed after the withdrawal (to be revisited): a location file is gone: apps/mobile/src/features/account/level-progress.ts",
-      "decidedCommit": "30f10b51c17643f7a421ca2224afb0d986e020de"
+      "reason": "Looked at again: sleep is one line in three places and clamp a one-line idiom; no rule they share has to change together",
+      "decidedCommit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
     },
     {
       "id": "D-0048",
@@ -1754,7 +1754,7 @@
       "plan": "Export the Drizzle and raw-SQL forms from one leaf module; callers keep their own tie-breakers (7 -> 2)",
       "impact": "5 files",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-23",
+      "updatedRun": "2026-12-29-30e93203d91a",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-22",
       "commit": "87d330fc2",
@@ -1762,7 +1762,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 7,
-      "sitesAfter": 2
+      "sitesAfter": 2,
+      "reviews": [
+        {
+          "run": "2026-12-29-30e93203d91a",
+          "outcome": "maintained",
+          "reason": "Searched 2026-12-29: no score order spelled outside the shared module",
+          "commit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
+        }
+      ]
     },
     {
       "id": "D-0071",
@@ -1811,7 +1819,7 @@
       "plan": "usePullToRefresh(reload) returning refreshing and onRefresh (9 -> 1)",
       "impact": "10 files",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-23",
+      "updatedRun": "2026-12-29-30e93203d91a",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-22",
       "commit": "891ad9687",
@@ -1819,7 +1827,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 9,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-29-30e93203d91a",
+          "outcome": "maintained",
+          "reason": "Searched 2026-12-29: no screen keeps its own refreshing state beside usePullToRefresh",
+          "commit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
+        }
+      ]
     },
     {
       "id": "D-0073",
@@ -2383,7 +2399,7 @@
       "plan": "Read through readJsonObject (and a numberField beside stringField for the two results routes); each route keeps its own error code. 11 -> 0 hand-written",
       "impact": "11 route files + response.ts; each route has a route test",
       "createdRun": "2026-12-23",
-      "updatedRun": "2026-12-24",
+      "updatedRun": "2026-12-29-30e93203d91a",
       "attempts": 0,
       "branch": "worktree-dedupe-refactor",
       "commit": "781ebe26c",
@@ -2391,7 +2407,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 11,
-      "sitesAfter": 0
+      "sitesAfter": 0,
+      "reviews": [
+        {
+          "run": "2026-12-29-30e93203d91a",
+          "outcome": "maintained",
+          "reason": "Searched 2026-12-29: no mobile API route reads a JSON body by hand",
+          "commit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
+        }
+      ]
     },
     {
       "id": "D-0095",
@@ -2409,7 +2433,7 @@
       "plan": "Add utcRangeBounds({startDate,endDate}) to admin/_lib/date-utils.ts; active-members keeps its one-day widening at the site. 5 -> 1",
       "impact": "6 files; admin query tests exist",
       "createdRun": "2026-12-23",
-      "updatedRun": "2026-12-24",
+      "updatedRun": "2026-12-29-30e93203d91a",
       "attempts": 0,
       "branch": "worktree-dedupe-refactor",
       "commit": "1e4d4635b",
@@ -2417,7 +2441,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 5,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-29-30e93203d91a",
+          "outcome": "maintained",
+          "reason": "Searched 2026-12-29: only date-utils turns a date-key range into instant bounds",
+          "commit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
+        }
+      ]
     },
     {
       "id": "D-0096",
@@ -7282,7 +7314,7 @@
       "plan": "countDroppedTags(report) in features position-draft, \"any\" is > 0; 6 -> 1",
       "impact": "7 files; compose session, forms and publish have tests",
       "createdRun": "2026-12-28",
-      "updatedRun": "2026-12-28-1ce1ec22132e",
+      "updatedRun": "2026-12-29-30e93203d91a",
       "attempts": 0,
       "branch": "worktree-dedupe-2026-12-28",
       "commit": "111ae1270c6d8223b159fc9a822ae38af20c0733",
@@ -7290,7 +7322,15 @@
       "issue": null,
       "reason": null,
       "sitesBefore": 6,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-29-30e93203d91a",
+          "outcome": "maintained",
+          "reason": "Searched 2026-12-29: no count of dropped tags outside countDroppedTags",
+          "commit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5"
+        }
+      ]
     },
     {
       "id": "D-0282",
@@ -8391,6 +8431,538 @@
       "reason": null,
       "sitesBefore": null,
       "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": "D-0071",
+      "id": "D-0324",
+      "title": "Who the app may name to a viewer is spelled again in the problem queries",
+      "lens": 2,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/mobile-api/offered-problem.ts:70",
+        "apps/web/src/lib/mobile-api/problem-author.ts:64",
+        "apps/web/src/lib/mobile-api/nameable-member.ts:22"
+      ],
+      "plan": "Use nameableMemberSql and isNameableMember; the blocks stay a condition of the query's own (4 -> 2)",
+      "impact": "2 files; database and unit tests cover private, banned and blocked authors",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "3467d63e291378a430d35898cea76d57381870fa",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 4,
+      "sitesAfter": 2,
+      "target": "apps/web/src/lib/mobile-api/nameable-member.ts#nameableMemberSql",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0325",
+      "title": "The reminder claim spells the live-account condition in raw SQL",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/streak/claim-due-reminders.ts:71",
+        "apps/web/src/lib/db/profile-select.ts:46"
+      ],
+      "plan": "Interpolate isLiveProfile() (2 -> 1)",
+      "impact": "1 file; streak.db.test covers deleted and banned",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "7bc93aacc928a2693b0cb70e3b07148fc5faddcb",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/db/profile-select.ts#isLiveProfile",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0326",
+      "title": "Eight text checks set the same three verdict columns",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/content/check-unchecked-article-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-chunk-edit-request-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-chunk-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-game-comment-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-game-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-post-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-problem-revision-texts.ts:1",
+        "apps/web/src/lib/content/check-unchecked-problem-texts.ts:1"
+      ],
+      "plan": "textVerdictColumns(result) beside writeCheckVerdict; hash and updated_at stay per job (8 -> 1)",
+      "impact": "9 files; every job has unit tests, several database tests",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "b4faf17775d0c50075f0af7c78877d8b5d9b2867",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 8,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/content/write-check-verdict.ts#textVerdictColumns",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0327",
+      "title": "Notification types let through are listed beside the tables that give them a kind",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/mobile-api/notifications.ts:230"
+      ],
+      "plan": "Take the types of the four queries from the kind tables (8 -> 4)",
+      "impact": "1 file; notifications.test and notifications.db.test",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "b2529e3af369c1622bc864f85ca872a906444c25",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 8,
+      "sitesAfter": 4,
+      "target": "apps/web/src/lib/mobile-api/notifications.ts#typeHasKindIn",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0328",
+      "title": "Topic type to the app's topic kind is mapped twice",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/mobile-api/notifications.ts:732",
+        "apps/web/src/lib/mobile-api/topic-posts.ts:96"
+      ],
+      "plan": "Export the lookup of topic-posts (2 -> 1)",
+      "impact": "2 files; notifications.test",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "745520ffe49625681b3418ba27727080a4a5a01b",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/lib/mobile-api/topic-posts.ts#mobileTopicKindOf",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0329",
+      "title": "Two admin deletes each refresh the Daily Puzzle after the shared soft delete",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/positions/_actions/deleteProblem.ts:16",
+        "apps/web/src/app/admin/positions/puzzle/_actions/deletePuzzle.ts:9",
+        "apps/web/src/app/admin/positions/_lib/soft-delete-position.ts:106"
+      ],
+      "plan": "Refresh in softDeletePosition when the row is a puzzle (2 -> 1)",
+      "impact": "3 files; characterization test added",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "8c0813c3668c22e269dead400832677e5bd68230",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/app/admin/positions/_lib/soft-delete-position.ts#softDeletePosition",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0330",
+      "title": "A member's problem list URL is built in nine places",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/u/[username]/_lib/profile-archive-href.ts:21",
+        "apps/web/src/app/[locale]/(public)/u/[username]/problems/page.tsx:19",
+        "apps/web/src/app/[locale]/(public)/u/[username]/problems/_components/ProblemTypeTabs.tsx:38",
+        "apps/web/src/app/[locale]/(public)/u/[username]/problems/_components/ProblemsTypePage.tsx:70",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/_lib/create-position-detail-page.tsx:305",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/position-memory/[id]/result/page.tsx:104",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/puzzle/[id]/result/page.tsx:112",
+        "apps/web/src/app/_lib/sitemap/problems.ts:46"
+      ],
+      "plan": "profileProblemsHref(username, kind) beside profileArchiveHref (9 -> 1)",
+      "impact": "10 files; unit test added",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": "worktree-dedupe-2026-12-29",
+      "commit": "dae19581afc6fd0733ecaf7b776b3fb420df708f",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 9,
+      "sitesAfter": 1,
+      "target": "apps/web/src/app/[locale]/(public)/u/[username]/_lib/profile-archive-href.ts#profileProblemsHref",
+      "implementedRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0331",
+      "title": "Bottom sheet props and closing on blur are written for native and web",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/components/BottomSheet.tsx:86",
+        "apps/mobile/src/components/BottomSheet.web.tsx:79"
+      ],
+      "plan": "Share the props type and the blur-close hook (2 -> 1)",
+      "impact": "2 files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [
+        "d5cf566ffb4e4eea4b1117ba93c3c8bb5f882687855218a8aa8866fe397a663d"
+      ],
+      "clonePairs": [
+        [
+          "apps/mobile/src/features/feed/FeedSection.tsx:107",
+          "apps/mobile/src/features/problem-list/ProblemCatalog.tsx:175",
+          "d5cf566ffb4e4eea4b1117ba93c3c8bb5f882687855218a8aa8866fe397a663d"
+        ]
+      ],
+      "recurrenceOf": null,
+      "id": "D-0332",
+      "title": "The separator line between list rows is written twice",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/feed/FeedSection.tsx:107",
+        "apps/mobile/src/features/problem-list/ProblemCatalog.tsx:175"
+      ],
+      "plan": "One separator component (2 -> 1)",
+      "impact": "2 files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0333",
+      "title": "API path of a problem kind is spelled per client module",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/likes/likes-api.ts:36",
+        "apps/mobile/src/features/problem-author/problem-author-api.ts:28",
+        "apps/mobile/src/features/problem-history/problem-history-api.ts:15",
+        "apps/mobile/src/features/problem-list/problem-catalog-api.ts:15",
+        "apps/mobile/src/features/own-problems/own-problems-api.ts:27",
+        "apps/mobile/src/features/liked/liked-api.ts:41",
+        "apps/mobile/src/features/position-compose/compose-kinds.ts:53"
+      ],
+      "plan": "One path-by-kind table (8 -> 1)",
+      "impact": "about 8 files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0334",
+      "title": "Uploading a processed image and reporting its failure is written per route",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/api/posts/[id]/images/route.ts:112",
+        "apps/web/src/app/api/articles/[id]/images/route.ts:126",
+        "apps/web/src/lib/admin-images/process-and-upload.ts:75"
+      ],
+      "plan": "One upload helper that reports to Sentry and answers upload_failed (3 -> 1)",
+      "impact": "3 files; route tests",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0335",
+      "title": "Links to a problem page bypass problemPage",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/app/liked.tsx:260",
+        "apps/mobile/src/app/chunks/[slug]/index.tsx:480",
+        "apps/mobile/src/features/own-problems/OwnProblemsList.tsx:152"
+      ],
+      "plan": "Call problemPage (4 -> 1)",
+      "impact": "3 files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0336",
+      "title": "TopicPostCard builds the post URL beside buildTopicPostHref",
+      "lens": 3,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/(home)/_components/TopicPostCard.tsx:64"
+      ],
+      "plan": "Call buildTopicPostHref (2 -> 1)",
+      "impact": "1 file",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0337",
+      "title": "WELL_KNOWN_ERRORS of the two edit-request items is the same set",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/chunks/[slug]/_components/EditRequestItem.tsx:52",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/_components/edit-request/PositionEditRequestItem.tsx:47"
+      ],
+      "plan": "One shared set (2 -> 1)",
+      "impact": "2 files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0338",
+      "title": "Database tests add the text-check columns by hand beside addTextCheckColumns",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/lib/mobile-api/shared-games.db.test.ts:120",
+        "apps/web/src/lib/mobile-api/chunks.db.test.ts:200"
+      ],
+      "plan": "Call addTextCheckColumns (4 -> 1)",
+      "impact": "2 test files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": "D-0118",
+      "id": "D-0339",
+      "title": "Mobile screen tests hand-write the react-native stand-in again",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/problem-detail/ProblemDetailScreen.test.tsx:9",
+        "apps/mobile/src/features/problem-history/ProblemHistoryScreen.test.tsx:6",
+        "apps/mobile/src/features/chunks/chunks-screen.test.tsx:8",
+        "apps/mobile/src/features/chunks/edit-requests-screen.test.tsx:7",
+        "apps/mobile/src/features/game-history/game-review-board-view.test.tsx:23",
+        "apps/mobile/src/features/members/member-profile-screen.test.tsx:8",
+        "apps/mobile/src/features/position-memory/position-memory-list-screen.test.tsx:18",
+        "apps/mobile/src/features/puzzle/puzzle-list-screen.test.tsx:18",
+        "apps/mobile/src/features/move-input/MoveInputDock.test.tsx:9"
+      ],
+      "plan": "Spread the shared reactNativeMock (10 -> 1)",
+      "impact": "9 test files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0340",
+      "title": "Web tests write an inline Link stand-in",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(public)/u/[username]/articles/page.test.tsx:10",
+        "apps/web/src/app/[locale]/(public)/practice/(free-play)/_components/position-draft/PositionDraftSaveBar.test.tsx:10",
+        "apps/web/src/app/_components/DailyPuzzleCard.test.tsx:17"
+      ],
+      "plan": "Use the shared routing mock (4 -> 1)",
+      "impact": "3 test files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [
+        "042f5c8f40b862241120b9a5e09598df85a13a785b7adc064cdb4c4628b86af6"
+      ],
+      "clonePairs": [
+        [
+          "apps/mobile/src/features/position-memory/position-memory-list-screen.test.tsx:1",
+          "apps/mobile/src/features/puzzle/puzzle-list-screen.test.tsx:1",
+          "042f5c8f40b862241120b9a5e09598df85a13a785b7adc064cdb4c4628b86af6"
+        ]
+      ],
+      "recurrenceOf": null,
+      "id": "D-0341",
+      "title": "The two mobile problem list tests share their whole setup",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/src/features/position-memory/position-memory-list-screen.test.tsx:1",
+        "apps/mobile/src/features/puzzle/puzzle-list-screen.test.tsx:1"
+      ],
+      "plan": "One setup module parameterised by kind (2 -> 1)",
+      "impact": "2 test files",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0342",
+      "title": "The protected-path pattern is written in both agent workflows",
+      "lens": 2,
+      "priority": "low",
+      "status": "needs-decision",
+      "locations": [
+        ".github/workflows/claude-issue-solve.yml:236",
+        ".github/workflows/claude-nightly-issue-solve.yml:250"
+      ],
+      "plan": "Read one pattern file in both guards (2 -> 1)",
+      "impact": "2 workflows; no test",
+      "createdRun": "2026-12-29-30e93203d91a",
+      "updatedRun": "2026-12-29-30e93203d91a",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": "An empty or missing pattern file would let every path through, and it has to be read from origin/main rather than the checked-out branch; the safety of the guard outweighs two copies unless a person decides otherwise",
+      "sitesBefore": null,
+      "sitesAfter": null
     }
   ],
   "findings": [
@@ -8717,6 +9289,51 @@
       "status": "closed",
       "issue": null,
       "createdRun": "2026-12-28-1ce1ec22132e"
+    },
+    {
+      "id": "F-0037",
+      "title": "Deleting a chunk as an admin or with an account left its pending edit requests unresolved",
+      "location": "apps/web/src/app/admin/chunks/_actions/deleteChunk.ts:64",
+      "note": "Only the author's delete rejected them; the review page is gone for a deleted chunk",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "id": "F-0038",
+      "title": "A new post whose image was refused showed only a generic error",
+      "location": "apps/web/src/app/[locale]/(public)/topics/_lib/upload-post-images.ts:56",
+      "note": "The server's codes were translated in the add-attachment button alone",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "id": "F-0039",
+      "title": "An admin article image with an alt text over 255 characters failed to insert",
+      "location": "apps/web/src/app/api/admin/articles/[id]/images/route.ts:46",
+      "note": "The post image route cut the text, this one did not",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "id": "F-0040",
+      "title": "The unattended agents' prompts allowed paths the workflow guard rejects",
+      "location": ".github/claude/system-prompt.md:12",
+      "note": "A run that followed the prompt ended without a pull request",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-30e93203d91a"
+    },
+    {
+      "id": "F-0041",
+      "title": "The admin article form showed the raw code of a failed image upload",
+      "location": "apps/web/src/app/admin/articles/_hooks/useImageUpload.ts:106",
+      "note": "The other admin errors go through adminErrorMessage",
+      "status": "closed",
+      "issue": null,
+      "createdRun": "2026-12-29-30e93203d91a"
     }
   ],
   "kept": [
@@ -9623,6 +10240,56 @@
       "status": "active",
       "decidedRun": "2026-12-28-1ce1ec22132e",
       "decidedCommit": "bc572404db8a1273800e74c743532c4f7ac7dd95",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0059",
+      "title": "Whether a notification would go to its own actor",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/lib/notifications/notification.ts:60"
+      ],
+      "reason": "About ten one-line checks. Moving it into the shared sender would drop the rank notification a member who grants a rank to themselves gets (grantRank)",
+      "status": "active",
+      "decidedRun": "2026-12-29-30e93203d91a",
+      "decidedCommit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0060",
+      "title": "Puzzle validation of the mobile API and of the web form",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/lib/mobile-api/problem-writes.ts:145",
+        "apps/web/src/lib/positions/validation.ts:35"
+      ],
+      "reason": "One answers codes and the other English sentences, and they check in a different order, so a shared function would need both shapes",
+      "status": "active",
+      "decidedRun": "2026-12-29-30e93203d91a",
+      "decidedCommit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0061",
+      "title": "Text fields of a problem's edit history in the schema and in the mobile API",
+      "lens": 4,
+      "locations": [
+        "apps/web/src/lib/db/schema/positions.ts:654",
+        "apps/web/src/lib/mobile-api/problem-history.ts:100"
+      ],
+      "reason": "One builds the SQL text that is checked, the other the fields sent to the app; the app's list may grow without changing what is checked",
+      "status": "active",
+      "decidedRun": "2026-12-29-30e93203d91a",
+      "decidedCommit": "7f3105387bc1c526ee1161b0ac0174f02515cfc5",
       "expiredRun": null,
       "expiredReason": null
     }

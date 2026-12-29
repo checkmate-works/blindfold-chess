@@ -6,6 +6,8 @@ import { db, positions, profiles } from '@/lib/db';
 import { profilePresentable } from '@/lib/db/profile-not-deleted';
 import type { PositionKind } from '@/lib/positions/kind';
 
+import { profileProblemsHref } from '@/app/[locale]/(public)/u/[username]/_lib/profile-archive-href';
+
 import { buildSitemapSection, localizedEntries } from './shared';
 
 /**
@@ -18,8 +20,7 @@ import { buildSitemapSection, localizedEntries } from './shared';
  */
 async function buildProblemAuthorEntries(
   now: Date,
-  type: PositionKind,
-  routeSegment: 'puzzles' | 'position-memory'
+  type: PositionKind
 ): Promise<MetadataRoute.Sitemap> {
   return buildSitemapSection(`Error fetching ${type} problem authors for sitemap`, async () => {
     const entries: MetadataRoute.Sitemap = [];
@@ -42,7 +43,7 @@ async function buildProblemAuthorEntries(
       );
 
     for (const { username } of authors) {
-      const path = `/u/${username}/problems/${routeSegment}`;
+      const path = profileProblemsHref(username, type);
       entries.push(...localizedEntries(path, now));
     }
     return entries;
@@ -50,9 +51,9 @@ async function buildProblemAuthorEntries(
 }
 
 export async function buildPuzzleProfileEntries(now: Date): Promise<MetadataRoute.Sitemap> {
-  return buildProblemAuthorEntries(now, 'puzzle', 'puzzles');
+  return buildProblemAuthorEntries(now, 'puzzle');
 }
 
 export async function buildPositionMemoryProfileEntries(now: Date): Promise<MetadataRoute.Sitemap> {
-  return buildProblemAuthorEntries(now, 'memory', 'position-memory');
+  return buildProblemAuthorEntries(now, 'memory');
 }
