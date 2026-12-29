@@ -5,6 +5,7 @@ import 'server-only';
 
 import { guardApiMutation } from '@/lib/api-mutation-guard';
 import { db, postImageAttachments } from '@/lib/db';
+import { readImageAltText } from '@/lib/images/parse-upload';
 import { requireCurrentTermsAcceptance } from '@/lib/legal/terms-acceptance';
 import { processImageUpload, refuseOversizedImageRequest } from '@/lib/post-images/process-upload';
 import {
@@ -92,10 +93,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'image_too_large' }, { status: 400 });
   }
 
-  const altText =
-    typeof formData.get('altText') === 'string'
-      ? (formData.get('altText') as string).slice(0, 255) || null
-      : null;
+  const altText = readImageAltText(formData);
 
   // The processed buffer is always WebP (normalizePostImageBuffer
   // transcodes every input), so the stored object's extension, upload

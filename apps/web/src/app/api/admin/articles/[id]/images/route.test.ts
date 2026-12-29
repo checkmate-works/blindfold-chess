@@ -21,6 +21,7 @@ import { DELETE, POST } from './route';
 const mockIsValidOrigin = vi.fn(() => true);
 const mockUserRoleRows = vi.fn<() => unknown[]>(() => [{ role: 'admin' }]);
 const mockArticleRows = vi.fn<() => unknown[]>(() => []);
+const mockInsertedValues = vi.fn<(values: { altText: unknown }) => void>();
 
 vi.mock('@/lib/csrf', () => ({
   isValidOrigin: () => mockIsValidOrigin(),
@@ -33,15 +34,35 @@ vi.mock('@/lib/security/rate-limit');
 vi.mock('@/lib/db', async () => {
   const { adminImageRouteDbMock } = await import('../../../__test-support__/image-route-mocks');
 
-  return adminImageRouteDbMock(() => ({
+  const mock = await adminImageRouteDbMock(() => ({
     userRoleRows: mockUserRoleRows,
     resourceRows: mockArticleRows,
   }));
+  return {
+    ...mock,
+    db: {
+      ...mock.db,
+      insert: () => ({
+        values: (values: { altText: unknown }) => {
+          mockInsertedValues(values);
+          return { returning: async () => [values] };
+        },
+      }),
+    },
+  };
 });
 
-vi.mock('sharp', () =>
-  import('../../../__test-support__/image-route-mocks').then((m) => m.sharpMock())
-);
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
+
+// Sharp and Storage: an accepted image always reaches the bucket here.
+vi.mock('@/lib/admin-images/process-and-upload', () => ({
+  processAndUploadAdminImage: async () => ({
+    ok: true,
+    storagePath: 'path.png',
+    publicUrl: 'https://example.com/path.png',
+    byteLength: 8,
+  }),
+}));
 
 const articleId = 'article-00000000-0000-0000-0000-000000000001';
 const params = Promise.resolve({ id: articleId });
@@ -121,6 +142,39 @@ describe('POST', () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({ error: 'article_not_found' });
+  });
+});
+
+describe('the alt text stored with an uploaded image', () => {
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  async function upload(altText: string | File): Promise<unknown> {
+    mockArticleRows.mockReturnValue([{ id: articleId }]);
+    const body = new FormData();
+    // jsdom's File cannot be read back.
+    const file = new File([PNG], 'board.png', { type: 'image/png' });
+    body.set('file', Object.assign(file, { arrayBuffer: async () => PNG.buffer }));
+    body.set('altText', altText);
+
+    const response = await call(
+      POST,
+      Object.assign(request('POST'), { formData: async () => body })
+    );
+
+    expect(response.status).toBe(201);
+    return mockInsertedValues.mock.calls[0]?.[0]?.altText;
+  }
+
+  it('is cut to the 255 characters its column holds', async () => {
+    expect(await upload('x'.repeat(256))).toBe('x'.repeat(255));
+  });
+
+  it('is kept as it is when it fits, and is none when empty or not a text', async () => {
+    expect(await upload('A knight on f3')).toBe('A knight on f3');
+    mockInsertedValues.mockClear();
+    expect(await upload('')).toBeNull();
+    mockInsertedValues.mockClear();
+    expect(await upload(new File(['x'], 'alt.txt'))).toBeNull();
   });
 });
 

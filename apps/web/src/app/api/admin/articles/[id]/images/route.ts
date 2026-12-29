@@ -6,6 +6,7 @@ import { processAndUploadAdminImage } from '@/lib/admin-images/process-and-uploa
 import { parseAdminImageUpload } from '@/lib/admin-images/validation';
 import { guardAdminApiMutation, parseJsonBody } from '@/lib/api-mutation-guard';
 import { articleImages, articles, db } from '@/lib/db';
+import { readImageAltText } from '@/lib/images/parse-upload';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 import { captureError } from '@/lib/sentry/capture-error';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -42,7 +43,7 @@ async function parseAndValidateFile(request: Request) {
   const upload = await parseAdminImageUpload(request);
   if (upload.error) return { error: upload.error } as const;
 
-  const altText = (upload.formData.get('altText') as string) || null;
+  const altText = readImageAltText(upload.formData);
 
   return { file: upload.file, buffer: upload.buffer, altText } as const;
 }
