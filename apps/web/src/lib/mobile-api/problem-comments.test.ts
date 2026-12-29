@@ -9,7 +9,7 @@ vi.mock('./offered-problem', () => ({ readOfferedProblem: vi.fn() }));
 vi.mock('@/lib/positions/queries', () => ({ getPositionById: vi.fn() }));
 
 const ID = 'aaaaaaaa-1111-4111-8111-111111111111';
-const PROBLEM = { id: ID, title: 'Mate in two', fen: '', description: null };
+const PROBLEM = { id: ID, title: 'Mate in two', fen: '', description: null, lastEditedAt: null };
 
 beforeEach(() => {
   vi.mocked(readOfferedProblem).mockReset().mockResolvedValue(PROBLEM);
