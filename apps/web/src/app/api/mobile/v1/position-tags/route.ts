@@ -1,9 +1,7 @@
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
+
 import { authorizeMobileRequest } from '@/lib/mobile-api/auth';
-import {
-  getMobilePositionTags,
-  parseChunkIds,
-  parseTagLocale,
-} from '@/lib/mobile-api/position-tags';
+import { getMobilePositionTags, parseChunkIds } from '@/lib/mobile-api/position-tags';
 import { mobileJson, mobilePreflight, withMobileErrors } from '@/lib/mobile-api/response';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +24,7 @@ export async function GET(request: Request) {
     const query = new URL(request.url).searchParams;
     return mobileJson(
       await getMobilePositionTags(auth.user.id, {
-        locale: parseTagLocale(query.get('locale')),
+        locale: supportedLocaleOrDefault(query.get('locale')),
         chunkIds: parseChunkIds(query.get('chunkIds')),
       })
     );

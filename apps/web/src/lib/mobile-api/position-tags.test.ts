@@ -1,4 +1,3 @@
-import { DEFAULT_LOCALE } from '@/config';
 import type { MobileChunkSummary } from '@blindfold-chess/features/mobile-api';
 import { POSITION_DRAFT_MAX_TAG_IDS } from '@blindfold-chess/features/position-draft';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userHasProfile } from '@/lib/__mocks__/auth';
 import { getBlockedUserIds } from '@/lib/moderation/__mocks__/block';
 
-import { getMobilePositionTags, parseChunkIds, parseTagLocale } from './position-tags';
+import { getMobilePositionTags, parseChunkIds } from './position-tags';
 
 vi.mock('@/lib/auth');
 vi.mock('@/lib/moderation/block');
@@ -29,14 +28,6 @@ beforeEach(() => {
   getBlockedUserIds.mockReset().mockResolvedValue([]);
   getAllAvailableThemes.mockReset().mockResolvedValue([]);
   readMobileChunksByIds.mockReset().mockResolvedValue(new Map());
-});
-
-describe('parseTagLocale', () => {
-  it('keeps a language the site has and reads anything else as the default', () => {
-    expect(parseTagLocale('ja')).toBe('ja');
-    expect(parseTagLocale('xx')).toBe(DEFAULT_LOCALE);
-    expect(parseTagLocale(null)).toBe(DEFAULT_LOCALE);
-  });
 });
 
 describe('parseChunkIds', () => {
