@@ -1,3 +1,4 @@
+import { foldForSearch } from "@blindfold-chess/features/common";
 import type { CountryCode } from "@blindfold-chess/types";
 
 type CountryEntry = readonly [CountryCode, string];
@@ -11,14 +12,10 @@ export function filterCountries(
   countries: readonly CountryEntry[],
   query: string,
 ): readonly CountryEntry[] {
-  const needle = fold(query.trim());
+  const needle = foldForSearch(query.trim());
   if (needle === "") return countries;
   return countries.filter(
-    ([code, name]) => fold(name).includes(needle) || fold(code) === needle,
+    ([code, name]) =>
+      foldForSearch(name).includes(needle) || foldForSearch(code) === needle,
   );
-}
-
-/** Lower case without combining marks: "Japón" → "japon". */
-function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
