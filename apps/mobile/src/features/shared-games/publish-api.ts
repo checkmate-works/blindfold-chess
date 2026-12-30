@@ -1,3 +1,4 @@
+import { playedPlies } from "@blindfold-chess/features/game-record";
 import {
   type MobilePublishGameRequest,
   type MobilePublishGameResponse,
@@ -11,7 +12,6 @@ import {
 import { isRecord } from "../../auth/json-guards";
 import { readMobileJson, writeMobileRecord } from "../../auth/read-mobile-json";
 import { TERMS_REQUIRED_ERROR } from "../account/terms-errors";
-import { playedPlies } from "../ai-game/lib/start-params";
 import {
   clearGamePublished,
   loadSavedGames,

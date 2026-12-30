@@ -26,6 +26,7 @@ import {
   type OperationTotals,
   type PlaySettingsChangeEntry,
   hidesAnyPiece,
+  playedPlies,
   sumOperationLogs,
   playSettingsOf,
 } from "@blindfold-chess/features/game-record";
@@ -73,7 +74,6 @@ import {
 } from "../../../../features/ai-game/lib/rank-evidence";
 import {
   decodeStartParams,
-  playedPlies,
   playAgainParams,
   setupPliesOf,
 } from "../../../../features/ai-game/lib/start-params";

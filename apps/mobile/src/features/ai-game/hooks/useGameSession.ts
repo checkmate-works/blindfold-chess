@@ -7,14 +7,14 @@ import {
   validateGameMove,
 } from "@blindfold-chess/features/ai-game";
 import type { MoveSquares } from "@blindfold-chess/features/board-display";
-import type {
-  MoveInputMethod,
-  MoveOperationLog,
-  OperationTotals,
+import {
+  type MoveInputMethod,
+  type MoveOperationLog,
+  type OperationTotals,
+  playedPlies,
 } from "@blindfold-chess/features/game-record";
 import { useMoveOperationTracker } from "@blindfold-chess/features/game-record/client";
 
-import { playedPlies } from "../lib/start-params";
 import type { GameStatus, PlayerResult, SkillLevel } from "../lib/types";
 import {
   moveRejectedHaptics,

@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 
+import { playedMoveCount } from "@blindfold-chess/features/game-record";
+
 import { formatLocalDate } from "../../lib/format-local-date";
-import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "./game-history";
 
 /**
