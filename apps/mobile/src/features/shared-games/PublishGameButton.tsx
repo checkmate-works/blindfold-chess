@@ -12,10 +12,9 @@ import {
   ListSection,
   SkeletonListRow,
 } from "../../components";
-import { formatLocalDate } from "../../lib/format-local-date";
-import { playedMoveCount } from "../ai-game/lib/start-params";
 import type { SavedGame } from "../game-history/game-history";
 import { SideMark } from "../game-history/SideMark";
+import { useSavedGameWords } from "../game-history/use-saved-game-words";
 import { useSavedGames } from "../game-history/useSavedGames";
 import { canPublishGame } from "./publish-api";
 
@@ -118,24 +117,13 @@ function PublishableGameRow({
   game: SavedGame;
   onPress: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
-  const resultText = game.result ? t(`gameHistory.result.${game.result}`) : "";
-  const sideText = t(`gameHistory.side.${game.playerColor}`);
-  const subtitle = t("gameHistory.rowDetail", {
-    level: game.skillLevel,
-    moves: playedMoveCount({
-      total: game.moves.length,
-      setupPlies: game.setupPlies,
-    }),
-    date: formatLocalDate(game.finishedAt, i18n.language),
-  });
+  const { title, subtitle, label } = useSavedGameWords(game);
   return (
     <ListRow
-      title={resultText}
+      title={title}
       subtitle={subtitle}
       trailing={<SideMark side={game.playerColor} />}
-      accessibilityLabel={`${resultText} · ${sideText}, ${subtitle}`}
+      accessibilityLabel={label}
       onPress={onPress}
       testID={`shared-games-pick-${game.id}`}
     />
