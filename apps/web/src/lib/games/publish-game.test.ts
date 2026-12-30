@@ -96,7 +96,7 @@ describe('validatePublishSnapshot', () => {
     });
   });
 
-  it('keeps a setup prefix within [1, moves.length] and drops anything else to null', () => {
+  it('keeps a setup prefix shorter than the game and drops anything else to null', () => {
     const ok = validatePublishSnapshot(validInput({ setupPlies: 3 }));
     expect(ok.ok && ok.game.setupPlies).toBe(3);
 
@@ -104,6 +104,13 @@ describe('validatePublishSnapshot', () => {
       const res = validatePublishSnapshot(validInput({ setupPlies: bad }));
       expect(res.ok && res.game.setupPlies).toBe(null);
     }
+  });
+
+  it('rejects a game whose every move was set up before it began', () => {
+    expect(validatePublishSnapshot(validInput({ setupPlies: 4 }))).toEqual({
+      ok: false,
+      error: 'invalid_moves',
+    });
   });
 
   it('rejects an illegal move sequence', () => {

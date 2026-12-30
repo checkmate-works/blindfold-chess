@@ -136,6 +136,11 @@ export function validatePublishSnapshot(input: unknown): ValidatePublishResult {
   ) {
     setupPlies = v.setupPlies;
   }
+  // Every move was set up and none played (an opening, resigned at once): as
+  // empty as a game with no moves, which is refused above.
+  if (setupPlies === moves.length) {
+    return { ok: false, error: 'invalid_moves' };
+  }
 
   // Monotonic lifetime totals: same self-reported posture as the logs below
   // (numbers trusted as-is once the shape checks out), but a malformed blob

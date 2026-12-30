@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Locale } from '@/app/[locale]/_lib/types';
@@ -114,7 +114,12 @@ vi.mock('../_hooks/use-guest-promotion', () => ({
 }));
 // The game-finished modal is exercised via its two navigating cards.
 vi.mock('./GameFinishModal', () => ({
-  GameFinishModal: (props: { isOpen: boolean; onReview: () => void; onRecall: () => void }) =>
+  GameFinishModal: (props: {
+    isOpen: boolean;
+    onReview: () => void;
+    onRecall: () => void;
+    onShare?: () => void;
+  }) =>
     props.isOpen ? (
       <div data-testid="finish-modal">
         <button type="button" data-testid="finish-review" onClick={props.onReview}>
@@ -123,6 +128,7 @@ vi.mock('./GameFinishModal', () => ({
         <button type="button" data-testid="finish-recall" onClick={props.onRecall}>
           recall
         </button>
+        {props.onShare && <button data-testid="finish-share" />}
       </div>
     ) : null,
 }));
@@ -141,12 +147,14 @@ function buildGameSession(overrides: {
   playerResult?: unknown;
   gameNotFound?: boolean;
   gameId?: string;
+  setupPlies?: number;
 }): GameSessionArg {
   return {
     gameConfig: {
       playerSide: 'white',
       engineConfig: { kind: 'stockfish', skillLevel: 5 },
       startingFen: undefined,
+      setupPlies: overrides.setupPlies,
       perGamePrefs: undefined,
       initialPerGamePrefs: {},
       preferenceChangeLog: [],
@@ -262,6 +270,18 @@ describe('PlayClient — game-finished modal', () => {
     settleAutoOpen();
     screen.getByTestId('finish-review').click();
     expect(push).toHaveBeenCalledWith('/en/games/play/result?gameId=g9');
+  });
+
+  it('offers to publish the game only when a move was played in it', () => {
+    renderPlay(buildGameSession({ gameStatus: 'checkmate', playerResult: 'win', setupPlies: 1 }));
+    settleAutoOpen();
+    expect(screen.getByTestId('finish-share')).toBeInTheDocument();
+    cleanup();
+
+    renderPlay(buildGameSession({ gameStatus: 'resigned', playerResult: 'loss', setupPlies: 2 }));
+    settleAutoOpen();
+    expect(screen.getByTestId('finish-modal')).toBeInTheDocument();
+    expect(screen.queryByTestId('finish-share')).not.toBeInTheDocument();
   });
 
   it('does NOT show the modal while reviewing a finished game (finished=1)', () => {

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { playedPlies } from '@blindfold-chess/features/game-record';
 import { FaPlus, FaShareAlt } from 'react-icons/fa';
 
 import { LocalStorageGameRepository } from '@/lib/games/local-storage-repository';
@@ -33,8 +34,10 @@ type Props = { locale: Locale };
  * the `publishGameAction` flow are reused unchanged. With nothing to publish it
  * says so and offers a new game instead.
  *
- * "Eligible" = finished (`status !== 'in_progress'`) AND not already published
- * from this browser (`getSharedGame(id) === null`).
+ * "Eligible" = finished (`status !== 'in_progress'`), with at least one move
+ * played in it (`playedPlies`: a game resigned right after its opening was set
+ * up has nothing to show, and the server refuses it), AND not already
+ * published from this browser (`getSharedGame(id) === null`).
  */
 export function PublishExistingGameButton({ locale }: Props) {
   const t = useTranslations('sharedGames');
@@ -49,7 +52,11 @@ export function PublishExistingGameButton({ locale }: Props) {
     setGames(null);
     try {
       const all = await new LocalStorageGameRepository().loadAllSorted('lastPlayed', 'desc');
-      setGames(all.filter((g) => g.status !== 'in_progress' && getSharedGame(g.id) === null));
+      setGames(
+        all.filter(
+          (g) => g.status !== 'in_progress' && playedPlies(g) > 0 && getSharedGame(g.id) === null
+        )
+      );
     } catch {
       setGames([]);
     }
