@@ -40,6 +40,7 @@ import {
   writeMobileRecord,
 } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
+import { mismatchAsTermsRefusal } from "../account/terms-errors";
 import { asSharedGameSummary } from "../shared-games/shared-games-api";
 import type { CommentTopic } from "../topic-comments/topic-comments-api";
 
@@ -632,7 +633,6 @@ export type ChunkErrorKey = `chunks.errors.${ChunkErrorWord}`;
 const SAME_AS: Readonly<Record<string, ChunkErrorWord>> = {
   titleUnchanged: "nothingProposed",
   descriptionUnchanged: "nothingProposed",
-  termsVersionMismatch: "termsAcceptanceRequired",
   profileRequired: "signedOut",
 };
 
@@ -646,7 +646,8 @@ const SAME_AS: Readonly<Record<string, ChunkErrorWord>> = {
  * termsAcceptanceRequired,rateLimited,notFound,signedOut,offline,generic}.
  */
 export function chunkErrorKey(code: string): ChunkErrorKey {
-  const known = CHUNK_ERRORS_WITH_WORDS.find((c) => c === code);
+  const said = mismatchAsTermsRefusal(code);
+  const known = CHUNK_ERRORS_WITH_WORDS.find((c) => c === said);
   return `chunks.errors.${known ?? SAME_AS[code] ?? "generic"}`;
 }
 

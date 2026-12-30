@@ -19,6 +19,7 @@ import {
   requestMobileJson,
 } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
+import { mismatchAsTermsRefusal } from "../account/terms-errors";
 import { writeLike, type LikeWriteResult } from "../likes/likes-api";
 import {
   asTopicComment,
@@ -382,9 +383,7 @@ export type TopicPostErrorKey =
  * commentNotFound,notFound,offline,generic}.
  */
 export function topicPostErrorKey(code: string): TopicPostErrorKey {
-  // A terms version that changed under the form asks for the same thing.
-  const said =
-    code === "termsVersionMismatch" ? "termsAcceptanceRequired" : code;
+  const said = mismatchAsTermsRefusal(code);
   const known = POST_ERRORS_WITH_WORDS.find((c) => c === said);
   return `topics.errors.${known ?? "generic"}`;
 }

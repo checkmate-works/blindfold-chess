@@ -16,6 +16,7 @@ import {
   requestMobileJson,
 } from "../../auth/read-mobile-json";
 import type { LoadResult } from "../../lib/use-fetched-record";
+import { mismatchAsTermsRefusal } from "../account/terms-errors";
 import { asChunkSummary } from "../chunks/chunks-api";
 import { asTheme } from "../position-compose/position-tags-api";
 import {
@@ -230,7 +231,6 @@ export type ProblemEditRequestErrorKey =
 
 /** The server's codes that say the same as one of the device's own. */
 const SAME_AS: Readonly<Record<string, ErrorWord>> = {
-  termsVersionMismatch: "termsAcceptanceRequired",
   profileRequired: "signedOut",
 };
 
@@ -245,6 +245,7 @@ const SAME_AS: Readonly<Record<string, ErrorWord>> = {
 export function problemEditRequestErrorKey(
   code: string,
 ): ProblemEditRequestErrorKey {
-  const known = ERRORS_WITH_WORDS.find((c) => c === code);
+  const said = mismatchAsTermsRefusal(code);
+  const known = ERRORS_WITH_WORDS.find((c) => c === said);
   return `problemEditRequests.errors.${known ?? SAME_AS[code] ?? "generic"}`;
 }
