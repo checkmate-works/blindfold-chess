@@ -45,13 +45,12 @@ import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
   type TextCheckQueueRow,
-  asTextCheckFailure,
+  checkNowReportingFailure,
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, positions, problemTextHashSql, problemTextSql } from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedProblemTextsReport = TextCheckQueueReport;
 
@@ -75,14 +74,9 @@ export async function checkUncheckedProblemTexts(): Promise<CheckUncheckedProble
  * is reported to Sentry and the next cron run picks the problem up.
  */
 export async function checkProblemTextNow(problemId: string): Promise<void> {
-  try {
-    await judgeProblems(
-      await uncheckedProblems(eq(positions.id, problemId)),
-      '[checkProblemTextNow]'
-    );
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkProblemTextNow] text check failed');
-  }
+  await checkNowReportingFailure('[checkProblemTextNow]', async (errorLabel) =>
+    judgeProblems(await uncheckedProblems(eq(positions.id, problemId)), errorLabel)
+  );
 }
 
 /** The head of the queue, oldest first, narrowed by `only` when given. */

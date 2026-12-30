@@ -37,7 +37,7 @@ import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
   type TextCheckQueueRow,
-  asTextCheckFailure,
+  checkNowReportingFailure,
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
@@ -48,7 +48,6 @@ import {
   positionEditRequestTextSql,
   positionEditRequests,
 } from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedPositionEditRequestTextsReport = TextCheckQueueReport;
 
@@ -73,14 +72,9 @@ export async function checkUncheckedPositionEditRequestTexts(): Promise<CheckUnc
  * next cron run picks the request up.
  */
 export async function checkPositionEditRequestTextNow(requestId: string): Promise<void> {
-  try {
-    await judgeRequests(
-      await uncheckedRequests(eq(positionEditRequests.id, requestId)),
-      '[checkPositionEditRequestTextNow]'
-    );
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkPositionEditRequestTextNow] text check failed');
-  }
+  await checkNowReportingFailure('[checkPositionEditRequestTextNow]', async (errorLabel) =>
+    judgeRequests(await uncheckedRequests(eq(positionEditRequests.id, requestId)), errorLabel)
+  );
 }
 
 /** The head of the queue, oldest first, narrowed by `only` when given. */

@@ -60,13 +60,12 @@ import { checkLongText } from '@/lib/content/text-check';
 import {
   type TextCheckQueueReport,
   type TextCheckQueueRow,
-  asTextCheckFailure,
+  checkNowReportingFailure,
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { articleTextHashSql, articleTextSql, articles, db } from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
 
 /** Articles judged per cron run; the module TSDoc says why it is not 25. */
 export const ARTICLE_TEXT_CHECK_BATCH_SIZE = 5;
@@ -97,14 +96,9 @@ export async function checkUncheckedArticleTexts(): Promise<CheckUncheckedArticl
  * run picks the article up.
  */
 export async function checkArticleTextNow(articleId: string): Promise<void> {
-  try {
-    await judgeArticles(
-      await uncheckedArticles(eq(articles.id, articleId)),
-      '[checkArticleTextNow]'
-    );
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkArticleTextNow] text check failed');
-  }
+  await checkNowReportingFailure('[checkArticleTextNow]', async (errorLabel) =>
+    judgeArticles(await uncheckedArticles(eq(articles.id, articleId)), errorLabel)
+  );
 }
 
 /** The head of the queue, oldest first, narrowed by `only` when given. */

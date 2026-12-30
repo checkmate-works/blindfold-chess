@@ -56,13 +56,12 @@ import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
   type TextCheckQueueRow,
-  asTextCheckFailure,
+  checkNowReportingFailure,
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { chunkEditRequests, chunkTextHashSql, chunkTextSql, chunks, db } from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedChunkTextsReport = TextCheckQueueReport;
 
@@ -89,11 +88,9 @@ export async function checkUncheckedChunkTexts(): Promise<CheckUncheckedChunkTex
  * a chunk left without a verdict is picked up by the next cron run.
  */
 export async function checkChunkTextNow(chunkId: string): Promise<void> {
-  try {
-    await judgeChunks(await uncheckedChunks(eq(chunks.id, chunkId)), '[checkChunkTextNow]');
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkChunkTextNow] text check failed');
-  }
+  await checkNowReportingFailure('[checkChunkTextNow]', async (errorLabel) =>
+    judgeChunks(await uncheckedChunks(eq(chunks.id, chunkId)), errorLabel)
+  );
 }
 
 /**
@@ -104,12 +101,10 @@ export async function checkChunkTextNow(chunkId: string): Promise<void> {
  * to travel back through the action's result. Never throws.
  */
 export async function checkChunkTextOfEditRequestNow(requestId: string): Promise<void> {
-  try {
-    const ofRequest = sql`${chunks.id} = (select ${chunkEditRequests.chunkId} from ${chunkEditRequests} where ${chunkEditRequests.id} = ${requestId})`;
-    await judgeChunks(await uncheckedChunks(ofRequest), '[checkChunkTextOfEditRequestNow]');
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkChunkTextOfEditRequestNow] text check failed');
-  }
+  const ofRequest = sql`${chunks.id} = (select ${chunkEditRequests.chunkId} from ${chunkEditRequests} where ${chunkEditRequests.id} = ${requestId})`;
+  await checkNowReportingFailure('[checkChunkTextOfEditRequestNow]', async (errorLabel) =>
+    judgeChunks(await uncheckedChunks(ofRequest), errorLabel)
+  );
 }
 
 /** The head of the queue, oldest first, narrowed by `only` when given. */

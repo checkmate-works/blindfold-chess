@@ -59,13 +59,12 @@ import { gameCheckPopulation } from '@/lib/content/check-population';
 import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
-  asTextCheckFailure,
+  checkNowReportingFailure,
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, gameTextHashSql, gameTextSql, games } from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedGameTextsReport = TextCheckQueueReport;
 
@@ -93,11 +92,9 @@ export async function checkUncheckedGameTexts(): Promise<CheckUncheckedGameTexts
  * a game left without a verdict is picked up by the next cron run.
  */
 export async function checkGameTextNow(gameId: string): Promise<void> {
-  try {
-    await judgeGames(await uncheckedGames(eq(games.id, gameId)), '[checkGameTextNow]');
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkGameTextNow] text check failed');
-  }
+  await checkNowReportingFailure('[checkGameTextNow]', async (errorLabel) =>
+    judgeGames(await uncheckedGames(eq(games.id, gameId)), errorLabel)
+  );
 }
 
 /** The head of the queue, oldest first, narrowed by `only` when given. */
