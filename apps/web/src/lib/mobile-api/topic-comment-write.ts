@@ -46,6 +46,7 @@ import { UUID_RE } from '@/lib/validations/uuid';
 import type { CreatePostParams } from '@/app/[locale]/(public)/topics/_actions/createPost';
 import { insertPost, insertReply } from '@/app/[locale]/(public)/topics/_lib/insert-topic-post';
 
+import { BLOCKED_REFUSAL, TERMS_REFUSAL } from './guard-refusals';
 import { type MobileCommentTopic, isMobileTopicCommentShown } from './topic-comments';
 
 /**
@@ -123,8 +124,8 @@ const REFUSALS: Record<string, CommentRefusal> = {
   contentRequired: { error: 'contentRequired', status: 422 },
   contentTooLong: { error: 'contentTooLong', status: 422 },
   [OBJECTIONABLE_CONTENT_ERROR]: { error: 'inappropriateContent', status: 422 },
-  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: { error: 'termsAcceptanceRequired', status: 403 },
-  [MODERATION_BLOCKED_ERROR]: { error: 'blocked', status: 403 },
+  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: TERMS_REFUSAL,
+  [MODERATION_BLOCKED_ERROR]: BLOCKED_REFUSAL,
   repliesDisabled: { error: 'repliesDisabled', status: 403 },
   followRequired: { error: 'followRequired', status: 403 },
   rateLimited: { error: 'rateLimited', status: 429 },

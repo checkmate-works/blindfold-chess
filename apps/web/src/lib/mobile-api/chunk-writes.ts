@@ -50,6 +50,7 @@ import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { getChunkPostParams } from '@/app/[locale]/(public)/chunks/_lib/wrapper-config';
 
 import { readShownChunk } from './chunks';
+import { TERMS_REFUSAL } from './guard-refusals';
 import type { MobileWritableTopic } from './topic-comment-write';
 
 /** A refusal as the route answers it: the app's error code and its HTTP status. */
@@ -66,7 +67,7 @@ const REFUSALS: Record<string, ChunkRefusal> = {
   cannotEditPublished: { error: 'cannotEditPublished', status: 409 },
   slugTaken: { error: 'slugTaken', status: 409 },
   descriptionRequired: { error: 'descriptionRequired', status: 422 },
-  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: { error: 'termsAcceptanceRequired', status: 403 },
+  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: TERMS_REFUSAL,
 };
 
 /**

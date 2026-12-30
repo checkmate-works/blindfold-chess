@@ -82,6 +82,7 @@ import { UUID_RE, isValidUUID } from '@/lib/validations/uuid';
 
 import { readMobileChunksByIds } from './chunks';
 import { editRequestShowableToOwnerSql } from './edit-request-visibility';
+import { BLOCKED_REFUSAL, TERMS_REFUSAL } from './guard-refusals';
 import { nameableMemberSql } from './nameable-member';
 import { offeredProblemSql } from './offered-problem';
 import { toMobilePlayer } from './player';
@@ -304,8 +305,8 @@ const REFUSALS: Record<string, PositionEditRequestRefusal> = {
   ownerCannotPropose: { error: 'ownerCannotPropose', status: 403 },
   alreadyHasPending: { error: 'alreadyHasPending', status: 409 },
   alreadyResolved: { error: 'alreadyResolved', status: 409 },
-  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: { error: 'termsAcceptanceRequired', status: 403 },
-  [MODERATION_BLOCKED_ERROR]: { error: 'blocked', status: 403 },
+  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: TERMS_REFUSAL,
+  [MODERATION_BLOCKED_ERROR]: BLOCKED_REFUSAL,
 };
 
 /**

@@ -58,6 +58,7 @@ import { UUID_RE } from '@/lib/validations/uuid';
 
 import type { ShownChunk } from './chunks';
 import { editRequestShowableToOwnerSql } from './edit-request-visibility';
+import { BLOCKED_REFUSAL, TERMS_REFUSAL } from './guard-refusals';
 import { nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
 
@@ -211,8 +212,8 @@ const REFUSALS: Record<string, EditRequestRefusal> = {
   chunkNotDraft: { error: 'chunkNotDraft', status: 409 },
   alreadyHasPending: { error: 'alreadyHasPending', status: 409 },
   alreadyResolved: { error: 'alreadyResolved', status: 409 },
-  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: { error: 'termsAcceptanceRequired', status: 403 },
-  [MODERATION_BLOCKED_ERROR]: { error: 'blocked', status: 403 },
+  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: TERMS_REFUSAL,
+  [MODERATION_BLOCKED_ERROR]: BLOCKED_REFUSAL,
 };
 
 /**
