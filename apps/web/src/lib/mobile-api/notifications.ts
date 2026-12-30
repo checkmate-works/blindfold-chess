@@ -629,22 +629,16 @@ export function appNotifications(
   );
 }
 
-/** The groups whose rows name another member as their actor. */
-const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = [
-  'member',
-  'game',
-  'topic',
-  'chunk',
-  'problem',
-  'problemEditRequest',
-];
-
-/** The viewer's blocks, read only when they can change the answer. */
+/**
+ * The viewer's blocks, read only when they can change the answer: every
+ * group but the announcements has rows that name another member as their
+ * actor.
+ */
 function readBlockedIds(
   userId: string,
   groups: readonly MobileNotificationGroup[]
 ): Promise<string[]> {
-  return groups.some((group) => GROUPS_WITH_AN_ACTOR.includes(group))
+  return groups.some((group) => group !== 'announcement')
     ? getBlockedUserIds(userId)
     : Promise.resolve([]);
 }
