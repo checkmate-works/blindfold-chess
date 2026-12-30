@@ -1,4 +1,4 @@
-import type { EditRequestAction } from './shared';
+import type { EditRequestAction } from '@blindfold-chess/features/mobile-api';
 
 /**
  * Who may resolve an edit request, shared by the chunk and position

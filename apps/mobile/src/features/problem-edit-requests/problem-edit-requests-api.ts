@@ -2,7 +2,7 @@ import {
   EDIT_REQUEST_COMMENT_MAX_LENGTH,
   type MobileChunkSummary,
   type MobilePositionEditRequest,
-  type MobilePositionEditRequestAction,
+  type EditRequestAction,
   type MobilePositionEditRequestSubmit,
   type MobilePositionEditRequestsResponse,
   type MobilePositionTheme,
@@ -191,7 +191,7 @@ export async function submitProblemEditRequest(
 export async function resolveProblemEditRequest(
   problem: AuthoredProblem,
   requestId: string,
-  action: MobilePositionEditRequestAction,
+  action: EditRequestAction,
 ): Promise<{ readonly ok: true } | ProblemEditRequestFailure> {
   const result = await requestMobileJson(
     `${editRequestsPath(problem)}/${encodeURIComponent(requestId)}/${action}`,

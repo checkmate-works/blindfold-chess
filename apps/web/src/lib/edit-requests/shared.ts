@@ -12,7 +12,10 @@
  * parameterised by ~10 callbacks would bury those invariants behind
  * indirection for no real gain.
  */
-import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@blindfold-chess/features/mobile-api';
+import {
+  EDIT_REQUEST_COMMENT_MAX_LENGTH,
+  type EditRequestAction,
+} from '@blindfold-chess/features/mobile-api';
 
 /**
  * Lifecycle states for an edit-request row (chunk and position variants
@@ -41,6 +44,8 @@ export function parseEditRequestComment(
 }
 
 /**
+ * What a resolve call names: the request, and what to do with it.
+ *
  * Blocking is enforced when a suggestion is created, not when it is resolved:
  * `assertNotBlocked` guards the two submit paths, while accept, reject and
  * withdraw deliberately carry no guard.
@@ -58,9 +63,6 @@ export function parseEditRequestComment(
  * block from the owner's list — a read-path concern, not a write guard.
  * Tracking: GitHub issue #96.
  */
-export type EditRequestAction = 'accept' | 'reject' | 'withdraw';
-
-/** What a resolve call names: the request, and what to do with it. */
 export type ResolveEditRequestParams = {
   requestId: string;
   action: EditRequestAction;

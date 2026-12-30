@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 
-import { MOBILE_CHUNK_EDIT_REQUEST_ACTIONS } from '@blindfold-chess/features/mobile-api';
+import { EDIT_REQUEST_ACTIONS } from '@blindfold-chess/features/mobile-api';
 
 import { checkChunkTextOfEditRequestNow } from '@/lib/content/check-unchecked-chunk-texts';
 import { resolveMobileChunkEditRequest } from '@/lib/mobile-api/chunk-edit-requests';
@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: Params) {
     if (!auth.ok) return auth.response;
 
     const { slug, requestId, action: named } = await params;
-    const action = MOBILE_CHUNK_EDIT_REQUEST_ACTIONS.find((known) => known === named);
+    const action = EDIT_REQUEST_ACTIONS.find((known) => known === named);
     if (!action) return mobileError('notFound', 404);
 
     const chunk = await readShownChunk(auth.user.id, slug);

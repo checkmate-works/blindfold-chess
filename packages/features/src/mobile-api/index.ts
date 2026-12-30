@@ -1347,15 +1347,6 @@ export type MobilePositionEditRequestSubmit = {
   comment?: string | null;
 };
 
-/** What `POST …/edit-requests/<id>/<action>` may be. */
-export const MOBILE_POSITION_EDIT_REQUEST_ACTIONS = [
-  "accept",
-  "reject",
-  "withdraw",
-] as const;
-export type MobilePositionEditRequestAction =
-  (typeof MOBILE_POSITION_EDIT_REQUEST_ACTIONS)[number];
-
 /**
  * The most a published game's title and description may hold, in characters
  * once trimmed. The server refuses a longer one; the forms stop at it.

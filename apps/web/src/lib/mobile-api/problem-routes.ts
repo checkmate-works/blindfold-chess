@@ -1,7 +1,7 @@
 import { type NextResponse, after } from 'next/server';
 
 import {
-  MOBILE_POSITION_EDIT_REQUEST_ACTIONS,
+  EDIT_REQUEST_ACTIONS,
   MOBILE_PROBLEM_SORTS,
   type MobileProblemSort,
 } from '@blindfold-chess/features/mobile-api';
@@ -272,7 +272,7 @@ export function problemEditRequestActionPost(route: string, kind: PositionKind) 
       if (!auth.ok) return auth.response;
 
       const { id, requestId, action: named } = await params;
-      const action = MOBILE_POSITION_EDIT_REQUEST_ACTIONS.find((known) => known === named);
+      const action = EDIT_REQUEST_ACTIONS.find((known) => known === named);
       if (!action) return mobileError('notFound', 404);
 
       const problem = await readShownProblem(auth.user.id, kind, id);

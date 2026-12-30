@@ -16,7 +16,7 @@ import {
   type MobileBoardAnnotations,
   type MobileChunkDetail,
   type MobileChunkEditRequest,
-  type MobileChunkEditRequestAction,
+  type EditRequestAction,
   type MobileChunkEditRequestSubmit,
   type MobileChunkEditRequestsResponse,
   type MobileChunkFeedbackTopic,
@@ -588,7 +588,7 @@ export async function submitChunkEditRequest(
 export async function resolveChunkEditRequest(
   slug: string,
   requestId: string,
-  action: MobileChunkEditRequestAction,
+  action: EditRequestAction,
 ): Promise<{ readonly ok: true } | ChunkFailure> {
   const result = await requestMobileJson(
     `${chunkPath(slug)}/edit-requests/${encodeURIComponent(requestId)}/${action}`,

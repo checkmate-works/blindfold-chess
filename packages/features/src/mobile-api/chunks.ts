@@ -177,12 +177,3 @@ export type MobileChunkEditRequestSubmit = {
   proposedDescription?: string | null;
   comment?: string | null;
 };
-
-/** What `POST /chunks/<slug>/edit-requests/<id>/<action>` may be. */
-export const MOBILE_CHUNK_EDIT_REQUEST_ACTIONS = [
-  "accept",
-  "reject",
-  "withdraw",
-] as const;
-export type MobileChunkEditRequestAction =
-  (typeof MOBILE_CHUNK_EDIT_REQUEST_ACTIONS)[number];

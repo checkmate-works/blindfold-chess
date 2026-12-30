@@ -46,9 +46,9 @@
  * hid.
  */
 import type {
+  EditRequestAction,
   MobileChunkSummary,
   MobilePositionEditRequest,
-  MobilePositionEditRequestAction,
   MobilePositionEditRequestSubmit,
   MobilePositionEditRequestsResponse,
   MobilePositionTheme,
@@ -353,7 +353,7 @@ export async function resolveMobilePositionEditRequest(
   userId: string,
   problem: ShownProblem,
   requestId: string,
-  action: MobilePositionEditRequestAction
+  action: EditRequestAction
 ): Promise<{ success: true } | PositionEditRequestRefusal> {
   if (!UUID_RE.test(requestId)) return NOT_FOUND;
   const shown = await readShownRequests(userId, problem);

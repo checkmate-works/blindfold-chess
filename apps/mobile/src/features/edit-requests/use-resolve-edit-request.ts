@@ -2,8 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
-
-import type { EditRequestAction } from "./EditRequestCard";
+import type { EditRequestAction } from "@blindfold-chess/features/mobile-api";
 
 /** The words of the question asked before one action. */
 export type EditRequestConfirmWords = {

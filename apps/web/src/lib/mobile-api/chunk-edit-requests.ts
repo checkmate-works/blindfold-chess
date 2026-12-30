@@ -37,8 +37,8 @@
  * the routes cannot be used to act on, or to detect, a request the app hid.
  */
 import type {
+  EditRequestAction,
   MobileChunkEditRequest,
-  MobileChunkEditRequestAction,
   MobileChunkEditRequestSubmit,
   MobileChunkEditRequestsResponse,
 } from '@blindfold-chess/features/mobile-api';
@@ -257,7 +257,7 @@ export async function resolveMobileChunkEditRequest(
   userId: string,
   chunk: ShownChunk,
   requestId: string,
-  action: MobileChunkEditRequestAction
+  action: EditRequestAction
 ): Promise<{ success: true } | EditRequestRefusal> {
   if (!UUID_RE.test(requestId)) return NOT_FOUND;
   const shown = await readShownRequests(userId, chunk);
