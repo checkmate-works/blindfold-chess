@@ -126,9 +126,9 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
   },
   {
     name: "@react-native/virtualized-lists",
-    version: "0.81.5",
+    version: "0.88.2",
     license: "MIT",
-    url: "https://github.com/facebook/react-native",
+    url: "https://github.com/react/react-native",
     bundledIn: null,
     textIndex: null,
   },
@@ -142,7 +142,7 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
   },
   {
     name: "@sentry/browser-utils",
-    version: "10.78.0",
+    version: "10.75.2",
     license: "MIT",
     url: "https://github.com/getsentry/sentry-javascript",
     bundledIn: null,
@@ -158,7 +158,7 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
   },
   {
     name: "@sentry/core",
-    version: "10.78.0",
+    version: "10.75.2",
     license: "MIT",
     url: "https://github.com/getsentry/sentry-javascript",
     bundledIn: null,
@@ -174,7 +174,7 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
   },
   {
     name: "@sentry/react",
-    version: "10.78.0",
+    version: "10.75.2",
     license: "MIT",
     url: "https://github.com/getsentry/sentry-javascript",
     bundledIn: null,
@@ -566,7 +566,7 @@ export const LICENSED_PACKAGES: readonly LicensedPackage[] = [
   },
   {
     name: "memoize-one",
-    version: "6.0.0",
+    version: "5.2.1",
     license: "MIT",
     url: "https://github.com/alexreardon/memoize-one",
     bundledIn: null,

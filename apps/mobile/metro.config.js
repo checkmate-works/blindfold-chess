@@ -14,31 +14,21 @@ const config = getSentryExpoConfig(projectRoot);
 // 1. Watch all files within the monorepo
 config.watchFolders = [workspaceRoot];
 
-// 2. Let Metro know where to resolve packages and in what order
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, "node_modules"),
-  path.resolve(workspaceRoot, "node_modules"),
-];
+// Module lookup stays at Expo's default: a package finds its own dependencies
+// beside it in node_modules/.pnpm first, then in the app's node_modules and the
+// workspace root's. Do not set `disableHierarchicalLookup`: with it a package
+// gets whichever version is hoisted to the root, and the app shipped
+// @react-native/virtualized-lists 0.81 under React Native 0.88, and
+// @sentry/core of another version than @sentry/react-native asks for, with no
+// error from the bundler.
 
-// 3. Force Metro to resolve (sub)dependencies only from the `nodeModulesPaths`
-//
-// A package's own dependencies are therefore not found beside it in
-// node_modules/.pnpm, only in the app's node_modules or the hoisted copy at
-// the workspace root, whichever version happens to be hoisted there. That
-// is why `semver` is a direct dependency of the app: react-native-reanimated
-// (bundled since the saved games' swipe-to-delete) requires
-// `semver/functions/satisfies`, which the root's hoisted semver 6 lacks, so
-// the bundle failed with "Unable to resolve". Another package hitting the
-// same wall gets the same fix: list the version it needs in package.json.
-config.resolver.disableHierarchicalLookup = true;
-
-// 4. Add asset extensions for Stockfish WebView
+// 2. Add asset extensions for Stockfish WebView
 // - "wasm" for the Stockfish WebAssembly binary
 // - "bin" for the Stockfish JS engine (renamed from .js to .js.bin to prevent
 //   Metro from parsing it as a JS module — it contains require("fs") etc.)
 config.resolver.assetExts = [...config.resolver.assetExts, "wasm", "bin"];
 
-// 5. Keep parallel-session worktrees out of Metro. watchFolders (see 1.)
+// 3. Keep parallel-session worktrees out of Metro. watchFolders (see 1.)
 // covers the whole workspace root, which also contains the worktrees Claude
 // Code creates under .claude/worktrees/ — full checkouts of other branches.
 // Without this block Metro watches those trees and can resolve modules from
