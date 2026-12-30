@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 
+import { POSITION_DRAFT_MAX_TAG_IDS } from '@blindfold-chess/features/position-draft';
+
 import type { ChunkOption } from '@/lib/chunks/types';
 import { ThemedBoardThumbnail } from '@/lib/positions/ui/ThemedBoardThumbnail';
 import type { ThemeOption } from '@/lib/themes/types';
@@ -12,6 +14,9 @@ import { usePickerCombobox } from '@/app/[locale]/_hooks/use-picker-combobox';
 import { type TagItem, computeTagSuggestions } from '../_lib/tag-suggestions';
 import { SelectedTagCard } from './SelectedTagCard';
 import { type TagDetailItem, TagDetailModal } from './TagDetailModal';
+
+const NO_THEMES: ThemeOption[] = [];
+const NO_CHUNKS: ChunkOption[] = [];
 
 type Props = {
   /**
@@ -36,6 +41,8 @@ type Props = {
     remove: (label: string) => string;
     openDetail: (label: string) => string;
     moreItemsHint: (count: number) => string;
+    /** Shown once as many of one kind are selected as a problem may carry. */
+    limitReached: (max: number) => string;
     detail: {
       readingPrefix: string;
       noDescription: string;
@@ -68,16 +75,22 @@ export function TagPicker({
     [selectedChunks]
   );
 
+  // A kind that is full is no longer offered; the server refuses more.
+  const themesFull = selectedThemes.length >= POSITION_DRAFT_MAX_TAG_IDS;
+  const chunksFull = selectedChunks.length >= POSITION_DRAFT_MAX_TAG_IDS;
+  const offeredThemes = themesFull ? NO_THEMES : availableThemes;
+  const offeredChunks = chunksFull ? NO_CHUNKS : availableChunks;
+
   const { displayItems, hiddenCount } = useMemo(
     () =>
       computeTagSuggestions({
         inputValue,
-        availableThemes,
-        availableChunks,
+        availableThemes: offeredThemes,
+        availableChunks: offeredChunks,
         selectedThemeIds: selectedThemeIdSet,
         selectedChunkIds: selectedChunkIdSet,
       }),
-    [inputValue, availableThemes, availableChunks, selectedThemeIdSet, selectedChunkIdSet]
+    [inputValue, offeredThemes, offeredChunks, selectedThemeIdSet, selectedChunkIdSet]
   );
 
   function addItem(item: TagItem) {
@@ -162,6 +175,12 @@ export function TagPicker({
             />
           ))}
         </ul>
+      )}
+
+      {(themesFull || chunksFull) && (
+        <p className="text-xs text-muted-foreground mb-2">
+          {labels.limitReached(POSITION_DRAFT_MAX_TAG_IDS)}
+        </p>
       )}
 
       <div className="relative">

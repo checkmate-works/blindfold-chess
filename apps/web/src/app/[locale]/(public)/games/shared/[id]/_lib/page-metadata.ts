@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { winnerSide } from '@blindfold-chess/features/game-record';
+import { playedMoveCount, winnerSide } from '@blindfold-chess/features/game-record';
 
 import { getGameById } from '@/lib/db/games-read';
 import type { GameRecord } from '@/lib/db/schema';
@@ -39,7 +39,10 @@ export async function buildGameOgDescription({
         ? t('result.blackWon')
         : t('result.draw');
 
-  return t('detail.ogDescription', { engine, moves: game.moveCount, result });
+  // `moveCount` is the half-moves of the whole game, those set up before it
+  // began included; a reader counts the full moves that were played.
+  const moves = playedMoveCount({ total: game.moveCount, setupPlies: game.setupPlies });
+  return t('detail.ogDescription', { engine, moves, result });
 }
 
 /**

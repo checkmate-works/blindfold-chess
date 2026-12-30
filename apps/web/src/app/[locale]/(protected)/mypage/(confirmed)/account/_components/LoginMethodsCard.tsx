@@ -8,7 +8,7 @@ import { Button } from '@/app/_components';
 import { useSafeLocale as useLocale } from '@/i18n/use-safe-locale';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import type { LinkedIdentity, LoginMethods } from '@blindfold-chess/features/account';
-import { evaluateIdentityRemoval } from '@blindfold-chess/features/account';
+import { APPLE_OAUTH_SCOPES, evaluateIdentityRemoval } from '@blindfold-chess/features/account';
 import { FaApple } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 
@@ -138,7 +138,7 @@ export function LoginMethodsCard({ identities, hasPassword, email }: Props) {
         provider,
         options:
           provider === 'apple'
-            ? { redirectTo: callbackUrl.toString(), scopes: 'email' }
+            ? { redirectTo: callbackUrl.toString(), scopes: APPLE_OAUTH_SCOPES }
             : { redirectTo: callbackUrl.toString() },
       });
       if (error) {

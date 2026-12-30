@@ -1,4 +1,8 @@
-export { type KnownAuthProvider, isKnownAuthProvider } from "./auth-provider";
+export {
+  APPLE_OAUTH_SCOPES,
+  type KnownAuthProvider,
+  isKnownAuthProvider,
+} from "./auth-provider";
 export { suggestEmailDomain } from "./email-domain-suggestion";
 export {
   type IdentityRemovalBlocker,

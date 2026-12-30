@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDropdownClose } from '@/_hooks/use-dropdown-close';
+import { foldForSearch } from '@blindfold-chess/features/common';
 
 import { COUNTRY_CODES, countryCodeToFlag } from '@/lib/countries';
 
@@ -50,9 +51,9 @@ export function CountrySelect({
 
   const filteredCountries = useMemo(() => {
     if (!search) return countries;
-    const lower = search.toLowerCase();
+    const needle = foldForSearch(search);
     return countries.filter(
-      (c) => c.name.toLowerCase().includes(lower) || c.code.toLowerCase().includes(lower)
+      (c) => foldForSearch(c.name).includes(needle) || foldForSearch(c.code).includes(needle)
     );
   }, [countries, search]);
 

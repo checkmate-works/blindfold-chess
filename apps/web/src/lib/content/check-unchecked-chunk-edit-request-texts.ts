@@ -36,28 +36,30 @@
  * Drizzle refreshes it on every UPDATE it builds unless the column is set
  * explicitly, and a verdict is not a change to the request.
  */
-import { type SQL, and, asc, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import 'server-only';
 
 import { chunkEditRequestCheckPopulation } from '@/lib/content/check-population';
 import {
-  TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
-  type TextCheckQueueRow,
-  asTextCheckFailure,
-  judgeTextQueue,
-  textCheckRetryDueSql,
+  checkNowReportingFailure,
 } from '@/lib/content/text-check-queue';
-import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
-import {
-  chunkEditRequestTextHashSql,
-  chunkEditRequestTextSql,
-  chunkEditRequests,
-  db,
-} from '@/lib/db';
-import { captureError } from '@/lib/sentry/capture-error';
+import { textCheckSweep } from '@/lib/content/text-check-sweep';
+import { chunkEditRequestTextHashSql, chunkEditRequestTextSql, chunkEditRequests } from '@/lib/db';
 
 export type CheckUncheckedChunkEditRequestTextsReport = TextCheckQueueReport;
+
+const judgeRequests = textCheckSweep({
+  table: chunkEditRequests,
+  population: chunkEditRequestCheckPopulation,
+  text: chunkEditRequestTextSql,
+  textHash: chunkEditRequestTextHashSql,
+  flaggedKind: 'chunk_edit_request_text_flagged',
+  warnings: {
+    flagged: 'chunk-edit-request-text-check-flagged',
+    failed: 'chunk-edit-request-text-check-cron-failed',
+  },
+});
 
 /**
  * Judges up to `TEXT_CHECK_BATCH_SIZE` unchecked edit requests, oldest
@@ -66,7 +68,7 @@ export type CheckUncheckedChunkEditRequestTextsReport = TextCheckQueueReport;
  * or its daily budget is spent (see `judgeTextQueue`).
  */
 export async function checkUncheckedChunkEditRequestTexts(): Promise<CheckUncheckedChunkEditRequestTextsReport> {
-  return judgeRequests(await uncheckedRequests(), '[checkUncheckedChunkEditRequestTexts]');
+  return judgeRequests('[checkUncheckedChunkEditRequestTexts]');
 }
 
 /**
@@ -80,71 +82,7 @@ export async function checkUncheckedChunkEditRequestTexts(): Promise<CheckUnchec
  * next cron run picks the request up.
  */
 export async function checkChunkEditRequestTextNow(requestId: string): Promise<void> {
-  try {
-    await judgeRequests(
-      await uncheckedRequests(eq(chunkEditRequests.id, requestId)),
-      '[checkChunkEditRequestTextNow]'
-    );
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkChunkEditRequestTextNow] text check failed');
-  }
-}
-
-/** The head of the queue, oldest first, narrowed by `only` when given. */
-function uncheckedRequests(only?: SQL): Promise<TextCheckQueueRow[]> {
-  return db
-    .select({ id: chunkEditRequests.id, text: chunkEditRequestTextSql() })
-    .from(chunkEditRequests)
-    .where(
-      and(
-        chunkEditRequestCheckPopulation(),
-        sql`${chunkEditRequests.contentCheckHash} IS DISTINCT FROM ${chunkEditRequestTextHashSql()}`,
-        textCheckRetryDueSql(chunkEditRequests.contentCheckFailedAt),
-        only
-      )
-    )
-    .orderBy(asc(chunkEditRequests.createdAt), asc(chunkEditRequests.id))
-    .limit(TEXT_CHECK_BATCH_SIZE);
-}
-
-/**
- * Judges `rows` and records each verdict, only while the request still has
- * the text that was judged. Besides the check's own columns the UPDATEs set
- * only `updated_at`, to itself.
- */
-function judgeRequests(
-  rows: readonly TextCheckQueueRow[],
-  errorLabel: string
-): Promise<CheckUncheckedChunkEditRequestTextsReport> {
-  const sameText = (row: TextCheckQueueRow) =>
-    and(eq(chunkEditRequests.id, row.id), sql`${chunkEditRequestTextSql()} = ${row.text}`);
-  return judgeTextQueue({
-    rows,
-    errorLabel,
-    warnings: {
-      flagged: 'chunk-edit-request-text-check-flagged',
-      failed: 'chunk-edit-request-text-check-cron-failed',
-    },
-    writeFailure: async (row) => {
-      await db
-        .update(chunkEditRequests)
-        .set({
-          contentCheckFailedAt: sql`now()`,
-          updatedAt: sql`${chunkEditRequests.updatedAt}`,
-        })
-        .where(sameText(row));
-    },
-    writeVerdict: (row, result) =>
-      writeCheckVerdict(result.verdict, 'chunk_edit_request_text_flagged', (tx) =>
-        tx
-          .update(chunkEditRequests)
-          .set({
-            contentCheckHash: chunkEditRequestTextHashSql(),
-            ...textVerdictColumns(result),
-            updatedAt: sql`${chunkEditRequests.updatedAt}`,
-          })
-          .where(sameText(row))
-          .returning({ id: chunkEditRequests.id })
-      ),
-  });
+  await checkNowReportingFailure('[checkChunkEditRequestTextNow]', (errorLabel) =>
+    judgeRequests(errorLabel, eq(chunkEditRequests.id, requestId))
+  );
 }

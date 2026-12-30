@@ -37,12 +37,12 @@
  * the routes cannot be used to act on, or to detect, a request the app hid.
  */
 import type {
+  EditRequestAction,
   MobileChunkEditRequest,
-  MobileChunkEditRequestAction,
   MobileChunkEditRequestSubmit,
   MobileChunkEditRequestsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, count, desc, eq, not } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import {
@@ -57,9 +57,10 @@ import { MODERATION_BLOCKED_ERROR } from '@/lib/moderation/blocked-error';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 import type { ShownChunk } from './chunks';
+import { editRequestShowableToOwnerSql } from './edit-request-visibility';
+import { BLOCKED_REFUSAL, TERMS_REFUSAL } from './guard-refusals';
 import { nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
-import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
  * SQL: a pending request of the chunk `chunkId` that its author `ownerId`
@@ -70,10 +71,8 @@ function shownToOwnerSql(ownerId: string, chunkId: string, blockedIds: readonly 
   return and(
     eq(chunkEditRequests.chunkId, chunkId),
     eq(chunkEditRequests.status, 'pending'),
-    chunkEditRequestTextPassedSql(),
-    nameableMemberSql(chunkEditRequests.proposerId, blockedIds),
-    not(viewerOpenReportSql(ownerId, 'chunk_edit_request', chunkEditRequests.id)),
-    not(viewerOpenReportSql(ownerId, 'user', chunkEditRequests.proposerId))
+    editRequestShowableToOwnerSql('chunk_edit_request', ownerId),
+    nameableMemberSql(chunkEditRequests.proposerId, blockedIds)
   ) as SQL;
 }
 
@@ -213,8 +212,8 @@ const REFUSALS: Record<string, EditRequestRefusal> = {
   chunkNotDraft: { error: 'chunkNotDraft', status: 409 },
   alreadyHasPending: { error: 'alreadyHasPending', status: 409 },
   alreadyResolved: { error: 'alreadyResolved', status: 409 },
-  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: { error: 'termsAcceptanceRequired', status: 403 },
-  [MODERATION_BLOCKED_ERROR]: { error: 'blocked', status: 403 },
+  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: TERMS_REFUSAL,
+  [MODERATION_BLOCKED_ERROR]: BLOCKED_REFUSAL,
 };
 
 /**
@@ -258,7 +257,7 @@ export async function resolveMobileChunkEditRequest(
   userId: string,
   chunk: ShownChunk,
   requestId: string,
-  action: MobileChunkEditRequestAction
+  action: EditRequestAction
 ): Promise<{ success: true } | EditRequestRefusal> {
   if (!UUID_RE.test(requestId)) return NOT_FOUND;
   const shown = await readShownRequests(userId, chunk);

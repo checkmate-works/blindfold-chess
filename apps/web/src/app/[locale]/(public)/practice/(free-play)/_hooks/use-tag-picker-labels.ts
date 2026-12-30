@@ -17,6 +17,7 @@ export function useTagPickerLabels() {
       remove: (label: string) => t('remove', { label }),
       openDetail: (label: string) => t('openDetail', { label }),
       moreItemsHint: (count: number) => t('moreItemsHint', { count }),
+      limitReached: (max: number) => t('limitReached', { max }),
       detail: {
         readingPrefix: t('detail.readingPrefix'),
         noDescription: t('detail.noDescription'),

@@ -1,9 +1,5 @@
 import type { GrantedRank } from '@/lib/db/data/ranks';
-import {
-  readSessionItem,
-  removeSessionItem,
-  writeSessionItem,
-} from '@/lib/storage/session-storage';
+import { takeSessionItem, writeSessionItem } from '@/lib/storage/session-storage';
 
 import { SESSION_STORAGE_KEYS } from './session-storage-keys';
 
@@ -28,9 +24,8 @@ export function stashGrantedRanks(grantedRanks: GrantedRank[] | undefined): void
  * payload is unreadable.
  */
 export function takeGrantedRanks(): GrantedRank[] {
-  const stored = readSessionItem(SESSION_STORAGE_KEYS.GRANTED_RANKS);
+  const stored = takeSessionItem(SESSION_STORAGE_KEYS.GRANTED_RANKS);
   if (!stored) return [];
-  removeSessionItem(SESSION_STORAGE_KEYS.GRANTED_RANKS);
   try {
     const parsed: unknown = JSON.parse(stored);
     return Array.isArray(parsed) ? (parsed as GrantedRank[]) : [];

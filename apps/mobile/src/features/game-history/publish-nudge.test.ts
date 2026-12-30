@@ -13,12 +13,7 @@ import type { RankSlug } from "@blindfold-chess/features/dojo-ranks";
 import type { GamePlaySettings } from "@blindfold-chess/features/game-record";
 
 import type { SavedGame } from "./game-history";
-import {
-  bestPublishableGame,
-  promotionTarget,
-  publishNudgeOf,
-  publishQualificationOf,
-} from "./publish-nudge";
+import { publishNudgeOf, publishQualificationOf } from "./publish-nudge";
 
 const SIGHTED: GamePlaySettings = {
   boardVisibility: "always",
@@ -96,43 +91,6 @@ describe("publishQualificationOf", () => {
   });
 });
 
-describe("bestPublishableGame", () => {
-  it("prefers a 1dan game to a 1kyu game played more recently", () => {
-    expect(
-      bestPublishableGame([game("kyu", CONSTRAINED), game("dan", HIDDEN)]),
-    ).toEqual({ gameId: "dan", qualification: "1dan" });
-  });
-
-  it("takes the most recently played among games of the same grade", () => {
-    expect(
-      bestPublishableGame([
-        game("sighted", SIGHTED),
-        game("newer", CONSTRAINED),
-        game("older", CONSTRAINED),
-      ]),
-    ).toEqual({ gameId: "newer", qualification: "1kyu" });
-  });
-
-  it("is null when no game would count", () => {
-    expect(bestPublishableGame([game("a", SIGHTED)])).toBeNull();
-    expect(bestPublishableGame([])).toBeNull();
-  });
-});
-
-describe("promotionTarget", () => {
-  it("promises the rank the game meets while the player lacks it", () => {
-    expect(promotionTarget("1dan", undefined)).toBe("1dan");
-    expect(promotionTarget("1dan", "1kyu")).toBe("1dan");
-    expect(promotionTarget("1kyu", "3kyu")).toBe("1kyu");
-  });
-
-  it("never promises a rank already held", () => {
-    expect(promotionTarget("1kyu", "1kyu")).toBeNull();
-    expect(promotionTarget("1kyu", "1dan")).toBeNull();
-    expect(promotionTarget("1dan", "1dan")).toBeNull();
-  });
-});
-
 describe("publishNudgeOf", () => {
   const member = (highest: RankSlug | undefined) => ({ highest });
 
@@ -143,6 +101,27 @@ describe("publishNudgeOf", () => {
         member("2kyu"),
       ),
     ).toEqual({ gameId: "b", rank: "1dan" });
+  });
+
+  it("suggests the most recently played game among those of the same grade", () => {
+    expect(
+      publishNudgeOf(
+        [
+          game("sighted", SIGHTED),
+          game("newer", CONSTRAINED),
+          game("older", CONSTRAINED),
+        ],
+        member(undefined),
+      ),
+    ).toEqual({ gameId: "newer", rank: "1kyu" });
+  });
+
+  it("reads the highest rank as covering every rank below it", () => {
+    expect(publishNudgeOf([game("b", HIDDEN)], member("1kyu"))).toEqual({
+      gameId: "b",
+      rank: "1dan",
+    });
+    expect(publishNudgeOf([game("a", CONSTRAINED)], member("1dan"))).toBeNull();
   });
 
   it("says nothing without a member to promote, or before the rank is known", () => {

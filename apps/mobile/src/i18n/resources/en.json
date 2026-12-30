@@ -28,7 +28,8 @@
     "sessionQuitNoticeUnrecorded": "Session quit.",
     "trainingEndedNotice": "Training ended",
     "loadMore": "Load more",
-    "loadMoreFailed": "Couldn't load more. Tap to try again."
+    "loadMoreFailed": "Couldn't load more. Tap to try again.",
+    "tapToRetry": "Tap to try again"
   },
   "tabs": {
     "home": "Home",
@@ -2372,7 +2373,6 @@
       "mineOnly": "Published by me",
       "empty": "No games have been shared yet.",
       "loadFailed": "Couldn't load the games.",
-      "tapToRetry": "Tap to try again",
       "retry": "Try Again",
       "opponent": "{{engine}} (Elo {{elo}})",
       "comments": "{{count}} comments",
@@ -2506,7 +2506,6 @@
   },
   "problemList": {
     "loadFailed": "Couldn't load the list.",
-    "tapToRetry": "Tap to try again",
     "sorts": {
       "new": "New",
       "popular": "Popular",
@@ -2736,7 +2735,6 @@
     "usernameMessage": "Choose a username to read the chunks other members wrote",
     "inReview": "In review",
     "retry": "Try Again",
-    "tapToRetry": "Tap to try again",
     "status": {
       "draft": "Feedback wanted",
       "published": "Published"

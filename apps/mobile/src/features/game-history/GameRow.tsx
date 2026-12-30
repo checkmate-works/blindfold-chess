@@ -11,11 +11,10 @@ import { ChessPieceIcon } from "@blindfold-chess/icons";
 
 import { ListIcon, ListRow } from "../../components";
 import { postScreenNotice } from "../../navigation/screen-notice";
-import { formatLocalDate } from "../../lib/format-local-date";
 import { fontWeight, useTheme } from "../../theme";
-import { playedMoveCount } from "../ai-game/lib/start-params";
 import { deleteSavedGame, type SavedGame } from "./game-history";
 import { SideMark } from "./SideMark";
+import { useSavedGameWords } from "./use-saved-game-words";
 
 const RESULT_GLYPH = { win: "trophy", draw: "remove" } as const;
 
@@ -71,7 +70,7 @@ export function GameRow({
   /** Given while the list is choosing games to delete together. */
   selection?: { selected: boolean; onToggle: () => void };
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const { feedbackColors, colors } = useTheme();
   const swipeable = useRef<SwipeableMethods>(null);
@@ -91,21 +90,7 @@ export function GameRow({
   useEffect(() => {
     if (selecting) swipeable.current?.close();
   }, [selecting]);
-  // gameHistory.result.{win,loss,draw}, gameHistory.side.{white,black}
-  const resultText = game.result
-    ? t(`gameHistory.result.${game.result}`)
-    : t("gameHistory.inProgress");
-  const sideText = t(`gameHistory.side.${game.playerColor}`);
-  const subtitle = t("gameHistory.rowDetail", {
-    level: game.skillLevel,
-    moves: playedMoveCount({
-      total: game.moves.length,
-      setupPlies: game.setupPlies,
-    }),
-    date: formatLocalDate(game.finishedAt, i18n.language),
-  });
-
-  const label = `${resultText} · ${sideText}, ${subtitle}`;
+  const { title, subtitle, label } = useSavedGameWords(game);
 
   // The row going away is easy to miss at the bottom of a list, and a
   // failed write leaves it in place with nothing said; the screen's
@@ -190,7 +175,7 @@ export function GameRow({
             />
           )
         }
-        title={resultText}
+        title={title}
         subtitle={subtitle}
         trailing={
           selection && !selection.selected ? (

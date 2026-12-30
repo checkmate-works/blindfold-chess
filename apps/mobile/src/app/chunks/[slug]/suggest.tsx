@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   CHUNK_DESCRIPTION_MAX_LENGTH,
-  CHUNK_EDIT_REQUEST_COMMENT_MAX_LENGTH,
+  EDIT_REQUEST_COMMENT_MAX_LENGTH,
   CHUNK_TITLE_MAX_LENGTH,
 } from "@blindfold-chess/features/mobile-api";
 
@@ -202,7 +202,7 @@ function SuggestForm({ chunk }: { chunk: ChunkDetail }) {
           clear();
         }}
         placeholder={t("chunks.suggest.commentPlaceholder")}
-        maxLength={CHUNK_EDIT_REQUEST_COMMENT_MAX_LENGTH}
+        maxLength={EDIT_REQUEST_COMMENT_MAX_LENGTH}
         hint={problemOf("comment") ?? undefined}
         error={problemOf("comment") !== null}
         editable={!busy}

@@ -133,6 +133,19 @@ vi.mock("../../components", () => ({
       {children}
     </section>
   ),
+  LoadFailedRow: ({
+    title,
+    onRetry,
+    testID,
+  }: {
+    title: string;
+    onRetry: () => void;
+    testID: string;
+  }) => (
+    <button data-testid={testID} onClick={onRetry}>
+      {title}
+    </button>
+  ),
   LoadMoreRow: ({
     onPress,
     testID,

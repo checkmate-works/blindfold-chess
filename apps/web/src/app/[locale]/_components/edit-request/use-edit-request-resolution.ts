@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { EditRequestAction } from '@/lib/edit-requests/shared';
+import type { EditRequestAction } from '@blindfold-chess/features/mobile-api';
 
 type ResolveResult = { error: string } | object;
 

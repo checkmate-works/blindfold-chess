@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { positions, problemTextHashSql } from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 import type { PositionKind } from '@/lib/positions/kind';
@@ -114,7 +114,7 @@ const comment = (id: string, minute: number, passed = true) => client`
   INSERT INTO topic_posts (user_id, topic_type, topic_key, content, created_at,
                            content_check_verdict, content_check_hash)
   VALUES (${author}, ${kind === 'puzzle' ? 'position_puzzle' : 'position_memory'}, ${id}, 'nice', ${at(minute)}, ${passed ? 'passed' : null},
-          ${passed ? client`encode(sha256(convert_to('nice', 'UTF8')), 'hex')` : null})`;
+          ${passed ? checkedTextHash(client, `'nice'`) : null})`;
 
 const list = (sort: MobileProblemSort = 'new', page = 1) =>
   listMobileProblemCatalog(viewer, kind, { sort, page });

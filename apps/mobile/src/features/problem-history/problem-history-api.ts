@@ -7,14 +7,12 @@ import type { PuzzleSolutionMove } from "@blindfold-chess/features/puzzle";
 
 import { isRecord } from "../../auth/json-guards";
 import { readMobileRecordOrNotFound } from "../../auth/read-mobile-json";
+import { problemApiPath } from "../../lib/problem-api-path";
 import type { LoadResult } from "../../lib/use-fetched-record";
 import type { AuthoredProblem } from "../problem-author/problem-author-api";
 
 export function problemHistoryPath(problem: AuthoredProblem): string {
-  const id = encodeURIComponent(problem.id);
-  return problem.kind === "puzzle"
-    ? `/puzzles/${id}/history`
-    : `/position-memory/${id}/history`;
+  return `${problemApiPath(problem)}/history`;
 }
 
 const isTextOrNull = (v: unknown): v is string | null =>

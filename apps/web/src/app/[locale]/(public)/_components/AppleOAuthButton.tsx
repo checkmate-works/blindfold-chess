@@ -1,6 +1,7 @@
 'use client';
 
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { APPLE_OAUTH_SCOPES } from '@blindfold-chess/features/account';
 import { FaApple } from 'react-icons/fa';
 
 import { SIGN_IN_PROVIDER_APPLE, SIGN_IN_PROVIDER_PARAM } from '@/lib/users/account-page-notice';
@@ -20,8 +21,7 @@ type Props = {
  * wording on a solid black button (white on a dark background), at least as
  * prominent as any other sign-in button, so it is drawn in the inverted
  * foreground / background pair rather than as the Google button's outlined
- * card. The scope asks for the email only: the username is chosen on the
- * set-up page, so the name Apple would share is never used.
+ * card.
  *
  * The return leg is the same `/auth/callback` as Google's. That handler also
  * keeps the Apple refresh token Supabase hands back, which account deletion
@@ -34,7 +34,7 @@ export function AppleOAuthButton({ namespace, next }: Props) {
     namespace,
     next,
     callbackParams: { [SIGN_IN_PROVIDER_PARAM]: SIGN_IN_PROVIDER_APPLE },
-    scopes: 'email',
+    scopes: APPLE_OAUTH_SCOPES,
   });
 
   return (

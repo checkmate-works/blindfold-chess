@@ -298,6 +298,36 @@ describe('GamesPageClient', () => {
       expect(cta.closest('a')).toHaveAttribute('href', '/games/shared/new?gameId=game-dan');
     });
 
+    it('suggests a 1dan game before more recent 1kyu games, and the most recent of those otherwise', async () => {
+      signIn();
+      const dan = qualifyingGame();
+      const kyu = (id: string): Game => ({
+        ...dan,
+        id,
+        gamePreferences: {
+          ...dan.gamePreferences,
+          boardVisibility: 'always',
+          pawnHideMode: 'all',
+        } as Game['gamePreferences'],
+      });
+      const ctaHref = async () =>
+        (await screen.findByText('publishNudge.cta')).closest('a')?.getAttribute('href');
+
+      mockUseGameList.mockReturnValue({
+        games: [kyu('newer'), kyu('older'), dan],
+        isLoading: false,
+      });
+      const { unmount } = render(<GamesPageClient locale="en" />);
+      expect(await ctaHref()).toBe('/games/shared/new?gameId=game-dan');
+      expect(mockGetPublishPromotionTarget).toHaveBeenLastCalledWith('1dan');
+      unmount();
+
+      mockUseGameList.mockReturnValue({ games: [kyu('newer'), kyu('older')], isLoading: false });
+      render(<GamesPageClient locale="en" />);
+      expect(await ctaHref()).toBe('/games/shared/new?gameId=newer');
+      expect(mockGetPublishPromotionTarget).toHaveBeenLastCalledWith('1kyu');
+    });
+
     it('uses the 1kyu wording when the server downgrades the promise (dan already held)', async () => {
       signIn();
       mockGetPublishPromotionTarget.mockResolvedValue('1kyu');

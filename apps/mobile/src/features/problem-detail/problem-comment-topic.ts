@@ -1,3 +1,4 @@
+import { problemApiPath } from "../../lib/problem-api-path";
 import type { OwnProblemKind } from "../own-problems/own-problems-api";
 import type { CommentTopic } from "../topic-comments/topic-comments-api";
 
@@ -12,9 +13,8 @@ export function problemCommentTopic(
   id: string,
   locale: string,
 ): CommentTopic {
-  const problem = kind === "puzzle" ? "puzzles" : "position-memory";
   return {
-    path: `/${problem}/${encodeURIComponent(id)}/comments`,
+    path: `${problemApiPath({ kind, id })}/comments`,
     query: `locale=${encodeURIComponent(locale)}`,
     ...(kind === "puzzle" ? { hasSpoilers: true } : {}),
   };

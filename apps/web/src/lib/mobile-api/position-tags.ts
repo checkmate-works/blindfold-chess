@@ -22,8 +22,6 @@
  * An id that may not be shown is left out without a word: saying why would
  * tell the viewer about a block or a failed check.
  */
-import { DEFAULT_LOCALE } from '@/config';
-import { isSupportedLocale } from '@blindfold-chess/features/locale';
 import type {
   MobileChunkSummary,
   MobilePositionTagsResponse,
@@ -40,11 +38,6 @@ import type { ThemeOption } from '@/lib/themes/types';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { readMobileChunksByIds } from './chunks';
-
-/** The `?locale=` the app sent, or the default for a missing or unknown one. */
-export function parseTagLocale(value: string | null): Locale {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
-}
 
 /**
  * The ids of a comma-separated `?chunkIds=`, each once, in the order sent.

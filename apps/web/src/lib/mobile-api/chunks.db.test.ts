@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { listMobileChunkEditRequests, resolveMobileChunkEditRequest } from './chunk-edit-requests';
@@ -84,8 +85,6 @@ const viewer = randomUUID();
 const author = randomUUID();
 const FEN = '8/8/8/8/8/8/8/R3R3 w - - 0 1';
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute));
-const sha = (expression: string) =>
-  client.unsafe(`encode(sha256(convert_to(${expression}, 'UTF8')), 'hex')`);
 
 async function profile(
   id: string,
@@ -129,7 +128,7 @@ async function chunk(
   if (extra.checked !== false) {
     await client`
       UPDATE chunks SET content_check_verdict = 'passed',
-        content_check_hash = ${sha(`title || E'\\n' || coalesce(description, '')`)}
+        content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
       WHERE id = ${id}`;
   }
   return { id, slug };
@@ -148,7 +147,8 @@ async function editRequest(
   if (extra.checked !== false) {
     await client`
       UPDATE chunk_edit_requests SET content_check_verdict = 'passed',
-        content_check_hash = ${sha(
+        content_check_hash = ${checkedTextHash(
+          client,
           `coalesce(proposed_title, '') || E'\\n' || coalesce(proposed_description, '') || E'\\n' || coalesce(comment, '')`
         )}
       WHERE id = ${id}`;
@@ -198,14 +198,7 @@ describe('mobile chunks in PostgreSQL', () => {
     for (const table of TABLES) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
-    for (const table of CHECKED_TABLES) {
-      await client`
-        ALTER TABLE ${client(table)}
-          ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-          ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-          ADD COLUMN IF NOT EXISTS content_check_categories text[],
-          ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
-    }
+    await addTextCheckColumns(client, CHECKED_TABLES);
     state.db = drizzle(client);
   });
   beforeEach(async () => {

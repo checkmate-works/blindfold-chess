@@ -23,3 +23,11 @@ export function isKnownAuthProvider(
 ): provider is KnownAuthProvider {
   return KNOWN_AUTH_PROVIDERS.has(provider);
 }
+
+/**
+ * What Sign in with Apple asks for through Supabase's OAuth redirect: the
+ * email only. A member chooses a username on the set-up page, so the name
+ * Apple would share is never used. Linking an Apple account to an existing
+ * one asks for the same, since the identity it makes is the same.
+ */
+export const APPLE_OAUTH_SCOPES = "email";

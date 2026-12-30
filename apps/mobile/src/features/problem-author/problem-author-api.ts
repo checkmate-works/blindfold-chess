@@ -7,6 +7,7 @@ import { isNonNegativeInteger } from "@blindfold-chess/features/common";
 
 import { isRecord, parseMobilePlayer } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import { problemApiPath } from "../../lib/problem-api-path";
 
 /** The two kinds of problem that have an author line. */
 export type AuthoredProblem = {
@@ -33,10 +34,7 @@ export type ProblemAuthor = {
 };
 
 export function problemAuthorPath(problem: AuthoredProblem): string {
-  const id = encodeURIComponent(problem.id);
-  return problem.kind === "puzzle"
-    ? `/puzzles/${id}/author`
-    : `/position-memory/${id}/author`;
+  return `${problemApiPath(problem)}/author`;
 }
 
 /**

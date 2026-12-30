@@ -72,14 +72,13 @@ import {
   TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
   type TextCheckQueueRow,
-  asTextCheckFailure,
+  checkNowReportingFailure,
   judgeTextQueue,
   textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
 import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
 import { db, gameCommentTextHashSql, gameComments, games } from '@/lib/db';
 import { publiclyVisible } from '@/lib/db/games-visibility';
-import { captureError } from '@/lib/sentry/capture-error';
 
 export type CheckUncheckedGameCommentTextsReport = TextCheckQueueReport;
 
@@ -106,14 +105,9 @@ export async function checkUncheckedGameCommentTexts(): Promise<CheckUncheckedGa
  * next cron run picks the comment up.
  */
 export async function checkGameCommentTextNow(commentId: string): Promise<void> {
-  try {
-    await judgeComments(
-      await uncheckedComments(eq(gameComments.id, commentId)),
-      '[checkGameCommentTextNow]'
-    );
-  } catch (error) {
-    captureError(asTextCheckFailure(error), '[checkGameCommentTextNow] text check failed');
-  }
+  await checkNowReportingFailure('[checkGameCommentTextNow]', async (errorLabel) =>
+    judgeComments(await uncheckedComments(eq(gameComments.id, commentId)), errorLabel)
+  );
 }
 
 /** The head of the queue, oldest first, narrowed by `only` when given. */

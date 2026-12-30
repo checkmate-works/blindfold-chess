@@ -22,3 +22,12 @@ export function isTermsRefusal(code: string): boolean {
 export function isTermsError(code: string): boolean {
   return isTermsRefusal(code) || code === "termsVersionMismatch";
 }
+
+/**
+ * `code`, or a refusal's when the server says that the version accepted is
+ * no longer the one in force: a form that has words for the refusal shows
+ * them for both, since both ask the member to accept the current terms.
+ */
+export function mismatchAsTermsRefusal(code: string): string {
+  return code === "termsVersionMismatch" ? "termsAcceptanceRequired" : code;
+}

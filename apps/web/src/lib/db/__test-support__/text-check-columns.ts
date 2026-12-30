@@ -15,3 +15,13 @@ export async function addTextCheckColumns(client: Sql, tables: readonly string[]
         ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
   }
 }
+
+/**
+ * The hash the text check records for the text that `expression`, a piece of
+ * SQL, yields: what a fixture stores beside a `passed` verdict so that the
+ * row counts as checked. It is written apart from the hash the queries under
+ * test build, so that a DB suite notices when that one changes.
+ */
+export function checkedTextHash(client: Sql, expression: string) {
+  return client.unsafe(`encode(sha256(convert_to(${expression}, 'UTF8')), 'hex')`);
+}

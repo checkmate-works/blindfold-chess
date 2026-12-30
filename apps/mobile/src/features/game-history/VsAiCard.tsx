@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { playedMoveCount } from "@blindfold-chess/features/game-record";
 import { ChessPieceIcon } from "@blindfold-chess/icons";
 
 import { Button, Card, SkeletonBlock, SkeletonText } from "../../components";
@@ -11,7 +12,6 @@ import {
   touchTarget,
   useTheme,
 } from "../../theme";
-import { playedMoveCount } from "../ai-game/lib/start-params";
 import { isInProgress, type SavedGame } from "./game-history";
 import { SideMark } from "./SideMark";
 import { useSavedGames } from "./useSavedGames";

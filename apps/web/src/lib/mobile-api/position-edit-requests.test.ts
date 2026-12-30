@@ -63,6 +63,7 @@ describe('submitMobilePositionEditRequest', () => {
 
   it.each([
     ['nothingToAdd', 'nothingToAdd', 422],
+    ['tooManyTags', 'tooManyTags', 422],
     ['invalidChunk', 'invalidChunk', 422],
     ['commentTooLong', 'commentTooLong', 422],
     ['ownerCannotPropose', 'ownerCannotPropose', 403],

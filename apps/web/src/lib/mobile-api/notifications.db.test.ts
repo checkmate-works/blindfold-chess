@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import {
@@ -83,7 +84,7 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE user_blocks (LIKE public.user_blocks INCLUDING ALL)`;
     await client`CREATE TABLE featured_puzzles (LIKE public.featured_puzzles INCLUDING ALL)`;
     await client`CREATE TABLE featured_memory_positions (LIKE public.featured_memory_positions INCLUDING ALL)`;
-    for (const table of [
+    await addTextCheckColumns(client, [
       'games',
       'game_comments',
       'topic_posts',
@@ -91,13 +92,7 @@ describe('mobile notifications in PostgreSQL', () => {
       'chunk_edit_requests',
       'positions',
       'position_edit_requests',
-    ]) {
-      await client`
-        ALTER TABLE ${client(table)}
-          ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-          ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-          ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
-    }
+    ]);
     state.db = drizzle(client);
   });
   beforeEach(async () => {
@@ -344,8 +339,6 @@ describe('mobile notifications in PostgreSQL', () => {
 
     describe('on published games', () => {
       const GAMES = ['announcement', 'member', 'game'] as const;
-      const passed = (column: string) =>
-        client.unsafe(`encode(sha256(convert_to(${column}, 'UTF8')), 'hex')`);
 
       /** A published game; its title and description pass the check unless `checked` is false. */
       async function game(
@@ -362,7 +355,7 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE games SET content_check_verdict = 'passed',
-              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+              content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
             WHERE id = ${id}`;
         }
         return id;
@@ -382,7 +375,7 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE game_comments SET content_check_verdict = 'passed',
-              content_check_hash = ${passed('body')}
+              content_check_hash = ${checkedTextHash(client, 'body')}
             WHERE id = ${id}`;
         }
         return id;
@@ -494,8 +487,6 @@ describe('mobile notifications in PostgreSQL', () => {
 
     describe('on chunks', () => {
       const CHUNKS = ['announcement', 'member', 'chunk'] as const;
-      const passed = (expression: string) =>
-        client.unsafe(`encode(sha256(convert_to(${expression}, 'UTF8')), 'hex')`);
 
       /** A chunk by `authorId`; its text passes the check unless `checked` is false. */
       async function chunk(
@@ -511,7 +502,7 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE chunks SET content_check_verdict = 'passed',
-              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+              content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
             WHERE id = ${id}`;
         }
         return id;
@@ -530,16 +521,17 @@ describe('mobile notifications in PostgreSQL', () => {
       async function editRequest(
         chunkId: string,
         proposerId: string,
-        extra: { checked?: boolean } = {}
+        extra: { checked?: boolean; status?: string } = {}
       ): Promise<string> {
         const id = randomUUID();
         await client`
-          INSERT INTO chunk_edit_requests (id, chunk_id, proposer_id, proposed_title)
-          VALUES (${id}, ${chunkId}, ${proposerId}, 'A better name')`;
+          INSERT INTO chunk_edit_requests (id, chunk_id, proposer_id, proposed_title, status)
+          VALUES (${id}, ${chunkId}, ${proposerId}, 'A better name', ${extra.status ?? 'pending'})`;
         if (extra.checked !== false) {
           await client`
             UPDATE chunk_edit_requests SET content_check_verdict = 'passed',
-              content_check_hash = ${passed(
+              content_check_hash = ${checkedTextHash(
+                client,
                 `coalesce(proposed_title, '') || E'\\n' || coalesce(proposed_description, '') || E'\\n' || coalesce(comment, '')`
               )}
             WHERE id = ${id}`;
@@ -646,6 +638,19 @@ describe('mobile notifications in PostgreSQL', () => {
           'chunk_edit_request',
           await editRequest(own, reportedMember)
         );
+        const rude = await member('rude');
+        const reportedRequest = await editRequest(own, rude);
+        await client`
+          INSERT INTO content_reports (reporter_id, target_type, target_id, reason, content_hash, status)
+          VALUES (${userId}, 'chunk_edit_request', ${reportedRequest}, 'spam', ${randomUUID()}, 'open')`;
+        await about(rude, 'chunk_edit_request_submitted', 'chunk_edit_request', reportedRequest);
+        const removed = await member('removed');
+        await about(
+          removed,
+          'chunk_edit_request_submitted',
+          'chunk_edit_request',
+          await editRequest(own, removed, { status: 'removed' })
+        );
         // A like on a comment under an announcement is not a chunk row.
         await about(bob, 'like', 'topic_post', randomUUID(), {
           metadata: { topicType: 'announcement', topicKey: 'notice' },
@@ -698,7 +703,7 @@ describe('mobile notifications in PostgreSQL', () => {
                   ${extra.root ?? null}, ${extra.root ?? null}, 'Text',
                   ${extra.deleted ? '2026-12-01T00:00:00Z' : null},
                   ${extra.passed === false ? null : 'passed'},
-                  encode(sha256(convert_to('Text', 'UTF8')), 'hex'))`;
+                  ${checkedTextHash(client, `'Text'`)})`;
         return id;
       }
 
@@ -952,7 +957,7 @@ describe('mobile notifications in PostgreSQL', () => {
                   ${extra.root ?? null}, 'Text',
                   ${extra.deleted ? '2026-12-01T00:00:00Z' : null},
                   ${extra.passed === false ? null : 'passed'},
-                  encode(sha256(convert_to('Text', 'UTF8')), 'hex'))`;
+                  ${checkedTextHash(client, `'Text'`)})`;
         return id;
       }
 

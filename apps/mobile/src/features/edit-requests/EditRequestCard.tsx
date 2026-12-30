@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { MobileLeaderboardPlayer } from "@blindfold-chess/features/mobile-api";
+import type {
+  EditRequestAction,
+  MobileLeaderboardPlayer,
+} from "@blindfold-chess/features/mobile-api";
 
 import { viewerAvatarUrl } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
@@ -21,9 +24,6 @@ import {
 import { InReviewBadge } from "../chunks/ChunkRow";
 import { MemberLink } from "../members/MemberLink";
 import type { ModeratedPlayer } from "../moderation";
-
-/** What accepting, rejecting and withdrawing are called by the server. */
-export type EditRequestAction = "accept" | "reject" | "withdraw";
 
 /** What every kind of edit request has, whatever it proposes. */
 export type EditRequestSummary = {

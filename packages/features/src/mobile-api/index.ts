@@ -15,6 +15,7 @@ import type { MobileChunkSummary } from "./chunks";
 import { MOBILE_PROBLEM_KINDS, type MobileProblemKind } from "./problem-kinds";
 
 export * from "./chunks";
+export * from "./edit-requests";
 export * from "./feed";
 export * from "./problem-kinds";
 
@@ -1134,13 +1135,17 @@ export type MobileStreakSettingsUpdate = {
     { enabled: false } | { enabled: true; time: string; timeZone: string };
 };
 
+/** The platforms whose devices can be registered for pushes. */
+export const PUSH_PLATFORMS = ["ios", "android"] as const;
+export type PushPlatform = (typeof PUSH_PLATFORMS)[number];
+
 /**
  * `POST /push-tokens` registers this device (or refreshes it); `DELETE
  * /push-tokens` with `{ token }` forgets it, before signing out.
  */
 export type MobilePushTokenRegistration = {
   token: string;
-  platform: "ios" | "android";
+  platform: PushPlatform;
   /** The app's language; pushes to this device are written in it. */
   locale: Locale;
 };
@@ -1345,18 +1350,6 @@ export type MobilePositionEditRequestSubmit = {
   proposedChunkIds: string[];
   comment?: string | null;
 };
-
-/** The most characters the reason of a tag suggestion may hold, once trimmed. */
-export const POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
-
-/** What `POST …/edit-requests/<id>/<action>` may be. */
-export const MOBILE_POSITION_EDIT_REQUEST_ACTIONS = [
-  "accept",
-  "reject",
-  "withdraw",
-] as const;
-export type MobilePositionEditRequestAction =
-  (typeof MOBILE_POSITION_EDIT_REQUEST_ACTIONS)[number];
 
 /**
  * The most a published game's title and description may hold, in characters

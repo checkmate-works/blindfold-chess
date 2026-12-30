@@ -6,7 +6,12 @@ import {
   type MobileProblemSort,
 } from "@blindfold-chess/features/mobile-api";
 
-import { FilterChips, ListRow, LoadMoreRow } from "../../components";
+import {
+  FilterChips,
+  ListRow,
+  LoadFailedRow,
+  LoadMoreRow,
+} from "../../components";
 import { spacing, useTheme } from "../../theme";
 import { FeedRowSkeleton } from "../feed/FeedRowSkeleton";
 import { setContentLike } from "../likes/likes-api";
@@ -135,11 +140,9 @@ function ProblemRows({
   if (state.status === "failed") {
     return (
       <Lined>
-        <ListRow
+        <LoadFailedRow
           title={t("problemList.loadFailed")}
-          subtitle={t("problemList.tapToRetry")}
-          accessory="none"
-          onPress={() => void reload()}
+          onRetry={() => void reload()}
           testID={`${testID}-failed`}
         />
       </Lined>

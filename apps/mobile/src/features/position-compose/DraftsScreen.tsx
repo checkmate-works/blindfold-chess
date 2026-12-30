@@ -9,7 +9,13 @@ import type {
 
 import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
-import { ListIcon, ListRow, ListSection, Screen } from "../../components";
+import {
+  ListIcon,
+  ListRow,
+  ListSection,
+  LoadFailedRow,
+  Screen,
+} from "../../components";
 import { ProblemListSkeleton } from "../problem-list/ProblemListSections";
 import { COMPOSE_KINDS, otherKind } from "./compose-kinds";
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
@@ -102,11 +108,9 @@ export function DraftsScreen({ kind }: { kind: PositionDraftKind }) {
               <ProblemListSkeleton subtitle />
             ) : list === "failed" ? (
               <ListSection>
-                <ListRow
+                <LoadFailedRow
                   title={t("problemList.loadFailed")}
-                  subtitle={t("problemList.tapToRetry")}
-                  accessory="none"
-                  onPress={() => void reload()}
+                  onRetry={() => void reload()}
                   testID={`${kind}-drafts-failed`}
                 />
               </ListSection>

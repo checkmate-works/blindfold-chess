@@ -13,6 +13,7 @@ import {
 import { STARTING_FEN } from '@blindfold-chess/features/chess-core/fen';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
 import { useAmbiguousMoveHint } from '@blindfold-chess/features/game-play/client';
+import { playedPlies } from '@blindfold-chess/features/game-record';
 import { sideToPieceColor } from '@blindfold-chess/types';
 import type { AlgebraicNotation } from '@blindfold-chess/types';
 import { FaBrain, FaChessBoard } from 'react-icons/fa';
@@ -684,7 +685,9 @@ export function PlayClient({
         ranksHref={`/${locale}/dojo/ranks`}
         guestPromotionRankSlug={guestPromotionRankSlug}
         guestSignUpHref={`/${locale}/sign-up`}
-        onShare={handleShare}
+        // A game resigned before any move was played has nothing to publish,
+        // and the server refuses it.
+        onShare={playedPlies({ moves, setupPlies }) > 0 ? handleShare : undefined}
         publishesAnonymously={user == null || isProvisional}
       />
     </div>

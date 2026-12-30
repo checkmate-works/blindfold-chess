@@ -1,6 +1,7 @@
 import type { MobileLikeState } from "@blindfold-chess/features/mobile-api";
 
 import { callMobileApi, errorCodeOf } from "../../auth/api-client";
+import { problemApiPath } from "../../lib/problem-api-path";
 
 export type LikeState = MobileLikeState;
 
@@ -33,9 +34,8 @@ export type LikeTarget =
 export function likePath(target: LikeTarget): string {
   switch (target.kind) {
     case "puzzle":
-      return `/puzzles/${encodeURIComponent(target.id)}/like`;
     case "memoryPosition":
-      return `/position-memory/${encodeURIComponent(target.id)}/like`;
+      return `${problemApiPath(target)}/like`;
     case "announcement":
       return `/announcements/${encodeURIComponent(target.slug)}/like?locale=${encodeURIComponent(target.locale)}`;
     case "sharedGame":

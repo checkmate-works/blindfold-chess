@@ -42,6 +42,7 @@ import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from '@/lib/legal/terms';
 import { isValidUUID } from '@/lib/validations/uuid';
 
 import { articleDocFromBlocks, toEditableArticleBlocks } from './article-draft-blocks';
+import { TERMS_REFUSAL } from './guard-refusals';
 import { mobileError } from './response';
 
 type OwnRow = {
@@ -165,7 +166,7 @@ export function ownArticleRefusal(error: MemberArticleError): NextResponse {
     case 'notAvailable':
       return mobileError(error, 403);
     case TERMS_ACCEPTANCE_REQUIRED_ERROR:
-      return mobileError('termsAcceptanceRequired', 403);
+      return mobileError(TERMS_REFUSAL.error, TERMS_REFUSAL.status);
     case 'removedByModeration':
       return mobileError(error, 409);
     case 'notFound':

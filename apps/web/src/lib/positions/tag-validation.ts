@@ -1,3 +1,4 @@
+import { POSITION_DRAFT_MAX_TAG_IDS } from '@blindfold-chess/features/position-draft';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
@@ -5,7 +6,7 @@ import { chunks, db, glossaryTerms } from '@/lib/db';
 import type { DbTxOrDb } from '@/lib/db/types';
 import { UUID_RE } from '@/lib/validations/uuid';
 
-export type TagValidationError = 'invalidTheme' | 'invalidChunk';
+export type TagValidationError = 'tooManyTags' | 'invalidTheme' | 'invalidChunk';
 
 export type DedupedTagIds = {
   themeIds: string[] | undefined;
@@ -65,6 +66,10 @@ export async function selectLiveChunkIds(
  * preserving `undefined` semantics (caller distinguishes "omitted" from
  * "explicit empty replacement").
  *
+ * More than `POSITION_DRAFT_MAX_TAG_IDS` of either kind is refused: a draft
+ * cannot hold more and the app's form sends no more, so a problem that had
+ * more could be neither drafted nor edited there.
+ *
  * @param options.requirePublishedChunks When true, chunk IDs must also be
  *   `status = 'published'` (not just non-deleted). The create / update
  *   position flows leave this false so an owner can attach their own draft
@@ -81,6 +86,10 @@ export async function validateAndDedupeTagIds(
 ): Promise<TagValidationResult> {
   const themeIds = input.themeIds ? Array.from(new Set(input.themeIds)) : undefined;
   const chunkIds = input.chunkIds ? Array.from(new Set(input.chunkIds)) : undefined;
+
+  if ([themeIds, chunkIds].some((ids) => ids && ids.length > POSITION_DRAFT_MAX_TAG_IDS)) {
+    return { ok: false, error: 'tooManyTags' };
+  }
 
   if (themeIds) {
     const valid = await selectLiveThemeIds(db, themeIds);

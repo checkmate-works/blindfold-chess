@@ -103,3 +103,4 @@ export {
   REPLAY_INITIAL_DELAY_MS,
   REPLAY_MOVE_INTERVAL_MS,
 } from "./replay-pace";
+export { foldForSearch } from "./fold-for-search";

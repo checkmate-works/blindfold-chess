@@ -95,8 +95,25 @@ function sqlStateOf(value: unknown): string | undefined {
 }
 
 /** `error` as a {@link TextCheckFailure}, keeping the row's id one already carries. */
-export function asTextCheckFailure(error: unknown): TextCheckFailure {
+function asTextCheckFailure(error: unknown): TextCheckFailure {
   return error instanceof TextCheckFailure ? error : new TextCheckFailure(error);
+}
+
+/**
+ * Runs a job for the row that was just written, from the write's
+ * after-response work. Never throws: an error is reported under `errorLabel`,
+ * as a {@link TextCheckFailure} so that no member's text leaves with it, and
+ * a row left without a verdict is picked up by the next cron run.
+ */
+export async function checkNowReportingFailure(
+  errorLabel: string,
+  judge: (errorLabel: string) => Promise<unknown>
+): Promise<void> {
+  try {
+    await judge(errorLabel);
+  } catch (error) {
+    captureError(asTextCheckFailure(error), `${errorLabel} text check failed`);
+  }
 }
 
 async function writeOrFail<T>(row: TextCheckQueueRow, write: () => Promise<T>): Promise<T> {

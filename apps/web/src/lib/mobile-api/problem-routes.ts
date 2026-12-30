@@ -1,7 +1,8 @@
 import { type NextResponse, after } from 'next/server';
 
+import { supportedLocaleOrDefault } from '@/i18n/supported-locale';
 import {
-  MOBILE_POSITION_EDIT_REQUEST_ACTIONS,
+  EDIT_REQUEST_ACTIONS,
   MOBILE_PROBLEM_SORTS,
   type MobileProblemSort,
 } from '@blindfold-chess/features/mobile-api';
@@ -23,7 +24,6 @@ import {
   resolveMobilePositionEditRequest,
   submitMobilePositionEditRequest,
 } from './position-edit-requests';
-import { parseTagLocale } from './position-tags';
 import { listMobileProblemCatalog } from './problem-catalog';
 import { loadMobileProblemHistory } from './problem-history';
 import {
@@ -218,7 +218,7 @@ export function problemEditRequestsGet(route: string, kind: PositionKind) {
       const { id } = await params;
       const problem = await readShownProblem(auth.user.id, kind, id);
       if (!problem) return mobileError('notFound', 404);
-      const locale = parseTagLocale(new URL(request.url).searchParams.get('locale'));
+      const locale = supportedLocaleOrDefault(new URL(request.url).searchParams.get('locale'));
       return mobileJson(await listMobilePositionEditRequests(auth.user.id, problem, locale));
     });
 }
@@ -272,7 +272,7 @@ export function problemEditRequestActionPost(route: string, kind: PositionKind) 
       if (!auth.ok) return auth.response;
 
       const { id, requestId, action: named } = await params;
-      const action = MOBILE_POSITION_EDIT_REQUEST_ACTIONS.find((known) => known === named);
+      const action = EDIT_REQUEST_ACTIONS.find((known) => known === named);
       if (!action) return mobileError('notFound', 404);
 
       const problem = await readShownProblem(auth.user.id, kind, id);

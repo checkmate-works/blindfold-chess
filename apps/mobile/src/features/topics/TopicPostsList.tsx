@@ -3,7 +3,12 @@ import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, ListSection, LoadMoreRow } from "../../components";
+import {
+  ListRow,
+  ListSection,
+  LoadFailedRow,
+  LoadMoreRow,
+} from "../../components";
 import { CommentSkeleton } from "../../components/CommentSkeleton";
 import { postScreenNotice } from "../../navigation/screen-notice";
 import { ScreenNoticeSnackbar } from "../../navigation/ScreenNoticeSnackbar";
@@ -124,11 +129,9 @@ export function TopicPostRows({
   if (state.status !== "loaded") {
     return (
       <ListSection title={title}>
-        <ListRow
+        <LoadFailedRow
           title={t("topics.loadFailed")}
-          subtitle={t("sharedGames.list.tapToRetry")}
-          accessory="none"
-          onPress={() => void list.reload()}
+          onRetry={() => void list.reload()}
           testID="topic-posts-failed"
         />
       </ListSection>

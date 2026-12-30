@@ -46,15 +46,15 @@
  * hid.
  */
 import type {
+  EditRequestAction,
   MobileChunkSummary,
   MobilePositionEditRequest,
-  MobilePositionEditRequestAction,
   MobilePositionEditRequestSubmit,
   MobilePositionEditRequestsResponse,
   MobilePositionTheme,
 } from '@blindfold-chess/features/mobile-api';
 import type { Locale } from '@blindfold-chess/types';
-import { type SQL, and, count, desc, eq, not } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -81,11 +81,12 @@ import { getAllAvailableThemes } from '@/lib/themes/queries';
 import { UUID_RE, isValidUUID } from '@/lib/validations/uuid';
 
 import { readMobileChunksByIds } from './chunks';
+import { editRequestShowableToOwnerSql } from './edit-request-visibility';
+import { BLOCKED_REFUSAL, TERMS_REFUSAL } from './guard-refusals';
 import { nameableMemberSql } from './nameable-member';
 import { offeredProblemSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 import { toMobilePositionTheme } from './position-tags';
-import { viewerOpenReportSql } from './viewer-open-report';
 
 /** A problem the app offers a viewer, with what the rules here need of it. */
 export type ShownProblem = {
@@ -136,10 +137,8 @@ function shownRequestsSql(viewerId: string, problem: ShownProblem): SQL {
   }
   return and(
     ...pendingOfProblem,
-    positionEditRequestTextPassedSql(),
-    nameableMemberSql(positionEditRequests.proposerId, problem.blockedIds),
-    not(viewerOpenReportSql(viewerId, 'position_edit_request', positionEditRequests.id)),
-    not(viewerOpenReportSql(viewerId, 'user', positionEditRequests.proposerId))
+    editRequestShowableToOwnerSql('position_edit_request', viewerId),
+    nameableMemberSql(positionEditRequests.proposerId, problem.blockedIds)
   ) as SQL;
 }
 
@@ -299,6 +298,7 @@ export type PositionEditRequestRefusal = { error: string; status: number };
 /** The shared core's error codes, with the status each is sent with. */
 const REFUSALS: Record<string, PositionEditRequestRefusal> = {
   invalidTagId: { error: 'invalidTagId', status: 422 },
+  tooManyTags: { error: 'tooManyTags', status: 422 },
   invalidTheme: { error: 'invalidTheme', status: 422 },
   invalidChunk: { error: 'invalidChunk', status: 422 },
   nothingToAdd: { error: 'nothingToAdd', status: 422 },
@@ -306,8 +306,8 @@ const REFUSALS: Record<string, PositionEditRequestRefusal> = {
   ownerCannotPropose: { error: 'ownerCannotPropose', status: 403 },
   alreadyHasPending: { error: 'alreadyHasPending', status: 409 },
   alreadyResolved: { error: 'alreadyResolved', status: 409 },
-  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: { error: 'termsAcceptanceRequired', status: 403 },
-  [MODERATION_BLOCKED_ERROR]: { error: 'blocked', status: 403 },
+  [TERMS_ACCEPTANCE_REQUIRED_ERROR]: TERMS_REFUSAL,
+  [MODERATION_BLOCKED_ERROR]: BLOCKED_REFUSAL,
 };
 
 /**
@@ -354,7 +354,7 @@ export async function resolveMobilePositionEditRequest(
   userId: string,
   problem: ShownProblem,
   requestId: string,
-  action: MobilePositionEditRequestAction
+  action: EditRequestAction
 ): Promise<{ success: true } | PositionEditRequestRefusal> {
   if (!UUID_RE.test(requestId)) return NOT_FOUND;
   const shown = await readShownRequests(userId, problem);

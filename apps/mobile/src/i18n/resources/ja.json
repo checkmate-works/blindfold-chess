@@ -28,7 +28,8 @@
     "sessionQuitNoticeUnrecorded": "セッションを中止しました。",
     "trainingEndedNotice": "トレーニングを終了しました",
     "loadMore": "さらに読み込む",
-    "loadMoreFailed": "読み込めませんでした。タップして再試行"
+    "loadMoreFailed": "読み込めませんでした。タップして再試行",
+    "tapToRetry": "タップして再試行"
   },
   "tabs": {
     "home": "ホーム",
@@ -2372,7 +2373,6 @@
       "mineOnly": "自分が公開",
       "empty": "公開された対局はまだありません。",
       "loadFailed": "対局を読み込めませんでした。",
-      "tapToRetry": "タップして再試行",
       "retry": "再試行",
       "opponent": "{{engine}}（Elo {{elo}}）",
       "comments": "コメント {{count}}件",
@@ -2506,7 +2506,6 @@
   },
   "problemList": {
     "loadFailed": "一覧を読み込めませんでした。",
-    "tapToRetry": "タップして再試行",
     "sorts": {
       "new": "新着",
       "popular": "人気",
@@ -2736,7 +2735,6 @@
     "usernameMessage": "ユーザー名を決めると、他のメンバーが書いたチャンクを読めます",
     "inReview": "確認中",
     "retry": "再試行",
-    "tapToRetry": "タップして再試行",
     "status": {
       "draft": "提案募集中",
       "published": "公開済み"

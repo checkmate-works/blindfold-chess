@@ -25,14 +25,12 @@ import 'server-only';
 import { CHUNK_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/chunk-edit-requests/constants';
 import {
   announcements,
-  chunkEditRequestTextPassedSql,
   chunkEditRequests,
   chunks,
   db,
   gameComments,
   games,
   notifications,
-  positionEditRequestTextPassedSql,
   positionEditRequests,
   positions,
   profiles,
@@ -54,6 +52,7 @@ import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
 import { chunkShownToViewerSql } from './chunks';
+import { editRequestShowableToOwnerSql } from './edit-request-visibility';
 import { gameCommentShownOnItsOwnSql } from './game-comments';
 import { nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
@@ -65,7 +64,6 @@ import {
   mobileTopicKindOf,
   topicPostShownOnItsOwnSql,
 } from './topic-posts';
-import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
  * In-app notifications (サイト内通知) as the app sees them.
@@ -432,9 +430,7 @@ function chunkEditRequestSubmittedKind(userId: string): SQL {
           and(
             eq(chunkEditRequests.id, notifications.targetId),
             ne(chunkEditRequests.status, CHUNK_EDIT_REQUEST_STATUS_REMOVED),
-            chunkEditRequestTextPassedSql(),
-            sql`not ${viewerOpenReportSql(userId, 'chunk_edit_request', chunkEditRequests.id)}`,
-            sql`not ${viewerOpenReportSql(userId, 'user', chunkEditRequests.proposerId)}`
+            editRequestShowableToOwnerSql('chunk_edit_request', userId)
           )
         )
     )
@@ -555,9 +551,7 @@ function positionEditRequestSubmittedKind(userId: string): SQL {
           and(
             eq(positionEditRequests.id, notifications.targetId),
             ne(positionEditRequests.status, POSITION_EDIT_REQUEST_STATUS_REMOVED),
-            positionEditRequestTextPassedSql(),
-            sql`not ${viewerOpenReportSql(userId, 'position_edit_request', positionEditRequests.id)}`,
-            sql`not ${viewerOpenReportSql(userId, 'user', positionEditRequests.proposerId)}`
+            editRequestShowableToOwnerSql('position_edit_request', userId)
           )
         )
     )
@@ -635,22 +629,16 @@ export function appNotifications(
   );
 }
 
-/** The groups whose rows name another member as their actor. */
-const GROUPS_WITH_AN_ACTOR: readonly MobileNotificationGroup[] = [
-  'member',
-  'game',
-  'topic',
-  'chunk',
-  'problem',
-  'problemEditRequest',
-];
-
-/** The viewer's blocks, read only when they can change the answer. */
+/**
+ * The viewer's blocks, read only when they can change the answer: every
+ * group but the announcements has rows that name another member as their
+ * actor.
+ */
 function readBlockedIds(
   userId: string,
   groups: readonly MobileNotificationGroup[]
 ): Promise<string[]> {
-  return groups.some((group) => GROUPS_WITH_AN_ACTOR.includes(group))
+  return groups.some((group) => group !== 'announcement')
     ? getBlockedUserIds(userId)
     : Promise.resolve([]);
 }

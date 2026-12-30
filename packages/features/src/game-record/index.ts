@@ -58,6 +58,7 @@ export {
   isConstrainedPlaySettings,
   maintainedHiddenBoard,
 } from "./play-settings-constraint";
+export { playedMoveCount, playedPlies } from "./played-moves";
 export { startedFromStandardPosition } from "./standard-start";
 export type { OperationCount } from "./move-ops-alignment";
 export {

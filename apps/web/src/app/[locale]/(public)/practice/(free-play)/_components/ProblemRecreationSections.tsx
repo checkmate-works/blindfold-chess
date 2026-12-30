@@ -2,27 +2,31 @@
 
 import type { PositionAccuracy } from '@blindfold-chess/features/common';
 
-import type { BoardTheme } from '@/lib/games/board-themes';
+import { type BoardTheme, DEFAULT_BOARD_THEME } from '@/lib/games/board-themes';
 
 import { ProblemResultActions } from '@/app/[locale]/(public)/practice/(free-play)/_components/ProblemResultActions';
 import { RecreationComparison } from '@/app/[locale]/(public)/practice/(free-play)/_components/RecreationComparison';
 import { PieceRecreationProgress } from '@/app/[locale]/(public)/practice/_components/PieceRecreationProgress';
 import type { PositionData } from '@/app/[locale]/(public)/practice/_lib/types';
 
-type Props = {
-  /** Practice module namespace, used for the heading and forwarded to all three sections. */
-  namespace: string;
+/** What a module's per-problem result is given: everything but the module's own namespace. */
+export type ProblemResultProps = {
   accuracy: PositionAccuracy;
   originalPosition: PositionData;
   recreatedPosition: string;
   currentProblemIndex: number;
   totalProblems: number;
-  boardTheme: BoardTheme;
-  showCoordinates: boolean;
-  isTutorial: boolean;
+  boardTheme?: BoardTheme;
+  showCoordinates?: boolean;
+  isTutorial?: boolean;
   onNextProblem: () => void;
   onViewResults: () => void;
   onFinishTutorial?: () => void;
+};
+
+type Props = ProblemResultProps & {
+  /** Practice module namespace, used for the heading and forwarded to all three sections. */
+  namespace: string;
 };
 
 /**
@@ -43,9 +47,9 @@ export function ProblemRecreationSections({
   recreatedPosition,
   currentProblemIndex,
   totalProblems,
-  boardTheme,
-  showCoordinates,
-  isTutorial,
+  boardTheme = DEFAULT_BOARD_THEME,
+  showCoordinates = true,
+  isTutorial = false,
   onNextProblem,
   onViewResults,
   onFinishTutorial,

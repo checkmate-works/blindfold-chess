@@ -12,6 +12,10 @@
  * parameterised by ~10 callbacks would bury those invariants behind
  * indirection for no real gain.
  */
+import {
+  EDIT_REQUEST_COMMENT_MAX_LENGTH,
+  type EditRequestAction,
+} from '@blindfold-chess/features/mobile-api';
 
 /**
  * Lifecycle states for an edit-request row (chunk and position variants
@@ -27,14 +31,6 @@ export function isEditRequestStatus(value: unknown): value is EditRequestStatus 
 }
 
 /**
- * Practical upper bound for the proposer-side `comment` field. The DB
- * column is `text` (unbounded); the cap keeps the UI honest. 2,000 chars
- * covers a full paragraph or two of rationale without enabling
- * spam-length blobs.
- */
-export const EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
-
-/**
  * The proposer's comment as it is stored: trimmed, `null` when blank or not
  * a string. Refused with a code when it is over
  * {@link EDIT_REQUEST_COMMENT_MAX_LENGTH}.
@@ -48,6 +44,8 @@ export function parseEditRequestComment(
 }
 
 /**
+ * What a resolve call names: the request, and what to do with it.
+ *
  * Blocking is enforced when a suggestion is created, not when it is resolved:
  * `assertNotBlocked` guards the two submit paths, while accept, reject and
  * withdraw deliberately carry no guard.
@@ -65,9 +63,6 @@ export function parseEditRequestComment(
  * block from the owner's list — a read-path concern, not a write guard.
  * Tracking: GitHub issue #96.
  */
-export type EditRequestAction = 'accept' | 'reject' | 'withdraw';
-
-/** What a resolve call names: the request, and what to do with it. */
 export type ResolveEditRequestParams = {
   requestId: string;
   action: EditRequestAction;

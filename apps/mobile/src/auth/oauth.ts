@@ -3,6 +3,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
+import { APPLE_OAUTH_SCOPES } from "@blindfold-chess/features/account";
 
 import { callMobileApi } from "./api-client";
 import {
@@ -122,7 +123,7 @@ async function signInThroughBrowser(
     options: {
       redirectTo: OAUTH_REDIRECT_URL,
       skipBrowserRedirect: true,
-      ...(provider === "apple" ? { scopes: "email" } : {}),
+      ...(provider === "apple" ? { scopes: APPLE_OAUTH_SCOPES } : {}),
     },
   });
   if (error || !data.url) {

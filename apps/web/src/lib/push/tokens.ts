@@ -1,11 +1,9 @@
+import { PUSH_PLATFORMS, type PushPlatform } from '@blindfold-chess/features/mobile-api';
 import type { Locale } from '@blindfold-chess/types';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import 'server-only';
 
 import { db, pushTokens } from '@/lib/db';
-
-export const PUSH_PLATFORMS = ['ios', 'android'] as const;
-export type PushPlatform = (typeof PUSH_PLATFORMS)[number];
 
 /**
  * An Expo push token as `getExpoPushTokenAsync` returns it:

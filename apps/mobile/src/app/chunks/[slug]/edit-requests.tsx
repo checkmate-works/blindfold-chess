@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { MobileChunkEditRequestAction } from "@blindfold-chess/features/mobile-api";
+import type { EditRequestAction } from "@blindfold-chess/features/mobile-api";
 
 import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
@@ -106,7 +106,7 @@ export default function ChunkEditRequestsScreen() {
               ? t("chunks.detail.notFound")
               : t("chunks.detail.loadFailed")
           }
-          subtitle={answer === "failed" ? t("chunks.tapToRetry") : undefined}
+          subtitle={answer === "failed" ? t("common.tapToRetry") : undefined}
           accessory="none"
           onPress={answer === "failed" ? reload : undefined}
           testID={`chunk-edit-requests-${answer}`}
@@ -175,7 +175,7 @@ function ChunkEditRequestCard({
   owner: boolean;
   busy: boolean;
   disabled: boolean;
-  onResolve: (action: MobileChunkEditRequestAction) => void;
+  onResolve: (action: EditRequestAction) => void;
   onActions: (player: ModeratedPlayer) => void;
 }) {
   const { t } = useTranslation();

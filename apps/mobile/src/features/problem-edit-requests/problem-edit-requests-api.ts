@@ -1,8 +1,8 @@
 import {
-  POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH,
+  EDIT_REQUEST_COMMENT_MAX_LENGTH,
   type MobileChunkSummary,
   type MobilePositionEditRequest,
-  type MobilePositionEditRequestAction,
+  type EditRequestAction,
   type MobilePositionEditRequestSubmit,
   type MobilePositionEditRequestsResponse,
   type MobilePositionTheme,
@@ -15,13 +15,12 @@ import {
   readMobileRecordOrNotFound,
   requestMobileJson,
 } from "../../auth/read-mobile-json";
+import { problemApiPath } from "../../lib/problem-api-path";
 import type { LoadResult } from "../../lib/use-fetched-record";
+import { mismatchAsTermsRefusal } from "../account/terms-errors";
 import { asChunkSummary } from "../chunks/chunks-api";
 import { asTheme } from "../position-compose/position-tags-api";
-import {
-  problemAuthorPath,
-  type AuthoredProblem,
-} from "../problem-author/problem-author-api";
+import type { AuthoredProblem } from "../problem-author/problem-author-api";
 
 /**
  * Pattern Suggestions (パターンの提案): the edit requests on a puzzle or a
@@ -47,9 +46,7 @@ export type ProblemEditRequests = MobilePositionEditRequestsResponse;
 export type ProblemEditRequestFailure = { readonly error: string };
 
 function editRequestsPath(problem: AuthoredProblem): string {
-  // `/puzzles/<id>/author` and `/position-memory/<id>/author` name the same
-  // problem this path is under.
-  return problemAuthorPath(problem).replace(/\/author$/, "/edit-requests");
+  return `${problemApiPath(problem)}/edit-requests`;
 }
 
 const themesOf = (value: unknown): MobilePositionTheme[] =>
@@ -166,8 +163,7 @@ export function problemEditRequestProblem(
   ) {
     return "nothingToAdd";
   }
-  return (submit.comment?.length ?? 0) >
-    POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH
+  return (submit.comment?.length ?? 0) > EDIT_REQUEST_COMMENT_MAX_LENGTH
     ? "commentTooLong"
     : null;
 }
@@ -195,7 +191,7 @@ export async function submitProblemEditRequest(
 export async function resolveProblemEditRequest(
   problem: AuthoredProblem,
   requestId: string,
-  action: MobilePositionEditRequestAction,
+  action: EditRequestAction,
 ): Promise<{ readonly ok: true } | ProblemEditRequestFailure> {
   const result = await requestMobileJson(
     `${editRequestsPath(problem)}/${encodeURIComponent(requestId)}/${action}`,
@@ -231,7 +227,6 @@ export type ProblemEditRequestErrorKey =
 
 /** The server's codes that say the same as one of the device's own. */
 const SAME_AS: Readonly<Record<string, ErrorWord>> = {
-  termsVersionMismatch: "termsAcceptanceRequired",
   profileRequired: "signedOut",
 };
 
@@ -246,6 +241,7 @@ const SAME_AS: Readonly<Record<string, ErrorWord>> = {
 export function problemEditRequestErrorKey(
   code: string,
 ): ProblemEditRequestErrorKey {
-  const known = ERRORS_WITH_WORDS.find((c) => c === code);
+  const said = mismatchAsTermsRefusal(code);
+  const known = ERRORS_WITH_WORDS.find((c) => c === said);
   return `problemEditRequests.errors.${known ?? SAME_AS[code] ?? "generic"}`;
 }

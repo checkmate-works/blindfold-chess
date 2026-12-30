@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { buildOpeningIndex, detectOpening } from '@blindfold-chess/features/chess-core';
 import type { ExpInfo } from '@blindfold-chess/features/exp';
-import { computeGameStats } from '@blindfold-chess/features/game-record';
+import { computeGameStats, playedPlies } from '@blindfold-chess/features/game-record';
 
 import type { GifPreviewSource } from '@/lib/games/gif/preview-frames';
 import { hasPlayedGifVariant } from '@/lib/games/gif/preview-frames';
@@ -152,17 +152,19 @@ function ResultContent({
   // flow (useFinishedGameNavigation) via useSharedGameLink.
   const { handleShare, isShared } = useSharedGameLink({ locale, gameId });
 
-  const hasMoves = game.moves.length > 0;
+  // The moves set up before the game began do not count: a game resigned right
+  // after its opening was set up is one in which nobody played.
+  const hasPlayedMoves = playedPlies(game) > 0;
 
   // The share prompt plays the opening of the GIF this game would produce, to
   // pitch the download that publishing unlocks. Withheld for an unfinished game:
   // the frame builder's termination mark reads the final result, and a game
   // still in progress has none to read.
   const gifPreview = useMemo<GifPreviewSource | null>(() => {
-    if (!hasMoves || game.status === 'in_progress') return null;
+    if (!hasPlayedMoves || game.status === 'in_progress') return null;
     const source = toGameFrameSource(game);
     return { source, variant: hasPlayedGifVariant(source) ? 'played' : 'plain' };
-  }, [game, hasMoves]);
+  }, [game, hasPlayedMoves]);
 
   // The same review screen as the shared game (games/shared/[id]) — board, move
   // list, blindfold indicator, and stats — sourced from the local game, then the
@@ -176,7 +178,7 @@ function ResultContent({
   // whole layout down. Which pitch depends on where it was opened from: the
   // footer's share/like actions get the animated-replay one (hence `gifPreview`
   // goes only there), the Discussion tab's compose CTAs get the thread one.
-  // Nothing is rendered for a game with no moves: there is nothing to publish,
+  // Nothing is rendered for a game with no move played: there is nothing to publish,
   // discuss or delete.
   return (
     <div className="space-y-6">
@@ -194,7 +196,7 @@ function ResultContent({
           // account and a published game. Render prop: on the opening board the
           // chunk CTA is withheld, matching the published game's whole-game
           // thread (chunks are per-move).
-          discussionContent: hasMoves
+          discussionContent: hasPlayedMoves
             ? ({ isInitialPosition }) => (
                 <LocalDiscussionPanel
                   onShare={handleShare}
@@ -206,7 +208,7 @@ function ResultContent({
         }}
       />
 
-      {hasMoves && (
+      {hasPlayedMoves && (
         <LocalGameSocial
           locale={locale}
           gameId={gameId}

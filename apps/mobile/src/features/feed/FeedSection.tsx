@@ -2,7 +2,7 @@ import { Children, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ListRow, LoadMoreRow } from "../../components";
+import { ListRow, LoadFailedRow, LoadMoreRow } from "../../components";
 import { useTheme } from "../../theme";
 import { useLikePress } from "../likes/use-like-press";
 import { likeOf, sendLikeOf, type LikedFeedItem } from "./feed-item-like";
@@ -69,11 +69,9 @@ export function FeedSection({ feed }: { feed: UseFeed }) {
   if (state.status === "failed") {
     return (
       <Timeline>
-        <ListRow
+        <LoadFailedRow
           title={t("feed.loadFailed")}
-          subtitle={t("sharedGames.list.tapToRetry")}
-          accessory="none"
-          onPress={() => void feed.reload()}
+          onRetry={() => void feed.reload()}
           testID="feed-failed"
         />
       </Timeline>
