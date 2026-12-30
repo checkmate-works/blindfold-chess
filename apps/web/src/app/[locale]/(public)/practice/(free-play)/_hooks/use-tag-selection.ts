@@ -42,18 +42,14 @@ export function useTagSelection({ initialThemes, initialChunks }: TagSelectionOp
   const chunkIds = useMemo(() => selectedChunks.map((c) => c.id), [selectedChunks]);
 
   /**
-   * Whether either selection differs from the one the hook mounted with.
+   * Whether each selection differs from the one the hook mounted with.
    *
-   * Both edit forms need it for their dirty check, and both had derived it
-   * from refs of their own. Membership, not order: the picker appends, so a
+   * Both edit forms need it for their dirty check, and the puzzle's sends
+   * only the list that changed. Membership, not order: the picker appends, so a
    * tag removed and re-added must not read as a change.
    */
-  const changed = useMemo(
-    () =>
-      idsDiffer(themeIds, initialThemeIdsRef.current) ||
-      idsDiffer(chunkIds, initialChunkIdsRef.current),
-    [themeIds, chunkIds]
-  );
+  const themesChanged = useMemo(() => idsDiffer(themeIds, initialThemeIdsRef.current), [themeIds]);
+  const chunksChanged = useMemo(() => idsDiffer(chunkIds, initialChunkIdsRef.current), [chunkIds]);
 
   return {
     selectedThemes,
@@ -64,7 +60,9 @@ export function useTagSelection({ initialThemes, initialChunks }: TagSelectionOp
     reset,
     themeIds,
     chunkIds,
-    changed,
+    themesChanged,
+    chunksChanged,
+    changed: themesChanged || chunksChanged,
   };
 }
 

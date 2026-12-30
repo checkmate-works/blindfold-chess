@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { useSubmitError } from '@/_hooks/useSubmitError';
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
+import { validateMoveSequence } from '@blindfold-chess/features/chess-core';
 import { flushSync } from 'react-dom';
 
 import type { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
@@ -14,11 +15,6 @@ type BoardEditor = ReturnType<typeof useFenBoardEditor>;
 
 type Options = {
   board: BoardEditor;
-  /**
-   * Current title field value, the step's other hard requirement in the edit
-   * flow. Left out by the create flow, which asks for it on its last step.
-   */
-  title?: string;
   /**
    * Solution moves/notes carried through this step untouched — seeded from
    * the edit flow's DB row, or the create flow's fork/injection payload.
@@ -30,6 +26,13 @@ type Options = {
   /** The FEN `initialMoves` are valid against. */
   initialFen?: string;
   /**
+   * Keep the moves, without asking, when they can also be played from the
+   * changed position. The edit flow does: a pawn moved out of the way leaves
+   * a published solution as it was. The create flow asks about every change,
+   * since its next step is the solution either way.
+   */
+  keepPlayableSolution?: boolean;
+  /**
    * Persist the whole step payload to sessionStorage (a closure over the
    * caller's field state), receiving the moves/notes to carry through.
    * Returns `false` on write failure (quota / private mode) — the hook then
@@ -39,9 +42,10 @@ type Options = {
   writeDraft: (moves: string[], notes: string[]) => boolean;
   /**
    * Route pushed after a successful draft write. A function is called at that
-   * moment, when `beforeNavigate` may have created the draft it names.
+   * moment, when `beforeNavigate` may have created the draft it names, with
+   * the moves that were written.
    */
-  nextPath: string | (() => string);
+  nextPath: string | ((moves: string[]) => string);
   draftWriteFailedMessage: string;
   /**
    * Awaited after the step is validated (and any position-changed
@@ -69,10 +73,10 @@ type Options = {
  */
 export function usePuzzlePositionStep({
   board,
-  title,
   initialMoves = [],
   initialNotes = [],
   initialFen = '',
+  keepPlayableSolution = false,
   writeDraft,
   nextPath,
   draftWriteFailedMessage,
@@ -97,7 +101,7 @@ export function usePuzzlePositionStep({
   // A rejected position has no text control to focus while the board tab
   // is showing, so it anchors on the position block instead.
   const submitError = useSubmitError<PuzzlePositionField>((field) =>
-    field === 'title' ? 'title' : board.activeTab === 'board' ? 'position-editor' : 'fen'
+    field === 'fen' && board.activeTab === 'fen' ? 'fen' : 'position-editor'
   );
 
   /**
@@ -135,7 +139,7 @@ export function usePuzzlePositionStep({
     // router.push triggers the navigation guard check — otherwise the
     // intentional push would fire the UnsavedChangesDialog.
     flushSync(() => setSubmitted(true));
-    router.push(typeof nextPath === 'function' ? nextPath() : nextPath);
+    router.push(typeof nextPath === 'function' ? nextPath(moves) : nextPath);
   }
 
   function handleContinue() {
@@ -145,7 +149,6 @@ export function usePuzzlePositionStep({
     const invalid = validatePuzzlePosition({
       trimmedFen: board.trimmedFen,
       isFenValid: board.isFenValid,
-      title,
     });
     if (invalid) {
       submitError.report(invalid.field, t(invalid.key));
@@ -155,7 +158,9 @@ export function usePuzzlePositionStep({
     setPending(true);
 
     const positionChanged = carriedMoves.length > 0 && board.trimmedFen !== originalFenRef.current;
-    if (positionChanged) {
+    const solutionKept =
+      keepPlayableSolution && validateMoveSequence(board.trimmedFen, carriedMoves).valid;
+    if (positionChanged && !solutionKept) {
       setPositionChangedOpen(true);
       setPending(false);
       return;

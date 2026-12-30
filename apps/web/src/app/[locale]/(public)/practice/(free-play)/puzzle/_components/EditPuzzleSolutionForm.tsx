@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
 import { usePuzzleSolutionStep } from '../_hooks/use-puzzle-solution-step';
@@ -12,31 +13,38 @@ type Props = {
   positionId: string;
 };
 
+/**
+ * The solution of a published puzzle and its notes, changed by themselves.
+ * Done puts them in the edit draft and goes back to `EditPuzzleForm`, which
+ * saves; so does Cancel, without them. Opened without an edit in progress
+ * (a URL opened directly), it gives way to that form, which has the puzzle to
+ * start from.
+ */
 export function EditPuzzleSolutionForm({ positionId }: Props) {
+  const router = useRouter();
   const t = useTranslations('practice.puzzle.create');
+  const tEdit = useTranslations('practice.puzzle.edit');
+  const editPath = `/practice/puzzle/${positionId}/edit`;
 
   const step = usePuzzleSolutionStep<PuzzleEditDraftV1>({
     read: () => readEditDraft(positionId),
-    // The solution step always requires a position-step visit first — never
-    // falls back to seeding from the DB directly, which would let the
-    // position screen be skipped via a direct URL hit.
-    missingDraftPath: `/practice/puzzle/${positionId}/edit`,
+    missingDraftPath: editPath,
     write: (draft, moves, notes) => writeEditDraft(positionId, { ...draft, moves, notes }),
-    backPath: `/practice/puzzle/${positionId}/edit`,
     draftWriteFailedMessage: t('draftWriteFailed'),
   });
 
-  function handleContinueToPreview() {
+  function handleDone() {
     if (!validatePuzzleSolution(step.solution, t('solutionRequired'))) return;
-    step.persistAndNavigate(`/practice/puzzle/${positionId}/edit/preview`);
+    step.persistAndNavigate(editPath);
   }
 
   return (
     <PuzzleSolutionFormBody
-      flow="edit"
       step={step}
-      onContinue={handleContinueToPreview}
-      continueLabel={t('continueToPreview')}
+      onContinue={handleDone}
+      continueLabel={tEdit('done')}
+      onBack={() => router.push(editPath)}
+      backLabel={t('cancel')}
     />
   );
 }

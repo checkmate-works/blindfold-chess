@@ -37,9 +37,10 @@ type Options<T extends SolutionStepDraft> = {
   /**
    * The position step's route, pushed by `handleBack` after persisting. A
    * function is called at that moment, when `beforeNavigate` may have created
-   * the draft it names.
+   * the draft it names. Omitted by the edit flow, which has no step before
+   * this one and does not use `handleBack`.
    */
-  backPath: string | (() => string);
+  backPath?: string | (() => string);
   /** Mirrors the position form's guest-gate escape hatch. */
   disableUnsavedGuard?: boolean;
   draftWriteFailedMessage: string;
@@ -134,8 +135,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
 
   /**
    * Flip `submitted` (relaxing the unsaved-changes guard) synchronously,
-   * then navigate. Used directly by callers whose exit isn't a draft write
-   * (the edit flow's save-to-server), and by `persistAndNavigate` below.
+   * then navigate.
    */
   function finishNavigation(path: string) {
     flushSync(() => setSubmitted(true));
@@ -176,7 +176,7 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
   }
 
   function handleBack() {
-    navigate(backPath, 'back');
+    if (backPath !== undefined) navigate(backPath, 'back');
   }
 
   return {
@@ -197,7 +197,6 @@ export function usePuzzleSolutionStep<T extends SolutionStepDraft>({
     cancelLeave: cancel,
     handleBack,
     persistAndNavigate,
-    finishNavigation,
   };
 }
 

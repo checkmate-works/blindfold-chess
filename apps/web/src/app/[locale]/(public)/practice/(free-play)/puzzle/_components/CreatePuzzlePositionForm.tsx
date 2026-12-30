@@ -352,7 +352,7 @@ export function CreatePuzzlePositionForm({
   return (
     <>
       <div className="space-y-6">
-        <PuzzleStepIndicator flow="create" current="position" />
+        <PuzzleStepIndicator current="position" />
 
         {draftsEnabled && (
           <>

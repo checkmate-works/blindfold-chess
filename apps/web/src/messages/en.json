@@ -1611,7 +1611,6 @@
         "sideWhite": "White",
         "sideBlack": "Black",
         "continueToDetails": "Continue to details",
-        "continueToPreview": "Preview",
         "clearBoard": "Clear",
         "tabBoard": "Board",
         "tabFen": "FEN",
@@ -1640,7 +1639,6 @@
         "stepPosition": "Position",
         "stepSolution": "Solution",
         "stepDetails": "Details",
-        "stepPreview": "Preview",
         "positionChangedConfirmTitle": "Continue with this position?",
         "positionChangedConfirmMessage": "Continuing will clear the solution moves you've entered — they're no longer valid for this position. This cannot be undone.",
         "positionChangedConfirmConfirm": "Continue",
@@ -1656,9 +1654,7 @@
         }
       },
       "preview": {
-        "title": "Preview Puzzle",
-        "moveCount": "{count} {count, plural, one {move} other {moves}}",
-        "backToEditCta": "Back to edit"
+        "moveCount": "{count} {count, plural, one {move} other {moves}}"
       },
       "whitePieces": "White Pieces",
       "blackPieces": "Black Pieces",
@@ -1674,7 +1670,10 @@
         "submitting": "Saving...",
         "saveError": "An unexpected error occurred. Please try again.",
         "notFound": "This puzzle could not be found.",
-        "unauthorized": "You can only edit your own puzzles."
+        "unauthorized": "You can only edit your own puzzles.",
+        "position": "Position",
+        "solution": "Solution and notes",
+        "done": "Done"
       },
       "detail": {
         "title": "Puzzle Detail",

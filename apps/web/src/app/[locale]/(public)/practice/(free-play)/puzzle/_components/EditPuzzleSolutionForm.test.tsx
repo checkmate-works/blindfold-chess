@@ -16,11 +16,6 @@ vi.mock('@/i18n/routing', async () => {
 
 vi.mock('@/i18n/use-safe-translations');
 
-const { mockUpdatePuzzle } = vi.hoisted(() => ({ mockUpdatePuzzle: vi.fn() }));
-vi.mock('../_actions/updatePuzzle', () => ({
-  updatePuzzle: mockUpdatePuzzle,
-}));
-
 vi.mock('@/app/[locale]/_contexts/GamePreferencesContext');
 
 vi.mock('next-navigation-guard');
@@ -58,7 +53,6 @@ function enterMove(san: string) {
 beforeEach(() => {
   mockPush.mockReset();
   mockReplace.mockReset();
-  mockUpdatePuzzle.mockReset();
   sessionStorage.clear();
 });
 
@@ -119,43 +113,36 @@ describe('EditPuzzleSolutionForm', () => {
     expect(screen.getByTestId('chess-board')).toHaveAttribute('data-interactive', 'true');
   });
 
-  it('Back persists newly-entered moves to the edit draft and navigates to /edit', () => {
+  it('Cancel goes back without the change', () => {
     sessionStorage.setItem(editDraftStorageKey(POSITION_ID), JSON.stringify(makeEditDraft()));
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
     enterMove('Nf3');
-    fireEvent.click(screen.getByRole('button', { name: 'backToPosition' }));
+    fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
 
     expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}/edit`);
     const parsed = JSON.parse(sessionStorage.getItem(editDraftStorageKey(POSITION_ID))!);
-    expect(parsed.moves).toEqual(['Nf3']);
-    expect(mockUpdatePuzzle).not.toHaveBeenCalled();
+    expect(parsed.moves).toEqual([]);
   });
 
-  it('Preview is disabled while no moves are entered', () => {
+  it('Done is disabled while no moves are entered', () => {
     sessionStorage.setItem(editDraftStorageKey(POSITION_ID), JSON.stringify(makeEditDraft()));
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
-    expect(screen.getByRole('button', { name: 'continueToPreview' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'done' })).toBeDisabled();
   });
 
-  it('Preview persists newly-entered moves to the edit draft and navigates to /edit/preview — without saving to the server', () => {
+  it('Done hands the moves back to the edit form with everything else as it was', () => {
     sessionStorage.setItem(
       editDraftStorageKey(POSITION_ID),
       JSON.stringify(makeEditDraft({ themeIds: ['theme-1'], chunkIds: ['chunk-1'] }))
     );
-
     render(<EditPuzzleSolutionForm positionId={POSITION_ID} />);
 
     enterMove('Nf3');
+    fireEvent.click(screen.getByRole('button', { name: 'done' }));
 
-    const previewBtn = screen.getByRole('button', { name: 'continueToPreview' });
-    expect(previewBtn).not.toBeDisabled();
-    fireEvent.click(previewBtn);
-
-    expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}/edit/preview`);
-    // The save-to-server now happens on the preview step, not here.
-    expect(mockUpdatePuzzle).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}/edit`);
     const parsed = JSON.parse(sessionStorage.getItem(editDraftStorageKey(POSITION_ID))!);
     expect(parsed.moves).toEqual(['Nf3']);
     expect(parsed.themeIds).toEqual(['theme-1']);

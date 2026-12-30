@@ -1,14 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChunkOption } from '@/lib/chunks/types';
-import type { ThemeOption } from '@/lib/themes/types';
-
 import { makePuzzleEditDraft } from '../__test-support__/puzzle-drafts';
 import { editDraftStorageKey } from '../_lib/edit-draft-storage';
 import type { PuzzleEditDraftV1 } from '../_lib/edit-draft-storage';
 import { EditPuzzlePositionForm } from './EditPuzzlePositionForm';
-import { mockPush } from './__test-support__/stable-router';
+import { mockPush, mockReplace } from './__test-support__/stable-router';
 
 vi.mock('@/i18n/routing', async () => {
   const { stableRouter } = await import('./__test-support__/stable-router');
@@ -32,43 +29,8 @@ vi.mock('@/app/_components');
 const POSITION_ID = '11111111-1111-1111-1111-111111111111';
 const VALID_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const OTHER_VALID_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
-
-const THEME: ThemeOption = {
-  id: 'theme-1',
-  label: 'Fork',
-  slug: 'fork',
-  category: 'tactic',
-  previewFen: null,
-  definition: null,
-  reading: null,
-  positions: [],
-};
-const CHUNK: ChunkOption = {
-  id: 'chunk-1',
-  label: 'Knight fork',
-  slug: 'knight-fork',
-  representativeFen: VALID_FEN,
-  description: null,
-  status: 'published',
-};
-
-function baseProps() {
-  return {
-    positionId: POSITION_ID,
-    initial: {
-      title: 'Mate in 1',
-      description: 'Fork the king',
-      fen: VALID_FEN,
-      solutionMoves: [{ san: 'Nf3', note: null }],
-      themes: [THEME],
-      chunks: [CHUNK],
-    },
-    available: {
-      themes: [THEME],
-      chunks: [CHUNK],
-    },
-  };
-}
+/** Nf3 cannot be played here: the knight is gone. */
+const NO_KNIGHT_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKB1R w KQkq - 0 1';
 
 function makeEditDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDraftV1 {
   return makePuzzleEditDraft({
@@ -85,77 +47,71 @@ function makeEditDraft(overrides: Partial<PuzzleEditDraftV1> = {}): PuzzleEditDr
 
 beforeEach(() => {
   mockPush.mockReset();
+  mockReplace.mockReset();
   sessionStorage.clear();
 });
 
+const EDIT = `/practice/puzzle/${POSITION_ID}/edit`;
+const storedDraft = () => JSON.parse(sessionStorage.getItem(editDraftStorageKey(POSITION_ID))!);
+
+/** Opens the page during an edit, and sets the position to `fen`. */
+function openWith(fen: string) {
+  sessionStorage.setItem(editDraftStorageKey(POSITION_ID), JSON.stringify(makeEditDraft()));
+  render(<EditPuzzlePositionForm positionId={POSITION_ID} />);
+  fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: fen } });
+}
+const done = () => fireEvent.click(screen.getByRole('button', { name: 'done' }));
+
 describe('EditPuzzlePositionForm', () => {
-  it('seeds fields from the DB-loaded `initial` when no edit draft exists', () => {
-    render(<EditPuzzlePositionForm {...baseProps()} />);
-
-    expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Mate in 1');
-    expect(screen.getByLabelText(/descriptionLabel/)).toHaveValue('Fork the king');
+  it('gives way to the edit form when no edit is in progress', () => {
+    render(<EditPuzzlePositionForm positionId={POSITION_ID} />);
+    expect(mockReplace).toHaveBeenCalledExactlyOnceWith(EDIT);
+    expect(screen.queryByRole('button', { name: 'done' })).not.toBeInTheDocument();
   });
 
-  it('prefers a resumed edit draft over the DB-loaded `initial`', () => {
-    sessionStorage.setItem(
-      editDraftStorageKey(POSITION_ID),
-      JSON.stringify(makeEditDraft({ title: 'Edited but not saved' }))
-    );
-
-    render(<EditPuzzlePositionForm {...baseProps()} />);
-
-    expect(screen.getByLabelText(/titleLabel/)).toHaveValue('Edited but not saved');
+  it('Done hands the position back with a solution that still fits, unasked', () => {
+    openWith(OTHER_VALID_FEN);
+    done();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledExactlyOnceWith(EDIT);
+    expect(storedDraft()).toMatchObject({
+      fen: OTHER_VALID_FEN,
+      moves: ['Nf3'],
+      title: 'Mate in 1',
+      themeIds: ['theme-1'],
+    });
   });
 
-  it('Continue writes the edit draft and navigates to /edit/solution', () => {
-    render(<EditPuzzlePositionForm {...baseProps()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
-
-    expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}/edit/solution`);
-    const raw = sessionStorage.getItem(editDraftStorageKey(POSITION_ID));
-    expect(raw).not.toBeNull();
-    const parsed = JSON.parse(raw!);
-    expect(parsed.moves).toEqual(['Nf3']);
-    expect(parsed.fen).toBe(VALID_FEN);
-  });
-
-  it('Cancel returns to the puzzle detail page without writing a draft', () => {
-    render(<EditPuzzlePositionForm {...baseProps()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
-
-    expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}`);
-    expect(sessionStorage.getItem(editDraftStorageKey(POSITION_ID))).toBeNull();
-  });
-
-  it('regression: changing the position prompts before clearing the carried-through moves', () => {
-    render(<EditPuzzlePositionForm {...baseProps()} />);
-
-    fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-    fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: OTHER_VALID_FEN } });
-    fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
-
+  it('asks before a solution that no longer fits is cleared, then leads to it', () => {
+    openWith(NO_KNIGHT_FEN);
+    done();
     expect(screen.getByRole('dialog', { name: 'positionChangedConfirmTitle' })).toBeInTheDocument();
     expect(mockPush).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'positionChangedConfirmConfirm' }));
-
-    expect(mockPush).toHaveBeenCalledWith(`/practice/puzzle/${POSITION_ID}/edit/solution`);
-    const parsed = JSON.parse(sessionStorage.getItem(editDraftStorageKey(POSITION_ID))!);
-    expect(parsed.fen).toBe(OTHER_VALID_FEN);
-    expect(parsed.moves).toEqual([]);
+    expect(mockPush).toHaveBeenCalledExactlyOnceWith(`${EDIT}/solution`);
+    expect(storedDraft()).toMatchObject({ fen: NO_KNIGHT_FEN, moves: [], notes: [] });
   });
 
-  it('cancelling the position-changed confirmation leaves the carried-through moves untouched', () => {
-    render(<EditPuzzlePositionForm {...baseProps()} />);
-
-    fireEvent.click(screen.getByRole('tab', { name: 'tabFen' }));
-    fireEvent.change(screen.getByLabelText('fenLabel'), { target: { value: OTHER_VALID_FEN } });
-    fireEvent.click(screen.getByRole('button', { name: 'continueToSolution' }));
+  it('keeps the solution when that is declined', () => {
+    openWith(NO_KNIGHT_FEN);
+    done();
     fireEvent.click(screen.getByRole('button', { name: 'positionChangedConfirmCancel' }));
-
     expect(mockPush).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem(editDraftStorageKey(POSITION_ID))).toBeNull();
+    expect(storedDraft()).toMatchObject({ fen: VALID_FEN, moves: ['Nf3'] });
+  });
+
+  it('Cancel goes back without the change', () => {
+    openWith(OTHER_VALID_FEN);
+    fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
+    expect(mockPush).toHaveBeenCalledExactlyOnceWith(EDIT);
+    expect(storedDraft().fen).toBe(VALID_FEN);
+  });
+
+  it('refuses a position that is not one', () => {
+    openWith('not a fen');
+    done();
+    expect(screen.getAllByText('positionInvalid').length).toBeGreaterThan(0);
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

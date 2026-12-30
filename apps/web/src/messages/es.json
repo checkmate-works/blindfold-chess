@@ -1611,7 +1611,6 @@
         "sideWhite": "Blancas",
         "sideBlack": "Negras",
         "continueToDetails": "Continuar a los detalles",
-        "continueToPreview": "Previsualizar",
         "clearBoard": "Limpiar",
         "tabBoard": "Tablero",
         "tabFen": "FEN",
@@ -1640,7 +1639,6 @@
         "stepPosition": "Posición",
         "stepSolution": "Solución",
         "stepDetails": "Detalles",
-        "stepPreview": "Vista previa",
         "positionChangedConfirmTitle": "¿Continuar con esta posición?",
         "positionChangedConfirmMessage": "Continuar eliminará los movimientos de la solución que has introducido — ya no son válidos para esta posición. Esta acción no se puede deshacer.",
         "positionChangedConfirmConfirm": "Continuar",
@@ -1656,9 +1654,7 @@
         }
       },
       "preview": {
-        "title": "Previsualizar Puzzle",
-        "moveCount": "{count} {count, plural, one {movimiento} other {movimientos}}",
-        "backToEditCta": "Volver a editar"
+        "moveCount": "{count} {count, plural, one {movimiento} other {movimientos}}"
       },
       "whitePieces": "Piezas Blancas",
       "blackPieces": "Piezas Negras",
@@ -1674,7 +1670,10 @@
         "submitting": "Guardando...",
         "saveError": "Ocurrió un error inesperado. Inténtalo de nuevo.",
         "notFound": "No se pudo encontrar este puzzle.",
-        "unauthorized": "Solo puedes editar tus propios puzzles."
+        "unauthorized": "Solo puedes editar tus propios puzzles.",
+        "position": "Posición",
+        "solution": "Solución y notas",
+        "done": "Listo"
       },
       "detail": {
         "title": "Detalle del Puzzle",
