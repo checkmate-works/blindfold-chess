@@ -37,6 +37,8 @@ import { extname, join, normalize, resolve } from "node:path";
 
 import { chromium } from "playwright-core";
 
+import { ONBOARDING_KEY } from "../src/hooks/onboarding-key";
+
 /** `apps/mobile`: the script runs as its `web-smoke` package script. */
 const appRoot = resolve(".");
 
@@ -123,9 +125,9 @@ async function checkRoutes(origin: string): Promise<string[]> {
           ? request.continue()
           : request.abort(),
       );
-      await context.addInitScript(() => {
-        localStorage.setItem("HAS_COMPLETED_ONBOARDING", "true");
-      });
+      await context.addInitScript((key) => {
+        localStorage.setItem(key, "true");
+      }, ONBOARDING_KEY);
       const page = await context.newPage();
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));

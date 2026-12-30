@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const ONBOARDING_KEY = "HAS_COMPLETED_ONBOARDING";
+import { ONBOARDING_KEY } from "./onboarding-key";
 
 /**
  * Whether the user has finished onboarding, persisted in AsyncStorage under
- * `HAS_COMPLETED_ONBOARDING` (any stored value counts as completed).
+ * `ONBOARDING_KEY` (any stored value counts as completed).
  *
  * `hasCompleted` is `false` until the read settles — gate on `isLoading`.
  * Each call holds its own state: `setCompleted` / `clearStatus` update the
