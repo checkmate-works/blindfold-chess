@@ -29,27 +29,34 @@
  * reach the inbox and Sentry, and the verdict is bound to the hash of the
  * comment that was judged.
  */
-import { type SQL, and, asc, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import 'server-only';
 
 import { positionEditRequestCheckPopulation } from '@/lib/content/check-population';
 import {
-  TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
-  type TextCheckQueueRow,
   checkNowReportingFailure,
-  judgeTextQueue,
-  textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
+import { textCheckSweep } from '@/lib/content/text-check-sweep';
 import {
-  db,
   positionEditRequestTextHashSql,
   positionEditRequestTextSql,
   positionEditRequests,
 } from '@/lib/db';
 
 export type CheckUncheckedPositionEditRequestTextsReport = TextCheckQueueReport;
+
+const judgeRequests = textCheckSweep({
+  table: positionEditRequests,
+  population: positionEditRequestCheckPopulation,
+  text: positionEditRequestTextSql,
+  textHash: positionEditRequestTextHashSql,
+  flaggedKind: 'position_edit_request_text_flagged',
+  warnings: {
+    flagged: 'position-edit-request-text-check-flagged',
+    failed: 'position-edit-request-text-check-cron-failed',
+  },
+});
 
 /**
  * Judges up to `TEXT_CHECK_BATCH_SIZE` unchecked edit requests, oldest
@@ -58,7 +65,7 @@ export type CheckUncheckedPositionEditRequestTextsReport = TextCheckQueueReport;
  * or its daily budget is spent (see `judgeTextQueue`).
  */
 export async function checkUncheckedPositionEditRequestTexts(): Promise<CheckUncheckedPositionEditRequestTextsReport> {
-  return judgeRequests(await uncheckedRequests(), '[checkUncheckedPositionEditRequestTexts]');
+  return judgeRequests('[checkUncheckedPositionEditRequestTexts]');
 }
 
 /**
@@ -72,66 +79,7 @@ export async function checkUncheckedPositionEditRequestTexts(): Promise<CheckUnc
  * next cron run picks the request up.
  */
 export async function checkPositionEditRequestTextNow(requestId: string): Promise<void> {
-  await checkNowReportingFailure('[checkPositionEditRequestTextNow]', async (errorLabel) =>
-    judgeRequests(await uncheckedRequests(eq(positionEditRequests.id, requestId)), errorLabel)
+  await checkNowReportingFailure('[checkPositionEditRequestTextNow]', (errorLabel) =>
+    judgeRequests(errorLabel, eq(positionEditRequests.id, requestId))
   );
-}
-
-/** The head of the queue, oldest first, narrowed by `only` when given. */
-function uncheckedRequests(only?: SQL): Promise<TextCheckQueueRow[]> {
-  return db
-    .select({ id: positionEditRequests.id, text: positionEditRequestTextSql() })
-    .from(positionEditRequests)
-    .where(
-      and(
-        positionEditRequestCheckPopulation(),
-        sql`${positionEditRequests.contentCheckHash} IS DISTINCT FROM ${positionEditRequestTextHashSql()}`,
-        textCheckRetryDueSql(positionEditRequests.contentCheckFailedAt),
-        only
-      )
-    )
-    .orderBy(asc(positionEditRequests.createdAt), asc(positionEditRequests.id))
-    .limit(TEXT_CHECK_BATCH_SIZE);
-}
-
-/**
- * Judges `rows` and records each verdict, only while the request still has
- * the comment that was judged. Besides the check's own columns the UPDATEs set
- * only `updated_at`, to itself.
- */
-function judgeRequests(
-  rows: readonly TextCheckQueueRow[],
-  errorLabel: string
-): Promise<CheckUncheckedPositionEditRequestTextsReport> {
-  const sameText = (row: TextCheckQueueRow) =>
-    and(eq(positionEditRequests.id, row.id), sql`${positionEditRequestTextSql()} = ${row.text}`);
-  return judgeTextQueue({
-    rows,
-    errorLabel,
-    warnings: {
-      flagged: 'position-edit-request-text-check-flagged',
-      failed: 'position-edit-request-text-check-cron-failed',
-    },
-    writeFailure: async (row) => {
-      await db
-        .update(positionEditRequests)
-        .set({
-          contentCheckFailedAt: sql`now()`,
-          updatedAt: sql`${positionEditRequests.updatedAt}`,
-        })
-        .where(sameText(row));
-    },
-    writeVerdict: (row, result) =>
-      writeCheckVerdict(result.verdict, 'position_edit_request_text_flagged', (tx) =>
-        tx
-          .update(positionEditRequests)
-          .set({
-            contentCheckHash: positionEditRequestTextHashSql(),
-            ...textVerdictColumns(result),
-            updatedAt: sql`${positionEditRequests.updatedAt}`,
-          })
-          .where(sameText(row))
-          .returning({ id: positionEditRequests.id })
-      ),
-  });
 }

@@ -37,22 +37,27 @@
  * UPDATE it builds unless the column is set explicitly, and a verdict is not
  * an edit of the problem.
  */
-import { type SQL, and, asc, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import 'server-only';
 
 import { problemCheckPopulation } from '@/lib/content/check-population';
 import {
-  TEXT_CHECK_BATCH_SIZE,
   type TextCheckQueueReport,
-  type TextCheckQueueRow,
   checkNowReportingFailure,
-  judgeTextQueue,
-  textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
-import { db, positions, problemTextHashSql, problemTextSql } from '@/lib/db';
+import { textCheckSweep } from '@/lib/content/text-check-sweep';
+import { positions, problemTextHashSql, problemTextSql } from '@/lib/db';
 
 export type CheckUncheckedProblemTextsReport = TextCheckQueueReport;
+
+const judgeProblems = textCheckSweep({
+  table: positions,
+  population: problemCheckPopulation,
+  text: problemTextSql,
+  textHash: problemTextHashSql,
+  flaggedKind: 'problem_text_flagged',
+  warnings: { flagged: 'problem-text-check-flagged', failed: 'problem-text-check-cron-failed' },
+});
 
 /**
  * Judges up to `TEXT_CHECK_BATCH_SIZE` unchecked problems, oldest first, and
@@ -61,7 +66,7 @@ export type CheckUncheckedProblemTextsReport = TextCheckQueueReport;
  * daily budget is spent (see `judgeTextQueue`).
  */
 export async function checkUncheckedProblemTexts(): Promise<CheckUncheckedProblemTextsReport> {
-  return judgeProblems(await uncheckedProblems(), '[checkUncheckedProblemTexts]');
+  return judgeProblems('[checkUncheckedProblemTexts]');
 }
 
 /**
@@ -74,58 +79,7 @@ export async function checkUncheckedProblemTexts(): Promise<CheckUncheckedProble
  * is reported to Sentry and the next cron run picks the problem up.
  */
 export async function checkProblemTextNow(problemId: string): Promise<void> {
-  await checkNowReportingFailure('[checkProblemTextNow]', async (errorLabel) =>
-    judgeProblems(await uncheckedProblems(eq(positions.id, problemId)), errorLabel)
+  await checkNowReportingFailure('[checkProblemTextNow]', (errorLabel) =>
+    judgeProblems(errorLabel, eq(positions.id, problemId))
   );
-}
-
-/** The head of the queue, oldest first, narrowed by `only` when given. */
-function uncheckedProblems(only?: SQL): Promise<TextCheckQueueRow[]> {
-  return db
-    .select({ id: positions.id, text: problemTextSql() })
-    .from(positions)
-    .where(
-      and(
-        problemCheckPopulation(),
-        sql`${positions.contentCheckHash} IS DISTINCT FROM ${problemTextHashSql()}`,
-        textCheckRetryDueSql(positions.contentCheckFailedAt),
-        only
-      )
-    )
-    .orderBy(asc(positions.createdAt), asc(positions.id))
-    .limit(TEXT_CHECK_BATCH_SIZE);
-}
-
-/**
- * Judges `rows` and records each verdict, only while the problem still has
- * the text that was judged. Besides the check's own columns the UPDATEs set
- * only `updated_at`, to itself.
- */
-function judgeProblems(
-  rows: readonly TextCheckQueueRow[],
-  errorLabel: string
-): Promise<CheckUncheckedProblemTextsReport> {
-  return judgeTextQueue({
-    rows,
-    errorLabel,
-    warnings: { flagged: 'problem-text-check-flagged', failed: 'problem-text-check-cron-failed' },
-    writeFailure: async (row) => {
-      await db
-        .update(positions)
-        .set({ contentCheckFailedAt: sql`now()`, updatedAt: sql`${positions.updatedAt}` })
-        .where(and(eq(positions.id, row.id), sql`${problemTextSql()} = ${row.text}`));
-    },
-    writeVerdict: (row, result) =>
-      writeCheckVerdict(result.verdict, 'problem_text_flagged', (tx) =>
-        tx
-          .update(positions)
-          .set({
-            contentCheckHash: problemTextHashSql(),
-            ...textVerdictColumns(result),
-            updatedAt: sql`${positions.updatedAt}`,
-          })
-          .where(and(eq(positions.id, row.id), sql`${problemTextSql()} = ${row.text}`))
-          .returning({ id: positions.id })
-      ),
-  });
 }

@@ -52,25 +52,33 @@
  * UPDATE it builds unless the column is set explicitly, and `updated_at` is
  * the "last modified" date the article's page and metadata give.
  */
-import { type SQL, and, asc, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import 'server-only';
 
 import { articleCheckPopulation } from '@/lib/content/check-population';
 import { checkLongText } from '@/lib/content/text-check';
 import {
   type TextCheckQueueReport,
-  type TextCheckQueueRow,
   checkNowReportingFailure,
-  judgeTextQueue,
-  textCheckRetryDueSql,
 } from '@/lib/content/text-check-queue';
-import { textVerdictColumns, writeCheckVerdict } from '@/lib/content/write-check-verdict';
-import { articleTextHashSql, articleTextSql, articles, db } from '@/lib/db';
+import { textCheckSweep } from '@/lib/content/text-check-sweep';
+import { articleTextHashSql, articleTextSql, articles } from '@/lib/db';
 
 /** Articles judged per cron run; the module TSDoc says why it is not 25. */
 export const ARTICLE_TEXT_CHECK_BATCH_SIZE = 5;
 
 export type CheckUncheckedArticleTextsReport = TextCheckQueueReport;
+
+const judgeArticles = textCheckSweep({
+  table: articles,
+  population: articleCheckPopulation,
+  text: articleTextSql,
+  textHash: articleTextHashSql,
+  flaggedKind: 'article_text_flagged',
+  warnings: { flagged: 'article-text-check-flagged', failed: 'article-text-check-cron-failed' },
+  batchSize: ARTICLE_TEXT_CHECK_BATCH_SIZE,
+  check: checkLongText,
+});
 
 /**
  * Judges up to {@link ARTICLE_TEXT_CHECK_BATCH_SIZE} unchecked published
@@ -80,7 +88,7 @@ export type CheckUncheckedArticleTextsReport = TextCheckQueueReport;
  * whole (see `judgeTextQueue` and `checkLongText`).
  */
 export async function checkUncheckedArticleTexts(): Promise<CheckUncheckedArticleTextsReport> {
-  return judgeArticles(await uncheckedArticles(), '[checkUncheckedArticleTexts]');
+  return judgeArticles('[checkUncheckedArticleTexts]');
 }
 
 /**
@@ -96,61 +104,7 @@ export async function checkUncheckedArticleTexts(): Promise<CheckUncheckedArticl
  * run picks the article up.
  */
 export async function checkArticleTextNow(articleId: string): Promise<void> {
-  await checkNowReportingFailure('[checkArticleTextNow]', async (errorLabel) =>
-    judgeArticles(await uncheckedArticles(eq(articles.id, articleId)), errorLabel)
+  await checkNowReportingFailure('[checkArticleTextNow]', (errorLabel) =>
+    judgeArticles(errorLabel, eq(articles.id, articleId))
   );
-}
-
-/** The head of the queue, oldest first, narrowed by `only` when given. */
-function uncheckedArticles(only?: SQL): Promise<TextCheckQueueRow[]> {
-  return db
-    .select({ id: articles.id, text: articleTextSql() })
-    .from(articles)
-    .where(
-      and(
-        articleCheckPopulation(),
-        sql`${articles.contentCheckHash} IS DISTINCT FROM ${articleTextHashSql()}`,
-        textCheckRetryDueSql(articles.contentCheckFailedAt),
-        only
-      )
-    )
-    .orderBy(asc(articles.createdAt), asc(articles.id))
-    .limit(ARTICLE_TEXT_CHECK_BATCH_SIZE);
-}
-
-/**
- * Judges `rows` with `checkLongText` and records each verdict, only while
- * the article still has the text that was judged. Besides the check's own
- * columns the UPDATEs set only `updated_at`, to itself.
- */
-function judgeArticles(
-  rows: readonly TextCheckQueueRow[],
-  errorLabel: string
-): Promise<CheckUncheckedArticleTextsReport> {
-  const sameText = (row: TextCheckQueueRow) =>
-    and(eq(articles.id, row.id), sql`${articleTextSql()} = ${row.text}`);
-  return judgeTextQueue({
-    rows,
-    errorLabel,
-    check: checkLongText,
-    warnings: { flagged: 'article-text-check-flagged', failed: 'article-text-check-cron-failed' },
-    writeFailure: async (row) => {
-      await db
-        .update(articles)
-        .set({ contentCheckFailedAt: sql`now()`, updatedAt: sql`${articles.updatedAt}` })
-        .where(sameText(row));
-    },
-    writeVerdict: (row, result) =>
-      writeCheckVerdict(result.verdict, 'article_text_flagged', (tx) =>
-        tx
-          .update(articles)
-          .set({
-            contentCheckHash: articleTextHashSql(),
-            ...textVerdictColumns(result),
-            updatedAt: sql`${articles.updatedAt}`,
-          })
-          .where(sameText(row))
-          .returning({ id: articles.id })
-      ),
-  });
 }
