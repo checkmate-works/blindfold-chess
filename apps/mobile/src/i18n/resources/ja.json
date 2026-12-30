@@ -2992,7 +2992,9 @@
         "title": "変更を破棄しますか？",
         "message": "問題は公開中の内容のまま残ります。",
         "confirm": "破棄"
-      }
+      },
+      "position": "局面",
+      "done": "完了"
     },
     "tags": {
       "themes": "テーマ",
@@ -3074,6 +3076,10 @@
       "position": "局面 · 1/3",
       "solution": "正解手順 · 2/3",
       "details": "仕上げ · 3/3"
+    },
+    "edit": {
+      "title": "パズルを編集",
+      "solution": "正解手順とメモ"
     }
   },
   "memoryCompose": {
@@ -3103,6 +3109,9 @@
     "steps": {
       "position": "局面 · 1/2",
       "details": "仕上げ · 2/2"
+    },
+    "edit": {
+      "title": "問題を編集"
     }
   },
   "problemEditRequests": {

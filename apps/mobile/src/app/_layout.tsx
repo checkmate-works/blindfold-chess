@@ -175,6 +175,12 @@ function RootStack({ isDark }: { isDark: boolean }) {
           name="practice/puzzle/compose/details"
           options={{ title: t("puzzleCompose.steps.details") }}
         />
+        {/* Editing a published one: a single screen, which opens the position
+          and the solution above when they are to change. */}
+        <Stack.Screen
+          name="practice/puzzle/compose/edit"
+          options={{ title: t("puzzleCompose.edit.title") }}
+        />
         <Stack.Screen
           name="practice/puzzle/compose/themes"
           options={{ title: t("positionCompose.tags.themes") }}
@@ -222,6 +228,10 @@ function RootStack({ isDark }: { isDark: boolean }) {
         <Stack.Screen
           name="practice/position-memory/compose/details"
           options={{ title: t("memoryCompose.steps.details") }}
+        />
+        <Stack.Screen
+          name="practice/position-memory/compose/edit"
+          options={{ title: t("memoryCompose.edit.title") }}
         />
         <Stack.Screen
           name="practice/position-memory/compose/themes"

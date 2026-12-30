@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import {
-  useLocalSearchParams,
-  useNavigation,
-  usePreventRemove,
-  useRouter,
-} from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   EMPTY_PLACEMENT,
@@ -36,7 +31,7 @@ import type { ComposeOpenResult, ComposeState } from "./compose-session";
 import {
   composeErrorKey,
   composePositionProblem,
-  publishedProblemError,
+  openFailureCode,
 } from "./compose-validation";
 import { ComposeSignUpOffer } from "./ComposeSignUpOffer";
 import { ComposeStatusLine } from "./ComposeStatusLine";
@@ -46,14 +41,15 @@ import {
   useComposeConflictAlert,
   useComposeSession,
 } from "./use-compose-session";
-import { postScreenNotice } from "../../navigation/screen-notice";
+import { useLeaveSessionWhenRemoved } from "./use-leave-session";
 import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
 
 /**
  * Problem Composer (問題を作る): writing a puzzle or a position-memory
  * problem, and this, its first step, the position. Opened with nothing for a
- * new one, with `draft`, the id of a draft to go on with, or with `edit`, the
- * id of a published problem of the member's own to change. `edit` counts when
+ * new one, or with `draft`, the id of a draft to go on with. With `edit`, the
+ * id of a published problem being edited, it is no step but the screen
+ * `EditProblemScreen` opens to change the position alone; `edit` counts when
  * both are there.
  *
  * @description
@@ -81,15 +77,13 @@ import { boardBleed, spacing, touchTarget, useTheme } from "../../theme";
  * publish or a delete the session is over before the screens close; this one
  * then draws nothing and does not start another.
  *
- * **Leaving a published problem with changes asks first.** They are in the
- * session's memory and nowhere else: an edit is not saved by itself, neither
- * as a draft nor on the device, so leaving loses it for good, and what
- * cannot be taken back is what the app asks about beforehand (the article
- * editor does the same). With nothing changed there is nothing to lose and
- * no question. Either way no notice follows: nothing was kept that it could
- * tell of, and what was dropped the author has just confirmed. The question
- * belongs to this screen because its removal is what ends the session; going
- * back from a later step to this one loses nothing.
+ * **For a published problem the button is Done** and goes back to the
+ * editing screen, which has the one button that saves. The session there is
+ * not this screen's: it neither starts nor ends it, and going back keeps the
+ * position as it is on the board, as choosing a tag does. Opened with an
+ * `edit` that is not being edited (a reload), it gives way to that screen.
+ * When the solution had to be cleared, Done leads to the solution instead,
+ * which takes this screen's place: a puzzle without one cannot be saved.
  *
  * **Next** needs a position `composePositionProblem` finds nothing wrong
  * with. For a puzzle it also stays off while the line asks for the other
@@ -122,149 +116,85 @@ export function ComposePositionScreen({ kind }: { kind: PositionDraftKind }) {
   const session = useComposeSession(kind);
 
   useComposeConflictAlert(kind);
-  useLeaveSessionWhenRemoved(kind);
+  useLeaveSessionWhenRemoved(kind, edit === undefined);
 
   return (
     <Screen edges={[]}>
-      {session !== null && session.target !== null && (
-        <DiscardQuestion kind={kind} changed={session.target.changed} />
-      )}
       {auth.status === "loading" ? (
         <PositionFormSkeleton />
       ) : !mayHaveUsername(auth) ? (
         <View style={styles.offer}>
           <ComposeSignUpOffer kind={kind} />
         </View>
+      ) : edit !== undefined ? (
+        <EditedPosition kind={kind} positionId={edit} session={session} />
       ) : (
-        <PositionStep kind={kind} asked={{ draft, edit }} session={session} />
+        <PositionStep kind={kind} draft={draft} session={session} />
       )}
     </Screen>
   );
 }
 
-/**
- * Ends the session when this screen has been removed from the stack: by the
- * header's back, the swipe, Android's back, or a pop of several screens.
- *
- * It listens to `removed`. This version of expo-router has no `beforeRemove`,
- * the event older navigation code uses for this, and a listener to it is
- * never called. Unmounting would not do either: the effects' cleanup also
- * runs when React replays them in development. `removed` comes after the
- * screen's cleanup, so unsubscribing waits for the next microtask, and the
- * listener touches nothing of the screen.
- */
-function useLeaveSessionWhenRemoved(kind: PositionDraftKind): void {
-  const navigation = useNavigation();
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("removed", () => {
-      if (composeSessions[kind].leave() === "draft") {
-        postScreenNotice({ kind: "positionDraftSaved" });
-      }
-    });
-    return () => queueMicrotask(unsubscribe);
-  }, [navigation, kind]);
-}
-
-/**
- * Asks before the screen is removed while a published problem has changes
- * that were not saved. It draws nothing, and is there only during an edit: a
- * new problem and a draft are never asked about.
- *
- * Whether to ask is looked up in the store, not in `changed`: saving ends the
- * session and closes the screens at once, which can come before this screen
- * is drawn again without its changes. Asked then, the author would be
- * offered to discard what was just saved.
- */
-function DiscardQuestion({
+/** The position of a published problem, while `EditProblemScreen` has it open. */
+function EditedPosition({
   kind,
-  changed,
+  positionId,
+  session,
 }: {
   readonly kind: PositionDraftKind;
-  readonly changed: boolean;
+  readonly positionId: string;
+  readonly session: ComposeState | null;
 }) {
-  const { t } = useTranslation();
-  const [leaving, setLeaving] = useState(false);
-  usePreventRemove(changed && !leaving, ({ repeat }) => {
-    if (composeSessions[kind].getState()?.target?.changed !== true) {
-      repeat();
-      return;
-    }
-    Alert.alert(
-      t("positionCompose.edit.discardConfirm.title"),
-      t("positionCompose.edit.discardConfirm.message"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("positionCompose.edit.discardConfirm.confirm"),
-          style: "destructive",
-          onPress: () => {
-            setLeaving(true);
-            repeat();
-          },
-        },
-      ],
-    );
-  });
-  return null;
+  const router = useRouter();
+  const open = session?.target?.positionId === positionId;
+  // Only on arrival: a session that ends under the screen was saved or left,
+  // and whoever did that is closing these screens.
+  const [missing] = useState(!open);
+  useEffect(() => {
+    if (!missing) return;
+    router.replace({
+      pathname: `${COMPOSE_KINDS[kind].routes.compose}/edit`,
+      params: { id: positionId },
+    });
+  }, [missing, router, kind, positionId]);
+  return open ? <PositionForm session={session} /> : null;
 }
 
-/** Why nothing was opened, as a code `composeErrorKey` has words for. */
-const OPEN_FAILURES: Record<Exclude<ComposeOpenResult, "ok">, string> = {
-  notFound: "notFound",
-  unreadable: "draftUnreadable",
-  newerVersion: "draftNewerVersion",
-  // A draft of another kind of problem: nothing here can show it.
-  wrongKind: "draftUnreadable",
-  signedOut: "signedOut",
-  offline: "offline",
-  failed: "generic",
-};
-
-/** What the route's params ask for; with neither, a new problem. */
-type Asked = {
-  readonly draft: string | undefined;
-  readonly edit: string | undefined;
-};
-
-/** Whether what the params ask for is being edited already. */
-function isBeingEdited(
+/** Whether `draft`, or a new problem without it, is being written already. */
+function isBeingWritten(
   kind: PositionDraftKind,
-  { draft, edit }: Asked,
+  draft: string | undefined,
 ): boolean {
   const session = composeSessions[kind].getState();
-  if (session === null) return false;
-  if (edit !== undefined) return session.target?.positionId === edit;
   // A published problem still in the session is neither a new one nor a
   // draft: drawn as either, it would take what the author enters as changes
   // to what is published.
-  if (session.target !== null) return false;
+  if (session === null || session.target !== null) return false;
   return draft === undefined || session.link?.draftId === draft;
 }
 
 /** Starts or opens the problem once, and draws the form when it is there. */
 function PositionStep({
   kind,
-  asked: params,
+  draft,
   session,
 }: {
   readonly kind: PositionDraftKind;
-  readonly asked: Asked;
+  readonly draft: string | undefined;
   readonly session: ComposeState | null;
 }) {
   const { t } = useTranslation();
   // What the screen was opened for. A later value would leave the problem
-  // being edited for another one under the author's hands.
-  const [asked] = useState(params);
+  // being written for another one under the author's hands.
+  const [asked] = useState(draft);
   const [start, setStart] = useState<"starting" | ComposeOpenResult>(() =>
-    isBeingEdited(kind, asked) ? "ok" : "starting",
+    isBeingWritten(kind, asked) ? "ok" : "starting",
   );
 
   useEffect(() => {
     if (start !== "starting") return;
     const begin = async (): Promise<ComposeOpenResult> => {
-      const { draft, edit } = asked;
-      if (edit !== undefined) return composeSessions[kind].openPublished(edit);
-      if (draft !== undefined) return composeSessions[kind].open(draft);
+      if (asked !== undefined) return composeSessions[kind].open(asked);
       await composeSessions[kind].startNew();
       return "ok";
     };
@@ -273,13 +203,10 @@ function PositionStep({
 
   if (start === "starting") return <PositionFormSkeleton />;
   if (start !== "ok") {
-    const failure = OPEN_FAILURES[start];
-    const code =
-      asked.edit === undefined ? failure : publishedProblemError(failure);
     return (
       <ScreenMessage
         // The keys are listed at `composeErrorKey`.
-        message={t(composeErrorKey(code))}
+        message={t(composeErrorKey(openFailureCode(start)))}
         testID="compose-open-failed"
       />
     );
@@ -363,8 +290,12 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
   // instruction, not a mistake, so it is grey like the valid one.
   const captionIsError = !ready && problem !== "positionEmpty";
 
-  const goOn = () =>
-    router.push(`${routes.compose}/${hasSolution ? "solution" : "details"}`);
+  const editing = session.target !== null;
+  const goOn = () => {
+    if (editing) router.back();
+    else
+      router.push(`${routes.compose}/${hasSolution ? "solution" : "details"}`);
+  };
 
   const handleNext = () => {
     if (!ready) return;
@@ -382,7 +313,8 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
           style: "destructive",
           onPress: () => {
             composeSessions[kind].update({ solution: [] });
-            goOn();
+            if (editing) router.replace(`${routes.compose}/solution`);
+            else goOn();
           },
         },
       ],
@@ -391,6 +323,10 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
 
   return (
     <>
+      {editing && (
+        // Without the "1/3" the step has while a problem is being written.
+        <Stack.Screen options={{ title: t("positionCompose.edit.position") }} />
+      )}
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}
@@ -412,8 +348,8 @@ function PositionForm({ session }: { readonly session: ComposeState }) {
           {t(captionKey)}
         </BottomBarCaption>
         <Button
-          title={t("common.next")}
-          icon="arrow-forward"
+          title={editing ? t("positionCompose.edit.done") : t("common.next")}
+          icon={editing ? undefined : "arrow-forward"}
           onPress={handleNext}
           disabled={!ready}
           size="lg"

@@ -20,6 +20,8 @@ const seen = vi.hoisted(() => ({
   /** The names of the routes in the stack, the details last. */
   stack: [] as string[],
   prevented: false,
+  onPrevented: null as unknown,
+  alert: vi.fn(),
   notice: vi.fn(),
   confirmDelete: vi.fn(),
   terms: {
@@ -33,6 +35,7 @@ const seen = vi.hoisted(() => ({
 }));
 
 vi.mock("react-native", () => ({
+  Alert: { alert: seen.alert },
   Platform: { OS: "ios" },
   ScrollView: ({ children }: { children: ReactNode }) => children,
   StyleSheet: { create: (styles: unknown) => styles },
@@ -47,8 +50,9 @@ vi.mock("expo-router", () => ({
       routes: seen.stack.map((name) => ({ name })),
     }),
   }),
-  usePreventRemove: (prevented: boolean) => {
+  usePreventRemove: (prevented: boolean, callback: unknown) => {
     seen.prevented = prevented;
+    seen.onPrevented = callback;
     return () => undefined;
   },
 }));
@@ -75,8 +79,15 @@ vi.mock("../../components", () => ({
   FormError: (p: { message: string; testID: string }) => (
     <p data-testid={p.testID}>{p.message}</p>
   ),
-  ListRow: (p: { disabled?: boolean; testID: string }) => (
-    <button data-testid={p.testID} disabled={p.disabled} />
+  ListRow: (p: {
+    subtitle?: string;
+    onPress: () => void;
+    disabled?: boolean;
+    testID: string;
+  }) => (
+    <button data-testid={p.testID} disabled={p.disabled} onClick={p.onPress}>
+      {p.subtitle}
+    </button>
   ),
   ListSection: ({ children }: { children: ReactNode }) => children,
   SectionTitle: () => null,
@@ -153,14 +164,20 @@ const session = (
 const DETAIL = "practice/position-memory/[id]";
 const POSITION = "practice/position-memory/compose/position";
 const DETAILS = "practice/position-memory/compose/details";
+const EDIT = "practice/position-memory/compose/edit";
 
-function open(target: ComposeState["target"], title = " Rook endgame ") {
+function open(
+  target: ComposeState["target"],
+  kind: PositionDraftKind = "memory",
+  payload: Partial<ComposeState["payload"]> = {},
+) {
   session.set({
-    kind: "memory",
+    kind,
     payload: {
       ...emptyPositionDraftPayload(),
       fen: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
-      title,
+      title: " Rook endgame ",
+      ...payload,
     },
     link: null,
     sync: "idle",
@@ -170,7 +187,7 @@ function open(target: ComposeState["target"], title = " Rook endgame ") {
     flipped: false,
     target,
   });
-  render(<ComposeDetailsScreen kind="memory" />);
+  render(<ComposeDetailsScreen kind={kind} />);
 }
 const CHANGED = { positionId: "p1", changed: true };
 const UNCHANGED = { positionId: "p1", changed: false };
@@ -203,6 +220,62 @@ describe("ComposeDetailsScreen", () => {
   });
 
   describe("on a published problem", () => {
+    beforeEach(() => {
+      seen.stack = ["(tabs)", DETAIL, EDIT];
+    });
+
+    it("opens the position and the solution, each by itself", () => {
+      open(UNCHANGED, "puzzle");
+      fireEvent.click(screen.getByTestId("compose-edit-position"));
+      expect(seen.router.push).toHaveBeenLastCalledWith({
+        pathname: "/practice/puzzle/compose/position",
+        params: { edit: "p1" },
+      });
+      fireEvent.click(screen.getByTestId("compose-edit-solution"));
+      expect(seen.router.push).toHaveBeenLastCalledWith(
+        "/practice/puzzle/compose/solution",
+      );
+    });
+
+    it("has no solution to edit for a position to remember", () => {
+      open(UNCHANGED);
+      expect(screen.queryByTestId("compose-edit-position")).not.toBeNull();
+      expect(screen.queryByTestId("compose-edit-solution")).toBeNull();
+    });
+
+    it("says on its row what keeps the edit from being saved", () => {
+      open(CHANGED, "puzzle", { solution: [] });
+      expect(screen.getByTestId("compose-edit-solution").textContent).toBe(
+        "positionCompose.errors.solutionRequired",
+      );
+      expect(screen.getByTestId("compose-edit-position").textContent).toBe("");
+    });
+
+    it("lets the author leave without a question when nothing changed", () => {
+      open(UNCHANGED);
+      expect(seen.prevented).toBe(false);
+    });
+
+    it("asks before changes are lost, and leaves once they are discarded", () => {
+      open(CHANGED);
+      expect(seen.prevented).toBe(true);
+      const repeat = vi.fn();
+      const leave = seen.onPrevented as (e: { repeat: () => void }) => void;
+      act(() => leave({ repeat }));
+      expect(repeat).not.toHaveBeenCalled();
+      expect(seen.alert).toHaveBeenCalledExactlyOnceWith(
+        "positionCompose.edit.discardConfirm.title",
+        "positionCompose.edit.discardConfirm.message",
+        expect.any(Array),
+      );
+      const buttons = seen.alert.mock.calls[0][2] as {
+        onPress?: () => void;
+      }[];
+      act(() => buttons[1].onPress?.());
+      expect(repeat).toHaveBeenCalledOnce();
+      expect(seen.prevented).toBe(false);
+    });
+
     it("saves changes instead of publishing, and offers no deletion", () => {
       open(CHANGED);
       expect(button().textContent).toBe("positionCompose.details.saveChanges");
@@ -234,7 +307,7 @@ describe("ComposeDetailsScreen", () => {
         kind: "positionUpdated",
         as: "memory",
       });
-      expect(seen.router.dismiss).toHaveBeenCalledExactlyOnceWith(2);
+      expect(seen.router.dismiss).toHaveBeenCalledExactlyOnceWith(1);
       expect(seen.router.replace).not.toHaveBeenCalled();
       expect(seen.prevented).toBe(false);
       // What was saved stays drawn while the screen slides away.
@@ -243,11 +316,11 @@ describe("ComposeDetailsScreen", () => {
       );
     });
 
-    it("puts the problem's page in place of the steps when nothing is under them", async () => {
-      seen.stack = [POSITION, DETAILS];
+    it("puts the problem's page in its place when nothing is under it", async () => {
+      seen.stack = [EDIT];
       open(CHANGED);
       await press();
-      expect(seen.router.dismiss).toHaveBeenCalledExactlyOnceWith(1);
+      expect(seen.router.dismiss).not.toHaveBeenCalled();
       expect(seen.router.replace).toHaveBeenCalledExactlyOnceWith({
         pathname: "/practice/position-memory/[id]",
         params: { id: "p1", title: "Rook endgame" },
@@ -259,6 +332,11 @@ describe("ComposeDetailsScreen", () => {
       open(CHANGED);
       await press();
       expect(seen.prevented).toBe(true);
+      // Asking to discard what is being saved would make no sense.
+      const repeat = vi.fn();
+      (seen.onPrevented as (e: { repeat: () => void }) => void)({ repeat });
+      expect(repeat).not.toHaveBeenCalled();
+      expect(seen.alert).not.toHaveBeenCalled();
       for (const id of ["compose-title", "compose-description"]) {
         expect(screen.getByTestId<HTMLInputElement>(id).readOnly).toBe(true);
       }

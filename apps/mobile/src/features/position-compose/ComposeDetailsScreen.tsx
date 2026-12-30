@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 import { useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -79,15 +79,6 @@ import { fontSize, spacing, useTheme } from "../../theme";
  * A refusal over tags deleted meanwhile (`draftTagsChanged`) keeps the author
  * here. The session has by then taken the draft without them, so the form
  * says what happened and the same button goes through the next time.
- *
- * **For a published problem the button saves the changes** and the steps
- * close onto the problem's page they were opened from. The terms are asked
- * for as before, since the server wants the current ones agreed to for an
- * update too. The button stays off until something has changed: such a save
- * would change nothing and only count against the author's rate limit. The
- * note says that the published problem is replaced, and there is no "Delete
- * draft": there is no draft, and deleting the problem itself is on its page,
- * which a second button in the form would only repeat.
  */
 export function ComposeDetailsScreen({ kind }: { kind: PositionDraftKind }) {
   const auth = useAuth();
@@ -114,11 +105,32 @@ export function ComposeDetailsScreen({ kind }: { kind: PositionDraftKind }) {
 
 const NO_CHUNK_IDS: readonly string[] = [];
 
-function DetailsForm({ state }: { state: ComposeState }) {
+/**
+ * The form itself, for a problem being written (`ComposeDetailsScreen`) and
+ * for a published one being edited (`EditProblemScreen`, whose TSDoc says why
+ * the two are laid out differently).
+ *
+ * For a published problem the button saves the changes and the screen closes
+ * onto the problem's page it was opened from. The terms are asked for as
+ * before, since the server wants the current ones agreed to for an update
+ * too. The button stays off until something has changed: such a save would
+ * change nothing and only count against the author's rate limit. The note says
+ * that the published problem is replaced, and there is no "Delete draft":
+ * there is no draft, and deleting the problem itself is on its page, which a
+ * second button in the form would only repeat.
+ *
+ * Leaving a published problem with changes asks first. They are in the
+ * session's memory and nowhere else: an edit is not saved by itself, neither
+ * as a draft nor on the device, so leaving loses it for good, and what cannot
+ * be taken back is what the app asks about beforehand (the article editor
+ * does the same). With nothing changed there is nothing to lose and no
+ * question.
+ */
+export function DetailsForm({ state }: { state: ComposeState }) {
   // Keys here:
   // puzzleCompose.details.{titlePlaceholder,publishNote,deleteMessage},
   // memoryCompose.details.{titlePlaceholder,publishNote,deleteMessage}
-  const { words, routes } = COMPOSE_KINDS[state.kind];
+  const { words, routes, hasSolution } = COMPOSE_KINDS[state.kind];
   const { target } = state;
   const unchanged = target !== null && !target.changed;
   const session = composeSessions[state.kind];
@@ -137,7 +149,28 @@ function DetailsForm({ state }: { state: ComposeState }) {
   const [busy, setBusy] = useState<"publish" | "delete" | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [problem, setProblem] = useState<PublishProblem | null>(null);
-  const allowLeaving = usePreventRemove(busy !== null && !leaving);
+  const allowLeaving = usePreventRemove(
+    (busy !== null || target?.changed === true) && !leaving,
+    ({ repeat }) => {
+      // The request under way settles what becomes of the changes.
+      if (busy !== null) return;
+      Alert.alert(
+        t("positionCompose.edit.discardConfirm.title"),
+        t("positionCompose.edit.discardConfirm.message"),
+        [
+          { text: t("common.cancel"), style: "cancel" },
+          {
+            text: t("positionCompose.edit.discardConfirm.confirm"),
+            style: "destructive",
+            onPress: () => {
+              setLeaving(true);
+              repeat();
+            },
+          },
+        ],
+      );
+    },
+  );
 
   const { fen, solution, title, description, themeIds, chunkIds } =
     state.payload;
@@ -279,6 +312,25 @@ function DetailsForm({ state }: { state: ComposeState }) {
   const dropped = references ? countDroppedTags(references) : 0;
   const editable = busy === null;
 
+  // The server's version of a draft, taken over in a conflict, may have no
+  // position yet, and a position being edited may be left half set up: there
+  // is no board to preview then.
+  const preview = composePositionProblem(state.kind, fen) === null && (
+    <View style={styles.preview}>
+      <SectionTitle>{t("positionCompose.details.preview")}</SectionTitle>
+      <SolutionReplay
+        fen={fen}
+        solution={previewSolution}
+        showMoveList
+        maxSize={width - SIDE_PADDING * 2}
+      />
+    </View>
+  );
+  // What keeps an edit from being saved, on the row that leads to it.
+  const invalid = target === null ? null : publishProblem(state);
+  const partProblem = (field: "position" | "solution") =>
+    invalid?.field === field ? t(composeErrorKey(invalid.code)) : undefined;
+
   return (
     <>
       <ScrollView
@@ -288,19 +340,7 @@ function DetailsForm({ state }: { state: ComposeState }) {
         keyboardDismissMode="on-drag"
       >
         <ComposeStatusLine state={state} />
-        {/* The server's version of a draft, taken over in a conflict, may
-            have no position yet: there is no board to preview then. */}
-        {composePositionProblem(state.kind, fen) === null && (
-          <View style={styles.preview}>
-            <SectionTitle>{t("positionCompose.details.preview")}</SectionTitle>
-            <SolutionReplay
-              fen={fen}
-              solution={previewSolution}
-              showMoveList
-              maxSize={width - SIDE_PADDING * 2}
-            />
-          </View>
-        )}
+        {target === null && preview}
         <TextField
           ref={titleRef}
           label={t("positionCompose.details.titleLabel")}
@@ -352,6 +392,34 @@ function DetailsForm({ state }: { state: ComposeState }) {
             testID="compose-chunks"
           />
         </ListSection>
+        {target !== null && (
+          <>
+            <ListSection>
+              <ListRow
+                title={t("positionCompose.edit.position")}
+                subtitle={partProblem("position")}
+                onPress={() =>
+                  router.push({
+                    pathname: `${routes.compose}/position`,
+                    params: { edit: target.positionId },
+                  })
+                }
+                disabled={!editable}
+                testID="compose-edit-position"
+              />
+              {hasSolution && (
+                <ListRow
+                  title={t("puzzleCompose.edit.solution")}
+                  subtitle={partProblem("solution")}
+                  onPress={() => router.push(`${routes.compose}/solution`)}
+                  disabled={!editable}
+                  testID="compose-edit-solution"
+                />
+              )}
+            </ListSection>
+            {preview}
+          </>
+        )}
         {dropped > 0 && (
           <Text
             style={[styles.note, { color: colors.mutedForeground }]}

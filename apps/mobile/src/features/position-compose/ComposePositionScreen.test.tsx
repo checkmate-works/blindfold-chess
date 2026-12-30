@@ -37,6 +37,7 @@ vi.mock("react-native", () => ({
   View: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("expo-router", () => ({
+  Stack: { Screen: () => null },
   useRouter: () => ({ push: seen.push }),
   useNavigation: () => ({ addListener: () => () => undefined }),
   useLocalSearchParams: () => ({}),

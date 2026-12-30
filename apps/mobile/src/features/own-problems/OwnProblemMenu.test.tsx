@@ -136,8 +136,8 @@ describe("the menu of a problem the viewer published", () => {
   });
 
   it.each([
-    ["puzzle", "/practice/puzzle/compose/position"],
-    ["memoryPosition", "/practice/position-memory/compose/position"],
+    ["puzzle", "/practice/puzzle/compose/edit"],
+    ["memoryPosition", "/practice/position-memory/compose/edit"],
   ] as const)(
     "closes and opens a %s in its own composer to edit",
     (kind, pathname) => {
@@ -146,7 +146,7 @@ describe("the menu of a problem the viewer published", () => {
       expect(sheet()).toBeNull();
       expect(mocks.push).toHaveBeenCalledExactlyOnceWith({
         pathname,
-        params: { edit: "p1" },
+        params: { id: "p1" },
       });
     },
   );

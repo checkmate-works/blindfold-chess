@@ -25,7 +25,8 @@ const APP_DIR = join(__dirname, "..", "..", "app");
  * The components that frame a screen. `Screen` and `TabScrollView` apply
  * the column; the `Practice*Screen` parts, `ProblemDetailScreen`,
  * `ProblemHistoryScreen` (every state of it, loading and failed included), the
- * screens that write a problem (`Compose*Screen`, `DraftsScreen`), those of
+ * screens that write or edit a problem (`Compose*Screen`, `EditProblemScreen`,
+ * `DraftsScreen`), those of
  * the pattern suggestions for one (`ProblemEditRequestsScreen`,
  * `ProblemSuggestScreen`, `Suggest*Screen`) and
  * `OnboardingScreen` are built on `Screen` (the introduction's sideways
@@ -50,6 +51,7 @@ const FRAMES = [
   "ProblemHistoryScreen",
   "ComposePositionScreen",
   "ComposeDetailsScreen",
+  "EditProblemScreen",
   "ComposeThemesScreen",
   "ComposeChunksScreen",
   "DraftsScreen",

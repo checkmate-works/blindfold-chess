@@ -11,7 +11,7 @@ import {
 
 import { isTermsError } from "../account/terms-errors";
 import { COMPOSE_KINDS } from "./compose-kinds";
-import type { ComposeState } from "./compose-session";
+import type { ComposeOpenResult, ComposeState } from "./compose-session";
 import { isSolutionPlayable } from "../puzzle-compose/solution-line";
 
 export type ComposePositionProblem =
@@ -138,3 +138,19 @@ export function composeErrorKey(code: string): string {
 export function publishedProblemError(code: string): string {
   return code === "notFound" ? "problemNotFound" : code;
 }
+
+const OPEN_FAILURES: Record<Exclude<ComposeOpenResult, "ok">, string> = {
+  notFound: "notFound",
+  unreadable: "draftUnreadable",
+  newerVersion: "draftNewerVersion",
+  // A draft of another kind of problem: nothing here can show it.
+  wrongKind: "draftUnreadable",
+  signedOut: "signedOut",
+  offline: "offline",
+  failed: "generic",
+};
+
+/** Why a session opened nothing, as a code {@link composeErrorKey} has words for. */
+export const openFailureCode = (
+  result: Exclude<ComposeOpenResult, "ok">,
+): string => OPEN_FAILURES[result];

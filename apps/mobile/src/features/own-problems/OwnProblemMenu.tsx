@@ -44,8 +44,8 @@ export function OwnProblemMenu({
       editLabel={t("ownProblems.edit")}
       onEdit={() =>
         router.push({
-          pathname: `${COMPOSE_KINDS[composeKind].routes.compose}/position`,
-          params: { edit: id },
+          pathname: `${COMPOSE_KINDS[composeKind].routes.compose}/edit`,
+          params: { id },
         })
       }
       deleteLabel={t("ownProblems.delete")}
