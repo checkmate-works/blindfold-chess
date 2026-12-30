@@ -23,6 +23,12 @@
  * device. For the same reason `Accelerometer.requestPermissionsAsync()` is
  * never called.
  *
+ * On Android `expo-sensors` adds ACTIVITY_RECOGNITION to the app's manifest,
+ * whichever of its sensors the app reads. Only its pedometer and
+ * `DeviceMotion` use that permission, so `android.blockedPermissions` in
+ * `app.json` takes it out again: a store listing should not say that the app
+ * recognises physical activity. Reading one of those two needs it back.
+ *
  * Trying it: in a development build the same shake also opens React
  * Native's developer menu. The iOS Simulator produces no acceleration (its
  * Shake command sends the system shake event, not accelerometer samples),
