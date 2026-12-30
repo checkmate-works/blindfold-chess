@@ -28,7 +28,8 @@
     "sessionQuitNoticeUnrecorded": "Sessão encerrada.",
     "trainingEndedNotice": "Treinamento finalizado",
     "loadMore": "Carregar mais",
-    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente."
+    "loadMoreFailed": "Não foi possível carregar mais. Toque para tentar novamente.",
+    "tapToRetry": "Toque para tentar novamente"
   },
   "tabs": {
     "home": "Início",
@@ -2372,7 +2373,6 @@
       "mineOnly": "Publicadas por mim",
       "empty": "Nenhuma partida foi compartilhada ainda.",
       "loadFailed": "Não foi possível carregar as partidas.",
-      "tapToRetry": "Toque para tentar novamente",
       "retry": "Tentar novamente",
       "opponent": "{{engine}} (Elo {{elo}})",
       "comments": "{{count}} comentários",
@@ -2506,7 +2506,6 @@
   },
   "problemList": {
     "loadFailed": "Não foi possível carregar a lista.",
-    "tapToRetry": "Toque para tentar novamente",
     "sorts": {
       "new": "Novos",
       "popular": "Populares",
@@ -2736,7 +2735,6 @@
     "usernameMessage": "Escolha um nome de usuário para ler os chunks que outros membros escreveram",
     "inReview": "Em análise",
     "retry": "Tentar novamente",
-    "tapToRetry": "Toque para tentar novamente",
     "status": {
       "draft": "Busca sugestões",
       "published": "Publicado"

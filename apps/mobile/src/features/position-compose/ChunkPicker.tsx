@@ -13,6 +13,7 @@ import {
   BoardThumb,
   ListRow,
   ListSection,
+  LoadFailedRow,
   Screen,
   SectionTitle,
   SkeletonListRow,
@@ -180,11 +181,9 @@ export function ChunkPicker({
               );
             })}
             {sectionFailed && (
-              <ListRow
+              <LoadFailedRow
                 title={t("problemList.loadFailed")}
-                subtitle={t("problemList.tapToRetry")}
-                accessory="none"
-                onPress={tags.reload}
+                onRetry={tags.reload}
                 testID="compose-chunks-selected-failed"
               />
             )}

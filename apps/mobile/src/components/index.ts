@@ -80,6 +80,7 @@ export {
   useListIconGlyph,
   type ListIconTone,
 } from "./List";
+export { LoadFailedRow } from "./LoadFailedRow";
 export { LoadMoreRow } from "./LoadMoreRow";
 export { PracticeListIcon } from "./PracticeListIcon";
 export { ModeButtonRow } from "./ModeButtonRow";

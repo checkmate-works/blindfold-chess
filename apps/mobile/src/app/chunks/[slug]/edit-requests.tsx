@@ -106,7 +106,7 @@ export default function ChunkEditRequestsScreen() {
               ? t("chunks.detail.notFound")
               : t("chunks.detail.loadFailed")
           }
-          subtitle={answer === "failed" ? t("chunks.tapToRetry") : undefined}
+          subtitle={answer === "failed" ? t("common.tapToRetry") : undefined}
           accessory="none"
           onPress={answer === "failed" ? reload : undefined}
           testID={`chunk-edit-requests-${answer}`}

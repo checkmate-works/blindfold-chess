@@ -150,7 +150,7 @@ export function SharedGamesCards({
       <ListSection>
         <ListRow
           title={t("sharedGames.list.loadFailed")}
-          subtitle={t("sharedGames.list.tapToRetry")}
+          subtitle={t("common.tapToRetry")}
           onPress={() => void list.reload()}
           testID="shared-games-failed"
         />

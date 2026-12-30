@@ -11,6 +11,7 @@ import { POSITION_DRAFT_MAX_TAG_IDS } from "@blindfold-chess/features/position-d
 import {
   ListRow,
   ListSection,
+  LoadFailedRow,
   Screen,
   SkeletonListSection,
 } from "../../components";
@@ -102,11 +103,9 @@ export function ThemePicker({
           <SkeletonListSection rows={8} subtitle />
         ) : status === "failed" ? (
           <ListSection>
-            <ListRow
+            <LoadFailedRow
               title={t("problemList.loadFailed")}
-              subtitle={t("problemList.tapToRetry")}
-              accessory="none"
-              onPress={reload}
+              onRetry={reload}
               testID="compose-themes-failed"
             />
           </ListSection>

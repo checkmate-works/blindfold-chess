@@ -117,9 +117,7 @@ export function ProblemEditRequestsScreen({ kind }: { kind: OwnProblemKind }) {
               ? t("problemEditRequests.notFound")
               : t("problemList.loadFailed")
           }
-          subtitle={
-            answer === "failed" ? t("problemList.tapToRetry") : undefined
-          }
+          subtitle={answer === "failed" ? t("common.tapToRetry") : undefined}
           accessory="none"
           onPress={answer === "failed" ? reload : undefined}
           testID={`problem-edit-requests-${answer}`}

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import {
   BOARD_THUMB_SIZE,
-  ListRow,
   ListSection,
+  LoadFailedRow,
   LoadMoreRow,
   SkeletonListSection,
 } from "../../components";
@@ -80,11 +80,9 @@ export function ProblemListSections<T extends { readonly id: string }>({
   if (state.status === "failed") {
     return (
       <ListSection>
-        <ListRow
+        <LoadFailedRow
           title={t("problemList.loadFailed")}
-          subtitle={t("problemList.tapToRetry")}
-          accessory="none"
-          onPress={() => void reload()}
+          onRetry={() => void reload()}
           testID={`${testID}-failed`}
         />
       </ListSection>
