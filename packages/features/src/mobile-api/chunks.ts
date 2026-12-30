@@ -22,8 +22,6 @@ export const CHUNK_TITLE_MAX_LENGTH = 255;
 export const CHUNK_SLUG_MAX_LENGTH = 50;
 /** The most a chunk's description may hold, in characters once trimmed. */
 export const CHUNK_DESCRIPTION_MAX_LENGTH = 5000;
-/** The most an edit request's reason may hold, in characters once trimmed. */
-export const CHUNK_EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
 
 /**
  * What a chunk's slug may be: lowercase letters, digits and single hyphens

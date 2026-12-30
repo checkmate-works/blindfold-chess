@@ -12,6 +12,7 @@
  * parameterised by ~10 callbacks would bury those invariants behind
  * indirection for no real gain.
  */
+import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@blindfold-chess/features/mobile-api';
 
 /**
  * Lifecycle states for an edit-request row (chunk and position variants
@@ -25,14 +26,6 @@ export type EditRequestStatus = (typeof EDIT_REQUEST_STATUSES)[number];
 export function isEditRequestStatus(value: unknown): value is EditRequestStatus {
   return typeof value === 'string' && (EDIT_REQUEST_STATUSES as readonly string[]).includes(value);
 }
-
-/**
- * Practical upper bound for the proposer-side `comment` field. The DB
- * column is `text` (unbounded); the cap keeps the UI honest. 2,000 chars
- * covers a full paragraph or two of rationale without enabling
- * spam-length blobs.
- */
-export const EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
 
 /**
  * The proposer's comment as it is stored: trimmed, `null` when blank or not

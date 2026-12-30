@@ -1,5 +1,5 @@
 import {
-  POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH,
+  EDIT_REQUEST_COMMENT_MAX_LENGTH,
   type MobileChunkSummary,
   type MobilePositionEditRequest,
   type MobilePositionEditRequestAction,
@@ -166,8 +166,7 @@ export function problemEditRequestProblem(
   ) {
     return "nothingToAdd";
   }
-  return (submit.comment?.length ?? 0) >
-    POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH
+  return (submit.comment?.length ?? 0) > EDIT_REQUEST_COMMENT_MAX_LENGTH
     ? "commentTooLong"
     : null;
 }

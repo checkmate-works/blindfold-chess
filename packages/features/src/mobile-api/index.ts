@@ -15,6 +15,7 @@ import type { MobileChunkSummary } from "./chunks";
 import { MOBILE_PROBLEM_KINDS, type MobileProblemKind } from "./problem-kinds";
 
 export * from "./chunks";
+export * from "./edit-requests";
 export * from "./feed";
 export * from "./problem-kinds";
 
@@ -1345,9 +1346,6 @@ export type MobilePositionEditRequestSubmit = {
   proposedChunkIds: string[];
   comment?: string | null;
 };
-
-/** The most characters the reason of a tag suggestion may hold, once trimmed. */
-export const POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH = 2000;
 
 /** What `POST …/edit-requests/<id>/<action>` may be. */
 export const MOBILE_POSITION_EDIT_REQUEST_ACTIONS = [

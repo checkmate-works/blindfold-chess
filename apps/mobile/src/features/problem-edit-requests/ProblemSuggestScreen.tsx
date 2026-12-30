@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
+import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from "@blindfold-chess/features/mobile-api";
 
 import { mayHaveUsername } from "../../auth/membership";
 import { useAuth } from "../../auth/use-auth";
@@ -268,7 +268,7 @@ function SuggestForm({
           if (problem !== null) setProblem(null);
         }}
         placeholder={t("chunks.suggest.commentPlaceholder")}
-        maxLength={POSITION_EDIT_REQUEST_COMMENT_MAX_LENGTH}
+        maxLength={EDIT_REQUEST_COMMENT_MAX_LENGTH}
         hint={commentProblem ?? undefined}
         error={commentProblem !== null}
         editable={!busy}

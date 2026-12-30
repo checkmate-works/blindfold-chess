@@ -1,6 +1,5 @@
+import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@blindfold-chess/features/mobile-api';
 import { describe, expect, it } from 'vitest';
-
-import { EDIT_REQUEST_COMMENT_MAX_LENGTH } from '@/lib/edit-requests/shared';
 
 import { CHUNK_EDIT_REQUEST_DESCRIPTION_MAX_LENGTH, validateSubmitEditRequest } from './validation';
 

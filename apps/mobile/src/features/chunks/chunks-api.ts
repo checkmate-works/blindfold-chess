@@ -5,7 +5,7 @@ import {
 } from "@blindfold-chess/features/common";
 import {
   CHUNK_DESCRIPTION_MAX_LENGTH,
-  CHUNK_EDIT_REQUEST_COMMENT_MAX_LENGTH,
+  EDIT_REQUEST_COMMENT_MAX_LENGTH,
   CHUNK_SLUG_MAX_LENGTH,
   CHUNK_SLUG_PATTERN,
   CHUNK_TITLE_MAX_LENGTH,
@@ -558,7 +558,7 @@ export function editRequestProblem(
   if ((proposedDescription ?? "").length > CHUNK_DESCRIPTION_MAX_LENGTH) {
     return "descriptionTooLong";
   }
-  if ((comment ?? "").length > CHUNK_EDIT_REQUEST_COMMENT_MAX_LENGTH) {
+  if ((comment ?? "").length > EDIT_REQUEST_COMMENT_MAX_LENGTH) {
     return "commentTooLong";
   }
   return null;
