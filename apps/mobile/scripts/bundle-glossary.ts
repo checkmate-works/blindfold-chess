@@ -22,27 +22,26 @@ type WebTerm = {
   category?: string;
 };
 
-/** The web's `slugifyTerm` (apps/web/src/lib/glossary/slug.ts), so slugs match its URLs. */
-function slugify(term: string): string {
-  return term
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "");
-}
+/** Imports a module of the web app by its path under `apps/web/src`. */
+const importFromWeb = (path: string): Promise<unknown> =>
+  import(pathToFileURL(resolve("../web/src", path)).href);
 
 async function main() {
-  const source = resolve("../web/src/lib/db/data/chess-terms.ts");
-  const { chessTerms } = (await import(pathToFileURL(source).href)) as {
-    chessTerms: readonly WebTerm[];
+  const { chessTerms } = (await importFromWeb(
+    "lib/db/data/chess-terms.ts",
+  )) as { chessTerms: readonly WebTerm[] };
+  // The web's own derivation, so that a slug here is the one in its URLs.
+  const { slugifyTerm } = (await importFromWeb("lib/glossary/slug.ts")) as {
+    slugifyTerm: (term: string) => string;
   };
   const terms = chessTerms.map((t) => ({
-    slug: slugify(t.term),
+    slug: slugifyTerm(t.term),
     term: t.term,
     termJa: t.termJa ?? t.term,
     definitionJa: t.definition,
     definitionEn: t.definitionEn ?? t.definition,
     aliases: t.aliases ?? [],
-    relatedTerms: (t.relatedTerms ?? []).map(slugify),
+    relatedTerms: (t.relatedTerms ?? []).map(slugifyTerm),
     category: t.category ?? "general",
   }));
   const outDir = resolve("src/features/glossary/generated");
