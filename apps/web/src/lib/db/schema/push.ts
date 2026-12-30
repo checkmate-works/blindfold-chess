@@ -1,10 +1,9 @@
 // Per-domain schema slice — push notifications.
 //
 // `push_tokens`: where a member's devices can be reached by push.
+import type { PushPlatform } from '@blindfold-chess/features/mobile-api';
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
-
-import type { PushPlatform } from '@/lib/push/tokens';
 
 import { createdAtOnly, localeColumn } from './columns';
 
