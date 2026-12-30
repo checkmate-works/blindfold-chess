@@ -41,7 +41,7 @@ export function CreatePuzzleDetailsForm({ availableThemes, availableChunks }: Pr
       previousStepPath="/practice/puzzle/new/solution"
       stepPath="/practice/puzzle/new/details"
       detailBasePath="/practice/puzzle"
-      stepIndicator={<PuzzleStepIndicator flow="create" current="details" />}
+      stepIndicator={<PuzzleStepIndicator current="details" />}
       availableThemes={availableThemes}
       availableChunks={availableChunks}
       create={(slot, fields) =>

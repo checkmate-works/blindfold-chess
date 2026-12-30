@@ -42,6 +42,8 @@ const GATING_HELPERS: Record<string, string> = {
   '(protected)/mypage/(confirmed)/problems/_lib/createMyProblemsPage.tsx': 'createMyProblemsPage(',
   '(public)/chunks/[slug]/_lib/load-editable-chunk.ts': 'loadEditableChunk(',
   '(public)/practice/(free-play)/_lib/create-position-route-pages.tsx': 'createPositionEditPage(',
+  '(public)/practice/(free-play)/puzzle/_lib/create-puzzle-edit-part-page.tsx':
+    'createPuzzleEditPartPage(',
 };
 
 /**
@@ -64,7 +66,7 @@ const PUBLIC_PAGES_REQUIRING_SIGN_IN = [
   'practice/(free-play)/position-memory/[id]/edit/page.tsx',
   'practice/(free-play)/position-memory/new/details/page.tsx',
   'practice/(free-play)/puzzle/[id]/edit/page.tsx',
-  'practice/(free-play)/puzzle/[id]/edit/preview/page.tsx',
+  'practice/(free-play)/puzzle/[id]/edit/position/page.tsx',
   'practice/(free-play)/puzzle/[id]/edit/solution/page.tsx',
   'practice/(free-play)/puzzle/new/details/page.tsx',
   'repertoires/new/page.tsx',

@@ -22,6 +22,7 @@ import { readDraft, writeDraft } from '../_lib/draft-storage';
 import type { PuzzleDraftV1 } from '../_lib/draft-storage';
 import { validatePuzzleSolution } from '../_lib/validate-puzzle-form';
 import { PuzzleSolutionFormBody } from './PuzzleSolutionFormBody';
+import { PuzzleStepIndicator } from './PuzzleStepIndicator';
 
 type Props = {
   /** Mirrors CreatePuzzlePositionForm's — disabled behind the guest gate. */
@@ -127,7 +128,7 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
 
   return (
     <PuzzleSolutionFormBody
-      flow="create"
+      stepIndicator={<PuzzleStepIndicator current="solution" />}
       step={{
         ...step,
         pending: step.pending || (draftsEnabled && !opened),
@@ -137,6 +138,8 @@ export function CreatePuzzleSolutionForm({ disableUnsavedGuard = false }: Props 
       }}
       onContinue={handleContinue}
       continueLabel={t('continueToDetails')}
+      onBack={step.handleBack}
+      backLabel={t('backToPosition')}
       draftBar={
         draftsEnabled && (
           <>

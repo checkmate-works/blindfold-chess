@@ -2989,7 +2989,9 @@
         "title": "Discard your changes?",
         "message": "The problem stays as it is published now.",
         "confirm": "Discard"
-      }
+      },
+      "position": "Position",
+      "done": "Done"
     },
     "tags": {
       "themes": "Themes",
@@ -3071,6 +3073,10 @@
       "position": "Position · 1/3",
       "solution": "Solution · 2/3",
       "details": "Details · 3/3"
+    },
+    "edit": {
+      "title": "Edit puzzle",
+      "solution": "Solution and notes"
     }
   },
   "memoryCompose": {
@@ -3100,6 +3106,9 @@
     "steps": {
       "position": "Position · 1/2",
       "details": "Details · 2/2"
+    },
+    "edit": {
+      "title": "Edit problem"
     }
   },
   "problemEditRequests": {

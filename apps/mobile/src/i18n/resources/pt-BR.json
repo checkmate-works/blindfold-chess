@@ -2989,7 +2989,9 @@
         "title": "Descartar as alterações?",
         "message": "O conteúdo publicado atualmente será mantido.",
         "confirm": "Descartar"
-      }
+      },
+      "position": "Posição",
+      "done": "Concluir"
     },
     "tags": {
       "themes": "Temas",
@@ -3071,6 +3073,10 @@
       "position": "Posição · 1/3",
       "solution": "Solução · 2/3",
       "details": "Detalhes · 3/3"
+    },
+    "edit": {
+      "title": "Editar problema",
+      "solution": "Solução e notas"
     }
   },
   "memoryCompose": {
@@ -3100,6 +3106,9 @@
     "steps": {
       "position": "Posição · 1/2",
       "details": "Detalhes · 2/2"
+    },
+    "edit": {
+      "title": "Editar posição"
     }
   },
   "problemEditRequests": {

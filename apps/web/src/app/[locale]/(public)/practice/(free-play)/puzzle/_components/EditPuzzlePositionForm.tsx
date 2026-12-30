@@ -1,131 +1,98 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useUnsavedChanges } from '@/_hooks/useUnsavedChanges';
 import { FormErrorBanner, LocalizedUnsavedChangesDialog } from '@/app/_components';
 import { useRouter } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 
-import type { PositionTagBundle } from '@/lib/positions/tag-loader';
-
+import { EditableBoardSkeleton } from '../../_components/EditableBoardSkeleton';
 import { useFenBoardEditor } from '../../_hooks/use-fen-board-editor';
 import { usePositionDraftHydration } from '../../_hooks/use-position-draft-hydration';
-import { useTagSelection } from '../../_hooks/use-tag-selection';
-import { resolveOptionsByIds } from '../../_lib/resolve-options';
 import { usePuzzlePositionStep } from '../_hooks/use-puzzle-position-step';
 import type { PuzzleEditDraftV1 } from '../_lib/edit-draft-storage';
 import { readEditDraft, writeEditDraft } from '../_lib/edit-draft-storage';
-import { stringArraysEqual } from '../_lib/string-arrays-equal';
 import { PositionChangedModal } from './PositionChangedModal';
 import { PuzzlePositionFields } from './PuzzlePositionFields';
-import { PuzzleStepIndicator } from './PuzzleStepIndicator';
 
 type Props = {
   positionId: string;
-  initial: {
-    title: string;
-    description: string | null;
-    fen: string;
-    solutionMoves: Array<{ san: string; note: string | null }>;
-  } & PositionTagBundle;
-  available: PositionTagBundle;
 };
 
-export function EditPuzzlePositionForm({ positionId, initial, available }: Props) {
+/**
+ * The position of a published puzzle, changed by itself. Done puts it in the
+ * edit draft and goes back to `EditPuzzleForm`, which saves.
+ *
+ * The solution is kept as long as it can be played from the new position.
+ * When it cannot, the author is asked first, and Done then leads to the
+ * solution instead: a puzzle without one cannot be saved.
+ *
+ * Opened without an edit in progress (a URL opened directly), it gives way
+ * to that form, which has the puzzle to start from.
+ */
+export function EditPuzzlePositionForm({ positionId }: Props) {
   const router = useRouter();
   const t = useTranslations('practice.puzzle.create');
+  const tEdit = useTranslations('practice.puzzle.edit');
 
-  const initialMovesRef = useRef(initial.solutionMoves.map((m) => m.san));
-  const initialNotesRef = useRef(initial.solutionMoves.map((m) => m.note ?? ''));
-  const initialMoves = initialMovesRef.current;
-  const initialNotes = initialNotesRef.current;
-  const initialDescription = initial.description ?? '';
-
-  const [title, setTitle] = useState(initial.title);
-  const [description, setDescription] = useState(initialDescription);
-
-  const board = useFenBoardEditor({ initialFen: initial.fen });
-  const tags = useTagSelection({ initialThemes: initial.themes, initialChunks: initial.chunks });
+  const editPath = `/practice/puzzle/${positionId}/edit`;
+  const [draft, setDraft] = useState<PuzzleEditDraftV1 | null>(null);
+  const board = useFenBoardEditor();
 
   const step = usePuzzlePositionStep({
     board,
-    title,
-    initialMoves,
-    initialNotes,
-    initialFen: initial.fen,
+    keepPlayableSolution: true,
     writeDraft: (moves, notes) =>
+      draft !== null &&
       writeEditDraft(positionId, {
-        version: 1,
+        ...draft,
         fen: board.trimmedFen,
-        title,
-        description,
         moves,
         notes,
         activeTab: board.activeTab,
         sideToMove: board.sideToMove,
         flipped: board.flipped,
-        themeIds: tags.themeIds,
-        chunkIds: tags.chunkIds,
       }),
-    nextPath: `/practice/puzzle/${positionId}/edit/solution`,
+    nextPath: (moves) => (moves.length === 0 ? `${editPath}/solution` : editPath),
     draftWriteFailedMessage: t('draftWriteFailed'),
   });
 
-  // Resume an in-progress edit (e.g. returning from the solution step's Back
-  // button, or a reload mid-edit) from the ID-scoped edit draft; otherwise
-  // the DB-loaded `initial` values already seeded every field above.
-  usePositionDraftHydration<PuzzleEditDraftV1>({
+  const { ready } = usePositionDraftHydration<PuzzleEditDraftV1>({
     read: () => readEditDraft(positionId),
-    apply: (draft) => {
-      board.setFenInput(draft.fen);
-      board.setBoardFen(draft.fen);
-      board.setSideToMove(draft.sideToMove);
-      board.setActiveTab(draft.activeTab);
-      board.setFlipped(draft.flipped);
-      setTitle(draft.title);
-      setDescription(draft.description);
-      step.seedCarried(draft.moves, draft.notes, draft.fen);
-      tags.setSelectedThemes(resolveOptionsByIds(draft.themeIds, available.themes));
-      tags.setSelectedChunks(resolveOptionsByIds(draft.chunkIds, available.chunks));
+    apply: (stored) => {
+      setDraft(stored);
+      board.setFenInput(stored.fen);
+      board.setBoardFen(stored.fen);
+      board.setSideToMove(stored.sideToMove);
+      board.setActiveTab(stored.activeTab);
+      board.setFlipped(stored.flipped);
+      step.seedCarried(stored.moves, stored.notes, stored.fen);
     },
   });
 
-  const isDirty =
-    !step.submitted &&
-    (title !== initial.title ||
-      description !== initialDescription ||
-      board.fenInput.trim() !== initial.fen ||
-      !stringArraysEqual(step.carriedMoves, initialMoves) ||
-      !stringArraysEqual(step.carriedNotes, initialNotes) ||
-      tags.changed);
+  const missing = ready && draft === null;
+  useEffect(() => {
+    if (missing) router.replace(editPath);
+  }, [missing, router, editPath]);
 
-  const { isBlocking, confirm, cancel } = useUnsavedChanges({ isDirty });
+  const { isBlocking, confirm, cancel } = useUnsavedChanges({
+    isDirty: draft !== null && !step.submitted && board.fenInput.trim() !== draft.fen,
+  });
+
+  if (draft === null) return <EditableBoardSkeleton />;
 
   return (
     <>
       <div className="space-y-6">
-        <PuzzleStepIndicator flow="edit" current="position" />
-
         <FormErrorBanner ref={step.submitError.summaryRef} message={step.submitError.formMessage} />
 
         <PuzzlePositionFields
           board={board}
-          details={{
-            title,
-            onTitleChange: setTitle,
-            titleError: step.submitError.messageFor('title'),
-            description,
-            onDescriptionChange: setDescription,
-            tags,
-            availableThemes: available.themes,
-            availableChunks: available.chunks,
-            pending: step.pending,
-          }}
           pending={step.pending}
           onContinue={step.handleContinue}
-          continueLabel={t('continueToSolution')}
-          onCancel={() => router.push(`/practice/puzzle/${positionId}`)}
+          continueLabel={tEdit('done')}
+          onCancel={() => router.push(editPath)}
           cancelLabel={t('cancel')}
           fenError={step.submitError.messageFor('fen')}
         />

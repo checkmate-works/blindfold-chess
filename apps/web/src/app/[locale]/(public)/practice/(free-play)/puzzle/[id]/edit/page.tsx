@@ -2,14 +2,15 @@
  * Edit Puzzle (パズルを編集, `/practice/puzzle/[id]/edit`)
  *
  * @description
- * Owner-only first step of puzzle editing: the position, title, description and tags form.
+ * Owner-only form that edits a puzzle: title, description and tags, with the position and the
+ * solution on pages of their own.
  */
 import {
   PUZZLE_ROUTE,
   createPositionEditPage,
 } from '@/app/[locale]/(public)/practice/(free-play)/_lib/create-position-route-pages';
 
-import { EditPuzzlePositionForm } from '../../_components/EditPuzzlePositionForm';
+import { EditPuzzleForm } from '../../_components/EditPuzzleForm';
 import { loadPuzzleWithSolutions } from '../../_lib/load-puzzle';
 
 const { generateMetadata, Page } = createPositionEditPage(PUZZLE_ROUTE, {
@@ -20,7 +21,7 @@ const { generateMetadata, Page } = createPositionEditPage(PUZZLE_ROUTE, {
       solutions[0]?.solutionMoves.map((m) => ({ san: m.san, note: m.note ?? null })) ?? [];
 
     return (
-      <EditPuzzlePositionForm
+      <EditPuzzleForm
         positionId={position.id}
         initial={{
           title: position.title,

@@ -5,7 +5,6 @@ import { validatePuzzlePosition } from './validate-puzzle-form';
 const valid = {
   trimmedFen: '8/8/8/8/4P3/8/8/4K2k w - - 0 1',
   isFenValid: true,
-  title: 'Mate in 1',
 };
 
 describe('validatePuzzlePosition', () => {
@@ -22,23 +21,5 @@ describe('validatePuzzlePosition', () => {
       field: 'fen',
       key: 'positionInvalid',
     });
-  });
-
-  it('blames the title control for a blank title', () => {
-    expect(validatePuzzlePosition({ ...valid, title: '  ' })).toEqual({
-      field: 'title',
-      key: 'titleRequired',
-    });
-  });
-
-  it('asks for no title when the step has none (the create flow)', () => {
-    const { title: _title, ...withoutTitle } = valid;
-    expect(validatePuzzlePosition(withoutTitle)).toBeNull();
-  });
-
-  it('gates the position before the title', () => {
-    expect(validatePuzzlePosition({ trimmedFen: '', isFenValid: false, title: '' })?.field).toBe(
-      'fen'
-    );
   });
 });

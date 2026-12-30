@@ -57,6 +57,10 @@ import { boardSideInset, spacing } from "../../../../theme";
  * back over, and a board standing at an earlier move would need its input
  * locked, one more state to show and explain.
  *
+ * **For a published puzzle being edited** (`EditProblemScreen`) the screen is
+ * no step: its button is Done and goes back there, where everything is saved
+ * at once.
+ *
  * A draft written elsewhere may hold a line that cannot be played. The board
  * then stands where the line breaks, the row says so, and nothing can be
  * entered until the moves from there on have been taken back.
@@ -82,10 +86,14 @@ export default function PuzzleSolutionStep() {
   const unusable =
     state !== null &&
     composePositionProblem("puzzle", state.payload.fen) !== null;
+  const edited = state?.target?.positionId;
   useEffect(() => {
-    if (unusable && focused)
-      router.dismissTo("/practice/puzzle/compose/position");
-  }, [unusable, focused, router]);
+    if (!unusable || !focused) return;
+    router.dismissTo({
+      pathname: "/practice/puzzle/compose/position",
+      params: edited === undefined ? {} : { edit: edited },
+    });
+  }, [unusable, focused, router, edited]);
 
   if (state === null || unusable) {
     return <SessionScreen edges={["left", "right"]}>{null}</SessionScreen>;
@@ -111,6 +119,7 @@ function SolutionEditor({ state }: { state: ComposeState }) {
   const insets = useSafeAreaInsets();
   const { fen, solution } = state.payload;
   const { flipped } = state;
+  const editing = state.target !== null;
 
   const playable = isSolutionPlayable(fen, solution);
   const open = playable && solutionEnd(fen, solution) === "open";
@@ -154,6 +163,8 @@ function SolutionEditor({ state }: { state: ComposeState }) {
     <SessionScreen edges={["left", "right"]}>
       <Stack.Screen
         options={{
+          // Without the "2/3" the step has while a puzzle is being written.
+          ...(editing && { title: t("puzzleCompose.edit.solution") }),
           headerRight: () => (
             <HeaderIconButton
               icon="swap-vertical"
@@ -221,8 +232,14 @@ function SolutionEditor({ state }: { state: ComposeState }) {
               onOpenNotes={() => setNotesOpen(true)}
             />
             <Button
-              title={t("common.next")}
-              onPress={() => router.push("/practice/puzzle/compose/details")}
+              title={
+                editing ? t("positionCompose.edit.done") : t("common.next")
+              }
+              onPress={() =>
+                editing
+                  ? router.back()
+                  : router.push("/practice/puzzle/compose/details")
+              }
               disabled={solution.length === 0}
               size="sm"
               fullWidth

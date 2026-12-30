@@ -201,10 +201,10 @@ end).
   app as well (`features/problem-edit-requests/`), through the web's own
   core. Puzzles and position-memory problems are drafted and
   published in the app (`features/position-compose/`); a published one is
-  edited and deleted from its own page, the edit on the same screens that
-  write a new one, without making a draft. Whatever the viewer published has
-  Edit and Delete under the "⋯" of the author line on its page
-  (`components/OwnContentMenu.tsx`), where another member's has Report and
+  edited and deleted from its own page, the edit on one screen that opens
+  the position and the solution by themselves, without making a draft.
+  Whatever the viewer published has Edit and Delete under the "⋯" of the
+  author line on its page (`components/OwnContentMenu.tsx`), where another member's has Report and
   Block, never as buttons of the page. A member the
   web lets write articles writes theirs in the app too, as a small Markdown
   (`features/articles/ArticleEditor.tsx`): text only, since the app has no
@@ -429,9 +429,9 @@ Paths are under `src/` unless they start with `apps/` or `scripts/`.
   `features/position-compose/compose-kinds.ts` (what differs between the two),
   `CreateProblemButton.tsx` (a problem list's "+"),
   `ComposePositionScreen.tsx`, then `compose-session.ts` (the problem being
-  written, its automatic saving and publishing), `edit-session.ts` (a
-  published one being edited) and `DraftsScreen.tsx`; the way in to editing
-  and deleting a published one, `features/own-problems/OwnProblemMenu.tsx`;
+  written, its automatic saving and publishing), `EditProblemScreen.tsx`
+  and `edit-session.ts` (a published one being edited), and
+  `DraftsScreen.tsx`; the way in to editing and deleting a published one, `features/own-problems/OwnProblemMenu.tsx`;
   the puzzle's solution step, `app/practice/puzzle/compose/solution.tsx` with
   `features/puzzle-compose/`; the
   server side `apps/web/src/lib/position-drafts/`, for a published problem

@@ -10,8 +10,8 @@ import {
 
 /**
  * sessionStorage key for the in-progress edit draft of a single puzzle,
- * handing state off between `/practice/puzzle/[id]/edit` and
- * `/practice/puzzle/[id]/edit/solution`. ID-scoped (unlike the single-slot
+ * handing state off between `/practice/puzzle/[id]/edit` and the pages it
+ * opens for one part of the puzzle, `edit/position` and `edit/solution`. ID-scoped (unlike the single-slot
  * create draft in `draft-storage.ts`) so editing two different puzzles in the
  * same browser session — e.g. two tabs — never collides.
  */
