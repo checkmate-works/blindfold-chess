@@ -2114,6 +2114,7 @@
       "remove": "Remover {label}",
       "openDetail": "Mostrar detalhes de {label}",
       "moreItemsHint": "+{count} mais — digite para filtrar",
+      "limitReached": "Você pode adicionar até {max} temas e {max} chunks.",
       "detail": {
         "readingPrefix": "Leitura: ",
         "noDescription": "Sem descrição disponível.",

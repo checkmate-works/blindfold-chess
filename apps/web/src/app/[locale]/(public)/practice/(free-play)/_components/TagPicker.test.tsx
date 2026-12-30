@@ -1,3 +1,4 @@
+import { POSITION_DRAFT_MAX_TAG_IDS } from '@blindfold-chess/features/position-draft';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -35,7 +36,7 @@ const themes: ThemeOption[] = [
     positions: [],
   },
 ];
-const chunks: ChunkOption[] = [];
+const chunks = [{ id: 'c-battery', label: 'Battery' }] as ChunkOption[];
 
 const labels = {
   section: 'Themes & chunks',
@@ -46,6 +47,7 @@ const labels = {
   remove: (l: string) => `Remove ${l}`,
   openDetail: (l: string) => `Show details for ${l}`,
   moreItemsHint: (n: number) => `+${n} more`,
+  limitReached: (max: number) => `Up to ${max}`,
   detail: {
     readingPrefix: '',
     noDescription: '',
@@ -56,10 +58,10 @@ const labels = {
   },
 };
 
-function renderPicker(onChange = vi.fn()) {
+function renderPicker(onChange = vi.fn(), selectedThemes: ThemeOption[] = []) {
   render(
     <TagPicker
-      selectedThemes={[]}
+      selectedThemes={selectedThemes}
       selectedChunks={[]}
       availableThemes={themes}
       availableChunks={chunks}
@@ -131,5 +133,25 @@ describe('TagPicker search input', () => {
 
     expect(input.value).toBe('fo');
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('TagPicker at the limit of one kind', () => {
+  const selected = (count: number) =>
+    Array.from({ length: count }, (_, n) => ({ ...themes[0], id: `t-${n}`, label: `Theme ${n}` }));
+
+  it('stops offering that kind and says why, and still offers the other', () => {
+    fireEvent.focus(renderPicker(vi.fn(), selected(POSITION_DRAFT_MAX_TAG_IDS)));
+
+    expect(screen.queryByText('Fork')).not.toBeInTheDocument();
+    expect(screen.getByText('Battery')).toBeInTheDocument();
+    expect(screen.getByText(`Up to ${POSITION_DRAFT_MAX_TAG_IDS}`)).toBeInTheDocument();
+  });
+
+  it('offers both kinds one below the limit', () => {
+    fireEvent.focus(renderPicker(vi.fn(), selected(POSITION_DRAFT_MAX_TAG_IDS - 1)));
+
+    expect(screen.getByText('Fork')).toBeInTheDocument();
+    expect(screen.queryByText(`Up to ${POSITION_DRAFT_MAX_TAG_IDS}`)).not.toBeInTheDocument();
   });
 });

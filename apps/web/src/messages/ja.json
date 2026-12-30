@@ -2114,6 +2114,7 @@
       "remove": "{label} を外す",
       "openDetail": "{label} の詳細を表示",
       "moreItemsHint": "他 {count} 件 — 入力して絞り込み",
+      "limitReached": "テーマとチャンクは、それぞれ {max} 件まで追加できます。",
       "detail": {
         "readingPrefix": "読み: ",
         "noDescription": "説明はありません。",

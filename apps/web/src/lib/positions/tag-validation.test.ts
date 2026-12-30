@@ -1,3 +1,4 @@
+import { POSITION_DRAFT_MAX_TAG_IDS } from '@blindfold-chess/features/position-draft';
 import { describe, expect, it, vi } from 'vitest';
 
 import { actualDbSchema } from '@/lib/db/__test-support__/schema-actual';
@@ -53,6 +54,30 @@ describe('validateAndDedupeTagIds', () => {
       deduped: { themeIds: undefined, chunkIds: ['x', 'y'] },
     });
     expect(mockChunkWhere).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['themeIds', 'chunkIds'] as const)(
+    'refuses more %s than a problem may carry, before querying',
+    async (kind) => {
+      const ids = Array.from({ length: POSITION_DRAFT_MAX_TAG_IDS + 1 }, (_, n) => `id-${n}`);
+      const answerAll = async () => ids.map((id) => ({ id }));
+      mockThemeWhere.mockImplementation(answerAll);
+      mockChunkWhere.mockImplementation(answerAll);
+
+      expect(await validateAndDedupeTagIds({ [kind]: ids })).toEqual({
+        ok: false,
+        error: 'tooManyTags',
+      });
+      expect(mockThemeWhere).not.toHaveBeenCalled();
+      expect(mockChunkWhere).not.toHaveBeenCalled();
+    }
+  );
+
+  it('counts an id sent twice once', async () => {
+    const ids = Array.from({ length: POSITION_DRAFT_MAX_TAG_IDS }, (_, n) => `id-${n}`);
+    mockThemeWhere.mockResolvedValue(ids.map((id) => ({ id })));
+
+    expect((await validateAndDedupeTagIds({ themeIds: [...ids, ids[0]] })).ok).toBe(true);
   });
 
   it('returns invalidTheme when the DB returns fewer theme rows than requested', async () => {

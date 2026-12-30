@@ -298,6 +298,7 @@ export type PositionEditRequestRefusal = { error: string; status: number };
 /** The shared core's error codes, with the status each is sent with. */
 const REFUSALS: Record<string, PositionEditRequestRefusal> = {
   invalidTagId: { error: 'invalidTagId', status: 422 },
+  tooManyTags: { error: 'tooManyTags', status: 422 },
   invalidTheme: { error: 'invalidTheme', status: 422 },
   invalidChunk: { error: 'invalidChunk', status: 422 },
   nothingToAdd: { error: 'nothingToAdd', status: 422 },
