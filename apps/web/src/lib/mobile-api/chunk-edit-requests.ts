@@ -42,7 +42,7 @@ import type {
   MobileChunkEditRequestSubmit,
   MobileChunkEditRequestsResponse,
 } from '@blindfold-chess/features/mobile-api';
-import { type SQL, and, count, desc, eq, not } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import {
@@ -57,9 +57,9 @@ import { MODERATION_BLOCKED_ERROR } from '@/lib/moderation/blocked-error';
 import { UUID_RE } from '@/lib/validations/uuid';
 
 import type { ShownChunk } from './chunks';
+import { editRequestShowableToOwnerSql } from './edit-request-visibility';
 import { nameableMemberSql } from './nameable-member';
 import { toMobilePlayer } from './player';
-import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
  * SQL: a pending request of the chunk `chunkId` that its author `ownerId`
@@ -70,10 +70,8 @@ function shownToOwnerSql(ownerId: string, chunkId: string, blockedIds: readonly 
   return and(
     eq(chunkEditRequests.chunkId, chunkId),
     eq(chunkEditRequests.status, 'pending'),
-    chunkEditRequestTextPassedSql(),
-    nameableMemberSql(chunkEditRequests.proposerId, blockedIds),
-    not(viewerOpenReportSql(ownerId, 'chunk_edit_request', chunkEditRequests.id)),
-    not(viewerOpenReportSql(ownerId, 'user', chunkEditRequests.proposerId))
+    editRequestShowableToOwnerSql('chunk_edit_request', ownerId),
+    nameableMemberSql(chunkEditRequests.proposerId, blockedIds)
   ) as SQL;
 }
 

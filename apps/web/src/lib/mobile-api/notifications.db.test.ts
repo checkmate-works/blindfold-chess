@@ -530,12 +530,12 @@ describe('mobile notifications in PostgreSQL', () => {
       async function editRequest(
         chunkId: string,
         proposerId: string,
-        extra: { checked?: boolean } = {}
+        extra: { checked?: boolean; status?: string } = {}
       ): Promise<string> {
         const id = randomUUID();
         await client`
-          INSERT INTO chunk_edit_requests (id, chunk_id, proposer_id, proposed_title)
-          VALUES (${id}, ${chunkId}, ${proposerId}, 'A better name')`;
+          INSERT INTO chunk_edit_requests (id, chunk_id, proposer_id, proposed_title, status)
+          VALUES (${id}, ${chunkId}, ${proposerId}, 'A better name', ${extra.status ?? 'pending'})`;
         if (extra.checked !== false) {
           await client`
             UPDATE chunk_edit_requests SET content_check_verdict = 'passed',
@@ -645,6 +645,19 @@ describe('mobile notifications in PostgreSQL', () => {
           'chunk_edit_request_submitted',
           'chunk_edit_request',
           await editRequest(own, reportedMember)
+        );
+        const rude = await member('rude');
+        const reportedRequest = await editRequest(own, rude);
+        await client`
+          INSERT INTO content_reports (reporter_id, target_type, target_id, reason, content_hash, status)
+          VALUES (${userId}, 'chunk_edit_request', ${reportedRequest}, 'spam', ${randomUUID()}, 'open')`;
+        await about(rude, 'chunk_edit_request_submitted', 'chunk_edit_request', reportedRequest);
+        const removed = await member('removed');
+        await about(
+          removed,
+          'chunk_edit_request_submitted',
+          'chunk_edit_request',
+          await editRequest(own, removed, { status: 'removed' })
         );
         // A like on a comment under an announcement is not a chunk row.
         await about(bob, 'like', 'topic_post', randomUUID(), {

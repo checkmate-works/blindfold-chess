@@ -54,7 +54,7 @@ import type {
   MobilePositionTheme,
 } from '@blindfold-chess/features/mobile-api';
 import type { Locale } from '@blindfold-chess/types';
-import { type SQL, and, count, desc, eq, not } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq } from 'drizzle-orm';
 import 'server-only';
 
 import { db } from '@/lib/db';
@@ -81,11 +81,11 @@ import { getAllAvailableThemes } from '@/lib/themes/queries';
 import { UUID_RE, isValidUUID } from '@/lib/validations/uuid';
 
 import { readMobileChunksByIds } from './chunks';
+import { editRequestShowableToOwnerSql } from './edit-request-visibility';
 import { nameableMemberSql } from './nameable-member';
 import { offeredProblemSql } from './offered-problem';
 import { toMobilePlayer } from './player';
 import { toMobilePositionTheme } from './position-tags';
-import { viewerOpenReportSql } from './viewer-open-report';
 
 /** A problem the app offers a viewer, with what the rules here need of it. */
 export type ShownProblem = {
@@ -136,10 +136,8 @@ function shownRequestsSql(viewerId: string, problem: ShownProblem): SQL {
   }
   return and(
     ...pendingOfProblem,
-    positionEditRequestTextPassedSql(),
-    nameableMemberSql(positionEditRequests.proposerId, problem.blockedIds),
-    not(viewerOpenReportSql(viewerId, 'position_edit_request', positionEditRequests.id)),
-    not(viewerOpenReportSql(viewerId, 'user', positionEditRequests.proposerId))
+    editRequestShowableToOwnerSql('position_edit_request', viewerId),
+    nameableMemberSql(positionEditRequests.proposerId, problem.blockedIds)
   ) as SQL;
 }
 

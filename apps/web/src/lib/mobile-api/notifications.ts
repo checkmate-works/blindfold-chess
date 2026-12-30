@@ -25,14 +25,12 @@ import 'server-only';
 import { CHUNK_EDIT_REQUEST_STATUS_REMOVED } from '@/lib/chunk-edit-requests/constants';
 import {
   announcements,
-  chunkEditRequestTextPassedSql,
   chunkEditRequests,
   chunks,
   db,
   gameComments,
   games,
   notifications,
-  positionEditRequestTextPassedSql,
   positionEditRequests,
   positions,
   profiles,
@@ -54,6 +52,7 @@ import { CHALLENGE_MENU_TYPES } from '@/lib/practice/registry';
 
 import { getMobileAnnouncementTitles } from './announcements';
 import { chunkShownToViewerSql } from './chunks';
+import { editRequestShowableToOwnerSql } from './edit-request-visibility';
 import { gameCommentShownOnItsOwnSql } from './game-comments';
 import { nameableMemberSql } from './nameable-member';
 import { offeredProblemsSql } from './offered-problem';
@@ -65,7 +64,6 @@ import {
   mobileTopicKindOf,
   topicPostShownOnItsOwnSql,
 } from './topic-posts';
-import { viewerOpenReportSql } from './viewer-open-report';
 
 /**
  * In-app notifications (サイト内通知) as the app sees them.
@@ -432,9 +430,7 @@ function chunkEditRequestSubmittedKind(userId: string): SQL {
           and(
             eq(chunkEditRequests.id, notifications.targetId),
             ne(chunkEditRequests.status, CHUNK_EDIT_REQUEST_STATUS_REMOVED),
-            chunkEditRequestTextPassedSql(),
-            sql`not ${viewerOpenReportSql(userId, 'chunk_edit_request', chunkEditRequests.id)}`,
-            sql`not ${viewerOpenReportSql(userId, 'user', chunkEditRequests.proposerId)}`
+            editRequestShowableToOwnerSql('chunk_edit_request', userId)
           )
         )
     )
@@ -555,9 +551,7 @@ function positionEditRequestSubmittedKind(userId: string): SQL {
           and(
             eq(positionEditRequests.id, notifications.targetId),
             ne(positionEditRequests.status, POSITION_EDIT_REQUEST_STATUS_REMOVED),
-            positionEditRequestTextPassedSql(),
-            sql`not ${viewerOpenReportSql(userId, 'position_edit_request', positionEditRequests.id)}`,
-            sql`not ${viewerOpenReportSql(userId, 'user', positionEditRequests.proposerId)}`
+            editRequestShowableToOwnerSql('position_edit_request', userId)
           )
         )
     )
