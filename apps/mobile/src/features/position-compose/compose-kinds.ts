@@ -1,6 +1,8 @@
 import type { MobileProblemKind } from "@blindfold-chess/features/mobile-api";
 import type { PositionDraftKind } from "@blindfold-chess/features/position-draft";
 
+import { PROBLEM_API_PATHS } from "../../lib/problem-api-path";
+
 type ComposeKind = {
   /**
    * Whether the problem is solved by playing moves, which the author then has
@@ -21,7 +23,7 @@ type ComposeKind = {
    */
   readonly words: "puzzleCompose" | "memoryCompose";
   /** Where the mobile API has the published problems of the kind. */
-  readonly api: "/puzzles" | "/position-memory";
+  readonly api: (typeof PROBLEM_API_PATHS)[MobileProblemKind];
   readonly routes: {
     /** The list whose "+" leads to the composer. */
     readonly list: string;
@@ -50,13 +52,13 @@ export const COMPOSE_KINDS = {
   puzzle: {
     hasSolution: true,
     words: "puzzleCompose",
-    api: "/puzzles",
+    api: PROBLEM_API_PATHS.puzzle,
     routes: routesUnder("/practice/puzzle"),
   },
   memory: {
     hasSolution: false,
     words: "memoryCompose",
-    api: "/position-memory",
+    api: PROBLEM_API_PATHS.memoryPosition,
     routes: routesUnder("/practice/position-memory"),
   },
 } as const satisfies Record<PositionDraftKind, ComposeKind>;

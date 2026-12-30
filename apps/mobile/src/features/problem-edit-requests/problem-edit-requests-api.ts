@@ -15,14 +15,12 @@ import {
   readMobileRecordOrNotFound,
   requestMobileJson,
 } from "../../auth/read-mobile-json";
+import { problemApiPath } from "../../lib/problem-api-path";
 import type { LoadResult } from "../../lib/use-fetched-record";
 import { mismatchAsTermsRefusal } from "../account/terms-errors";
 import { asChunkSummary } from "../chunks/chunks-api";
 import { asTheme } from "../position-compose/position-tags-api";
-import {
-  problemAuthorPath,
-  type AuthoredProblem,
-} from "../problem-author/problem-author-api";
+import type { AuthoredProblem } from "../problem-author/problem-author-api";
 
 /**
  * Pattern Suggestions (パターンの提案): the edit requests on a puzzle or a
@@ -48,9 +46,7 @@ export type ProblemEditRequests = MobilePositionEditRequestsResponse;
 export type ProblemEditRequestFailure = { readonly error: string };
 
 function editRequestsPath(problem: AuthoredProblem): string {
-  // `/puzzles/<id>/author` and `/position-memory/<id>/author` name the same
-  // problem this path is under.
-  return problemAuthorPath(problem).replace(/\/author$/, "/edit-requests");
+  return `${problemApiPath(problem)}/edit-requests`;
 }
 
 const themesOf = (value: unknown): MobilePositionTheme[] =>

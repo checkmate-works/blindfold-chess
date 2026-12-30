@@ -10,12 +10,8 @@ import {
   parseMobilePlayer,
 } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import { PROBLEM_API_PATHS } from "../../lib/problem-api-path";
 import type { OwnProblemKind } from "../own-problems/own-problems-api";
-
-const BROWSE_PATHS = {
-  puzzle: "/puzzles/browse",
-  memoryPosition: "/position-memory/browse",
-} as const satisfies Record<OwnProblemKind, string>;
 
 /** One row of a list of what members submitted. */
 export type CatalogProblem = MobileProblemCatalogItem;
@@ -74,7 +70,7 @@ export async function fetchProblemCatalog(
   { problems: CatalogProblem[]; page: number; hasMore: boolean } | "failed"
 > {
   const result = await readMobileJson(
-    `${BROWSE_PATHS[kind]}?sort=${sort}&page=${page}`,
+    `${PROBLEM_API_PATHS[kind]}/browse?sort=${sort}&page=${page}`,
   );
   if ("error" in result) return "failed";
   const { body } = result;

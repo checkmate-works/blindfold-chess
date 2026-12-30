@@ -10,6 +10,7 @@ import {
   isTitledPositionSummary,
 } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import { PROBLEM_API_PATHS } from "../../lib/problem-api-path";
 
 export const LIKED_KINDS = MOBILE_LIKED_KINDS;
 export type LikedKind = MobileLikedKind;
@@ -38,11 +39,11 @@ async function fetchLikedProblems(
  * rejects; an entry missing a field is dropped rather than failing the page.
  */
 export const fetchLikedPuzzles = (page: number) =>
-  fetchLikedProblems("/puzzles/liked", page);
+  fetchLikedProblems(`${PROBLEM_API_PATHS.puzzle}/liked`, page);
 
 /** {@link fetchLikedPuzzles} for position-memory problems. */
 export const fetchLikedMemoryPositions = (page: number) =>
-  fetchLikedProblems("/position-memory/liked", page);
+  fetchLikedProblems(`${PROBLEM_API_PATHS.memoryPosition}/liked`, page);
 
 /**
  * The kind of the viewer's latest like, or `null` when they have none the

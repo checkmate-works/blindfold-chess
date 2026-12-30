@@ -10,6 +10,7 @@ import {
   isTitledPositionSummary,
 } from "../../auth/json-guards";
 import { readMobileJson } from "../../auth/read-mobile-json";
+import { PROBLEM_API_PATHS } from "../../lib/problem-api-path";
 import type { AuthoredProblem } from "../problem-author/problem-author-api";
 
 export type OwnProblem = MobileOwnProblemSummary;
@@ -21,15 +22,12 @@ export type OwnProblemKind = AuthoredProblem["kind"];
 
 /**
  * Where each kind is: its directory under `/practice`, the same in the app
- * and on the web, and its list on the mobile API.
+ * and on the web.
  */
 export const OWN_PROBLEM_ROUTES = {
-  puzzle: { practice: "/practice/puzzle", api: "/puzzles/mine" },
-  memoryPosition: {
-    practice: "/practice/position-memory",
-    api: "/position-memory/mine",
-  },
-} as const satisfies Record<OwnProblemKind, { practice: string; api: string }>;
+  puzzle: { practice: "/practice/puzzle" },
+  memoryPosition: { practice: "/practice/position-memory" },
+} as const satisfies Record<OwnProblemKind, { practice: string }>;
 
 function isOwnProblem(v: unknown): v is OwnProblem {
   if (!isRecord(v)) return false;
@@ -50,7 +48,7 @@ export async function fetchOwnProblems(
   page: number,
 ): Promise<OwnProblemsPage | "failed"> {
   const result = await readMobileJson(
-    `${OWN_PROBLEM_ROUTES[kind].api}?page=${page}`,
+    `${PROBLEM_API_PATHS[kind]}/mine?page=${page}`,
   );
   if ("error" in result) return "failed";
   const body = result.body;
