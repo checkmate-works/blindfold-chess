@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import {
@@ -339,8 +339,6 @@ describe('mobile notifications in PostgreSQL', () => {
 
     describe('on published games', () => {
       const GAMES = ['announcement', 'member', 'game'] as const;
-      const passed = (column: string) =>
-        client.unsafe(`encode(sha256(convert_to(${column}, 'UTF8')), 'hex')`);
 
       /** A published game; its title and description pass the check unless `checked` is false. */
       async function game(
@@ -357,7 +355,7 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE games SET content_check_verdict = 'passed',
-              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+              content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
             WHERE id = ${id}`;
         }
         return id;
@@ -377,7 +375,7 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE game_comments SET content_check_verdict = 'passed',
-              content_check_hash = ${passed('body')}
+              content_check_hash = ${checkedTextHash(client, 'body')}
             WHERE id = ${id}`;
         }
         return id;
@@ -489,8 +487,6 @@ describe('mobile notifications in PostgreSQL', () => {
 
     describe('on chunks', () => {
       const CHUNKS = ['announcement', 'member', 'chunk'] as const;
-      const passed = (expression: string) =>
-        client.unsafe(`encode(sha256(convert_to(${expression}, 'UTF8')), 'hex')`);
 
       /** A chunk by `authorId`; its text passes the check unless `checked` is false. */
       async function chunk(
@@ -506,7 +502,7 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE chunks SET content_check_verdict = 'passed',
-              content_check_hash = ${passed(`title || E'\\n' || coalesce(description, '')`)}
+              content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
             WHERE id = ${id}`;
         }
         return id;
@@ -534,7 +530,8 @@ describe('mobile notifications in PostgreSQL', () => {
         if (extra.checked !== false) {
           await client`
             UPDATE chunk_edit_requests SET content_check_verdict = 'passed',
-              content_check_hash = ${passed(
+              content_check_hash = ${checkedTextHash(
+                client,
                 `coalesce(proposed_title, '') || E'\\n' || coalesce(proposed_description, '') || E'\\n' || coalesce(comment, '')`
               )}
             WHERE id = ${id}`;
@@ -706,7 +703,7 @@ describe('mobile notifications in PostgreSQL', () => {
                   ${extra.root ?? null}, ${extra.root ?? null}, 'Text',
                   ${extra.deleted ? '2026-12-01T00:00:00Z' : null},
                   ${extra.passed === false ? null : 'passed'},
-                  encode(sha256(convert_to('Text', 'UTF8')), 'hex'))`;
+                  ${checkedTextHash(client, `'Text'`)})`;
         return id;
       }
 
@@ -960,7 +957,7 @@ describe('mobile notifications in PostgreSQL', () => {
                   ${extra.root ?? null}, 'Text',
                   ${extra.deleted ? '2026-12-01T00:00:00Z' : null},
                   ${extra.passed === false ? null : 'passed'},
-                  encode(sha256(convert_to('Text', 'UTF8')), 'hex'))`;
+                  ${checkedTextHash(client, `'Text'`)})`;
         return id;
       }
 

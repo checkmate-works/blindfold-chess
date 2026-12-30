@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import {
@@ -123,7 +123,7 @@ async function chunk(by: string, extra: { checked?: boolean } = {}): Promise<str
   if (extra.checked !== false) {
     await client`
       UPDATE chunks SET content_check_verdict = 'passed',
-        content_check_hash = encode(sha256(convert_to(title || E'\\n' || coalesce(description, ''), 'UTF8')), 'hex')
+        content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
       WHERE id = ${id}`;
   }
   return id;
@@ -153,7 +153,7 @@ async function editRequest(
   if (extra.checked !== false && comment !== null) {
     await client`
       UPDATE position_edit_requests SET content_check_verdict = 'passed',
-        content_check_hash = encode(sha256(convert_to(comment, 'UTF8')), 'hex')
+        content_check_hash = ${checkedTextHash(client, 'comment')}
       WHERE id = ${id}`;
   }
   return id;

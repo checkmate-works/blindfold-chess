@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { gameTextHashSql, games } from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
@@ -177,7 +177,7 @@ describe('mobile shared games in PostgreSQL', () => {
       if (extra.passed !== false) {
         await client`
           UPDATE game_comments SET content_check_verdict = 'passed',
-            content_check_hash = encode(sha256(convert_to(body, 'UTF8')), 'hex')
+            content_check_hash = ${checkedTextHash(client, 'body')}
           WHERE id = ${commentId}`;
       }
       return commentId;

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
+import { addTextCheckColumns, checkedTextHash } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { isMobileGameCommentShown, loadMobileGameComments } from './game-comments';
@@ -35,8 +35,6 @@ const client = postgres(LOCAL_DATABASE_URL, {
 
 const viewer = randomUUID();
 const author = randomUUID();
-const passedHash = (expression: string) =>
-  client.unsafe(`encode(sha256(convert_to(${expression}, 'UTF8')), 'hex')`);
 
 async function profile(id: string, username: string, extra: { banned?: boolean } = {}) {
   await client`
@@ -55,7 +53,7 @@ async function game(authorId: string): Promise<string> {
             1500, 1, 'public')`;
   await client`
     UPDATE games SET content_check_verdict = 'passed',
-      content_check_hash = ${passedHash(`title || E'\\n' || coalesce(description, '')`)}
+      content_check_hash = ${checkedTextHash(client, `title || E'\\n' || coalesce(description, '')`)}
     WHERE id = ${id}`;
   return id;
 }
@@ -78,7 +76,7 @@ async function comment(
   if (extra.checked !== false) {
     await client`
       UPDATE game_comments SET content_check_verdict = 'passed',
-        content_check_hash = ${passedHash('body')}
+        content_check_hash = ${checkedTextHash(client, 'body')}
       WHERE id = ${id}`;
   }
   return id;
