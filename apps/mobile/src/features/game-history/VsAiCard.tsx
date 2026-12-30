@@ -33,6 +33,9 @@ const DETAIL_LINE = 20;
  * first read of the saved games, which the play tab's badge starts with the
  * app, it holds its room with the shape of a game in progress.
  *
+ * "All games" opens the play tab on the player's own games, where the "+", the
+ * order and the published games are too, as the web's link opens `/games`.
+ *
  * It names no engine, where the web draws the engine's logo: the app plays
  * Stockfish only.
  *
@@ -63,7 +66,7 @@ export function VsAiCard({ edgeToEdge }: { edgeToEdge: boolean }) {
           variant="ghost"
           size="sm"
           style={styles.allGames}
-          onPress={() => router.push("/play/games")}
+          onPress={() => router.navigate("/play?side=mine")}
           testID="home-all-games"
         />
       </View>

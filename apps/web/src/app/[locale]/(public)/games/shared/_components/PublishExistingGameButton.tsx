@@ -7,13 +7,17 @@ import { useRouter } from 'next/navigation';
 
 import { Button } from '@/app/_components';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
-import { FaPlus, FaShareSquare } from 'react-icons/fa';
+import { FaPlus, FaShareAlt } from 'react-icons/fa';
 
 import { LocalStorageGameRepository } from '@/lib/games/local-storage-repository';
 import type { Game } from '@/lib/games/saved-game-types';
 import { getSharedGame } from '@/lib/games/shared-game-store';
 
 import { GameListItemBase } from '@/app/[locale]/_components/GameListItemBase';
+import {
+  LIST_CREATE_TRIGGER_CLASSES,
+  ListCreateTriggerContent,
+} from '@/app/[locale]/_components/ListCreateTrigger';
 import { Modal } from '@/app/[locale]/_components/Modal';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
@@ -22,12 +26,12 @@ type Props = { locale: Locale };
 /**
  * Shared-gallery entry point for publishing an already-finished game.
  *
- * A quiet button above the list, beside the link to the viewer's own published
- * games: the page's main action is the "+" of `GamesTabs`, which starts a new
- * game on both tabs. This one opens a picker of this browser's finished,
+ * The create control of the community's tab (`GamesTabs`): floating on a phone,
+ * at the right end of the tab row from `md` on. It opens a picker of this browser's finished,
  * not-yet-published games (localStorage). Picking one routes to the existing
  * publish form (`/games/shared/new?gameId=…`) so title/description entry and
- * the `publishGameAction` flow are reused unchanged.
+ * the `publishGameAction` flow are reused unchanged. With nothing to publish it
+ * says so and offers a new game instead.
  *
  * "Eligible" = finished (`status !== 'in_progress'`) AND not already published
  * from this browser (`getSharedGame(id) === null`).
@@ -58,14 +62,15 @@ export function PublishExistingGameButton({ locale }: Props) {
 
   return (
     <>
-      <Button
-        variant="outline"
-        icon={<FaShareSquare className="h-3 w-3" />}
-        className="cursor-pointer touch-manipulation"
+      <button
+        type="button"
+        aria-label={t('list.publishExisting')}
+        aria-haspopup="dialog"
+        className={LIST_CREATE_TRIGGER_CLASSES}
         onClick={handleOpen}
       >
-        {t('list.publishExisting')}
-      </Button>
+        <ListCreateTriggerContent text={t('list.publishExisting')} icon={FaShareAlt} />
+      </button>
 
       <Modal
         isOpen={isOpen}
@@ -73,6 +78,7 @@ export function PublishExistingGameButton({ locale }: Props) {
         title={t('publishPicker.title')}
         maxWidth="max-w-lg"
         trapFocus
+        sheetOnMobile
       >
         {games === null ? (
           <p className="text-muted-foreground py-8 text-center">{t('new.loading')}</p>

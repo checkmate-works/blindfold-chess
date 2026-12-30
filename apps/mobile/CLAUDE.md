@@ -10,11 +10,12 @@ end).
 - **Port the web's features, not its look.** Whatever reads as a web page on
   a phone — a header band, a centred modal, a grey underlined text link, a
   second exit beside the × — becomes the platform's own part or the usual app
-  equivalent. The one exception is home: the timeline's items are drawn as the
+  equivalent. The exceptions are home (the timeline's items are drawn as the
   web's home feed draws them, and the AI-game card over it has the parts of the
-  web's. Change each pair together (`FeedRow.tsx` and the web's
+  web's) and a published game's card, drawn as the web's gallery draws it.
+  Change each pair together (`FeedRow.tsx` and the web's
   `(home)/_components/FeedCard.tsx`; `VsAiCard.tsx` and the web's file of the
-  same name).
+  same name; `SharedGameCard.tsx` and the web's `SharedGameListCard.tsx`).
 - **Other members appear in thirteen places:** the leaderboards (each
   challenge board, `app/leaderboard/[module]/[key].tsx`, its top three in
   the sheet of a challenge's setup,
@@ -118,7 +119,8 @@ end).
   (a game published without an account is never sent: its author could not
   be blocked), and never one the viewer has an open report on. The viewer's
   own game is in the play tab's list once the check has passed it, as
-  anyone's is; before that it is only in their own published games, on
+  anyone's is; before that it is only in their own published games (that
+  list's own-games chip included), on
   their own profile and on its page, unchecked (`self`, `checked: false`, shown "In review"), so it
   does not look gone right after it is published. Its title and description
   are drawn as plain text, as a comment is. Each is checked

@@ -4,14 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SavedGame } from "./game-history";
 
-const { push, saved } = vi.hoisted(() => ({
+const { push, navigate, saved } = vi.hoisted(() => ({
   push: vi.fn(),
+  navigate: vi.fn(),
   saved: { games: null as unknown },
 }));
 vi.mock("react-native", async () => ({
   ...(await import("../../test-support/react-native-mock")).reactNativeMock,
 }));
-vi.mock("expo-router", () => ({ useRouter: () => ({ push }) }));
+vi.mock("expo-router", () => ({ useRouter: () => ({ push, navigate }) }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>
@@ -115,9 +116,10 @@ describe("VsAiCard", () => {
     expect(screen.queryByTestId("home-start-game")).toBeNull();
   });
 
-  it("opens every saved game", () => {
+  it("opens the play tab on the player's own games", () => {
     show([]);
     press("home-all-games");
-    expect(push).toHaveBeenCalledExactlyOnceWith("/play/games");
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/play?side=mine");
+    expect(push).not.toHaveBeenCalled();
   });
 });

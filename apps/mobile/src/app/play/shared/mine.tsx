@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { mayHaveUsername, viewerAvatarUrl } from "../../../auth/membership";
+import { mayHaveUsername } from "../../../auth/membership";
 import { useAuth } from "../../../auth/use-auth";
 import { Screen } from "../../../components";
 import {
-  SharedGamesRows,
+  SharedGamesCards,
   SharedGamesSignUpOffer,
 } from "../../../features/shared-games/SharedGamesList";
 import { useSharedGames } from "../../../features/shared-games/use-shared-games";
@@ -28,9 +28,8 @@ export default function OwnSharedGamesScreen() {
   const { colors } = useTheme();
   const auth = useAuth();
   const isMember = mayHaveUsername(auth);
-  const source = useMemo(() => ({ kind: "mine" }) as const, []);
+  const source = useMemo(() => ({ kind: "mine", sort: "new" }) as const, []);
   const list = useSharedGames(source, isMember);
-  const selfAvatarUrl = viewerAvatarUrl(auth);
 
   return (
     <Screen edges={[]}>
@@ -43,10 +42,9 @@ export default function OwnSharedGamesScreen() {
             <Text style={[styles.note, { color: colors.mutedForeground }]}>
               {t("sharedGames.list.mineNote")}
             </Text>
-            <SharedGamesRows
+            <SharedGamesCards
               list={list}
               emptyTitle={t("sharedGames.list.mineEmpty")}
-              selfAvatarUrl={selfAvatarUrl}
             />
           </>
         )}

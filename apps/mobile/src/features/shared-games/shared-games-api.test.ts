@@ -92,6 +92,24 @@ describe("asSharedGameSummary", () => {
     expect(asSharedGameSummary(summary)).not.toHaveProperty("commentCount");
   });
 
+  it("passes on what the board and the opening's code are drawn from, and nothing of another shape", () => {
+    const drawn = {
+      ...summary,
+      startingFen: null,
+      playSettings: { boardVisibility: "never" },
+      openingEcoCode: "B20",
+    };
+    expect(asSharedGameSummary(drawn)).toEqual(drawn);
+    expect(
+      asSharedGameSummary({
+        ...summary,
+        startingFen: 1,
+        playSettings: "never",
+        openingEcoCode: null,
+      }),
+    ).toEqual(summary);
+  });
+
   it("reads how many moves were set up, and none from a server that does not say", () => {
     expect(asSharedGameSummary({ ...summary, setupPlies: 20 })).toEqual({
       ...summary,
@@ -187,12 +205,14 @@ describe("fetchSharedGamesPage", () => {
 });
 
 describe("fetchOwnSharedGamesPage", () => {
-  it("reads the viewer's own list", async () => {
+  it("reads the viewer's own list in the order asked for", async () => {
     api.mockResolvedValue(json({ games: [], page: 1, hasMore: false }));
     await expect(
-      fetchOwnSharedGamesPage({ page: 1, locale: "ja" }),
+      fetchOwnSharedGamesPage({ sort: "clean", page: 1, locale: "ja" }),
     ).resolves.toEqual({ games: [], page: 1, hasMore: false });
-    expect(api).toHaveBeenCalledWith("/games/shared/mine?page=1&locale=ja");
+    expect(api).toHaveBeenCalledWith(
+      "/games/shared/mine?sort=clean&page=1&locale=ja",
+    );
   });
 });
 

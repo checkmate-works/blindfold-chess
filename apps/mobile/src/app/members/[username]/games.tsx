@@ -9,7 +9,7 @@ import { Screen } from "../../../components";
 import { ScreenMessage } from "../../../components/ScreenMessage";
 import { ModerationSnackbar } from "../../../features/moderation";
 import {
-  SharedGamesRows,
+  SharedGamesCards,
   SharedGamesSignUpOffer,
 } from "../../../features/shared-games/SharedGamesList";
 import {
@@ -27,14 +27,14 @@ import { spacing } from "../../../theme";
  * @description
  * A screen of its own, where the web has a tab with a count: the app's
  * profile is one short page, and a full list on it would push the rank and
- * the bio out of sight. The rows are the shared games list's without the
+ * the bio out of sight. The cards are the shared games list's without the
  * author, who is the same on every one and whose profile is the screen
  * underneath.
  *
  * What the server sends is what the shared games list would show the viewer
  * of this member (`shared-games-api.ts`), so the same rule holds: signed-in
  * members with a username only. Report and Block are on the game's page, not
- * on its row (`SharedGameRow`). Blocking the author there closes the page
+ * on its card (`SharedGameCard`). Blocking the author there closes the page
  * and leaves the notice, with its Undo, to this screen's
  * `ModerationSnackbar`; the list, read again on the way back, is answered
  * "not found" and reads "not available", as for every member the viewer may
@@ -64,7 +64,7 @@ export default function MemberGamesScreen() {
             list.state.status === "signUp" ? (
             <SharedGamesSignUpOffer />
           ) : (
-            <SharedGamesRows
+            <SharedGamesCards
               list={list}
               emptyTitle={t("sharedGames.list.empty")}
               showAuthor={false}

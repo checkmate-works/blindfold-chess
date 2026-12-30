@@ -246,10 +246,6 @@ function RootStack({ isDark }: { isDark: boolean }) {
           options={{ title: t("aiGame.starts.pgn.title") }}
         />
         <Stack.Screen
-          name="play/games/index"
-          options={{ title: t("gameHistory.title") }}
-        />
-        <Stack.Screen
           name="play/games/[id]"
           options={{ title: t("gameHistory.detailTitle") }}
         />

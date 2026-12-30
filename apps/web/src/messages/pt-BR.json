@@ -2784,7 +2784,8 @@
       "title": "Partidas compartilhadas",
       "empty": "Nenhuma partida foi compartilhada ainda.",
       "publishExisting": "Publicar uma partida encerrada",
-      "myPublished": "Suas partidas publicadas",
+      "mineOnly": "Só as partidas que publiquei",
+      "mineEmpty": "Você ainda não publicou nenhuma partida.",
       "sortBy": "Ordenar por",
       "sort": {
         "new": "Mais recentes",

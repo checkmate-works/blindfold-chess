@@ -86,6 +86,31 @@ export function FloatingActionButton({
 }
 
 /**
+ * A wide button in the floating button's place while a tab's list is in a
+ * mode of its own (picking games to delete): `children` across the column,
+ * as tall as the round button at most, so that what makes room for that one
+ * (`FLOATING_ACTION_BUTTON_ROOM`) makes room for this one too.
+ *
+ * A pushed screen pins such a button in a `BottomBar`. A tab cannot: on iOS
+ * the tab bar lies over the bottom of the screen, and the bar would be
+ * behind it. This keeps clear of the tab bar as the round button does.
+ */
+export function FloatingActionBar({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <SafeAreaView
+      edges={["bottom"]}
+      pointerEvents="box-none"
+      style={[styles.host, styles.barHost]}
+    >
+      <View style={[styles.bar, { backgroundColor: colors.card }]}>
+        {children}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+/**
  * How much of the screen's bottom the button takes, from the screen's edge
  * to the button's top.
  */
@@ -149,6 +174,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0,
     bottom: 0,
+  },
+  barHost: {
+    left: 0,
+  },
+  // Opaque under the button, whose disabled look lets through what is below.
+  bar: {
+    margin: MARGIN,
+    borderRadius: borderRadius.button,
+    ...shadows.lg,
   },
   button: {
     width: SIZE,

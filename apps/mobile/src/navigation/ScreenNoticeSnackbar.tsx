@@ -32,7 +32,7 @@ const NOTICES = {
  *
  * Rendered by every screen an action can land on: each practice and AI-game
  * setup (`PracticeSetupScreen` draws it), the home, practice and play tabs,
- * the saved games and a saved game's page, a published game's page and the
+ * a saved game's page, a published game's page and the
  * screens it closes onto (the play tab, the player's published games, the
  * notifications), the puzzles and the position-memory problems, the player's
  * drafts and published problems of either kind (where leaving the composer

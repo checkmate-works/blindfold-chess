@@ -45,12 +45,6 @@ export type MobileFeedTopicPost = MobileTopicPost & {
 export type MobileFeedSharedGame = MobileSharedGameSummary & {
   /** Absent when the stored moves cannot be replayed to the end. */
   finalFen?: string;
-  /**
-   * The start-of-game blindfold settings as stored, which the thumbnail is
-   * drawn with; absent for a game that has none. The app validates them
-   * (`normalizePlaySettings`), as it does on the game's page.
-   */
-  playSettings?: unknown;
 };
 
 export type MobileFeedChunk = MobileChunkSummary & { commentCount?: number };

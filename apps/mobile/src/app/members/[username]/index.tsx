@@ -32,7 +32,7 @@ import {
 import {
   useSharedGames,
   type SharedGamesSource,
-  type SharedGamesState,
+  type UseSharedGames,
 } from "../../../features/shared-games/use-shared-games";
 import { useFetchedRecord } from "../../../lib/use-fetched-record";
 import { memberName } from "../../../lib/member-name";
@@ -155,7 +155,7 @@ export default function MemberProfileScreen() {
       {shown ? (
         <ProfileBody
           profile={shown}
-          games={games.state}
+          games={games}
           articles={articles.state}
           following={follow.following}
           onToggleFollow={follow.press}
@@ -187,7 +187,7 @@ function ProfileBody({
   onActions,
 }: {
   profile: MemberProfile;
-  games: SharedGamesState;
+  games: UseSharedGames;
   articles: MemberArticlesState;
   /** `null` when the server did not say: no Follow button then. */
   following: boolean | null;
@@ -309,7 +309,7 @@ function ProfileBody({
 
       <MemberGamesSection
         username={profile.username}
-        state={games}
+        list={games}
         style={styles.section}
       />
       <MemberArticlesSection

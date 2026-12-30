@@ -11,8 +11,8 @@ type Props = {
 };
 
 /**
- * The order of a list of saved games (`sortSavedGames`), drawn right above
- * the list: on the play tab's own side and on the full list. Chips, as the
+ * The order of the saved games (`sortSavedGames`), drawn right above the list
+ * on the play tab's own side. Chips, as the
  * published games on the tab's other side are ordered with, so that both
  * sides sort the same way; a second `SegmentedControl` under the one that
  * switches the sides would read as a switch of its own.

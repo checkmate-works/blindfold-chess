@@ -10,17 +10,25 @@ vi.mock('next-intl/server', () => ({
 }));
 
 vi.mock('@/i18n/routing');
+vi.mock('../shared/_components/PublishExistingGameButton', () => ({
+  PublishExistingGameButton: () => <button>publish</button>,
+}));
 
 describe('GamesTabs', () => {
-  it.each(['mine', 'shared'] as const)(
-    'starts a new game from the "+" on the %s tab, whichever list is shown',
-    async (active) => {
-      render(await GamesTabs({ active, locale: 'en' }));
+  it("starts a new game from the player's own tab", async () => {
+    render(await GamesTabs({ active: 'mine', locale: 'en' }));
 
-      expect(screen.getByRole('link', { name: 'home.gameList.newGame' })).toHaveAttribute(
-        'href',
-        '/games/new'
-      );
-    }
-  );
+    expect(screen.getByRole('link', { name: 'home.gameList.newGame' })).toHaveAttribute(
+      'href',
+      '/games/new'
+    );
+    expect(screen.queryByRole('button', { name: 'publish' })).toBeNull();
+  });
+
+  it("publishes a finished game from the community's tab, in the new game's place", async () => {
+    render(await GamesTabs({ active: 'shared', locale: 'en' }));
+
+    expect(screen.getByRole('button', { name: 'publish' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'home.gameList.newGame' })).toBeNull();
+  });
 });

@@ -88,7 +88,7 @@ function useLeave() {
   return useCallback(
     (notice: ScreenNoticeKind) => {
       if (router.canGoBack()) router.back();
-      else router.replace("/play/games");
+      else router.replace("/play");
       postScreenNotice(notice);
     },
     [router],

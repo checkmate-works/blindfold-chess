@@ -2784,7 +2784,8 @@
       "title": "みんなの対局",
       "empty": "まだ公開された対局はありません。",
       "publishExisting": "対局を公開する",
-      "myPublished": "自分が公開した対局",
+      "mineOnly": "自分が公開した対局のみ",
+      "mineEmpty": "まだ公開した対局はありません。",
       "sortBy": "並び替え",
       "sort": {
         "new": "新着",

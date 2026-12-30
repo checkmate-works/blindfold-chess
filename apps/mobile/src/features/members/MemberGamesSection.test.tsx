@@ -7,7 +7,13 @@ vi.mock("react-i18next", () => ({
 }));
 const push = vi.fn();
 vi.mock("expo-router", () => ({ useRouter: () => ({ push }) }));
+vi.mock(
+  "react-native",
+  async () =>
+    (await import("../../test-support/react-native-mock")).reactNativeMock,
+);
 vi.mock("../../components", () => ({
+  SectionTitle: ({ children }: { children?: ReactNode }) => <h2>{children}</h2>,
   ListSection: ({
     title,
     children,
@@ -19,8 +25,8 @@ vi.mock("../../components", () => ({
     <button data-testid={testID} onClick={onPress} />
   ),
 }));
-vi.mock("../shared-games/SharedGameRow", () => ({
-  SharedGameRow: ({
+vi.mock("../shared-games/SharedGameCard", () => ({
+  SharedGameCard: ({
     game,
     showAuthor = true,
   }: {
@@ -61,7 +67,9 @@ function loaded(ids: string[], hasMore = false): SharedGamesState {
 }
 
 function draw(state: SharedGamesState) {
-  return render(<MemberGamesSection username="alice" state={state} />);
+  return render(
+    <MemberGamesSection username="alice" list={{ state, setLike: vi.fn() }} />,
+  );
 }
 
 afterEach(() => {

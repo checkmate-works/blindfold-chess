@@ -57,7 +57,7 @@ type Props = {
 };
 
 /**
- * New Game (新しい対局): the sheet behind the "+" of the lists of games
+ * New Game (新しい対局): the sheet behind the "+" of the play tab
  * (`NewGameButton`), one row per way to start a game, each with an icon and
  * one line on what it does. A row closes the sheet, then opens the setup
  * screen (`/play/ai-game`), where colour and strength are chosen, or first

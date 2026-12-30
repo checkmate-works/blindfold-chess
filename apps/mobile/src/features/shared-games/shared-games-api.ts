@@ -131,10 +131,18 @@ export function asSharedGameSummary(value: unknown): SharedGameSummary | null {
     ...(isNonNegativeInteger(v.commentCount)
       ? { commentCount: v.commentCount }
       : {}),
+    // Left absent too from a server that predates the card's board: a
+    // standard starting position would be a guess.
+    ...(typeof v.startingFen === "string" || v.startingFen === null
+      ? { startingFen: v.startingFen }
+      : {}),
+    ...(isRecord(v.playSettings) ? { playSettings: v.playSettings } : {}),
+    ...(typeof v.openingEcoCode === "string"
+      ? { openingEcoCode: v.openingEcoCode }
+      : {}),
   };
 }
 
-/** A whole, non-negative number: a count the server sent. */
 /**
  * A published game with its moves and records, or `null` when the summary's
  * fields or the moves are not of the expected shape. The records stay
@@ -209,14 +217,16 @@ export function fetchSharedGamesPage(params: {
 }
 
 /**
- * One page of the viewer's own published games, newest first
+ * One page of the viewer's own published games in `sort` order
  * (`GET /games/shared/mine`), whether their text has been checked yet or not.
  */
 export function fetchOwnSharedGamesPage(params: {
+  sort: SharedGamesSort;
   page: number;
   locale: string;
 }): Promise<SharedGamesPage | SharedGamesFailure> {
   const query = new URLSearchParams({
+    sort: params.sort,
     page: String(params.page),
     locale: params.locale,
   });

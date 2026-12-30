@@ -58,7 +58,8 @@ export function ActivityCard({
 }: {
   /** Left out, the column takes the card's whole width. */
   readonly thumbnail?: ReactNode;
-  readonly author: ReactNode;
+  /** Left out on a list of one member's, where every card would repeat them. */
+  readonly author?: ReactNode;
   readonly footer?: ReactNode;
   readonly onPress?: () => void;
   /** Everything the card says, for the button that opens it. */
@@ -102,11 +103,19 @@ export function ActivityCard({
         </View>
       ) : null}
       <View
-        style={[styles.column, footer ? styles.beforeFooterEdge : null]}
+        style={[
+          styles.column,
+          author ? null : styles.withoutAuthor,
+          footer ? styles.beforeFooterEdge : null,
+        ]}
         pointerEvents="box-none"
       >
         {author}
-        <View style={styles.body} pointerEvents="none" {...hiddenWhenOpenable}>
+        <View
+          style={[styles.body, author ? styles.underAuthor : null]}
+          pointerEvents="none"
+          {...hiddenWhenOpenable}
+        >
           {children}
         </View>
         {footer ? (
@@ -184,6 +193,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md - overhang(ACTIVITY_AVATAR),
     paddingBottom: spacing.md,
   },
+  withoutAuthor: {
+    paddingTop: spacing.md,
+  },
   beforeFooterEdge: {
     paddingBottom: spacing.md - overhang(ACTIVITY_GLYPH),
   },
@@ -204,6 +216,8 @@ const styles = StyleSheet.create({
   },
   body: {
     gap: spacing.xs,
+  },
+  underAuthor: {
     marginTop: spacing.xs - overhang(ACTIVITY_AVATAR),
   },
   footer: {

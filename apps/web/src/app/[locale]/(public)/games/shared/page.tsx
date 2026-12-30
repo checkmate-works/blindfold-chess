@@ -7,29 +7,29 @@
  * profile games tab and a chunk's related games use — with the opening position as the
  * board thumbnail. Clicking a card opens the detail at that same opening board.
  * Only `public`, non-deleted games are listed.
+ *
+ * Publishing a finished game is the control that comes with the tabs
+ * (`GamesTabs`); over the list are its order and, for a viewer who has
+ * published, the filter to their own games (`?mine=1`).
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
-import { Link } from '@/i18n/routing';
-
 import { getOptionalUser } from '@/lib/auth';
-import { countSharedGames, listSharedGames } from '@/lib/db/games-read';
+import { countGamesByAuthorId, countSharedGames, listSharedGames } from '@/lib/db/games-read';
 import { getSharedGameCardMeta } from '@/lib/games/shared-game-card-meta';
 import { getPaginationParams, parsePageParam } from '@/lib/pagination';
 
 import { PageLayout } from '@/app/[locale]/_components';
 import { PaginationNav } from '@/app/[locale]/_components/PaginationNav';
-import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { GamesTabs } from '../_components/GamesTabs';
-import { PublishExistingGameButton } from './_components/PublishExistingGameButton';
 import { SharedGameListCard } from './_components/SharedGameListCard';
-import { SharedGamesSort } from './_components/SharedGamesSort';
+import { SharedGamesControls } from './_components/SharedGamesControls';
 import { getSharedGameCardLabels } from './_lib/card-labels';
-import { getMyPublishedGames } from './_lib/my-published-games';
+import { galleryHref, parseMineOnly } from './_lib/gallery-href';
 import { parseSharedGamesSort } from './_lib/sort';
 
 export const dynamic = 'force-dynamic';
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedGamesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tGames, cardLabels, sp, totalCount, currentUser] = await Promise.all([
+  const [t, tGames, cardLabels, sp, everyonesCount, currentUser] = await Promise.all([
     getTranslations({ locale, namespace: 'sharedGames' }),
     getTranslations({ locale, namespace: 'gamesPage' }),
     getSharedGameCardLabels(locale),
@@ -63,16 +63,29 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
   const sort = parseSharedGamesSort(sp.sort);
   const page = parsePageParam(sp.page);
 
-  const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
-  const items = await listSharedGames(sort, limit, offset, currentUser?.id);
+  // Games published without an account are not counted: they carry no author
+  // until their claim token is redeemed, so the filter cannot list them either.
+  // They stay reachable from the browser's own list (`/games`).
+  const ownCount = currentUser ? await countGamesByAuthorId(currentUser.id) : 0;
+  // Signed out there is no "own", so an address carrying the filter (a shared
+  // link, an expired session) shows everyone's games.
+  const mineOnly = currentUser !== null && parseMineOnly(sp.mine);
+  const view = { sort, mineOnly };
+  const totalCount = mineOnly ? ownCount : everyonesCount;
 
-  const [cardMetaOf, myPublished] = await Promise.all([
-    getSharedGameCardMeta(
-      items.map((g) => g.id),
-      currentUser?.id
-    ),
-    currentUser ? getMyPublishedGames(currentUser.id) : null,
-  ]);
+  const { currentPage, totalPages, limit, offset } = getPaginationParams(page, totalCount);
+  const items = await listSharedGames(
+    sort,
+    limit,
+    offset,
+    currentUser?.id,
+    mineOnly ? currentUser?.id : undefined
+  );
+
+  const cardMetaOf = await getSharedGameCardMeta(
+    items.map((g) => g.id),
+    currentUser?.id
+  );
 
   return (
     // The same heading as `/games`: the tabs under it name the list shown.
@@ -81,35 +94,15 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
         <GamesTabs active="shared" locale={locale} />
       </div>
 
-      {/*
-       * "My published games" points at the viewer's own profile archive
-       * (`/u/[username]/games`) rather than filtering this list in place: the
-       * archive already renders the same cards scoped to one author, so an
-       * owner filter here would be a second copy of it, with `sort` / `page` /
-       * owner to keep combined across the sort control and the pagination
-       * links. Absent for viewers with nothing to show — see
-       * {@link getMyPublishedGames}.
-       */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <PublishExistingGameButton locale={locale} />
-        {myPublished && (
-          <Link
-            href={`/u/${myPublished.username}/games`}
-            locale={locale}
-            className={`text-sm ${TEXT_LINK_CLASSES}`}
-          >
-            {t('list.myPublished')} ({myPublished.count})
-          </Link>
-        )}
-      </div>
-
-      {/* Kept on its own line directly above the list it orders. */}
-      <div className="mt-3 mb-4 flex justify-end">
-        <SharedGamesSort currentSort={sort} />
+      <div className="mb-4">
+        {/* Offered while it is on even with no game left, so it can be undone. */}
+        <SharedGamesControls view={view} offersMineOnly={ownCount > 0 || mineOnly} />
       </div>
 
       {items.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">{t('list.empty')}</p>
+        <p className="py-8 text-center text-muted-foreground">
+          {t(mineOnly ? 'list.mineEmpty' : 'list.empty')}
+        </p>
       ) : (
         <div className="space-y-3">
           {items.map((g) => (
@@ -127,12 +120,7 @@ export default async function SharedGamesPage({ params, searchParams }: Props) {
       <PaginationNav
         currentPage={currentPage}
         totalPages={totalPages}
-        buildHref={(p) => {
-          const query = new URLSearchParams();
-          if (sort !== 'new') query.set('sort', sort);
-          query.set('page', String(p));
-          return `/${locale}/games/shared?${query.toString()}`;
-        }}
+        buildHref={(p) => `/${locale}${galleryHref(view, p)}`}
         locale={locale}
       />
     </PageLayout>
