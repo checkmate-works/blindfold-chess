@@ -33,6 +33,11 @@ vi.mock('@/app/[locale]/(public)/dojo/ranks/_actions/getPublishPromotionTarget',
   getPublishPromotionTarget: (...args: unknown[]) => mockGetPublishPromotionTarget(...args),
 }));
 
+const mockGetAchievedRankSlugs = vi.fn();
+vi.mock('@/app/[locale]/(public)/dojo/ranks/_actions/getCurrentUserAchievedRankSlugs', () => ({
+  getCurrentUserAchievedRankSlugs: () => mockGetAchievedRankSlugs(),
+}));
+
 vi.mock('@/i18n/use-safe-translations', () => ({
   useSafeTranslations: () => {
     // Mirror the subset of next-intl's `t` the component uses: plain calls
@@ -131,6 +136,7 @@ describe('GamesPageClient', () => {
     mockGetPublishPromotionTarget.mockImplementation((qualification: unknown) =>
       Promise.resolve(qualification)
     );
+    mockGetAchievedRankSlugs.mockReset().mockResolvedValue([]);
   });
 
   describe('loading state', () => {
@@ -231,6 +237,26 @@ describe('GamesPageClient', () => {
       render(<GamesPageClient locale="en" />);
 
       expect(rankLinks()).toHaveLength(2);
+    });
+
+    it('marks the ones the viewer holds, and only those', async () => {
+      authState.user = { id: 'user-1' };
+      mockGetAchievedRankSlugs.mockResolvedValue(['mukyu', '5kyu', '4kyu', '3kyu', '2kyu', '1kyu']);
+      mockUseGameList.mockReturnValue({ games: [], isLoading: false });
+
+      render(<GamesPageClient locale="en" />);
+
+      const mark = await screen.findByText('detail.achieved');
+      expect(mark.closest('a')).toHaveAttribute('href', '/dojo/ranks/1kyu');
+    });
+
+    it('marks none for a guest, without asking the server', () => {
+      mockUseGameList.mockReturnValue({ games: [], isLoading: false });
+
+      render(<GamesPageClient locale="en" />);
+
+      expect(screen.queryByText('detail.achieved')).toBeNull();
+      expect(mockGetAchievedRankSlugs).not.toHaveBeenCalled();
     });
   });
 
