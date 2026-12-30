@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import { listMobileChunkEditRequests, resolveMobileChunkEditRequest } from './chunk-edit-requests';
@@ -198,14 +199,7 @@ describe('mobile chunks in PostgreSQL', () => {
     for (const table of TABLES) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
-    for (const table of CHECKED_TABLES) {
-      await client`
-        ALTER TABLE ${client(table)}
-          ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-          ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-          ADD COLUMN IF NOT EXISTS content_check_categories text[],
-          ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
-    }
+    await addTextCheckColumns(client, CHECKED_TABLES);
     state.db = drizzle(client);
   });
   beforeEach(async () => {

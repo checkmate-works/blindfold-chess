@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import {
@@ -146,11 +147,7 @@ describe('topic posts in PostgreSQL', () => {
     for (const table of TABLES) {
       await client`CREATE TABLE ${client(table)} (LIKE ${client(`public.${table}`)} INCLUDING ALL)`;
     }
-    await client`
-      ALTER TABLE topic_posts
-        ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-        ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-        ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
+    await addTextCheckColumns(client, ['topic_posts']);
     state.db = drizzle(client);
   });
   beforeEach(async () => {

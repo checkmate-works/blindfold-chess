@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { gameTextHashSql, games } from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
@@ -118,20 +119,11 @@ describe('mobile shared games in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE games (LIKE public.games INCLUDING ALL)`;
-    await client`
-      ALTER TABLE games
-        ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-        ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-        ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
     await client`CREATE TABLE profiles (LIKE public.profiles INCLUDING ALL)`;
     await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
     await client`CREATE TABLE likes (LIKE public.likes INCLUDING ALL)`;
     await client`CREATE TABLE game_comments (LIKE public.game_comments INCLUDING ALL)`;
-    await client`
-      ALTER TABLE game_comments
-        ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-        ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-        ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
+    await addTextCheckColumns(client, ['games', 'game_comments']);
     state.db = drizzle(client);
   });
   beforeEach(async () => {

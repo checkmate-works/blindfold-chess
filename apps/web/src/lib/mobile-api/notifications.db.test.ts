@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
 import {
@@ -83,7 +84,7 @@ describe('mobile notifications in PostgreSQL', () => {
     await client`CREATE TABLE user_blocks (LIKE public.user_blocks INCLUDING ALL)`;
     await client`CREATE TABLE featured_puzzles (LIKE public.featured_puzzles INCLUDING ALL)`;
     await client`CREATE TABLE featured_memory_positions (LIKE public.featured_memory_positions INCLUDING ALL)`;
-    for (const table of [
+    await addTextCheckColumns(client, [
       'games',
       'game_comments',
       'topic_posts',
@@ -91,13 +92,7 @@ describe('mobile notifications in PostgreSQL', () => {
       'chunk_edit_requests',
       'positions',
       'position_edit_requests',
-    ]) {
-      await client`
-        ALTER TABLE ${client(table)}
-          ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-          ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-          ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
-    }
+    ]);
     state.db = drizzle(client);
   });
   beforeEach(async () => {

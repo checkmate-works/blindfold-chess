@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { addTextCheckColumns } from '@/lib/db/__test-support__/text-check-columns';
 import { articleTextHashSql, articles } from '@/lib/db/schema';
 import { LOCAL_DATABASE_URL } from '@/lib/local-supabase';
 
@@ -135,12 +136,7 @@ describe('mobile member articles in PostgreSQL', () => {
   beforeAll(async () => {
     await client`CREATE SCHEMA ${client(schemaName)}`;
     await client`CREATE TABLE articles (LIKE public.articles INCLUDING ALL)`;
-    await client`
-      ALTER TABLE articles
-        ADD COLUMN IF NOT EXISTS content_check_hash varchar(64),
-        ADD COLUMN IF NOT EXISTS content_check_verdict varchar(16),
-        ADD COLUMN IF NOT EXISTS content_check_categories text[],
-        ADD COLUMN IF NOT EXISTS content_check_failed_at timestamptz`;
+    await addTextCheckColumns(client, ['articles']);
     await client`CREATE TABLE profiles (LIKE public.profiles INCLUDING ALL)`;
     await client`CREATE TABLE content_reports (LIKE public.content_reports INCLUDING ALL)`;
     state.db = drizzle(client);
