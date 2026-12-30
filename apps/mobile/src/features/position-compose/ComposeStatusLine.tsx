@@ -8,10 +8,13 @@ import { composeSessions } from "./use-compose-session";
 /**
  * The `DraftStatusLine` of the problem being written, the same at the top of
  * each step: how its last save went, in the composer's words
- * for the error, with Retry saving it again at once.
+ * for the error, with Retry saving it again at once. Nothing, and no room
+ * kept for it, while a published problem is edited: that is never saved by
+ * itself.
  */
 export function ComposeStatusLine({ state }: { state: ComposeState }) {
   const { t } = useTranslation();
+  if (state.target !== null) return null;
   return (
     <DraftStatusLine
       status={state.sync}
