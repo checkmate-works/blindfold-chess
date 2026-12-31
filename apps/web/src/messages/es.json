@@ -3471,6 +3471,7 @@
     "title": "Acceso anticipado a la aplicación para Android",
     "description": "Cómo empezar a usar la aplicación para Android antes de su lanzamiento oficial.",
     "intro": "Empieza a usar la aplicación para Android antes de su lanzamiento oficial. Es gratis y registrarte lleva solo dos pasos rápidos.",
+    "accountNote": "Usa en ambos pasos la misma cuenta de Google que tienes en la aplicación Google Play Store. Si en el navegador has iniciado sesión con otra cuenta, no podrás instalar la aplicación.",
     "step1Title": "Únete al Grupo de Google",
     "step1Body": "Pulsa «Unirse al grupo», debajo del nombre del grupo. Hasta que te unas, la página dice que no tienes permiso para acceder a este contenido. Es lo normal: pulsa el botón de todos modos.",
     "step1ImageAlt": "Página del Grupo de Google en inglés, con el botón «Join group» («Unirse al grupo») marcado en rojo debajo del nombre del grupo y, más abajo, el mensaje «You don't have permission to access this content» («No tienes permiso para acceder a este contenido»).",

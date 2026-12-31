@@ -9,8 +9,11 @@
  * send feedback, which nobody has. The intro leads with how little it takes (free, two quick
  * steps), because the page is read by people already signed up to the website who are deciding
  * whether it is worth the bother; it does not mention feedback at all, since a reader who has
- * not met the word "tester" yet has no reason to wonder. Signing in to Google is left unsaid:
- * the visitors are on an Android phone, where they already are. The word "tester" remains only
+ * not met the word "tester" yet has no reason to wonder. How to sign in to Google is left
+ * unsaid: the visitors are on an Android phone, where they already are. Which account to use is
+ * said, before the steps because it is settled at the first one: the browser and the Google Play
+ * app can be on different accounts, and Google Play offers the install only to the account that
+ * joined. A visitor was stuck on exactly that. The word "tester" remains only
  * where Google's own pages put it on screen (the group's name and Google Play's "Become a
  * tester" button), and the step that sends people there says in a quiet aside that feedback is
  * optional. "Optional", not "not required": the latter reads as feedback being unwelcome. What
@@ -133,6 +136,7 @@ export default async function AndroidBetaPage({ params }: Props) {
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
       <ProseArticle className="space-y-4">
         <p>{t('intro')}</p>
+        <p>{t('accountNote')}</p>
 
         <ol className="list-decimal ml-6 space-y-6 marker:font-semibold marker:text-foreground">
           {steps.map((step) => (
