@@ -23,14 +23,31 @@
  * device. For the same reason `Accelerometer.requestPermissionsAsync()` is
  * never called.
  *
- * On Android `expo-sensors` adds ACTIVITY_RECOGNITION to the app's manifest,
+ * On Android the app does need HIGH_SAMPLING_RATE_SENSORS
+ * (`android.permissions` in `app.json`), though 20 samples a second is far
+ * below the 200 Hz that Android itself asks it for. From Android 12 on,
+ * `expo-sensors` ignores the update interval without it and registers at
+ * `SENSOR_DELAY_NORMAL`, about one sample every 200 ms: at most three in the
+ * detector's half second, which wants four, so no shake is detected.
+ * With it the sensor runs at its fastest and `expo-sensors` drops samples
+ * down to the interval asked for. It is granted at install without asking the
+ * player. Loosening the detector to three samples was not taken: 200 ms apart
+ * they miss most of the swings, and iOS would be judged by the looser rule.
+ *
+ * `expo-sensors` also adds ACTIVITY_RECOGNITION to the app's manifest,
  * whichever of its sensors the app reads. Only its pedometer and
  * `DeviceMotion` use that permission, so `android.blockedPermissions` in
  * `app.json` takes it out again: a store listing should not say that the app
  * recognises physical activity. Reading one of those two needs it back.
  *
  * Trying it: in a development build the same shake also opens React
- * Native's developer menu. The iOS Simulator produces no acceleration (its
+ * Native's developer menu. Android hands a sensor's samples to every
+ * listener at the fastest rate anyone asked for, so another reader can hide
+ * a missing HIGH_SAMPLING_RATE_SENSORS: the detector behind that menu reads
+ * every 67 ms, and so does the system's screen rotation on a device that
+ * works it out from the accelerometer, the emulator among them. Check the
+ * gesture in a release build, with `adb shell dumpsys sensorservice` showing
+ * the rate selected for the accelerometer. The iOS Simulator produces no acceleration (its
  * Shake command sends the system shake event, not accelerometer samples),
  * so the gesture works only on a real device.
  */
