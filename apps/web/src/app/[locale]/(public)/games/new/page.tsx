@@ -3,8 +3,8 @@
  *
  * @description
  * Menu of the four ways to start an AI game (standard, custom position, opening, PGN import), behind the game-limit check.
- * The "+" of the player's games offers the same four in a dialog (`GamesTabs`);
- * this page is where links from elsewhere lead.
+ * The "+" of the player's games and the home page's AI card offer the same four in a
+ * dialog (`GameStartList`); this page is where links from elsewhere lead.
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';

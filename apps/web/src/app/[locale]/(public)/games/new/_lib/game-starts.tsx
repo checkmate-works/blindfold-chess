@@ -17,8 +17,8 @@ type GameStart = {
 /**
  * The ways to start an AI game, in the order they are listed: the standard
  * game, which most games are, then a set-up position, an opening, a PGN. The
- * new-game page (`/games/new`) and the dialog behind the "+" of the player's
- * games (`GamesTabs`) both list these, as the app's `NewGameSheet` does.
+ * new-game page (`/games/new`) and the new-game dialog (`GameStartList`) both
+ * list these, as the app's `NewGameSheet` does.
  *
  * @param t - a translator of the `newGame` namespace
  */

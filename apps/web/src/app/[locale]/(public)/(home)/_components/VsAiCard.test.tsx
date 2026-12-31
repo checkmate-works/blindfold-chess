@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockGame } from '@/lib/games/__test-support__/game-fixture';
@@ -39,7 +39,7 @@ describe('VsAiCard', () => {
         isLoading: true,
       });
 
-      const { container } = render(<VsAiCard locale="en" />);
+      const { container } = render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const skeleton = container.querySelector('.animate-pulse');
       expect(skeleton).toBeInTheDocument();
@@ -56,35 +56,41 @@ describe('VsAiCard', () => {
     });
 
     it('should render start CTA', () => {
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.getByText('title')).toBeInTheDocument();
       expect(screen.getByText('startGame')).toBeInTheDocument();
     });
 
-    it('should link start CTA to /games/new', () => {
-      render(<VsAiCard locale="en" />);
+    it('opens the ways to start a game from the start CTA, and closes on Escape', () => {
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
-      const startLink = screen.getByText('startGame').closest('a');
-      expect(startLink).toHaveAttribute('href', '/games/new');
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'startGame' }));
+      const dialog = screen.getByRole('dialog', { name: 'newGame' });
+      expect(within(dialog).getByText('game starts')).toBeInTheDocument();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('should not show resume or new game buttons', () => {
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.queryByText('resume')).not.toBeInTheDocument();
       expect(screen.queryByText('newGame')).not.toBeInTheDocument();
     });
 
     it('should show the "all games" link pointing to /games', () => {
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const allGamesLink = screen.getByText('allGames').closest('a');
       expect(allGamesLink).toHaveAttribute('href', '/games');
     });
 
     it('should not show "Recent" label when no games', () => {
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.queryByText('recent')).not.toBeInTheDocument();
     });
@@ -104,7 +110,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.getByText('title')).toBeInTheDocument();
       expect(screen.getByText('resume')).toBeInTheDocument();
@@ -123,7 +129,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.getByText('recent')).toBeInTheDocument();
     });
@@ -135,7 +141,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const resumeLink = screen.getByText('resume').closest('a');
       expect(resumeLink).toHaveAttribute('href', '/games/play?gameId=game-1&skillLevel=1');
@@ -156,7 +162,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const resumeLink = screen.getByText('resume').closest('a');
       expect(resumeLink).toHaveAttribute(
@@ -165,17 +171,18 @@ describe('VsAiCard', () => {
       );
     });
 
-    it('should link new game button to /games/new', () => {
+    it('opens the ways to start a game from the new game button', () => {
       const game = createMockGame({ id: 'game-1', status: 'in_progress' });
       mockUseGameList.mockReturnValue({
         games: [game],
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
-      const newGameLink = screen.getByText('newGame').closest('a');
-      expect(newGameLink).toHaveAttribute('href', '/games/new');
+      fireEvent.click(screen.getByRole('button', { name: 'newGame' }));
+      const dialog = screen.getByRole('dialog', { name: 'newGame' });
+      expect(within(dialog).getByText('game starts')).toBeInTheDocument();
     });
 
     it('should not show start game button when in-progress game exists', () => {
@@ -185,7 +192,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.queryByText('startGame')).not.toBeInTheDocument();
     });
@@ -197,7 +204,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const allGamesLink = screen.getByText('allGames').closest('a');
       expect(allGamesLink).toHaveAttribute('href', '/games');
@@ -223,7 +230,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       // Should show info from newerGame (first in-progress game)
       expect(screen.getByText('level 10')).toBeInTheDocument();
@@ -247,7 +254,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.getByText('startGame')).toBeInTheDocument();
       expect(screen.queryByText('resume')).not.toBeInTheDocument();
@@ -263,7 +270,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.queryByText('recent')).not.toBeInTheDocument();
     });
@@ -279,7 +286,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(screen.getByText('0 moves')).toBeInTheDocument();
     });
@@ -301,7 +308,7 @@ describe('VsAiCard', () => {
         isLoading: false,
       });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       // Should show inProgressGame info (skillLevel 8)
       expect(screen.getByText('level 8')).toBeInTheDocument();
@@ -317,7 +324,7 @@ describe('VsAiCard', () => {
     it('should pass lastPlayed/desc to useGameList', () => {
       mockUseGameList.mockReturnValue({ games: [], isLoading: false });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       expect(mockUseGameList).toHaveBeenCalledWith('lastPlayed', 'desc');
     });
@@ -327,7 +334,7 @@ describe('VsAiCard', () => {
     it('should show skeleton in loading state (no links)', () => {
       mockUseGameList.mockReturnValue({ games: [], isLoading: true });
 
-      const { container } = render(<VsAiCard locale="en" />);
+      const { container } = render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const skeleton = container.querySelector('.animate-pulse');
       expect(skeleton).toBeInTheDocument();
@@ -336,7 +343,7 @@ describe('VsAiCard', () => {
     it('should show "all games" link with no games', () => {
       mockUseGameList.mockReturnValue({ games: [], isLoading: false });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const allGamesLink = screen.getByText('allGames').closest('a');
       expect(allGamesLink).toHaveAttribute('href', '/games');
@@ -346,7 +353,7 @@ describe('VsAiCard', () => {
       const game = createMockGame({ id: 'game-1', status: 'in_progress' });
       mockUseGameList.mockReturnValue({ games: [game], isLoading: false });
 
-      render(<VsAiCard locale="en" />);
+      render(<VsAiCard locale="en" gameStarts={<p>game starts</p>} />);
 
       const allGamesLink = screen.getByText('allGames').closest('a');
       expect(allGamesLink).toHaveAttribute('href', '/games');

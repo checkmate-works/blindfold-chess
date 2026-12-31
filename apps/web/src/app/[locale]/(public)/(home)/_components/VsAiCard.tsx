@@ -1,5 +1,7 @@
 'use client';
 
+import { type ReactNode, useState } from 'react';
+
 import { Link } from '@/i18n/routing';
 import { useSafeTranslations as useTranslations } from '@/i18n/use-safe-translations';
 import { ChessPieceIcon } from '@blindfold-chess/icons';
@@ -11,12 +13,15 @@ import type { Game } from '@/lib/games/saved-game-types';
 import { DashboardSection, DashboardSectionHeader } from '@/app/[locale]/_components';
 import { ColorIcon } from '@/app/[locale]/_components/ColorIcon';
 import { EngineConfigBadge } from '@/app/[locale]/_components/EngineConfigBadge';
+import { Modal } from '@/app/[locale]/_components/Modal';
 import { TEXT_LINK_CLASSES } from '@/app/[locale]/_lib/link-classes';
 
 import { useGameList } from '../_hooks/use-game-list';
 
 type Props = {
   locale: string;
+  /** The ways to start a game (`GameStartList`), rendered on the server. */
+  gameStarts: ReactNode;
   'data-tour-id'?: string;
 };
 
@@ -58,9 +63,18 @@ function ResumeGameInfo({
   );
 }
 
-export function VsAiCard({ locale, ...rest }: Props) {
+/**
+ * The home page's AI card: resume the latest unfinished game or start a new
+ * one. Starting one opens the same dialog as the "+" of the player's games, a
+ * bottom sheet on a phone-width screen and a centered dialog on a wider one.
+ *
+ * The app's card (`VsAiCard` there) opens the standard game's setup screen at
+ * once instead; here the card has always offered every way to start.
+ */
+export function VsAiCard({ locale, gameStarts, ...rest }: Props) {
   const t = useTranslations('home.vsAi');
   const { games, isLoading } = useGameList('lastPlayed', 'desc');
+  const [isChoosingStart, setIsChoosingStart] = useState(false);
 
   if (isLoading) {
     return (
@@ -107,14 +121,15 @@ export function VsAiCard({ locale, ...rest }: Props) {
         actions={
           <>
             {!latestGame && (
-              <Link
-                href="/games/new"
-                locale={locale}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setIsChoosingStart(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
               >
                 <FaPlus className="w-3 h-3" />
                 {t('startGame')}
-              </Link>
+              </button>
             )}
             <Link href="/games" locale={locale} className={`text-sm ${TEXT_LINK_CLASSES}`}>
               {t('allGames')}
@@ -142,18 +157,30 @@ export function VsAiCard({ locale, ...rest }: Props) {
                 <FaPlay className="w-3 h-3" />
                 {t('resume')}
               </Link>
-              <Link
-                href="/games/new"
-                locale={locale}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setIsChoosingStart(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors"
               >
                 <FaPlus className="w-3 h-3" />
                 {t('newGame')}
-              </Link>
+              </button>
             </div>
           </div>
         </>
       )}
+
+      <Modal
+        isOpen={isChoosingStart}
+        onClose={() => setIsChoosingStart(false)}
+        title={t('newGame')}
+        maxWidth="max-w-md"
+        trapFocus
+        sheetOnMobile
+      >
+        {gameStarts}
+      </Modal>
     </DashboardSection>
   );
 }

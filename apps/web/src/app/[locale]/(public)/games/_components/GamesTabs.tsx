@@ -3,14 +3,13 @@ import { getTranslations } from 'next-intl/server';
 import type { IconType } from 'react-icons';
 import { FaGamepad, FaGlobe } from 'react-icons/fa';
 
-import { ListIcon, ListRow, ListSection } from '@/app/[locale]/_components/AppList';
 import { LinkTabs } from '@/app/[locale]/_components/LinkTabs';
 import type { LinkTabItem } from '@/app/[locale]/_components/LinkTabs';
 import { ListCreateChooser } from '@/app/[locale]/_components/ListCreateChooser';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
-import { gameStarts } from '../new/_lib/game-starts';
 import { PublishExistingGameButton } from '../shared/_components/PublishExistingGameButton';
+import { GameStartList } from './GameStartList';
 
 export type GamesTabKey = 'mine' | 'shared';
 
@@ -71,18 +70,7 @@ export async function GamesTabs({ active, locale }: Props) {
           text={tList('newGame')}
           tourId="games-new-button"
         >
-          <ListSection>
-            {gameStarts(tNewGame).map(({ kind, href, title, description, renderIcon }) => (
-              <ListRow
-                key={kind}
-                href={`/${locale}${href}`}
-                leading={<ListIcon>{renderIcon(18)}</ListIcon>}
-                title={title}
-                subtitle={description}
-                testId={`new-game-${kind}`}
-              />
-            ))}
-          </ListSection>
+          <GameStartList t={tNewGame} locale={locale} />
         </ListCreateChooser>
       ) : (
         <PublishExistingGameButton locale={locale} />

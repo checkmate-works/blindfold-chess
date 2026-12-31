@@ -11,6 +11,7 @@ import type { HelpStep } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
+import { GameStartList } from '../games/_components/GameStartList';
 import { FeedClient } from './_components/FeedClient';
 import { FeedSkeleton } from './_components/FeedSkeleton';
 import { VsAiCard } from './_components/VsAiCard';
@@ -84,9 +85,10 @@ async function HomeFeed({ locale }: { locale: Locale }) {
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
-  const [tMetadata, tHome] = await Promise.all([
+  const [tMetadata, tHome, tNewGame] = await Promise.all([
     getTranslations({ locale, namespace: 'metadata' }),
     getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'newGame' }),
   ]);
 
   const helpSteps: HelpStep[] = [
@@ -122,7 +124,11 @@ export default async function HomePage({ params }: Props) {
         />
 
         <DashboardCard>
-          <VsAiCard locale={locale} data-tour-id="vs-ai-card" />
+          <VsAiCard
+            locale={locale}
+            gameStarts={<GameStartList t={tNewGame} locale={locale} />}
+            data-tour-id="vs-ai-card"
+          />
           <Suspense fallback={<FeedSkeleton count={5} />}>
             <HomeFeed locale={locale} />
           </Suspense>
