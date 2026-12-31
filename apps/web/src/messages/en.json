@@ -3471,6 +3471,7 @@
     "title": "Android app early access",
     "description": "How to start using the Android app before its public release.",
     "intro": "Start using the Android app before its public release. It's free, and signing up takes just two quick steps.",
+    "accountNote": "Use the same Google Account for both steps as the one in your Google Play Store app. If your browser is signed in to a different account, you won't be able to install the app.",
     "step1Title": "Join the Google Group",
     "step1Body": "Press “Join group” below the group's name. Until you join, the page says you don't have permission to access this content. That is expected: press the button anyway.",
     "step1ImageAlt": "The Google Group page, with the “Join group” button below the group's name outlined in red, and below it the message “You don't have permission to access this content”.",
