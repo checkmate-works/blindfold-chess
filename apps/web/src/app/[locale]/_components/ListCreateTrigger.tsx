@@ -6,7 +6,7 @@ import { FOCUS_RING_CLASSES } from '@/app/[locale]/_lib/link-classes';
 /**
  * The look of the control that adds to what a list shows (puzzles, position
  * memory, chunks, kata, games). A plain link is `ListCreateLink`; a control that does
- * something else first wears these classes itself (`CreateProblemChooser`).
+ * something else first wears these classes itself (`ListCreateChooser`).
  *
  * @description
  * Below `md`, where the tab bar is shown, it is the app's floating "+": a 56px

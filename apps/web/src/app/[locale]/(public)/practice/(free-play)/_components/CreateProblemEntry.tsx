@@ -9,9 +9,9 @@ import { FaPlus, FaRegEdit, FaRegFileAlt } from 'react-icons/fa';
 
 import { formatRelativeTime } from '@/app/[locale]/(public)/topics/_lib/relative-time';
 import { ListIcon, ListRow, ListSection } from '@/app/[locale]/_components/AppList';
+import { ListCreateChooser } from '@/app/[locale]/_components/ListCreateChooser';
 import { ListCreateLink } from '@/app/[locale]/_components/ListCreateLink';
 
-import { CreateProblemChooser } from './CreateProblemChooser';
 import { RefreshOnDraftChange } from './RefreshOnDraftChange';
 
 /**
@@ -76,7 +76,7 @@ export async function CreateProblemEntry({
   return (
     <>
       <RefreshOnDraftChange kind={kind} />
-      <CreateProblemChooser label={label} text={tCommon('create')} tourId={tourId}>
+      <ListCreateChooser label={label} text={tCommon('create')} tourId={tourId}>
         <ListSection>
           <ListRow
             href={newHref}
@@ -119,7 +119,7 @@ export async function CreateProblemEntry({
             />
           )}
         </ListSection>
-      </CreateProblemChooser>
+      </ListCreateChooser>
     </>
   );
 }

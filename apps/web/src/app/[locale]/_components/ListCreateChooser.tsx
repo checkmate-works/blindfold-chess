@@ -2,25 +2,23 @@
 
 import { type ReactNode, useState } from 'react';
 
-import {
-  LIST_CREATE_TRIGGER_CLASSES,
-  ListCreateTriggerContent,
-} from '@/app/[locale]/_components/ListCreateTrigger';
-import { Modal } from '@/app/[locale]/_components/Modal';
+import { LIST_CREATE_TRIGGER_CLASSES, ListCreateTriggerContent } from './ListCreateTrigger';
+import { Modal } from './Modal';
 
 /**
- * The create button of a problem list for a member with drafts: instead of
- * leading to the empty form it opens the choices (`children`, rendered on the
- * server), a bottom sheet on a phone-width screen as in the app and a
- * centered dialog on a wider one.
+ * The create control of a list that has more than one way to add to it (a new
+ * game's starts, a problem or one of its drafts): instead of leading to a form
+ * it opens the choices (`children`, a `ListSection` rendered on the server), a
+ * bottom sheet on a phone-width screen as in the app and a centered dialog on
+ * a wider one. A list whose form opens at once has `ListCreateLink`.
  */
-export function CreateProblemChooser({
+export function ListCreateChooser({
   label,
   text,
   tourId,
   children,
 }: {
-  /** Names the button and the sheet. */
+  /** Names the button and the dialog. */
   label: string;
   /** The word on the button where there is room for one. */
   text: string;
