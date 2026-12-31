@@ -115,6 +115,16 @@ compiled in. Autolinking would compile the same fonts into the app a second
 time, so `expo.autolinking.exclude` in `package.json` lists both packages; a
 new icon package goes on that list as well.
 
+### Patched native code
+
+Expo's packages ship their Android code compiled (`local-maven-repo` in the
+package), and Gradle takes that over the Kotlin source beside it. A file in
+`patches/` that changes a package's `android/` source therefore does nothing,
+without a warning, until the package is listed in
+`expo.autolinking.android.buildFromSource` in `package.json`. `expo-blur` is
+there for this reason; its patch says when it can go, and the entry goes with
+it.
+
 ### Running on a physical device
 
 ```bash
