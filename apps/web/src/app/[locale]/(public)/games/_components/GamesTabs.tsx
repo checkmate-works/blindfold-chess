@@ -5,10 +5,11 @@ import { FaGamepad, FaGlobe } from 'react-icons/fa';
 
 import { LinkTabs } from '@/app/[locale]/_components/LinkTabs';
 import type { LinkTabItem } from '@/app/[locale]/_components/LinkTabs';
-import { ListCreateLink } from '@/app/[locale]/_components/ListCreateLink';
+import { ListCreateChooser } from '@/app/[locale]/_components/ListCreateChooser';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { PublishExistingGameButton } from '../shared/_components/PublishExistingGameButton';
+import { GameStartList } from './GameStartList';
 
 export type GamesTabKey = 'mine' | 'shared';
 
@@ -30,17 +31,19 @@ type Props = {
  * own tab, publishing a finished one on the community's
  * (`PublishExistingGameButton`). Since the two stand in the same place, only
  * the new game is a "+"; publishing has the share mark, so that one is not
- * pressed for the other. The new game stays enabled at the device's game limit,
- * because the page it opens says why no game can be started and how to make
- * room.
+ * pressed for the other. The new game opens the ways to start one, a bottom
+ * sheet on a phone as in the app (`NewGameSheet`) and a centered dialog on a
+ * wider screen. It stays enabled at the device's game limit, because every
+ * page it leads to says why no game can be started and how to make room.
  *
  * Async Server Component (reads translations) — import directly, never via the
  * `_components` barrel, to keep it out of client bundles.
  */
 export async function GamesTabs({ active, locale }: Props) {
-  const [t, tList] = await Promise.all([
+  const [t, tList, tNewGame] = await Promise.all([
     getTranslations({ locale, namespace: 'gamesPage.tabs' }),
     getTranslations({ locale, namespace: 'home.gameList' }),
+    getTranslations({ locale, namespace: 'newGame' }),
   ]);
 
   const items: LinkTabItem[] = [
@@ -62,13 +65,13 @@ export async function GamesTabs({ active, locale }: Props) {
         variant="underline"
       />
       {active === 'mine' ? (
-        <ListCreateLink
-          href="/games/new"
-          locale={locale}
+        <ListCreateChooser
           label={tList('newGame')}
           text={tList('newGame')}
           tourId="games-new-button"
-        />
+        >
+          <GameStartList t={tNewGame} locale={locale} />
+        </ListCreateChooser>
       ) : (
         <PublishExistingGameButton locale={locale} />
       )}

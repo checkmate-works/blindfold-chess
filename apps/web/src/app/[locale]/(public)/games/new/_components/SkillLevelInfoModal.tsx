@@ -23,8 +23,8 @@ type Props = {
  * constants the engine is configured with, so the text cannot drift from
  * the levels.
  *
- * The mobile app says the same in a bottom sheet (`EloHelpSheet`); the web
- * has no half-modal, so it is a centred dialog here.
+ * The mobile app says the same in a bottom sheet (`EloHelpSheet`), and so
+ * does a phone-width screen here; a wider one shows a centred dialog.
  */
 export function SkillLevelInfoModal({ isOpen, onClose }: Props) {
   const t = useTranslations('newGame.skillLevelInfo');
