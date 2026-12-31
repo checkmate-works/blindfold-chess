@@ -3,12 +3,11 @@
  *
  * @description
  * Menu of the four ways to start an AI game (standard, custom position, opening, PGN import), behind the game-limit check.
+ * The "+" of the player's games offers the same four in a dialog (`GamesTabs`);
+ * this page is where links from elsewhere lead.
  */
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-
-import { ChessPieceIcon } from '@blindfold-chess/icons';
-import { LuBookOpen, LuClipboardList } from 'react-icons/lu';
 
 import { CardLink, PageLayout, SectionTitle } from '@/app/[locale]/_components';
 import { createPageMetadata } from '@/app/[locale]/_lib/metadata';
@@ -16,6 +15,7 @@ import { generateLocaleStaticParams } from '@/app/[locale]/_lib/static-params';
 import type { Locale } from '@/app/[locale]/_lib/types';
 
 import { GameLimitCheck } from './_components/GameLimitCheck';
+import { gameStarts } from './_lib/game-starts';
 
 type Props = {
   params: Promise<{
@@ -32,55 +32,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewGamePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale });
+  const tNewGame = await getTranslations({ locale, namespace: 'newGame' });
   const tGames = await getTranslations({ locale, namespace: 'gamesPage' });
 
   return (
     <PageLayout
-      title={t('newGame.title')}
+      title={tNewGame('title')}
       locale={locale}
-      breadcrumb={[{ label: tGames('pageTitle'), href: '/games' }, { label: t('newGame.title') }]}
+      breadcrumb={[{ label: tGames('pageTitle'), href: '/games' }, { label: tNewGame('title') }]}
     >
-      <SectionTitle>{t('newGame.selectTitle')}</SectionTitle>
+      <SectionTitle>{tNewGame('selectTitle')}</SectionTitle>
       <GameLimitCheck locale={locale}>
         <div className="grid grid-cols-1 gap-4">
-          <CardLink
-            href="/games/new/standard"
-            locale={locale}
-            icon={<ChessPieceIcon type="p" color="w" size={24} aria-hidden="true" />}
-            title={t('newGame.standardTitle')}
-            description={t('newGame.standardDescription')}
-          />
-          <CardLink
-            href="/games/new/position"
-            locale={locale}
-            icon={<ChessPieceIcon type="r" color="w" size={24} aria-hidden="true" />}
-            title={t('newGame.positionPageTitle')}
-            description={t('newGame.positionPageDescription')}
-          />
-          <CardLink
-            href="/games/new/opening"
-            locale={locale}
-            icon={
-              <LuBookOpen size={24} strokeWidth={1.5} className="text-primary" aria-hidden="true" />
-            }
-            title={t('newGame.openingPageTitle')}
-            description={t('newGame.openingPageDescription')}
-          />
-          <CardLink
-            href="/games/new/pgn"
-            locale={locale}
-            icon={
-              <LuClipboardList
-                size={24}
-                strokeWidth={1.5}
-                className="text-primary"
-                aria-hidden="true"
-              />
-            }
-            title={t('newGame.pgnPageTitle')}
-            description={t('newGame.pgnPageDescription')}
-          />
+          {gameStarts(tNewGame).map(({ kind, href, title, description, renderIcon }) => (
+            <CardLink
+              key={kind}
+              href={href}
+              locale={locale}
+              icon={<span className="block text-primary">{renderIcon(24)}</span>}
+              title={title}
+              description={description}
+            />
+          ))}
         </div>
       </GameLimitCheck>
     </PageLayout>
