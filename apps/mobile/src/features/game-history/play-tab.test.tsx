@@ -28,7 +28,10 @@ const {
   postScreenNotice: vi.fn(),
   setParams: vi.fn(),
   params: { side: undefined as string | undefined },
-  auth: { status: "signedOut" },
+  auth: {
+    status: "signedOut",
+    account: undefined as { highestRank: string | null } | undefined,
+  },
   saved: { games: null as unknown },
 }));
 vi.mock("react-native", async () => ({
@@ -102,15 +105,18 @@ vi.mock("../../components", () => {
       )),
     ListRow: ({
       title,
+      trailing,
       onPress,
       testID,
     }: {
       title: string;
+      trailing?: ReactNode;
       onPress?: () => void;
       testID?: string;
     }) => (
       <button data-testid={testID} onClick={onPress}>
         {title}
+        {trailing}
       </button>
     ),
     ListSection: box,
@@ -134,7 +140,13 @@ vi.mock("../ai-game/components/NewGameButton", () => ({
   NewGameButton: () => <i data-testid="new-game" />,
 }));
 vi.mock("../dojo/BeltBadge", () => ({ BeltBadge: () => null }));
-vi.mock("../dojo/requirements", () => ({ requirementLabel: () => "" }));
+vi.mock("../dojo/RankGoalCard", () => ({
+  StandingPill: ({ standing }: { standing: string }) => <i>{standing}</i>,
+}));
+vi.mock("../dojo/requirements", () => ({
+  parseHighestRank: (rank: string | null | undefined) => rank ?? undefined,
+  requirementLabel: () => "",
+}));
 vi.mock("../moderation", () => ({ ModerationSnackbar: () => null }));
 vi.mock("../shared-games/SharedGamesList", () => ({
   SharedGamesList: () => <i data-testid="shared-list" />,
@@ -185,6 +197,8 @@ beforeEach(() => {
   push.mockReset();
   setParams.mockReset();
   params.side = undefined;
+  auth.status = "signedOut";
+  auth.account = undefined;
 });
 afterEach(cleanup);
 
@@ -204,6 +218,23 @@ describe("the player's own games on the play tab", () => {
     expect(screen.queryByText("gameHistory.sort.created")).toBeNull();
     fireEvent.click(screen.getByTestId("game-rank-1dan"));
     expect(push).toHaveBeenCalledExactlyOnceWith("/dojo/ranks/1dan");
+  });
+
+  it.each([
+    [null, []],
+    ["2kyu", []],
+    ["1kyu", ["game-rank-1kyu"]],
+    ["1dan", ["game-rank-1kyu", "game-rank-1dan"]],
+  ])("marks the ranks a player whose highest is %s holds", (highest, held) => {
+    saved.games = [];
+    auth.status = "signedIn";
+    auth.account = { highestRank: highest };
+    render(<PlayTab />);
+    expect(
+      screen
+        .queryAllByText("achieved")
+        .map((mark) => mark.closest("button")?.dataset.testid),
+    ).toEqual(held);
   });
 });
 
