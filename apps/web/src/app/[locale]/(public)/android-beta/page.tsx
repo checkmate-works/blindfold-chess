@@ -136,7 +136,9 @@ export default async function AndroidBetaPage({ params }: Props) {
     <PageLayout title={t('title')} locale={locale} breadcrumb={[{ label: t('title') }]}>
       <ProseArticle className="space-y-4">
         <p>{t('intro')}</p>
-        <p>{t('accountNote')}</p>
+        <p className="rounded-md bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground">
+          {t('accountNote')}
+        </p>
 
         <ol className="list-decimal ml-6 space-y-6 marker:font-semibold marker:text-foreground">
           {steps.map((step) => (
