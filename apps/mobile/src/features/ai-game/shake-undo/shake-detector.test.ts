@@ -17,14 +17,15 @@ const REST: Vector = { x: 0, y: 0, z: 1 };
 const SWING_LEFT: Vector = { x: -2, y: 0, z: 1 };
 const SWING_RIGHT: Vector = { x: 2, y: 0, z: 1 };
 
-/** Samples every 50 ms in `[fromMs, toMs)`, each made by `at`. */
+/** Samples every `intervalMs` in `[fromMs, toMs)`, each made by `at`. */
 const samplesBetween = (
   fromMs: number,
   toMs: number,
   at: (atMs: number, index: number) => Vector,
+  intervalMs = INTERVAL_MS,
 ): AccelerationSample[] => {
   const samples: AccelerationSample[] = [];
-  for (let atMs = fromMs, i = 0; atMs < toMs; atMs += INTERVAL_MS, i += 1) {
+  for (let atMs = fromMs, i = 0; atMs < toMs; atMs += intervalMs, i += 1) {
     samples.push({ ...at(atMs, i), atMs });
   }
   return samples;
@@ -56,6 +57,11 @@ const flipped = (samples: AccelerationSample[]): AccelerationSample[] =>
 describe("stepShake", () => {
   it("detects one shake when the acceleration stays above 1.33 g for half a second", () => {
     expect(shakeTimes(shaking(0, 500))).toHaveLength(1);
+  });
+
+  it("never detects a shake from samples 200 ms apart, Android's rate without HIGH_SAMPLING_RATE_SENSORS", () => {
+    const hardShake = samplesBetween(0, 5000, () => SWING_LEFT, 200);
+    expect(shakeTimes(hardShake)).toEqual([]);
   });
 
   it("does not detect a shake while the device rests at 1 g", () => {

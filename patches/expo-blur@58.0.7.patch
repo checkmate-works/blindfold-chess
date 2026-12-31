@@ -1,0 +1,19 @@
+diff --git a/android/src/main/java/expo/modules/blur/ExpoBlurView.kt b/android/src/main/java/expo/modules/blur/ExpoBlurView.kt
+index 5a2861f2ae9fd0a3f75ef936599cc68623113505..3459497387679720b4f571423d36fed5b822da6a 100644
+--- a/android/src/main/java/expo/modules/blur/ExpoBlurView.kt
++++ b/android/src/main/java/expo/modules/blur/ExpoBlurView.kt
+@@ -71,6 +71,14 @@ class ExpoBlurView(context: Context, appContext: AppContext) : ExpoView(context,
+ 
+     this.blurTargetId = blurTargetId
+     configureBlurView()
++    // Patched: `setupWith` in `configureBlurView` starts a new controller at
++    // the library's default radius, 1 on Android 12 and later, which hardly
++    // blurs. The target arrives after the other props (JS learns its id only
++    // once mounted), so nothing else sets `intensity` on that controller and
++    // the content behind the glass stayed sharp. 58.0.7 took the radius out of
++    // `configureBlurView` (expo/expo#55447) counting on this call, which only
++    // SDK 59 has (expo/expo#52240). Drop the patch with SDK 59.
++    applyCurrentBlurSettings()
+   }
+ 
+   fun setBlurRadius(radius: Float) {

@@ -105,7 +105,12 @@
       "exclude": [
         "@react-native-vector-icons/ionicons",
         "@react-native-vector-icons/material-design-icons"
-      ]
+      ],
+      "android": {
+        "buildFromSource": [
+          "expo-blur"
+        ]
+      }
     }
   }
 }
